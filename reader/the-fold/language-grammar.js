@@ -70,8 +70,32 @@ export const availableStems = () => {
   } catch { return []; }
 };
 
-/** A caller's language name → a prior stem, or null (a gap). */
+/** A caller's language name → a prior stem, or null (a gap). The registry first (codes, names, the priors on disk); only a label it does not
+ *  resolve is looked up in the alias table (languageOfLabel), so no label that resolved before resolves differently. */
 export function stemOf(name) {
+  const s = stemOfWithoutAliases(name);
+  if (s) return s;
+  const a = languageOfLabel(name);
+  return a && !a.mixed && a.stem && cached(`pos-${a.stem}.json`) ? a.stem : null;
+}
+
+// THE LANGUAGE ALIASES (2026-11-28; scripts/build-language-aliases.mjs -> native/priors-shipped/language-aliases.json, LanguageAliases@1): every
+// label a caller or a catalog writes for a language, each with its giver, its scheme and the time it was declared (`asOf`): the ISO 639-1 and
+// 639-2 B/T codes and English names of the Library of Congress ISO 639-2 registry, and catalog labels declared by hand with their reason
+// ("German (original)", "zh (Classical Chinese)"). A label naming two languages (an interlinear "Akkadian ... + English") is `mixed` and names
+// no single stem. A label naming a language with no POS prior keeps its identity (`languages`) with `stem: null`: the refusal can say which.
+const aliasKey = (label) => String(label ?? "").trim().toLowerCase().split(/\s+/).join(" ");   // regex-ok: whitespace in a catalog label
+let aliasIndex = null, aliasSource = null;
+/** The alias row for a label ({ key, label, languages, stem, scheme, giver, asOf, mixed?, script? }), or null. */
+export function languageOfLabel(label) {
+  const A = read("language-aliases.json");
+  if (A?.schema !== "LanguageAliases@1" || !Array.isArray(A.aliases)) return null;
+  if (aliasSource !== A) { aliasIndex = new Map(A.aliases.map((r) => [r.key, r])); aliasSource = A; }
+  return aliasIndex.get(aliasKey(label)) ?? null;
+}
+
+/** stemOf without the alias table: the registry alone (what the alias builder resolves against, so the table never reads itself). */
+export function stemOfWithoutAliases(name) {
   const low = String(name ?? "").trim().toLowerCase().replace(/_/g, "-");
   if (!low) return null;
   if (VARIANT[low]) return VARIANT[low];
