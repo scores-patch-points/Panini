@@ -1,9 +1,10 @@
 // panini-roles.mjs — THE PĀṆINI-FAITHFUL ROLE LABELLER for English parse rows (opt-in; additive; read beside karaka-total.mjs, never instead of it).
 //
-// WHAT IT DOES. For each row it says what the row's phrase is, in Pāṇini's own terms, relative to the verb (layer 1: the six kārakas of 1.4.24-55) or relative to the clause (layer 2: the case-senses of 2.3,
-// time, reason, purpose), or as a relation that is not a kāraka (the genitive residue 2.3.50, accompaniment 2.3.19, characterisation 2.3.21). It applies his definitions with their verb-class conditions
-// (VerbNet classes, a received lexicon: priors-shipped/verbnet-classes-en.json), reads what the verb's voice has already expressed (2.3.1 anabhihite), and ABSTAINS (name "aniścita", with the reason) wherever a rule
-// needs a list or a class this machine does not hold. A phrase can carry two labels at two layers ("in 1989": adhikaraṇa at layer 1 and kāla at layer 2); the level is part of the label.
+// WHAT IT DOES. For each row it says what the row's phrase is, in Pāṇini's own terms, relative to the verb (level 1: the six kārakas of 1.4.24-55) or relative to the clause (level 2: the case-senses of 2.3,
+// time, reason, purpose), or at the phrase level (level 3): a relation that is not a kāraka (the genitive residue 2.3.50, accompaniment 2.3.19, characterisation 2.3.21, and address 2.3.47). It applies his
+// definitions with their verb-class conditions (VerbNet classes, a received lexicon: priors-shipped/verbnet-classes-en.json), reads what the verb's voice has already expressed (2.3.1 anabhihite), and ABSTAINS
+// (name "aniścita", with the reason) wherever a rule needs a list or a class this machine does not hold. A phrase can carry two labels at two levels ("in 1989": adhikaraṇa at level 1 and kāla at level 2); the
+// level is part of the label, and "abstain" carries no level (level: null), unlike the three decided levels.
 // Each label: { name, level, sutra, status, note }; status "rule" (the sūtra's condition is met), "interpretive" (needs a tradition not checked here), "abstain".
 //
 // WHAT IT IS NOT. It does not replace karaka-total.mjs (rows keep their `panini`, `karaka`, `karakaVia`); it adds `paniniRoles` only when the caller asks (`rowsOfFor(stem, { paniniRoles: true })` or
@@ -12,7 +13,7 @@
 //
 // MEASURED (exploratory English, PropBank on the Treebank sample, held-out files wsj_0101-0199, PREREG-PANINI-LABELLER, one run): against khora's karaka-total on the same arguments, kāla precision 86% vs 65% and
 // recall 45% vs 11%; kartṛ 95% for both; abstains on 11.7% of the arguments it matches. Its giver and numbers: scores-patch-points/archive#1, karaka-panini-cube-2026-11-29. The Python original is the reference
-// the parity fixture (native/tests/fixtures/panini-roles-parity.json) was generated from.
+// the parity fixture (native/tests/fixtures/panini-roles-parity.json) was generated from. One divergence (2026-11-29): the phrase-level relations carry level 3 instead of the Python's null
 //
 // THE LEXICONS (priors-shipped, built by scripts/build-panini-priors.py): verbnet-classes-en.json (verb lemma -> VerbNet class numbers) and noun-class-en.json (noun lemma -> time | person | abstract | place | thing, the
 // first WordNet sense; a noun not listed is unknown to WordNet). A missing prior is a refusal that says how to build it, never a silent degrade.
@@ -98,7 +99,7 @@ export function paniniRolesOf(rows, { stem = "eng", priors = null, nounFallback 
     if (b === "obj") return [L("karman", 1, "1.4.49", "rule", "accusative (2.3.2)")];
     if (b === "iobj") return cls !== null && has(cls, GIVE_TELL) ? [L("sampradāna", 1, "1.4.32", "rule", "dative (2.3.13)")] : [AB("indirect object; verb not in a giving/telling class (1.4.51 akathita needs the dhātu list)")];
     if (b === "xcomp" || b === "ccomp") return [L("karman", 1, "1.4.49", "interpretive", "object clause: what the agent wants (3.3.158 tumun with desire verbs not checked)")];
-    if (b === "vocative") return [L("sambodhana", null, "2.3.47")];
+    if (b === "vocative") return [L("sambodhana", 3, "2.3.47")];
     if (b === "advcl") {
       if (SUBORD_TIME.has(m0)) return [L("kāla", 2, "2.3.37", "interpretive", "an event marks another event")];
       if (SUBORD_CAUSE.has(m0)) return [L("hetu", 2, "2.3.23", "rule", "reason")];
@@ -106,7 +107,7 @@ export function paniniRolesOf(rows, { stem = "eng", priors = null, nounFallback 
       return [AB(`adverbial clause marker ${pyRepr(m0)}: no rule in 1.4.23-55 or 2.3 here (condition, concession, manner)`)];
     }
     if (b === "nmod") {
-      if (d === "nmod:poss" || m0 === "of" || (!mk.length && (r.upos === "NOUN" || r.upos === "PROPN" || r.upos === "PRON"))) return [L("śeṣa", null, "2.3.50", "rule", "remainder: a relation, not a kāraka")];
+      if (d === "nmod:poss" || m0 === "of" || (!mk.length && (r.upos === "NOUN" || r.upos === "PROPN" || r.upos === "PRON"))) return [L("śeṣa", 3, "2.3.50", "rule", "remainder: a relation, not a kāraka")];
       if (nc === "time" && NOUN_TIME_PREPS.has(m0)) return [L("kāla", 2, "2.3.37", "interpretive", "time phrase attached to a noun: still relative to the clause")];
       return [AB("noun-attached phrase (not a relation to the action)")];
     }
@@ -117,7 +118,7 @@ export function paniniRolesOf(rows, { stem = "eng", priors = null, nounFallback 
         if (nc === "person") return [AB("'by' + person with an active verb: neither the passive agent nor a means")];
         return [L("karaṇa", 1, "1.4.42", "rule", "the means; instrumental (2.3.18)")];
       }
-      if (m0 === "with" || m0 === "using") return nc === "person" ? [L("saha-yukta", null, "2.3.19", "rule", "accompaniment: not a kāraka")] : [L("karaṇa", 1, "1.4.42", "rule", "the most effective means")];
+      if (m0 === "with" || m0 === "using") return nc === "person" ? [L("saha-yukta", 3, "2.3.19", "rule", "accompaniment: not a kāraka")] : [L("karaṇa", 1, "1.4.42", "rule", "the most effective means")];
       if (["from", "out of", "off", "away from"].includes(m0)) {
         if (cls === null) return [AB("'from': governor is not a verb")];
         if (has(cls, SEPARATE)) return [L("apādāna", 1, "1.4.24", "rule", "separation (ablative 2.3.28)")];
@@ -129,7 +130,7 @@ export function paniniRolesOf(rows, { stem = "eng", priors = null, nounFallback 
         return [AB("'from': verb has no separation/escape/learning class (1.4.24 needs separation)")];
       }
       if (CAUSE_PREP.has(m0)) return [L("hetu", 2, "2.3.23", "rule", "reason")];
-      if (m0 === "as") return [L("ittham-bhūta", null, "2.3.21", "interpretive", "'so characterised': not a kāraka")];
+      if (m0 === "as") return [L("ittham-bhūta", 3, "2.3.21", "interpretive", "'so characterised': not a kāraka")];
       if (LOCATIVE.has(m0)) return nc === "time" ? [L("adhikaraṇa", 1, "1.4.45", "interpretive", "time as support (the tradition's kālo 'py ādhāraḥ)"), L("kāla", 2, "2.3.36", "interpretive", "locative of time")] : [L("adhikaraṇa", 1, "1.4.45", "rule", "the support (locative 2.3.36)")];
       if (TIME_PREP.has(m0)) return [L("kāla", 2, "2.3.37", "interpretive", "time relation")];
       if (m0 === "to" || m0 === "toward" || m0 === "towards") {
