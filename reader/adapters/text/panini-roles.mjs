@@ -35,6 +35,9 @@ const L = (name, level, sutra, status = "rule", note = null) => ({ name, level, 
 const AB = (reason) => ({ name: "aniścita", level: null, sutra: null, status: "abstain", note: reason });
 
 /** the two lexicons, or a typed gap that says how to build them */
+/** WordNet's class of a lemma (with its morphology), for a caller that wants the fallback to read a gloss's head noun */
+export const nounClassOfLemma = (w, nouns) => nounOf(w, nouns);
+
 export function paniniPriors() {
   const verbs = priorJson("verbnet-classes-en.json"), nouns = priorJson("noun-class-en.json");
   if (!verbs?.classes || !nouns?.classes) return { gap: "no_panini_priors", detail: `missing ${!verbs?.classes ? "verbnet-classes-en.json" : ""}${!verbs?.classes && !nouns?.classes ? " and " : ""}${!nouns?.classes ? "noun-class-en.json" : ""}; build them with python3 scripts/build-panini-priors.py <nltk_data dir> (VerbNet 3 and WordNet 3.0 zips from nltk_data), or set KHORA_PRIORS_DIR` };
@@ -46,19 +49,20 @@ const MORPHY = [["s", ""], ["ses", "s"], ["ves", "f"], ["xes", "x"], ["zes", "z"
 const nounOf = (w, nouns) => { if (nouns[w] !== undefined) return nouns[w]; for (const [suf, rep] of MORPHY) if (w.endsWith(suf) && nouns[w.slice(0, -suf.length) + rep] !== undefined) return nouns[w.slice(0, -suf.length) + rep]; return undefined; };
 
 /** a coarse class of the filler: time, person, abstract, place, thing, clause, number, unknown */
-function nounClass(r, nouns) {
+function nounClass(r, nouns, fallback = null) {
   const u = r.upos;
   if (u === "PRON") return PERSONS.has(low(r)) ? "person" : "thing";
   if (u === "VERB" || u === "AUX") return "clause";
   if (u === "NUM") { const f = String(r.form ?? "").trim(), n = Number(f); return f.length === 4 && Number.isInteger(n) && String(n) === f && n >= 1000 && n <= 2099 ? "time" : "number"; } // a four-digit year, not language
   if (u !== "NOUN" && u !== "PROPN") return "unknown";
-  const c = nounOf(low(r), nouns);
+  let c = nounOf(low(r), nouns);
+  if (c === undefined && fallback) c = fallback(String(r.form ?? low(r)));
   if (c === undefined) return u === "PROPN" ? "person" : "unknown";
   return c;
 }
 
 /** paniniRolesOf(rows, { stem }) -> { roles: Map<id, label[]> } for one sentence's rows, or { gap } (a language with no table, or priors that are not here) */
-export function paniniRolesOf(rows, { stem = "eng", priors = null } = {}) {
+export function paniniRolesOf(rows, { stem = "eng", priors = null, nounFallback = null } = {}) {
   if (stem !== "eng") return { gap: "no_panini_table", language: stem, detail: `the Pāṇini-faithful role labeller has English tables only; ${stem} is a typed gap, not English by default` };
   const pr = priors ?? paniniPriors();
   if (pr.gap) return pr;
@@ -86,7 +90,7 @@ export function paniniRolesOf(rows, { stem = "eng", priors = null } = {}) {
   };
   const out = new Map();
   const decide = (r) => {
-    const d = String(r.deprel ?? ""), b = base(d), g = governor(r), cls = g.none ? [] : g.cls, passive = g.passive, nc = nounClass(r, pr.nouns), mk = marker(r), m0 = mk.length ? mk[0] : null;
+    const d = String(r.deprel ?? ""), b = base(d), g = governor(r), cls = g.none ? [] : g.cls, passive = g.passive, nc = nounClass(r, pr.nouns, nounFallback), mk = marker(r), m0 = mk.length ? mk[0] : null;
     if (b === "conj") { const hd = byId.get(r.head); return hd && out.has(hd.id) ? out.get(hd.id) : null; }
     if (d === "nsubj:pass" || d === "csubj:pass") return [L("karman", 1, "1.4.49", "rule", "expressed by the passive ending (2.3.1): nominative")];
     if (b === "nsubj" || b === "csubj") return [L("kartṛ", 1, "1.4.54", "rule", "the independent one; expressed by the active ending (2.3.1)")];
