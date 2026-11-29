@@ -154,7 +154,24 @@ export const MARKER_TABLES = Object.freeze({
   zh: Object.freeze({ case: Object.freeze(ZH_CASE), mark: Object.freeze(ZH_CASE), passiveAgent: null, giver: "karaka-map.mjs GROUND_PARTICLE_KARAKA (被 introduces the agent of a passive)" }),
 });
 const STEM_TABLE = { eng: "eng", en: "eng", zh: "zh", cmn: "zh", lzh: "zh", zho: "zh" };
-export const markerTableFor = (stem) => MARKER_TABLES[STEM_TABLE[String(stem ?? "").toLowerCase()]] ?? null;
+const _markerCache = new Map();
+export const markerTableFor = (stem) => {
+  const s = String(stem ?? "").toLowerCase();
+  if (_markerCache.has(s)) return _markerCache.get(s);
+  // 1. Hardcoded tables (hand-authored, high quality) take precedence
+  const hardcoded = MARKER_TABLES[STEM_TABLE[s]] ?? null;
+  if (hardcoded) { _markerCache.set(s, hardcoded); return hardcoded; }
+  // 2. Try priors (mechanically extracted from UD treebanks)
+  let fromPrior = null;
+  try {
+    const p = priorJson("marker-table-" + s + ".json");
+    if (p && p.case && p.mark) {
+      fromPrior = Object.freeze({ case: Object.freeze(p.case), mark: Object.freeze(p.mark), passiveAgent: p.passiveAgent ?? null, giver: p.giver ?? "prior" });
+    }
+  } catch (e) { /* no prior: fall through */ }
+  _markerCache.set(s, fromPrior);
+  return fromPrior;
+};
 
 const attr = (feats, key) => { if (!feats || feats === "_") return null; for (const p of String(feats).split("|")) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === key) return p.slice(i + 1); } return null; };
 const baseOf = (deprel) => { const d = String(deprel ?? ""); const i = d.indexOf(":"); return i < 0 ? d : d.slice(0, i); };
