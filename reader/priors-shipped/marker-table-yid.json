@@ -1,0 +1,33 @@
+{
+  "schema": "MarkerPrior@1",
+  "language": "Yiddish",
+  "iso": "yid",
+  "giver": "Universal Dependencies (mechanical extraction from deprel subtypes)",
+  "built": "2026-11-29",
+  "builtBy": "extract2.py",
+  "markers": 3,
+  "sentences": 2073,
+  "case": {
+    "פֿון": [
+      "kartṛ"
+    ],
+    "דורך": [
+      "kartṛ"
+    ],
+    "ביי": [
+      "kartṛ"
+    ]
+  },
+  "mark": {
+    "פֿון": [
+      "kartṛ"
+    ],
+    "דורך": [
+      "kartṛ"
+    ],
+    "ביי": [
+      "kartṛ"
+    ]
+  },
+  "passiveAgent": null
+}
