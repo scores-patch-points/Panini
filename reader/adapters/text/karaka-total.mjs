@@ -46,6 +46,9 @@
 //   6. the relation    -> the base UD relation's default
 // A language with no marker table reads markers as `no_marker_table:<stem>` (typed), never through English.
 
+import { priorJson } from "../../the-fold/prior-source.mjs";
+import { nounClassOfLemma } from "./panini-roles.mjs";
+
 export const KARAKAS = Object.freeze(["kartṛ", "karman", "karaṇa", "sampradāna", "apādāna", "adhikaraṇa", "kāla", "hetu", "prayojana"]);
 
 /** The closed label set with English aliases (the alias is a translation, never a second scheme). */
@@ -131,7 +134,7 @@ const ENG_CASE = {
   of: ["sambandha"],
 };
 const ENG_MARK = {
-  because: ["hetu"], since: ["kāla", "hetu"], as: ["kāla", "hetu"], if: ["hetu"], unless: ["hetu"],
+  because: ["hetu"], since: ["kāla", "hetu"], as: ["kriyāviśeṣaṇa"], if: ["hetu"], unless: ["hetu"],
   "in case": ["hetu"], when: ["kāla"], whenever: ["kāla"], while: ["kāla"], after: ["kāla"], before: ["kāla"],
   until: ["kāla"], till: ["kāla"], once: ["kāla"],
   "in order": ["prayojana"], "so that": ["prayojana"], "so as": ["prayojana"], to: ["prayojana"], lest: ["prayojana"],
@@ -156,6 +159,17 @@ export const markerTableFor = (stem) => MARKER_TABLES[STEM_TABLE[String(stem ?? 
 const attr = (feats, key) => { if (!feats || feats === "_") return null; for (const p of String(feats).split("|")) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === key) return p.slice(i + 1); } return null; };
 const baseOf = (deprel) => { const d = String(deprel ?? ""); const i = d.indexOf(":"); return i < 0 ? d : d.slice(0, i); };
 const low = (r) => String(r?.lemma ?? r?.form ?? "").toLowerCase();
+
+// a TIME noun tells an ambiguous locative-temporal marker ("in", "on", "at", …) its reading; the class is the shipped
+// WordNet first-sense prior (nounClassOfLemma carries WordNet's own plural morphology). NUM = a four-digit year (a form, not language).
+let _timeNouns = null;
+const timeNouns = () => { if (_timeNouns === null) _timeNouns = (priorJson("noun-class-en.json") ?? {}).classes ?? {}; return _timeNouns; };
+const isTimeNoun = (r) => {
+  const u = r?.upos;
+  if (u === "NUM") { const f = String(r.form ?? "").trim(); const n = Number(f); return f.length === 4 && Number.isInteger(n) && String(n) === f && n >= 1000 && n <= 2099; }
+  if (u !== "NOUN" && u !== "PROPN") return false;
+  return nounClassOfLemma(low(r), timeNouns()) === "time";
+};
 
 /**
  * karakaRows(rows, { stem }) — label every row of ONE sentence. Returns new row objects with:
@@ -212,6 +226,10 @@ export function karakaRows(rows, { stem = "eng" } = {}) {
           const cands = hit ? hit[0][hit[1]] : null;
           // ṣaṣṭhī (sambandha) is a relation between NOMINALS: on a verb's oblique the marker does not decide the role
           if (cands && cands[0] === "sambandha" && b !== "nmod") continue;
+          // a time noun under an ambiguous locative-temporal marker reads as time, not the locus (the band's first candidate)
+          if (cands && cands.length > 1 && cands[0] === "adhikaraṇa" && cands.includes("kāla") && isTimeNoun(r)) {
+            return { panini: "kāla", via: `marker:${hit[1]}:time-noun`, contested: cands.filter((c) => c !== "kāla") };
+          }
           if (cands) return { panini: cands[0], via: `marker:${hit[1]}`, contested: cands.length > 1 ? cands.slice(1) : null };
         }
         return { panini: b === "nmod" ? "sambandha" : UD_RELATIONS[b], via: `marker_unlisted:${ms.filter((m) => !m.joined).map((m) => m.phrase).join("+")}` };
