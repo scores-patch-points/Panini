@@ -231,11 +231,13 @@ const PRIORS = new URL("../../priors", import.meta.url).pathname;
 // on the machine that uses it into the local codec cache ($FOLD_UD_CODECS, else ~/.fold/ud-codecs) — janus scripts/vendor-ud-codec.mjs, run by
 // janus nl-eot.mjs on first use. This module reads both places as data; it never runs the vendoring (khora imports janus nowhere).
 export const codecCache = () => process.env.FOLD_UD_CODECS || join(homedir(), ".fold", "ud-codecs");
+// A STEM THE LANGUAGE GATE PLACES THAT IS NOT THE CODEC'S OWN CODE (found 2026-11-29, gǔ: the chat said "no reader" for both, and the codecs were on disk): the gate's Persian stem is the macrolanguage `fas` and its codec is
+// filed under `pes` (ud-parser-pes-persian-perdt); its Simplified Chinese stem is `cmn-hans` and the codec is `cmn` (ud-parser-cmn-chinese-gsdsimp, trained on the simplified treebank). Each alias is a file that exists.
+const CODE_ALIAS = Object.freeze({ fas: "pes", "cmn-hans": "cmn" });
 const codeOf = (lang) => {
   const s = String(lang ?? "").toLowerCase();
-  if (UD_PRIORS[s]) return UD_PRIORS[s].code;
-  if (/^[a-z]{3}$/.test(s)) return s;
-  return stemOf(s) ?? null;
+  const base = UD_PRIORS[s] ? UD_PRIORS[s].code : /^[a-z]{3}$/.test(s) || s === "cmn-hans" ? s : stemOf(s) ?? null;   // regex-ok: an ISO 639-3 code shape, not language
+  return base ? CODE_ALIAS[base] ?? base : null;
 };
 const findCodecFile = (dirs, pred) => { for (const d of dirs) { try { const f = readdirSync(d).find(pred); if (f) return join(d, f); } catch { /* an absent dir holds nothing */ } } return null; };
 const _codecManifests = new Map();
