@@ -378,6 +378,29 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
+  // what this reading does without, each a typed gap: an input the parser was TRAINED with and is not held (it still parses, worse), and an
+  // unfiled pack. An absent morphology prior is read-core.mjs's own gap (no_morphology), not repeated here
+  g.gaps = Object.freeze([
+    ...(file.meta?.lexicon && !lx ? [{ gap: "no_parser_lexicon", stem: code, detail: `unimorph-${code}-pos.json.gz absent: the tagger was trained with it and reads without it` }] : []),
+    ...(file.meta?.clusters && !cl ? [{ gap: "no_parser_clusters", stem: code, detail: `clusters-${code}.json.gz absent: the parser was trained with it and reads without it` }] : []),
+    ...(g.packGap ? [{ gap: "no_pack", stem: code, detail: g.packGap }] : []),
+  ]);
   if (!glossary) _loaded.set(id, g);
   return g;
+}
+
+// THE BARE READ, for any language with no codec: the words and where they stand, and nothing a parse would say. lemma = the form exactly (no
+// morphology, no lowercasing); upos and deprel "_" (UD's "unspecified"); head null (0 would claim the root). The cut is the language's own
+// tokenizer when it is held, else the Unicode word segmenter (giver: ICU), and the reader says which.
+/** bareReader(lang, { priors, shipped, cache }) → { rowsOf(text), cut: "ud-tokenizer" | "unicode-words" } */
+export async function bareReader(lang, { priors, shipped, cache = codecCache() } = {}) {
+  const code = codeOf(lang);
+  const file = code ? findCodecFile(dirsOf({ priors, shipped, cache }), (f) => f === `ud-tokenizer-${code}.json.gz`) : null;
+  let tok = null; if (file) { try { tok = loadTokenizer(await readJsonMaybeGz(file)); } catch { tok = null; } }
+  const words = tok ? (text) => tokenizeWith(tok, text) : (() => {
+    let seg; try { seg = new Intl.Segmenter(iso1Of(code) ?? code ?? "und", { granularity: "word" }); } catch { seg = new Intl.Segmenter("und", { granularity: "word" }); }
+    return (text) => [...seg.segment(String(text ?? ""))].filter((x) => x.segment.trim()).map((x) => ({ form: x.segment, start: x.index, end: x.index + x.segment.length }));
+  })();
+  const rowsOf = (text) => words(text).map((t, k) => ({ id: k + 1, form: t.form, lemma: t.form, upos: "_", feats: "", head: null, deprel: "_", start: t.start, end: t.end }));
+  return { rowsOf, cut: tok ? "ud-tokenizer" : "unicode-words" };
 }
