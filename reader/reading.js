@@ -52,9 +52,10 @@ async function aliasesFor(text, { language, lexicon }) {
   return { stem, aliases: c.aliases, report: { giver: c.giver, rows: c.rows, gap: c.gap, ...(c.settled ? { settled: c.settled } : {}) } };
 }
 
-// THE UNIVERSAL PARSE for a language (opt-in: `rows: true`). English reads through grammar-en (the language-neutral ud-parser with its English prior), any other
-// language through grammar-ud's loadGrammar (a UD parser per language, from the prior door); both are lazy, so a read that does not ask for rows loads neither. A
-// language with no parser is a typed gap, never English applied to it. The hook is what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
+// THE UNIVERSAL PARSE for a language (opt-in: `rows: true`). Every language, English among them, reads through grammar-ud's loadGrammar (a UD
+// parser and tokenizer per language, from the prior door and this machine's codec cache); it is lazy, so a read that does not ask for rows loads
+// none. A language with no codec is a typed gap that names the missing file, and the read goes on bare: never English applied to it. The hook is
+// what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
 const parsers = new Map();
 export async function rowsOfFor(stem) {
   if (parsers.has(stem)) return parsers.get(stem);
@@ -63,37 +64,40 @@ export async function rowsOfFor(stem) {
     // a pronunciation in brackets ("Mount Rainier ( ray-NEER)") breaks every parser and is no part of the sentence: it is cut out BEFORE the parse, here, with the parser, so the
     // reader's rows are those of the cleaned sentence and no layer above re-cleans (read-atoms.js::cleanText is the one cut; the entry's rows are keyed by it, see weft-atoms.js)
     const { cleanText } = await import("./organs/read-atoms.js");
-    // Languages with a grammar codec (eng) or a UD parser (san, grc, zh) get the slice.
-    // For eng: the slice uses the English smell model + English markers.
-    // For san/zh/grc: the slice uses the per-language smell model + markers, but
-    // particles are usually separate words (not fused), so the slice is a no-op
-    // unless a glued form is found. The giver is declared either way.
-    const hasSlice = ["eng", "san"].includes(stem);
-    // Load the clitic-slice proponent if the language has a smell model and markers (the slice is a revisable pressure: unnameable wholes pass through unchanged).
-  let sliceSentence = (t) => t;
-  if (["eng", "san"].includes(stem)) {
-    try {
-      const { loadModel, smell } = await import("./adapters/text/emergent-smell.mjs");
-      const markers = new Set(JSON.parse(await (await fetch(new URL(`./adapters/text/data/clitic-markers-${stem}.json`, import.meta.url))).text()));
-      const model = loadModel(stem);
-      const { proposeCut } = await import("./adapters/text/clitic-slice.mjs");
-      const smellFn = (form) => { try { return smell({ model, form }); } catch { return null; } };
-      sliceSentence = (t) => t.split(/(\s+)/).map((tok) => {
-        if (!tok.trim()) return tok;
-        const pc = proposeCut({ form: tok, smell: smellFn, markers });
-        if (!pc) return tok;
-        return pc.host + " " + pc.marker;
-      }).join("");
-    } catch (e) { /* model-missing or marker-missing: slice is a no-op */ }
-  }
-  if (stem === "eng") { const GE = await import("./adapters/text/grammar-en.js"), { recaseEnglish, markRecased } = await import("./adapters/text/recase.mjs");
-    // MECHANIC 3 (names without capitals): the capitals a message was typed without are restored from two givers with provenance BEFORE the parse (recase.mjs): the treebank's own
-    // casing and the Wikidata given names. A prior, never a verdict: a word the writer cased is left alone, and each row it changed says what was typed and which giver (row.recased).
-    p = { rowsOf: (t, o = {}) => { const c = recaseEnglish(cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return markRecased(GE.rowsOf(c.text), c.changes, c.candidates); }, by: GE.READER ?? "grammar-en", claimsOf: (t, rows) => GE.claimsOf(t, rows) }; }
-  // the language's codec, committed or vendored on this machine (grammar-ud.js reads both); a pointed-at codec not yet vendored names its source
-  // the codec is looked for in the SAME priors home every other prior comes from (prior-source.mjs: KHORA_PRIORS_DIR, janus, ...), not in grammar-ud's own default (native/priors, a link that dangles or points at a stand-in):
-  // otherwise a language janus holds a codec for was reported as "no codec filed", a false typed gap
-  else { const code = iso1Of(stem) ?? stem, { loadGrammar, codecStatus } = await import("./adapters/text/grammar-ud.js"), home = (await import("./the-fold/prior-source.mjs")).priorsHome().dir, opts = home ? { priors: home } : {}, g = await loadGrammar(code, opts); p = g ? { rowsOf: (t) => g.rowsOf(cleanText(sliceSentence(t)).text), by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows) } : { gap: codecStatus(stem, opts).why ?? `no UD parser is filed for ${stem}` }; }  } catch (e) { p = { gap: `parser for ${stem} did not load: ${String(e?.message ?? e).slice(0, 80)}` }; }
+    // THE CLITIC SLICE (adapters/text/clitic-slice.mjs), kept only where nothing else cuts clitics. English had it until 2026-11-30: its codec's
+    // tokenizer cuts clitics itself, and on UD_English-EWT dev the slice changed 1 sentence of 2001 and no token's score, while moving byte offsets
+    let sliceSentence = (t) => t;
+    if (stem === "san") {
+      try {
+        const { loadModel, smell } = await import("./adapters/text/emergent-smell.mjs");
+        const markers = new Set(JSON.parse(await (await fetch(new URL(`./adapters/text/data/clitic-markers-${stem}.json`, import.meta.url))).text()));
+        const model = loadModel(stem);
+        const { proposeCut } = await import("./adapters/text/clitic-slice.mjs");
+        const smellFn = (form) => { try { return smell({ model, form }); } catch { return null; } };
+        sliceSentence = (t) => t.split(/(\s+)/).map((tok) => {
+          if (!tok.trim()) return tok;
+          const pc = proposeCut({ form: tok, smell: smellFn, markers });
+          if (!pc) return tok;
+          return pc.host + " " + pc.marker;
+        }).join("");
+      } catch (e) { /* model-missing or marker-missing: slice is a no-op */ }
+    }
+    // the language's codec, committed, shipped or vendored on this machine (grammar-ud.js reads all three through the prior door); a pointed-at
+    // codec not yet vendored names its source
+    const code = iso1Of(stem) ?? stem, { loadGrammar, codecStatus } = await import("./adapters/text/grammar-ud.js"), g = await loadGrammar(code);
+    if (!g) p = { gap: codecStatus(stem).why ?? `no UD parser is filed for ${stem}` };
+    else {
+      let rowsOf = (t) => g.rowsOf(cleanText(sliceSentence(t)).text);
+      // MECHANIC 3 (names without capitals), for a language whose pack declares a recaser: the capitals a message was typed without are restored from givers with provenance BEFORE the
+      // parse (recase.mjs: the treebank's own casing and the Wikidata given names). A prior, never a verdict: a word the writer cased is left alone, and each row it changed says what
+      // was typed and which giver (row.recased).
+      if (g.recaser) {
+        const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`);
+        rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text), c.changes, c.candidates); };
+      }
+      p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows) };
+    }
+  } catch (e) { p = { gap: `parser for ${stem} did not load: ${String(e?.message ?? e).slice(0, 80)}` }; }
   // a held parser is kept for the process; a gap is not, so a codec vendored after the first ask is read by the next one
   // Wire the Pāṇinian relations into the parse rows, read over the WHOLE sentence (karaka-total.mjs): every row gets
   // `panini` (one label of a closed set, never null), `karaka` (one of the nine, or null for a non-kāraka relation or an
@@ -151,7 +155,7 @@ export async function readerFor(text, { thread = null, known = null } = {}) {
   const p = await rowsOfFor(lang.language);
   // A CODEC THAT IS CATALOGUED BUT NOT INSTALLED IS NOT "NO CODEC" (found 2026-11-29): a treebank whose licence forbids redistribution is pointed at in janus priors/ud-codecs.json and built on the machine that uses it
   // (janus scripts/vendor-ud-codec.mjs <code>). Saying "no codec" for it tells the user nothing can be done; the gap says what is missing and the command that fills it.
-  if (p.gap) { const { codecStatus } = await import("./adapters/text/grammar-ud.js"), cs = codecStatus(lang.language, { priors: (await import("./the-fold/prior-source.mjs")).priorsHome().dir });
+  if (p.gap) { const { codecStatus } = await import("./adapters/text/grammar-ud.js"), cs = codecStatus(lang.language);
     if (cs.pointed && !cs.held) return { rows: [], language: lang.language, evidence: lang.evidence, gap: { gap: "codec_not_vendored", language: lang.language, evidence: gapEvidence, detail: cs.why, licence: cs.licence, source: cs.source, readable: lang.readable, knownToEnglish: lang.knownToEnglish } }; }
   if (p.gap) return { rows: [], language: lang.language, evidence: lang.evidence, gap: { gap: "no_codec", language: lang.language, evidence: gapEvidence, detail: p.gap, readable: lang.readable, knownToEnglish: lang.knownToEnglish } };
   return { rows: p.rowsOf(text, { known }) ?? [], language: lang.language, evidence: lang.evidence, parseBy: p.by, gap: null };

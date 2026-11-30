@@ -4,7 +4,7 @@
 //   readAtoms({ text, lang, title, previous, grammar, pack, same, lookup, corefModel, producer, chooser, filter, keysOf })
 //     → { atoms, forms, entities, mentions, claims, rows, unread, page, spanMap, cuts }
 //   readPage({ sentences, from, ...same }) → [{ atoms, … }] one per sentence from `from`, the page resolved ONCE (entity ids stable across the page)
-//   grammar: { rowsOf(text), claimsOf(text, rows) } (grammar-en.js, or grammar-ud.js's loadGrammar)
+//   grammar: { rowsOf(text), claimsOf(text, rows) } (grammar-ud.js's loadGrammar, for any language)
 import { resolvePage } from "./coref.js";
 import { resolveWithModel } from "./coref-learned.js";
 import { atomize, realize } from "./atoms.js";

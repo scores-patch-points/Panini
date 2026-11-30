@@ -40,7 +40,7 @@ function tokenizerFromContractions(dir, code) {
   return { hyphenClitics, mwt, source: `contractions-${code}.json (ContractionPrior@1)` };
 }
 // THE LEXICON THE PRIOR WAS TRAINED WITH (2026-11-28, PREREG-ROUND35; opt-in `{ lexicon: true }`). A parser prior's meta names the lexicon its tagger was trained with (English: priors/unimorph-eng-pos.json.gz) and its recorded scores
-// were measured with it. This loader read the prior WITHOUT it (the canonical read's adapters/text/grammar-en.js loads it), so the fold's rows came from a tagger missing an input it was fitted to. With the option the lexicon is
+// were measured with it. This loader read the prior WITHOUT it (the canonical read's adapters/text/grammar-ud.js loads it), so the fold's rows came from a tagger missing an input it was fitted to. With the option the lexicon is
 // loaded from the same prior home when the meta names one and the file is there; when it is named and absent the grammar says so (`lexiconGap`), never silently.
 export async function grammarFor(code = "eng", { clitics = false, lexicon = false } = {}) {
   if (lexicon) { const key = `${code}\u0000lexicon${clitics ? "\u0000clitics" : ""}`; if (MODELS.has(key)) return MODELS.get(key); const base = await grammarFor(code, { clitics }); if (base.gap) return base;
