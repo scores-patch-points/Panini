@@ -122,6 +122,10 @@ export function toEot(sent, { language = null, source = null } = {}) {
     return h;
   };
 
+  // THE ROLE TRAVELS WITH THE RELATION. A row a role labeller has read (karaka-total.mjs: `panini`, `karaka`, `karakaVia`, `karakaContested`) keeps
+  // those on its arc or marker, because the role is what the relation MEANS where the deprel is only what this treebank calls it. A row with no
+  // role carries no field at all (an unlabelled record is exactly what it was), and no role is ever derived here.
+  const roleOf = (t) => (t.panini ? { panini: t.panini, karaka: t.karaka ?? null, ...(t.karakaVia ? { karakaVia: t.karakaVia } : {}), ...(t.karakaContested ? { karakaContested: [...t.karakaContested] } : {}) } : {});
   const nodes = [];
   const byKey = new Map();
   for (const t of sent.tokens) {
@@ -139,13 +143,13 @@ export function toEot(sent, { language = null, source = null } = {}) {
     const headKey = t.head ? key.get(t.head) : null;
     if (isAbsorbed(t)) {
       const hostKey = t.head ? key.get(hostOf(t)) : null;
-      const m = { key: key.get(t.id), lemma: t.lemma, upos: t.upos, rel: t.deprel, cell: rel?.cell ?? null, feats: typeFeats(t.feats, key.get(t.id)), attachedTo: headKey };
+      const m = { key: key.get(t.id), lemma: t.lemma, upos: t.upos, rel: t.deprel, cell: rel?.cell ?? null, feats: typeFeats(t.feats, key.get(t.id)), attachedTo: headKey, ...roleOf(t) };
       markers.push(m);
       const host = hostKey ? byKey.get(hostKey) : null;
       if (host) host.markers.push(m.key);
       continue;
     }
-    arcs.push({ from: headKey, to: key.get(t.id), rel: t.deprel, cell: rel?.cell ?? null });
+    arcs.push({ from: headKey, to: key.get(t.id), rel: t.deprel, cell: rel?.cell ?? null, ...roleOf(t) });
   }
   // WHAT THE MEANING LAYER DOES NOT HOLD IS SAID, NOT HIDDEN (spec 5a, RC10). Enhanced dependencies (column 9: a control or shared subject, a
   // conjunct's own arguments) and empty nodes (an elided predicate) are in the annotation and in the surface layer, but arcs here are the
@@ -177,8 +181,9 @@ export function annotationFromMeaning(record) {
   const featStr = (fs) => serializeFeats(fs.map((f) => [f.name, f.value]));
   for (const n of record.meaning.nodes) rows.push({ key: n.key, lemma: n.lemma, upos: n.upos, feats: featStr(n.feats), head: null, deprel: null });
   const row = new Map(rows.map((r) => [r.key, r]));
-  for (const a of record.meaning.arcs) { const r = row.get(a.to); if (r) { r.head = a.from; r.deprel = a.rel; } }
-  for (const m of record.meaning.markers) rows.push({ key: m.key, lemma: m.lemma, upos: m.upos, feats: featStr(m.feats), head: m.attachedTo, deprel: m.rel });
+  const roleOf = (x) => (x.panini ? { panini: x.panini, karaka: x.karaka ?? null, ...(x.karakaVia ? { karakaVia: x.karakaVia } : {}), ...(x.karakaContested ? { karakaContested: [...x.karakaContested] } : {}) } : {});
+  for (const a of record.meaning.arcs) { const r = row.get(a.to); if (r) { r.head = a.from; r.deprel = a.rel; Object.assign(r, roleOf(a)); } }
+  for (const m of record.meaning.markers) rows.push({ key: m.key, lemma: m.lemma, upos: m.upos, feats: featStr(m.feats), head: m.attachedTo, deprel: m.rel, ...roleOf(m) });
   return rows;
 }
 
