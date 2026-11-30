@@ -38,3 +38,14 @@ test("a UniMorph file becomes the form → parts-of-speech map the tagger reads"
   assert.equal(lex.get("boils"), "N|V");
   assert.equal(lex.get("boil"), "N|V");
 });
+
+test("punctuation is a leaf and never the root, whatever the model learned", () => {
+  // trained on trees that break the rule on purpose ("." heads the sentence): the decoder must still not build one
+  const bad = [S(["go", "VERB", 2, "dep"], [".", "PUNCT", 0, "root"]), S(["stop", "VERB", 2, "dep"], [".", "PUNCT", 0, "root"])];
+  const m = U.loadModel(U.train(Array(20).fill(bad).flat(), { iterations: 3, folds: 2, tagIterations: 3, seed: "punct" }));
+  const rows = U.analyse(m, ["go", "."]);
+  assert.deepEqual(rows.map((r) => [r.upos, r.head]), [["VERB", 0], ["PUNCT", 1]]); // the arc's label stays the model's own
+  for (const r of U.analyseK(m, ["go", "."], 3)) assert.notEqual(r.rows.find((x) => x.head === 0).upos, "PUNCT");
+  // a sentence that is nothing but punctuation still gets its one root
+  assert.equal(U.analyse(m, ["."]).filter((r) => r.head === 0).length, 1);
+});
