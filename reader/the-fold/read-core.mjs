@@ -392,7 +392,7 @@ export function readWith(text, { address = null, category = null, language = nul
   const cuts = splitSentences(norm, { abbreviations: abbr.set, ...(extraTerminatorsFor(stem) ? { extraTerminators: extraTerminatorsFor(stem) } : {}) }).map((x) => ({ text: x.text, offset: x.offset }));
   const sentences = cuts.map((c, order) => ({ text: c.text, offset: raw(c.offset), order }));
   // THE PARSE, handed in by the surface (opt-in; nothing here loads a parser, so this module stays page-safe). `rowsOf(sentenceText)` returns that sentence's
-  // dependency rows (UD: id, form, lemma, upos, feats, head, deprel) from whatever universal parser the surface holds (reading.js hands in grammar-en / grammar-ud
+  // dependency rows (UD: id, form, lemma, upos, feats, head, deprel) from whatever universal parser the surface holds (reading.js hands in grammar-ud
   // by the language this read decided). The rows ride the entry beside the sentences they parse, so a layer above (atoms, the stage) reads the ONE parse and the
   // one cut instead of cutting and parsing again. A sentence the parser cannot read is a typed gap on the entry, never a silent hole.
   let parsed = null;
