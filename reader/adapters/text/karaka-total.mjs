@@ -149,11 +149,32 @@ const ZH_CASE = {
   "為了": ["prayojana"], "为了": ["prayojana"], "的": ["sambandha"],
 };
 
+// Ancient Greek: the prepositions and subordinators, keyed by lemma. A DRAFT (2026-11-30), hand-made, NOT ratified and NOT checked against the book:
+// Pāṇini's role definitions (as for English above) applied to the Greek words, following the standard senses in Smyth, Greek Grammar (prepositions;
+// final, causal, temporal and conditional clauses), written from memory. A preposition whose sense changes with its case lists its senses in order.
+// Measured on UD_Ancient_Greek-PROIEL dev gold rows (EXPLORATORY, 2026-11-30, one run, 1,019 sentences): participants given one of the nine roles
+// 3,113 of 3,912 (79.6%) -> 4,017 of 4,113 (97.7%); unlisted marker uses 949 -> 52. Coverage, not correctness: no gold roles were scored.
+// It takes precedence over the one-marker prior native/priors-shipped/marker-table-grc.json, which is left in place for its builder to replace.
+const GRC_CASE = {
+  "ἐν": ["adhikaraṇa", "kāla"], "εἰς": ["karman", "adhikaraṇa"], "ἐκ": ["apādāna"], "ἀπό": ["apādāna"],
+  "πρός": ["sampradāna", "karman"], "ἐπί": ["adhikaraṇa", "kāla"], "κατά": ["adhikaraṇa"], "περί": ["adhikaraṇa"],
+  "παρά": ["apādāna", "adhikaraṇa"], "μετά": ["karaṇa", "kāla"], "σύν": ["karaṇa"], "διά": ["hetu", "karaṇa"],
+  "ὑπό": ["kartṛ", "adhikaraṇa"], "ὑπέρ": ["prayojana", "adhikaraṇa"], "ἕνεκα": ["hetu", "prayojana"],
+  "πρό": ["kāla", "adhikaraṇa"], "ἕως": ["kāla"], "ἄχρι": ["kāla"], "μέχρι": ["kāla"], "ἀνά": ["adhikaraṇa"],
+  "ἐνώπιον": ["adhikaraṇa"], "ἔμπροσθεν": ["adhikaraṇa"], "ὀπίσω": ["adhikaraṇa"], "ἔξω": ["adhikaraṇa"], "ἅμα": ["kāla"],
+};
+const GRC_MARK = {
+  "ἵνα": ["prayojana"], "ὅπως": ["prayojana"], "μήποτε": ["prayojana"], "εἰ": ["hetu"], "ἐάν": ["hetu"],
+  "ἐπεί": ["hetu", "kāla"], "ἐπειδή": ["hetu", "kāla"], "διότι": ["hetu"], "ὅτε": ["kāla"], "ὅταν": ["kāla"],
+  "ἕως": ["kāla"], "πρίν": ["kāla"], "ὡς": ["kriyāviśeṣaṇa"],
+};
+
 export const MARKER_TABLES = Object.freeze({
+  grc: Object.freeze({ case: Object.freeze(GRC_CASE), mark: Object.freeze(GRC_MARK), passiveAgent: "ὑπό", giver: "DRAFT, unratified: Pāṇini's roles applied to Greek prepositions and subordinators, senses after Smyth (from memory)" }),
   eng: Object.freeze({ case: Object.freeze(ENG_CASE), mark: Object.freeze(ENG_MARK), passiveAgent: "by", giver: "Pāṇini 1.4.24-45, 2.3.23, 3.3.10 applied to English function words; senses per CGEL ch. 7-8" }),
   zh: Object.freeze({ case: Object.freeze(ZH_CASE), mark: Object.freeze(ZH_CASE), passiveAgent: null, giver: "karaka-map.mjs GROUND_PARTICLE_KARAKA (被 introduces the agent of a passive)" }),
 });
-const STEM_TABLE = { eng: "eng", en: "eng", zh: "zh", cmn: "zh", lzh: "zh", zho: "zh" };
+const STEM_TABLE = { grc: "grc", eng: "eng", en: "eng", zh: "zh", cmn: "zh", lzh: "zh", zho: "zh" };
 const _markerCache = new Map();
 export const markerTableFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
