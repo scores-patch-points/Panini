@@ -54,8 +54,9 @@ async function aliasesFor(text, { language, lexicon }) {
 
 // THE UNIVERSAL PARSE for a language (opt-in: `rows: true`). Every language, English among them, reads through grammar-ud's loadGrammar (a UD
 // parser and tokenizer per language, from the prior door and this machine's codec cache); it is lazy, so a read that does not ask for rows loads
-// none. A language with no codec is a typed gap that names the missing file, and the read goes on bare: never English applied to it. The hook is
-// what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
+// none. A language with no codec is a typed gap that names the missing file, and its rows are BARE (grammar-ud.js bareReader: the words, no
+// parse, `by: "bare"`): never English applied to it. A caller that reads `gap` sees no parse; a parser that does read lists on `gaps` what it
+// reads without. The hook is what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
 const parsers = new Map();
 export async function rowsOfFor(stem) {
   if (parsers.has(stem)) return parsers.get(stem);
@@ -84,9 +85,12 @@ export async function rowsOfFor(stem) {
     }
     // the language's codec, committed, shipped or vendored on this machine (grammar-ud.js reads all three through the prior door); a pointed-at
     // codec not yet vendored names its source
-    const code = iso1Of(stem) ?? stem, { loadGrammar, codecStatus } = await import("./adapters/text/grammar-ud.js"), g = await loadGrammar(code);
-    if (!g) p = { gap: codecStatus(stem).why ?? `no UD parser is filed for ${stem}` };
-    else {
+    const code = iso1Of(stem) ?? stem, { loadGrammar, codecStatus, bareReader } = await import("./adapters/text/grammar-ud.js"), g = await loadGrammar(code);
+    if (!g) {
+      // no claimsOf: a claim needs a parse, and a caller asking for claims gets the gap
+      const bare = await bareReader(stem);
+      p = { gap: codecStatus(stem).why ?? `no UD parser is filed for ${stem}`, by: "bare", cut: bare.cut, rowsOf: (t) => bare.rowsOf(cleanText(sliceSentence(t)).text) };
+    } else {
       let rowsOf = (t) => g.rowsOf(cleanText(sliceSentence(t)).text);
       // MECHANIC 3 (names without capitals), for a language whose pack declares a recaser: the capitals a message was typed without are restored from givers with provenance BEFORE the
       // parse (recase.mjs: the treebank's own casing and the Wikidata given names). A prior, never a verdict: a word the writer cased is left alone, and each row it changed says what
@@ -97,6 +101,8 @@ export async function rowsOfFor(stem) {
       }
       p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows) };
     }
+    // the priors this read does without, by name (no `gaps` field when it has them all)
+    const gaps = [...priorsFor(stem).gaps, ...(g?.gaps ?? [])]; if (gaps.length) p.gaps = gaps;
   } catch (e) { p = { gap: `parser for ${stem} did not load: ${String(e?.message ?? e).slice(0, 80)}` }; }
   // a held parser is kept for the process; a gap is not, so a codec vendored after the first ask is read by the next one
   // Wire the Pāṇinian relations into the parse rows, read over the WHOLE sentence (karaka-total.mjs): every row gets
@@ -183,10 +189,12 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   }
   // THE ONE DOOR (2026-11-18): this front door reads with the SAME canonical options as read-process.mjs::readToWeft (pronoun presence, name ruling, case-marked clauses, declension), so a caller who
   // enters here gets the canonical read, not a weaker one. A caller's own readerOptions win; `readerOptions: { pronounPresence: null }` turns the rung off. native/tests/one-door.test.mjs holds the two doors equal.
-  const w = await readCore(text, { declension: canonicalDeclension, ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf ? { rowsOf: parser.rowsOf } : {}) });
+  // bare rows are not a parse: the entry's `parse` holds parsed sentences only, so a gap parser's rows are not handed in
+  const w = await readCore(text, { declension: canonicalDeclension, ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf && !parser.gap ? { rowsOf: parser.rowsOf } : {}) });
   assertPrimed(w, { allowDegraded: opts.allowDegraded === true });
   if (!w.aliasReport?.nonPersonal) noteMissingRuling(w, opts.readerOptions ?? {});
   if (parser?.gap) (w.gaps ??= []).push({ gap: "no_parser", stem, detail: parser.gap });
+  for (const g of parser?.gaps ?? []) if (!(w.gaps ??= []).some((x) => x.gap === g.gap)) w.gaps.push(g);
   if (parser?.paniniWiktGap) (w.gaps ??= []).push({ gap: parser.paniniWiktGap.gap, stem, detail: parser.paniniWiktGap.detail });
   if (parser?.paniniGap) (w.gaps ??= []).push({ gap: parser.paniniGap.gap, stem, detail: parser.paniniGap.detail });
   if (parser?.by && w.parse) w.parseBy = parser.by;
