@@ -63,6 +63,8 @@ import { tokenEvents, surpriseCut } from "./surprise-gate.mjs";
 import { applyPolarity, readGates, nestedClauses, scopePolarity } from "./read-quality.mjs";
 import { priorJson, priorGeneration } from "./prior-source.mjs";
 import { figuresOf } from "../adapters/text/figure-period.en.js";
+import { toEot } from "../kernel/eot-rich.js";
+import { codecLoaded } from "./eot-codecs.mjs";
 import { rolesFor, nullSubjectsFor } from "../adapters/text/case-marked-clauses.js";
 import { competencyOf } from "../adapters/text/language-competency.js";
 import { proformsOfParse } from "../adapters/text/gender-from-corpus.js";
@@ -341,7 +343,7 @@ export function declensionOrgansFor(option, { stem, pr, discoverReferents: disco
  * synchronous read cannot ask, so an async caller asks first (reading.js::readDocument does) and hands its report in as
  * `aliasReport`, which rides the entry. A short source is a typed skip, a reader failure a typed error — never silent.
  */
-export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 200, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, referents = false, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
+export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 200, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = false, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
   // `readerOptions.formUsage` is the cast's own, not an organ of the reader, so it is taken out before the reader is assembled: the
   // treebank's measured use of a capitalised form the text never writes lower-case (adapters/text/form-usage.js). A caller's own
   // wins; null turns it off.
@@ -360,11 +362,30 @@ export function readWith(text, { address = null, category = null, language = nul
   for (const g of pr.gaps ?? []) gaps.push(g);
   const abbr = abbreviationsFor(str, { priors: pr, aliases, abbreviations });
   const empty = { schema: "WeftEntry@4", address, category, bytes, readCharacters: 0, vocabulary: null, cast: [], heard: [], edges: [], clauses: null, quality: null, surprise: null, sentences: [], pronouns: [], language: languageRead, abbreviations: { n: abbr.n, prior: abbr.prior, derived: abbr.derived, aliases: abbr.aliases, dotted: abbr.dotted }, aliasReport: aliasReport ?? null, gaps, error: null, ms: 0 };
+  // EVERY READ IS EOT (THE-ISTHMUS.md): each sentence of every read becomes an EOT record, whatever its length and whether or not the caller asked for parser rows.
+  // The floor below (`minCharacters`) is about relations and the cast only. What cannot become EOT says why in a typed gap; a language that was not placed is never
+  // read as another one.
+  const eotOf = (list, parsedRows = null) => {
+    const codec = eotRowsOf ?? rowsOf ?? codecLoaded(stem);
+    const none = (why) => { gaps.push({ gap: "no_eot", stem, detail: why }); return []; };
+    if (languageRead.source !== "declared" && languageRead.source !== "heard") return none(`the language was not placed (source: ${languageRead.source}); a default is not a codec`);
+    if (typeof codec !== "function") return none("no codec was handed in and none is loaded in this process: read through reading.js::readDocument, which loads it");
+    const out = [];
+    list.forEach((s, order) => {
+      try {
+        const rows = (parsedRows && codec === rowsOf ? parsedRows[order]?.rows : null) ?? codec(s.text);
+        if (!Array.isArray(rows) || !rows.length || rows.every((r) => r.deprel === "_")) { none(`sentence ${order}: no parse`); return; }
+        const lines = rows.map((r) => [r.id, r.form, r.lemma, r.upos, "_", r.feats || "_", r.head ?? 0, r.deprel, "_", "_"].join("\t"));
+        out.push({ ...toEot({ tokens: rows, sentId: `${address ?? "read"}.${order}`, text: s.text, lines }, { language: stem, source: address }), order, offset: s.offset });
+      } catch (e) { none(`sentence ${order}: ${String(e?.message ?? e).slice(0, 80)}`); }
+    });
+    return out;
+  };
   if (str.trim().length < minCharacters) {
     // too short to read for relations, but its sentences are still cut the one way
     const raw0 = toRawOffsets(str);
     const sentences = splitSentences(str, { abbreviations: abbr.set, ...(extraTerminatorsFor(stem) ? { extraTerminators: extraTerminatorsFor(stem) } : {}) }).map((x, order) => ({ text: x.text, offset: raw0(x.offset), order }));
-    return { ...empty, sentences, skipped: "too_short" };
+    return { ...empty, eot: eotOf(sentences), sentences, skipped: "too_short" };
   }
   const t0 = Date.now();
   let out = null, chunks = [], err = null, R = null, claims, declensionReport = null, surfaceOptions = null;
@@ -638,6 +659,7 @@ export function readWith(text, { address = null, category = null, language = nul
     ...(speakerBindings ? { speakerBindings } : {}),
     // OPT-IN (features.figures): the money figures of the document with the period and sign each is about, as atoms with addresses (adapters/text/figure-period.en.js); absent, the entry is exactly what it was
     ...(features.figures ? { figures: stem === "eng" ? figuresOf(str, { sentences, timePrior: priorJson("time-prior.json") }) : { figures: [], gaps: [{ gap: "figures_english_only", detail: `the period binder reads English; this read is ${stem}` }] } } : {}),
+    eot: eotOf(sentences, parsed),
     ...(parsed ? { parse: parsed } : {}),
     // the pro-forms the GRAMMAR binds to each name in its own clause (reflexives, possessives), read off the rows' FEATS
     // (gender-from-corpus.js, the rows half): capacity `proform-agreement`, woven per being as kind `proform`
