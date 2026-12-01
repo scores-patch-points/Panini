@@ -1,0 +1,382 @@
+[
+ {
+  "code": "afr",
+  "treebank": "UD_Afrikaans-AfriBooms",
+  "train": "af_afribooms-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "c50b6bc89ed9d644f5bca1dcc99290e14cd98264079f0feb6fd05ec22dfa2f91",
+  "bytes": 17331
+ },
+ {
+  "code": "bel",
+  "treebank": "UD_Belarusian-HSE",
+  "train": "be_hse-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "d893a934a33ee310c713fceaa74fc526afa59fcb70ab8d445a9487f0f45b3b50",
+  "bytes": 187321
+ },
+ {
+  "code": "cat",
+  "treebank": "UD_Catalan-AnCora",
+  "train": "ca_ancora-ud-train.conllu",
+  "licence": "CC BY 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "bc2f1f3496bbf79a77fc9725975412d1642f8c87c4231892cbe73eaaab5a6ae0",
+  "bytes": 157990
+ },
+ {
+  "code": "ces",
+  "treebank": "UD_Czech-CAC",
+  "train": "cs_cac-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "293e83a8945084b4f7d0722c16f4f917a0d78287951430fe4a54563252e6593c",
+  "bytes": 196464
+ },
+ {
+  "code": "cym",
+  "treebank": "UD_Welsh-CCG",
+  "train": "cy_ccg-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "9e21f424cd057b41d448204c06f08900b2a4551e4d82f769ab684b24d10ee39c",
+  "bytes": 8459
+ },
+ {
+  "code": "dan",
+  "treebank": "UD_Danish-DDT",
+  "train": "da_ddt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "3adf94ebffe3617c1eb018d17d79045bd4b5fcfa42e66cccb2d65ac05e9400de",
+  "bytes": 50308
+ },
+ {
+  "code": "eng",
+  "treebank": "UD_English-EWT",
+  "train": "en_ewt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "ff305bc3696ad6ee23e3eb95c39336572a1fc676ffff6601731fcd9a066ab928",
+  "bytes": 99040
+ },
+ {
+  "code": "fao",
+  "treebank": "UD_Faroese-FarPaHC",
+  "train": "fo_farpahc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "ec63955db7fa5c8d5786bd4d39e11c3d3b85c02efbf05db8896fe242952181b5",
+  "bytes": 17393
+ },
+ {
+  "code": "fin",
+  "treebank": "UD_Finnish-TDT",
+  "train": "fi_tdt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "c71ae761d2ef9d6ab8530ef0e24bd82a708c548530d7d8274a08f63abff79856",
+  "bytes": 152213
+ },
+ {
+  "code": "gla",
+  "treebank": "UD_Scottish_Gaelic-ARCOSG",
+  "train": "gd_arcosg-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "f5e225adb2d73e3987510f45b37dd9215b27f1f974f12d93a11f88ac20799748",
+  "bytes": 13112
+ },
+ {
+  "code": "gle",
+  "treebank": "UD_Irish-IDT",
+  "train": "ga_idt-ud-train.conllu",
+  "licence": "CC BY-SA 3.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "0e0824554632ddf51e2616b34eda2f24d7c271982933fd3e92c9f37fb41baed7",
+  "bytes": 24987
+ },
+ {
+  "code": "glv",
+  "treebank": "UD_Manx-Cadhan",
+  "train": "gv_cadhan-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "3435f06b921548b1d8f13b0b7ccd2076a1e357a1df7085a4f7d6a95fc4b97413",
+  "bytes": 4161
+ },
+ {
+  "code": "hat",
+  "treebank": "UD_Haitian_Creole-Adolphe",
+  "train": "ht_adolphe-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "c6ebb94d9b2e14c6a92c48ee054633ee9b3d6523899468c3cf8da9cf865a72e5",
+  "bytes": 22703
+ },
+ {
+  "code": "hrv",
+  "treebank": "UD_Croatian-SET",
+  "train": "hr_set-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "420b921cfd9f2361a4aa0650da1f7b343f7a4277d87996a3d5a902b8e0ae0897",
+  "bytes": 83013
+ },
+ {
+  "code": "hye",
+  "treebank": "UD_Armenian-ArmTDP",
+  "train": "hy_armtdp-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "2f60cd8069340126b50768ba20dfc672e35c516b09d79b1de0bc97be40b554c7",
+  "bytes": 77389
+ },
+ {
+  "code": "ind",
+  "treebank": "UD_Indonesian-GSD",
+  "train": "id_gsd-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "2a1e9e6fc0b880834804cb2f259bba34c0165bef00ffd78dfb313546ce1307f6",
+  "bytes": 54436
+ },
+ {
+  "code": "kat",
+  "treebank": "UD_Georgian-GLC",
+  "train": "ka_glc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "915806ff16fd753cff53dd171f36e501d178dda6842e62b11e586cace279da02",
+  "bytes": 24469
+ },
+ {
+  "code": "kaz",
+  "treebank": "UD_Kazakh-KTB",
+  "train": "kk_ktb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "545d54c6588b526903eb1645c68783ca5480aa87e4ef7d71f205301497cf019d",
+  "bytes": 2173
+ },
+ {
+  "code": "kir",
+  "treebank": "UD_Kyrgyz-KTMU",
+  "train": "ky_ktmu-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "b06e7ee96cc4a59780cfd64784ab6dfecc9e4bf13578c566e9611aea3b886ef4",
+  "bytes": 16557
+ },
+ {
+  "code": "koi",
+  "treebank": "UD_Komi_Permyak-UH",
+  "train": "koi_uh-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "1ea82a72b4d053a0329102b1f2640cbd599b52e11f5e7c809f9e799ad2de8ff2",
+  "bytes": 1271
+ },
+ {
+  "code": "kor",
+  "treebank": "UD_Korean-Kaist",
+  "train": "ko_kaist-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "697f139dcdecea1c6ca0e57fbb305bc68abad38b8a09add03a11d7b28a94ffbb",
+  "bytes": 384781
+ },
+ {
+  "code": "lav",
+  "treebank": "UD_Latvian-LVTB",
+  "train": "lv_lvtb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "549d1964d3b9efd7f72cd0f4e24b73bd1aaa8c5763e15752165d742a37cd9ed3",
+  "bytes": 258510
+ },
+ {
+  "code": "lit",
+  "treebank": "UD_Lithuanian-ALKSNIS",
+  "train": "lt_alksnis-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "6774b66eaf3d2d521354fdd6145c6ed1575766ce613f38c0f6618ca9eca3b396",
+  "bytes": 57376
+ },
+ {
+  "code": "mar",
+  "treebank": "UD_Marathi-CMUPAN",
+  "train": "mr_cmupan-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "6f75f814aaab0ff710cc391543d4fa804056fb6ae67bad34db9d8b122042c48b",
+  "bytes": 65294
+ },
+ {
+  "code": "mlt",
+  "treebank": "UD_Maltese-MUDT",
+  "train": "mt_mudt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "b28488ca77449a880241373ac9dd3bd01497736f5c29ee2691a800f7d2f3ad0c",
+  "bytes": 28351
+ },
+ {
+  "code": "nds",
+  "treebank": "UD_Low_Saxon-LSDC",
+  "train": "nds_lsdc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "8fb2da3a39d13cc8fe5f0fc3eaddf85909fdbda95c42d0d970875341ad7bd2d1",
+  "bytes": 15658
+ },
+ {
+  "code": "nld",
+  "treebank": "UD_Dutch-LassySmall",
+  "train": "nl_lassysmall-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "286729978f35d8bea8cabc203c48d0545025f62318bfea0486545d997dc48daa",
+  "bytes": 97685
+ },
+ {
+  "code": "pcm",
+  "treebank": "UD_Naija-NSC",
+  "train": "pcm_nsc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "16d09c914a62b76c0a2ee5c89edcf6f00757e8cc20c2565b7918f89738113af0",
+  "bytes": 35097
+ },
+ {
+  "code": "ron",
+  "treebank": "UD_Romanian-Nonstandard",
+  "train": "ro_nonstandard-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "b60229362c3994cc39efefba95c255c69821f8a5b3d6e15977cffdb577c1ed37",
+  "bytes": 292449
+ },
+ {
+  "code": "san",
+  "treebank": "UD_Sanskrit-Vedic",
+  "train": "sa_vedic-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "8591b8d7e8820c55cc3b0cf5ba95c81bcb3eea97d0f18c96306bb5ae877c381f",
+  "bytes": 171628
+ },
+ {
+  "code": "slk",
+  "treebank": "UD_Slovak-SNK",
+  "train": "sk_snk-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "7419b083dfc13e6413efc7e07ae217ff8a762d00edddfd5848d57803038b3447",
+  "bytes": 82946
+ },
+ {
+  "code": "slv",
+  "treebank": "UD_Slovenian-SSJ",
+  "train": "sl_ssj-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "f4c67368d8a1c4c52e2bd84bda975692b964be58abdb420e71d623d5366dd26c",
+  "bytes": 131217
+ },
+ {
+  "code": "sms",
+  "treebank": "UD_Skolt_Sami-Giellagas",
+  "train": "sms_giellagas-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "fe2844fce4698000215dd05a9bf1ce85de1ec28eab607a55819376326e327d5a",
+  "bytes": 1277
+ },
+ {
+  "code": "tel",
+  "treebank": "UD_Telugu-MTG",
+  "train": "te_mtg-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "402ee508514cf1a57398e4427a00a0e0a8f7a30c02355e42181ff69e030b0728",
+  "bytes": 10339
+ },
+ {
+  "code": "tha",
+  "treebank": "UD_Thai-TUD",
+  "train": "th_tud-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "b1c9e62c238477f9716d5bd83262e2f99bb3a270a62df81b69d778505131d100",
+  "bytes": 53533
+ },
+ {
+  "code": "wol",
+  "treebank": "UD_Wolof-WTB",
+  "train": "wo_wtb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "5de60b6f744aa2c1852559615eeb9be126cc3678592f12f49bd54ba3156296db",
+  "bytes": 28802
+ },
+ {
+  "code": "wuu",
+  "treebank": "UD_Shanghainese-ShUD",
+  "train": "wuu_shud-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "3f22dde488b6180f7559c337a838086817eb33539f95a0f8faaa6d9401cf9d29",
+  "bytes": 12165
+ },
+ {
+  "code": "ydd",
+  "treebank": "UD_Yiddish-YiTB",
+  "train": "yi_yitb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "ac7ddbc4dc39a76226d0da9997ed49c227d0171b01274cb4a70b0d8fbfc99c14",
+  "bytes": 15391
+ }
+]

@@ -1,0 +1,23 @@
+# Pāṇini
+
+Per-language grammar tables learned from treebanks: which verbal features a word takes **in its place in the parse** (VerbForm, Mood, Tense, Voice, Aspect), so a plain past tense is read as a finite verb and not as a participle.
+(The repo name is ASCII; the name is Pāṇini, after the grammarian of the kāraka roles.)
+
+**Does:** builds `tables/ud-featctx-<code>.json.gz` from each language's own treebank train file (`scripts/build-featctx.mjs`); decides which tables may be published by the treebank's licence (`scripts/release-featctx.mjs` → `MANIFEST.json` with sha256); holds the tables.
+**Doesn't:** read text. The reader is Zenodotus (`native/adapters/text/feature-place.js`, called from `ud-parser.js`), which loads a table from its priors dirs, `$FOLD_FEATCTX_DIR`, or fetches it once from `$FOLD_FEATCTX_URL` into its codec cache, checking the sha256. No table: the language is read as before, and that is a typed gap.
+
+## Measured (UD test split, 28 languages with a table and ≥ 20 finite sentences)
+Finite main verb found 0.847 → 0.863; English 0.771 → 0.943. Eight languages better by more than 2 points, two worse (Faroese, Kazakh, about 5 points each). A back-off by place alone was tried and dropped: it made verbs finite that were not. 29 held parsers have no table (no treebank train file on the build machine).
+
+## Licence and attribution
+Every table here is counts derived from a UD treebank licensed **CC BY-SA** (3.0 or 4.0); the tables are therefore released under CC BY-SA 4.0, with attribution to the treebanks named in `MANIFEST.json` (`treebank`, `licence`, `licenceFrom`). A table whose treebank licence is non-commercial, no-derivatives, or unknown is withheld by `release-featctx.mjs` and named.
+
+## Rebuild
+```
+UD_TREEBANKS=<dir of UD_* treebanks> KHORA_PRIORS_DIR=<dir with ud-parser-*.json.gz> ZENODOTUS=<checkout> node scripts/build-featctx.mjs [codes]
+UD_TREEBANKS=... node scripts/release-featctx.mjs <out dir>
+```
+
+## The UD bank (planned home)
+`bank/` holds the manifests of the Universal Dependencies treebanks the build machine keeps (`INVENTORY.tsv`: language, treebank, sentences, tokens, licence; `PROVENANCE*.tsv`: where each came from). The treebanks themselves (2.8 GB; about 37 are non-commercial) are NOT committed: they are fetched from the UD releases into `$UD_TREEBANKS`, and only those whose licence allows derived data feed a published table.
+Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `english-parser`, `grammar-packs`, `feature-place`) still live in Zenodotus, which about 137 files import. Moving them here is a separate, larger change.
