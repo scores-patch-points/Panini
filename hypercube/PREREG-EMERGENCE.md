@@ -45,3 +45,10 @@ P1 is `PREREG-CALIBRATION.md` unchanged, run after these, on the units the ladde
 
 ## Not claimed
 That the gold is the truth of structure (UD is one annotation); that 38 treebank languages stand for languages in general (they are a convenience sample, many Indo-European); that emergence from letters says anything about how a person learns.
+
+## Amendment 2026-12-01, before the first run (harness build, rungs 1 and 2 only)
+Three rules were made exact so they can be run; nothing here was chosen after seeing a result, and rungs 3 and 4 are not built yet.
+1. **Context orders (rung 1).** "Up to the longest substring that repeats" is set by duplicated lines, not by structure, and is unbounded. The orders run from 1 to **ceil(log_A N)**, A the number of distinct letters in the train text and N its length in letters: beyond that order almost every context is unique. Derived from the data; no number typed in.
+2. **Ant passes (rung 1).** The number of passes is max(1, orders - 2) (the prereg's "two less than the number of orders"). In pass 1 every ant deposits a unit of trail at each boundary peak of its own order; before each later pass all trail is halved (the typed-in half), and an ant then deposits only at its peaks that lie within one letter of a gap holding trail. The final boundaries are the local peaks of the trail (above zero).
+3. **Which types are clustered (rung 2).** Agglomeration over all types is cubic. The types clustered are the **ceil(sqrt(T))** most frequent, T the number of train tokens (derived); the share of test tokens that lie in them is reported as coverage, and V-measure is scored on those tokens. The "predicted units" second condition of rung 2 is **not built in this version** and is reported as not run.
+Everything else stands as written. The sentence-boundary strings: each sentence is its own string; gold boundaries are between UD tokens (PUNCT tokens and punctuation letters removed from both text and gold; a multi-word token is one unit).
