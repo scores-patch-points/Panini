@@ -102,6 +102,15 @@ export function refuseUnlessFull({ door, stem, used, allowDegraded = false }) {
   const missing = capacitiesFor(stem).filter((c) => !used.includes(c));
   if (missing.length && !allowDegraded) { const { chatterDir } = dirs(); GATE.record(ROOT, { door, addr: "refused", degraded: false, chatterDir, writer: "khora", capacities: { available: capacitiesFor(stem), used } }); }
 }
+/** recordWork({ writer, what, body }) -> the entry, or null when there is no pharos to write to (gate off, or a page). The one function every repo's little log of work calls (pharos lib/gate.mjs `work`); a caller
+ *  that must not lose the line (an audit trail) says so itself when this returns null. A write that fails throws, as every write at this gate does. */
+export function recordWork({ writer, what, body = {} }) {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1") return null;
+  assertPharos();
+  if (typeof GATE.work !== "function") return null;   // an older pharos without work(): the caller keeps its own record and says so
+  const { pharosDir, chatterDir } = dirs();
+  return GATE.work(ROOT, { writer, what, body, pharosDir, chatterDir });
+}
 export function recordAct({ door, text, stem, parse = null, used, body = {}, allowDegraded = false }) {
   if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1") return null;
   assertPharos();
