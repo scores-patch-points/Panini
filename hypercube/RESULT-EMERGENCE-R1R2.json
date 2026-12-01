@@ -1,0 +1,2738 @@
+{
+ "prereg": "hypercube/PREREG-EMERGENCE.md (amended b191a2f)",
+ "summary": {
+  "languages": 38,
+  "R1_A_beatsNull": 38,
+  "R1_A_shuffledBeatsNull": 15,
+  "R1_B_beatsNull": 38,
+  "R1_B_shuffledBeatsNull": 22,
+  "R1_B_beatsA": 4,
+  "R2_beatsNull": 35,
+  "R2_beatsFrequency": 35,
+  "R2_both": 35,
+  "R2_shuffledBeatsNull": 1,
+  "bar": "27 of 38 (sign test p = 0.0069, corrected for six tests)"
+ },
+ "languages": [
+  {
+   "code": "afr",
+   "treebank": "UD_Afrikaans-AfriBooms",
+   "trainFile": "af_afribooms-ud-train.conllu",
+   "testFile": "af_afribooms-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 164385,
+   "testSentences": 425,
+   "testGaps": 48086,
+   "A": {
+    "f1": 0.621,
+    "predicted": 15748,
+    "null95": 0.2395,
+    "nullMedian": 0.2343,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2165,
+     "null95": 0.2338,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.5825,
+    "predicted": 16560,
+    "null95": 0.2439,
+    "nullMedian": 0.2382,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2253,
+     "null95": 0.227,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 8763,
+   "M": 176,
+   "T": 30748,
+   "coverage": 0.5768,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.6697,
+    "null95": 0.4256,
+    "frequencyBaseline": 0.2665,
+    "shuffledWordOrder": 0.1564,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0036
+     ],
+     [
+      4,
+      0.5382
+     ],
+     [
+      8,
+      0.615
+     ],
+     [
+      16,
+      0.6709
+     ],
+     [
+      32,
+      0.7195
+     ]
+    ]
+   },
+   "seconds": 7
+  },
+  {
+   "code": "bel",
+   "treebank": "UD_Belarusian-HSE",
+   "trainFile": "be_hse-ud-train.conllu",
+   "testFile": "be_hse-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 1347491,
+   "testSentences": 1029,
+   "testGaps": 85251,
+   "A": {
+    "f1": 0.4675,
+    "predicted": 27503,
+    "null95": 0.2017,
+    "nullMedian": 0.1972,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1915,
+     "null95": 0.1953,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4372,
+    "predicted": 30716,
+    "null95": 0.2076,
+    "nullMedian": 0.2037,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2207,
+     "null95": 0.1856,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 12110,
+   "M": 470,
+   "T": 220000,
+   "coverage": 0.352,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.4295,
+    "null95": 0.267,
+    "frequencyBaseline": 0.2774,
+    "shuffledWordOrder": 0.1826,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0.178
+     ],
+     [
+      8,
+      0.1945
+     ],
+     [
+      16,
+      0.4293
+     ],
+     [
+      32,
+      0.6333
+     ]
+    ]
+   },
+   "seconds": 25
+  },
+  {
+   "code": "cat",
+   "treebank": "UD_Catalan-AnCora",
+   "trainFile": "ca_ancora-ud-train.conllu",
+   "testFile": "ca_ancora-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 1721109,
+   "testSentences": 1838,
+   "testGaps": 237983,
+   "A": {
+    "f1": 0.6215,
+    "predicted": 76650,
+    "null95": 0.2554,
+    "nullMedian": 0.2531,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2477,
+     "null95": 0.2469,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5737,
+    "predicted": 75851,
+    "null95": 0.2545,
+    "nullMedian": 0.2521,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2159,
+     "null95": 0.2385,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 49602,
+   "M": 610,
+   "T": 371495,
+   "coverage": 0.6545,
+   "oracleK": 12,
+   "R2": {
+    "v": 0.4632,
+    "null95": 0.229,
+    "frequencyBaseline": 0.2298,
+    "shuffledWordOrder": 0.0401,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0008
+     ],
+     [
+      4,
+      0.3878
+     ],
+     [
+      8,
+      0.456
+     ],
+     [
+      16,
+      0.5431
+     ],
+     [
+      32,
+      0.6154
+     ]
+    ]
+   },
+   "seconds": 85
+  },
+  {
+   "code": "ces",
+   "treebank": "UD_Czech-CAC",
+   "trainFile": "cs_cac-ud-train.conllu",
+   "testFile": "cs_cac-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 2321708,
+   "testSentences": 616,
+   "testGaps": 53582,
+   "A": {
+    "f1": 0.5421,
+    "predicted": 17263,
+    "null95": 0.2205,
+    "nullMedian": 0.2157,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2133,
+     "null95": 0.2144,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4855,
+    "predicted": 18179,
+    "null95": 0.2244,
+    "nullMedian": 0.2192,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2565,
+     "null95": 0.2085,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 8682,
+   "M": 638,
+   "T": 405972,
+   "coverage": 0.4409,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.3617,
+    "null95": 0.221,
+    "frequencyBaseline": 0.234,
+    "shuffledWordOrder": 0.0492,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0068
+     ],
+     [
+      4,
+      0.2751
+     ],
+     [
+      8,
+      0.3605
+     ],
+     [
+      16,
+      0.5173
+     ],
+     [
+      32,
+      0.5166
+     ]
+    ]
+   },
+   "seconds": 35
+  },
+  {
+   "code": "cym",
+   "treebank": "UD_Welsh-CCG",
+   "trainFile": "cy_ccg-ud-train.conllu",
+   "testFile": "cy_ccg-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 110171,
+   "testSentences": 953,
+   "testGaps": 63689,
+   "A": {
+    "f1": 0.5517,
+    "predicted": 20848,
+    "null95": 0.2694,
+    "nullMedian": 0.2647,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2701,
+     "null95": 0.2591,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5433,
+    "predicted": 21963,
+    "null95": 0.2746,
+    "nullMedian": 0.27,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2934,
+     "null95": 0.2502,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 14145,
+   "M": 160,
+   "T": 25513,
+   "coverage": 0.5334,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.4546,
+    "null95": 0.2927,
+    "frequencyBaseline": 0.2248,
+    "shuffledWordOrder": 0.1667,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0045
+     ],
+     [
+      4,
+      0.3021
+     ],
+     [
+      8,
+      0.3957
+     ],
+     [
+      16,
+      0.4899
+     ],
+     [
+      32,
+      0.5426
+     ]
+    ]
+   },
+   "seconds": 12
+  },
+  {
+   "code": "dan",
+   "treebank": "UD_Danish-DDT",
+   "trainFile": "da_ddt-ud-train.conllu",
+   "testFile": "da_ddt-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 341060,
+   "testSentences": 559,
+   "testGaps": 42273,
+   "A": {
+    "f1": 0.5994,
+    "predicted": 14017,
+    "null95": 0.2469,
+    "nullMedian": 0.2413,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2007,
+     "null95": 0.2359,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.569,
+    "predicted": 14787,
+    "null95": 0.2516,
+    "nullMedian": 0.2455,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2323,
+     "null95": 0.229,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 8008,
+   "M": 264,
+   "T": 69207,
+   "coverage": 0.5518,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.5339,
+    "null95": 0.2542,
+    "frequencyBaseline": 0.1792,
+    "shuffledWordOrder": 0.1073,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0022
+     ],
+     [
+      4,
+      0.019
+     ],
+     [
+      8,
+      0.2704
+     ],
+     [
+      16,
+      0.5561
+     ],
+     [
+      32,
+      0.5779
+     ]
+    ]
+   },
+   "seconds": 8
+  },
+  {
+   "code": "eng",
+   "treebank": "UD_English-EWT",
+   "trainFile": "en_ewt-ud-train.conllu",
+   "testFile": "en_ewt-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 795460,
+   "testSentences": 1838,
+   "testGaps": 93543,
+   "A": {
+    "f1": 0.6652,
+    "predicted": 29830,
+    "null95": 0.2558,
+    "nullMedian": 0.2519,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2224,
+     "null95": 0.2459,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.63,
+    "predicted": 31333,
+    "null95": 0.2604,
+    "nullMedian": 0.2567,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2494,
+     "null95": 0.2398,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 19473,
+   "M": 422,
+   "T": 177504,
+   "coverage": 0.6141,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.5156,
+    "null95": 0.2289,
+    "frequencyBaseline": 0.2128,
+    "shuffledWordOrder": 0.0711,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0021
+     ],
+     [
+      4,
+      0.2852
+     ],
+     [
+      8,
+      0.3693
+     ],
+     [
+      16,
+      0.5362
+     ],
+     [
+      32,
+      0.55
+     ]
+    ]
+   },
+   "seconds": 22
+  },
+  {
+   "code": "fao",
+   "treebank": "UD_Faroese-FarPaHC",
+   "trainFile": "fo_farpahc-ud-train.conllu",
+   "testFile": "fo_farpahc-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 78187,
+   "testSentences": 301,
+   "testGaps": 31266,
+   "A": {
+    "f1": 0.7042,
+    "predicted": 10089,
+    "null95": 0.2726,
+    "nullMedian": 0.2661,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2396,
+     "null95": 0.2585,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.6886,
+    "predicted": 10286,
+    "null95": 0.2745,
+    "nullMedian": 0.2681,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2706,
+     "null95": 0.245,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 7085,
+   "M": 137,
+   "T": 18688,
+   "coverage": 0.5853,
+   "oracleK": 12,
+   "R2": {
+    "v": 0.605,
+    "null95": 0.3802,
+    "frequencyBaseline": 0.2618,
+    "shuffledWordOrder": 0.1635,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0.4593
+     ],
+     [
+      8,
+      0.53
+     ],
+     [
+      16,
+      0.6136
+     ],
+     [
+      32,
+      0.6074
+     ]
+    ]
+   },
+   "seconds": 5
+  },
+  {
+   "code": "fin",
+   "treebank": "UD_Finnish-TDT",
+   "trainFile": "fi_tdt-ud-train.conllu",
+   "testFile": "fi_tdt-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 1026963,
+   "testSentences": 1542,
+   "testGaps": 128015,
+   "A": {
+    "f1": 0.453,
+    "predicted": 42880,
+    "null95": 0.1879,
+    "nullMedian": 0.185,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1682,
+     "null95": 0.1846,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4177,
+    "predicted": 45766,
+    "null95": 0.1914,
+    "nullMedian": 0.1883,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.189,
+     "null95": 0.1775,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 16357,
+   "M": 373,
+   "T": 138568,
+   "coverage": 0.3431,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.2676,
+    "null95": 0.2357,
+    "frequencyBaseline": 0.2066,
+    "shuffledWordOrder": 0.1583,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0036
+     ],
+     [
+      4,
+      0.0319
+     ],
+     [
+      8,
+      0.1454
+     ],
+     [
+      16,
+      0.2713
+     ],
+     [
+      32,
+      0.4744
+     ]
+    ]
+   },
+   "seconds": 20
+  },
+  {
+   "code": "gla",
+   "treebank": "UD_Scottish_Gaelic-ARCOSG",
+   "trainFile": "gd_arcosg-ud-train.conllu",
+   "testFile": "gd_arcosg-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 264453,
+   "testSentences": 531,
+   "testGaps": 39815,
+   "A": {
+    "f1": 0.5532,
+    "predicted": 12592,
+    "null95": 0.2653,
+    "nullMedian": 0.26,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2617,
+     "null95": 0.2608,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5155,
+    "predicted": 13033,
+    "null95": 0.2698,
+    "nullMedian": 0.2639,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2438,
+     "null95": 0.2504,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 8790,
+   "M": 249,
+   "T": 61840,
+   "coverage": 0.6541,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.4411,
+    "null95": 0.2358,
+    "frequencyBaseline": 0.1897,
+    "shuffledWordOrder": 0.0941,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.1755
+     ],
+     [
+      4,
+      0.3291
+     ],
+     [
+      8,
+      0.3794
+     ],
+     [
+      16,
+      0.4454
+     ],
+     [
+      32,
+      0.5197
+     ]
+    ]
+   },
+   "seconds": 7
+  },
+  {
+   "code": "gle",
+   "treebank": "UD_Irish-IDT",
+   "trainFile": "ga_idt-ud-train.conllu",
+   "testFile": "ga_idt-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 422609,
+   "testSentences": 445,
+   "testGaps": 39960,
+   "A": {
+    "f1": 0.591,
+    "predicted": 12622,
+    "null95": 0.2611,
+    "nullMedian": 0.2552,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2548,
+     "null95": 0.2501,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5558,
+    "predicted": 13175,
+    "null95": 0.2652,
+    "nullMedian": 0.2596,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2497,
+     "null95": 0.2429,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 8548,
+   "M": 295,
+   "T": 86882,
+   "coverage": 0.5752,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.5197,
+    "null95": 0.2654,
+    "frequencyBaseline": 0.2193,
+    "shuffledWordOrder": 0.1305,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.3045
+     ],
+     [
+      4,
+      0.4097
+     ],
+     [
+      8,
+      0.4969
+     ],
+     [
+      16,
+      0.519
+     ],
+     [
+      32,
+      0.566
+     ]
+    ]
+   },
+   "seconds": 9
+  },
+  {
+   "code": "glv",
+   "treebank": "UD_Manx-Cadhan",
+   "trainFile": "gv_cadhan-ud-train.conllu",
+   "testFile": "gv_cadhan-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 32755,
+   "testSentences": 1164,
+   "testGaps": 30625,
+   "A": {
+    "f1": 0.5657,
+    "predicted": 10358,
+    "null95": 0.2702,
+    "nullMedian": 0.2638,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2324,
+     "null95": 0.2618,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.5792,
+    "predicted": 10441,
+    "null95": 0.2713,
+    "nullMedian": 0.2647,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.215,
+     "null95": 0.2407,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": true,
+   "gold": 6619,
+   "M": 89,
+   "T": 7837,
+   "coverage": 0.5594,
+   "oracleK": 11,
+   "R2": {
+    "v": 0.602,
+    "null95": 0.3565,
+    "frequencyBaseline": 0.2157,
+    "shuffledWordOrder": 0.1759,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.2453
+     ],
+     [
+      4,
+      0.3647
+     ],
+     [
+      8,
+      0.5585
+     ],
+     [
+      16,
+      0.6181
+     ],
+     [
+      32,
+      0.6472
+     ]
+    ]
+   },
+   "seconds": 5
+  },
+  {
+   "code": "hat",
+   "treebank": "UD_Haitian_Creole-Adolphe",
+   "trainFile": "ht_adolphe-ud-train.conllu",
+   "testFile": "ht_adolphe-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 180803,
+   "testSentences": 440,
+   "testGaps": 31895,
+   "A": {
+    "f1": 0.7225,
+    "predicted": 10679,
+    "null95": 0.3062,
+    "nullMedian": 0.2997,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2835,
+     "null95": 0.2951,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.6694,
+    "predicted": 10815,
+    "null95": 0.308,
+    "nullMedian": 0.3017,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.201,
+     "null95": 0.2793,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 8666,
+   "M": 225,
+   "T": 50202,
+   "coverage": 0.7891,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.568,
+    "null95": 0.2408,
+    "frequencyBaseline": 0.2134,
+    "shuffledWordOrder": 0.0713,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0014
+     ],
+     [
+      4,
+      0.3118
+     ],
+     [
+      8,
+      0.5642
+     ],
+     [
+      16,
+      0.5693
+     ],
+     [
+      32,
+      0.6313
+     ]
+    ]
+   },
+   "seconds": 7
+  },
+  {
+   "code": "hrv",
+   "treebank": "UD_Croatian-SET",
+   "trainFile": "hr_set-ud-train.conllu",
+   "testFile": "hr_set-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 743673,
+   "testSentences": 1136,
+   "testGaps": 117037,
+   "A": {
+    "f1": 0.5332,
+    "predicted": 37103,
+    "null95": 0.2261,
+    "nullMedian": 0.2226,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2283,
+     "null95": 0.2242,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5198,
+    "predicted": 38488,
+    "null95": 0.2289,
+    "nullMedian": 0.2255,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.226,
+     "null95": 0.2105,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 20085,
+   "M": 367,
+   "T": 134332,
+   "coverage": 0.4239,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.4839,
+    "null95": 0.29,
+    "frequencyBaseline": 0.2183,
+    "shuffledWordOrder": 0.1124,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0038
+     ],
+     [
+      4,
+      0.2225
+     ],
+     [
+      8,
+      0.4818
+     ],
+     [
+      16,
+      0.4851
+     ],
+     [
+      32,
+      0.5391
+     ]
+    ]
+   },
+   "seconds": 23
+  },
+  {
+   "code": "hye",
+   "treebank": "UD_Armenian-ArmTDP",
+   "trainFile": "hy_armtdp-ud-train.conllu",
+   "testFile": "hy_armtdp-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 419836,
+   "testSentences": 591,
+   "testGaps": 53004,
+   "A": {
+    "f1": 0.4761,
+    "predicted": 17133,
+    "null95": 0.2081,
+    "nullMedian": 0.2028,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1938,
+     "null95": 0.2034,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4505,
+    "predicted": 18483,
+    "null95": 0.2125,
+    "nullMedian": 0.2079,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2136,
+     "null95": 0.1933,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 7837,
+   "M": 259,
+   "T": 66803,
+   "coverage": 0.3066,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.3841,
+    "null95": 0.2708,
+    "frequencyBaseline": 0.2563,
+    "shuffledWordOrder": 0.2261,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0864
+     ],
+     [
+      4,
+      0.1016
+     ],
+     [
+      8,
+      0.1429
+     ],
+     [
+      16,
+      0.3886
+     ],
+     [
+      32,
+      0.5564
+     ]
+    ]
+   },
+   "seconds": 11
+  },
+  {
+   "code": "ind",
+   "treebank": "UD_Indonesian-GSD",
+   "trainFile": "id_gsd-ud-train.conllu",
+   "testFile": "id_gsd-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 488088,
+   "testSentences": 556,
+   "testGaps": 58430,
+   "A": {
+    "f1": 0.5459,
+    "predicted": 19282,
+    "null95": 0.2203,
+    "nullMedian": 0.2157,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2109,
+     "null95": 0.2155,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4905,
+    "predicted": 20448,
+    "null95": 0.2241,
+    "nullMedian": 0.2196,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2167,
+     "null95": 0.2055,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 9355,
+   "M": 287,
+   "T": 81808,
+   "coverage": 0.4523,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.4441,
+    "null95": 0.2446,
+    "frequencyBaseline": 0.1868,
+    "shuffledWordOrder": 0.0787,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0075
+     ],
+     [
+      4,
+      0.0171
+     ],
+     [
+      8,
+      0.2426
+     ],
+     [
+      16,
+      0.4431
+     ],
+     [
+      32,
+      0.4733
+     ]
+    ]
+   },
+   "seconds": 12
+  },
+  {
+   "code": "kat",
+   "treebank": "UD_Georgian-GLC",
+   "trainFile": "ka_glc-ud-train.conllu",
+   "testFile": "ka_glc-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 244576,
+   "testSentences": 481,
+   "testGaps": 59970,
+   "A": {
+    "f1": 0.3944,
+    "predicted": 19953,
+    "null95": 0.181,
+    "nullMedian": 0.1765,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1601,
+     "null95": 0.1784,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.3668,
+    "predicted": 19834,
+    "null95": 0.1809,
+    "nullMedian": 0.1762,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1748,
+     "null95": 0.1742,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 7202,
+   "M": 176,
+   "T": 30726,
+   "coverage": 0.2301,
+   "oracleK": 12,
+   "R2": {
+    "v": 0.3819,
+    "null95": 0.354,
+    "frequencyBaseline": 0.3047,
+    "shuffledWordOrder": 0.2043,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0102
+     ],
+     [
+      4,
+      0.2489
+     ],
+     [
+      8,
+      0.3103
+     ],
+     [
+      16,
+      0.4118
+     ],
+     [
+      32,
+      0.5337
+     ]
+    ]
+   },
+   "seconds": 10
+  },
+  {
+   "code": "kaz",
+   "treebank": "UD_Kazakh-KTB",
+   "trainFile": "kk_ktb-ud-train.conllu",
+   "testFile": "kk_ktb-ud-test.conllu",
+   "K": 2,
+   "trainLetters": 2364,
+   "testSentences": 1041,
+   "testGaps": 48235,
+   "A": {
+    "f1": 0.4021,
+    "predicted": 16656,
+    "null95": 0.2086,
+    "nullMedian": 0.2036,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2425,
+     "null95": 0.2024,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.4016,
+    "predicted": 11632,
+    "null95": 0.1863,
+    "nullMedian": 0.1801,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.15,
+     "null95": 0.1622,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 6944,
+   "M": 21,
+   "T": 405,
+   "coverage": 0.0343,
+   "oracleK": 12,
+   "R2": {
+    "v": 0.6909,
+    "null95": 0.7611,
+    "frequencyBaseline": 0.7449,
+    "shuffledWordOrder": 0.676,
+    "beatsNull": false,
+    "beatsFrequency": false,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.2766
+     ],
+     [
+      4,
+      0.603
+     ],
+     [
+      8,
+      0.6697
+     ],
+     [
+      16,
+      0.7384
+     ],
+     [
+      32,
+      0.7968
+     ]
+    ]
+   },
+   "seconds": 7
+  },
+  {
+   "code": "kir",
+   "treebank": "UD_Kyrgyz-KTMU",
+   "trainFile": "ky_ktmu-ud-train.conllu",
+   "testFile": "ky_ktmu-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 74291,
+   "testSentences": 1214,
+   "testGaps": 66051,
+   "A": {
+    "f1": 0.4745,
+    "predicted": 21636,
+    "null95": 0.1962,
+    "nullMedian": 0.1919,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1857,
+     "null95": 0.1911,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4781,
+    "predicted": 22380,
+    "null95": 0.1982,
+    "nullMedian": 0.1938,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.176,
+     "null95": 0.1806,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": true,
+   "gold": 8959,
+   "M": 103,
+   "T": 10579,
+   "coverage": 0.2212,
+   "oracleK": 7,
+   "R2": {
+    "v": 0.2864,
+    "null95": 0.201,
+    "frequencyBaseline": 0.2146,
+    "shuffledWordOrder": 0.1661,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.033
+     ],
+     [
+      4,
+      0.0771
+     ],
+     [
+      8,
+      0.2965
+     ],
+     [
+      16,
+      0.468
+     ]
+    ]
+   },
+   "seconds": 11
+  },
+  {
+   "code": "koi",
+   "treebank": "UD_Komi_Permyak-UH",
+   "trainFile": "koi_uh-ud-train.conllu",
+   "testFile": "koi_uh-ud-test.conllu",
+   "K": 2,
+   "trainLetters": 931,
+   "testSentences": 106,
+   "testGaps": 3509,
+   "A": {
+    "f1": 0.3518,
+    "predicted": 1188,
+    "null95": 0.2454,
+    "nullMedian": 0.2263,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2103,
+     "null95": 0.238,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.2806,
+    "predicted": 743,
+    "null95": 0.2134,
+    "nullMedian": 0.1881,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1431,
+     "null95": 0.2062,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 597,
+   "M": 14,
+   "T": 191,
+   "coverage": 0.0484,
+   "oracleK": 2,
+   "R2": {
+    "v": 0,
+    "null95": 1,
+    "frequencyBaseline": 0.0668,
+    "shuffledWordOrder": 1,
+    "beatsNull": false,
+    "beatsFrequency": false,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0.3028
+     ],
+     [
+      8,
+      0.6018
+     ]
+    ]
+   },
+   "seconds": 1
+  },
+  {
+   "code": "kor",
+   "treebank": "UD_Korean-Kaist",
+   "trainFile": "ko_kaist-ud-train.conllu",
+   "testFile": "ko_kaist-ud-test.conllu",
+   "K": 2,
+   "trainLetters": 808694,
+   "testSentences": 2285,
+   "testGaps": 77203,
+   "A": {
+    "f1": 0.6061,
+    "predicted": 28077,
+    "null95": 0.3304,
+    "nullMedian": 0.3264,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.3118,
+     "null95": 0.2996,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5585,
+    "predicted": 21433,
+    "null95": 0.2909,
+    "nullMedian": 0.2865,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1926,
+     "null95": 0.1713,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 22857,
+   "M": 514,
+   "T": 263344,
+   "coverage": 0.2609,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.3011,
+    "null95": 0.1453,
+    "frequencyBaseline": 0.1093,
+    "shuffledWordOrder": 0.0566,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.2057
+     ],
+     [
+      4,
+      0.2166
+     ],
+     [
+      8,
+      0.2243
+     ],
+     [
+      16,
+      0.3073
+     ],
+     [
+      32,
+      0.3826
+     ]
+    ]
+   },
+   "seconds": 31
+  },
+  {
+   "code": "lav",
+   "treebank": "UD_Latvian-LVTB",
+   "trainFile": "lv_lvtb-ud-train.conllu",
+   "testFile": "lv_lvtb-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 1267202,
+   "testSentences": 2351,
+   "testGaps": 174537,
+   "A": {
+    "f1": 0.5613,
+    "predicted": 55269,
+    "null95": 0.2156,
+    "nullMedian": 0.2131,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2343,
+     "null95": 0.2105,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5277,
+    "predicted": 54970,
+    "null95": 0.2156,
+    "nullMedian": 0.2128,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1724,
+     "null95": 0.2061,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 28034,
+   "M": 462,
+   "T": 213322,
+   "coverage": 0.4015,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.2484,
+    "null95": 0.2163,
+    "frequencyBaseline": 0.1765,
+    "shuffledWordOrder": 0.0603,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0025
+     ],
+     [
+      4,
+      0.0081
+     ],
+     [
+      8,
+      0.1894
+     ],
+     [
+      16,
+      0.2578
+     ],
+     [
+      32,
+      0.4114
+     ]
+    ]
+   },
+   "seconds": 44
+  },
+  {
+   "code": "lit",
+   "treebank": "UD_Lithuanian-ALKSNIS",
+   "trainFile": "lt_alksnis-ud-train.conllu",
+   "testFile": "lt_alksnis-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 209615,
+   "testSentences": 657,
+   "testGaps": 64734,
+   "A": {
+    "f1": 0.5005,
+    "predicted": 20799,
+    "null95": 0.2014,
+    "nullMedian": 0.1969,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1666,
+     "null95": 0.1964,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4829,
+    "predicted": 21349,
+    "null95": 0.2028,
+    "nullMedian": 0.1986,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1359,
+     "null95": 0.1913,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 9190,
+   "M": 180,
+   "T": 32058,
+   "coverage": 0.2643,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.4093,
+    "null95": 0.2863,
+    "frequencyBaseline": 0.2386,
+    "shuffledWordOrder": 0.3085,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": true,
+    "curve": [
+     [
+      2,
+      0.0088
+     ],
+     [
+      4,
+      0.2347
+     ],
+     [
+      8,
+      0.3676
+     ],
+     [
+      16,
+      0.4822
+     ],
+     [
+      32,
+      0.5651
+     ]
+    ]
+   },
+   "seconds": 17
+  },
+  {
+   "code": "mar",
+   "treebank": "UD_Marathi-CMUPAN",
+   "trainFile": "mr_cmupan-ud-train.conllu",
+   "testFile": "mr_cmupan-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 488210,
+   "testSentences": 1001,
+   "testGaps": 62125,
+   "A": {
+    "f1": 0.5417,
+    "predicted": 19490,
+    "null95": 0.2121,
+    "nullMedian": 0.2075,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1884,
+     "null95": 0.208,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.5265,
+    "predicted": 20606,
+    "null95": 0.2158,
+    "nullMedian": 0.2112,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2279,
+     "null95": 0.1962,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 9632,
+   "M": 286,
+   "T": 81630,
+   "coverage": 0.3266,
+   "oracleK": 12,
+   "R2": {
+    "v": 0.4999,
+    "null95": 0.182,
+    "frequencyBaseline": 0.1616,
+    "shuffledWordOrder": 0.1401,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.3568
+     ],
+     [
+      4,
+      0.4105
+     ],
+     [
+      8,
+      0.4351
+     ],
+     [
+      16,
+      0.5057
+     ],
+     [
+      32,
+      0.549
+     ]
+    ]
+   },
+   "seconds": 19
+  },
+  {
+   "code": "mlt",
+   "treebank": "UD_Maltese-MUDT",
+   "trainFile": "mt_mudt-ud-train.conllu",
+   "testFile": "mt_mudt-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 97733,
+   "testSentences": 515,
+   "testGaps": 45972,
+   "A": {
+    "f1": 0.5338,
+    "predicted": 14251,
+    "null95": 0.2508,
+    "nullMedian": 0.2453,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2476,
+     "null95": 0.248,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4953,
+    "predicted": 13978,
+    "null95": 0.2487,
+    "nullMedian": 0.2432,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2776,
+     "null95": 0.2323,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 9324,
+   "M": 143,
+   "T": 20216,
+   "coverage": 0.4395,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.504,
+    "null95": 0.3708,
+    "frequencyBaseline": 0.2452,
+    "shuffledWordOrder": 0.1939,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0.001
+     ],
+     [
+      8,
+      0.4574
+     ],
+     [
+      16,
+      0.5637
+     ],
+     [
+      32,
+      0.6085
+     ]
+    ]
+   },
+   "seconds": 7
+  },
+  {
+   "code": "nds",
+   "treebank": "UD_Low_Saxon-LSDC",
+   "trainFile": "nds_lsdc-ud-train.conllu",
+   "testFile": "nds_lsdc-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 40776,
+   "testSentences": 497,
+   "testGaps": 37895,
+   "A": {
+    "f1": 0.6172,
+    "predicted": 12392,
+    "null95": 0.2778,
+    "nullMedian": 0.2722,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2289,
+     "null95": 0.2633,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.6254,
+    "predicted": 12791,
+    "null95": 0.2814,
+    "nullMedian": 0.2755,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2194,
+     "null95": 0.2554,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": true,
+   "gold": 8829,
+   "M": 99,
+   "T": 9754,
+   "coverage": 0.4759,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.5355,
+    "null95": 0.3356,
+    "frequencyBaseline": 0.3062,
+    "shuffledWordOrder": 0.1938,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.1626
+     ],
+     [
+      4,
+      0.2136
+     ],
+     [
+      8,
+      0.4503
+     ],
+     [
+      16,
+      0.5372
+     ],
+     [
+      32,
+      0.5968
+     ]
+    ]
+   },
+   "seconds": 6
+  },
+  {
+   "code": "nld",
+   "treebank": "UD_Dutch-LassySmall",
+   "trainFile": "nl_lassysmall-ud-train.conllu",
+   "testFile": "nl_lassysmall-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 1123785,
+   "testSentences": 1648,
+   "testGaps": 133127,
+   "A": {
+    "f1": 0.6094,
+    "predicted": 43655,
+    "null95": 0.2356,
+    "nullMedian": 0.2325,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2084,
+     "null95": 0.2262,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.5704,
+    "predicted": 44890,
+    "null95": 0.238,
+    "nullMedian": 0.2347,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2244,
+     "null95": 0.2147,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 23961,
+   "M": 461,
+   "T": 211647,
+   "coverage": 0.5698,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.4732,
+    "null95": 0.2458,
+    "frequencyBaseline": 0.2182,
+    "shuffledWordOrder": 0.0866,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0023
+     ],
+     [
+      4,
+      0.0046
+     ],
+     [
+      8,
+      0.3563
+     ],
+     [
+      16,
+      0.4756
+     ],
+     [
+      32,
+      0.5511
+     ]
+    ]
+   },
+   "seconds": 29
+  },
+  {
+   "code": "pcm",
+   "treebank": "UD_Naija-NSC",
+   "trainFile": "pcm_nsc-ud-train.conllu",
+   "testFile": "pcm_nsc-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 287582,
+   "testSentences": 912,
+   "testGaps": 33979,
+   "A": {
+    "f1": 0.7622,
+    "predicted": 10900,
+    "null95": 0.2973,
+    "nullMedian": 0.291,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2625,
+     "null95": 0.2828,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.7316,
+    "predicted": 11726,
+    "null95": 0.3064,
+    "nullMedian": 0.3004,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.308,
+     "null95": 0.2772,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 9041,
+   "M": 285,
+   "T": 80818,
+   "coverage": 0.7913,
+   "oracleK": 15,
+   "R2": {
+    "v": 0.4779,
+    "null95": 0.239,
+    "frequencyBaseline": 0.1981,
+    "shuffledWordOrder": 0.0978,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0.048
+     ],
+     [
+      8,
+      0.4137
+     ],
+     [
+      16,
+      0.4805
+     ],
+     [
+      32,
+      0.5904
+     ]
+    ]
+   },
+   "seconds": 9
+  },
+  {
+   "code": "ron",
+   "treebank": "UD_Romanian-Nonstandard",
+   "trainFile": "ro_nonstandard-ud-train.conllu",
+   "testFile": "ro_nonstandard-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 1899248,
+   "testSentences": 1027,
+   "testGaps": 75850,
+   "A": {
+    "f1": 0.6484,
+    "predicted": 24563,
+    "null95": 0.268,
+    "nullMedian": 0.2637,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2634,
+     "null95": 0.2626,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5959,
+    "predicted": 25171,
+    "null95": 0.2704,
+    "nullMedian": 0.2663,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2541,
+     "null95": 0.2491,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 16863,
+   "M": 675,
+   "T": 454786,
+   "coverage": 0.6606,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.4611,
+    "null95": 0.2265,
+    "frequencyBaseline": 0.179,
+    "shuffledWordOrder": 0.0982,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0016
+     ],
+     [
+      4,
+      0.1518
+     ],
+     [
+      8,
+      0.4243
+     ],
+     [
+      16,
+      0.4594
+     ],
+     [
+      32,
+      0.5148
+     ]
+    ]
+   },
+   "seconds": 40
+  },
+  {
+   "code": "san",
+   "treebank": "UD_Sanskrit-Vedic",
+   "trainFile": "sa_vedic-ud-train.conllu",
+   "testFile": "sa_vedic-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 912776,
+   "testSentences": 2678,
+   "testGaps": 112818,
+   "A": {
+    "f1": 0.5432,
+    "predicted": 37652,
+    "null95": 0.2159,
+    "nullMedian": 0.2124,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2175,
+     "null95": 0.2089,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5396,
+    "predicted": 38360,
+    "null95": 0.2169,
+    "nullMedian": 0.2136,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2081,
+     "null95": 0.2013,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 17562,
+   "M": 399,
+   "T": 158759,
+   "coverage": 0.4414,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.1669,
+    "null95": 0.1819,
+    "frequencyBaseline": 0.2088,
+    "shuffledWordOrder": 0.1143,
+    "beatsNull": false,
+    "beatsFrequency": false,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0.0072
+     ],
+     [
+      8,
+      0.0959
+     ],
+     [
+      16,
+      0.1798
+     ],
+     [
+      32,
+      0.2873
+     ]
+    ]
+   },
+   "seconds": 25
+  },
+  {
+   "code": "slk",
+   "treebank": "UD_Slovak-SNK",
+   "trainFile": "sk_snk-ud-train.conllu",
+   "testFile": "sk_snk-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 339791,
+   "testSentences": 1030,
+   "testGaps": 62452,
+   "A": {
+    "f1": 0.4601,
+    "predicted": 20381,
+    "null95": 0.2176,
+    "nullMedian": 0.2131,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2104,
+     "null95": 0.2101,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.4583,
+    "predicted": 20700,
+    "null95": 0.219,
+    "nullMedian": 0.2141,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1857,
+     "null95": 0.2048,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 9880,
+   "M": 256,
+   "T": 65041,
+   "coverage": 0.2875,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.5717,
+    "null95": 0.3853,
+    "frequencyBaseline": 0.2631,
+    "shuffledWordOrder": 0.1589,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.4741
+     ],
+     [
+      4,
+      0.5548
+     ],
+     [
+      8,
+      0.5678
+     ],
+     [
+      16,
+      0.5851
+     ],
+     [
+      32,
+      0.666
+     ]
+    ]
+   },
+   "seconds": 10
+  },
+  {
+   "code": "slv",
+   "treebank": "UD_Slovenian-SSJ",
+   "trainFile": "sl_ssj-ud-train.conllu",
+   "testFile": "sl_ssj-ud-test.conllu",
+   "K": 4,
+   "trainLetters": 947845,
+   "testSentences": 1279,
+   "testGaps": 113511,
+   "A": {
+    "f1": 0.5669,
+    "predicted": 37659,
+    "null95": 0.2373,
+    "nullMedian": 0.2339,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2479,
+     "null95": 0.2335,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5521,
+    "predicted": 38744,
+    "null95": 0.2398,
+    "nullMedian": 0.2364,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2652,
+     "null95": 0.2213,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 20517,
+   "M": 428,
+   "T": 182864,
+   "coverage": 0.4649,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.481,
+    "null95": 0.2548,
+    "frequencyBaseline": 0.1789,
+    "shuffledWordOrder": 0.0874,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.2104
+     ],
+     [
+      4,
+      0.4344
+     ],
+     [
+      8,
+      0.4376
+     ],
+     [
+      16,
+      0.5089
+     ],
+     [
+      32,
+      0.5888
+     ]
+    ]
+   },
+   "seconds": 25
+  },
+  {
+   "code": "sms",
+   "treebank": "UD_Skolt_Sami-Giellagas",
+   "trainFile": "sms_giellagas-ud-train.conllu",
+   "testFile": "sms_giellagas-ud-test.conllu",
+   "K": 2,
+   "trainLetters": 744,
+   "testSentences": 247,
+   "testGaps": 11722,
+   "A": {
+    "f1": 0.3161,
+    "predicted": 4145,
+    "null95": 0.242,
+    "nullMedian": 0.2313,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1757,
+     "null95": 0.2247,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.2411,
+    "predicted": 2816,
+    "null95": 0.2121,
+    "nullMedian": 0.2001,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1637,
+     "null95": 0.1989,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 2012,
+   "M": 12,
+   "T": 130,
+   "coverage": 0.1014,
+   "oracleK": 9,
+   "R2": {
+    "v": 0.8244,
+    "null95": 0.7838,
+    "frequencyBaseline": 0.6672,
+    "shuffledWordOrder": 0.595,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.1585
+     ],
+     [
+      4,
+      0.7128
+     ],
+     [
+      8,
+      0.8244
+     ],
+     [
+      16,
+      0.7594
+     ],
+     [
+      32,
+      0.7594
+     ]
+    ]
+   },
+   "seconds": 2
+  },
+  {
+   "code": "tel",
+   "treebank": "UD_Telugu-MTG",
+   "trainFile": "te_mtg-ud-train.conllu",
+   "testFile": "te_mtg-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 22519,
+   "testSentences": 143,
+   "testGaps": 3036,
+   "A": {
+    "f1": 0.4459,
+    "predicted": 940,
+    "null95": 0.2089,
+    "nullMedian": 0.1881,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.164,
+     "null95": 0.2005,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.4587,
+    "predicted": 1020,
+    "null95": 0.2126,
+    "nullMedian": 0.1916,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.1241,
+     "null95": 0.1976,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": true,
+   "gold": 410,
+   "M": 63,
+   "T": 3925,
+   "coverage": 0.3489,
+   "oracleK": 7,
+   "R2": {
+    "v": 0.5123,
+    "null95": 0.2511,
+    "frequencyBaseline": 0.257,
+    "shuffledWordOrder": 0.2457,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0.4376
+     ],
+     [
+      8,
+      0.5316
+     ],
+     [
+      16,
+      0.4967
+     ]
+    ]
+   },
+   "seconds": 1
+  },
+  {
+   "code": "tha",
+   "treebank": "UD_Thai-TUD",
+   "trainFile": "th_tud-ud-train.conllu",
+   "testFile": "th_tud-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 246884,
+   "testSentences": 363,
+   "testGaps": 30012,
+   "A": {
+    "f1": 0.8018,
+    "predicted": 9640,
+    "null95": 0.2815,
+    "nullMedian": 0.2745,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2799,
+     "null95": 0.2683,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.7741,
+    "predicted": 10380,
+    "null95": 0.29,
+    "nullMedian": 0.2832,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2522,
+     "null95": 0.2523,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 7193,
+   "M": 248,
+   "T": 61124,
+   "coverage": 0.6272,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.4181,
+    "null95": 0.1835,
+    "frequencyBaseline": 0.0959,
+    "shuffledWordOrder": 0.0648,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0049
+     ],
+     [
+      4,
+      0.0116
+     ],
+     [
+      8,
+      0.3719
+     ],
+     [
+      16,
+      0.418
+     ],
+     [
+      32,
+      0.4361
+     ]
+    ]
+   },
+   "seconds": 8
+  },
+  {
+   "code": "wol",
+   "treebank": "UD_Wolof-WTB",
+   "trainFile": "wo_wtb-ud-train.conllu",
+   "testFile": "wo_wtb-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 75863,
+   "testSentences": 469,
+   "testGaps": 33369,
+   "A": {
+    "f1": 0.6184,
+    "predicted": 10773,
+    "null95": 0.2884,
+    "nullMedian": 0.2821,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2566,
+     "null95": 0.2809,
+     "beatsNull": false
+    }
+   },
+   "B": {
+    "f1": 0.6007,
+    "predicted": 11178,
+    "null95": 0.2931,
+    "nullMedian": 0.2869,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2575,
+     "null95": 0.2621,
+     "beatsNull": false
+    }
+   },
+   "BbeatsA": false,
+   "gold": 8370,
+   "M": 142,
+   "T": 20017,
+   "coverage": 0.5219,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.4205,
+    "null95": 0.2867,
+    "frequencyBaseline": 0.1971,
+    "shuffledWordOrder": 0.122,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0951
+     ],
+     [
+      4,
+      0.2381
+     ],
+     [
+      8,
+      0.3672
+     ],
+     [
+      16,
+      0.4337
+     ],
+     [
+      32,
+      0.4907
+     ]
+    ]
+   },
+   "seconds": 6
+  },
+  {
+   "code": "wuu",
+   "treebank": "UD_Shanghainese-ShUD",
+   "trainFile": "wuu_shud-ud-train.conllu",
+   "testFile": "wuu_shud-ud-test.conllu",
+   "K": 2,
+   "trainLetters": 7780,
+   "testSentences": 98,
+   "testGaps": 879,
+   "A": {
+    "f1": 0.5905,
+    "predicted": 283,
+    "null95": 0.4593,
+    "nullMedian": 0.4367,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.3867,
+     "null95": 0.338,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.5061,
+    "predicted": 221,
+    "null95": 0.3917,
+    "nullMedian": 0.3674,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.3887,
+     "null95": 0.3346,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 601,
+   "M": 75,
+   "T": 5509,
+   "coverage": 0.6014,
+   "oracleK": 13,
+   "R2": {
+    "v": 0.4719,
+    "null95": 0.3705,
+    "frequencyBaseline": 0.3614,
+    "shuffledWordOrder": 0.2802,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.0642
+     ],
+     [
+      4,
+      0.2835
+     ],
+     [
+      8,
+      0.3782
+     ],
+     [
+      16,
+      0.4754
+     ],
+     [
+      32,
+      0.5432
+     ]
+    ]
+   },
+   "seconds": 0
+  },
+  {
+   "code": "ydd",
+   "treebank": "UD_Yiddish-YiTB",
+   "trainFile": "yi_yitb-ud-train.conllu",
+   "testFile": "yi_yitb-ud-test.conllu",
+   "K": 3,
+   "trainLetters": 71092,
+   "testSentences": 1077,
+   "testGaps": 36903,
+   "A": {
+    "f1": 0.6189,
+    "predicted": 12019,
+    "null95": 0.2484,
+    "nullMedian": 0.2424,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2755,
+     "null95": 0.2442,
+     "beatsNull": true
+    }
+   },
+   "B": {
+    "f1": 0.6109,
+    "predicted": 12694,
+    "null95": 0.2529,
+    "nullMedian": 0.2471,
+    "beatsNull": true,
+    "shuffled": {
+     "f1": 0.2379,
+     "null95": 0.2322,
+     "beatsNull": true
+    }
+   },
+   "BbeatsA": false,
+   "gold": 7114,
+   "M": 123,
+   "T": 14983,
+   "coverage": 0.5554,
+   "oracleK": 14,
+   "R2": {
+    "v": 0.578,
+    "null95": 0.3538,
+    "frequencyBaseline": 0.2337,
+    "shuffledWordOrder": 0.2186,
+    "beatsNull": true,
+    "beatsFrequency": true,
+    "shuffledBeatsNull": false,
+    "curve": [
+     [
+      2,
+      0.2621
+     ],
+     [
+      4,
+      0.4332
+     ],
+     [
+      8,
+      0.5202
+     ],
+     [
+      16,
+      0.5917
+     ],
+     [
+      32,
+      0.6461
+     ]
+    ]
+   },
+   "seconds": 8
+  }
+ ]
+}
