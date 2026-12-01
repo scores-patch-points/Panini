@@ -59,13 +59,62 @@ export function trainTokenizer(sents, { iterations = 5, seed = "ud-tokenize", lo
   const hyphenClitics = [...words].filter((w) => /^-\p{L}/u.test(w));
   let inText = 0, asWords = 0;
   for (const s of sents) { inText += (s.text?.match(/\p{L}-\p{L}/gu) ?? []).length; asWords += s.tokens.filter((t) => /\p{L}-\p{L}/u.test(t.form)).length; }
-  return { schema: UD_TOKENIZER_SCHEMA, mwt, abbrev: [...abbrev], words: [...words].filter((w) => /['’]$/.test(w)), punctRuns, hyphenClitics, splitHyphens: inText > 0 && asWords < inText / 2, segmenter };
+  return { schema: UD_TOKENIZER_SCHEMA, mwt, abbrev: [...abbrev], words: [...words].filter((w) => /['’]$/.test(w)), punctRuns, hyphenClitics, splitHyphens: inText > 0 && asWords < inText / 2, suffixClitics: suffixClitics(sents), segmenter };
+}
+
+// SUFFIX CLITICS, LEARNED. A multiword token list names only the contractions the treebank happened to hold ("Today's"), so the same ending on a
+// word it never saw stays glued ("Arafat's"). An ending is a productive clitic when the treebank cuts it off many DIFFERENT words and almost
+// always cuts it where a word ends in it; both are counted on the training split, nothing is listed by hand and no language is named. An ending
+// that merely often ends words ("lo" in "cielo") fails the second count.
+// TYPED GAP (nexus rule 13): these three lines are typed in, not derived. Varied one at a time on UD_English-EWT train (2026-11-30): MAX learns
+// the same endings for 3 to 8; SHARE for 0.5 to 0.95; STEMS does make the difference (2-3 adds "'re", 6 drops "'ve", 10 leaves "'s" and "n't").
+const CLITIC_STEMS = 5, CLITIC_SHARE = 0.9, CLITIC_MAX = 4;
+const apo = (s) => lc(s).replace(/’/g, "'");
+function suffixClitics(sents) {
+  const stems = new Map(), cut = new Map(), surfaces = new Map();
+  const bump = (m, k) => m.set(k, (m.get(k) ?? 0) + 1);
+  for (const s of sents) {
+    const inside = new Set();
+    for (const m of s.multi ?? []) {
+      const form = apo(m.form ?? m.surface ?? ""), [a, b] = String(m.id ?? m.range ?? "").split("-").map(Number);
+      if (!form || !a || !b) continue;
+      for (let i = a; i <= b; i++) inside.add(i);
+      bump(surfaces, form);
+      const parts = s.tokens.slice(a - 1, b).map((t) => apo(t.form));
+      // only a cut that leaves the letters as they are can be made on an unseen word ("cats's" → cats 's; "du" → de le cannot)
+      if (parts.length < 2 || parts.join("") !== form) continue;
+      const tail = parts.at(-1), stem = form.slice(0, form.length - tail.length);
+      if (!stem || [...tail].length > CLITIC_MAX) continue;
+      (stems.get(tail) ?? stems.set(tail, new Set()).get(tail)).add(stem); bump(cut, tail);
+    }
+    s.tokens.forEach((t, k) => { if (!inside.has(k + 1)) bump(surfaces, apo(t.form)); });
+  }
+  const out = [];
+  for (const [tail, set] of stems) {
+    if (set.size < CLITIC_STEMS) continue;
+    let ending = 0; for (const [w, n] of surfaces) if (w.length > tail.length && w.endsWith(tail)) ending += n;
+    if ((cut.get(tail) ?? 0) / Math.max(1, ending) >= CLITIC_SHARE) out.push(tail);
+  }
+  return out.sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
 }
 
 /** loadTokenizer(json) → a tokenizer tokenizeWith() takes */
 export function loadTokenizer(json) {
   return { mwt: new Map(Object.entries(json.mwt ?? {})), abbrev: new Set(json.abbrev ?? []), elided: new Set((json.words ?? []).map((w) => w.replace(/’/g, "'"))), punctRuns: [...(json.punctRuns ?? [])].sort((a, b) => b.length - a.length),
-    clitics: [...(json.hyphenClitics ?? [])].sort((a, b) => b.length - a.length), splitHyphens: !!json.splitHyphens, seg: json.segmenter ? Perceptron.fromJSON(json.segmenter) : null };
+    clitics: [...(json.hyphenClitics ?? [])].sort((a, b) => b.length - a.length), splitHyphens: !!json.splitHyphens, suffixes: [...(json.suffixClitics ?? [])].sort((a, b) => b.length - a.length), seg: json.segmenter ? Perceptron.fromJSON(json.segmenter) : null };
+}
+
+/** a word with its productive suffix clitics cut off, the last written last ("shouldn't've" → should n't 've); the word itself when it carries
+ *  none, or when the treebank gave its own split for it (mwt) */
+function cutSuffixes(tok, word) {
+  const tails = []; let rest = word;
+  for (let guard = 0; guard < 3; guard++) {
+    if (tok.mwt.has(lc(rest))) break;
+    const flat = apo(rest), s = tok.suffixes.find((x) => flat.length > x.length && flat.endsWith(x) && /[\p{L}\p{N}]/u.test(flat.slice(0, -x.length)));
+    if (!s) break;
+    tails.unshift(rest.slice(rest.length - s.length)); rest = rest.slice(0, rest.length - s.length);
+  }
+  return [rest, ...tails];
 }
 
 /** cut a run of unspaced characters into words with the segmenter */
@@ -92,7 +141,10 @@ export function tokenizeWith(tok, text) {
     // a clitic after a hyphen ("a-t-il" → a -t-il), then the treebank's own hyphen policy
     const cl = tok.clitics.find((c) => lc(rest).endsWith(c) && rest.length > c.length);
     const tail = cl ? rest.slice(rest.length - cl.length) : null; if (cl) rest = rest.slice(0, rest.length - cl.length);
+    const words = tok.suffixes.length ? cutSuffixes(tok, rest) : [rest];
+    rest = words[0];
     if (tok.splitHyphens && /\p{L}-\p{L}/u.test(rest)) for (const x of rest.split(/(-)/)) { if (x) pieces.push(x); } else pieces.push(rest);
+    pieces.push(...words.slice(1));
     if (tail) pieces.push(tail);
     for (const p of pieces) {
       if (tok.seg && UNSPACED.test(p)) {
