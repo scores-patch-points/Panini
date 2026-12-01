@@ -1,0 +1,47 @@
+# Does structure emerge from raw text? A ladder of preregistered tests (2026-12-01, nothing run)
+
+Owner, 2026-12-01: "i dont want this just for question words though, how can we find all structure emergently", then "Yes, draft it". This replaces the scope of `PREREG-CALIBRATION.md`. That file stays as **probe P1** (the question words, with its own bar); this one is the ladder around it. Everything below is a nomination method; nothing found is licensed except by the held-out test against a null named here (the codec rule), and nothing is typed into the 27 by hand.
+
+## Rules this run keeps
+- **No annotation in, no word lists, no table.** What a method sees is raw text of a language's treebank TRAIN file (the `# text` lines, no tags, no relations, no features). Gold (UD) is used only to score, on the TEST file (dev when none), never to build.
+- **No hand-set number.** Thresholds are derived: a null's percentile, or a sign test across languages at the conventional 5% level, corrected for the six tests below (5% / 6 = 0.0083). Across the 38 languages that means a method must beat its null in **at least 27 of 38** (one-sided sign test p = 0.0069; 25 of 38 would be p = 0.037, not enough once corrected). Where a number is typed in, it is named in the line that uses it.
+- **Languages:** the 38 commercial-safe treebanks behind the Panini tables. One run, one pass, no tuning after the first number is seen.
+- **A control that must fail:** every method is also run on the same text with letters shuffled within each sentence (structure destroyed). A method that scores on shuffled text is reading the corpus's letter frequencies, not structure (the climb test of 2026-11-30 caught exactly this at 2.4M).
+
+## Rung 1: units from letters
+- **Input:** train text with spaces and punctuation removed (a language that is written without spaces is read as written).
+- **Method A (n-gram):** branching entropy (Harris): the entropy of the next letter after a context; a predicted boundary falls at each local peak of its increase. No threshold: a peak is a peak.
+- **Method B (ants):** many ants, one per context order from 1 up to the longest substring that repeats in the train text (derived); each ant lays a trail at the boundaries its own order finds, trails evaporate over passes (each pass keeps the trails of the previous pass at half weight, 2 passes less than the number of orders; the half is typed in), the boundary is a trail peak.
+- **Score:** boundary F1 against UD token boundaries of the test text (the same text, spaces removed). **Null:** the same number of boundaries placed at random (1,000 permutations per language). **Bar:** F1 above the null's 95th percentile in 27 of 38 languages, and the shuffled-letter control not above it. **B is only "emergence beyond n-grams" if it beats A** in 27 of 38; if it ties A it is reported as a tie (as the climb test did).
+
+## Rung 2: classes from contexts
+- **Input:** the train text cut at gold token boundaries (so rung 2 does not inherit rung 1's errors; rung 1's predicted cut is run beside it as a second condition).
+- **Method:** each word type is a vector of what stands left and right of it; trails merge the types whose contexts are most alike, bottom up, giving a tree (no class count chosen in advance).
+- **Score:** V-measure against UPOS of the test tokens at the cut of the tree that has as many classes as the language's gold UPOS inventory (an oracle count, named: a method that does not know the count is also reported at the whole curve from 2 to 4 times that many). Test types not seen in train are counted and left out. **Null:** word types permuted over their positions (1,000). **Baseline:** classes by frequency rank. **Bar:** above the null's 95th percentile and above the frequency baseline in 27 of 38; shuffled-letter control not above the null.
+
+## Rung 3: relations from predictability
+- **Method:** for each pair of words inside a window, pointwise mutual information (dependence); the strongest link of each word to a neighbour becomes its head-ward arc (an arc per word, no root chosen).
+- **Score:** unlabelled attachment (UAS) against UD arcs of the test text, undirected (direction is a separate, later question). **Baselines (both must be beaten):** the adjacent word, and the previous word. **Bar:** above both baselines in 27 of 38.
+
+## Rung 4: the operations' signatures, at three layers
+The theory says the 27 recur at every layer. A test of that needs a typing of positions that is not the table's. For three operators there is an observable that needs no table; the other six (NUL, SIG, INS, DEF, EVA, REC) have none here, which is named as a gap and not filled by guessing.
+- **SEG(L):** the drop in predictability across a boundary of layer L (the surprisal of the next unit given the last), the Harris signal of rung 1 at that layer.
+- **CON(L):** dependence between units of layer L (rung 3's PMI, between layer-L units).
+- **SYN(L):** chunk gain, the description length saved by treating a pair of layer-L units as one (the standard merge gain).
+- **Layers:** word (units: tokens), phrase (units: gold phrases = the subtrees of UD nominal and adpositional heads), clause (units: predicate subtrees). Morpheme, sentence and discourse have no gold units here and stay a typed gap; the sentence layer's SEG alone could be scored on sentence breaks and is **not** included, to keep six tests.
+- **Test of recurrence:** for each operator and layer, the signature must be above its null on the gold structure of that layer: SEG(L) predicts gold boundaries of layer L; CON(L) predicts gold arcs between layer-L units; SYN(L) predicts which adjacent units form a gold constituent. **Nulls:** the same, with unit boundaries or pairings permuted. **Recurrence is supported** for an operator if its signature beats its null at **all three layers**, each in 27 of 38 languages. **Killed** for an operator if it beats its null at one layer or none.
+- This is the first typing of positions at more than one layer that does not come from `universal-grammar.js`; it answers Open 4 of `THE-GRAMMATICAL-HYPERCUBE.md` for three of nine operators at three of six layers, no more.
+
+## The six tests that share the correction
+R1 (A beats null), R1b (B beats A), R2, R3, R4 SEG recurrence, R4 CON recurrence and R4 SYN recurrence are seven results in six families (R1 and R1b are one family, B's test being conditional on A): correction 5% / 6.
+
+## Probe P1 and later
+P1 is `PREREG-CALIBRATION.md` unchanged, run after these, on the units the ladder found where it can. Not in this run: discovery of the surfaces of a position in a language with no table (needs a pass of R1 to R3 first), the other six operators, the morpheme, sentence and discourse layers, and any claim about which of the 27 a found class is (naming is by alignment afterwards, as a prediction).
+
+## What each outcome would mean
+- A rung supported: that kind of structure emerges from raw text in these languages, to the extent the null and gold measure it; its output may be used as a nomination for a language without gold, licensed there by a held-out test against a null in that language.
+- A rung killed or not supported: the method does not find that structure from letters alone here. That is a finding about the method; the next move is another method or another giver, not a larger run.
+- R4 supported for SEG, CON, SYN: the first evidence of recurrence across layers that is not the table's own typing, for three operators. It is evidence of recurrence of *signatures*, not that each is the named operator; that identification is a further claim.
+
+## Not claimed
+That the gold is the truth of structure (UD is one annotation); that 38 treebank languages stand for languages in general (they are a convenience sample, many Indo-European); that emergence from letters says anything about how a person learns.
