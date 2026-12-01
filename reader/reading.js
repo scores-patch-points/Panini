@@ -19,6 +19,7 @@ import { assertPharos, recordRead } from "./the-fold/pharos-gate.mjs";
 import { readToWeft, canonicalReaderOptions, canonicalDeclension, noteMissingRuling, assertPrimed } from "./the-fold/read-process.mjs";
 import { readCanonical } from "./the-fold/read-door-canonical.mjs";
 import { priorsFor, consultAliases, readDocument as readCore } from "./the-fold/read-core.mjs";
+import { registerCodec } from "./the-fold/eot-codecs.mjs";
 import { languageContextFor } from "./the-fold/language-context.js";
 import { stemOf, iso1Of } from "./the-fold/language-grammar.js";
 import { karakaRows } from "./adapters/text/karaka-total.mjs";
@@ -117,7 +118,7 @@ export async function rowsOfFor(stem) {
       return karakaRows(rows, { stem }).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
     };
   }
-  if (!p.gap) parsers.set(stem, p);
+  if (!p.gap) { parsers.set(stem, p); registerCodec(stem, p.rowsOf); }   // every read of this language in this process, through any door, can now become EOT
   return p;
 }
 
@@ -138,6 +139,7 @@ export async function rowsOfWithPaniniRoles(stem, { wiktionary = true } = {}) {
     nounFallback = wf.fn; if (wf.gap) q.paniniWiktGap = wf.gap;
   }
   q.rowsOf = (t, o) => { const rows = p.rowsOf(t, o); return Array.isArray(rows) ? withPaniniRoles(rows, { stem, nounFallback }).rows : rows; };
+  registerCodec(stem, q.rowsOf);   // the role-labelled codec supersedes the plain one for the reads that follow
   return q;
 }
 
@@ -187,10 +189,13 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
       parser = st.held ? await rowsOfFor(st.code) : { gap: `no parser: ${language} has no stem filed${st.why ? `; ${st.why}` : ""}` };
     }
   }
+  // EVERY READ IS EOT: the codec is loaded whether or not the caller asked for parser rows (`rows` now only says whether they are returned beside the records).
+  // One parse: a codec already chosen for the rows (the caller's, or this door's) is the one the records are made from.
+  const eotCodec = unknown || opts.eotRowsOf || opts.rowsOf || parser ? null : await rowsOfWithPaniniRoles(stem);
   // THE ONE DOOR (2026-11-18): this front door reads with the SAME canonical options as read-process.mjs::readToWeft (pronoun presence, name ruling, case-marked clauses, declension), so a caller who
   // enters here gets the canonical read, not a weaker one. A caller's own readerOptions win; `readerOptions: { pronounPresence: null }` turns the rung off. native/tests/one-door.test.mjs holds the two doors equal.
   // bare rows are not a parse: the entry's `parse` holds parsed sentences only, so a gap parser's rows are not handed in
-  const w = await readCore(text, { declension: canonicalDeclension, ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf && !parser.gap ? { rowsOf: parser.rowsOf } : {}) });
+  const w = await readCore(text, { declension: canonicalDeclension, ...(eotCodec?.rowsOf && !eotCodec.gap ? { eotRowsOf: eotCodec.rowsOf } : {}), ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf && !parser.gap ? { rowsOf: parser.rowsOf } : {}) });
   assertPrimed(w, { allowDegraded: opts.allowDegraded === true });
   if (!w.aliasReport?.nonPersonal) noteMissingRuling(w, opts.readerOptions ?? {});
   if (parser?.gap) (w.gaps ??= []).push({ gap: "no_parser", stem, detail: parser.gap });
@@ -204,6 +209,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
 
 /** POST /v1/read's body, the hyperlexicon asked first. Throws the door's typed refusals (a malformed tag, a bad maxCharacters). */
 export async function readForDoor(text, { language = null, lexicon = "hyperlexicon", ...opts } = {}) {
+  await rowsOfWithPaniniRoles((language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng");   // load the codec so this door's read is EOT
   const { aliases, report } = await aliasesFor(text, { language, lexicon });
   return readCanonical(text, { ...opts, language, aliases, aliasReport: report });
 }
