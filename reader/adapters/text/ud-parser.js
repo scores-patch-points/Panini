@@ -10,7 +10,7 @@
 //   4. PREDICTED tags in training (k-fold jackknife): the parser trains on the tags it will be given at use.
 // The tagger and lemma lexicon are english-parser.js's own (its tagger features carry no language-specific rule).
 // Declared, not measured: the exploration probability 0.9 after the first iteration and the 4 jackknife folds (Goldberg & Nivre's values).
-import { Perceptron, seeded, tagSentence, lemmaAndFeats, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
+import { Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
 
 export const UD_PARSER_SCHEMA = "UDParser@1";
 export { tokenize };
@@ -519,7 +519,7 @@ export function train(sents, { iterations = 10, seed = "ud", folds = 4, explore 
 }
 
 /** loadModel(json, { lex }) — `lex` is the same received lexicon the model was trained with (json.meta.lexicon names it), or none */
-export function loadModel(json, { lex = null, clusters = null, beam = json.meta?.beam ?? 1, fx: prebuilt = null } = {}) {
+export function loadModel(json, { lex = null, clusters = null, morphology = null, beam = json.meta?.beam ?? 1, fx: prebuilt = null } = {}) {
   // the greedy parse reads the feature index; the dense Perceptron (beam search, k-best readings, training) is built only when
   // something touches it, so a reader that never asks for it never holds the 200 MB of dense rows
   let parser;
@@ -534,7 +534,16 @@ export function loadModel(json, { lex = null, clusters = null, beam = json.meta?
   }
   const tagger = Perceptron.fromJSON(json.tagger);
   if (process.env.KHORA_PARSER_STRINGS !== "1") tagger.fx = featureIndex(tagger);
-  return { tagger, parser, M: moveSet(json.labels), lexicon: json.lexicon, meta: json.meta, lex, clusters, beam };
+  return { tagger, parser, M: moveSet(json.labels), lexicon: json.lexicon, meta: json.meta, lex, clusters, beam, morphology: morphologyOf(morphology) };
+}
+// A SECOND GIVER OF LEMMAS, for a form the treebank never saw in its class: a morphology prior (MorphologyPrior@1: form → lemmas) names the
+// lemma the treebank does attest in that class ("hottest" → hot). It writes the ROW's lemma only; the parser keeps the features it learned.
+const morphologyOf = (m) => (m?.forms ? { forms: m.forms, giver: m.provenance?.source ?? "morphology prior" } : null);
+function rowLemma(model, form, tag) {
+  const r = lemmaAndFeats(model.lexicon, form, tag);
+  if (!model.morphology || tag === "PROPN") return r;
+  const lemma = priorLemma(model, form, tag);
+  return lemma ? { ...r, lemma } : r;
 }
 /** Measured 2026-10-21: reading sources under their 3 best parses LOWERED the meaning check (fresh set 79% → 67%): extra readings bring
  *  contradicting claims along, and beam decoding of a greedily trained model is not better than its greedy parse. Kept for callers that
@@ -553,7 +562,7 @@ export function analyseK(model, forms, k = 3, givenTags = null) {
   for (const it of items) {
     const st = finish(it.st), key = Array.from(st.head).join(",") + "|" + st.label.join(",");
     if (seen.has(key)) continue; seen.add(key);
-    out.push({ margin: best - it.score, rows: forms.map((form, j) => { const { lemma, feats } = lemmaAndFeats(model.lexicon, form, tags[j]); return { id: j + 1, form, lemma, upos: tags[j], feats, head: st.head[j + 1], deprel: st.label[j + 1] ?? "dep" }; }) });
+    out.push({ margin: best - it.score, rows: forms.map((form, j) => { const { lemma, feats } = rowLemma(model, form, tags[j]); return { id: j + 1, form, lemma, upos: tags[j], feats, head: st.head[j + 1], deprel: st.label[j + 1] ?? "dep" }; }) });
     if (out.length >= k) break;
   }
   return out;
@@ -613,7 +622,7 @@ export async function openModelFile(file) {
   return { meta: json.meta, load: (o = {}) => loadModel(json, { ...o, fx }) };
 }
 // a model whose parser index came from the cache: the parser's JSON (for the dense rows) is read only when realised
-function loadModelCached(json, fx, { lex = null, clusters = null, beam = json.meta?.beam ?? 1 } = {}) {
+function loadModelCached(json, fx, { lex = null, clusters = null, morphology = null, beam = json.meta?.beam ?? 1 } = {}) {
   let real = null, ix = fx; const classes = fx.classes;
   const realize = () => (real ??= Perceptron.fromJSON(json.parser));
   const parser = new Proxy({}, {
@@ -621,7 +630,7 @@ function loadModelCached(json, fx, { lex = null, clusters = null, beam = json.me
     set: (_, prop, val) => { if (prop === "fx") { ix = val; return true; } realize()[prop] = val; return true; },
   });
   const tagger = Perceptron.fromJSON(json.tagger); tagger.fx = featureIndex(tagger);
-  return { tagger, parser, M: moveSet(json.labels), lexicon: json.lexicon, meta: json.meta, lex, clusters, beam };
+  return { tagger, parser, M: moveSet(json.labels), lexicon: json.lexicon, meta: json.meta, lex, clusters, beam, morphology: morphologyOf(morphology) };
 }
 export function tagWithPredicate(model, forms) {
   const base = tagWithMargins(model.tagger, forms, model.lex, model.clusters);
@@ -646,7 +655,7 @@ export function analyse(model, forms, givenTags = null) {
   const F = ["_", ...tags.map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)];
   const Lm = ["ROOT", ...tags.map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))];
   const st = parseWith(model.parser, model.M, W, T, F, model.beam, C, Lm);
-  return forms.map((form, k) => { const { lemma, feats } = lemmaAndFeats(model.lexicon, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
+  return forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
 }
 
 // ── files (node only): models and lexicons ship gzipped under priors/ (janus repo), named in priors/manifest.json ─────────────────────

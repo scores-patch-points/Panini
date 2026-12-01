@@ -16,6 +16,34 @@ const LEN = (f) => ["length", f], MASS = (f) => ["mass", f], TIME = (f) => ["tim
 export const RECIPIENT = Object.freeze({ en: "to", es: "a", fr: "à", ja: "に" });
 
 export const PACKS = {
+  // ENGLISH (giver: the closed classes any reference grammar of English lists, e.g. CGEL; unit factors: the SI and US customary definitions).
+  // Moved from the retired grammar-en.js on 2026-11-30, as data. The fields below the numbers are READING CONVENTIONS English asks of the
+  // generic reader that the other filed packs do not (each says what it does in grammar-ud.js); a pack without one reads as it did.
+  en: {
+    neg: set("not n't never no"), agent: set("by"), than: set("than"), more: set("more"), less: set("less"), with: set("with"),
+    have: set("have"), pronouns: set("he she it they"), we: set("we us our ours ourselves"), possessive: set("his her its their"), relatives: set("which who whom that"),
+    naming: set("call name dub term nickname rename"), namingAs: set("know refer designate"), as: set("as"),
+    report: set("say claim report believe allege suggest argue think rumor rumour insist"), modal: set("may might could would"),
+    quant: { all: "all", every: "all", each: "all", some: "some", many: "many", most: "most", few: "few", no: "none" },
+    discourse: set("in_addition in_particular for_example for_instance in_fact in_turn in_short in_contrast on_the_other_hand as_a_result in_summary in_conclusion"),
+    titles: set("dr mr mrs ms sir dame saint st lord lady king queen prince princess president professor prof"),
+    numbers: { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, dozen: 12 },
+    scale: { hundred: 100, thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 }, decimal: ".", hyphenCompounds: true,
+    approx: set("about around roughly nearly approximately almost some over under up than just"),
+    approxText: ["about", "around", "roughly", "nearly", "approximately", "almost", "some", "over", "more than", "less than", "up to"],
+    months: set("january february march april may june july august september october november december jan jan. feb feb. mar mar. apr apr. jun jun. jul jul. aug aug. sep sep. sept sept. oct oct. nov nov. dec dec."),
+    units: SI({ "m|metre|metres|meter|meters": LEN(1), "km|kilometre|kilometres|kilometer|kilometers": LEN(1000), "cm": LEN(0.01), "ft|foot|feet": LEN(0.3048), "mi|mile|miles": LEN(1609.344),
+      "kg|kilogram|kilograms": MASS(1), "g|gram|grams": MASS(0.001), "lb|lbs|pound|pounds": MASS(0.4536), "ton|tons|tonne|tonnes": MASS(1000),
+      "celsius|c|°c|degree|degrees": ["temperature", 1, 0], "fahrenheit|f|°f": ["temperature", 5 / 9, -32], "kelvin": ["temperature", 1, -273.15],
+      "km²|km2": AREA(1e6), "m²|m2": AREA(1), "hectare|hectares": AREA(1e4), "acre|acres": AREA(4046.856),
+      "second|seconds": TIME(1), "minute|minutes": TIME(60), "hour|hours": TIME(3600), "day|days": TIME(86400), "year|years": TIME(31557600), "%|percent": ["share", 0.01] }),
+    degree: set("degree degrees"), dimensions: set("tall long wide high deep old thick heavy broad across"),
+    superlativeEnding: "est", superlativeEnds: true, endFigures: true, figureSense: true,
+    pointTime: { prepositions: set("in on during at"), lead: ["the", "year"], ordinals: ["st", "nd", "rd", "th"] },
+    finiteTense: true, future: set("will shall"), comparisonByTree: true, carrierClaims: true, auxPredicates: true, loneRecipientIsObject: true, keepThanOblique: true, partitive: set("of"),
+    // the capitals a message was typed without are restored before the parse, from givers with provenance (adapters/text/recase.mjs)
+    recaser: "recase.mjs#recaseEnglish",
+  },
   es: {
     neg: set("no nunca jamás tampoco ni"), agent: set("por"), than: set("que"), more: set("más"), less: set("menos"), with: set("con"),
     reflexive: set("se me te nos os"), have: set("tener poseer"), proDrop: true, pronouns: set("él ella ellos ellas ello"), we: set("nosotros nosotras nuestro nuestra nuestros nuestras nos"), possessive: set("su sus suyo suya"),
