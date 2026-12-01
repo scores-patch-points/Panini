@@ -43,8 +43,11 @@ function karakaOf(form, upos, feats) {
   return null;
 }
 
-function newState(n) {
-  return { n, i: 1, stack: [0], head: new Int32Array(n).fill(-1), label: new Array(n).fill(null), left: Array.from({ length: n }, () => []), right: Array.from({ length: n }, () => []) };
+// T (the sentence's predicted tags, "ROOT" first), when given, marks the punctuation: a UD tree's punctuation is a leaf, never a head and
+// never the root (unless the sentence is nothing but punctuation), so a move that would make it either is not a move at all.
+function newState(n, T = null) {
+  const punct = T && T.some((t, k) => k > 0 && t !== "PUNCT") ? T.map((t) => t === "PUNCT") : null;
+  return { n, punct, i: 1, stack: [0], head: new Int32Array(n).fill(-1), label: new Array(n).fill(null), left: Array.from({ length: n }, () => []), right: Array.from({ length: n }, () => []) };
 }
 const top = (st) => st.stack[st.stack.length - 1];
 
@@ -120,6 +123,7 @@ function valid(st, M) {
   for (let k = 0; k < M.nl; k++) { v[M.L0 + k] = canL; v[M.R0 + k] = canR; }
   if (s0 === 0) for (let k = 0; k < M.nl; k++) if (M.names[M.R0 + k] !== "R:root") v[M.R0 + k] = false; // only "root" hangs off ROOT
   if (s0 > 0) { const ri = M.names.indexOf("R:root"); if (ri >= 0) v[ri] = false; }
+  if (st.punct && buf) for (let k = 0; k < M.nl; k++) { if (st.punct[st.i]) { v[M.L0 + k] = false; if (s0 === 0) v[M.R0 + k] = false; } if (s0 > 0 && st.punct[s0]) v[M.R0 + k] = false; }
   return v;
 }
 function apply(st, a, M) {
@@ -148,7 +152,7 @@ function costs(st, gh, gl, M) {
   return c;
 }
 
-const clone = (st) => ({ n: st.n, i: st.i, stack: st.stack.slice(), head: st.head.slice(), label: st.label.slice(), left: st.left.map((x) => x.slice()), right: st.right.map((x) => x.slice()) });
+const clone = (st) => ({ n: st.n, punct: st.punct, i: st.i, stack: st.stack.slice(), head: st.head.slice(), label: st.label.slice(), left: st.left.map((x) => x.slice()), right: st.right.map((x) => x.slice()) });
 /** one beam step: every item expanded by every valid move, the `size` best by total score kept */
 function beamStep(items, parser, M, W, T, F, size, Cl = null, Lm = null) {
   const cand = [];
@@ -342,11 +346,11 @@ function bestOf(ix, hits, valid) {
 function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null) {
   let st;
   if (beam > 1) {
-    let items = [{ st: newState(W.length), score: 0, moves: [], steps: [] }], guard = 0;
+    let items = [{ st: newState(W.length, T), score: 0, moves: [], steps: [] }], guard = 0;
     while (items.some((x) => x.st.i < x.st.n) && guard++ < 4 * W.length + 10) items = beamStep(items, parser, M, W, T, F, beam, Cl, Lm);
     st = items[0].st;
   } else {
-    st = newState(W.length);
+    st = newState(W.length, T);
     let guard = 0;
     const ix = parser.fx ?? null, hits = [];
     // KHORA_PARSER_SINK=1 keeps the string-valued sink (features() itself) for comparison; otherwise the integer features
@@ -366,7 +370,8 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null) {
 function finish(st0) {
   const st = { ...st0, head: st0.head.slice(), label: st0.label.slice() };
   let root = -1; for (let k = 1; k < st.n; k++) if (st.head[k] === 0) { root = k; break; }
-  for (let k = 1; k < st.n; k++) if (st.head[k] < 0) { if (root < 0) { root = k; st.head[k] = 0; st.label[k] = "root"; } else { st.head[k] = root; st.label[k] = "dep"; } }
+  if (root < 0) for (let k = 1; k < st.n; k++) if (st.head[k] < 0 && !st.punct?.[k]) { root = k; st.head[k] = 0; st.label[k] = "root"; break; }
+  for (let k = 1; k < st.n; k++) if (st.head[k] < 0) { if (root < 0) { root = k; st.head[k] = 0; st.label[k] = "root"; } else { st.head[k] = root; st.label[k] = st.punct?.[k] ? "punct" : "dep"; } }
   for (let k = 1; k < st.n; k++) if (st.head[k] === 0 && k !== root) { st.head[k] = root; st.label[k] = "parataxis"; }
   return st;
 }
@@ -551,7 +556,7 @@ export function analyseK(model, forms, k = 3, givenTags = null) {
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
   const F = ["_", ...tags.map((t, j) => lemmaAndFeats(model.lexicon, forms[j], t).feats)];
   const Lm = ["ROOT", ...tags.map((t, j) => norm(lemmaAndFeats(model.lexicon, forms[j], t).lemma))];
-  let items = [{ st: newState(W.length), score: 0, moves: [], steps: [] }], guard = 0;
+  let items = [{ st: newState(W.length, T), score: 0, moves: [], steps: [] }], guard = 0;
   while (items.some((x) => x.st.i < x.st.n) && guard++ < 4 * W.length + 10) items = beamStep(items, model.parser, model.M, W, T, F, Math.max(k, model.beam ?? 1, 4), C, Lm);
   const best = items[0]?.score ?? 0, seen = new Set(), out = [];
   for (const it of items) {
