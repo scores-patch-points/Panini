@@ -61,7 +61,7 @@ export function assertPrimed(w, { allowDegraded = false } = {}) {
   // the missing priors first: with no priors home even a filed language has no stem, and the reason to name is the missing priors
   if (missing.length && w.vocabulary?.grammarPrior !== true) {
     const home = priorsHome();
-    throw new Error(`khora read refused: the reader is not primed for language "${w.language?.stem ?? w.language ?? "?"}" (gaps: ${[...new Set(missing)].join(", ")}). Priors were looked for in ${home.dir ?? home.base ?? "(no directory)"}. Set KHORA_PRIORS_DIR to the janus priors folder (janus/priors), or pass { allowDegraded: true } / KHORA_ALLOW_DEGRADED=1 to read without them knowingly. See native/docs/THE-READING-PIPELINE.md.`);
+    throw new Error(`khora read refused: the reader is not primed for language "${w.language?.stem ?? w.language ?? "?"}" (gaps: ${[...new Set(missing)].join(", ")}). Priors were looked for in ${home.dir ?? home.base ?? "(no directory)"}. Fetch them with \`node scripts/fetch-priors.mjs\` in the Zenodotus repo (into KHORA_PRIORS_DIR, else ../janus/priors; --all for languages beyond the English core; data whose licence forbids sharing, Ancient Greek's among it, is not in the release), or set KHORA_PRIORS_DIR to a folder that holds them, or pass { allowDegraded: true } / KHORA_ALLOW_DEGRADED=1 to read without them knowingly. See native/docs/THE-READING-PIPELINE.md.`);
   }
   // A DECLARED LANGUAGE WITH NO STEM FILED IS NOT READ AS ENGLISH (2026-11-28; the law of text: "a language with no codec is a typed gap, never
   // English by default"). read-core reads such a text with the default priors and files `unknown_language`; until now the doors returned that
