@@ -1,0 +1,669 @@
+{
+ "prereg": "hypercube/PREREG-RECURRENCE.md",
+ "treebanks": 38,
+ "categories": 349,
+ "positions": 162,
+ "populated": 51,
+ "empty": 111,
+ "H1": "killed",
+ "H2": {
+  "real": 51,
+  "nullMedian": 90,
+  "null95": 94,
+  "nullMax": 99,
+  "verdict": "killed"
+ },
+ "H3": {
+  "killed": [
+   "NUL·Figure",
+   "SIG·Ground",
+   "INS·Ground",
+   "INS·Figure",
+   "INS·Pattern",
+   "SYN·Ground",
+   "DEF·Ground",
+   "DEF·Pattern",
+   "EVA·Figure",
+   "REC·Ground",
+   "REC·Figure",
+   "REC·Pattern"
+  ],
+  "cellsAtOneLayer": 10,
+  "cellsAtNoLayer": [
+   "NUL·Figure",
+   "INS·Ground"
+  ]
+ },
+ "populatedByLayer": {
+  "morpheme": 24,
+  "word": 11,
+  "phrase": 4,
+  "clause": 4,
+  "sentence": 5,
+  "discourse": 3
+ },
+ "matrix": {
+  "morpheme": {
+   "NUL·Ground": 7393,
+   "NUL·Figure": 0,
+   "NUL·Pattern": 158154,
+   "SIG·Ground": 28434,
+   "SIG·Figure": 243736,
+   "SIG·Pattern": 101793,
+   "INS·Ground": 0,
+   "INS·Figure": 51337,
+   "INS·Pattern": 6825,
+   "SEG·Ground": 894,
+   "SEG·Figure": 57566,
+   "SEG·Pattern": 14839,
+   "CON·Ground": 25194,
+   "CON·Figure": 35643,
+   "CON·Pattern": 36870,
+   "SYN·Ground": 0,
+   "SYN·Figure": 10878,
+   "SYN·Pattern": 2200,
+   "DEF·Ground": 21292,
+   "DEF·Figure": 8303,
+   "DEF·Pattern": 3633,
+   "EVA·Ground": 44065,
+   "EVA·Figure": 73958,
+   "EVA·Pattern": 44534,
+   "REC·Ground": 706,
+   "REC·Figure": 4175,
+   "REC·Pattern": 19592
+  },
+  "word": {
+   "NUL·Ground": 1739,
+   "NUL·Figure": 0,
+   "NUL·Pattern": 36848,
+   "SIG·Ground": 0,
+   "SIG·Figure": 198628,
+   "SIG·Pattern": 33202,
+   "INS·Ground": 0,
+   "INS·Figure": 0,
+   "INS·Pattern": 0,
+   "SEG·Ground": 76182,
+   "SEG·Figure": 32002,
+   "SEG·Pattern": 0,
+   "CON·Ground": 74933,
+   "CON·Figure": 67854,
+   "CON·Pattern": 0,
+   "SYN·Ground": 0,
+   "SYN·Figure": 0,
+   "SYN·Pattern": 0,
+   "DEF·Ground": 0,
+   "DEF·Figure": 10225,
+   "DEF·Pattern": 0,
+   "EVA·Ground": 945,
+   "EVA·Figure": 0,
+   "EVA·Pattern": 34201,
+   "REC·Ground": 0,
+   "REC·Figure": 0,
+   "REC·Pattern": 0
+  },
+  "phrase": {
+   "NUL·Ground": 0,
+   "NUL·Figure": 0,
+   "NUL·Pattern": 0,
+   "SIG·Ground": 0,
+   "SIG·Figure": 0,
+   "SIG·Pattern": 0,
+   "INS·Ground": 0,
+   "INS·Figure": 0,
+   "INS·Pattern": 0,
+   "SEG·Ground": 0,
+   "SEG·Figure": 0,
+   "SEG·Pattern": 56815,
+   "CON·Ground": 0,
+   "CON·Figure": 0,
+   "CON·Pattern": 104959,
+   "SYN·Ground": 0,
+   "SYN·Figure": 22614,
+   "SYN·Pattern": 7654,
+   "DEF·Ground": 0,
+   "DEF·Figure": 0,
+   "DEF·Pattern": 0,
+   "EVA·Ground": 0,
+   "EVA·Figure": 0,
+   "EVA·Pattern": 0,
+   "REC·Ground": 0,
+   "REC·Figure": 0,
+   "REC·Pattern": 0
+  },
+  "clause": {
+   "NUL·Ground": 0,
+   "NUL·Figure": 0,
+   "NUL·Pattern": 0,
+   "SIG·Ground": 0,
+   "SIG·Figure": 0,
+   "SIG·Pattern": 0,
+   "INS·Ground": 0,
+   "INS·Figure": 0,
+   "INS·Pattern": 0,
+   "SEG·Ground": 38529,
+   "SEG·Figure": 71352,
+   "SEG·Pattern": 0,
+   "CON·Ground": 64895,
+   "CON·Figure": 0,
+   "CON·Pattern": 0,
+   "SYN·Ground": 0,
+   "SYN·Figure": 9906,
+   "SYN·Pattern": 0,
+   "DEF·Ground": 0,
+   "DEF·Figure": 0,
+   "DEF·Pattern": 0,
+   "EVA·Ground": 0,
+   "EVA·Figure": 0,
+   "EVA·Pattern": 0,
+   "REC·Ground": 0,
+   "REC·Figure": 0,
+   "REC·Pattern": 0
+  },
+  "sentence": {
+   "NUL·Ground": 0,
+   "NUL·Figure": 0,
+   "NUL·Pattern": 0,
+   "SIG·Ground": 0,
+   "SIG·Figure": 0,
+   "SIG·Pattern": 0,
+   "INS·Ground": 0,
+   "INS·Figure": 0,
+   "INS·Pattern": 0,
+   "SEG·Ground": 0,
+   "SEG·Figure": 0,
+   "SEG·Pattern": 3374,
+   "CON·Ground": 0,
+   "CON·Figure": 0,
+   "CON·Pattern": 18832,
+   "SYN·Ground": 46613,
+   "SYN·Figure": 6403,
+   "SYN·Pattern": 30386,
+   "DEF·Ground": 0,
+   "DEF·Figure": 0,
+   "DEF·Pattern": 0,
+   "EVA·Ground": 0,
+   "EVA·Figure": 0,
+   "EVA·Pattern": 0,
+   "REC·Ground": 0,
+   "REC·Figure": 0,
+   "REC·Pattern": 0
+  },
+  "discourse": {
+   "NUL·Ground": 0,
+   "NUL·Figure": 0,
+   "NUL·Pattern": 0,
+   "SIG·Ground": 0,
+   "SIG·Figure": 0,
+   "SIG·Pattern": 0,
+   "INS·Ground": 0,
+   "INS·Figure": 0,
+   "INS·Pattern": 0,
+   "SEG·Ground": 35111,
+   "SEG·Figure": 0,
+   "SEG·Pattern": 1430,
+   "CON·Ground": 3064,
+   "CON·Figure": 0,
+   "CON·Pattern": 0,
+   "SYN·Ground": 0,
+   "SYN·Figure": 0,
+   "SYN·Pattern": 0,
+   "DEF·Ground": 0,
+   "DEF·Figure": 0,
+   "DEF·Pattern": 0,
+   "EVA·Ground": 0,
+   "EVA·Figure": 0,
+   "EVA·Pattern": 0,
+   "REC·Ground": 0,
+   "REC·Figure": 0,
+   "REC·Pattern": 0
+  }
+ },
+ "perCellLayers": {
+  "NUL·Ground": [
+   "morpheme",
+   "word"
+  ],
+  "NUL·Figure": [],
+  "NUL·Pattern": [
+   "morpheme",
+   "word"
+  ],
+  "SIG·Ground": [
+   "morpheme"
+  ],
+  "SIG·Figure": [
+   "morpheme",
+   "word"
+  ],
+  "SIG·Pattern": [
+   "morpheme",
+   "word"
+  ],
+  "INS·Ground": [],
+  "INS·Figure": [
+   "morpheme"
+  ],
+  "INS·Pattern": [
+   "morpheme"
+  ],
+  "SEG·Ground": [
+   "morpheme",
+   "word",
+   "clause",
+   "discourse"
+  ],
+  "SEG·Figure": [
+   "morpheme",
+   "word",
+   "clause"
+  ],
+  "SEG·Pattern": [
+   "morpheme",
+   "phrase",
+   "sentence",
+   "discourse"
+  ],
+  "CON·Ground": [
+   "morpheme",
+   "word",
+   "clause",
+   "discourse"
+  ],
+  "CON·Figure": [
+   "morpheme",
+   "word"
+  ],
+  "CON·Pattern": [
+   "morpheme",
+   "phrase",
+   "sentence"
+  ],
+  "SYN·Ground": [
+   "sentence"
+  ],
+  "SYN·Figure": [
+   "morpheme",
+   "phrase",
+   "clause",
+   "sentence"
+  ],
+  "SYN·Pattern": [
+   "morpheme",
+   "phrase",
+   "sentence"
+  ],
+  "DEF·Ground": [
+   "morpheme"
+  ],
+  "DEF·Figure": [
+   "morpheme",
+   "word"
+  ],
+  "DEF·Pattern": [
+   "morpheme"
+  ],
+  "EVA·Ground": [
+   "morpheme",
+   "word"
+  ],
+  "EVA·Figure": [
+   "morpheme"
+  ],
+  "EVA·Pattern": [
+   "morpheme",
+   "word"
+  ],
+  "REC·Ground": [
+   "morpheme"
+  ],
+  "REC·Figure": [
+   "morpheme"
+  ],
+  "REC·Pattern": [
+   "morpheme"
+  ]
+ },
+ "unplaced": {
+  "AdjType=Attr": 572,
+  "Subcat=Tran": 1650,
+  "Subcat=Intr": 1206,
+  "AdjType=Pred": 93,
+  "Subcat=Prep": 5,
+  "Degree=Dim": 7,
+  "NameType=Com": 136,
+  "NameType=Giv": 537,
+  "NameType=Sur": 561,
+  "NameType=Geo": 993,
+  "NameType=Pat": 22,
+  "InflClass=Ind": 29,
+  "NameType=Oth": 33,
+  "NameType=Pro": 52,
+  "NameType=Prs": 98,
+  "PunctType=Comm": 3727,
+  "PunctType=Peri": 2304,
+  "PrepCase=Npr": 766,
+  "PunctSide=Ini": 185,
+  "PunctType=Brck": 501,
+  "PunctSide=Fin": 198,
+  "PunctType=Dash": 151,
+  "PunctType=Quot": 1007,
+  "PunctType=Semi": 93,
+  "PunctType=Colo": 82,
+  "PunctType=Qest": 22,
+  "PrepCase=Pre": 27,
+  "PunctType=Excl": 3,
+  "Hyph=Yes": 89,
+  "Mutation=SM": 1893,
+  "Mutation=NM": 115,
+  "Mutation=AM": 171,
+  "Clitic=Kin": 75,
+  "InfForm=1": 423,
+  "InfForm=3": 162,
+  "PartForm=Pres": 277,
+  "Clitic=Pa": 6,
+  "Derivation=U": 237,
+  "Derivation=Inen": 374,
+  "Derivation=Vs": 159,
+  "Derivation=Minen": 197,
+  "PartForm=Past": 469,
+  "Derivation=Sti": 205,
+  "PartForm=Agt": 48,
+  "Derivation=Ton": 36,
+  "Derivation=Llinen": 161,
+  "Connegative=Yes": 254,
+  "Clitic=Kaan": 28,
+  "Derivation=Ttain": 22,
+  "Clitic=Han": 13,
+  "Clitic=Ko": 44,
+  "Derivation=Lainen": 139,
+  "InfForm=2": 58,
+  "Clitic=Ka": 30,
+  "Derivation=Ja": 200,
+  "Clitic=S": 2,
+  "Derivation=Tar": 1,
+  "NounType=Prs": 311,
+  "NounType=Top": 160,
+  "Mood=Int": 6,
+  "Polarity=Aff": 16,
+  "CleftType=Nom": 33,
+  "NounType=Org": 15,
+  "NounType=Eth": 13,
+  "CleftType=Adv": 1,
+  "CleftType=Adj": 1,
+  "CleftType=Obl": 9,
+  "CleftType=Verb": 3,
+  "NounType=Glt": 28,
+  "VerbForm=Cop": 177,
+  "NounType=Strong": 40,
+  "NounType=Slender": 7,
+  "NounType=NotSlender": 28,
+  "NounType=Weak": 48,
+  "PrepForm=Cmpd": 144,
+  "Dialect=Munster": 15,
+  "Dialect=Ulster": 6,
+  "Dialect=Connaught": 1,
+  "Aspect=Dur": 27,
+  "Echo=Ech": 1,
+  "Subcat=Indir": 55,
+  "Tense=PastPerf": 8,
+  "PunctType=Elip": 5,
+  "NumType=Coll": 6,
+  "NounType=Relat": 4,
+  "Case=Apr": 2,
+  "Case=Egr": 4,
+  "Derivation=VAbe": 1,
+  "Case=Prl": 1,
+  "Case=Prp": 3,
+  "Derivation=CompMod": 1,
+  "Derivation=Ik": 2,
+  "Derivation=Ana": 1,
+  "Derivation=Omon": 2,
+  "Strength=Weak": 861,
+  "Strength=Strong": 465,
+  "Position=Prenom": 35,
+  "Position=Postnom": 27,
+  "Clitic=AddI": 12,
+  "Derivation=Men": 7,
+  "Derivation=InchL": 7,
+  "Clitic=QstA": 5,
+  "Clitic=Os": 1,
+  "FocusType=Compl": 59,
+  "FocusType=Verb": 86,
+  "FocusType=Subj": 119
+ },
+ "outsideLists": {
+  "dep": 1511,
+  "punct": 43258,
+  "goeswith": 53
+ },
+ "langs": [
+  {
+   "code": "afr",
+   "treebank": "UD_Afrikaans-AfriBooms",
+   "file": "af_afribooms-ud-test.conllu",
+   "populated": 35
+  },
+  {
+   "code": "bel",
+   "treebank": "UD_Belarusian-HSE",
+   "file": "be_hse-ud-test.conllu",
+   "populated": 49
+  },
+  {
+   "code": "cat",
+   "treebank": "UD_Catalan-AnCora",
+   "file": "ca_ancora-ud-test.conllu",
+   "populated": 44
+  },
+  {
+   "code": "ces",
+   "treebank": "UD_Czech-CAC",
+   "file": "cs_cac-ud-test.conllu",
+   "populated": 48
+  },
+  {
+   "code": "cym",
+   "treebank": "UD_Welsh-CCG",
+   "file": "cy_ccg-ud-test.conllu",
+   "populated": 38
+  },
+  {
+   "code": "dan",
+   "treebank": "UD_Danish-DDT",
+   "file": "da_ddt-ud-test.conllu",
+   "populated": 44
+  },
+  {
+   "code": "eng",
+   "treebank": "UD_English-EWT",
+   "file": "en_ewt-ud-test.conllu",
+   "populated": 46
+  },
+  {
+   "code": "fao",
+   "treebank": "UD_Faroese-FarPaHC",
+   "file": "fo_farpahc-ud-test.conllu",
+   "populated": 39
+  },
+  {
+   "code": "fin",
+   "treebank": "UD_Finnish-TDT",
+   "file": "fi_tdt-ud-test.conllu",
+   "populated": 45
+  },
+  {
+   "code": "gla",
+   "treebank": "UD_Scottish_Gaelic-ARCOSG",
+   "file": "gd_arcosg-ud-test.conllu",
+   "populated": 43
+  },
+  {
+   "code": "gle",
+   "treebank": "UD_Irish-IDT",
+   "file": "ga_idt-ud-test.conllu",
+   "populated": 46
+  },
+  {
+   "code": "glv",
+   "treebank": "UD_Manx-Cadhan",
+   "file": "gv_cadhan-ud-test.conllu",
+   "populated": 40
+  },
+  {
+   "code": "hat",
+   "treebank": "UD_Haitian_Creole-Adolphe",
+   "file": "ht_adolphe-ud-test.conllu",
+   "populated": 34
+  },
+  {
+   "code": "hrv",
+   "treebank": "UD_Croatian-SET",
+   "file": "hr_set-ud-test.conllu",
+   "populated": 45
+  },
+  {
+   "code": "hye",
+   "treebank": "UD_Armenian-ArmTDP",
+   "file": "hy_armtdp-ud-test.conllu",
+   "populated": 49
+  },
+  {
+   "code": "ind",
+   "treebank": "UD_Indonesian-GSD",
+   "file": "id_gsd-ud-test.conllu",
+   "populated": 33
+  },
+  {
+   "code": "kat",
+   "treebank": "UD_Georgian-GLC",
+   "file": "ka_glc-ud-test.conllu",
+   "populated": 44
+  },
+  {
+   "code": "kaz",
+   "treebank": "UD_Kazakh-KTB",
+   "file": "kk_ktb-ud-test.conllu",
+   "populated": 50
+  },
+  {
+   "code": "kir",
+   "treebank": "UD_Kyrgyz-KTMU",
+   "file": "ky_ktmu-ud-test.conllu",
+   "populated": 44
+  },
+  {
+   "code": "koi",
+   "treebank": "UD_Komi_Permyak-UH",
+   "file": "koi_uh-ud-test.conllu",
+   "populated": 45
+  },
+  {
+   "code": "kor",
+   "treebank": "UD_Korean-Kaist",
+   "file": "ko_kaist-ud-test.conllu",
+   "populated": 26
+  },
+  {
+   "code": "lav",
+   "treebank": "UD_Latvian-LVTB",
+   "file": "lv_lvtb-ud-test.conllu",
+   "populated": 48
+  },
+  {
+   "code": "lit",
+   "treebank": "UD_Lithuanian-ALKSNIS",
+   "file": "lt_alksnis-ud-test.conllu",
+   "populated": 48
+  },
+  {
+   "code": "mar",
+   "treebank": "UD_Marathi-CMUPAN",
+   "file": "mr_cmupan-ud-test.conllu",
+   "populated": 39
+  },
+  {
+   "code": "mlt",
+   "treebank": "UD_Maltese-MUDT",
+   "file": "mt_mudt-ud-test.conllu",
+   "populated": 27
+  },
+  {
+   "code": "nds",
+   "treebank": "UD_Low_Saxon-LSDC",
+   "file": "nds_lsdc-ud-test.conllu",
+   "populated": 45
+  },
+  {
+   "code": "nld",
+   "treebank": "UD_Dutch-LassySmall",
+   "file": "nl_lassysmall-ud-test.conllu",
+   "populated": 41
+  },
+  {
+   "code": "pcm",
+   "treebank": "UD_Naija-NSC",
+   "file": "pcm_nsc-ud-test.conllu",
+   "populated": 46
+  },
+  {
+   "code": "ron",
+   "treebank": "UD_Romanian-Nonstandard",
+   "file": "ro_nonstandard-ud-test.conllu",
+   "populated": 46
+  },
+  {
+   "code": "san",
+   "treebank": "UD_Sanskrit-Vedic",
+   "file": "sa_vedic-ud-test.conllu",
+   "populated": 45
+  },
+  {
+   "code": "slk",
+   "treebank": "UD_Slovak-SNK",
+   "file": "sk_snk-ud-test.conllu",
+   "populated": 46
+  },
+  {
+   "code": "slv",
+   "treebank": "UD_Slovenian-SSJ",
+   "file": "sl_ssj-ud-test.conllu",
+   "populated": 46
+  },
+  {
+   "code": "sms",
+   "treebank": "UD_Skolt_Sami-Giellagas",
+   "file": "sms_giellagas-ud-test.conllu",
+   "populated": 48
+  },
+  {
+   "code": "tel",
+   "treebank": "UD_Telugu-MTG",
+   "file": "te_mtg-ud-test.conllu",
+   "populated": 24
+  },
+  {
+   "code": "tha",
+   "treebank": "UD_Thai-TUD",
+   "file": "th_tud-ud-test.conllu",
+   "populated": 25
+  },
+  {
+   "code": "wol",
+   "treebank": "UD_Wolof-WTB",
+   "file": "wo_wtb-ud-test.conllu",
+   "populated": 44
+  },
+  {
+   "code": "wuu",
+   "treebank": "UD_Shanghainese-ShUD",
+   "file": "wuu_shud-ud-test.conllu",
+   "populated": 24
+  },
+  {
+   "code": "ydd",
+   "treebank": "UD_Yiddish-YiTB",
+   "file": "yi_yitb-ud-test.conllu",
+   "populated": 27
+  }
+ ]
+}
