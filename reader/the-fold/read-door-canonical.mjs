@@ -41,6 +41,7 @@ export function readCanonical(text, {name = "", language = null, category = null
     primed: w.vocabulary?.grammarPrior === true,
     languageRead: w.language ?? null,
     sentences: w.sentences ?? [],
+    eot: w.eot ?? [],   // one EOT record per sentence (the meaning layer and its surface), or [] with a `no_eot` gap that says why
     referents: (w.cast ?? []).map((c) => ({surfaces: c.allSurfaces?.length ? c.allSurfaces : [c.surface], routes: ["referent"], grain: null, mentions: c.mentionsAt?.length ?? 0, standing: c.standing ?? null})),
     relations: (w.edges ?? []).map((e) => ({participants: [{surface: e.end1Face ?? e.end1 ?? null}, {surface: e.end2Face ?? e.end2 ?? null}], relation: e.label ?? null, polarity: e.polarity ?? null, scope: {refs: e.refs ?? null, spans: e.spans ?? null}, assertion: e.assertion ?? null})),
     descriptorBeings: [],
