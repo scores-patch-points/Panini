@@ -9,6 +9,9 @@ Per-language grammar tables learned from treebanks: which verbal features a word
 ## Measured (UD test split, 28 languages with a table and ≥ 20 finite sentences)
 Finite main verb found 0.847 → 0.863; English 0.771 → 0.943. Eight languages better by more than 2 points, two worse (Faroese, Kazakh, about 5 points each). A back-off by place alone was tried and dropped: it made verbs finite that were not. 29 held parsers have no table (no treebank train file on the build machine).
 
+## Rule (owner, 2026-12-01): commercial-safe treebanks only
+A table is built into a release only from a treebank whose licence allows commercial use (CC0, CC BY, CC BY-SA). Non-commercial (NC), no-derivatives (ND) and unknown licences are never released: `release-featctx.mjs` withholds and names them, and a table built from one stays out of `tables/`.
+
 ## Licence and attribution
 Every table here is counts derived from a UD treebank licensed **CC BY-SA** (3.0 or 4.0); the tables are therefore released under CC BY-SA 4.0, with attribution to the treebanks named in `MANIFEST.json` (`treebank`, `licence`, `licenceFrom`). A table whose treebank licence is non-commercial, no-derivatives, or unknown is withheld by `release-featctx.mjs` and named.
 
