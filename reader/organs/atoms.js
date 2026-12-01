@@ -3,7 +3,7 @@
 // repackages the same facts meets, a misattachment damages one atom and not the claim, and what was not read is reported, atom by atom.
 //   atomize({ claims, rows, mentions, entities, text }) → [{ pred, args: [{ entity, name } | { value }], neg, hedged, approx, tense, start, end, from }]
 //   tense and time are the sense an atom is said in: the claim's tense ("past" | "present" | "future") and the years its own adjuncts name ("in
-//   1900"), or null. A figure takes its clause's (grammar-en.js claimsOf). Atoms of one claim share `from`.
+//   1900"), or null. A figure takes its clause's (grammar-ud.js claimsOf). Atoms of one claim share `from`.
 //   realize(atom) → "pred(arg, arg)" in plain words, for reading and judging
 // Atoms, and where they come from:
 //   is_a(x, kind)          a copula with a noun ("Lake Baikal is a rift lake")
