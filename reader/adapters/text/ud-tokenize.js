@@ -66,6 +66,8 @@ export function trainTokenizer(sents, { iterations = 5, seed = "ud-tokenize", lo
 // word it never saw stays glued ("Arafat's"). An ending is a productive clitic when the treebank cuts it off many DIFFERENT words and almost
 // always cuts it where a word ends in it; both are counted on the training split, nothing is listed by hand and no language is named. An ending
 // that merely often ends words ("lo" in "cielo") fails the second count.
+// TYPED GAP (nexus rule 13): these three lines are typed in, not derived. Varied one at a time on UD_English-EWT train (2026-11-30): MAX learns
+// the same endings for 3 to 8; SHARE for 0.5 to 0.95; STEMS does make the difference (2-3 adds "'re", 6 drops "'ve", 10 leaves "'s" and "n't").
 const CLITIC_STEMS = 5, CLITIC_SHARE = 0.9, CLITIC_MAX = 4;
 const apo = (s) => lc(s).replace(/’/g, "'");
 function suffixClitics(sents) {
