@@ -1,5 +1,7 @@
 [
  {
+  "table": "featctx",
+  "file": "ud-featctx-afr.json.gz",
   "code": "afr",
   "treebank": "UD_Afrikaans-AfriBooms",
   "train": "af_afribooms-ud-train.conllu",
@@ -10,6 +12,8 @@
   "bytes": 17331
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-bel.json.gz",
   "code": "bel",
   "treebank": "UD_Belarusian-HSE",
   "train": "be_hse-ud-train.conllu",
@@ -20,6 +24,8 @@
   "bytes": 187321
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-cat.json.gz",
   "code": "cat",
   "treebank": "UD_Catalan-AnCora",
   "train": "ca_ancora-ud-train.conllu",
@@ -30,6 +36,8 @@
   "bytes": 157990
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-ces.json.gz",
   "code": "ces",
   "treebank": "UD_Czech-CAC",
   "train": "cs_cac-ud-train.conllu",
@@ -40,6 +48,8 @@
   "bytes": 196464
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-cym.json.gz",
   "code": "cym",
   "treebank": "UD_Welsh-CCG",
   "train": "cy_ccg-ud-train.conllu",
@@ -50,6 +60,8 @@
   "bytes": 8459
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-dan.json.gz",
   "code": "dan",
   "treebank": "UD_Danish-DDT",
   "train": "da_ddt-ud-train.conllu",
@@ -60,6 +72,8 @@
   "bytes": 50308
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-eng.json.gz",
   "code": "eng",
   "treebank": "UD_English-EWT",
   "train": "en_ewt-ud-train.conllu",
@@ -70,6 +84,8 @@
   "bytes": 99040
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-fao.json.gz",
   "code": "fao",
   "treebank": "UD_Faroese-FarPaHC",
   "train": "fo_farpahc-ud-train.conllu",
@@ -80,6 +96,8 @@
   "bytes": 17393
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-fin.json.gz",
   "code": "fin",
   "treebank": "UD_Finnish-TDT",
   "train": "fi_tdt-ud-train.conllu",
@@ -90,6 +108,8 @@
   "bytes": 152213
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-gla.json.gz",
   "code": "gla",
   "treebank": "UD_Scottish_Gaelic-ARCOSG",
   "train": "gd_arcosg-ud-train.conllu",
@@ -100,6 +120,8 @@
   "bytes": 13112
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-gle.json.gz",
   "code": "gle",
   "treebank": "UD_Irish-IDT",
   "train": "ga_idt-ud-train.conllu",
@@ -110,6 +132,8 @@
   "bytes": 24987
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-glv.json.gz",
   "code": "glv",
   "treebank": "UD_Manx-Cadhan",
   "train": "gv_cadhan-ud-train.conllu",
@@ -120,6 +144,8 @@
   "bytes": 4161
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-hat.json.gz",
   "code": "hat",
   "treebank": "UD_Haitian_Creole-Adolphe",
   "train": "ht_adolphe-ud-train.conllu",
@@ -130,6 +156,8 @@
   "bytes": 22703
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-hrv.json.gz",
   "code": "hrv",
   "treebank": "UD_Croatian-SET",
   "train": "hr_set-ud-train.conllu",
@@ -140,6 +168,8 @@
   "bytes": 83013
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-hye.json.gz",
   "code": "hye",
   "treebank": "UD_Armenian-ArmTDP",
   "train": "hy_armtdp-ud-train.conllu",
@@ -150,6 +180,8 @@
   "bytes": 77389
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-ind.json.gz",
   "code": "ind",
   "treebank": "UD_Indonesian-GSD",
   "train": "id_gsd-ud-train.conllu",
@@ -160,6 +192,8 @@
   "bytes": 54436
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-kat.json.gz",
   "code": "kat",
   "treebank": "UD_Georgian-GLC",
   "train": "ka_glc-ud-train.conllu",
@@ -170,6 +204,8 @@
   "bytes": 24469
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-kaz.json.gz",
   "code": "kaz",
   "treebank": "UD_Kazakh-KTB",
   "train": "kk_ktb-ud-train.conllu",
@@ -180,6 +216,8 @@
   "bytes": 2173
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-kir.json.gz",
   "code": "kir",
   "treebank": "UD_Kyrgyz-KTMU",
   "train": "ky_ktmu-ud-train.conllu",
@@ -190,6 +228,8 @@
   "bytes": 16557
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-koi.json.gz",
   "code": "koi",
   "treebank": "UD_Komi_Permyak-UH",
   "train": "koi_uh-ud-train.conllu",
@@ -200,6 +240,8 @@
   "bytes": 1271
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-kor.json.gz",
   "code": "kor",
   "treebank": "UD_Korean-Kaist",
   "train": "ko_kaist-ud-train.conllu",
@@ -210,6 +252,8 @@
   "bytes": 384781
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-lav.json.gz",
   "code": "lav",
   "treebank": "UD_Latvian-LVTB",
   "train": "lv_lvtb-ud-train.conllu",
@@ -220,6 +264,8 @@
   "bytes": 258510
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-lit.json.gz",
   "code": "lit",
   "treebank": "UD_Lithuanian-ALKSNIS",
   "train": "lt_alksnis-ud-train.conllu",
@@ -230,6 +276,8 @@
   "bytes": 57376
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-mar.json.gz",
   "code": "mar",
   "treebank": "UD_Marathi-CMUPAN",
   "train": "mr_cmupan-ud-train.conllu",
@@ -240,6 +288,8 @@
   "bytes": 65294
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-mlt.json.gz",
   "code": "mlt",
   "treebank": "UD_Maltese-MUDT",
   "train": "mt_mudt-ud-train.conllu",
@@ -250,6 +300,8 @@
   "bytes": 28351
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-nds.json.gz",
   "code": "nds",
   "treebank": "UD_Low_Saxon-LSDC",
   "train": "nds_lsdc-ud-train.conllu",
@@ -260,6 +312,8 @@
   "bytes": 15658
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-nld.json.gz",
   "code": "nld",
   "treebank": "UD_Dutch-LassySmall",
   "train": "nl_lassysmall-ud-train.conllu",
@@ -270,6 +324,8 @@
   "bytes": 97685
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-pcm.json.gz",
   "code": "pcm",
   "treebank": "UD_Naija-NSC",
   "train": "pcm_nsc-ud-train.conllu",
@@ -280,6 +336,8 @@
   "bytes": 35097
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-ron.json.gz",
   "code": "ron",
   "treebank": "UD_Romanian-Nonstandard",
   "train": "ro_nonstandard-ud-train.conllu",
@@ -290,6 +348,8 @@
   "bytes": 292449
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-san.json.gz",
   "code": "san",
   "treebank": "UD_Sanskrit-Vedic",
   "train": "sa_vedic-ud-train.conllu",
@@ -300,6 +360,8 @@
   "bytes": 171628
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-slk.json.gz",
   "code": "slk",
   "treebank": "UD_Slovak-SNK",
   "train": "sk_snk-ud-train.conllu",
@@ -310,6 +372,8 @@
   "bytes": 82946
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-slv.json.gz",
   "code": "slv",
   "treebank": "UD_Slovenian-SSJ",
   "train": "sl_ssj-ud-train.conllu",
@@ -320,6 +384,8 @@
   "bytes": 131217
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-sms.json.gz",
   "code": "sms",
   "treebank": "UD_Skolt_Sami-Giellagas",
   "train": "sms_giellagas-ud-train.conllu",
@@ -330,6 +396,8 @@
   "bytes": 1277
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-tel.json.gz",
   "code": "tel",
   "treebank": "UD_Telugu-MTG",
   "train": "te_mtg-ud-train.conllu",
@@ -340,6 +408,8 @@
   "bytes": 10339
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-tha.json.gz",
   "code": "tha",
   "treebank": "UD_Thai-TUD",
   "train": "th_tud-ud-train.conllu",
@@ -350,6 +420,8 @@
   "bytes": 53533
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-wol.json.gz",
   "code": "wol",
   "treebank": "UD_Wolof-WTB",
   "train": "wo_wtb-ud-train.conllu",
@@ -360,6 +432,8 @@
   "bytes": 28802
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-wuu.json.gz",
   "code": "wuu",
   "treebank": "UD_Shanghainese-ShUD",
   "train": "wuu_shud-ud-train.conllu",
@@ -370,6 +444,8 @@
   "bytes": 12165
  },
  {
+  "table": "featctx",
+  "file": "ud-featctx-ydd.json.gz",
   "code": "ydd",
   "treebank": "UD_Yiddish-YiTB",
   "train": "yi_yitb-ud-train.conllu",
@@ -378,5 +454,461 @@
   "status": "released",
   "sha256": "ac7ddbc4dc39a76226d0da9997ed49c227d0171b01274cb4a70b0d8fbfc99c14",
   "bytes": 15391
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-afr.json.gz",
+  "code": "afr",
+  "treebank": "UD_Afrikaans-AfriBooms",
+  "train": "af_afribooms-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "8661ba16f00303521536b9592888b9464dacbba31ed483780abc5d133ad43719",
+  "bytes": 231
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-bel.json.gz",
+  "code": "bel",
+  "treebank": "UD_Belarusian-HSE",
+  "train": "be_hse-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "a79c8429e72e86a9dfd37e3475ceca4fcbf926dcc8050f4a00e5a442d977147a",
+  "bytes": 223
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-cat.json.gz",
+  "code": "cat",
+  "treebank": "UD_Catalan-AnCora",
+  "train": "ca_ancora-ud-train.conllu",
+  "licence": "CC BY 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "7db57bc2c625c82cc86599863b5acf0c75961a9b36b9c6caa3f44639955c5f9a",
+  "bytes": 274
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-ces.json.gz",
+  "code": "ces",
+  "treebank": "UD_Czech-CAC",
+  "train": "cs_cac-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "ef53fb036e9a5bbfb3b85eb884574e51d0f78853d82eb9db90c1d24123a48cbe",
+  "bytes": 416
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-cym.json.gz",
+  "code": "cym",
+  "treebank": "UD_Welsh-CCG",
+  "train": "cy_ccg-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "32e497072f5f6ba934c932d8159902c2c834eaa77932a34213da1d47634e4042",
+  "bytes": 220
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-dan.json.gz",
+  "code": "dan",
+  "treebank": "UD_Danish-DDT",
+  "train": "da_ddt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "c0d334663f5e9e0788081f5e45a696bc3d47a9ae244acb4f7c6e1fe6150abea5",
+  "bytes": 219
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-eng.json.gz",
+  "code": "eng",
+  "treebank": "UD_English-EWT",
+  "train": "en_ewt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "0966b67bab704ed50f7d9aecec1d72f13cd51e1de201147dea42a2ae1b36fc4e",
+  "bytes": 472
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-fao.json.gz",
+  "code": "fao",
+  "treebank": "UD_Faroese-FarPaHC",
+  "train": "fo_farpahc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "0011d21103a2beb80ed5338f3a66638cf6c6043f65223e1c937d562001447b74",
+  "bytes": 230
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-fin.json.gz",
+  "code": "fin",
+  "treebank": "UD_Finnish-TDT",
+  "train": "fi_tdt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "311d3c891c46f7028c38cae41d299430d32c010f80667c1d40522aed35ec203c",
+  "bytes": 225
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-gla.json.gz",
+  "code": "gla",
+  "treebank": "UD_Scottish_Gaelic-ARCOSG",
+  "train": "gd_arcosg-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "ca16c9eec921d526ee88c45d3ef3d22595ca4b95dd094b9a5c8c7c0497e87bae",
+  "bytes": 236
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-gle.json.gz",
+  "code": "gle",
+  "treebank": "UD_Irish-IDT",
+  "train": "ga_idt-ud-train.conllu",
+  "licence": "CC BY-SA 3.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "bb5236c89dbb127a5258c87823945e188c80a0db1adf3713350943a6add4055e",
+  "bytes": 307
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-glv.json.gz",
+  "code": "glv",
+  "treebank": "UD_Manx-Cadhan",
+  "train": "gv_cadhan-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "c8453f0b1d8f1674b5168adba4bc7827632a99cd14d1fae64f3f428c7e82644e",
+  "bytes": 225
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-hat.json.gz",
+  "code": "hat",
+  "treebank": "UD_Haitian_Creole-Adolphe",
+  "train": "ht_adolphe-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "19a38ad2ca7417636361f59c02ce666009c4e8f62b23c2436eed9f4ea6a8b2e2",
+  "bytes": 274
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-hrv.json.gz",
+  "code": "hrv",
+  "treebank": "UD_Croatian-SET",
+  "train": "hr_set-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "7130c2dd8d4706b4c1b724244a2400bd73c11a5ead3941dc527df8e583cd2519",
+  "bytes": 221
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-hye.json.gz",
+  "code": "hye",
+  "treebank": "UD_Armenian-ArmTDP",
+  "train": "hy_armtdp-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "f967d5322ff4993feb354c0111730c9df212a6e17a934148c3e71458f956c8ab",
+  "bytes": 410
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-ind.json.gz",
+  "code": "ind",
+  "treebank": "UD_Indonesian-GSD",
+  "train": "id_gsd-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "c44741c8fa61b865ac04f94be1e0c06720f9e26bf621a35ac05c5d2944a2b026",
+  "bytes": 389
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-kat.json.gz",
+  "code": "kat",
+  "treebank": "UD_Georgian-GLC",
+  "train": "ka_glc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "ba7d54db73d35ed30387e4f3900f2052220a5e23aece31eb955225fcbe7a476f",
+  "bytes": 226
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-kaz.json.gz",
+  "code": "kaz",
+  "treebank": "UD_Kazakh-KTB",
+  "train": "kk_ktb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "8448d339262f8c9b2d7db86b90ea1f74d0df863c57db9b080ecd457b1d661723",
+  "bytes": 222
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-kir.json.gz",
+  "code": "kir",
+  "treebank": "UD_Kyrgyz-KTMU",
+  "train": "ky_ktmu-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "3969e917c365a7b097ddd467f42700f55db65fac68e6fbc0ec592c8bbb9ae6ec",
+  "bytes": 224
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-koi.json.gz",
+  "code": "koi",
+  "treebank": "UD_Komi_Permyak-UH",
+  "train": "koi_uh-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "cc938c9da7156c49eed331d79a73af34bd2e828d82eadb5a8e6ef9c5d10e338c",
+  "bytes": 228
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-kor.json.gz",
+  "code": "kor",
+  "treebank": "UD_Korean-Kaist",
+  "train": "ko_kaist-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "bc9e1b40a50aa5f690b9e42eebbd771fa84c225c3c10073e94d504469c367611",
+  "bytes": 221
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-lav.json.gz",
+  "code": "lav",
+  "treebank": "UD_Latvian-LVTB",
+  "train": "lv_lvtb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "b537f325c002a88d70d6b7631baa127603a71dc951f1f1d1ca8bb63c7ddd9f27",
+  "bytes": 316
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-lit.json.gz",
+  "code": "lit",
+  "treebank": "UD_Lithuanian-ALKSNIS",
+  "train": "lt_alksnis-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "4061e440c26f7de3536c60e44b880c01eb339a245c6c0263270eb47b288fc018",
+  "bytes": 364
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-mar.json.gz",
+  "code": "mar",
+  "treebank": "UD_Marathi-CMUPAN",
+  "train": "mr_cmupan-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "9be3549edc2ac70463e7d7166c65a12e6ba5dc5cf5c968a84e8e8eb98e74ac7d",
+  "bytes": 228
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-mlt.json.gz",
+  "code": "mlt",
+  "treebank": "UD_Maltese-MUDT",
+  "train": "mt_mudt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "45d6aebf69b323751c310d0a661ba7e4da3ca961ef9338ed1297e66170d6bb4d",
+  "bytes": 227
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-nds.json.gz",
+  "code": "nds",
+  "treebank": "UD_Low_Saxon-LSDC",
+  "train": "nds_lsdc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "74a1058d1665f2cd188f6b2c00cf6d461944cadc6885607c2bd7ffe2996513b1",
+  "bytes": 228
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-nld.json.gz",
+  "code": "nld",
+  "treebank": "UD_Dutch-LassySmall",
+  "train": "nl_lassysmall-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "16bbbb35a07d768f358d710fb338d7d1c54ae0dfe4142ff46d420319d02a90c6",
+  "bytes": 230
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-pcm.json.gz",
+  "code": "pcm",
+  "treebank": "UD_Naija-NSC",
+  "train": "pcm_nsc-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "7b9c498bf7bda898f18ce3435bc08f48b697e178fe1b23fbc5a3dc7934374c3b",
+  "bytes": 219
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-ron.json.gz",
+  "code": "ron",
+  "treebank": "UD_Romanian-Nonstandard",
+  "train": "ro_nonstandard-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "d500cd50818bfe32649a2b5c5345ffefa02f352c872e48fde65f36a28b04b3be",
+  "bytes": 366
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-san.json.gz",
+  "code": "san",
+  "treebank": "UD_Sanskrit-Vedic",
+  "train": "sa_vedic-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "23a83d053206d03a45500f8731aecbfa5c8cd7ccf5c9e755be4fdac3c597777a",
+  "bytes": 226
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-slk.json.gz",
+  "code": "slk",
+  "treebank": "UD_Slovak-SNK",
+  "train": "sk_snk-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "37a63a9afcc8e322051645e4c182a40b5e7178b40f40dd2503b34b4dc0f9bd63",
+  "bytes": 306
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-slv.json.gz",
+  "code": "slv",
+  "treebank": "UD_Slovenian-SSJ",
+  "train": "sl_ssj-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "73c4b05facaab0c562fc1d713426bb60565bf0002f581ce06951baaca7caaaf7",
+  "bytes": 285
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-sms.json.gz",
+  "code": "sms",
+  "treebank": "UD_Skolt_Sami-Giellagas",
+  "train": "sms_giellagas-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "19c419ad78c2b25ac9832c23daf0723310021adbdf3aecf1d379a0ae705feba1",
+  "bytes": 232
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-tel.json.gz",
+  "code": "tel",
+  "treebank": "UD_Telugu-MTG",
+  "train": "te_mtg-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "ccdb6b266d0300d466be00fe5489b7f25ba3fa952e61f5b5c85d655fa8c8ca91",
+  "bytes": 226
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-tha.json.gz",
+  "code": "tha",
+  "treebank": "UD_Thai-TUD",
+  "train": "th_tud-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "edc7e8707565d1ad6582e56c114c7acc7e29e2240b970d367ef642577d5cad4a",
+  "bytes": 219
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-wol.json.gz",
+  "code": "wol",
+  "treebank": "UD_Wolof-WTB",
+  "train": "wo_wtb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "b13bc28e960d4807526a32ff1486ec7cc8cb82549084b77f730a075ea942b5c6",
+  "bytes": 301
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-wuu.json.gz",
+  "code": "wuu",
+  "treebank": "UD_Shanghainese-ShUD",
+  "train": "wuu_shud-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "79977e5b2e38e3172e08589dc76891fe78c27a9e599da51490a821f9a0f81767",
+  "bytes": 227
+ },
+ {
+  "table": "whslots",
+  "file": "ud-whslots-ydd.json.gz",
+  "code": "ydd",
+  "treebank": "UD_Yiddish-YiTB",
+  "train": "yi_yitb-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "inventory",
+  "status": "released",
+  "sha256": "4f6d8456f97e11b86d8dab3ee9cb1922a64ba9249d4c1dc56cf81aa43c6f9822",
+  "bytes": 226
  }
 ]

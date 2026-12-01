@@ -6,6 +6,9 @@ Per-language grammar tables learned from treebanks: which verbal features a word
 **Does:** builds `tables/ud-featctx-<code>.json.gz` from each language's own treebank train file (`scripts/build-featctx.mjs`); decides which tables may be published by the treebank's licence (`scripts/release-featctx.mjs` → `MANIFEST.json` with sha256); holds the tables.
 **Doesn't:** read text. The reader is Zenodotus (`native/adapters/text/feature-place.js`, called from `ud-parser.js`), which loads a table from its priors dirs, `$FOLD_FEATCTX_DIR`, or fetches it once from `$FOLD_FEATCTX_URL` into its codec cache, checking the sha256. No table: the language is read as before, and that is a typed gap.
 
+## Question words by slot (`tables/ud-whslots-<code>.json.gz`)
+Each language's question adverbs (UD PronType Int or Rel) are placed in the slot they ask for, read from the word's own Wiktionary gloss (`scripts/build-whslots.mjs`): place → adhikaraṇa, time → kāla, reason → hetu, purpose → prayojana, means → karaṇa, source → apādāna; manner and degree stay kriyāviśeṣaṇa (not a kāraka) with their sort kept. A word whose glosses name two slots or none gets no entry (a typed gap). 52 words placed in 13 of 38 languages; the other 25 have no annotated question adverbs in their treebank or no matching gloss. Zenodotus `karaka-total.mjs` reads the table, so `where` is adhikaraṇa, `when` kāla, `why` hetu in the EOT.
+
 ## Measured (UD test split, 28 languages with a table and ≥ 20 finite sentences)
 Finite main verb found 0.847 → 0.863; English 0.771 → 0.943. Eight languages better by more than 2 points, two worse (Faroese, Kazakh, about 5 points each). A back-off by place alone was tried and dropped: it made verbs finite that were not. 29 held parsers have no table (no treebank train file on the build machine).
 
