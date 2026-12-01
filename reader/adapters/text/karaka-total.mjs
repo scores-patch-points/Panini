@@ -46,7 +46,7 @@
 //   6. the relation    -> the base UD relation's default
 // A language with no marker table reads markers as `no_marker_table:<stem>` (typed), never through English.
 
-import { priorJson } from "../../the-fold/prior-source.mjs";
+import { priorJson, priorGeneration } from "../../the-fold/prior-source.mjs";
 import { nounClassOfLemma } from "./panini-roles.mjs";
 
 export const KARAKAS = Object.freeze(["kartṛ", "karman", "karaṇa", "sampradāna", "apādāna", "adhikaraṇa", "kāla", "hetu", "prayojana"]);
@@ -175,13 +175,24 @@ export const MARKER_TABLES = Object.freeze({
   zh: Object.freeze({ case: Object.freeze(ZH_CASE), mark: Object.freeze(ZH_CASE), passiveAgent: null, giver: "karaka-map.mjs GROUND_PARTICLE_KARAKA (被 introduces the agent of a passive)" }),
 });
 const STEM_TABLE = { grc: "grc", eng: "eng", en: "eng", zh: "zh", cmn: "zh", lzh: "zh", zho: "zh" };
-const _markerCache = new Map();
+// DATA-DERIVED ENTRIES (brief of 2026-11-25, Fix 6): a prior `karaka-markers-<table>.json` (native/scripts/build-karaka-markers.mjs, from a treebank's own glosses) adds marker entries to a
+// hardcoded table; each entry carries its evidence (the gloss, the relation, the count) in `table.learned`. A DECLARED entry is never overridden; with no prior the table is
+// the declared one, unchanged. This is how the classical possessive marker reaches `markerTableFor("lzh")` without being typed here.
+const withLearned = (key, base) => {
+  const L = priorJson(`karaka-markers-${key}.json`);
+  return L && (L.case || L.mark) ? Object.freeze({ ...base, case: Object.freeze({ ...(L.case ?? {}), ...base.case }), mark: Object.freeze({ ...(L.mark ?? {}), ...base.mark }), learned: Object.freeze({ file: `karaka-markers-${key}.json`, evidence: L.evidence ?? {}, provenance: L.provenance ?? null }) }) : base;
+};
+const _markerCache = new Map(), _mergedTables = new Map(); let _markerGeneration = -1;   // _mergedTables: one object per table, so stems that share a table share it
 export const markerTableFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
+  if (_markerGeneration !== priorGeneration()) { _markerCache.clear(); _mergedTables.clear(); _markerGeneration = priorGeneration(); }
   if (_markerCache.has(s)) return _markerCache.get(s);
   // 1. Hardcoded tables (hand-authored, high quality) take precedence
   const hardcoded = MARKER_TABLES[STEM_TABLE[s]] ?? null;
-  if (hardcoded) { _markerCache.set(s, hardcoded); return hardcoded; }
+  if (hardcoded) {
+    const key = STEM_TABLE[s]; if (!_mergedTables.has(key)) _mergedTables.set(key, withLearned(key, hardcoded));
+    _markerCache.set(s, _mergedTables.get(key)); return _mergedTables.get(key);
+  }
   // 2. Try priors (mechanically extracted from UD treebanks)
   let fromPrior = null;
   try {
