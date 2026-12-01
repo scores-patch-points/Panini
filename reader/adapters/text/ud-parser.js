@@ -10,6 +10,7 @@
 //   4. PREDICTED tags in training (k-fold jackknife): the parser trains on the tags it will be given at use.
 // The tagger and lemma lexicon are english-parser.js's own (its tagger features carry no language-specific rule).
 // Declared, not measured: the exploration probability 0.9 after the first iteration and the 4 jackknife folds (Goldberg & Nivre's values).
+import { applyPlace, misread } from "./feature-place.js";
 import { Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
 
 export const UD_PARSER_SCHEMA = "UDParser@1";
@@ -562,7 +563,7 @@ export function analyseK(model, forms, k = 3, givenTags = null) {
   for (const it of items) {
     const st = finish(it.st), key = Array.from(st.head).join(",") + "|" + st.label.join(",");
     if (seen.has(key)) continue; seen.add(key);
-    out.push({ margin: best - it.score, rows: forms.map((form, j) => { const { lemma, feats } = rowLemma(model, form, tags[j]); return { id: j + 1, form, lemma, upos: tags[j], feats, head: st.head[j + 1], deprel: st.label[j + 1] ?? "dep" }; }) });
+    out.push({ margin: best - it.score, rows: applyPlace(model.featPlace, forms.map((form, j) => { const { lemma, feats } = rowLemma(model, form, tags[j]); return { id: j + 1, form, lemma, upos: tags[j], feats, head: st.head[j + 1], deprel: st.label[j + 1] ?? "dep" }; })) });
     if (out.length >= k) break;
   }
   return out;
@@ -648,14 +649,18 @@ export function tagWithPredicate(model, forms) {
 }
 
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
-export function analyse(model, forms, givenTags = null) {
+export function analyse(model, forms, givenTags = null, corrected = false) {
   const tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
   const C = model.clusters ? ["ROOT", ...forms.map((w) => model.clusters.get(norm(w)) ?? null)] : null;
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
   const F = ["_", ...tags.map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)];
   const Lm = ["ROOT", ...tags.map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))];
   const st = parseWith(model.parser, model.M, W, T, F, model.beam, C, Lm);
-  return forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
+  const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
+  const wrong = misread(model.featPlace, first);
+  // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
+  if (!wrong.length || corrected) return applyPlace(model.featPlace, first);
+  return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true);
 }
 
 // ── files (node only): models and lexicons ship gzipped under priors/ (janus repo), named in priors/manifest.json ─────────────────────
