@@ -104,3 +104,42 @@ export async function preloadPriors(names = [], { base = HOME.base } = {}) {
 
 // three modules read the reading rules at their own top level (grain-typing, medium, surprise-gate), so a page has them first
 if (!IS_NODE) await preloadPriors(["reading-rules.json"]);
+
+// ---- NAMED REFUSALS AND THE HOMES (2026-12-01) -------------------------------------------------------------------------------------------------------------------------------------
+// The owner's rule: everything's work goes straight to the pharos log, so what broke is findable there. This door does not know pharos; it offers a sink. Whoever holds the pharos (the-fold/pharos-gate.mjs) registers one, and every
+// refusal below, and the homes a read was made from, reach the log. The how-to-get lines are what the needing repo declared in holon.json.
+const HOW = Object.freeze({
+  priors: "Clone janus beside khora: gh repo clone scores-patch-points/janus ../janus (or set KHORA_PRIORS_DIR)",
+  tables: "Clone Panini beside khora: gh repo clone scores-patch-points/Panini ../Panini (CC BY-SA tables; or set FOLD_FEATCTX_DIR, or FOLD_FEATCTX_URL to fetch once and cache)",
+});
+let sink = null;
+/** onNeedRefused(fn | null): fn({ need, looked, how, code }) is called before a refusal is thrown (and by homesReport's holders), so the refusal is in the log */
+export const onNeedRefused = (fn) => { sink = fn; };
+const refuse = (need, looked, how) => {
+  const e = new Error(`${need} is not held. Looked in: ${looked.join(", ") || "(nowhere: no home resolved)"}. ${how}`); e.code = "PRIOR_MISSING"; e.need = need; e.looked = looked; e.how = how;
+  try { sink?.({ code: e.code, need, looked, how }); } catch { /* a failing sink must not hide the refusal */ }
+  return e;
+};
+const homesList = () => [HOME.dir, HOME.also, HOME.shipped].filter(Boolean);
+/** needPrior(name, { how }) -> the prior, or throws PRIOR_MISSING naming the file, every place looked, and how to get it. priorJson stays the soft read (null = a typed gap the caller keeps). */
+export function needPrior(name, { how = HOW.priors } = {}) {
+  const v = priorJson(name); if (v != null) return v;
+  throw refuse(name, homesList(), how);
+}
+/** featctxDirs() -> the places a language's verbal-feature table (ud-featctx-<code>.json.gz) is looked for, in order: a named directory, Panini beside the workspace, the codec cache, the priors homes */
+export function featctxDirs() {
+  if (!IS_NODE) return [];
+  const root = HOME.root ?? path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..", "..", "..");
+  const cache = process.env.FOLD_UD_CODECS || path.join(os.homedir(), ".fold", "ud-codecs");
+  return [...new Set([process.env.FOLD_FEATCTX_DIR, path.join(root, "Panini", "tables"), path.join(root, "..", "Panini", "tables"), cache, ...homesList()].filter(Boolean).map((p) => path.resolve(p)))];
+}
+const holds = (dir, re) => { try { return fs.readdirSync(dir).some((f) => re.test(f)); } catch { return false; } };
+/** homesReport() -> where each home is, how it was chosen, whether it holds anything, and how to get it when it does not. Written into the read's pharos entry. */
+export function homesReport() {
+  if (!IS_NODE) return { kind: "fetch", priors: { base: HOME.base } };
+  const chose = process.env.KHORA_PRIORS_DIR ? "env KHORA_PRIORS_DIR" : HOME.dir && HOME.dir.endsWith(path.join("janus", "priors")) ? "janus beside the workspace" : "default";
+  const priors = { dir: HOME.dir, chose, held: !!HOME.dir && holds(HOME.dir, /^pos-.*\.json$/), ...(!(HOME.dir && holds(HOME.dir, /^pos-.*\.json$/)) ? { how: HOW.priors } : {}) };
+  const named = (d) => (d === path.resolve(process.env.FOLD_FEATCTX_DIR ?? "\0") ? "env FOLD_FEATCTX_DIR" : /Panini/.test(d) ? "Panini beside the workspace" : d === path.resolve(process.env.FOLD_UD_CODECS ?? path.join(os.homedir(), ".fold", "ud-codecs")) ? "codec cache" : "priors home");
+  const dirs = featctxDirs().map((d) => ({ dir: d, chose: named(d), held: holds(d, /^ud-featctx-.*\.json\.gz$/) }));
+  return { kind: "fs", priors, tables: { dirs, held: dirs.some((d) => d.held), ...(dirs.some((d) => d.held) ? {} : { how: HOW.tables }) }, commit: process.env.GIT_COMMIT ?? null };
+}

@@ -18,7 +18,7 @@ import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
 import { PACKS } from "./grammar-packs.js";
-import { PRIORS_HOME } from "../../the-fold/prior-source.mjs";
+import { PRIORS_HOME, featctxDirs } from "../../the-fold/prior-source.mjs";
 
 const feat = (r, k) => new RegExp(`(^|\\|)${k}(\\||$)`).test(r?.feats ?? "");
 const lem = (r) => String(r?.lemma && r.lemma !== "_" ? r.lemma : r?.form ?? "").toLowerCase();
@@ -390,7 +390,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   const file = await openModelFile(m);
   const model = file.load({ lex: lx ? await loadLexiconFile(lx) : null, clusters: file.meta?.clusters && cl ? await loadClustersFile(cl) : null, morphology: mo ? await readJsonMaybeGz(mo) : null });
   // the verbal features this language's treebank gives a word IN ITS PLACE in the parse (feature-place.js), filed beside the parser when it is held; absent, the reading is the lexicon's alone
-  const fp = findCodecFile([...(process.env.FOLD_FEATCTX_DIR ? [process.env.FOLD_FEATCTX_DIR] : []), ...dirs], (f) => f === `ud-featctx-${code}.json.gz`);
+  const fp = findCodecFile(featctxDirs(), (f) => f === `ud-featctx-${code}.json.gz`);   // the one door's list of table homes (prior-source.mjs), not a lookup of this module's own
   if (fp) model.featPlace = await readJsonMaybeGz(fp);
   else if (process.env.FOLD_FEATCTX_URL) model.featPlace = await fetchFeatPlace(code, cache);
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
@@ -402,6 +402,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
     ...(file.meta?.lexicon && !lx ? [{ gap: "no_parser_lexicon", stem: code, detail: `unimorph-${code}-pos.json.gz absent: the tagger was trained with it and reads without it` }] : []),
     ...(file.meta?.clusters && !cl ? [{ gap: "no_parser_clusters", stem: code, detail: `clusters-${code}.json.gz absent: the parser was trained with it and reads without it` }] : []),
     ...(g.packGap ? [{ gap: "no_pack", stem: code, detail: g.packGap }] : []),
+    ...(!model.featPlace ? [{ gap: "no_feature_place", stem: code, detail: `ud-featctx-${code}.json.gz not found in ${featctxDirs().join(", ")}: a plain past tense may be read as a participle. Panini publishes it where the treebank's licence allows: gh repo clone scores-patch-points/Panini ../Panini, or set FOLD_FEATCTX_DIR / FOLD_FEATCTX_URL` }] : []),
   ]);
   if (!glossary) _loaded.set(id, g);
   return g;
