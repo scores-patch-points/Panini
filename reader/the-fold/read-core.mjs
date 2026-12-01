@@ -67,6 +67,7 @@ import { rolesFor, nullSubjectsFor } from "../adapters/text/case-marked-clauses.
 import { competencyOf } from "../adapters/text/language-competency.js";
 import { proformsOfParse } from "../adapters/text/gender-from-corpus.js";
 import { speakerReferents } from "../adapters/text/speakers.js";
+import { splitNominalBeings, makeNominalLinker } from "../adapters/text/nominal-link.js";
 import { castIdentity as castIdentityPass, repairEdges as repairEdgesPass } from "../organs/cast-identity.js";
 
 export const READ_CORE = Object.freeze({
@@ -485,6 +486,15 @@ export function readWith(text, { address = null, category = null, language = nul
     }
   });
   if (identity) for (const p of pronouns) if (p.ref && identity.refMap.has(p.ref)) p.ref = identity.refMap.get(p.ref);
+  // THE NOMINAL RUNG (the owner, 2026-11-24: "build it"; opt-in, `admitNominals: "link"`): the heard tier is admitted as beings (a common noun is a referent), and each being, which the cast built by SURFACE STRING, is SPLIT
+  // where a later mention is not a mention of the same entity: a logistic model of anaphoricity over the read's OWN rows (the noun's determiner marks, a post-modifier, the distance to the last mention, how many mentions the being
+  // has; adapters/text/nominal-link.js, weights learned from gold coreference with the licence of each corpus read from its README) links a mention when it is more likely than not, else it starts a new referent of the same noun.
+  // Needs the parse rows (the read handed a parser, as readDocument does); without them the beings stay string-clustered and a typed gap says so. English only. `admitNominals: true` is the string rung as before. Measured on the
+  // fixed giver, with the speaker rung on: see eval/chat-register/PLAN.md.
+  if (admitNominals === "link") {
+    if (stem !== "eng") gaps.push({ gap: "nominal_link_english_only", detail: `the anaphoricity weights and determiner marks are English; this read is ${stem}` });
+    else { const r = splitNominalBeings({ cast, text: str, sentences, parsed, linker: makeNominalLinker() }); cast = r.cast; for (const g of r.gaps) gaps.push(g); }
+  }
   // THE PRESENCE RUNG (readerOptions.pronounPresence = { window, boost, feed, floor, margin, locality }; opt-in, every dial declared, off = absent and then
   // nothing below runs and the entry is what it was): the pronouns of the resolver's own class bound by decayed presence over the beings of THIS cast
   // (adapters/text/pronouns.js::resolvePronounsByPresence, PREREG-PRESENCE.md), beside the shipped resolver's `entry.pronouns`, which it does not touch.
