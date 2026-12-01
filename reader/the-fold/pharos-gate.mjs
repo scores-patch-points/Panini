@@ -3,7 +3,7 @@
 // acknowledged). `assertPharos()` runs that gate at the door and REFUSES when it fails: no pharos found, a missing need, a stale acknowledgement. A refusal also leaves a chatter line in pharos (SAY-WHEN-REFUSED).
 //   Where pharos is: PHAROS_HOME (authoritative when set), else a `pharos` checkout beside this repo, else <repo>/pharos, else ~/Documents/pharos.
 //   Off (for a test or a one-off run that knows what it is doing): KHORA_NO_PHAROS_GATE=1. A page has no pharos and no gate: it is not a door.
-import { IS_NODE } from "./prior-source.mjs";
+import { IS_NODE, onNeedRefused, homesReport } from "./prior-source.mjs";
 import { loadNamePrior } from "../adapters/text/name-prior.js";
 import { genderPriorChainFor } from "../adapters/text/gender-chain.js";
 import { nestFromRead, containmentFromKarakas } from "../adapters/text/nest-from-read.js";
@@ -25,6 +25,12 @@ if (IS_NODE) {
     if (!N.fs.existsSync(f)) continue;
     try { GATE = await import(N.url.pathToFileURL(f).href); break; } catch (e) { loadError = `${f} did not load: ${String(e?.message ?? e).slice(0, 160)}`; }
   }
+}
+// A REFUSED NEED IS IN THE LOG (owner 2026-12-01: everything's work goes straight to the pharos log). The priors door (prior-source.mjs) knows nothing of pharos; it calls this sink, which leaves the refusal as a chatter line.
+let CHATTER = null;
+if (IS_NODE) {
+  for (const p of tried) { const f = N.path.join(p, "lib", "chatter.mjs"); if (!N.fs.existsSync(f)) continue; try { CHATTER = await import(N.url.pathToFileURL(f).href); break; } catch { /* no chatter: the refusal still throws */ } }
+  onNeedRefused((r) => { try { CHATTER?.chatter({ level: "error", where: "khora", what: "need_missing", detail: r }, { writer: "khora", dir: dirs().chatterDir }); } catch { /* a failed note must not hide the refusal */ } });
 }
 // the pharos lib itself, for weaving the FULL READ (the parse, not just the summary) — khora writes its own entries.
 let P = null;
@@ -131,6 +137,8 @@ export function weaveReferents({ text, referents, edges = [] }) {
 // writer here; the gate imports nothing of it). So whichever door a text entered by, the pharos holds the best reading khora has of it, by kind, for whoever comes next. KHORA_NO_FOLD=1 turns it off (the control).
 let FOLD_WRITER = null;
 export const setFoldWriter = (fn) => { FOLD_WRITER = typeof fn === "function" ? fn : null; };
+// which homes this read was made from, as the log keeps them (where, how chosen, whether held), so "it read worse" is findable in the entry that did it
+const compactHomes = () => { try { const h = homesReport(); return h.kind === "fs" ? { priors: { dir: h.priors.dir, chose: h.priors.chose, held: h.priors.held }, tables: { held: h.tables.held, from: h.tables.dirs.find((d) => d.held)?.dir ?? null } } : null; } catch { return null; } };
 export function recordRead(w, text, { door, allowDegraded = false } = {}) {
   if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1") return w;
   assertPharos();
@@ -139,7 +147,7 @@ export function recordRead(w, text, { door, allowDegraded = false } = {}) {
   GATE.record(ROOT, {
     door, addr: `sha256:${N.crypto.createHash("sha256").update(str).digest("hex")}`, degraded: allowDegraded, pharosDir, chatterDir, writer: "khora",
     capacities: capacitiesOf(w),
-    body: { chars: str.length, language: c?.stem ?? w?.language?.stem ?? null, tier: c?.tier ?? null, skipped: w?.skipped ?? null, gaps: [...new Set((w?.gaps ?? []).map((g) => g?.gap ?? g))].slice(0, 20), pronounsBound: Array.isArray(w?.pronounsPresence) ? w.pronounsPresence.length : null },
+    body: { chars: str.length, language: c?.stem ?? w?.language?.stem ?? null, tier: c?.tier ?? null, skipped: w?.skipped ?? null, homes: compactHomes(), gaps: [...new Set((w?.gaps ?? []).map((g) => g?.gap ?? g))].slice(0, 20), pronounsBound: Array.isArray(w?.pronounsPresence) ? w.pronounsPresence.length : null },
   });
   weaveFullRead(w, str, { door, pharosDir });
   if (FOLD_WRITER && process.env.KHORA_NO_FOLD !== "1") { try { FOLD_WRITER(w, str, { P, pharosDir, door }); } catch (e) { try { Object.defineProperty(w, "fold", { value: { gap: "fold_failed", why: String(e?.message ?? e).slice(0, 200) }, enumerable: false, configurable: true }); } catch { /* a frozen entry keeps what it has */ } } }
