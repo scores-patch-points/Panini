@@ -1,0 +1,56 @@
+{
+ "schema": "PaniniTypingB@1",
+ "frozen": "2026-12-02",
+ "prereg": "hypercube/PREREG-PANINI-SECOND-READING.md",
+ "note": "A second reading of six gap cells, from the answer of opencode.deepseek-v4-pro to Q2 in the shared pharos (entry 1ab50c1eb438, its group (b)). The cells are the six the first gap table (panini-typing-gaps.json) also filled; the observables differ. Grain Figure throughout, as in the first gap table, for the same reason (no Ground or Pattern witness in the annotation). Not reviewed by the owner.",
+ "rows": [
+  {
+   "layer": "word",
+   "operator": "REC",
+   "grain": "Figure",
+   "category": "āmreḍita / dvirukti: a word said twice",
+   "observable": "a token with the relation compound:redup, or a token whose lowercased form equals the next token's (both of two or more letters, same UPOS)",
+   "canon": "redupword"
+  },
+  {
+   "layer": "phrase",
+   "operator": "NUL",
+   "grain": "Figure",
+   "category": "anuvṛtti: an element carried forward, present in sense and absent in sound, inside a nominal phrase",
+   "observable": "a token with the relation orphan whose head has UPOS NOUN, PROPN, PRON, NUM or ADJ",
+   "canon": "orphannom"
+  },
+  {
+   "layer": "phrase",
+   "operator": "INS",
+   "grain": "Figure",
+   "category": "an element inserted into the phrase and often taken back (a self-correction or an aside)",
+   "observable": "a token with the relation reparandum, or a token with the relation discourse whose head has UPOS NOUN, PROPN, PRON or NUM",
+   "canon": "reparandum"
+  },
+  {
+   "layer": "sentence",
+   "operator": "NUL",
+   "grain": "Figure",
+   "category": "gapping: an elided predicate in a conjoined clause",
+   "observable": "a conj token that has an orphan child",
+   "canon": "gapping"
+  },
+  {
+   "layer": "sentence",
+   "operator": "INS",
+   "grain": "Figure",
+   "category": "an inserted sentence: a clause set inside another",
+   "observable": "a parataxis token with a non-punctuation token before its subtree and another after it",
+   "canon": "insertedsent"
+  },
+  {
+   "layer": "sentence",
+   "operator": "SIG",
+   "grain": "Figure",
+   "category": "iti, the quotative, and the sentence particles (atha, hi) that mark what a sentence is doing",
+   "observable": "a token with the relation discourse, or a mark whose head has the relation parataxis",
+   "canon": "quotmark"
+  }
+ ]
+}
