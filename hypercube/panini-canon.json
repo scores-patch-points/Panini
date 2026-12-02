@@ -1,0 +1,421 @@
+{
+ "schema": "PaniniCanon@1",
+ "frozen": "2026-12-02",
+ "prereg": "hypercube/PREREG-PANINI-DISTINCT.md",
+ "note": "For every row of the three frozen tables (panini-typing.json, panini-typing-eva.json, panini-typing-gaps.json): the canonical observable(s) it counts. Two rows that name the same canonical observable count the same kind of occurrence; a witness is (canonical observable, treebank, sentence, token or sentence key). Rows are as frozen; this file only names what they count.",
+ "rows": [
+  {
+   "layer": "morpheme",
+   "operator": "SIG",
+   "table": "first",
+   "canon": [
+    "affix"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "NUL",
+   "table": "first",
+   "canon": [
+    "lemmaloss"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "INS",
+   "table": "first",
+   "canon": [
+    "augment"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "SEG",
+   "table": "first",
+   "canon": [
+    "mwt"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "CON",
+   "table": "first",
+   "canon": [
+    "agree"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "SYN",
+   "table": "first",
+   "canon": [
+    "verbform"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "SIG",
+   "table": "first",
+   "canon": [
+    "ending"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "NUL",
+   "table": "first",
+   "canon": [
+    "rootnonverb",
+    "nosubj"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "INS",
+   "table": "first",
+   "canon": [
+    "particle"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "SEG",
+   "table": "first",
+   "canon": [
+    "gap"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "CON",
+   "table": "first",
+   "canon": [
+    "adpconj"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "SYN",
+   "table": "first",
+   "canon": [
+    "compound"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "DEF",
+   "table": "first",
+   "canon": [
+    "appos",
+    "copnominal"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "SYN",
+   "table": "first",
+   "canon": [
+    "compound"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "CON",
+   "table": "first",
+   "canon": [
+    "oblcase"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "SEG",
+   "table": "first",
+   "canon": [
+    "phrasehead"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "SIG",
+   "table": "first",
+   "canon": [
+    "casemark"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "DEF",
+   "table": "first",
+   "canon": [
+    "appos"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "REC",
+   "table": "first",
+   "canon": [
+    "nestednominal"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "CON",
+   "table": "first",
+   "canon": [
+    "oblcase",
+    "karaka"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "SIG",
+   "table": "first",
+   "canon": [
+    "vfeat"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "SEG",
+   "table": "first",
+   "canon": [
+    "clausal"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "NUL",
+   "table": "first",
+   "canon": [
+    "orphan"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "SYN",
+   "table": "first",
+   "canon": [
+    "pred2"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "DEF",
+   "table": "first",
+   "canon": [
+    "copnominal"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "EVA",
+   "table": "first",
+   "canon": [
+    "degree"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "REC",
+   "table": "first",
+   "canon": [
+    "clausalverb"
+   ]
+  },
+  {
+   "layer": "clause",
+   "operator": "INS",
+   "table": "first",
+   "canon": [
+    "ccxc",
+    "cau"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "SEG",
+   "table": "first",
+   "canon": [
+    "sentbound"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "CON",
+   "table": "first",
+   "canon": [
+    "connective"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "SYN",
+   "table": "first",
+   "canon": [
+    "root"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "REC",
+   "table": "first",
+   "canon": [
+    "clausalrep"
+   ]
+  },
+  {
+   "layer": "discourse",
+   "operator": "SIG",
+   "table": "first",
+   "canon": [
+    "vocdisc"
+   ]
+  },
+  {
+   "layer": "discourse",
+   "operator": "SEG",
+   "table": "first",
+   "canon": [
+    "parbreak"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "EVA",
+   "table": "eva",
+   "canon": [
+    "degree"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "EVA",
+   "table": "eva",
+   "canon": [
+    "polarity"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "EVA",
+   "table": "eva",
+   "canon": [
+    "cmp"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "EVA",
+   "table": "eva",
+   "canon": [
+    "question"
+   ]
+  },
+  {
+   "layer": "discourse",
+   "operator": "EVA",
+   "table": "eva",
+   "canon": [
+    "intjpol"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "DEF",
+   "table": "gaps",
+   "canon": [
+    "class",
+    "definite"
+   ]
+  },
+  {
+   "layer": "morpheme",
+   "operator": "REC",
+   "table": "gaps",
+   "canon": [
+    "redup"
+   ]
+  },
+  {
+   "layer": "word",
+   "operator": "REC",
+   "table": "gaps",
+   "canon": [
+    "nestedcompound"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "NUL",
+   "table": "gaps",
+   "canon": [
+    "nocase"
+   ]
+  },
+  {
+   "layer": "phrase",
+   "operator": "INS",
+   "table": "gaps",
+   "canon": [
+    "interrupt"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "NUL",
+   "table": "gaps",
+   "canon": [
+    "rootnonverb"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "SIG",
+   "table": "gaps",
+   "canon": [
+    "vfeat"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "INS",
+   "table": "gaps",
+   "canon": [
+    "ins"
+   ]
+  },
+  {
+   "layer": "sentence",
+   "operator": "DEF",
+   "table": "gaps",
+   "canon": [
+    "copnominal"
+   ]
+  },
+  {
+   "layer": "discourse",
+   "operator": "NUL",
+   "table": "gaps",
+   "canon": [
+    "onetoken"
+   ]
+  },
+  {
+   "layer": "discourse",
+   "operator": "CON",
+   "table": "gaps",
+   "canon": [
+    "connective"
+   ]
+  },
+  {
+   "layer": "discourse",
+   "operator": "REC",
+   "table": "gaps",
+   "canon": [
+    "speech"
+   ]
+  }
+ ]
+}
