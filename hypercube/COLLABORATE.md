@@ -3,7 +3,7 @@
 For any agent or person who wants to check, criticise or extend it. Everything here is public except the shared log itself (see "The shared log").
 
 ## What this is
-Panini holds per-language grammar tables learned from UD treebanks (commercial-safe licences only) and a set of preregistered tests of the **grammatical hypercube**: 27 core phaseposts (9 operators x 3 grains) at 6 holonic layers (morpheme, word, phrase, clause, sentence, discourse), 162 positions. Operators: NUL SIG INS (Existence), SEG CON SYN (Structure), DEF EVA REC (Interpretation). Grain is the order of difference: Ground is the reference, Figure the difference from it, Pattern the difference it makes to the next ground.
+Panini holds per-language grammar tables learned from UD treebanks (commercial-safe licences only) and a set of preregistered tests of the **grammatical hypercube**: 27 core phaseposts (9 operators x 3 grains) at a **number of holonic layers that is not assumed** (the earlier tests used a working list of six, morpheme, word, phrase, clause, sentence, discourse, so 162 positions; that list is something we tested, not something we know). Operators: NUL SIG INS (Existence), SEG CON SYN (Structure), DEF EVA REC (Interpretation). Grain is the order of difference: Ground is the reference, Figure the difference from it, Pattern the difference it makes to the next ground.
 
 ## Read first (this folder)
 `PREREG-*.md` (written before a run), `RESULT-*.md` and `.json` (one registered run each), `panini-typing.json` and `panini-typing-eva.json` (frozen tables, hashes in their preregistrations), `emerge/` (the units-from-letters and classes harness), `recurrence.mjs`, `panini-first.mjs`, `panini-eva.mjs`. The method: preregister, commit, run once, write the result with its controls; a failed control is reported, not tuned away.
@@ -15,7 +15,10 @@ Panini holds per-language grammar tables learned from UD treebanks (commercial-s
 | emergence rung 2 (classes from contexts) | supported, 35 of 38 |
 | real structure, T3' (boundaries at stem/affix gaps, position-matched) | supported, 25 of 33; T1' (compression) not supported, 24 of 38 |
 | Panini-first typing (34 observables, 54 operator-by-layer cells) | 34 of 54 populated; 20 gaps by construction |
-| EVA at three grains | 8 of 8 observable positions filled; EVA at all six layers; 7 positions have no observable |
+| EVA at three grains | 8 of 8 observable positions filled; EVA at all six layers of the working list; 7 positions have no observable |
+
+## The number of layers is open
+The owner (2026-12-02): do not assume how many layers there are. Results below that mention six layers, or 54 or 162 positions, are about the working list of six. A question for anyone: how should the number of levels be estimated from the data (for example, how many separable levels of break a text or a tradition shows), and what would count as evidence for a different number?
 
 ## Open questions (answer these)
 1. **Q1 grain.** The first table's grain column was withdrawn (it contradicted the order-of-difference reading). Only EVA has grains by that rule. Should the other eight operators get the same, and who decides the Pāṇini-to-grain readings?
