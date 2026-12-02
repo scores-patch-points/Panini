@@ -50,3 +50,6 @@ The rows above carry no grain, and the grain column of the frozen table (`panini
 | sentence | the question | **Figure** (an open difference awaiting its judgement: "a define is a wish until its evaluate clears") |
 | discourse | the answer (yes, no) | **Pattern** (it changes what the next utterance starts from, the common ground) |
 - The tests then run on **EVA at each of its three grains**, 3 cells at each of the five layers = 15 positions, instead of one cell per layer; a grain with no observable is a gap by construction and is listed. Whether Sup is Pattern and the Ground readings of the positive and equative degrees are right is the owner's call; I have no source for them other than the §III reading above.
+
+## Frozen 2026-12-01
+Owner: "Accept, then run". The EVA rows, at the grains proposed above, are committed as `hypercube/panini-typing-eva.json` (schema `PaniniTypingEVA@1`), **sha256 5ec8895318974f4819d879a1b9b6db954a9ec39ec1e5a65ff627610e019f9302**: 15 positions (5 layers x 3 grains), 8 with an observable and 7 without (the 7 are gaps by construction), plus two clause rows that are reported only. A `Degree` value of Abs is counted as unassigned and not used. No row is changed after the first count.

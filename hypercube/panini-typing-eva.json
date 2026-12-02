@@ -1,0 +1,146 @@
+{
+ "schema": "PaniniTypingEVA@1",
+ "frozen": "2026-12-01",
+ "prereg": "hypercube/PREREG-PANINI-EVA.md",
+ "note": "Rows and grains accepted by the owner ('Accept, then run'); grains by the order-of-difference rule of THE-THREE-MATHEMATICS.md section III. 15 positions (5 layers x 3 grains), 8 with an observable and 7 without; the two clause rows are reported only. A degree value outside Pos, Equ, Cmp, Sup (Abs) is counted as unassigned and not used.",
+ "rows": [
+  {
+   "layer": "morpheme",
+   "operator": "EVA",
+   "grain": "Ground",
+   "category": "degree affixes: the positive and equative reference",
+   "observable": "a token with Degree in Pos or Equ whose form differs from its lemma",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "EVA",
+   "grain": "Figure",
+   "category": "degree affixes: the comparative (a difference from the positive)",
+   "observable": "a token with Degree=Cmp whose form differs from its lemma",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "EVA",
+   "grain": "Pattern",
+   "category": "degree affixes: the superlative (the extreme that becomes the next bound)",
+   "observable": "a token with Degree=Sup whose form differs from its lemma",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "EVA",
+   "grain": "Ground",
+   "category": "negation: an explicit positive",
+   "observable": "a token with Polarity=Pos",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "EVA",
+   "grain": "Figure",
+   "category": "negation: a difference from affirmation",
+   "observable": "a token with Polarity=Neg",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "EVA",
+   "grain": "Pattern",
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "EVA",
+   "grain": "Ground",
+   "category": "comparison: the standard of comparison, the bound",
+   "observable": "a token whose relation is advcl:cmp, obl:cmp or nmod:cmp",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "EVA",
+   "grain": "Figure",
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "EVA",
+   "grain": "Pattern",
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "EVA",
+   "grain": "Ground",
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "EVA",
+   "grain": "Figure",
+   "category": "praśna: the question, an open difference awaiting judgement",
+   "observable": "a sentence whose text ends in ? or the fullwidth, Arabic or (in Greek-script text) Greek question mark, or that holds a token with PronType=Int",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "EVA",
+   "grain": "Pattern",
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "EVA",
+   "grain": "Ground",
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "EVA",
+   "grain": "Figure",
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "EVA",
+   "grain": "Pattern",
+   "category": "the answer that evaluates what was said (it changes the common ground)",
+   "observable": "a token with UPOS INTJ that has a Polarity feature",
+   "status": "observable"
+  }
+ ],
+ "reported": [
+  {
+   "layer": "clause",
+   "operator": "EVA",
+   "grain": "Figure",
+   "category": "degree in the clause (reported, not one of the 15)",
+   "observable": "an advmod or amod with Degree=Cmp",
+   "status": "reported"
+  },
+  {
+   "layer": "clause",
+   "operator": "EVA",
+   "grain": "Pattern",
+   "category": "degree in the clause (reported, not one of the 15)",
+   "observable": "an advmod or amod with Degree=Sup",
+   "status": "reported"
+  }
+ ]
+}
