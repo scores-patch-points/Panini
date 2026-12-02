@@ -78,3 +78,17 @@ export function readNotAnymore(words, sources) {
     r.top = r.gap ? null : held === null ? null : sources[held].code; reads.push(r); }
   return { reads };
 }
+/** THE SAME STARTLE FOR WHAT KIND OF MATERIAL THIS IS (owner: "oh this is a CSV all of a sudden", "switching to a legal brief from a novel"). A unit is a line, as the material
+ *  itself cuts it. The followed kind keeps the record of the worst surprise (bits per token) it has had while followed. A line beyond that record, which another held kind reads
+ *  better, is a startle. The better kind takes over only if the line is within what it has met on text of its own it never counted (`usual`, the null); otherwise: a named gap. */
+export function readShift(lines, sources, usual) {
+  const out = []; let held = null, worst = -Infinity;
+  const per = (s, toks) => toks.reduce((a, t) => a - Math.log2(s.p(t) || Number.MIN_VALUE), 0) / toks.length;
+  for (const toks of lines) { const bits = sources.map((s) => per(s, toks)), best = bits.indexOf(Math.min(...bits)); let startle = false, gap = null;
+    if (held === null) held = best;
+    else if (worst > -Infinity && bits[held] > worst && best !== held) { startle = true; if (bits[best] <= usual[best]) { held = best; worst = -Infinity; } else gap = "no_held_kind_explains_this"; }
+    if (!gap && startle === false && bits[held] > usual[held] && bits[best] > usual[best]) gap = "no_held_kind_explains_this";
+    if (!gap) worst = Math.max(worst, bits[held]);
+    out.push({ kind: gap ? null : sources[held].code, startle, gap, bits: +bits[held].toFixed(2) }); }
+  return out;
+}
