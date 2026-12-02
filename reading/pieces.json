@@ -11,12 +11,6 @@
  ],
  "pieces": [
   [
-   "NUL·Ground",
-   "sentence",
-   "partial",
-   "pharos read entry keeps a hash of the text, not the text"
-  ],
-  [
    "NUL·Figure",
    "word",
    "partial",
@@ -101,6 +95,18 @@
    "layered read lists named gaps"
   ],
   [
+   "INS·Pattern",
+   "sentence",
+   "partial",
+   "the read receipt in the log: hash, capacities, gaps (it holds no text)"
+  ],
+  [
+   "SEG·Ground",
+   "discourse",
+   "partial",
+   "activation channel: what was recently being heard, faded (Panini reading/codec-activation)"
+  ],
+  [
    "SEG·Figure",
    "phrase",
    "works",
@@ -125,6 +131,12 @@
    "presence rung (he/she); English apposition"
   ],
   [
+   "CON·Ground",
+   "discourse",
+   "partial",
+   "gender and pro-form of a being: what lets a reference be connected"
+  ],
+  [
    "CON·Figure",
    "phrase",
    "works",
@@ -141,6 +153,12 @@
    "discourse",
    "partial",
    "pronoun bindings logged as proposals"
+  ],
+  [
+   "CON·Figure",
+   "discourse",
+   "partial",
+   "part-of links between beings: an edge, not a reasoning record"
   ],
   [
    "CON·Pattern",
@@ -209,5 +227,72 @@
   "behaviour": "12 of 14 held; broke: pronoun binding in Spanish (0 bindings), lowercase name 'jonathan' missed",
   "declaredCells": "5 of 12 writers agree with this map; 7 disagree: this map is NOT confirmed by the code",
   "notTestable": "that these are the right 27 at every level, and that a level's deliver becomes the next level's context (no code does that handoff)"
+ },
+ "placedByWhatTheyDo": {
+  "at": "2026-12-02",
+  "owner": "put them where it makes sense",
+  "rule": "the action text of pharos stages.json that matches what the writer does; where the code declares another cell, the code is listed as needing a change (not changed)",
+  "writers": [
+   [
+    "read receipt",
+    "INS·Pattern",
+    "code says SIG·Figure"
+   ],
+   [
+    "beings of a read",
+    "INS·Figure",
+    "code agrees"
+   ],
+   [
+    "gender and pro-form",
+    "CON·Ground",
+    "code says DEF·Figure"
+   ],
+   [
+    "part-of links",
+    "CON·Figure",
+    "code says SYN·Pattern"
+   ],
+   [
+    "codec weights",
+    "NUL·Pattern",
+    "code says SIG·Figure"
+   ],
+   [
+    "activation channel",
+    "SEG·Ground",
+    "code says SIG·Figure"
+   ],
+   [
+    "pronoun proposal",
+    "CON·Figure",
+    "code agrees"
+   ],
+   [
+    "observation",
+    "INS·Figure",
+    "code agrees"
+   ],
+   [
+    "clause",
+    "SEG·Figure",
+    "code agrees"
+   ],
+   [
+    "belief proposed",
+    "DEF·Figure",
+    "code agrees"
+   ],
+   [
+    "belief test",
+    "DEF·Pattern",
+    "code says EVA·Figure"
+   ],
+   [
+    "belief state",
+    "EVA·Ground",
+    "code says REC·Figure"
+   ]
+  ]
  }
 }
