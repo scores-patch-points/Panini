@@ -1,0 +1,136 @@
+{
+ "schema": "PaniniTypingGaps@1",
+ "frozen": "2026-12-02",
+ "prereg": "hypercube/PREREG-PANINI-GAPS.md",
+ "note": "The fifteen operator-by-layer cells still empty after the first table and EVA (morpheme DEF REC; word REC; phrase NUL INS; sentence NUL SIG INS DEF; discourse NUL INS CON SYN DEF REC). Rows are the writer's reading of Panini's categories; grains by the order-of-difference rule of THE-THREE-MATHEMATICS.md section III (Ground the reference, Figure the difference from it, Pattern the difference it makes to the next ground). Every row but one is Figure: a Pattern reading (a change to the next ground) needs a witness that looks across two sentences or two levels, which the treebank annotation does not give, so no Pattern row is claimed. Not an owner decision: the owner said 'just keep doing your work'.",
+ "rows": [
+  {
+   "layer": "morpheme",
+   "operator": "DEF",
+   "grain": "Ground",
+   "category": "liṅga / jāti: the inherent class a noun is defined by (gender, animacy, noun class)",
+   "observable": "a NOUN or PROPN token with a Gender, Animacy or NounClass feature",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "DEF",
+   "grain": "Figure",
+   "category": "definiteness as an affix: the marked identification of a thing",
+   "observable": "a token with Definite=Def or Definite=Ind whose form differs from its lemma",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "REC",
+   "grain": "Figure",
+   "category": "dvirvacana: doubling, the unit returning on itself",
+   "observable": "a token whose letters (lowercased) are two identical halves of at least two letters each",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "REC",
+   "grain": "Figure",
+   "category": "a compound inside a compound (samāsa of a samāsa)",
+   "observable": "a token with a compound child that itself has a compound child",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "NUL",
+   "grain": "Figure",
+   "category": "a relation carried by no marker (a zero vibhakti)",
+   "observable": "an nmod or obl token with no case child",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "INS",
+   "grain": "Figure",
+   "category": "a phrase interrupted by something inserted (a discontinuity)",
+   "observable": "a nominal token whose subtree span contains a token that is not in the subtree",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "NUL",
+   "grain": "Figure",
+   "category": "a sentence with no predicate word (a nominal sentence)",
+   "observable": "a sentence whose root has UPOS other than VERB and AUX",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "SIG",
+   "grain": "Ground",
+   "category": "the sentence's mood marked on its predicate",
+   "observable": "a sentence whose root token has Mood in Imp, Jus, Opt, Des, Nec or Cnd",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "INS",
+   "grain": "Figure",
+   "category": "an element inserted inside the sentence (a parenthetical, a vocative)",
+   "observable": "a parataxis, discourse or vocative token that is neither the first nor the last non-punctuation token of its sentence",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "DEF",
+   "grain": "Figure",
+   "category": "a defining sentence: X is a Y",
+   "observable": "a sentence whose root is a nominal (NOUN, PROPN, PRON, NUM) with a copula child and a nominal subject",
+   "status": "observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "NUL",
+   "grain": "Figure",
+   "category": "an utterance with no context built in (a bare fragment)",
+   "observable": "a sentence of exactly one non-punctuation token",
+   "status": "observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "CON",
+   "grain": "Figure",
+   "category": "the word that connects a sentence to the one before",
+   "observable": "a sentence whose first non-punctuation token has the relation cc, mark or discourse",
+   "status": "observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "REC",
+   "grain": "Figure",
+   "category": "speech inside the text (a quotation: text inside text)",
+   "observable": "a token whose relation subtype contains speech or reported (parataxis:speech, ccomp:reported and similar)",
+   "status": "observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "INS",
+   "grain": null,
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "SYN",
+   "grain": null,
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "DEF",
+   "grain": null,
+   "category": null,
+   "observable": null,
+   "status": "no observable"
+  }
+ ]
+}
