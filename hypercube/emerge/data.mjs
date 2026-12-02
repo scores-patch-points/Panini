@@ -25,3 +25,6 @@ export function load(treebank) {
   const tr = files.find((f) => /-train\./.test(f)), te = files.find((f) => /-test\./.test(f)) ?? files.find((f) => /-dev\./.test(f));
   return { train: conllu(join(dir, tr)), test: conllu(join(dir, te)), trainFile: tr, testFile: te };
 }
+
+/** loadSplit(treebank, "dev"|"test") -> the sentences of that split alone */
+export function loadSplit(treebank, which) { const dir = join(TB, treebank), f = readdirSync(dir).find((x) => new RegExp(`-${which}\\.`).test(x)); return conllu(join(dir, f)); }
