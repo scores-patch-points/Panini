@@ -73,6 +73,8 @@
 | D24 | Which of the 27 each of our writers belongs to | the writing code's own declared cell agrees with the placement for 5 of 12 writers; disagrees on read receipt (SIG vs NUL), codec weights (SIG vs NUL), belief test (EVA vs DEF·Pattern), belief state (REC vs EVA·Ground); gender, part-of and activation writes were not placed | decide per writer whether the code's cell or the placement is wrong, before building on either |
 | D25 | Breaking cases: Spanish pronoun binding; lowercase names | no bindings in Spanish; "jonathan" not read as a name | the presence rung covers he/she; recaser partial |
 
+| D26 | The pieces map built from memory of today's work | badly incomplete: all five actions it showed empty everywhere (hold, frame, order, join, deliver) have modules declaring them across the suite (`reading/suite-cells.json`); khora and the-fold declare none in this form | census the suite before calling any position empty; then check which declared modules are wired and work |
+
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
 

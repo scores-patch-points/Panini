@@ -1,0 +1,194 @@
+{
+ "schema": "SuiteCells@1",
+ "at": "2026-12-02",
+ "how": "git grep on each repo's origin/main (non-test, non-eval, non-legacy source) for a cell declared as a constant or written on an entry. A declaration is not proof the module works or is used; a module that declares nothing is invisible here. Level is not declared by these modules.",
+ "heads": {
+  "Zenodotus": "0485642b",
+  "janus": "f416bcd",
+  "penelope": "3a32329",
+  "khora": "89235778",
+  "the-fold": "abde7f8",
+  "pharos": "95f9071"
+ },
+ "cells": {
+  "CON·Figure": [
+   "Zenodotus:native/adapters/text/attention-binder.js",
+   "Zenodotus:native/adapters/text/attention-traps.js",
+   "Zenodotus:native/adapters/text/lzh-english.mjs",
+   "Zenodotus:native/adapters/text/pronouns.js",
+   "Zenodotus:native/adapters/text/relations.js",
+   "Zenodotus:native/demo/record.mjs",
+   "Zenodotus:native/memory/activation.js",
+   "Zenodotus:native/the-fold/ground-ladder.js",
+   "Zenodotus:native/the-fold/pharos-framed.mjs",
+   "Zenodotus:native/the-fold/pharos-roles.mjs",
+   "Zenodotus:native/the-fold/standing-cube.js",
+   "Zenodotus:native/the-fold/surf-types.js",
+   "Zenodotus:scripts/read-corpus.mjs",
+   "pharos:gu/lib/gu.mjs",
+   "pharos:gu/lib/pipeline.mjs"
+  ],
+  "CON·Pattern": [
+   "Zenodotus:native/the-fold/paradigm.js"
+  ],
+  "DEF·Figure": [
+   "Zenodotus:native/adapters/text/polarity.js",
+   "Zenodotus:native/chat/record.mjs",
+   "Zenodotus:native/demo/server.mjs",
+   "Zenodotus:native/organs/trail-store.mjs",
+   "Zenodotus:native/organs/what.js",
+   "Zenodotus:native/the-fold/fold-door.mjs",
+   "Zenodotus:native/the-fold/ocr-reread.mjs",
+   "Zenodotus:native/the-fold/pharos-fold.mjs",
+   "Zenodotus:native/the-fold/pharos-framed.mjs",
+   "Zenodotus:native/the-fold/pharos-gate.mjs",
+   "Zenodotus:native/the-fold/pharos-reading.mjs",
+   "Zenodotus:native/the-fold/pharos-roles.mjs",
+   "Zenodotus:scripts/ingest-corpus.mjs",
+   "Zenodotus:scripts/ingest-dictionary.mjs",
+   "Zenodotus:scripts/nominate-corpus.mjs",
+   "Zenodotus:scripts/read-corpus.mjs",
+   "Zenodotus:scripts/record-corpus-lexicon-pharos.mjs",
+   "janus:native/organs/pharos-door.mjs",
+   "penelope:organs/glyph-record.mjs",
+   "penelope:organs/weave-mark.mjs",
+   "pharos:gu/lib/falsify.mjs",
+   "pharos:gu/lib/gu.mjs",
+   "pharos:gu/lib/pipeline.mjs",
+   "pharos:gu/lib/research-run.mjs",
+   "pharos:lib/gate.mjs"
+  ],
+  "DEF·Ground": [
+   "Zenodotus:native/demo/record.mjs",
+   "Zenodotus:native/the-fold/standing-cube.js",
+   "Zenodotus:native/the-fold/surf-types.js"
+  ],
+  "DEF·Pattern": [
+   "penelope:organs/converse.mjs"
+  ],
+  "EVA·Figure": [
+   "Zenodotus:native/adapters/text/polarity.js",
+   "Zenodotus:native/chat/ideation.mjs",
+   "Zenodotus:native/chat/outcomes.mjs",
+   "Zenodotus:native/chat/record.mjs",
+   "Zenodotus:native/chat/thread.mjs",
+   "Zenodotus:native/demo/record.mjs",
+   "Zenodotus:native/kernel/revision-volatility.js",
+   "Zenodotus:native/organs/waking-dream.js",
+   "penelope:organs/converse.mjs",
+   "penelope:organs/reason-weave.mjs",
+   "pharos:gu/lib/pipeline.mjs"
+  ],
+  "EVA·Ground": [
+   "Zenodotus:scripts/read-corpus.mjs"
+  ],
+  "EVA·Pattern": [
+   "Zenodotus:native/kernel/consequential-surprise.js",
+   "Zenodotus:native/kernel/trail-rules.js",
+   "Zenodotus:native/the-fold/standing-cube.js",
+   "Zenodotus:native/the-fold/surf-types.js",
+   "penelope:organs/reason-weave.mjs"
+  ],
+  "INS·Figure": [
+   "Zenodotus:native/chat/doors.mjs",
+   "Zenodotus:native/chat/record.mjs",
+   "Zenodotus:native/demo/record.mjs",
+   "Zenodotus:native/organs/data-integration.js",
+   "Zenodotus:native/organs/text-reading.mjs",
+   "Zenodotus:native/the-fold/fold-door.mjs",
+   "Zenodotus:native/the-fold/pharos-fold.mjs",
+   "Zenodotus:native/the-fold/pharos-gate.mjs",
+   "Zenodotus:native/the-fold/surf-types.js",
+   "Zenodotus:scripts/read-corpus.mjs",
+   "pharos:gu/lib/pipeline.mjs"
+  ],
+  "INS·Ground": [
+   "Zenodotus:native/the-fold/surf-types.js"
+  ],
+  "INS·Pattern": [
+   "pharos:gu/lib/gu.mjs",
+   "pharos:gu/lib/research-run.mjs"
+  ],
+  "NUL·Figure": [
+   "Zenodotus:native/demo/record.mjs",
+   "Zenodotus:native/the-fold/clearance.js",
+   "Zenodotus:native/the-fold/pharos-framed.mjs",
+   "Zenodotus:native/the-fold/pharos-roles.mjs",
+   "Zenodotus:scripts/apply-inferred-language.mjs",
+   "Zenodotus:scripts/consolidate-corpus.mjs",
+   "Zenodotus:scripts/ingest-corpus.mjs",
+   "penelope:organs/weave-mark.mjs"
+  ],
+  "NUL·Ground": [
+   "Zenodotus:native/organs/void-outline.js",
+   "Zenodotus:native/the-fold/surf-types.js",
+   "pharos:gu/lib/research-run.mjs",
+   "pharos:lib/pharos.mjs"
+  ],
+  "NUL·Pattern": [
+   "Zenodotus:native/kernel/settling.js"
+  ],
+  "REC·Figure": [
+   "Zenodotus:native/chat/outcomes.mjs",
+   "Zenodotus:native/chat/thread.mjs",
+   "Zenodotus:native/demo/record.mjs",
+   "penelope:organs/converse.mjs"
+  ],
+  "REC·Ground": [
+   "Zenodotus:native/the-fold/surf-types.js"
+  ],
+  "REC·Pattern": [
+   "Zenodotus:native/organs/thoughts.js",
+   "penelope:organs/converse.mjs",
+   "penelope:organs/reason-weave.mjs",
+   "pharos:gu/lib/pipeline.mjs",
+   "pharos:gu/lib/research-run.mjs"
+  ],
+  "SEG·Figure": [
+   "Zenodotus:native/the-fold/pharos-framed.mjs",
+   "Zenodotus:native/the-fold/standing-cube.js",
+   "Zenodotus:native/the-fold/surf-types.js"
+  ],
+  "SEG·Ground": [
+   "Zenodotus:native/adapters/text/segments.js",
+   "Zenodotus:native/adapters/text/spans.js",
+   "Zenodotus:native/the-fold/surf-types.js",
+   "janus:native/organs/reason-ledger.mjs"
+  ],
+  "SEG·Pattern": [
+   "Zenodotus:native/chat/ideation.mjs",
+   "Zenodotus:native/demo/record.mjs",
+   "Zenodotus:native/kernel/hindsight.js",
+   "Zenodotus:native/the-fold/unravel.js"
+  ],
+  "SIG·Figure": [
+   "Zenodotus:native/demo/record.mjs",
+   "Zenodotus:native/organs/anchors.js",
+   "Zenodotus:native/organs/kleene-up.js",
+   "Zenodotus:native/organs/void-outline.js",
+   "Zenodotus:native/the-fold/pharos-roles.mjs",
+   "Zenodotus:native/the-fold/surf-types.js"
+  ],
+  "SIG·Ground": [
+   "Zenodotus:native/adapters/text/surfaces.js",
+   "Zenodotus:native/organs/trail-weave.mjs",
+   "Zenodotus:native/the-fold/pharos-framed.mjs",
+   "Zenodotus:native/the-fold/surf-types.js"
+  ],
+  "SIG·Pattern": [
+   "Zenodotus:native/the-fold/pharos-framed.mjs"
+  ],
+  "SYN·Figure": [
+   "Zenodotus:scripts/consolidate-corpus.mjs",
+   "janus:native/organs/reason-ledger.mjs",
+   "pharos:gu/lib/pipeline.mjs"
+  ],
+  "SYN·Pattern": [
+   "Zenodotus:native/chat/record.mjs",
+   "Zenodotus:native/kernel/contextuality.js",
+   "Zenodotus:native/the-fold/pharos-gate.mjs",
+   "penelope:organs/weave-mark.mjs",
+   "pharos:gu/lib/pipeline.mjs"
+  ]
+ }
+}
