@@ -1,0 +1,459 @@
+{
+ "prereg": "hypercube/PREREG-COREFUD-PREDICTION.md",
+ "eligibleCorpora": 24,
+ "signTestBar": "18 of 24",
+ "P1": {
+  "sentence": 5,
+  "discourse": 21
+ },
+ "P2count": 21,
+ "pooled": {
+  "sentence": 0.39898720682302774,
+  "discourse": 0.5713152467079169
+ },
+ "pooledDifference": 0.1723,
+ "shuffleMedian": -0.0037,
+ "shuffle975": 0.0146,
+ "verdict": {
+  "P1_sentence": "not supported",
+  "P1_discourse": "supported",
+  "P2": "supported"
+ },
+ "eventsTotal": 10055,
+ "all": {
+  "Ancient_Greek-PROIEL": {
+   "persist": 43,
+   "revert": 27,
+   "other": 79
+  },
+  "Ancient_Hebrew-PTNK": {
+   "persist": 241,
+   "revert": 207,
+   "other": 186
+  },
+  "Catalan-AnCora": {
+   "persist": 280,
+   "revert": 362,
+   "other": 845
+  },
+  "Czech-PCEDT": {
+   "persist": 620,
+   "revert": 647,
+   "other": 1091
+  },
+  "Czech-PDT": {
+   "persist": 629,
+   "revert": 657,
+   "other": 1387
+  },
+  "English-GUM": {
+   "persist": 458,
+   "revert": 419,
+   "other": 567
+  },
+  "English-LitBank": {
+   "persist": 337,
+   "revert": 302,
+   "other": 669
+  },
+  "English-ParCorFull": {
+   "persist": 9,
+   "revert": 6,
+   "other": 19
+  },
+  "French-ANCOR": {
+   "persist": 443,
+   "revert": 318,
+   "other": 505
+  },
+  "French-Democrat": {
+   "persist": 272,
+   "revert": 271,
+   "other": 942
+  },
+  "German-ParCorFull": {
+   "persist": 9,
+   "revert": 9,
+   "other": 19
+  },
+  "German-PotsdamCC": {
+   "persist": 13,
+   "revert": 15,
+   "other": 44
+  },
+  "Hindi-HDTB": {
+   "persist": 127,
+   "revert": 136,
+   "other": 131
+  },
+  "Hungarian-KorKor": {
+   "persist": 7,
+   "revert": 6,
+   "other": 22
+  },
+  "Hungarian-SzegedKoref": {
+   "persist": 35,
+   "revert": 40,
+   "other": 121
+  },
+  "Korean-ECMT": {
+   "persist": 246,
+   "revert": 217,
+   "other": 1043
+  },
+  "Lithuanian-LCC": {
+   "persist": 20,
+   "revert": 27,
+   "other": 45
+  },
+  "Norwegian-BokmaalNARC": {
+   "persist": 217,
+   "revert": 191,
+   "other": 435
+  },
+  "Norwegian-NynorskNARC": {
+   "persist": 208,
+   "revert": 175,
+   "other": 288
+  },
+  "Old_Church_Slavonic-PROIEL": {
+   "persist": 121,
+   "revert": 95,
+   "other": 278
+  },
+  "Polish-PCC": {
+   "persist": 267,
+   "revert": 286,
+   "other": 439
+  },
+  "Russian-RuCor": {
+   "persist": 217,
+   "revert": 222,
+   "other": 543
+  },
+  "Spanish-AnCora": {
+   "persist": 254,
+   "revert": 304,
+   "other": 921
+  },
+  "Turkish-ITCC": {
+   "persist": 25,
+   "revert": 18,
+   "other": 33
+  }
+ },
+ "perCorpus": [
+  {
+   "corpus": "Ancient_Greek-PROIEL",
+   "sentence": {
+    "n": 25,
+    "persist": 14,
+    "share": 0.56
+   },
+   "discourse": {
+    "n": 45,
+    "persist": 29,
+    "share": 0.6444444444444445
+   }
+  },
+  {
+   "corpus": "Ancient_Hebrew-PTNK",
+   "sentence": {
+    "n": 252,
+    "persist": 126,
+    "share": 0.5
+   },
+   "discourse": {
+    "n": 196,
+    "persist": 115,
+    "share": 0.5867346938775511
+   }
+  },
+  {
+   "corpus": "Catalan-AnCora",
+   "sentence": {
+    "n": 265,
+    "persist": 96,
+    "share": 0.3622641509433962
+   },
+   "discourse": {
+    "n": 377,
+    "persist": 184,
+    "share": 0.4880636604774536
+   }
+  },
+  {
+   "corpus": "Czech-PCEDT",
+   "sentence": {
+    "n": 470,
+    "persist": 107,
+    "share": 0.2276595744680851
+   },
+   "discourse": {
+    "n": 797,
+    "persist": 513,
+    "share": 0.64366373902133
+   }
+  },
+  {
+   "corpus": "Czech-PDT",
+   "sentence": {
+    "n": 346,
+    "persist": 105,
+    "share": 0.30346820809248554
+   },
+   "discourse": {
+    "n": 940,
+    "persist": 524,
+    "share": 0.5574468085106383
+   }
+  },
+  {
+   "corpus": "English-GUM",
+   "sentence": {
+    "n": 348,
+    "persist": 169,
+    "share": 0.48563218390804597
+   },
+   "discourse": {
+    "n": 529,
+    "persist": 289,
+    "share": 0.5463137996219282
+   }
+  },
+  {
+   "corpus": "English-LitBank",
+   "sentence": {
+    "n": 308,
+    "persist": 148,
+    "share": 0.4805194805194805
+   },
+   "discourse": {
+    "n": 331,
+    "persist": 189,
+    "share": 0.5709969788519638
+   }
+  },
+  {
+   "corpus": "English-ParCorFull",
+   "sentence": {
+    "n": 5,
+    "persist": 2,
+    "share": 0.4
+   },
+   "discourse": {
+    "n": 10,
+    "persist": 7,
+    "share": 0.7
+   }
+  },
+  {
+   "corpus": "French-ANCOR",
+   "sentence": {
+    "n": 410,
+    "persist": 222,
+    "share": 0.5414634146341464
+   },
+   "discourse": {
+    "n": 351,
+    "persist": 221,
+    "share": 0.6296296296296297
+   }
+  },
+  {
+   "corpus": "French-Democrat",
+   "sentence": {
+    "n": 253,
+    "persist": 99,
+    "share": 0.391304347826087
+   },
+   "discourse": {
+    "n": 290,
+    "persist": 173,
+    "share": 0.596551724137931
+   }
+  },
+  {
+   "corpus": "German-ParCorFull",
+   "sentence": {
+    "n": 9,
+    "persist": 5,
+    "share": 0.5555555555555556
+   },
+   "discourse": {
+    "n": 9,
+    "persist": 4,
+    "share": 0.4444444444444444
+   }
+  },
+  {
+   "corpus": "German-PotsdamCC",
+   "sentence": {
+    "n": 14,
+    "persist": 5,
+    "share": 0.35714285714285715
+   },
+   "discourse": {
+    "n": 14,
+    "persist": 8,
+    "share": 0.5714285714285714
+   }
+  },
+  {
+   "corpus": "Hindi-HDTB",
+   "sentence": {
+    "n": 101,
+    "persist": 41,
+    "share": 0.40594059405940597
+   },
+   "discourse": {
+    "n": 162,
+    "persist": 86,
+    "share": 0.5308641975308642
+   }
+  },
+  {
+   "corpus": "Hungarian-KorKor",
+   "sentence": {
+    "n": 4,
+    "persist": 2,
+    "share": 0.5
+   },
+   "discourse": {
+    "n": 9,
+    "persist": 5,
+    "share": 0.5555555555555556
+   }
+  },
+  {
+   "corpus": "Hungarian-SzegedKoref",
+   "sentence": {
+    "n": 24,
+    "persist": 9,
+    "share": 0.375
+   },
+   "discourse": {
+    "n": 51,
+    "persist": 26,
+    "share": 0.5098039215686274
+   }
+  },
+  {
+   "corpus": "Korean-ECMT",
+   "sentence": {
+    "n": 88,
+    "persist": 35,
+    "share": 0.3977272727272727
+   },
+   "discourse": {
+    "n": 375,
+    "persist": 211,
+    "share": 0.5626666666666666
+   }
+  },
+  {
+   "corpus": "Lithuanian-LCC",
+   "sentence": {
+    "n": 10,
+    "persist": 6,
+    "share": 0.6
+   },
+   "discourse": {
+    "n": 37,
+    "persist": 14,
+    "share": 0.3783783783783784
+   }
+  },
+  {
+   "corpus": "Norwegian-BokmaalNARC",
+   "sentence": {
+    "n": 108,
+    "persist": 44,
+    "share": 0.4074074074074074
+   },
+   "discourse": {
+    "n": 300,
+    "persist": 173,
+    "share": 0.5766666666666667
+   }
+  },
+  {
+   "corpus": "Norwegian-NynorskNARC",
+   "sentence": {
+    "n": 85,
+    "persist": 35,
+    "share": 0.4117647058823529
+   },
+   "discourse": {
+    "n": 298,
+    "persist": 173,
+    "share": 0.5805369127516778
+   }
+  },
+  {
+   "corpus": "Old_Church_Slavonic-PROIEL",
+   "sentence": {
+    "n": 60,
+    "persist": 30,
+    "share": 0.5
+   },
+   "discourse": {
+    "n": 156,
+    "persist": 91,
+    "share": 0.5833333333333334
+   }
+  },
+  {
+   "corpus": "Polish-PCC",
+   "sentence": {
+    "n": 146,
+    "persist": 42,
+    "share": 0.2876712328767123
+   },
+   "discourse": {
+    "n": 407,
+    "persist": 225,
+    "share": 0.5528255528255528
+   }
+  },
+  {
+   "corpus": "Russian-RuCor",
+   "sentence": {
+    "n": 149,
+    "persist": 45,
+    "share": 0.30201342281879195
+   },
+   "discourse": {
+    "n": 290,
+    "persist": 172,
+    "share": 0.593103448275862
+   }
+  },
+  {
+   "corpus": "Spanish-AnCora",
+   "sentence": {
+    "n": 262,
+    "persist": 103,
+    "share": 0.3931297709923664
+   },
+   "discourse": {
+    "n": 296,
+    "persist": 151,
+    "share": 0.5101351351351351
+   }
+  },
+  {
+   "corpus": "Turkish-ITCC",
+   "sentence": {
+    "n": 10,
+    "persist": 7,
+    "share": 0.7
+   },
+   "discourse": {
+    "n": 33,
+    "persist": 18,
+    "share": 0.5454545454545454
+   }
+  }
+ ]
+}
