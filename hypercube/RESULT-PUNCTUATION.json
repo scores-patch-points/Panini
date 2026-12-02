@@ -1,0 +1,785 @@
+{
+ "prereg": "hypercube/PREREG-PUNCTUATION.md",
+ "summary": {
+  "eligible": 22,
+  "notEligible": [
+   "afr(403)",
+   "gla(342)",
+   "gle(405)",
+   "glv(247)",
+   "hat(353)",
+   "kir(211)",
+   "koi(83)",
+   "mar(418)",
+   "mlt(474)",
+   "pcm(0)",
+   "san(0)",
+   "sms(315)",
+   "tel(16)",
+   "tha(6)",
+   "wuu(73)",
+   "ydd(410)"
+  ],
+  "bar": "17 of 22",
+  "H1": {
+   "beatsShuffle": 21,
+   "beatsChunk": 21,
+   "both": 21,
+   "verdict": "supported"
+  },
+  "H2": {
+   "positiveAboveNull": 15,
+   "verdict": "not supported"
+  },
+  "H3": {
+   "ok": 20,
+   "verdict": "supported"
+  }
+ },
+ "languages": [
+  {
+   "code": "afr",
+   "treebank": "UD_Afrikaans-AfriBooms",
+   "sentences": 425,
+   "gaps": 8763,
+   "markedGaps": 403,
+   "eligible": false
+  },
+  {
+   "code": "bel",
+   "treebank": "UD_Belarusian-HSE",
+   "sentences": 940,
+   "gaps": 12075,
+   "markedGaps": 1164,
+   "eligible": true,
+   "H1": {
+    "D": 0.5391,
+    "A98": -0.1036,
+    "chunkD": -0.3888,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.1121,
+    "null98": 0.0888,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 255,
+    "meanPct": 0.3276,
+    "random017": 0.4583,
+    "middle": 0.5694,
+    "ok": true
+   }
+  },
+  {
+   "code": "cat",
+   "treebank": "UD_Catalan-AnCora",
+   "sentences": 1830,
+   "gaps": 49699,
+   "markedGaps": 3101,
+   "eligible": true,
+   "H1": {
+    "D": 0.8766,
+    "A98": -0.0902,
+    "chunkD": -0.335,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": -0.0217,
+    "null98": -0.0543,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 807,
+    "meanPct": 0.2835,
+    "random017": 0.4778,
+    "middle": 0.5616,
+    "ok": true
+   }
+  },
+  {
+   "code": "ces",
+   "treebank": "UD_Czech-CAC",
+   "sentences": 599,
+   "gaps": 8756,
+   "markedGaps": 757,
+   "eligible": true,
+   "H1": {
+    "D": 0.6746,
+    "A98": -0.0643,
+    "chunkD": -0.3058,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.031,
+    "null98": 0.031,
+    "ok": false
+   },
+   "H3": {
+    "sentences": 194,
+    "meanPct": 0.3199,
+    "random017": 0.4541,
+    "middle": 0.555,
+    "ok": true
+   }
+  },
+  {
+   "code": "cym",
+   "treebank": "UD_Welsh-CCG",
+   "sentences": 949,
+   "gaps": 14148,
+   "markedGaps": 551,
+   "eligible": true,
+   "H1": {
+    "D": 0.6529,
+    "A98": -0.0817,
+    "chunkD": -0.1874,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.0142,
+    "null98": 0.0428,
+    "ok": false
+   },
+   "H3": {
+    "sentences": 137,
+    "meanPct": 0.3027,
+    "random017": 0.449,
+    "middle": 0.5364,
+    "ok": true
+   }
+  },
+  {
+   "code": "dan",
+   "treebank": "UD_Danish-DDT",
+   "sentences": 545,
+   "gaps": 8000,
+   "markedGaps": 632,
+   "eligible": true,
+   "H1": {
+    "D": 0.9713,
+    "A98": 0.0488,
+    "chunkD": -0.3292,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.1547,
+    "null98": 0.1256,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 167,
+    "meanPct": 0.2896,
+    "random017": 0.4542,
+    "middle": 0.6092,
+    "ok": true
+   }
+  },
+  {
+   "code": "eng",
+   "treebank": "UD_English-EWT",
+   "sentences": 1679,
+   "gaps": 19438,
+   "markedGaps": 908,
+   "eligible": true,
+   "H1": {
+    "D": 0.8427,
+    "A98": -0.0411,
+    "chunkD": -0.345,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.0623,
+    "null98": 0.0398,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 201,
+    "meanPct": 0.3394,
+    "random017": 0.4521,
+    "middle": 0.5375,
+    "ok": true
+   }
+  },
+  {
+   "code": "fao",
+   "treebank": "UD_Faroese-FarPaHC",
+   "sentences": 301,
+   "gaps": 7085,
+   "markedGaps": 804,
+   "eligible": true,
+   "H1": {
+    "D": 1.0323,
+    "A98": 0.0222,
+    "chunkD": -0.2795,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.2362,
+    "null98": 0.0691,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 195,
+    "meanPct": 0.2455,
+    "random017": 0.4544,
+    "middle": 0.5149,
+    "ok": true
+   }
+  },
+  {
+   "code": "fin",
+   "treebank": "UD_Finnish-TDT",
+   "sentences": 1496,
+   "gaps": 16328,
+   "markedGaps": 1226,
+   "eligible": true,
+   "H1": {
+    "D": 0.7661,
+    "A98": -0.0814,
+    "chunkD": -0.3354,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.0418,
+    "null98": 0.0478,
+    "ok": false
+   },
+   "H3": {
+    "sentences": 271,
+    "meanPct": 0.3158,
+    "random017": 0.4611,
+    "middle": 0.5723,
+    "ok": true
+   }
+  },
+  {
+   "code": "gla",
+   "treebank": "UD_Scottish_Gaelic-ARCOSG",
+   "sentences": 512,
+   "gaps": 8787,
+   "markedGaps": 342,
+   "eligible": false
+  },
+  {
+   "code": "gle",
+   "treebank": "UD_Irish-IDT",
+   "sentences": 437,
+   "gaps": 8542,
+   "markedGaps": 405,
+   "eligible": false
+  },
+  {
+   "code": "glv",
+   "treebank": "UD_Manx-Cadhan",
+   "sentences": 1133,
+   "gaps": 6589,
+   "markedGaps": 247,
+   "eligible": false
+  },
+  {
+   "code": "hat",
+   "treebank": "UD_Haitian_Creole-Adolphe",
+   "sentences": 440,
+   "gaps": 8666,
+   "markedGaps": 353,
+   "eligible": false
+  },
+  {
+   "code": "hrv",
+   "treebank": "UD_Croatian-SET",
+   "sentences": 1133,
+   "gaps": 20084,
+   "markedGaps": 1302,
+   "eligible": true,
+   "H1": {
+    "D": 0.8197,
+    "A98": -0.027,
+    "chunkD": -0.3202,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.0846,
+    "null98": 0.0792,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 343,
+    "meanPct": 0.2983,
+    "random017": 0.4637,
+    "middle": 0.5426,
+    "ok": true
+   }
+  },
+  {
+   "code": "hye",
+   "treebank": "UD_Armenian-ArmTDP",
+   "sentences": 561,
+   "gaps": 7830,
+   "markedGaps": 1104,
+   "eligible": true,
+   "H1": {
+    "D": 0.5279,
+    "A98": -0.0605,
+    "chunkD": -0.3441,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": -0.0132,
+    "null98": 0.0483,
+    "ok": false
+   },
+   "H3": {
+    "sentences": 264,
+    "meanPct": 0.3707,
+    "random017": 0.4622,
+    "middle": 0.5713,
+    "ok": true
+   }
+  },
+  {
+   "code": "ind",
+   "treebank": "UD_Indonesian-GSD",
+   "sentences": 552,
+   "gaps": 9366,
+   "markedGaps": 720,
+   "eligible": true,
+   "H1": {
+    "D": 0.2753,
+    "A98": -0.0994,
+    "chunkD": -0.3913,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.0164,
+    "null98": -0.0029,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 173,
+    "meanPct": 0.3587,
+    "random017": 0.4562,
+    "middle": 0.5993,
+    "ok": true
+   }
+  },
+  {
+   "code": "kat",
+   "treebank": "UD_Georgian-GLC",
+   "sentences": 480,
+   "gaps": 7205,
+   "markedGaps": 901,
+   "eligible": true,
+   "H1": {
+    "D": 0.2099,
+    "A98": -0.1237,
+    "chunkD": -0.4091,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.1102,
+    "null98": 0.0707,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 225,
+    "meanPct": 0.318,
+    "random017": 0.4548,
+    "middle": 0.563,
+    "ok": true
+   }
+  },
+  {
+   "code": "kaz",
+   "treebank": "UD_Kazakh-KTB",
+   "sentences": 1000,
+   "gaps": 6906,
+   "markedGaps": 621,
+   "eligible": true,
+   "H1": {
+    "D": -0.2008,
+    "A98": -0.2752,
+    "chunkD": -0.6344,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.186,
+    "null98": 0.1919,
+    "ok": false
+   },
+   "H3": {
+    "sentences": 137,
+    "meanPct": 0.4164,
+    "random017": 0.4431,
+    "middle": 0.5878,
+    "ok": true
+   }
+  },
+  {
+   "code": "kir",
+   "treebank": "UD_Kyrgyz-KTMU",
+   "sentences": 1196,
+   "gaps": 8946,
+   "markedGaps": 211,
+   "eligible": false
+  },
+  {
+   "code": "koi",
+   "treebank": "UD_Komi_Permyak-UH",
+   "sentences": 105,
+   "gaps": 596,
+   "markedGaps": 83,
+   "eligible": false
+  },
+  {
+   "code": "kor",
+   "treebank": "UD_Korean-Kaist",
+   "sentences": 2272,
+   "gaps": 22957,
+   "markedGaps": 503,
+   "eligible": true,
+   "H1": {
+    "D": -0.7667,
+    "A98": -0.2402,
+    "chunkD": -0.7037,
+    "ok": false,
+    "beatsShuffle": false,
+    "beatsChunk": false
+   },
+   "H2": {
+    "rho": 0,
+    "null98": 0,
+    "ok": false
+   },
+   "H3": {
+    "sentences": 97,
+    "meanPct": 0.6676,
+    "random017": 0.4388,
+    "middle": 0.5882,
+    "ok": false
+   }
+  },
+  {
+   "code": "lav",
+   "treebank": "UD_Latvian-LVTB",
+   "sentences": 2237,
+   "gaps": 27938,
+   "markedGaps": 3421,
+   "eligible": true,
+   "H1": {
+    "D": 0.9288,
+    "A98": -0.0269,
+    "chunkD": -0.281,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.0304,
+    "null98": 0.0263,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 901,
+    "meanPct": 0.2832,
+    "random017": 0.4783,
+    "middle": 0.5668,
+    "ok": true
+   }
+  },
+  {
+   "code": "lit",
+   "treebank": "UD_Lithuanian-ALKSNIS",
+   "sentences": 631,
+   "gaps": 9164,
+   "markedGaps": 1146,
+   "eligible": true,
+   "H1": {
+    "D": 0.7987,
+    "A98": 0.0218,
+    "chunkD": -0.2166,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.1767,
+    "null98": 0.104,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 289,
+    "meanPct": 0.2711,
+    "random017": 0.4611,
+    "middle": 0.5833,
+    "ok": true
+   }
+  },
+  {
+   "code": "mar",
+   "treebank": "UD_Marathi-CMUPAN",
+   "sentences": 983,
+   "gaps": 9614,
+   "markedGaps": 418,
+   "eligible": false
+  },
+  {
+   "code": "mlt",
+   "treebank": "UD_Maltese-MUDT",
+   "sentences": 507,
+   "gaps": 9318,
+   "markedGaps": 474,
+   "eligible": false
+  },
+  {
+   "code": "nds",
+   "treebank": "UD_Low_Saxon-LSDC",
+   "sentences": 496,
+   "gaps": 8828,
+   "markedGaps": 903,
+   "eligible": true,
+   "H1": {
+    "D": 1.7562,
+    "A98": 0.092,
+    "chunkD": -0.1177,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.1835,
+    "null98": 0.0863,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 217,
+    "meanPct": 0.1728,
+    "random017": 0.456,
+    "middle": 0.5422,
+    "ok": true
+   }
+  },
+  {
+   "code": "nld",
+   "treebank": "UD_Dutch-LassySmall",
+   "sentences": 1555,
+   "gaps": 23946,
+   "markedGaps": 1023,
+   "eligible": true,
+   "H1": {
+    "D": 0.9193,
+    "A98": 0.0401,
+    "chunkD": -0.2458,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.121,
+    "null98": 0.1031,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 239,
+    "meanPct": 0.3473,
+    "random017": 0.4588,
+    "middle": 0.5456,
+    "ok": true
+   }
+  },
+  {
+   "code": "pcm",
+   "treebank": "UD_Naija-NSC",
+   "sentences": 881,
+   "gaps": 9010,
+   "markedGaps": 0,
+   "eligible": false
+  },
+  {
+   "code": "ron",
+   "treebank": "UD_Romanian-Nonstandard",
+   "sentences": 991,
+   "gaps": 16827,
+   "markedGaps": 1904,
+   "eligible": true,
+   "H1": {
+    "D": 0.9973,
+    "A98": 0.0415,
+    "chunkD": -0.1913,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.2503,
+    "null98": 0.1577,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 478,
+    "meanPct": 0.2536,
+    "random017": 0.4711,
+    "middle": 0.5421,
+    "ok": true
+   }
+  },
+  {
+   "code": "san",
+   "treebank": "UD_Sanskrit-Vedic",
+   "sentences": 2484,
+   "gaps": 17715,
+   "markedGaps": 0,
+   "eligible": false
+  },
+  {
+   "code": "slk",
+   "treebank": "UD_Slovak-SNK",
+   "sentences": 932,
+   "gaps": 9787,
+   "markedGaps": 641,
+   "eligible": true,
+   "H1": {
+    "D": 0.3213,
+    "A98": -0.0477,
+    "chunkD": -0.3231,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": -0.4161,
+    "null98": -0.2364,
+    "ok": false
+   },
+   "H3": {
+    "sentences": 151,
+    "meanPct": 0.4826,
+    "random017": 0.4473,
+    "middle": 0.5317,
+    "ok": false
+   }
+  },
+  {
+   "code": "slv",
+   "treebank": "UD_Slovenian-SSJ",
+   "sentences": 1272,
+   "gaps": 20530,
+   "markedGaps": 1866,
+   "eligible": true,
+   "H1": {
+    "D": 1.0795,
+    "A98": -0.0152,
+    "chunkD": -0.2463,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.1009,
+    "null98": 0.0464,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 498,
+    "meanPct": 0.2408,
+    "random017": 0.4729,
+    "middle": 0.5394,
+    "ok": true
+   }
+  },
+  {
+   "code": "sms",
+   "treebank": "UD_Skolt_Sami-Giellagas",
+   "sentences": 240,
+   "gaps": 2005,
+   "markedGaps": 315,
+   "eligible": false
+  },
+  {
+   "code": "tel",
+   "treebank": "UD_Telugu-MTG",
+   "sentences": 119,
+   "gaps": 386,
+   "markedGaps": 16,
+   "eligible": false
+  },
+  {
+   "code": "tha",
+   "treebank": "UD_Thai-TUD",
+   "sentences": 361,
+   "gaps": 7194,
+   "markedGaps": 6,
+   "eligible": false
+  },
+  {
+   "code": "wol",
+   "treebank": "UD_Wolof-WTB",
+   "sentences": 467,
+   "gaps": 8381,
+   "markedGaps": 583,
+   "eligible": true,
+   "H1": {
+    "D": 0.9092,
+    "A98": -0.0144,
+    "chunkD": -0.2411,
+    "ok": true,
+    "beatsShuffle": true,
+    "beatsChunk": true
+   },
+   "H2": {
+    "rho": 0.1544,
+    "null98": 0.1201,
+    "ok": true
+   },
+   "H3": {
+    "sentences": 149,
+    "meanPct": 0.2243,
+    "random017": 0.4516,
+    "middle": 0.5688,
+    "ok": true
+   }
+  },
+  {
+   "code": "wuu",
+   "treebank": "UD_Shanghainese-ShUD",
+   "sentences": 96,
+   "gaps": 599,
+   "markedGaps": 73,
+   "eligible": false
+  },
+  {
+   "code": "ydd",
+   "treebank": "UD_Yiddish-YiTB",
+   "sentences": 1060,
+   "gaps": 7097,
+   "markedGaps": 410,
+   "eligible": false
+  }
+ ]
+}
