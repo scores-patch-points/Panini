@@ -32,6 +32,8 @@
 | words | startle "not this language anymore" (`readNotAnymore`): spa/eng held, Finnish (not held) dropped in; 4,153 words (exploratory) | 28 of 28 Finnish stretches noticed, median 0 words late; 83.3% of Finnish words flagged unexplained; false flags spa 0.1%, eng 0.5% |
 | words | activation channel in the log (`codec-activation.mjs`, new kind `activation`) | after an English read "no" reads English 73%, after Spanish 98% Spanish; nothing held 82% Spanish |
 
+| kind of material | line-level startle (`readShift`): novel / legal / table held, program code not held; 1,620 lines, 80 unannounced stretches (exploratory) | stretches noticed: novel 16/18, legal 20/21 (typically on the first line), table 21/21 (1 line late), unheld code 17/20; lines named right: novel 87.5%, legal 73.5%, table 53.4% (45.9% called unexplained); code lines flagged unexplained only 18.7% |
+
 ## 2. Dead ends and traps (do not repeat without new evidence)
 | id | tried | outcome | why, and what would justify retrying |
 |---|---|---|---|
@@ -57,6 +59,9 @@
 
 | D18 | Startle as "dropping history changes the language heard" (two forms) | looser form releases on every disagreement (2,411 startles, equals word-alone 75.3%); stricter form 93.5% vs sticky 94.0%, 22 startles for 150 true switches | no gain for switching between held languages; the useful startle was leaving the followed language |
 | D19 | The log orders unchained entries by cause, not clock | the activation recall took the wrong deposit | sort by the entry's own time |
+
+| D20 | Table kind learned from 146 lines of one file | half of another table's lines read as unexplained | needs many tables, or a kind learned from column structure rather than the words in cells |
+| D21 | The reader's register chooser (`codec-register.mjs`, genre priors for academic, encyclopedic, government-legal, literature) | exists and was NOT used in the shift run | compare the shift startle with it before building more |
 
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
