@@ -1,0 +1,17 @@
+// read.mjs — read a text by layer AND write the work to the shared pharos.   usage: node reading/read.mjs <iso639-3> <textfile>  [--full out.json]
+// env: ZENODOTUS FOLD_FEATCTX_DIR KHORA_PRIORS_DIR (see layers.mjs); PHAROS_REPO (pharos clone, branch work-log) PANINI_PHAROS (shared log dir). No default paths: missing ones are refused by name.
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { readLayers, summary } from "./layers.mjs";
+const [language, file] = process.argv.slice(2), i = process.argv.indexOf("--full");
+const missing = ["ZENODOTUS", "FOLD_FEATCTX_DIR", "KHORA_PRIORS_DIR", "PHAROS_REPO", "PANINI_PHAROS"].filter((k) => !process.env[k]);
+if (!language || !file || missing.length) { console.error(missing.length ? `refused: set ${missing.join(", ")}` : "usage: node reading/read.mjs <iso639-3> <textfile> [--full out.json]"); process.exit(2); }
+const { work } = await import(pathToFileURL(join(process.env.PHAROS_REPO, "lib/gate.mjs")).href), log = process.env.PANINI_PHAROS;
+process.env.PHAROS_CHATTER = process.env.PHAROS_CHATTER || join(log, "chatter");
+const put = (what, body) => work(process.env.PHAROS_REPO, { writer: "claude.panini", what, body, pharosDir: log, chatterDir: join(log, "chatter") }).id;
+let r; try { r = await readLayers(readFileSync(file, "utf8"), { language }); }
+catch (e) { const id = put("panini.read.refused", { language, reason: String(e.message).slice(0, 300) }); console.error(`refused (${id}): ${e.message}`); process.exit(1); }
+const s = summary(r), id = put(r.sentences.length ? "panini.read.layers" : "panini.read.refused", s);
+if (i > 0) writeFileSync(process.argv[i + 1], JSON.stringify(r, null, 1));
+console.log(JSON.stringify({ pharosEntry: id, ...s }, null, 1));
