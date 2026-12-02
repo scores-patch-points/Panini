@@ -19,7 +19,7 @@ The range [strict, credit-low, credit-high] is the corrected recurrence; the old
 - Reported: the number and share of witnesses that are shared, per cell and per operator; the list of shared canonical observables (below); the four counts per operator against the old.
 
 ## Canonical observables used at two or more layers of one operator (known before the run, from the table)
-(printed in the harness output and in the result; the prediction is that DEF, SYN, CON, SIG, EVA, NUL and REC lose layers and SEG, INS and SYN-at-morpheme do not.)
+CON `connective` (sentence, discourse) and `oblcase` (phrase, clause); DEF `appos` (word, phrase) and `copnominal` (word, clause, sentence); EVA `degree` (morpheme, clause); NUL `rootnonverb` (word, sentence); SIG `vfeat` (clause, sentence); SYN `compound` (word, phrase). **Prediction (made before the run, from this list):** layers can be lost only for CON, DEF, EVA, NUL, SIG and SYN; SEG, INS and REC have no shared canonical observable, so their counts cannot change. (An earlier line of this file said REC would lose layers; the list shows it cannot, and it is corrected here before any count.)
 
 ## Not claimed
 That a shared witness is a mistake in a row (the same occurrence can be evidence at two layers in a theory where layers are views; the claim here is only that it is one occurrence, not two independent ones); that two different observables on the same token are the same occurrence (they are not, and are kept apart by their canonical names); that the corrected counts say anything about the operators themselves.
