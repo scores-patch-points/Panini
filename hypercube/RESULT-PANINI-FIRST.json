@@ -1,0 +1,757 @@
+{
+ "prereg": "hypercube/PREREG-PANINI-FIRST.md",
+ "typingSha256": "145e92bf7d0213e6149ddc72fd0dc1ed364d814a701ea5af0e4ba70774478d49",
+ "treebanks": 38,
+ "cellsTotal": 54,
+ "populated": 34,
+ "emptyByConstruction": 20,
+ "emptyThoughObservable": [],
+ "H1": "killed",
+ "H2_layersPerOperator": {
+  "NUL": [
+   "morpheme",
+   "word",
+   "clause"
+  ],
+  "SIG": [
+   "morpheme",
+   "word",
+   "phrase",
+   "clause",
+   "discourse"
+  ],
+  "INS": [
+   "morpheme",
+   "word",
+   "clause"
+  ],
+  "SEG": [
+   "morpheme",
+   "word",
+   "phrase",
+   "clause",
+   "sentence",
+   "discourse"
+  ],
+  "CON": [
+   "morpheme",
+   "word",
+   "phrase",
+   "clause",
+   "sentence"
+  ],
+  "SYN": [
+   "morpheme",
+   "word",
+   "phrase",
+   "clause",
+   "sentence"
+  ],
+  "DEF": [
+   "word",
+   "phrase",
+   "clause"
+  ],
+  "EVA": [
+   "clause"
+  ],
+  "REC": [
+   "phrase",
+   "clause",
+   "sentence"
+  ]
+ },
+ "H3": {
+  "realPopulatedAmongObservable": 34,
+  "observableRows": 34,
+  "null95": 29,
+  "nullMedian": 26,
+  "nullMax": 32
+ },
+ "cells": [
+  {
+   "layer": "morpheme",
+   "operator": "SIG",
+   "category": "pratyaya: an affix is present",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 210975
+  },
+  {
+   "layer": "morpheme",
+   "operator": "NUL",
+   "category": "lopa: a letter lost",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 119962
+  },
+  {
+   "layer": "morpheme",
+   "operator": "INS",
+   "category": "agama / adesa: a letter added or replaced inside",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 48947
+  },
+  {
+   "layer": "morpheme",
+   "operator": "SEG",
+   "category": "sandhi: a cut at a junction",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 5440
+  },
+  {
+   "layer": "morpheme",
+   "operator": "CON",
+   "category": "vibhakti, vacana, linga concord",
+   "grain": "Pattern",
+   "status": "observable",
+   "witnesses": 146582
+  },
+  {
+   "layer": "morpheme",
+   "operator": "SYN",
+   "category": "krt: a verbal derivative",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 28559
+  },
+  {
+   "layer": "morpheme",
+   "operator": "DEF",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "morpheme",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "morpheme",
+   "operator": "REC",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "word",
+   "operator": "SIG",
+   "category": "pada: a word that carries an ending (subanta or tinanta)",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 191417
+  },
+  {
+   "layer": "word",
+   "operator": "NUL",
+   "category": "zero copula, zero pronoun",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 26171
+  },
+  {
+   "layer": "word",
+   "operator": "INS",
+   "category": "nipata, upasarga",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 30166
+  },
+  {
+   "layer": "word",
+   "operator": "SEG",
+   "category": "a pada boundary",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 530942
+  },
+  {
+   "layer": "word",
+   "operator": "CON",
+   "category": "karmapravacaniya and gati: a word that relates",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 78633
+  },
+  {
+   "layer": "word",
+   "operator": "SYN",
+   "category": "a word made of words (taddhita, a lexicalised compound)",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 19629
+  },
+  {
+   "layer": "word",
+   "operator": "DEF",
+   "category": "samjna: a named class",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 10510
+  },
+  {
+   "layer": "word",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "word",
+   "operator": "REC",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "phrase",
+   "operator": "SYN",
+   "category": "samasa (tatpurusa, dvandva, bahuvrihi, avyayibhava)",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 19417
+  },
+  {
+   "layer": "phrase",
+   "operator": "CON",
+   "category": "vibhakti selection by a governing word (upapada)",
+   "grain": "Pattern",
+   "status": "observable",
+   "witnesses": 37060
+  },
+  {
+   "layer": "phrase",
+   "operator": "SEG",
+   "category": "the edge of a phrase",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 129374
+  },
+  {
+   "layer": "phrase",
+   "operator": "SIG",
+   "category": "a marker that licenses a phrase",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 58794
+  },
+  {
+   "layer": "phrase",
+   "operator": "DEF",
+   "category": "an apposition (one referent, two names)",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 3657
+  },
+  {
+   "layer": "phrase",
+   "operator": "REC",
+   "category": "a phrase inside a phrase",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 54889
+  },
+  {
+   "layer": "phrase",
+   "operator": "NUL",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "phrase",
+   "operator": "INS",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "phrase",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "clause",
+   "operator": "CON",
+   "category": "the six karakas and hetu, kala, prayojana",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 110607
+  },
+  {
+   "layer": "clause",
+   "operator": "SIG",
+   "category": "voice and mood marking (kartari / karmani / bhave; lakara)",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 63017
+  },
+  {
+   "layer": "clause",
+   "operator": "SEG",
+   "category": "a clause boundary",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 34147
+  },
+  {
+   "layer": "clause",
+   "operator": "NUL",
+   "category": "an omitted participant (ellipsis, orphan)",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 1889
+  },
+  {
+   "layer": "clause",
+   "operator": "SYN",
+   "category": "a clause that combines participants under one action",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 38081
+  },
+  {
+   "layer": "clause",
+   "operator": "DEF",
+   "category": "a defining clause (copular or naming)",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 6875
+  },
+  {
+   "layer": "clause",
+   "operator": "EVA",
+   "category": "an evaluative or comparative frame",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 1724
+  },
+  {
+   "layer": "clause",
+   "operator": "REC",
+   "category": "a clause inside a clause",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 24082
+  },
+  {
+   "layer": "clause",
+   "operator": "INS",
+   "category": "a causative or an adjunct brought in",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 15103
+  },
+  {
+   "layer": "sentence",
+   "operator": "SEG",
+   "category": "sentence boundary, the pause",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 35817
+  },
+  {
+   "layer": "sentence",
+   "operator": "CON",
+   "category": "coordination, subordination between clauses",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 55166
+  },
+  {
+   "layer": "sentence",
+   "operator": "SYN",
+   "category": "the sentence as one whole (vakya: akanksa, yogyata, sannidhi)",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 35817
+  },
+  {
+   "layer": "sentence",
+   "operator": "REC",
+   "category": "the same clause type repeating inside the sentence",
+   "grain": "Pattern",
+   "status": "observable",
+   "witnesses": 4853
+  },
+  {
+   "layer": "sentence",
+   "operator": "NUL",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "sentence",
+   "operator": "SIG",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "sentence",
+   "operator": "INS",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "sentence",
+   "operator": "DEF",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "sentence",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "discourse",
+   "operator": "SIG",
+   "category": "address and call (sambodhana; pluta, the prolated vowel for calling)",
+   "grain": "Figure",
+   "status": "observable",
+   "witnesses": 3602
+  },
+  {
+   "layer": "discourse",
+   "operator": "SEG",
+   "category": "a break in the text",
+   "grain": "Ground",
+   "status": "observable",
+   "witnesses": 2989
+  },
+  {
+   "layer": "discourse",
+   "operator": "NUL",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "discourse",
+   "operator": "INS",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "discourse",
+   "operator": "CON",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "discourse",
+   "operator": "SYN",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "discourse",
+   "operator": "DEF",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "discourse",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  },
+  {
+   "layer": "discourse",
+   "operator": "REC",
+   "category": null,
+   "grain": null,
+   "status": "no observable",
+   "witnesses": 0
+  }
+ ],
+ "gaps": [
+  "morpheme|DEF",
+  "morpheme|EVA",
+  "morpheme|REC",
+  "word|EVA",
+  "word|REC",
+  "phrase|NUL",
+  "phrase|INS",
+  "phrase|EVA",
+  "sentence|NUL",
+  "sentence|SIG",
+  "sentence|INS",
+  "sentence|DEF",
+  "sentence|EVA",
+  "discourse|NUL",
+  "discourse|INS",
+  "discourse|CON",
+  "discourse|SYN",
+  "discourse|DEF",
+  "discourse|EVA",
+  "discourse|REC"
+ ],
+ "perLang": [
+  {
+   "code": "afr",
+   "file": "af_afribooms-ud-test.conllu",
+   "sentences": 425,
+   "populatedCells": 30
+  },
+  {
+   "code": "bel",
+   "file": "be_hse-ud-test.conllu",
+   "sentences": 1077,
+   "populatedCells": 33
+  },
+  {
+   "code": "cat",
+   "file": "ca_ancora-ud-test.conllu",
+   "sentences": 1846,
+   "populatedCells": 33
+  },
+  {
+   "code": "ces",
+   "file": "cs_cac-ud-test.conllu",
+   "sentences": 628,
+   "populatedCells": 34
+  },
+  {
+   "code": "cym",
+   "file": "cy_ccg-ud-test.conllu",
+   "sentences": 953,
+   "populatedCells": 33
+  },
+  {
+   "code": "dan",
+   "file": "da_ddt-ud-test.conllu",
+   "sentences": 565,
+   "populatedCells": 32
+  },
+  {
+   "code": "eng",
+   "file": "en_ewt-ud-test.conllu",
+   "sentences": 2077,
+   "populatedCells": 34
+  },
+  {
+   "code": "fao",
+   "file": "fo_farpahc-ud-test.conllu",
+   "sentences": 301,
+   "populatedCells": 29
+  },
+  {
+   "code": "fin",
+   "file": "fi_tdt-ud-test.conllu",
+   "sentences": 1555,
+   "populatedCells": 33
+  },
+  {
+   "code": "gla",
+   "file": "gd_arcosg-ud-test.conllu",
+   "sentences": 548,
+   "populatedCells": 33
+  },
+  {
+   "code": "gle",
+   "file": "ga_idt-ud-test.conllu",
+   "sentences": 454,
+   "populatedCells": 32
+  },
+  {
+   "code": "glv",
+   "file": "gv_cadhan-ud-test.conllu",
+   "sentences": 1164,
+   "populatedCells": 32
+  },
+  {
+   "code": "hat",
+   "file": "ht_adolphe-ud-test.conllu",
+   "sentences": 444,
+   "populatedCells": 29
+  },
+  {
+   "code": "hrv",
+   "file": "hr_set-ud-test.conllu",
+   "sentences": 1136,
+   "populatedCells": 33
+  },
+  {
+   "code": "hye",
+   "file": "hy_armtdp-ud-test.conllu",
+   "sentences": 600,
+   "populatedCells": 34
+  },
+  {
+   "code": "ind",
+   "file": "id_gsd-ud-test.conllu",
+   "sentences": 557,
+   "populatedCells": 30
+  },
+  {
+   "code": "kat",
+   "file": "ka_glc-ud-test.conllu",
+   "sentences": 481,
+   "populatedCells": 32
+  },
+  {
+   "code": "kaz",
+   "file": "kk_ktb-ud-test.conllu",
+   "sentences": 1047,
+   "populatedCells": 33
+  },
+  {
+   "code": "kir",
+   "file": "ky_ktmu-ud-test.conllu",
+   "sentences": 1222,
+   "populatedCells": 28
+  },
+  {
+   "code": "koi",
+   "file": "koi_uh-ud-test.conllu",
+   "sentences": 106,
+   "populatedCells": 31
+  },
+  {
+   "code": "kor",
+   "file": "ko_kaist-ud-test.conllu",
+   "sentences": 2287,
+   "populatedCells": 26
+  },
+  {
+   "code": "lav",
+   "file": "lv_lvtb-ud-test.conllu",
+   "sentences": 2412,
+   "populatedCells": 33
+  },
+  {
+   "code": "lit",
+   "file": "lt_alksnis-ud-test.conllu",
+   "sentences": 670,
+   "populatedCells": 33
+  },
+  {
+   "code": "mar",
+   "file": "mr_cmupan-ud-test.conllu",
+   "sentences": 1003,
+   "populatedCells": 29
+  },
+  {
+   "code": "mlt",
+   "file": "mt_mudt-ud-test.conllu",
+   "sentences": 518,
+   "populatedCells": 23
+  },
+  {
+   "code": "nds",
+   "file": "nds_lsdc-ud-test.conllu",
+   "sentences": 500,
+   "populatedCells": 33
+  },
+  {
+   "code": "nld",
+   "file": "nl_lassysmall-ud-test.conllu",
+   "sentences": 1761,
+   "populatedCells": 31
+  },
+  {
+   "code": "pcm",
+   "file": "pcm_nsc-ud-test.conllu",
+   "sentences": 972,
+   "populatedCells": 31
+  },
+  {
+   "code": "ron",
+   "file": "ro_nonstandard-ud-test.conllu",
+   "sentences": 1052,
+   "populatedCells": 32
+  },
+  {
+   "code": "san",
+   "file": "sa_vedic-ud-test.conllu",
+   "sentences": 2709,
+   "populatedCells": 31
+  },
+  {
+   "code": "slk",
+   "file": "sk_snk-ud-test.conllu",
+   "sentences": 1061,
+   "populatedCells": 32
+  },
+  {
+   "code": "slv",
+   "file": "sl_ssj-ud-test.conllu",
+   "sentences": 1282,
+   "populatedCells": 33
+  },
+  {
+   "code": "sms",
+   "file": "sms_giellagas-ud-test.conllu",
+   "sentences": 247,
+   "populatedCells": 31
+  },
+  {
+   "code": "tel",
+   "file": "te_mtg-ud-test.conllu",
+   "sentences": 146,
+   "populatedCells": 21
+  },
+  {
+   "code": "tha",
+   "file": "th_tud-ud-test.conllu",
+   "sentences": 363,
+   "populatedCells": 24
+  },
+  {
+   "code": "wol",
+   "file": "wo_wtb-ud-test.conllu",
+   "sentences": 470,
+   "populatedCells": 33
+  },
+  {
+   "code": "wuu",
+   "file": "wuu_shud-ud-test.conllu",
+   "sentences": 99,
+   "populatedCells": 22
+  },
+  {
+   "code": "ydd",
+   "file": "yi_yitb-ud-test.conllu",
+   "sentences": 1079,
+   "populatedCells": 28
+  }
+ ]
+}
