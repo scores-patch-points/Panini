@@ -34,6 +34,8 @@
 
 | kind of material | line-level startle (`readShift`): novel / legal / table held, program code not held; 1,620 lines, 80 unannounced stretches (exploratory) | stretches noticed: novel 16/18, legal 20/21 (typically on the first line), table 21/21 (1 line late), unheld code 17/20; lines named right: novel 87.5%, legal 73.5%, table 53.4% (45.9% called unexplained); code lines flagged unexplained only 18.7% |
 
+| all levels | the layered read places every parsed word in the hypercube (`reading/cube-parse.mjs`, `cube-show.mjs`): frozen Panini-first observables, per word | counts equal the frozen run over 38 treebanks, 54 cells, 0 differing; one English sentence witnesses 21 of 54 cells |
+
 ## 2. Dead ends and traps (do not repeat without new evidence)
 | id | tried | outcome | why, and what would justify retrying |
 |---|---|---|---|
@@ -62,6 +64,9 @@
 
 | D20 | Table kind learned from 146 lines of one file | half of another table's lines read as unexplained | needs many tables, or a kind learned from column structure rather than the words in cells |
 | D21 | The reader's register chooser (`codec-register.mjs`, genre priors for academic, encyclopedic, government-legal, literature) | exists and was NOT used in the shift run | compare the shift startle with it before building more |
+
+| D22 | Grain per cell in the grid | withdrawn: the table's grain column contradicted the three-mathematics doc | type the other operators by order of difference (only EVA done) |
+| D23 | 20 of the 54 cells | have no observable by construction; discourse nearly empty | new observables (clause tree, referents, analysers) |
 
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
