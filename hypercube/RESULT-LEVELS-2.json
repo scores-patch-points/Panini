@@ -1,0 +1,806 @@
+{
+ "prereg": "hypercube/PREREG-LEVELS-2.md",
+ "systems": 23,
+ "checks": {
+  "eNull": {
+   "passes": true,
+   "minShareK1": 0.985,
+   "failing": []
+  },
+  "eRecovery": {
+   "passes": false,
+   "rates": {
+    "hebrew": {
+     "1": 1,
+     "2": 1,
+     "3": 1,
+     "4": 0,
+     "5": 0
+    },
+    "punctuation bel": {
+     "1": 1,
+     "2": 1,
+     "3": 0,
+     "4": 0.97
+    }
+   }
+  }
+ },
+ "hebrew": {
+  "system": "Hebrew accents",
+  "K": 8,
+  "Kab": 8,
+  "Kba": 8,
+  "unstable": false,
+  "labels": 16,
+  "N": 47499,
+  "groupsAB": [
+   [
+    "Etnahta",
+    "Shalshelet"
+   ],
+   [
+    "ZaqefQatan",
+    "ZaqefGadol"
+   ],
+   [
+    "Segol"
+   ],
+   [
+    "Tipeha"
+   ],
+   [
+    "Revia"
+   ],
+   [
+    "Zinor"
+   ],
+   [
+    "Yetiv",
+    "Gershayim",
+    "Tevir",
+    "Pashta"
+   ],
+   [
+    "none",
+    "Geresh",
+    "Pazer",
+    "TelishaGedola"
+   ]
+  ],
+  "groupMeansAB": [
+   2.484,
+   2.923,
+   3.732,
+   3.061,
+   3.602,
+   4.285,
+   3.807,
+   4.068
+  ],
+  "interval": [
+   4,
+   7
+  ],
+  "modalBootstrap": 5,
+  "nullShareK1": 0.995
+ },
+ "punctuationK": {
+  "distribution": {
+   "1": 1,
+   "2": 17,
+   "3": 4,
+   "4": 0
+  },
+  "median": 2,
+  "languages": 22
+ },
+ "results": [
+  {
+   "system": "Hebrew accents",
+   "K": 8,
+   "Kab": 8,
+   "Kba": 8,
+   "unstable": false,
+   "labels": 16,
+   "N": 47499,
+   "groupsAB": [
+    [
+     "Etnahta",
+     "Shalshelet"
+    ],
+    [
+     "ZaqefQatan",
+     "ZaqefGadol"
+    ],
+    [
+     "Segol"
+    ],
+    [
+     "Tipeha"
+    ],
+    [
+     "Revia"
+    ],
+    [
+     "Zinor"
+    ],
+    [
+     "Yetiv",
+     "Gershayim",
+     "Tevir",
+     "Pashta"
+    ],
+    [
+     "none",
+     "Geresh",
+     "Pazer",
+     "TelishaGedola"
+    ]
+   ],
+   "groupMeansAB": [
+    2.484,
+    2.923,
+    3.732,
+    3.061,
+    3.602,
+    4.285,
+    3.807,
+    4.068
+   ],
+   "interval": [
+    4,
+    7
+   ],
+   "modalBootstrap": 5,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation bel",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 3,
+   "unstable": true,
+   "labels": 4,
+   "N": 6052,
+   "groupsAB": [
+    [
+     "strong",
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.897,
+    2.48
+   ],
+   "interval": [
+    2,
+    3
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 1
+  },
+  {
+   "system": "punctuation cat",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 24704,
+   "groupsAB": [
+    [
+     "medium",
+     "weak",
+     "strong"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.87,
+    2.76
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.985
+  },
+  {
+   "system": "punctuation ces",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 2,
+   "N": 4488,
+   "groupsAB": [
+    [
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.854,
+    2.564
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation cym",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 7203,
+   "groupsAB": [
+    [
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked",
+     "strong"
+    ]
+   ],
+   "groupMeansAB": [
+    1.521,
+    2.22
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation dan",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 3931,
+   "groupsAB": [
+    [
+     "strong",
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.63,
+    2.578
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation eng",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 9687,
+   "groupsAB": [
+    [
+     "strong",
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.757,
+    2.599
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation fao",
+   "K": 3,
+   "Kab": 3,
+   "Kba": 3,
+   "unstable": false,
+   "labels": 4,
+   "N": 3615,
+   "groupsAB": [
+    [
+     "medium"
+    ],
+    [
+     "weak",
+     "strong"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.431,
+    2.125,
+    3.065
+   ],
+   "interval": [
+    2,
+    3
+   ],
+   "modalBootstrap": 3,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation fin",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 8073,
+   "groupsAB": [
+    [
+     "medium",
+     "weak",
+     "strong"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.601,
+    2.352
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.99
+  },
+  {
+   "system": "punctuation hrv",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 10128,
+   "groupsAB": [
+    [
+     "medium",
+     "strong",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.672,
+    2.584
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.99
+  },
+  {
+   "system": "punctuation hye",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 3789,
+   "groupsAB": [
+    [
+     "strong",
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    2.049,
+    2.631
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.99
+  },
+  {
+   "system": "punctuation ind",
+   "K": 1,
+   "Kab": 1,
+   "Kba": 2,
+   "unstable": true,
+   "labels": 4,
+   "N": 4464,
+   "groupsAB": [
+    [
+     "medium",
+     "weak",
+     "strong",
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    2.256
+   ],
+   "interval": [
+    1,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.99
+  },
+  {
+   "system": "punctuation kat",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 3,
+   "N": 3545,
+   "groupsAB": [
+    [
+     "medium"
+    ],
+    [
+     "weak",
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.558,
+    2.668
+   ],
+   "interval": [
+    1,
+    3
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation kaz",
+   "K": 2,
+   "Kab": 3,
+   "Kba": 2,
+   "unstable": true,
+   "labels": 4,
+   "N": 3396,
+   "groupsAB": [
+    [
+     "strong",
+     "medium"
+    ],
+    [
+     "unmarked"
+    ],
+    [
+     "weak"
+    ]
+   ],
+   "groupMeansAB": [
+    1.656,
+    2.323,
+    2.78
+   ],
+   "interval": [
+    1,
+    3
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.985
+  },
+  {
+   "system": "punctuation kor",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 2,
+   "N": 11643,
+   "groupsAB": [
+    [
+     "unmarked"
+    ],
+    [
+     "weak"
+    ]
+   ],
+   "groupMeansAB": [
+    2.464,
+    3.147
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation lav",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 13865,
+   "groupsAB": [
+    [
+     "weak",
+     "medium",
+     "strong"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.688,
+    2.595
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.99
+  },
+  {
+   "system": "punctuation lit",
+   "K": 3,
+   "Kab": 3,
+   "Kba": 3,
+   "unstable": false,
+   "labels": 4,
+   "N": 4649,
+   "groupsAB": [
+    [
+     "strong"
+    ],
+    [
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.054,
+    1.985,
+    2.763
+   ],
+   "interval": [
+    2,
+    3
+   ],
+   "modalBootstrap": 3,
+   "nullShareK1": 0.99
+  },
+  {
+   "system": "punctuation nds",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 4462,
+   "groupsAB": [
+    [
+     "medium",
+     "strong",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.629,
+    3.361
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation nld",
+   "K": 2,
+   "Kab": 3,
+   "Kba": 2,
+   "unstable": true,
+   "labels": 4,
+   "N": 12095,
+   "groupsAB": [
+    [
+     "strong",
+     "medium"
+    ],
+    [
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.279,
+    2.085,
+    2.882
+   ],
+   "interval": [
+    2,
+    3
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.99
+  },
+  {
+   "system": "punctuation ron",
+   "K": 3,
+   "Kab": 3,
+   "Kba": 3,
+   "unstable": false,
+   "labels": 4,
+   "N": 8457,
+   "groupsAB": [
+    [
+     "medium"
+    ],
+    [
+     "strong",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.144,
+    1.83,
+    2.756
+   ],
+   "interval": [
+    3,
+    3
+   ],
+   "modalBootstrap": 3,
+   "nullShareK1": 1
+  },
+  {
+   "system": "punctuation slk",
+   "K": 3,
+   "Kab": 3,
+   "Kba": 3,
+   "unstable": false,
+   "labels": 4,
+   "N": 4801,
+   "groupsAB": [
+    [
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ],
+    [
+     "strong"
+    ]
+   ],
+   "groupMeansAB": [
+    1.534,
+    2.137,
+    2.73
+   ],
+   "interval": [
+    2,
+    3
+   ],
+   "modalBootstrap": 3,
+   "nullShareK1": 0.985
+  },
+  {
+   "system": "punctuation slv",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 4,
+   "N": 10365,
+   "groupsAB": [
+    [
+     "strong",
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.673,
+    2.74
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.995
+  },
+  {
+   "system": "punctuation wol",
+   "K": 2,
+   "Kab": 2,
+   "Kba": 2,
+   "unstable": false,
+   "labels": 3,
+   "N": 4133,
+   "groupsAB": [
+    [
+     "medium",
+     "weak"
+    ],
+    [
+     "unmarked"
+    ]
+   ],
+   "groupMeansAB": [
+    1.571,
+    2.602
+   ],
+   "interval": [
+    2,
+    2
+   ],
+   "modalBootstrap": 2,
+   "nullShareK1": 0.99
+  }
+ ]
+}
