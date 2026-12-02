@@ -1,0 +1,3497 @@
+{
+ "prereg": "hypercube/PREREG-PREDICTION-GRAINS.md",
+ "verdicts": {
+  "qualifying": 33,
+  "bar": 0.0071428571428571435,
+  "H1w": {
+   "languages": 33,
+   "separating": 33,
+   "binomP": 1.164153218269351e-10,
+   "supported": true
+  },
+  "H1p": {
+   "languages": 33,
+   "separating": 17,
+   "binomP": 0.500000000000006,
+   "supported": false
+  },
+  "H1c": {
+   "languages": 33,
+   "separating": 4,
+   "binomP": 0.999999299412605,
+   "supported": false
+  },
+  "H3w": {
+   "languages": 33,
+   "separating": 12,
+   "binomP": 0.9599283437710369,
+   "supported": false
+  },
+  "H3p": {
+   "languages": 33,
+   "separating": 8,
+   "binomP": 0.9993406364228694,
+   "supported": false
+  },
+  "H3c": {
+   "languages": 33,
+   "separating": 3,
+   "binomP": 0.9999999345746009,
+   "supported": false
+  },
+  "H2": {
+   "languages": 33,
+   "ordered": 1,
+   "binomP": 0.9999999998835964,
+   "supported": false
+  },
+  "H4": {
+   "failing": [],
+   "holds": true
+  },
+  "wordGate": "passed",
+  "robustness": {
+   "H1w": {
+    "flips": 0,
+    "share": 0,
+    "fragile": false
+   },
+   "H1p": {
+    "flips": 2,
+    "share": 0.061,
+    "fragile": false
+   },
+   "H1c": {
+    "flips": 2,
+    "share": 0.061,
+    "fragile": false
+   }
+  }
+ },
+ "languages": [
+  {
+   "code": "afr",
+   "treebank": "UD_Afrikaans-AfriBooms",
+   "testFile": "af_afribooms-ud-test.conllu",
+   "status": "ok",
+   "nClause": 267,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8745,
+      "diff": 2.2891,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2077,
+      "diff": -0.4295,
+      "p": 1
+     },
+     "H1c": {
+      "n": 267,
+      "diff": -0.4616,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9188,
+      "diff": 0.0759,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1584,
+      "diff": -0.0836,
+      "p": 1
+     },
+     "H3c": {
+      "n": 234,
+      "diff": -0.0166,
+      "p": 0.899
+     },
+     "meanF": {
+      "word": 4.437,
+      "phrase": 4.007,
+      "clause": 3.975
+     },
+     "n": {
+      "word": 8745,
+      "phrase": 2077,
+      "clause": 267
+     },
+     "ground": {
+      "meanG": 1.957
+     },
+     "rhoFS": -0.469,
+     "rhoGF": 0.726
+    },
+    "6": {
+     "H1w": {
+      "n": 8745,
+      "diff": 2.7849,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2077,
+      "diff": -0.4581,
+      "p": 1
+     },
+     "H1c": {
+      "n": 267,
+      "diff": -0.5523,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9188,
+      "diff": 0.0605,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1584,
+      "diff": -0.0576,
+      "p": 1
+     },
+     "H3c": {
+      "n": 234,
+      "diff": 0.0248,
+      "p": 0.012
+     },
+     "meanF": {
+      "word": 4.664,
+      "phrase": 4.205,
+      "clause": 4.111
+     },
+     "n": {
+      "word": 8745,
+      "phrase": 2077,
+      "clause": 267
+     },
+     "ground": {
+      "meanG": 1.307
+     },
+     "rhoFS": -0.588,
+     "rhoGF": 0.817
+    }
+   }
+  },
+  {
+   "code": "bel",
+   "treebank": "UD_Belarusian-HSE",
+   "testFile": "be_hse-ud-test.conllu",
+   "status": "ok",
+   "nClause": 777,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 11654,
+      "diff": 2.3891,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3304,
+      "diff": 0.0105,
+      "p": 0.407
+     },
+     "H1c": {
+      "n": 777,
+      "diff": -0.6772,
+      "p": 1
+     },
+     "H3w": {
+      "n": 13120,
+      "diff": -0.0577,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2579,
+      "diff": -0.0038,
+      "p": 0.816
+     },
+     "H3c": {
+      "n": 764,
+      "diff": 0.0101,
+      "p": 0.094
+     },
+     "meanF": {
+      "word": 5.064,
+      "phrase": 5.074,
+      "clause": 4.386
+     },
+     "n": {
+      "word": 11654,
+      "phrase": 3304,
+      "clause": 777
+     },
+     "ground": {
+      "meanG": 2.429
+     },
+     "rhoFS": -0.412,
+     "rhoGF": 0.679
+    },
+    "6": {
+     "H1w": {
+      "n": 11654,
+      "diff": 2.9717,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3304,
+      "diff": 0.1041,
+      "p": 0.04
+     },
+     "H1c": {
+      "n": 777,
+      "diff": -0.7979,
+      "p": 1
+     },
+     "H3w": {
+      "n": 13120,
+      "diff": -0.0559,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2579,
+      "diff": -0.0044,
+      "p": 0.847
+     },
+     "H3c": {
+      "n": 764,
+      "diff": 0.0116,
+      "p": 0.068
+     },
+     "meanF": {
+      "word": 5.297,
+      "phrase": 5.401,
+      "clause": 4.499
+     },
+     "n": {
+      "word": 11654,
+      "phrase": 3304,
+      "clause": 777
+     },
+     "ground": {
+      "meanG": 1.638
+     },
+     "rhoFS": -0.551,
+     "rhoGF": 0.759
+    }
+   }
+  },
+  {
+   "code": "cat",
+   "treebank": "UD_Catalan-AnCora",
+   "testFile": "ca_ancora-ud-test.conllu",
+   "status": "ok",
+   "nClause": 2972,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 46683,
+      "diff": 2.0734,
+      "p": 0
+     },
+     "H1p": {
+      "n": 12599,
+      "diff": -0.8062,
+      "p": 1
+     },
+     "H1c": {
+      "n": 2972,
+      "diff": -0.0773,
+      "p": 0.988
+     },
+     "H3w": {
+      "n": 51474,
+      "diff": -0.0596,
+      "p": 1
+     },
+     "H3p": {
+      "n": 8883,
+      "diff": -0.0171,
+      "p": 1
+     },
+     "H3c": {
+      "n": 2053,
+      "diff": -0.0319,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.215,
+      "phrase": 3.409,
+      "clause": 4.138
+     },
+     "n": {
+      "word": 46683,
+      "phrase": 12599,
+      "clause": 2972
+     },
+     "ground": {
+      "meanG": 2.228
+     },
+     "rhoFS": -0.422,
+     "rhoGF": 0.709
+    },
+    "6": {
+     "H1w": {
+      "n": 46683,
+      "diff": 2.556,
+      "p": 0
+     },
+     "H1p": {
+      "n": 12599,
+      "diff": -0.8502,
+      "p": 1
+     },
+     "H1c": {
+      "n": 2972,
+      "diff": -0.0477,
+      "p": 0.803
+     },
+     "H3w": {
+      "n": 51474,
+      "diff": -0.0665,
+      "p": 1
+     },
+     "H3p": {
+      "n": 8883,
+      "diff": 0.0226,
+      "p": 0
+     },
+     "H3c": {
+      "n": 2053,
+      "diff": 0.026,
+      "p": 0
+     },
+     "meanF": {
+      "word": 4.187,
+      "phrase": 3.337,
+      "clause": 4.139
+     },
+     "n": {
+      "word": 46683,
+      "phrase": 12599,
+      "clause": 2972
+     },
+     "ground": {
+      "meanG": 1.515
+     },
+     "rhoFS": -0.562,
+     "rhoGF": 0.816
+    }
+   }
+  },
+  {
+   "code": "ces",
+   "treebank": "UD_Czech-CAC",
+   "testFile": "cs_cac-ud-test.conllu",
+   "status": "ok",
+   "nClause": 613,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8768,
+      "diff": 1.8332,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2125,
+      "diff": 0.0398,
+      "p": 0.126
+     },
+     "H1c": {
+      "n": 613,
+      "diff": -0.4069,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9347,
+      "diff": -0.0301,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1711,
+      "diff": 0.0026,
+      "p": 0.289
+     },
+     "H3c": {
+      "n": 483,
+      "diff": 0.0048,
+      "p": 0.311
+     },
+     "meanF": {
+      "word": 4.251,
+      "phrase": 4.29,
+      "clause": 3.844
+     },
+     "n": {
+      "word": 8768,
+      "phrase": 2125,
+      "clause": 613
+     },
+     "ground": {
+      "meanG": 2.357
+     },
+     "rhoFS": -0.447,
+     "rhoGF": 0.686
+    },
+    "6": {
+     "H1w": {
+      "n": 8768,
+      "diff": 2.3138,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2125,
+      "diff": 0.153,
+      "p": 0
+     },
+     "H1c": {
+      "n": 613,
+      "diff": -0.6119,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9347,
+      "diff": -0.0455,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1711,
+      "diff": -0.0156,
+      "p": 1
+     },
+     "H3c": {
+      "n": 483,
+      "diff": -0.0137,
+      "p": 0.921
+     },
+     "meanF": {
+      "word": 4.406,
+      "phrase": 4.558,
+      "clause": 3.794
+     },
+     "n": {
+      "word": 8768,
+      "phrase": 2125,
+      "clause": 613
+     },
+     "ground": {
+      "meanG": 1.66
+     },
+     "rhoFS": -0.559,
+     "rhoGF": 0.769
+    }
+   }
+  },
+  {
+   "code": "cym",
+   "status": "words not space-delimited",
+   "alignShare": 0.945
+  },
+  {
+   "code": "dan",
+   "treebank": "UD_Danish-DDT",
+   "testFile": "da_ddt-ud-test.conllu",
+   "status": "ok",
+   "nClause": 523,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 7946,
+      "diff": 2.2264,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1716,
+      "diff": -0.1177,
+      "p": 0.991
+     },
+     "H1c": {
+      "n": 523,
+      "diff": -0.7006,
+      "p": 1
+     },
+     "H3w": {
+      "n": 8554,
+      "diff": -0.0364,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1359,
+      "diff": -0.0732,
+      "p": 1
+     },
+     "H3c": {
+      "n": 439,
+      "diff": -0.0696,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.683,
+      "phrase": 4.566,
+      "clause": 3.983
+     },
+     "n": {
+      "word": 7946,
+      "phrase": 1716,
+      "clause": 523
+     },
+     "ground": {
+      "meanG": 2.341
+     },
+     "rhoFS": -0.411,
+     "rhoGF": 0.673
+    },
+    "6": {
+     "H1w": {
+      "n": 7946,
+      "diff": 2.6281,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1716,
+      "diff": -0.1263,
+      "p": 0.969
+     },
+     "H1c": {
+      "n": 523,
+      "diff": -0.6787,
+      "p": 1
+     },
+     "H3w": {
+      "n": 8554,
+      "diff": -0.0158,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1359,
+      "diff": -0.0406,
+      "p": 1
+     },
+     "H3c": {
+      "n": 439,
+      "diff": -0.0366,
+      "p": 0.999
+     },
+     "meanF": {
+      "word": 4.845,
+      "phrase": 4.718,
+      "clause": 4.166
+     },
+     "n": {
+      "word": 7946,
+      "phrase": 1716,
+      "clause": 523
+     },
+     "ground": {
+      "meanG": 1.659
+     },
+     "rhoFS": -0.553,
+     "rhoGF": 0.762
+    }
+   }
+  },
+  {
+   "code": "eng",
+   "treebank": "UD_English-EWT",
+   "testFile": "en_ewt-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1722,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 19181,
+      "diff": 2.1755,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3589,
+      "diff": -0.373,
+      "p": 1
+     },
+     "H1c": {
+      "n": 1722,
+      "diff": -0.7301,
+      "p": 1
+     },
+     "H3w": {
+      "n": 21410,
+      "diff": -0.001,
+      "p": 0.738
+     },
+     "H3p": {
+      "n": 3298,
+      "diff": -0.0577,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1286,
+      "diff": -0.0357,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.716,
+      "phrase": 4.343,
+      "clause": 3.986
+     },
+     "n": {
+      "word": 19181,
+      "phrase": 3589,
+      "clause": 1722
+     },
+     "ground": {
+      "meanG": 2.285
+     },
+     "rhoFS": -0.445,
+     "rhoGF": 0.678
+    },
+    "6": {
+     "H1w": {
+      "n": 19181,
+      "diff": 2.6046,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3589,
+      "diff": -0.3318,
+      "p": 1
+     },
+     "H1c": {
+      "n": 1722,
+      "diff": -0.7522,
+      "p": 1
+     },
+     "H3w": {
+      "n": 21410,
+      "diff": 0.0107,
+      "p": 0
+     },
+     "H3p": {
+      "n": 3298,
+      "diff": -0.0505,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1286,
+      "diff": -0.0221,
+      "p": 0.999
+     },
+     "meanF": {
+      "word": 4.879,
+      "phrase": 4.547,
+      "clause": 4.127
+     },
+     "n": {
+      "word": 19181,
+      "phrase": 3589,
+      "clause": 1722
+     },
+     "ground": {
+      "meanG": 1.62
+     },
+     "rhoFS": -0.586,
+     "rhoGF": 0.767
+    }
+   }
+  },
+  {
+   "code": "fao",
+   "treebank": "UD_Faroese-FarPaHC",
+   "testFile": "fo_farpahc-ud-test.conllu",
+   "status": "ok",
+   "nClause": 935,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 7059,
+      "diff": 2.1406,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1380,
+      "diff": 0.2592,
+      "p": 0.003
+     },
+     "H1c": {
+      "n": 935,
+      "diff": -1.3739,
+      "p": 1
+     },
+     "H3w": {
+      "n": 7384,
+      "diff": 0.0164,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1099,
+      "diff": -0.0718,
+      "p": 1
+     },
+     "H3c": {
+      "n": 638,
+      "diff": -0.0496,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.732,
+      "phrase": 4.991,
+      "clause": 3.358
+     },
+     "n": {
+      "word": 7059,
+      "phrase": 1380,
+      "clause": 935
+     },
+     "ground": {
+      "meanG": 1.779
+     },
+     "rhoFS": -0.48,
+     "rhoGF": 0.682
+    },
+    "6": {
+     "H1w": {
+      "n": 7059,
+      "diff": 2.605,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1380,
+      "diff": 0.353,
+      "p": 0
+     },
+     "H1c": {
+      "n": 935,
+      "diff": -1.8056,
+      "p": 1
+     },
+     "H3w": {
+      "n": 7384,
+      "diff": 0.0343,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1099,
+      "diff": -0.0518,
+      "p": 1
+     },
+     "H3c": {
+      "n": 638,
+      "diff": -0.0419,
+      "p": 1
+     },
+     "meanF": {
+      "word": 5.294,
+      "phrase": 5.647,
+      "clause": 3.488
+     },
+     "n": {
+      "word": 7059,
+      "phrase": 1380,
+      "clause": 935
+     },
+     "ground": {
+      "meanG": 1.32
+     },
+     "rhoFS": -0.57,
+     "rhoGF": 0.718
+    }
+   }
+  },
+  {
+   "code": "fin",
+   "treebank": "UD_Finnish-TDT",
+   "testFile": "fi_tdt-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1840,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 16300,
+      "diff": 1.8627,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2518,
+      "diff": 0.54,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1840,
+      "diff": -0.5645,
+      "p": 1
+     },
+     "H3w": {
+      "n": 17909,
+      "diff": -0.0017,
+      "p": 0.873
+     },
+     "H3p": {
+      "n": 3331,
+      "diff": -0.018,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1574,
+      "diff": -0.0369,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.368,
+      "phrase": 4.908,
+      "clause": 3.804
+     },
+     "n": {
+      "word": 16300,
+      "phrase": 2518,
+      "clause": 1840
+     },
+     "ground": {
+      "meanG": 2.434
+     },
+     "rhoFS": -0.249,
+     "rhoGF": 0.608
+    },
+    "6": {
+     "H1w": {
+      "n": 16300,
+      "diff": 2.4129,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2518,
+      "diff": 0.8107,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1840,
+      "diff": -0.5827,
+      "p": 1
+     },
+     "H3w": {
+      "n": 17909,
+      "diff": 0.0545,
+      "p": 0
+     },
+     "H3p": {
+      "n": 3331,
+      "diff": -0.0185,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1574,
+      "diff": -0.0305,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.543,
+      "phrase": 5.353,
+      "clause": 3.96
+     },
+     "n": {
+      "word": 16300,
+      "phrase": 2518,
+      "clause": 1840
+     },
+     "ground": {
+      "meanG": 1.676
+     },
+     "rhoFS": -0.388,
+     "rhoGF": 0.735
+    }
+   }
+  },
+  {
+   "code": "gla",
+   "treebank": "UD_Scottish_Gaelic-ARCOSG",
+   "testFile": "gd_arcosg-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1578,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8738,
+      "diff": 1.6911,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1811,
+      "diff": -0.1022,
+      "p": 0.96
+     },
+     "H1c": {
+      "n": 1578,
+      "diff": -0.8662,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9324,
+      "diff": -0.0427,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1567,
+      "diff": -0.0082,
+      "p": 0.926
+     },
+     "H3c": {
+      "n": 926,
+      "diff": -0.0162,
+      "p": 0.979
+     },
+     "meanF": {
+      "word": 3.915,
+      "phrase": 3.813,
+      "clause": 3.049
+     },
+     "n": {
+      "word": 8738,
+      "phrase": 1811,
+      "clause": 1578
+     },
+     "ground": {
+      "meanG": 2.001
+     },
+     "rhoFS": -0.352,
+     "rhoGF": 0.674
+    },
+    "6": {
+     "H1w": {
+      "n": 8738,
+      "diff": 2.0294,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1811,
+      "diff": 0.0078,
+      "p": 0.454
+     },
+     "H1c": {
+      "n": 1578,
+      "diff": -0.8633,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9324,
+      "diff": -0.0315,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1567,
+      "diff": 0.0176,
+      "p": 0.001
+     },
+     "H3c": {
+      "n": 926,
+      "diff": -0.0045,
+      "p": 0.715
+     },
+     "meanF": {
+      "word": 3.993,
+      "phrase": 4.001,
+      "clause": 3.13
+     },
+     "n": {
+      "word": 8738,
+      "phrase": 1811,
+      "clause": 1578
+     },
+     "ground": {
+      "meanG": 1.361
+     },
+     "rhoFS": -0.553,
+     "rhoGF": 0.777
+    }
+   }
+  },
+  {
+   "code": "gle",
+   "treebank": "UD_Irish-IDT",
+   "testFile": "ga_idt-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1075,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8431,
+      "diff": 1.6799,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2015,
+      "diff": -0.2394,
+      "p": 1
+     },
+     "H1c": {
+      "n": 1075,
+      "diff": -0.7067,
+      "p": 1
+     },
+     "H3w": {
+      "n": 8991,
+      "diff": -0.0126,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1532,
+      "diff": -0.0137,
+      "p": 0.993
+     },
+     "H3c": {
+      "n": 703,
+      "diff": -0.0309,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.211,
+      "phrase": 3.972,
+      "clause": 3.504
+     },
+     "n": {
+      "word": 8431,
+      "phrase": 2015,
+      "clause": 1075
+     },
+     "ground": {
+      "meanG": 2.234
+     },
+     "rhoFS": -0.347,
+     "rhoGF": 0.621
+    },
+    "6": {
+     "H1w": {
+      "n": 8431,
+      "diff": 2.1305,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2015,
+      "diff": -0.1906,
+      "p": 0.996
+     },
+     "H1c": {
+      "n": 1075,
+      "diff": -0.734,
+      "p": 1
+     },
+     "H3w": {
+      "n": 8991,
+      "diff": -0.0032,
+      "p": 0.915
+     },
+     "H3p": {
+      "n": 1532,
+      "diff": 0.0134,
+      "p": 0.009
+     },
+     "H3c": {
+      "n": 703,
+      "diff": 0.0068,
+      "p": 0.234
+     },
+     "meanF": {
+      "word": 4.441,
+      "phrase": 4.25,
+      "clause": 3.707
+     },
+     "n": {
+      "word": 8431,
+      "phrase": 2015,
+      "clause": 1075
+     },
+     "ground": {
+      "meanG": 1.546
+     },
+     "rhoFS": -0.527,
+     "rhoGF": 0.72
+    }
+   }
+  },
+  {
+   "code": "glv",
+   "treebank": "UD_Manx-Cadhan",
+   "testFile": "gv_cadhan-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1055,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 6608,
+      "diff": 1.9492,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1798,
+      "diff": 0.0619,
+      "p": 0.149
+     },
+     "H1c": {
+      "n": 1055,
+      "diff": -0.1361,
+      "p": 0.949
+     },
+     "H3w": {
+      "n": 7784,
+      "diff": 0.0818,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1599,
+      "diff": -0.0223,
+      "p": 1
+     },
+     "H3c": {
+      "n": 816,
+      "diff": 0.0008,
+      "p": 0.451
+     },
+     "meanF": {
+      "word": 4.269,
+      "phrase": 4.33,
+      "clause": 4.132
+     },
+     "n": {
+      "word": 6608,
+      "phrase": 1798,
+      "clause": 1055
+     },
+     "ground": {
+      "meanG": 1.934
+     },
+     "rhoFS": -0.492,
+     "rhoGF": 0.68
+    },
+    "6": {
+     "H1w": {
+      "n": 6608,
+      "diff": 2.3366,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1798,
+      "diff": 0.1761,
+      "p": 0.018
+     },
+     "H1c": {
+      "n": 1055,
+      "diff": -0.1964,
+      "p": 0.958
+     },
+     "H3w": {
+      "n": 7784,
+      "diff": 0.0984,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1599,
+      "diff": 0.0053,
+      "p": 0.144
+     },
+     "H3c": {
+      "n": 816,
+      "diff": 0.0122,
+      "p": 0.051
+     },
+     "meanF": {
+      "word": 4.599,
+      "phrase": 4.775,
+      "clause": 4.403
+     },
+     "n": {
+      "word": 6608,
+      "phrase": 1798,
+      "clause": 1055
+     },
+     "ground": {
+      "meanG": 1.434
+     },
+     "rhoFS": -0.597,
+     "rhoGF": 0.729
+    }
+   }
+  },
+  {
+   "code": "hat",
+   "treebank": "UD_Haitian_Creole-Adolphe",
+   "testFile": "ht_adolphe-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1421,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8608,
+      "diff": 2.3149,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1382,
+      "diff": 0.1631,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1421,
+      "diff": -0.1251,
+      "p": 0.993
+     },
+     "H3w": {
+      "n": 9101,
+      "diff": -0.0448,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1137,
+      "diff": -0.0266,
+      "p": 1
+     },
+     "H3c": {
+      "n": 812,
+      "diff": -0.019,
+      "p": 0.993
+     },
+     "meanF": {
+      "word": 4.015,
+      "phrase": 4.178,
+      "clause": 3.89
+     },
+     "n": {
+      "word": 8608,
+      "phrase": 1382,
+      "clause": 1421
+     },
+     "ground": {
+      "meanG": 1.9
+     },
+     "rhoFS": -0.447,
+     "rhoGF": 0.803
+    },
+    "6": {
+     "H1w": {
+      "n": 8608,
+      "diff": 2.5367,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1382,
+      "diff": 0.4379,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1421,
+      "diff": -0.036,
+      "p": 0.658
+     },
+     "H3w": {
+      "n": 9101,
+      "diff": -0.0144,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1137,
+      "diff": 0.0059,
+      "p": 0.112
+     },
+     "H3c": {
+      "n": 812,
+      "diff": 0.0087,
+      "p": 0.069
+     },
+     "meanF": {
+      "word": 3.929,
+      "phrase": 4.367,
+      "clause": 3.893
+     },
+     "n": {
+      "word": 8608,
+      "phrase": 1382,
+      "clause": 1421
+     },
+     "ground": {
+      "meanG": 1.313
+     },
+     "rhoFS": -0.58,
+     "rhoGF": 0.864
+    }
+   }
+  },
+  {
+   "code": "hrv",
+   "treebank": "UD_Croatian-SET",
+   "testFile": "hr_set-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1692,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 19937,
+      "diff": 2.2026,
+      "p": 0
+     },
+     "H1p": {
+      "n": 4857,
+      "diff": 0.1747,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1692,
+      "diff": -0.469,
+      "p": 1
+     },
+     "H3w": {
+      "n": 21172,
+      "diff": -0.0163,
+      "p": 1
+     },
+     "H3p": {
+      "n": 3721,
+      "diff": 0.0031,
+      "p": 0.17
+     },
+     "H3c": {
+      "n": 1314,
+      "diff": 0.0172,
+      "p": 0
+     },
+     "meanF": {
+      "word": 4.643,
+      "phrase": 4.817,
+      "clause": 4.174
+     },
+     "n": {
+      "word": 19937,
+      "phrase": 4857,
+      "clause": 1692
+     },
+     "ground": {
+      "meanG": 2.432
+     },
+     "rhoFS": -0.407,
+     "rhoGF": 0.664
+    },
+    "6": {
+     "H1w": {
+      "n": 19937,
+      "diff": 2.7932,
+      "p": 0
+     },
+     "H1p": {
+      "n": 4857,
+      "diff": 0.3148,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1692,
+      "diff": -0.5453,
+      "p": 1
+     },
+     "H3w": {
+      "n": 21172,
+      "diff": -0.0333,
+      "p": 1
+     },
+     "H3p": {
+      "n": 3721,
+      "diff": -0.0017,
+      "p": 0.679
+     },
+     "H3c": {
+      "n": 1314,
+      "diff": 0.0132,
+      "p": 0.006
+     },
+     "meanF": {
+      "word": 4.832,
+      "phrase": 5.147,
+      "clause": 4.287
+     },
+     "n": {
+      "word": 19937,
+      "phrase": 4857,
+      "clause": 1692
+     },
+     "ground": {
+      "meanG": 1.638
+     },
+     "rhoFS": -0.572,
+     "rhoGF": 0.769
+    }
+   }
+  },
+  {
+   "code": "hye",
+   "treebank": "UD_Armenian-ArmTDP",
+   "testFile": "hy_armtdp-ud-test.conllu",
+   "status": "ok",
+   "nClause": 707,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 7593,
+      "diff": 2.608,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1265,
+      "diff": 0.8011,
+      "p": 0
+     },
+     "H1c": {
+      "n": 707,
+      "diff": -0.0448,
+      "p": 0.685
+     },
+     "H3w": {
+      "n": 8440,
+      "diff": -0.0715,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2200,
+      "diff": -0.0456,
+      "p": 1
+     },
+     "H3c": {
+      "n": 673,
+      "diff": 0.0132,
+      "p": 0.069
+     },
+     "meanF": {
+      "word": 5.16,
+      "phrase": 5.961,
+      "clause": 5.115
+     },
+     "n": {
+      "word": 7593,
+      "phrase": 1265,
+      "clause": 707
+     },
+     "ground": {
+      "meanG": 2.276
+     },
+     "rhoFS": -0.496,
+     "rhoGF": 0.656
+    },
+    "6": {
+     "H1w": {
+      "n": 7593,
+      "diff": 3.1831,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1265,
+      "diff": 1.0941,
+      "p": 0
+     },
+     "H1c": {
+      "n": 707,
+      "diff": 0.1249,
+      "p": 0.178
+     },
+     "H3w": {
+      "n": 8440,
+      "diff": -0.0595,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2200,
+      "diff": -0.0332,
+      "p": 1
+     },
+     "H3c": {
+      "n": 673,
+      "diff": -0.0165,
+      "p": 0.968
+     },
+     "meanF": {
+      "word": 5.476,
+      "phrase": 6.57,
+      "clause": 5.601
+     },
+     "n": {
+      "word": 7593,
+      "phrase": 1265,
+      "clause": 707
+     },
+     "ground": {
+      "meanG": 1.565
+     },
+     "rhoFS": -0.595,
+     "rhoGF": 0.746
+    }
+   }
+  },
+  {
+   "code": "ind",
+   "treebank": "UD_Indonesian-GSD",
+   "testFile": "id_gsd-ud-test.conllu",
+   "status": "ok",
+   "nClause": 844,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 9242,
+      "diff": 2.354,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2526,
+      "diff": 0.0207,
+      "p": 0.328
+     },
+     "H1c": {
+      "n": 844,
+      "diff": -0.3679,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9924,
+      "diff": -0.0703,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1814,
+      "diff": -0.013,
+      "p": 0.996
+     },
+     "H3c": {
+      "n": 643,
+      "diff": -0.024,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.76,
+      "phrase": 4.78,
+      "clause": 4.392
+     },
+     "n": {
+      "word": 9242,
+      "phrase": 2526,
+      "clause": 844
+     },
+     "ground": {
+      "meanG": 2.351
+     },
+     "rhoFS": -0.389,
+     "rhoGF": 0.672
+    },
+    "6": {
+     "H1w": {
+      "n": 9242,
+      "diff": 2.8212,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2526,
+      "diff": 0.0978,
+      "p": 0.054
+     },
+     "H1c": {
+      "n": 844,
+      "diff": -0.3584,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9924,
+      "diff": 0.002,
+      "p": 0.119
+     },
+     "H3p": {
+      "n": 1814,
+      "diff": -0.0335,
+      "p": 1
+     },
+     "H3c": {
+      "n": 643,
+      "diff": -0.0319,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.825,
+      "phrase": 4.923,
+      "clause": 4.467
+     },
+     "n": {
+      "word": 9242,
+      "phrase": 2526,
+      "clause": 844
+     },
+     "ground": {
+      "meanG": 1.559
+     },
+     "rhoFS": -0.611,
+     "rhoGF": 0.806
+    }
+   }
+  },
+  {
+   "code": "kat",
+   "treebank": "UD_Georgian-GLC",
+   "testFile": "ka_glc-ud-test.conllu",
+   "status": "ok",
+   "nClause": 436,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 7105,
+      "diff": 1.992,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1441,
+      "diff": 0.4836,
+      "p": 0
+     },
+     "H1c": {
+      "n": 436,
+      "diff": -1.0327,
+      "p": 1
+     },
+     "H3w": {
+      "n": 7687,
+      "diff": -0.0735,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2490,
+      "diff": 0.0157,
+      "p": 0
+     },
+     "H3c": {
+      "n": 357,
+      "diff": 0.0187,
+      "p": 0.033
+     },
+     "meanF": {
+      "word": 4.439,
+      "phrase": 4.923,
+      "clause": 3.406
+     },
+     "n": {
+      "word": 7105,
+      "phrase": 1441,
+      "clause": 436
+     },
+     "ground": {
+      "meanG": 2.12
+     },
+     "rhoFS": -0.445,
+     "rhoGF": 0.656
+    },
+    "6": {
+     "H1w": {
+      "n": 7105,
+      "diff": 2.6164,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1441,
+      "diff": 0.6786,
+      "p": 0
+     },
+     "H1c": {
+      "n": 436,
+      "diff": -1.1796,
+      "p": 1
+     },
+     "H3w": {
+      "n": 7687,
+      "diff": -0.0754,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2490,
+      "diff": 0.0097,
+      "p": 0.014
+     },
+     "H3c": {
+      "n": 357,
+      "diff": 0.0058,
+      "p": 0.313
+     },
+     "meanF": {
+      "word": 4.819,
+      "phrase": 5.497,
+      "clause": 3.639
+     },
+     "n": {
+      "word": 7105,
+      "phrase": 1441,
+      "clause": 436
+     },
+     "ground": {
+      "meanG": 1.407
+     },
+     "rhoFS": -0.623,
+     "rhoGF": 0.778
+    }
+   }
+  },
+  {
+   "code": "kaz",
+   "treebank": "UD_Kazakh-KTB",
+   "testFile": "kk_ktb-ud-test.conllu",
+   "status": "ok",
+   "nClause": 532,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 6914,
+      "diff": 1.5954,
+      "p": 0
+     },
+     "H1p": {
+      "n": 932,
+      "diff": 1.5131,
+      "p": 0
+     },
+     "H1c": {
+      "n": 532,
+      "diff": 0.1714,
+      "p": 0.121
+     },
+     "H3w": {
+      "n": 7988,
+      "diff": 0.0262,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1889,
+      "diff": 0.0345,
+      "p": 0
+     },
+     "H3c": {
+      "n": 915,
+      "diff": -0.0058,
+      "p": 0.803
+     },
+     "meanF": {
+      "word": 5.804,
+      "phrase": 7.317,
+      "clause": 5.976
+     },
+     "n": {
+      "word": 6914,
+      "phrase": 932,
+      "clause": 532
+     },
+     "ground": {
+      "meanG": 2.563
+     },
+     "rhoFS": -0.422,
+     "rhoGF": 0.303
+    },
+    "6": {
+     "H1w": {
+      "n": 6914,
+      "diff": 1.758,
+      "p": 0
+     },
+     "H1p": {
+      "n": 932,
+      "diff": 1.5365,
+      "p": 0
+     },
+     "H1c": {
+      "n": 532,
+      "diff": 0.1748,
+      "p": 0.111
+     },
+     "H3w": {
+      "n": 7988,
+      "diff": 0.0291,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1889,
+      "diff": 0.0301,
+      "p": 0
+     },
+     "H3c": {
+      "n": 915,
+      "diff": 0.0061,
+      "p": 0.169
+     },
+     "meanF": {
+      "word": 6.038,
+      "phrase": 7.574,
+      "clause": 6.212
+     },
+     "n": {
+      "word": 6914,
+      "phrase": 932,
+      "clause": 532
+     },
+     "ground": {
+      "meanG": 2.426
+     },
+     "rhoFS": -0.438,
+     "rhoGF": 0.279
+    }
+   }
+  },
+  {
+   "code": "kir",
+   "treebank": "UD_Kyrgyz-KTMU",
+   "testFile": "ky_ktmu-ud-test.conllu",
+   "status": "ok",
+   "nClause": 712,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8716,
+      "diff": 2.2011,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1469,
+      "diff": 1.3775,
+      "p": 0
+     },
+     "H1c": {
+      "n": 712,
+      "diff": 0.2127,
+      "p": 0.026
+     },
+     "H3w": {
+      "n": 10123,
+      "diff": -0.0286,
+      "p": 1
+     },
+     "H3p": {
+      "n": 3853,
+      "diff": -0.0039,
+      "p": 0.877
+     },
+     "H3c": {
+      "n": 934,
+      "diff": -0.0524,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.416,
+      "phrase": 5.794,
+      "clause": 4.629
+     },
+     "n": {
+      "word": 8716,
+      "phrase": 1469,
+      "clause": 712
+     },
+     "ground": {
+      "meanG": 1.874
+     },
+     "rhoFS": -0.406,
+     "rhoGF": 0.687
+    },
+    "6": {
+     "H1w": {
+      "n": 8716,
+      "diff": 2.6192,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1469,
+      "diff": 1.733,
+      "p": 0
+     },
+     "H1c": {
+      "n": 712,
+      "diff": 0.4291,
+      "p": 0.003
+     },
+     "H3w": {
+      "n": 10123,
+      "diff": -0.0124,
+      "p": 1
+     },
+     "H3p": {
+      "n": 3853,
+      "diff": -0.0004,
+      "p": 0.555
+     },
+     "H3c": {
+      "n": 934,
+      "diff": -0.0271,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.606,
+      "phrase": 6.339,
+      "clause": 5.035
+     },
+     "n": {
+      "word": 8716,
+      "phrase": 1469,
+      "clause": 712
+     },
+     "ground": {
+      "meanG": 1.232
+     },
+     "rhoFS": -0.578,
+     "rhoGF": 0.79
+    }
+   }
+  },
+  {
+   "code": "koi",
+   "status": "fewer than 200 clause starts",
+   "nClause": 68
+  },
+  {
+   "code": "kor",
+   "treebank": "UD_Korean-Kaist",
+   "testFile": "ko_kaist-ud-test.conllu",
+   "status": "ok",
+   "nClause": 3143,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 22813,
+      "diff": 3.1095,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3259,
+      "diff": 0.9541,
+      "p": 0
+     },
+     "H1c": {
+      "n": 3143,
+      "diff": 0.8,
+      "p": 0
+     },
+     "H3w": {
+      "n": 25085,
+      "diff": -0.0377,
+      "p": 1
+     },
+     "H3p": {
+      "n": 6043,
+      "diff": -0.0094,
+      "p": 0.999
+     },
+     "H3c": {
+      "n": 5395,
+      "diff": 0.0032,
+      "p": 0.198
+     },
+     "meanF": {
+      "word": 7.705,
+      "phrase": 8.659,
+      "clause": 8.504
+     },
+     "n": {
+      "word": 22813,
+      "phrase": 3259,
+      "clause": 3143
+     },
+     "ground": {
+      "meanG": 3.079
+     },
+     "rhoFS": -0.586,
+     "rhoGF": 0.765
+    },
+    "6": {
+     "H1w": {
+      "n": 22813,
+      "diff": 3.3671,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3259,
+      "diff": 1.2013,
+      "p": 0
+     },
+     "H1c": {
+      "n": 3143,
+      "diff": 1.0182,
+      "p": 0
+     },
+     "H3w": {
+      "n": 25085,
+      "diff": -0.042,
+      "p": 1
+     },
+     "H3p": {
+      "n": 6043,
+      "diff": -0.0114,
+      "p": 1
+     },
+     "H3c": {
+      "n": 5395,
+      "diff": 0.0024,
+      "p": 0.249
+     },
+     "meanF": {
+      "word": 8.116,
+      "phrase": 9.317,
+      "clause": 9.134
+     },
+     "n": {
+      "word": 22813,
+      "phrase": 3259,
+      "clause": 3143
+     },
+     "ground": {
+      "meanG": 2.642
+     },
+     "rhoFS": -0.599,
+     "rhoGF": 0.749
+    }
+   }
+  },
+  {
+   "code": "lav",
+   "treebank": "UD_Latvian-LVTB",
+   "testFile": "lv_lvtb-ud-test.conllu",
+   "status": "ok",
+   "nClause": 3371,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 27674,
+      "diff": 2.1013,
+      "p": 0
+     },
+     "H1p": {
+      "n": 5189,
+      "diff": 0.2621,
+      "p": 0
+     },
+     "H1c": {
+      "n": 3371,
+      "diff": -0.8842,
+      "p": 1
+     },
+     "H3w": {
+      "n": 30457,
+      "diff": -0.0519,
+      "p": 1
+     },
+     "H3p": {
+      "n": 6301,
+      "diff": -0.0424,
+      "p": 1
+     },
+     "H3c": {
+      "n": 2592,
+      "diff": -0.0303,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.588,
+      "phrase": 4.85,
+      "clause": 3.704
+     },
+     "n": {
+      "word": 27674,
+      "phrase": 5189,
+      "clause": 3371
+     },
+     "ground": {
+      "meanG": 2.423
+     },
+     "rhoFS": -0.378,
+     "rhoGF": 0.655
+    },
+    "6": {
+     "H1w": {
+      "n": 27674,
+      "diff": 2.6737,
+      "p": 0
+     },
+     "H1p": {
+      "n": 5189,
+      "diff": 0.4513,
+      "p": 0
+     },
+     "H1c": {
+      "n": 3371,
+      "diff": -0.9839,
+      "p": 1
+     },
+     "H3w": {
+      "n": 30457,
+      "diff": -0.0477,
+      "p": 1
+     },
+     "H3p": {
+      "n": 6301,
+      "diff": -0.0252,
+      "p": 1
+     },
+     "H3c": {
+      "n": 2592,
+      "diff": -0.0165,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.85,
+      "phrase": 5.301,
+      "clause": 3.866
+     },
+     "n": {
+      "word": 27674,
+      "phrase": 5189,
+      "clause": 3371
+     },
+     "ground": {
+      "meanG": 1.712
+     },
+     "rhoFS": -0.515,
+     "rhoGF": 0.734
+    }
+   }
+  },
+  {
+   "code": "lit",
+   "treebank": "UD_Lithuanian-ALKSNIS",
+   "testFile": "lt_alksnis-ud-test.conllu",
+   "status": "ok",
+   "nClause": 875,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 9069,
+      "diff": 2.1339,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1966,
+      "diff": 0.4583,
+      "p": 0
+     },
+     "H1c": {
+      "n": 875,
+      "diff": -0.8423,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9854,
+      "diff": -0.0048,
+      "p": 0.991
+     },
+     "H3p": {
+      "n": 2459,
+      "diff": 0.009,
+      "p": 0.016
+     },
+     "H3c": {
+      "n": 677,
+      "diff": 0.004,
+      "p": 0.315
+     },
+     "meanF": {
+      "word": 4.667,
+      "phrase": 5.125,
+      "clause": 3.824
+     },
+     "n": {
+      "word": 9069,
+      "phrase": 1966,
+      "clause": 875
+     },
+     "ground": {
+      "meanG": 2.319
+     },
+     "rhoFS": -0.404,
+     "rhoGF": 0.639
+    },
+    "6": {
+     "H1w": {
+      "n": 9069,
+      "diff": 2.8196,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1966,
+      "diff": 0.6272,
+      "p": 0
+     },
+     "H1c": {
+      "n": 875,
+      "diff": -0.9897,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9854,
+      "diff": -0.0116,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2459,
+      "diff": 0.0127,
+      "p": 0
+     },
+     "H3c": {
+      "n": 677,
+      "diff": -0.0115,
+      "p": 0.914
+     },
+     "meanF": {
+      "word": 5.157,
+      "phrase": 5.784,
+      "clause": 4.167
+     },
+     "n": {
+      "word": 9069,
+      "phrase": 1966,
+      "clause": 875
+     },
+     "ground": {
+      "meanG": 1.593
+     },
+     "rhoFS": -0.555,
+     "rhoGF": 0.708
+    }
+   }
+  },
+  {
+   "code": "mar",
+   "treebank": "UD_Marathi-CMUPAN",
+   "testFile": "mr_cmupan-ud-test.conllu",
+   "status": "ok",
+   "nClause": 440,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 9695,
+      "diff": 2.1438,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1353,
+      "diff": 0.5096,
+      "p": 0
+     },
+     "H1c": {
+      "n": 440,
+      "diff": 0.1144,
+      "p": 0.086
+     },
+     "H3w": {
+      "n": 10629,
+      "diff": -0.0367,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2852,
+      "diff": -0.0027,
+      "p": 0.75
+     },
+     "H3c": {
+      "n": 569,
+      "diff": -0.0246,
+      "p": 0.998
+     },
+     "meanF": {
+      "word": 4.711,
+      "phrase": 5.221,
+      "clause": 4.826
+     },
+     "n": {
+      "word": 9695,
+      "phrase": 1353,
+      "clause": 440
+     },
+     "ground": {
+      "meanG": 2.231
+     },
+     "rhoFS": -0.473,
+     "rhoGF": 0.729
+    },
+    "6": {
+     "H1w": {
+      "n": 9695,
+      "diff": 2.5063,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1353,
+      "diff": 0.8812,
+      "p": 0
+     },
+     "H1c": {
+      "n": 440,
+      "diff": 0.5606,
+      "p": 0
+     },
+     "H3w": {
+      "n": 10629,
+      "diff": -0.0227,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2852,
+      "diff": 0.0156,
+      "p": 0
+     },
+     "H3c": {
+      "n": 569,
+      "diff": -0.028,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.867,
+      "phrase": 5.749,
+      "clause": 5.428
+     },
+     "n": {
+      "word": 9695,
+      "phrase": 1353,
+      "clause": 440
+     },
+     "ground": {
+      "meanG": 1.54
+     },
+     "rhoFS": -0.591,
+     "rhoGF": 0.802
+    }
+   }
+  },
+  {
+   "code": "mlt",
+   "treebank": "UD_Maltese-MUDT",
+   "testFile": "mt_mudt-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1378,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 7840,
+      "diff": 1.9524,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2003,
+      "diff": -0.2212,
+      "p": 1
+     },
+     "H1c": {
+      "n": 1378,
+      "diff": -0.61,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9830,
+      "diff": 0.0073,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1602,
+      "diff": -0.0181,
+      "p": 0.999
+     },
+     "H3c": {
+      "n": 786,
+      "diff": -0.0345,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.622,
+      "phrase": 4.401,
+      "clause": 4.012
+     },
+     "n": {
+      "word": 7840,
+      "phrase": 2003,
+      "clause": 1378
+     },
+     "ground": {
+      "meanG": 2.152
+     },
+     "rhoFS": -0.414,
+     "rhoGF": 0.64
+    },
+    "6": {
+     "H1w": {
+      "n": 7840,
+      "diff": 2.3424,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2003,
+      "diff": -0.2089,
+      "p": 0.998
+     },
+     "H1c": {
+      "n": 1378,
+      "diff": -0.805,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9830,
+      "diff": 0.0218,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1602,
+      "diff": -0.0147,
+      "p": 0.996
+     },
+     "H3c": {
+      "n": 786,
+      "diff": -0.032,
+      "p": 1
+     },
+     "meanF": {
+      "word": 5.017,
+      "phrase": 4.808,
+      "clause": 4.212
+     },
+     "n": {
+      "word": 7840,
+      "phrase": 2003,
+      "clause": 1378
+     },
+     "ground": {
+      "meanG": 1.556
+     },
+     "rhoFS": -0.542,
+     "rhoGF": 0.692
+    }
+   }
+  },
+  {
+   "code": "nds",
+   "treebank": "UD_Low_Saxon-LSDC",
+   "testFile": "nds_lsdc-ud-test.conllu",
+   "status": "ok",
+   "nClause": 935,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8785,
+      "diff": 1.6422,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1414,
+      "diff": -0.0279,
+      "p": 0.634
+     },
+     "H1c": {
+      "n": 935,
+      "diff": -0.3822,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9308,
+      "diff": 0.0211,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1441,
+      "diff": -0.0662,
+      "p": 1
+     },
+     "H3c": {
+      "n": 688,
+      "diff": -0.0802,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.619,
+      "phrase": 4.591,
+      "clause": 4.237
+     },
+     "n": {
+      "word": 8785,
+      "phrase": 1414,
+      "clause": 935
+     },
+     "ground": {
+      "meanG": 2.209
+     },
+     "rhoFS": -0.365,
+     "rhoGF": 0.59
+    },
+    "6": {
+     "H1w": {
+      "n": 8785,
+      "diff": 1.9116,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1414,
+      "diff": -0.0121,
+      "p": 0.567
+     },
+     "H1c": {
+      "n": 935,
+      "diff": -0.3318,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9308,
+      "diff": 0.0301,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1441,
+      "diff": -0.0497,
+      "p": 1
+     },
+     "H3c": {
+      "n": 688,
+      "diff": -0.061,
+      "p": 1
+     },
+     "meanF": {
+      "word": 5.08,
+      "phrase": 5.068,
+      "clause": 4.749
+     },
+     "n": {
+      "word": 8785,
+      "phrase": 1414,
+      "clause": 935
+     },
+     "ground": {
+      "meanG": 1.773
+     },
+     "rhoFS": -0.461,
+     "rhoGF": 0.59
+    }
+   }
+  },
+  {
+   "code": "nld",
+   "treebank": "UD_Dutch-LassySmall",
+   "testFile": "nl_lassysmall-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1735,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 23680,
+      "diff": 2.3564,
+      "p": 0
+     },
+     "H1p": {
+      "n": 4518,
+      "diff": -0.5375,
+      "p": 1
+     },
+     "H1c": {
+      "n": 1735,
+      "diff": -0.4831,
+      "p": 1
+     },
+     "H3w": {
+      "n": 25788,
+      "diff": 0.0494,
+      "p": 0
+     },
+     "H3p": {
+      "n": 4376,
+      "diff": -0.0918,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1414,
+      "diff": -0.1084,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.82,
+      "phrase": 4.282,
+      "clause": 4.337
+     },
+     "n": {
+      "word": 23680,
+      "phrase": 4518,
+      "clause": 1735
+     },
+     "ground": {
+      "meanG": 2.305
+     },
+     "rhoFS": -0.406,
+     "rhoGF": 0.669
+    },
+    "6": {
+     "H1w": {
+      "n": 23680,
+      "diff": 2.7381,
+      "p": 0
+     },
+     "H1p": {
+      "n": 4518,
+      "diff": -0.6614,
+      "p": 1
+     },
+     "H1c": {
+      "n": 1735,
+      "diff": -0.3773,
+      "p": 1
+     },
+     "H3w": {
+      "n": 25788,
+      "diff": 0.0536,
+      "p": 0
+     },
+     "H3p": {
+      "n": 4376,
+      "diff": -0.058,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1414,
+      "diff": -0.0541,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.926,
+      "phrase": 4.265,
+      "clause": 4.549
+     },
+     "n": {
+      "word": 23680,
+      "phrase": 4518,
+      "clause": 1735
+     },
+     "ground": {
+      "meanG": 1.605
+     },
+     "rhoFS": -0.564,
+     "rhoGF": 0.775
+    }
+   }
+  },
+  {
+   "code": "pcm",
+   "treebank": "UD_Naija-NSC",
+   "testFile": "pcm_nsc-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1234,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 9587,
+      "diff": 2.5252,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1327,
+      "diff": 0.1028,
+      "p": 0.029
+     },
+     "H1c": {
+      "n": 1234,
+      "diff": -0.2266,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9936,
+      "diff": -0.0014,
+      "p": 0.744
+     },
+     "H3p": {
+      "n": 1276,
+      "diff": -0.058,
+      "p": 1
+     },
+     "H3c": {
+      "n": 868,
+      "diff": -0.0509,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.572,
+      "phrase": 4.675,
+      "clause": 4.345
+     },
+     "n": {
+      "word": 9587,
+      "phrase": 1327,
+      "clause": 1234
+     },
+     "ground": {
+      "meanG": 1.903
+     },
+     "rhoFS": -0.499,
+     "rhoGF": 0.853
+    },
+    "6": {
+     "H1w": {
+      "n": 9587,
+      "diff": 2.7033,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1327,
+      "diff": 0.2886,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1234,
+      "diff": -0.3483,
+      "p": 1
+     },
+     "H3w": {
+      "n": 9936,
+      "diff": 0.0212,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1276,
+      "diff": -0.0339,
+      "p": 1
+     },
+     "H3c": {
+      "n": 868,
+      "diff": -0.0131,
+      "p": 0.965
+     },
+     "meanF": {
+      "word": 4.661,
+      "phrase": 4.949,
+      "clause": 4.313
+     },
+     "n": {
+      "word": 9587,
+      "phrase": 1327,
+      "clause": 1234
+     },
+     "ground": {
+      "meanG": 1.395
+     },
+     "rhoFS": -0.6,
+     "rhoGF": 0.877
+    }
+   }
+  },
+  {
+   "code": "ron",
+   "treebank": "UD_Romanian-Nonstandard",
+   "testFile": "ro_nonstandard-ud-test.conllu",
+   "status": "ok",
+   "nClause": 2179,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 16223,
+      "diff": 2.3263,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3295,
+      "diff": -0.1811,
+      "p": 1
+     },
+     "H1c": {
+      "n": 2179,
+      "diff": -0.2576,
+      "p": 1
+     },
+     "H3w": {
+      "n": 17902,
+      "diff": -0.0034,
+      "p": 0.987
+     },
+     "H3p": {
+      "n": 2868,
+      "diff": -0.0222,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1482,
+      "diff": -0.0302,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.576,
+      "phrase": 4.395,
+      "clause": 4.318
+     },
+     "n": {
+      "word": 16223,
+      "phrase": 3295,
+      "clause": 2179
+     },
+     "ground": {
+      "meanG": 2.369
+     },
+     "rhoFS": -0.418,
+     "rhoGF": 0.697
+    },
+    "6": {
+     "H1w": {
+      "n": 16223,
+      "diff": 2.8251,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3295,
+      "diff": -0.1929,
+      "p": 1
+     },
+     "H1c": {
+      "n": 2179,
+      "diff": -0.2534,
+      "p": 1
+     },
+     "H3w": {
+      "n": 17902,
+      "diff": -0.0109,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2868,
+      "diff": 0.0067,
+      "p": 0.044
+     },
+     "H3c": {
+      "n": 1482,
+      "diff": -0.0025,
+      "p": 0.679
+     },
+     "meanF": {
+      "word": 4.65,
+      "phrase": 4.457,
+      "clause": 4.397
+     },
+     "n": {
+      "word": 16223,
+      "phrase": 3295,
+      "clause": 2179
+     },
+     "ground": {
+      "meanG": 1.681
+     },
+     "rhoFS": -0.541,
+     "rhoGF": 0.785
+    }
+   }
+  },
+  {
+   "code": "san",
+   "treebank": "UD_Sanskrit-Vedic",
+   "testFile": "sa_vedic-ud-test.conllu",
+   "status": "ok",
+   "nClause": 2017,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 17910,
+      "diff": 1.9166,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3164,
+      "diff": -0.0057,
+      "p": 0.617
+     },
+     "H1c": {
+      "n": 2017,
+      "diff": 0.0436,
+      "p": 0.054
+     },
+     "H3w": {
+      "n": 20544,
+      "diff": -0.0138,
+      "p": 1
+     },
+     "H3p": {
+      "n": 3129,
+      "diff": 0.0284,
+      "p": 0
+     },
+     "H3c": {
+      "n": 2607,
+      "diff": 0.0219,
+      "p": 0
+     },
+     "meanF": {
+      "word": 4.263,
+      "phrase": 4.258,
+      "clause": 4.307
+     },
+     "n": {
+      "word": 17910,
+      "phrase": 3164,
+      "clause": 2017
+     },
+     "ground": {
+      "meanG": 2.317
+     },
+     "rhoFS": -0.416,
+     "rhoGF": 0.705
+    },
+    "6": {
+     "H1w": {
+      "n": 17910,
+      "diff": 2.3413,
+      "p": 0
+     },
+     "H1p": {
+      "n": 3164,
+      "diff": 0.0148,
+      "p": 0.309
+     },
+     "H1c": {
+      "n": 2017,
+      "diff": 0.177,
+      "p": 0
+     },
+     "H3w": {
+      "n": 20544,
+      "diff": -0.0112,
+      "p": 1
+     },
+     "H3p": {
+      "n": 3129,
+      "diff": 0.0114,
+      "p": 0
+     },
+     "H3c": {
+      "n": 2607,
+      "diff": 0.007,
+      "p": 0.028
+     },
+     "meanF": {
+      "word": 4.366,
+      "phrase": 4.381,
+      "clause": 4.543
+     },
+     "n": {
+      "word": 17910,
+      "phrase": 3164,
+      "clause": 2017
+     },
+     "ground": {
+      "meanG": 1.65
+     },
+     "rhoFS": -0.505,
+     "rhoGF": 0.777
+    }
+   }
+  },
+  {
+   "code": "slk",
+   "treebank": "UD_Slovak-SNK",
+   "testFile": "sk_snk-ud-test.conllu",
+   "status": "ok",
+   "nClause": 489,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 9818,
+      "diff": 2.1477,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2445,
+      "diff": -0.0061,
+      "p": 0.554
+     },
+     "H1c": {
+      "n": 489,
+      "diff": -1.6887,
+      "p": 1
+     },
+     "H3w": {
+      "n": 10832,
+      "diff": -0.0282,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2189,
+      "diff": -0.037,
+      "p": 1
+     },
+     "H3c": {
+      "n": 435,
+      "diff": -0.0137,
+      "p": 0.914
+     },
+     "meanF": {
+      "word": 5.428,
+      "phrase": 5.422,
+      "clause": 3.739
+     },
+     "n": {
+      "word": 9818,
+      "phrase": 2445,
+      "clause": 489
+     },
+     "ground": {
+      "meanG": 2.527
+     },
+     "rhoFS": -0.357,
+     "rhoGF": 0.554
+    },
+    "6": {
+     "H1w": {
+      "n": 9818,
+      "diff": 2.7839,
+      "p": 0
+     },
+     "H1p": {
+      "n": 2445,
+      "diff": -0.0036,
+      "p": 0.519
+     },
+     "H1c": {
+      "n": 489,
+      "diff": -2.0182,
+      "p": 1
+     },
+     "H3w": {
+      "n": 10832,
+      "diff": -0.0305,
+      "p": 1
+     },
+     "H3p": {
+      "n": 2189,
+      "diff": -0.0344,
+      "p": 1
+     },
+     "H3c": {
+      "n": 435,
+      "diff": -0.0026,
+      "p": 0.585
+     },
+     "meanF": {
+      "word": 6.006,
+      "phrase": 6.003,
+      "clause": 3.988
+     },
+     "n": {
+      "word": 9818,
+      "phrase": 2445,
+      "clause": 489
+     },
+     "ground": {
+      "meanG": 1.863
+     },
+     "rhoFS": -0.509,
+     "rhoGF": 0.619
+    }
+   }
+  },
+  {
+   "code": "slv",
+   "treebank": "UD_Slovenian-SSJ",
+   "testFile": "sl_ssj-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1593,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 20342,
+      "diff": 1.8573,
+      "p": 0
+     },
+     "H1p": {
+      "n": 4356,
+      "diff": 0.1619,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1593,
+      "diff": -0.9234,
+      "p": 1
+     },
+     "H3w": {
+      "n": 21728,
+      "diff": 0.0037,
+      "p": 0.002
+     },
+     "H3p": {
+      "n": 3700,
+      "diff": -0.0483,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1228,
+      "diff": -0.0388,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.417,
+      "phrase": 4.579,
+      "clause": 3.493
+     },
+     "n": {
+      "word": 20342,
+      "phrase": 4356,
+      "clause": 1593
+     },
+     "ground": {
+      "meanG": 2.529
+     },
+     "rhoFS": -0.406,
+     "rhoGF": 0.647
+    },
+    "6": {
+     "H1w": {
+      "n": 20342,
+      "diff": 2.4122,
+      "p": 0
+     },
+     "H1p": {
+      "n": 4356,
+      "diff": 0.3098,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1593,
+      "diff": -1.0737,
+      "p": 1
+     },
+     "H3w": {
+      "n": 21728,
+      "diff": -0.0303,
+      "p": 1
+     },
+     "H3p": {
+      "n": 3700,
+      "diff": -0.0296,
+      "p": 1
+     },
+     "H3c": {
+      "n": 1228,
+      "diff": -0.0277,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.618,
+      "phrase": 4.928,
+      "clause": 3.544
+     },
+     "n": {
+      "word": 20342,
+      "phrase": 4356,
+      "clause": 1593
+     },
+     "ground": {
+      "meanG": 1.771
+     },
+     "rhoFS": -0.543,
+     "rhoGF": 0.727
+    }
+   }
+  },
+  {
+   "code": "sms",
+   "treebank": "UD_Skolt_Sami-Giellagas",
+   "testFile": "sms_giellagas-ud-test.conllu",
+   "status": "ok",
+   "nClause": 417,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 1975,
+      "diff": 0.8046,
+      "p": 0
+     },
+     "H1p": {
+      "n": 158,
+      "diff": -0.131,
+      "p": 0.792
+     },
+     "H1c": {
+      "n": 417,
+      "diff": -0.1328,
+      "p": 0.912
+     },
+     "H3w": {
+      "n": 2254,
+      "diff": 0.006,
+      "p": 0.066
+     },
+     "H3p": {
+      "n": 198,
+      "diff": -0.0285,
+      "p": 0.975
+     },
+     "H3c": {
+      "n": 361,
+      "diff": -0.0304,
+      "p": 1
+     },
+     "meanF": {
+      "word": 5.176,
+      "phrase": 5.045,
+      "clause": 5.043
+     },
+     "n": {
+      "word": 1975,
+      "phrase": 158,
+      "clause": 417
+     },
+     "ground": {
+      "meanG": 3.242
+     },
+     "rhoFS": -0.204,
+     "rhoGF": 0.256
+    },
+    "6": {
+     "H1w": {
+      "n": 1975,
+      "diff": 0.8959,
+      "p": 0
+     },
+     "H1p": {
+      "n": 158,
+      "diff": -0.142,
+      "p": 0.8
+     },
+     "H1c": {
+      "n": 417,
+      "diff": -0.1801,
+      "p": 0.958
+     },
+     "H3w": {
+      "n": 2254,
+      "diff": 0.0171,
+      "p": 0
+     },
+     "H3p": {
+      "n": 198,
+      "diff": -0.0282,
+      "p": 0.97
+     },
+     "H3c": {
+      "n": 361,
+      "diff": -0.0307,
+      "p": 0.998
+     },
+     "meanF": {
+      "word": 5.292,
+      "phrase": 5.15,
+      "clause": 5.112
+     },
+     "n": {
+      "word": 1975,
+      "phrase": 158,
+      "clause": 417
+     },
+     "ground": {
+      "meanG": 3.153
+     },
+     "rhoFS": -0.223,
+     "rhoGF": 0.228
+    }
+   }
+  },
+  {
+   "code": "tel",
+   "status": "fewer than 200 clause starts",
+   "nClause": 14
+  },
+  {
+   "code": "tha",
+   "status": "words not space-delimited",
+   "alignShare": 0.157
+  },
+  {
+   "code": "wol",
+   "treebank": "UD_Wolof-WTB",
+   "testFile": "wo_wtb-ud-test.conllu",
+   "status": "ok",
+   "nClause": 1327,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 8304,
+      "diff": 1.866,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1558,
+      "diff": 0.3399,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1327,
+      "diff": -0.678,
+      "p": 1
+     },
+     "H3w": {
+      "n": 8853,
+      "diff": 0.0116,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1344,
+      "diff": -0.0323,
+      "p": 1
+     },
+     "H3c": {
+      "n": 857,
+      "diff": -0.0337,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.757,
+      "phrase": 5.097,
+      "clause": 4.079
+     },
+     "n": {
+      "word": 8304,
+      "phrase": 1558,
+      "clause": 1327
+     },
+     "ground": {
+      "meanG": 2.213
+     },
+     "rhoFS": -0.273,
+     "rhoGF": 0.61
+    },
+    "6": {
+     "H1w": {
+      "n": 8304,
+      "diff": 2.108,
+      "p": 0
+     },
+     "H1p": {
+      "n": 1558,
+      "diff": 0.516,
+      "p": 0
+     },
+     "H1c": {
+      "n": 1327,
+      "diff": -0.8693,
+      "p": 1
+     },
+     "H3w": {
+      "n": 8853,
+      "diff": 0.0345,
+      "p": 0
+     },
+     "H3p": {
+      "n": 1344,
+      "diff": -0.0125,
+      "p": 0.965
+     },
+     "H3c": {
+      "n": 857,
+      "diff": -0.0111,
+      "p": 0.909
+     },
+     "meanF": {
+      "word": 5.054,
+      "phrase": 5.57,
+      "clause": 4.185
+     },
+     "n": {
+      "word": 8304,
+      "phrase": 1558,
+      "clause": 1327
+     },
+     "ground": {
+      "meanG": 1.655
+     },
+     "rhoFS": -0.444,
+     "rhoGF": 0.655
+    }
+   }
+  },
+  {
+   "code": "wuu",
+   "status": "words not space-delimited",
+   "alignShare": 0.246
+  },
+  {
+   "code": "ydd",
+   "treebank": "UD_Yiddish-YiTB",
+   "testFile": "yi_yitb-ud-test.conllu",
+   "status": "ok",
+   "nClause": 420,
+   "orders": {
+    "4": {
+     "H1w": {
+      "n": 7045,
+      "diff": 1.4792,
+      "p": 0
+     },
+     "H1p": {
+      "n": 991,
+      "diff": -0.083,
+      "p": 0.901
+     },
+     "H1c": {
+      "n": 420,
+      "diff": -0.2377,
+      "p": 0.994
+     },
+     "H3w": {
+      "n": 8193,
+      "diff": -0.0106,
+      "p": 1
+     },
+     "H3p": {
+      "n": 1099,
+      "diff": -0.0683,
+      "p": 1
+     },
+     "H3c": {
+      "n": 384,
+      "diff": -0.0644,
+      "p": 1
+     },
+     "meanF": {
+      "word": 3.847,
+      "phrase": 3.764,
+      "clause": 3.61
+     },
+     "n": {
+      "word": 7045,
+      "phrase": 991,
+      "clause": 420
+     },
+     "ground": {
+      "meanG": 1.943
+     },
+     "rhoFS": -0.496,
+     "rhoGF": 0.698
+    },
+    "6": {
+     "H1w": {
+      "n": 7045,
+      "diff": 1.8236,
+      "p": 0
+     },
+     "H1p": {
+      "n": 991,
+      "diff": -0.03,
+      "p": 0.635
+     },
+     "H1c": {
+      "n": 420,
+      "diff": 0.0559,
+      "p": 0.335
+     },
+     "H3w": {
+      "n": 8193,
+      "diff": -0.004,
+      "p": 0.978
+     },
+     "H3p": {
+      "n": 1099,
+      "diff": -0.049,
+      "p": 1
+     },
+     "H3c": {
+      "n": 384,
+      "diff": -0.0444,
+      "p": 1
+     },
+     "meanF": {
+      "word": 4.103,
+      "phrase": 4.073,
+      "clause": 4.159
+     },
+     "n": {
+      "word": 7045,
+      "phrase": 991,
+      "clause": 420
+     },
+     "ground": {
+      "meanG": 1.414
+     },
+     "rhoFS": -0.549,
+     "rhoGF": 0.746
+    }
+   }
+  }
+ ]
+}
