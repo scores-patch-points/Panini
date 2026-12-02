@@ -1,0 +1,108 @@
+{
+ "prereg": "hypercube/PREREG-ENDINGS.md + AMENDMENT 1",
+ "split": "test",
+ "parser": null,
+ "overlap": {
+  "proielTrain": 46,
+  "pedalionTrain": 0,
+  "perseusTrain": "not checkable here"
+ },
+ "majorityClass": "obl",
+ "unaligned": 0,
+ "sentences": 901,
+ "overall": {
+  "n": 2514,
+  "L": 0.8039,
+  "E": 0.5545,
+  "M": 0.4117,
+  "LwithHead": 0.7164
+ },
+ "perClass": {
+  "obl": {
+   "n": 1035,
+   "L": 0.8271,
+   "E": 0.5894,
+   "M": 1,
+   "LwithHead": 0.7246
+  },
+  "nsubj": {
+   "n": 596,
+   "L": 0.8205,
+   "E": 0.3423,
+   "M": 0,
+   "LwithHead": 0.7366
+  },
+  "obj": {
+   "n": 801,
+   "L": 0.8439,
+   "E": 0.7216,
+   "M": 0,
+   "LwithHead": 0.764
+  },
+  "nsubj:pass": {
+   "n": 82,
+   "L": 0,
+   "E": 0.0244,
+   "M": 0,
+   "LwithHead": 0
+  }
+ },
+ "perText": {
+  "Histories": {
+   "n": 1053,
+   "L": 0.7179,
+   "E": 0.5223,
+   "M": 0.4036,
+   "LwithHead": 0.5869
+  },
+  "The Greek New Testament": {
+   "n": 1461,
+   "L": 0.8658,
+   "E": 0.5777,
+   "M": 0.4175,
+   "LwithHead": 0.8097
+  }
+ },
+ "H1_L_minus_E": {
+  "value": 0.2494,
+  "ci": [
+   0.2282,
+   0.2706
+  ],
+  "supported": true
+ },
+ "H2_E_minus_M": {
+  "value": 0.1428,
+  "ci": [
+   0.1169,
+   0.168
+  ],
+  "supported": true
+ },
+ "H3_onParserErrors_E_minus_M": {
+  "value": 0.0183,
+  "ci": [
+   -0.0324,
+   0.075
+  ],
+  "supported": false
+ },
+ "exploratory": {
+  "agreeShare": 0.5187,
+  "whenAgree": {
+   "n": 1304,
+   "L": 0.9248,
+   "E": 0.9248,
+   "M": 0.4271,
+   "LwithHead": 0.8252
+  },
+  "whenDisagree": {
+   "n": 1210,
+   "L": 0.6736,
+   "E": 0.1554,
+   "M": 0.395,
+   "LwithHead": 0.5992
+  },
+  "endingNoAnswer": 0.0036
+ }
+}
