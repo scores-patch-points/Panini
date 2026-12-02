@@ -396,6 +396,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
+  g.setFeatPlace = (table) => { model.featPlace = table; };   // for experiments that compare tables (Panini hypercube/transfer.mjs): null reads without one
   // what this reading does without, each a typed gap: an input the parser was TRAINED with and is not held (it still parses, worse), and an
   // unfiled pack. An absent morphology prior is read-core.mjs's own gap (no_morphology), not repeated here
   g.gaps = Object.freeze([
