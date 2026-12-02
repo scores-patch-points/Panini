@@ -92,6 +92,11 @@ Held out (affix test, 18,165 pairs): picks the real affix over another 76.1% (co
 
 Update, same day (owner's yes): the definition match was dropped except for "not". Meno compounds 49 / 119 uses -> 43 / 112; plain translation still identical. Of the 34 blind-rated words 28 are still built; with the earlier ratings 14 are well formed and 14 guessable (two of the 28 have new spellings, not rated: over-bring, back-send). Dropped: eu-god, eu-luck, offcome, off-destroy, off-go (all rated bad) and pre-put (rated good).
 
+### Writer split into layers; every output version logged (2026-12-02; translator now in a local git repo, not published)
+Layers: discourse, reference, constructions, words, clause shape, order, form (one file each). Output byte-identical in 18 comparisons (all 923 Meno sentences in six styles; experimental switches on 223). The layers still call one another while the tree is built: they are not yet separate passes.
+Shared log: writer panini.translator, `wording` (SYN·Figure, one version per sentence per style, resting on the version before) and `wording_run` (SYN·Pattern: manifest, text, commits, uncommitted differences, fingerprints of tables, parser and dictionary files, switches). First runs: Meno prose cc39749c, calque 65ad0f3c, 1,846 versions, audit no faults; no new commons violation. Limits: neighbour repos hold files outside version control; large tables are fingerprinted, not stored; the Chinese translator and cached web pages are not logged; per-layer intermediate results are not logged.
+Found: FT_EXPECT and FT_ZPRIOR crash when no author style is given (older than the split).
+
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
 
