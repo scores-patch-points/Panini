@@ -18,7 +18,7 @@
 ## Reading it
 - **The prediction held.** Only CON, DEF, EVA, NUL, SIG and SYN could change and SEG, INS and REC cannot; the changes are in SIG, SYN and, above all, **DEF**.
 - **DEF does not recur at five layers.** Its word, phrase, clause and sentence rows are the same witnesses (a nominal predicate with a copula; an apposition): counted once, DEF has a witness of its own at the morpheme layer only (class and definiteness on a form) and, credited to one layer each, between two and four layers depending on which layer is credited. The five-layer figure in `RESULT-PANINI-FIRST.md` and `RESULT-PANINI-GAPS.md` should not be used.
-- **SYN loses one layer** (word and phrase count the same compound relations; the word layer's own witnesses vanish under strict counting). **SIG loses at most one** (clause and sentence share the verb's mood and voice marking).
+- **SYN loses one layer under strict counting:** all 19,417 phrase-layer witnesses (compound and flat relations) are also word-layer witnesses; the word layer keeps 3,197 of its own (the `fixed` relation). **SIG loses one:** all 1,367 sentence-layer witnesses (the root's mood) are also clause-layer witnesses. **DEF:** word 10,532, phrase 3,657, clause 6,875 and sentence 1,772 witnesses, **none exclusive**; only the morpheme layer's 110,390 are.
 - **The rest stand:** NUL, CON, EVA, SEG, INS and REC reach the layers they were reported at, because their rows count different things; the shared share is under 3.5% for each.
 - **The largest corrected finding is about what the cube says it should show:** under the corrected count the operators reach 1 to 6 layers (DEF the weakest, 1 to 4), not the 3 to 6 reported before.
 
