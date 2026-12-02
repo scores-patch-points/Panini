@@ -1,0 +1,190 @@
+{
+ "prereg": "hypercube/PREREG-SCORECARD.md + AMENDMENTS 1-2",
+ "splitLabel": "REUSED",
+ "condition": "read",
+ "languages": [
+  "Chinese",
+  "Czech",
+  "English",
+  "Finnish",
+  "French",
+  "German",
+  "Icelandic",
+  "Indonesian",
+  "Italian",
+  "Japanese",
+  "Korean",
+  "Russian",
+  "Spanish",
+  "Swedish",
+  "Thai",
+  "Turkish"
+ ],
+ "ids": {
+  "total": 1000,
+  "dev": 400,
+  "validation": 300
+ },
+ "splits": {
+  "dev": {
+   "n": 400,
+   "pairs": 240,
+   "R2": {
+    "M1": 0.351,
+    "M2": 0.3499,
+    "M3": 0.3318,
+    "M4": 0.3444,
+    "M5": 0.3324
+   },
+   "GAP": {
+    "value": -0.0055,
+    "ci": [
+     -0.0064,
+     -0.0047
+    ]
+   },
+   "GAP0": {
+    "value": -0.0175,
+    "ci": [
+     -0.0195,
+     -0.0155
+    ]
+   },
+   "GAP_minus_GAP0": {
+    "value": 0.012,
+    "ci": [
+     0.01,
+     0.0139
+    ]
+   },
+   "cubeAlone_vs_S1": {
+    "value": -0.0192,
+    "ci": [
+     -0.0222,
+     -0.0164
+    ]
+   },
+   "cubeAlone_vs_S2": {
+    "value": -0.0181,
+    "ci": [
+     -0.0209,
+     -0.0153
+    ]
+   },
+   "perLanguageGAP": {
+    "Chinese": -0.0091,
+    "Czech": -0.0091,
+    "English": -0.0049,
+    "Finnish": -0.0066,
+    "French": -0.0043,
+    "German": -0.0047,
+    "Icelandic": -0.0043,
+    "Indonesian": -0.0048,
+    "Italian": -0.0034,
+    "Japanese": -0.0038,
+    "Korean": -0.007,
+    "Russian": -0.0059,
+    "Spanish": -0.0033,
+    "Swedish": -0.0043,
+    "Thai": -0.0058,
+    "Turkish": -0.007
+   },
+   "languagesAboveZero": 0,
+   "checks": {
+    "V1": {
+     "passes": true,
+     "outside": []
+    },
+    "V2": {
+     "passes": true,
+     "excluding0": 0,
+     "of": 20
+    }
+   }
+  },
+  "validation": {
+   "n": 300,
+   "pairs": 240,
+   "R2": {
+    "M1": 0.3507,
+    "M2": 0.3495,
+    "M3": 0.33,
+    "M4": 0.3428,
+    "M5": 0.3292
+   },
+   "GAP": {
+    "value": -0.0066,
+    "ci": [
+     -0.0079,
+     -0.0055
+    ]
+   },
+   "GAP0": {
+    "value": -0.0202,
+    "ci": [
+     -0.0235,
+     -0.0175
+    ]
+   },
+   "GAP_minus_GAP0": {
+    "value": 0.0136,
+    "ci": [
+     0.0108,
+     0.0167
+    ]
+   },
+   "cubeAlone_vs_S1": {
+    "value": -0.0207,
+    "ci": [
+     -0.0247,
+     -0.0173
+    ]
+   },
+   "cubeAlone_vs_S2": {
+    "value": -0.0194,
+    "ci": [
+     -0.0229,
+     -0.0159
+    ]
+   },
+   "perLanguageGAP": {
+    "Chinese": -0.0102,
+    "Czech": -0.0086,
+    "English": -0.0051,
+    "Finnish": -0.0079,
+    "French": -0.0044,
+    "German": -0.0061,
+    "Icelandic": -0.0076,
+    "Indonesian": -0.0047,
+    "Italian": -0.0041,
+    "Japanese": -0.0048,
+    "Korean": -0.0094,
+    "Russian": -0.0063,
+    "Spanish": -0.0041,
+    "Swedish": -0.0056,
+    "Thai": -0.0079,
+    "Turkish": -0.0089
+   },
+   "languagesAboveZero": 0,
+   "checks": {
+    "V1": {
+     "passes": true,
+     "outside": []
+    },
+    "V2": {
+     "passes": true,
+     "excluding0": 0,
+     "of": 20
+    }
+   }
+  }
+ },
+ "verdict": {
+  "checksPass": true,
+  "cubeAddsBeyondPlainRelations": false,
+  "perSplit": {
+   "dev": false,
+   "validation": false
+  }
+ }
+}
