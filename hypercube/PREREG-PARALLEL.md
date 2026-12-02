@@ -29,3 +29,6 @@ P-roles supported; **P-function not supported** overall (for languages without a
 
 ## Not claimed
 That agreement of counts is agreement of roles (a sentence with the right number of oblique roles and the wrong ones agrees); that news translations are literal (they are professional translations and vary); that the gold UD annotation of each language is equally careful; that these 25 languages stand for others.
+
+## Amendment 2026-12-02, before any count: 21 languages, not 25
+Four of the 25 PUD directories (Bengali, Magahi, Persian, Ukrainian) contain no data files on this disk, so the test is **21 languages** (Arabic, Chinese, Czech, English, Finnish, French, Galician, German, Hindi, Icelandic, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swedish, Thai, Turkish), 20 partners each. The bar for P-roles and P-function becomes the smallest count with sign-test p <= 0.025 over 21: **16 of 21** (p = 0.0133; 15 would be p = 0.0392). The 9 marker-table languages (English, German, Italian, Russian, Polish, Swedish, Turkish, Indonesian, Chinese) are all among the 21; their bar is 8 of 9 (p = 0.0195). The harness skips a directory with no data and prints the bar it computes; any other statement of 25 above is superseded.
