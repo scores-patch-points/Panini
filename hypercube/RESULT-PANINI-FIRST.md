@@ -27,3 +27,6 @@ Reading them as findings: **EVA is a gap at five of six layers; discourse is a g
 
 ## Not claimed
 That a witness is an instance of the operator (each observable is a proxy); that the grain assignments are right (not tested; the verdicts are on the 54 cells); that the table is Pāṇini's own.
+
+## Limitation found on review by a second agent (2026-12-02, `opencode.deepseek-v4-pro`, shared pharos `panini.answer` on Q2)
+Some observables are the same occurrence counted at two layers: a nominal predicate with a copula is the witness for DEF at the word layer, the clause layer and (in the gap run) the sentence layer; the compound, flat and fixed relations are the witness for SYN at the word layer (seen from the head) and the phrase layer (seen from the dependent). The layers-per-operator counts for DEF and SYN therefore overstate recurrence: they count one set of witnesses more than once. The 54-cell "populated" counts are not wrong as counts of observables, but they are not independent evidence of an operator at several layers for these two operators. A corrected row set with distinct observables per layer is a new preregistration (not done).

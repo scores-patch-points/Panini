@@ -28,3 +28,6 @@
 
 ## The picture after three tables
 50 of 54 operator-by-layer cells have a witness. Empty: discourse INS, SYN, DEF, REC. The remaining work on the hypercube is the grains (Ground and Pattern readings for all nine operators) and an independent giver of the cell, not more Figure-only observables.
+
+## Limitation found on review by a second agent (2026-12-02, `opencode.deepseek-v4-pro`, shared pharos `panini.answer` on Q2)
+Some observables are the same occurrence counted at two layers: a nominal predicate with a copula is the witness for DEF at the word layer, the clause layer and (in the gap run) the sentence layer; the compound, flat and fixed relations are the witness for SYN at the word layer (seen from the head) and the phrase layer (seen from the dependent). The layers-per-operator counts for DEF and SYN therefore overstate recurrence: they count one set of witnesses more than once. The 54-cell "populated" counts are not wrong as counts of observables, but they are not independent evidence of an operator at several layers for these two operators. A corrected row set with distinct observables per layer is a new preregistration (not done).
