@@ -42,3 +42,39 @@ export function readSticky(words, sources) {
     reads.push({ word, top: sources[best].code, share: shares[best], shares, known, ...(known.length ? {} : { gap: "no_source_knows_this_word" }) }); }
   return { reads, switchRate: (switches + 1) / (seen + 2) };
 }
+/** STARTLE (owner, 2026-12-02: "a startle is a surprise that is greater than other surprise by a DMD"). Our reading, no number typed: a word startles when (1) dropping the
+ *  carried expectation CHANGES the conclusion — a fresh ear hears a different language than the one being followed (the difference makes a difference) — and, with
+ *  `largest`, (2) it is also more surprising than every word heard since the last startle (greater than the other surprise). A startle releases the expectation: this
+ *  word is heard fresh and history starts again from it. Otherwise the sticky mixture carries on. */
+export function readStartle(words, sources, { largest = true, from = null } = {}) { // from: { shares (by source code), switches, seen } carried from the log
+  const n = sources.length, reads = [], top = (v) => v.indexOf(Math.max(...v)), norm = (v) => { const z = v.reduce((a, b) => a + b, 0); return v.map((x) => (z ? x / z : 1 / v.length)); };
+  let prev = from ? norm(sources.map((s) => from.shares[s.code] ?? 0)) : null, switches = from?.switches ?? 0, seen = from?.seen ?? 0, peak = -Infinity, startles = 0;
+  for (const word of words) { const w = word.toLowerCase(), h = (switches + 1) / (seen + 2), p = sources.map((s) => s.p(w)), fresh = norm(p);
+    const prior = prev ? prev.map((x) => (1 - h) * x + h / n) : Array(n).fill(1 / n), joint = prior.map((x, i) => x * p[i]), bits = -Math.log2(joint.reduce((a, b) => a + b, 0) || Number.MIN_VALUE);
+    const startle = !!prev && top(fresh) !== top(prev) && (!largest || (peak > -Infinity && bits > peak)); // with no other surprise heard yet there is nothing to be greater than
+    const shares = startle ? fresh : norm(joint);
+    if (prev) { switches += startle ? 1 : top(shares) === top(prev) ? 0 : 1; seen++; }
+    if (startle) { startles++; peak = -Infinity; } else peak = Math.max(peak, bits);
+    prev = shares; const b = top(shares), known = sources.filter((s) => s.knows(w)).map((s) => s.code);
+    reads.push({ word, top: sources[b].code, share: shares[b], shares, known, bits: +bits.toFixed(2), startle, ...(known.length ? {} : { gap: "no_source_knows_this_word" }) }); }
+  return { reads, startles, state: prev ? { shares: Object.fromEntries(sources.map((s, i) => [s.code, prev[i]])), switches, seen } : from };
+}
+/** "OH, THIS ISN'T EVEN SPANISH ANYMORE" (owner, 2026-12-02). The language being followed keeps its own record of how surprised it has been. A word startles it when the
+ *  followed language does not know it AND it is more surprising to that language than any word it did know while being followed (greater than the other surprise; the
+ *  record is the null, nothing typed). A startle opens a DOUBT. The doubt closes when a word is known to some held language, which is then followed (switched, or the same
+ *  one resumed: a lone stranger such as a name). While the doubt stands across words no held language knows, the stretch is a named gap: nothing held explains this. */
+export function readNotAnymore(words, sources) {
+  const reads = [], worst = sources.map(() => -Infinity); let held = null, doubt = [];
+  const bitsOf = (i, w) => -Math.log2(sources[i].p(w) || Number.MIN_VALUE);
+  for (const word of words) { const w = word.toLowerCase(), knows = sources.map((s) => s.knows(w)), bits = sources.map((_, i) => bitsOf(i, w)), r = { word, startle: false };
+    if (held === null) { const i = bits.indexOf(Math.min(...bits)); if (knows[i]) held = i; }
+    else if (!knows[held] && bits[held] > worst[held]) r.startle = true;
+    if (r.startle || doubt.length) {
+      const known = knows.map((k, i) => (k ? i : -1)).filter((i) => i >= 0);
+      if (known.length) { const i = knows[held] ? held : known.reduce((a, b) => (bits[b] < bits[a] ? b : a)); r.resolved = i === held ? "same" : "switched"; held = i; doubt = []; }
+      else { doubt.push(reads.length); if (doubt.length > 1) { r.gap = "no_held_language_explains_this"; reads[doubt[0]].gap = r.gap; } }
+    }
+    if (held !== null && knows[held] && !r.startle) worst[held] = Math.max(worst[held], bits[held]);
+    r.top = r.gap ? null : held === null ? null : sources[held].code; reads.push(r); }
+  return { reads };
+}

@@ -1,7 +1,7 @@
 // codec-mix-run.mjs — try the mix on a stream that changes language without saying so (sentences from UD PUD test files, never counted from). EXPLORATORY.
 // env: ZENODOTUS, UD_TREEBANKS, WORDLISTS (apertium-<code>-pos.json.gz), PHAROS_REPO, CODEC_LOG (a log of its own)
 import { readFileSync, readdirSync, existsSync } from "node:fs"; import { join } from "node:path"; import { gunzipSync } from "node:zlib"; import { pathToFileURL } from "node:url"; import { createHash } from "node:crypto";
-import { source, read, readSticky } from "./codec-mix.mjs";
+import { source, read, readSticky, readStartle } from "./codec-mix.mjs";
 const Z = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS, WL = process.env.WORDLISTS, at = (p) => import(pathToFileURL(join(Z, "native", p)).href);
 const { trailWeight } = await at("kernel/stigmergy.js"), { tokensWithOffsets } = await at("the-fold/codec-regions.mjs"), weigh = (j, now) => trailWeight(j * 1000, now * 1000, { law: "power" });
 const words = (t) => tokensWithOffsets(t).map((x) => x.form).filter((f) => /\p{L}/u.test(f)); // regex-ok: has a letter
@@ -18,12 +18,12 @@ const flat = stream.flatMap((s) => s.words.map((w, i) => ({ w, lang: s.lang, aft
 const score = (reads) => { const acc = (f) => { const idx = flat.map((x, i) => i).filter((i) => f(flat[i])); return +(100 * idx.filter((i) => reads[i].top === flat[i].lang).length / idx.length).toFixed(1); }; return { all: acc(() => true), firstWordAfterSwitch: acc((x) => x.after === 0), words2to5: acc((x) => x.after >= 1 && x.after <= 4), settled: acc((x) => x.after >= 5), shortWords: acc((x) => x.w.length <= 3) }; };
 const alone = read(flat.map((x) => x.w), sources, { weigh, useHistory: false }), withH = read(flat.map((x) => x.w), sources, { weigh });
 const declared = []; for (const s of stream) { const sc = sources.map((src) => s.words.reduce((a, w) => a + Math.log(src.p(w.toLowerCase())), 0)), top = sources[sc.indexOf(Math.max(...sc))].code; for (const _ of s.words) declared.push({ top }); }
-const sticky = readSticky(flat.map((x) => x.w), sources), gaps = withH.reads.filter((r) => r.gap).length;
-const result = { words: flat.length, sentences: stream.length, languagesHeld: sources.map((s) => s.code), eachWordAlone: score(alone.reads), withRecentHistory: score(withH.reads), sticky: { ...score(sticky.reads), switchRateCounted: +sticky.switchRate.toFixed(3) }, declaredPerSentence_looksAhead: score(declared), wordsNoSourceKnows: gaps };
+const st = readStartle(flat.map((x) => x.w), sources), st1 = readStartle(flat.map((x) => x.w), sources, { largest: false }), sticky = readSticky(flat.map((x) => x.w), sources), gaps = withH.reads.filter((r) => r.gap).length;
+const result = { words: flat.length, sentences: stream.length, languagesHeld: sources.map((s) => s.code), eachWordAlone: score(alone.reads), withRecentHistory: score(withH.reads), sticky: { ...score(sticky.reads), switchRateCounted: +sticky.switchRate.toFixed(3) }, startle_changedConclusionAndLargest: { ...score(st.reads), startles: st.startles }, startle_changedConclusionOnly: { ...score(st1.reads), startles: st1.startles }, trueSwitches: flat.filter((x) => x.after === 0).length, declaredPerSentence_looksAhead: score(declared), wordsNoSourceKnows: gaps };
 console.log(JSON.stringify(result, null, 1));
 const demo = "María compró una casa azul. Then she called her brother about the garden. Él dijo que no, we will paint it el viernes.";
-const d = readSticky(words(demo), sources);
-console.log(d.reads.map((r) => `${r.word}:${r.top}${r.share < 0.9 ? "(" + Math.round(100 * r.share) + "%)" : ""}${r.gap ? "?" : ""}`).join("  "));
+const d = readStartle(words(demo), sources);
+console.log(d.reads.map((r) => `${r.word}:${r.top}${r.share < 0.9 ? "(" + Math.round(100 * r.share) + "%)" : ""}${r.startle ? "!" : ""}${r.gap ? "?" : ""}`).join("  "));
 if (process.env.CODEC_LOG && process.env.PHAROS_REPO) { const { record } = await import(pathToFileURL(join(process.env.PHAROS_REPO, "lib/gate.mjs")).href), sha = createHash("sha256").update(demo).digest("hex");
   record(process.env.PHAROS_REPO, { door: "panini:codec-mix", cell: "SIG·Figure", kind: "codec.weights", writer: "panini.reader", addr: `sha256:${sha}`, pharosDir: process.env.CODEC_LOG, chatterDir: join(process.env.CODEC_LOG, "chatter"), body: { sources: sources.map((s) => s.code), words: d.reads.length, shares: d.reads.map((r) => r.shares.map((x) => +x.toFixed(3))), gaps: d.reads.filter((r) => r.gap).length } });
   console.log("weights written to the mix's own log"); }
