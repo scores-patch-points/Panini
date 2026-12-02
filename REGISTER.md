@@ -5,7 +5,7 @@
 ## 0. Resume here
 | thing | state at 2026-12-02 | how to pick it up |
 |---|---|---|
-| Spanish retrains with Apertium words (`r2.19-sub-apertium`, `r2.19-sub-both`) | running (preparation passes 3/4 and 2/4) | `beliefs-build/spa-retrain/*.log`; results land in `result-<label>.json`; compare with `result-r2.19-subtypes.json` |
+| Spanish retrains with Apertium words | FINISHED: no meaningful gain (D27). Installed parser unchanged | |
 | Apertium analysers for all 220 languages | running: 34 tried, 29 built, 5 failed, 30 rule files built | `apertium/build/status.json`, `.done` marks the end; rerun `apertium/build_all.py` |
 | Word lists from `.dix` | 81 files so far | `apertium/wordlists/`; builder `apertium/expand_dix.py` |
 | Zenodotus PR 40 (trainer keeps relation subtypes) | open, not merged; sent to the "Work assessment and gaps" session | that session decides what lands on main for parsing |
@@ -74,6 +74,8 @@
 | D25 | Breaking cases: Spanish pronoun binding; lowercase names | no bindings in Spanish; "jonathan" not read as a name | the presence rung covers he/she; recaser partial |
 
 | D26 | The pieces map built from memory of today's work | badly incomplete: all five actions it showed empty everywhere (hold, frame, order, join, deliver) have modules declaring them across the suite (`reading/suite-cells.json`); khora and the-fold declare none in this form | census the suite before calling any position empty; then check which declared modules are wired and work |
+
+| D27 | Retraining Spanish with Apertium's word list (or both lists) instead of UniMorph (finished 2026-12-02; unpruned; Spanish PUD, same trainer and data) | UniMorph / Apertium / both: UPOS 92.98 / 92.96 / 93.04; UAS 88.14 / 88.12 / 88.12; LAS full names 76.92 / 76.92 / 77.01; ser-passives 84 / 86 / 87 of 94. No meaningful gain although known words rose 51% -> 99% | a word list used only as a tagger feature does not help; the contextual reading did (D7: UPOS 95.89). Next try: train on the combined readings. The `held` column in those two result files is invalid (the installed parser was scored with the new list) |
 
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
