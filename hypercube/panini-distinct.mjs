@@ -73,8 +73,7 @@ for (const m of manifest) {
       if (["parataxis", "discourse", "vocative"].includes(b) && first && last && t.id > first.id && t.id < last.id) emit("sentence", "INS", "ins", code, si, u);
       if (/speech|reported/.test(t.deprel)) emit("discourse", "REC", "speech", code, si, u);
     }
-    for (let i = 0; i < T.length - 1; i++) emit("word", "SEG", "gap", code, si, `g${i}`); emit("clause", "NUL", "orphan", code, si, "x"); // placeholder removed below
-    W.get(cell("clause", "NUL"))?.delete(`orphan|${code}|${si}|x`);
+    for (let i = 0; i < T.length - 1; i++) emit("word", "SEG", "gap", code, si, `g${i}`);
     for (let k = 0; k < s.empty; k++) emit("clause", "NUL", "orphan", code, si, `e${k}`);
     emit("sentence", "SEG", "sentbound", code, si, "s"); if (s.newdoc) emit("discourse", "SEG", "parbreak", code, si, "s");
     if (root) { emit("sentence", "SYN", "root", code, si, `t${root.id}`); if (!["VERB", "AUX"].includes(root.upos)) emit("sentence", "NUL", "rootnonverb", code, si, `t${root.id}`);
