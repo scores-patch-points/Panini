@@ -1,0 +1,380 @@
+{
+ "prereg": "hypercube/PREREG-TRANSFER-SLOTS.md",
+ "wordsTotal": 52,
+ "languagesWithWords": 13,
+ "covered": 13,
+ "leaveOneLanguageOut": {
+  "n": 9,
+  "correct": 4,
+  "acc": 0.4444444444444444
+ },
+ "withinLanguageReference": {
+  "n": 11,
+  "correct": 2,
+  "acc": 0.18181818181818182
+ },
+ "majorityAmongCovered": {
+  "slot": "manner",
+  "share": 0.3076923076923077
+ },
+ "null95": 0.4444,
+ "nullMedian": 0.2222,
+ "verdict": "not supported",
+ "confusion": {
+  "manner -> manner": 2,
+  "place -> manner": 1,
+  "time -> manner": 3,
+  "place -> place": 2,
+  "reason -> place": 1
+ },
+ "perLang": {
+  "cat": {
+   "words": 1,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "ces": {
+   "words": 9,
+   "covered": 5,
+   "n": 5,
+   "correct": 2,
+   "acc": 0.4
+  },
+  "eng": {
+   "words": 6,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "gle": {
+   "words": 2,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "hat": {
+   "words": 1,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "hye": {
+   "words": 8,
+   "covered": 1,
+   "n": 1,
+   "correct": 0,
+   "acc": 0
+  },
+  "ind": {
+   "words": 6,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "lav": {
+   "words": 3,
+   "covered": 2,
+   "n": 2,
+   "correct": 1,
+   "acc": 0.5
+  },
+  "lit": {
+   "words": 5,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "ron": {
+   "words": 5,
+   "covered": 4,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "slk": {
+   "words": 3,
+   "covered": 1,
+   "n": 1,
+   "correct": 1,
+   "acc": 1
+  },
+  "slv": {
+   "words": 1,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  },
+  "wol": {
+   "words": 2,
+   "covered": 0,
+   "n": 0,
+   "correct": 0,
+   "acc": null
+  }
+ },
+ "info": {
+  "cat": {
+   "baseClauses": 33139,
+   "caseCues": {
+    "place": 0.031,
+    "source": 0,
+    "means": 0,
+    "time": 0
+   }
+  },
+  "ces": {
+   "baseClauses": 36060,
+   "caseCues": {
+    "place": 0.186,
+    "source": 0,
+    "means": 0.121,
+    "time": 0
+   }
+  },
+  "eng": {
+   "baseClauses": 21502,
+   "caseCues": {
+    "place": 0,
+    "source": 0,
+    "means": 0,
+    "time": 0
+   }
+  },
+  "gle": {
+   "baseClauses": 7152,
+   "caseCues": {
+    "place": 0,
+    "source": 0,
+    "means": 0,
+    "time": 0.068
+   }
+  },
+  "hat": {
+   "baseClauses": 7790,
+   "caseCues": {
+    "place": 0,
+    "source": 0,
+    "means": 0,
+    "time": 0
+   }
+  },
+  "hye": {
+   "baseClauses": 8668,
+   "caseCues": {
+    "place": 0.104,
+    "source": 0.064,
+    "means": 0.084,
+    "time": 0
+   }
+  },
+  "ind": {
+   "baseClauses": 9528,
+   "caseCues": {
+    "place": 0,
+    "source": 0,
+    "means": 0,
+    "time": 0.054
+   }
+  },
+  "lav": {
+   "baseClauses": 35033,
+   "caseCues": {
+    "place": 0.206,
+    "source": 0,
+    "means": 0,
+    "time": 0
+   }
+  },
+  "lit": {
+   "baseClauses": 5444,
+   "caseCues": {
+    "place": 0.09,
+    "source": 0,
+    "means": 0.092,
+    "time": 0
+   }
+  },
+  "ron": {
+   "baseClauses": 65018,
+   "caseCues": {
+    "place": 0,
+    "source": 0,
+    "means": 0,
+    "time": 0.084
+   }
+  },
+  "slk": {
+   "baseClauses": 11530,
+   "caseCues": {
+    "place": 0.124,
+    "source": 0,
+    "means": 0.07,
+    "time": 0
+   }
+  },
+  "slv": {
+   "baseClauses": 19719,
+   "caseCues": {
+    "place": 0.211,
+    "source": 0,
+    "means": 0.091,
+    "time": 0
+   }
+  },
+  "wol": {
+   "baseClauses": 4263,
+   "caseCues": {
+    "place": 0,
+    "source": 0,
+    "means": 0,
+    "time": 0
+   }
+  }
+ },
+ "rows": [
+  {
+   "lang": "ces",
+   "word": "jak",
+   "slot": "manner",
+   "vec": {
+    "place": 0.17673795959029914,
+    "means": 0.6141685524900894
+   },
+   "clauses": 430,
+   "pred": "manner"
+  },
+  {
+   "lang": "ces",
+   "word": "kde",
+   "slot": "place",
+   "vec": {
+    "place": 0.3977625903223029,
+    "means": 0.38876175947114167
+   },
+   "clauses": 285,
+   "pred": "manner"
+  },
+  {
+   "lang": "ces",
+   "word": "kdy",
+   "slot": "time",
+   "vec": {
+    "place": 0.12070870000950995,
+    "means": -0.17857802818601098
+   },
+   "clauses": 183,
+   "pred": "manner"
+  },
+  {
+   "lang": "ces",
+   "word": "kam",
+   "slot": "place",
+   "vec": {
+    "place": 1
+   },
+   "clauses": 30,
+   "pred": "place"
+  },
+  {
+   "lang": "ces",
+   "word": "proč",
+   "slot": "reason",
+   "vec": {
+    "place": 0.7616143586692449,
+    "means": 0.6313166168238632
+   },
+   "clauses": 45,
+   "pred": "place"
+  },
+  {
+   "lang": "hye",
+   "word": "երբ",
+   "slot": "time",
+   "vec": {
+    "place": -0.14170079268146663,
+    "source": 0.4997980264296844,
+    "means": 0.3563238876017347
+   },
+   "clauses": 93,
+   "pred": "manner"
+  },
+  {
+   "lang": "lav",
+   "word": "kad",
+   "slot": "time",
+   "vec": {
+    "place": 0.09847569746992657
+   },
+   "clauses": 538,
+   "pred": "manner"
+  },
+  {
+   "lang": "lav",
+   "word": "kā",
+   "slot": "manner",
+   "vec": {
+    "place": 0.4037578277167533
+   },
+   "clauses": 423,
+   "pred": "manner"
+  },
+  {
+   "lang": "ron",
+   "word": "când",
+   "slot": "time",
+   "vec": {
+    "time": -8.796612159316599
+   },
+   "clauses": 1472,
+   "pred": null
+  },
+  {
+   "lang": "ron",
+   "word": "unde",
+   "slot": "place",
+   "vec": {
+    "time": 0.7590359659704734
+   },
+   "clauses": 495,
+   "pred": null
+  },
+  {
+   "lang": "ron",
+   "word": "cum",
+   "slot": "manner",
+   "vec": {
+    "time": 0.281690415198828
+   },
+   "clauses": 1262,
+   "pred": null
+  },
+  {
+   "lang": "ron",
+   "word": "cât",
+   "slot": "manner",
+   "vec": {
+    "time": 0.3902763100594727
+   },
+   "clauses": 313,
+   "pred": null
+  },
+  {
+   "lang": "slk",
+   "word": "kde",
+   "slot": "place",
+   "vec": {
+    "place": 0.5747427433334563
+   },
+   "clauses": 57,
+   "pred": "place"
+  }
+ ]
+}
