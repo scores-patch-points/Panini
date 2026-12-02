@@ -6,6 +6,9 @@ Per-language grammar tables learned from treebanks: which verbal features a word
 **Does:** builds `tables/ud-featctx-<code>.json.gz` from each language's own treebank train file (`scripts/build-featctx.mjs`); decides which tables may be published by the treebank's licence (`scripts/release-featctx.mjs` → `MANIFEST.json` with sha256); holds the tables.
 **Doesn't:** read text. The reader is Zenodotus (`native/adapters/text/feature-place.js`, called from `ud-parser.js`), which loads a table from its priors dirs, `$FOLD_FEATCTX_DIR`, or fetches it once from `$FOLD_FEATCTX_URL` into its codec cache, checking the sha256. No table: the language is read as before, and that is a typed gap.
 
+## Start here
+[REGISTER.md](REGISTER.md): what was tried, what stands, the dead ends, and how to resume. Read it before building anything.
+
 ## The canon (owner, 2026-12-02)
 [CANON.md](CANON.md): one text is read once by the canonical reader, laid out by layer from its EOT (`reading/`), with missing pieces named as gaps and every read written to the shared pharos. Panini composes; the reader still lives in Zenodotus.
 

@@ -1,0 +1,59 @@
+# Register: what was tried, what stands, where the dead ends are
+
+**Read this before building or testing anything.** Add an entry for every attempt, including failures. Supersede with a new line; do not erase. Paths are relative to the workspace folder. Numbers are **exploratory** unless a `RESULT-*.md` says otherwise. First filled 2026-12-02.
+
+## 0. Resume here
+| thing | state at 2026-12-02 | how to pick it up |
+|---|---|---|
+| Spanish retrains with Apertium words (`r2.19-sub-apertium`, `r2.19-sub-both`) | running (preparation passes 3/4 and 2/4) | `beliefs-build/spa-retrain/*.log`; results land in `result-<label>.json`; compare with `result-r2.19-subtypes.json` |
+| Apertium analysers for all 220 languages | running: 34 tried, 29 built, 5 failed, 30 rule files built | `apertium/build/status.json`, `.done` marks the end; rerun `apertium/build_all.py` |
+| Word lists from `.dix` | 81 files so far | `apertium/wordlists/`; builder `apertium/expand_dix.py` |
+| Zenodotus PR 40 (trainer keeps relation subtypes) | open, not merged; sent to the "Work assessment and gaps" session | that session decides what lands on main for parsing |
+| Installed Spanish parser | retrained with subtypes, installed in the local priors; old one in `priors-data/backup-spa-2026-12-02` | the GitHub priors release `priors-v1` still holds the OLD one |
+| Three-stage chain (khora → janus → penelope through the log) | `Panini/chain/chain.mjs` **uncommitted**; local branch `chain-through-log`; three stand-ins in `beliefs-build` edited (originals copied to a session scratch folder that may not survive) | fix the correction first (dead end D9) |
+| Commons rule `domains` in the shared Panini log | **in force** (opencode assented). `panini.reader` was warned once as outside the boundary; **its next such write will be refused**, so `reading/read.mjs` pronoun proposals will fail until a new rule of this name admits it in Structure | `panini-pharos/commons/commons-cli.mjs <writer> status` |
+| Reader move into Panini | plan only (`MOVE-PLAN.md`); sent to "Work assessment and gaps" | waiting |
+| Panini local commits | not pushed since `852d139` (includes preregistrations, results, anaphora swap, this register) | push needs the owner's yes after the privacy check |
+
+## 1. What stands
+| slot | what | measured |
+|---|---|---|
+| words | Apertium dictionaries (own expander) | Spanish PUD running words known: UniMorph 51.2%, Apertium 99.1% |
+| words | Apertium analyser + rules + tagger, run from a local folder (`apertium/env.sh`; nothing installed system-wide) | all words of the test sentence right |
+| words | our tagger + Apertium reading, combination counted on first 500 PUD sentences | UPOS 92.66 → 95.89 on the other 500 |
+| links | trainer keeps relation subtypes + UD_Spanish-AnCora r2.19 | PUD UAS 87.00 → 88.17, LAS base 78.13 → 79.51, ser-passives 0/94 → 84/94 |
+| links | learned Greek parser vs ending rules (PREREG-ENDINGS) | parser .804, endings .554, majority .412 |
+| across sentences | the reader's own presence rung (he/she class) | laid out in the layered read as proposals |
+| layered read | `reading/layers.mjs`, `CANON.md` | tests pass |
+| log governance | `commons.mjs` in pharos branch `work-log` (5b1af6d, local) | 121 tests pass; first real violation caught |
+
+## 2. Dead ends and traps (do not repeat without new evidence)
+| id | tried | outcome | why, and what would justify retrying |
+|---|---|---|---|
+| D1 | Cube counts add to plain UD relations in predicting translations (scorecard run 2) | gold: +0.001/+0.002 R²; from raw text the cube hurts | cube labels are derived from the UD tree. Retry only with information UD lacks |
+| D2 | A raw-text predictor sees Ground/Figure/Pattern above the word | words 33/33; phrases, clauses, Pattern no | a different carrier than first-character surprise |
+| D3 | Counting the number of levels of break (three instruments) | first two failed their own checks; third reads only 7/23 systems | label sets too small; needs richer breaks |
+| D4 | Ending-only Paninian reader (hand rules) | loses to the parser; does not recover its errors | a rule set using order, agreement, valency |
+| D5 | Retraining Spanish on newer data with the old trainer | 0/94 passives: the trainer cut names at the colon | fixed in PR 40. Check `labels` for `:` after any training |
+| D6 | 8 held parsers have no subtypes (grc combined, ita-isdt, rus-gsd, kor-kaist, tur-penn, tha, sah, wuu) | they cannot say a passive | retrain with the fixed trainer |
+| D7 | Feeding Apertium word classes to a parser not trained on them | word classes up, links flat (UAS 88.67 → 87.82, LAS 80.03 → 80.20) | retrain the parser on combined readings |
+| D8 | Building a second pronoun resolver (learned cues) | removed: the reader already has one | search `native/adapters/text` first. Its figures (es 52.9, en 54.5, gold) are a record only |
+| D9 | Chain: a correction ("Dana did not sign the lease") | made a second claim instead of contesting the first | cause not traced; suspect tense or form differing between the two claim keys |
+| D10 | Meno baseline (`fold-translate/MENO-MECHANICAL-7.md`) | cannot be regenerated: code changed in place, no version control | put `fold-translate` under git; write flags into outputs |
+| D11 | Asking another agent by `opencode run` without auto-approval | no output, timed out | paste into the app instead |
+| D12 | Rewriting priors JSON with a re-serialiser | reformatted whole files | edit only the lines that change |
+| D13 | Apertium's macOS install script | needs the administrator password | use the extracted bundle through `apertium/env.sh` |
+| D14 | Apertium disambiguation rules as a linker | rules that link words found in Ancient Greek only; function tags in 20 | untested for coverage or accuracy |
+
+## 3. Next ideas, not started
+- Slots (words, links, roles, across sentences), one bench, this register fed by it (the owner asked how to stop retrying).
+- A linker on the three conditions of Indian theory (expectancy, fitness, nearness), Apertium readings in, unfilled expectations as log gaps; try on Ancient Greek.
+- Watch releases (treebanks, tools, trainer) and flag stale parsers; adopt only if it reads no worse.
+- Each reading step writes to the log as it happens.
+- Translation-picking test (`PREREG-PICK.md`): preregistered, not built.
+
+## 4. Owner rules that shaped these (short)
+Fix at the earliest wrong stage. One reading path. Everything through EOT. No typed-in numbers. Build and try; do not preregister everything (2026-12-02). Reading work happens in the shared log. Pushes, merges, downloads and installs need a yes.
+
+## Licences
+Apertium data and anything derived from it is mostly GPL: kept outside this repo until the owner decides. Non-commercial treebanks are never released.
