@@ -1,0 +1,46 @@
+# PREREG-SCORECARD — one number that must go up: the gap between the cube and a plain description
+
+Origin: a scorecard reported by `opencode.deepseek-v4-pro` (pasted by the owner, 2026-12-02) with three numbers on 21 PUD languages: 0.872 (no-information guess), 0.888 (surface facts), 0.896 (cube). I have not seen its code or method, and the numbers appear nowhere in the repo or the pharos. This preregistration rebuilds the test so that the number has a baseline of zero, a control for the number of features, and an interval. It does not accept or reject the pasted numbers. It is written before any code or run.
+
+## Question
+Given the cube-reading of a sentence in language A, how much of the cube-reading of its translation in language B can be predicted beyond what a plain description of the same sentence predicts?
+
+## Data
+UD PUD test files for the 21 languages that have them on disk (Bengali, Magahi, Persian, Ukrainian directories are empty and are excluded by that mechanical rule). Sentences are matched by `sent_id` (the same 1000 source sentences in every language; only ids present in both languages of a pair are used). Ordered pairs (A→B), A≠B: 420 pairs. Split by sentence id order: **dev** = first 400 ids (diagnosis and error-finding), **validation** = next 300 (accepting fixes; scored many times, labelled REUSED), **final** = last 300 (read once at the end of a series of fixes; labelled HELD-OUT).
+
+## Readings (two conditions)
+- **Gold:** the sentence read from its gold UD annotation. This is the ceiling for the theory.
+- **Read:** the sentence read by the canonical reader from its raw `# text` (language's own tokenizer and parser). This is the real pipeline; a language without a held parser is left out of this condition only.
+The difference between the two is reader error, the first thing the error-correction loop works on.
+
+## Features
+- **Cube C(s):** the sentence's vector of cube counts — the nine kāraka role counts from `karaka-total.mjs` as used in PREREG-PARALLEL (`karakaRows`), plus the gloss-based wh-slot counts (where, when, why, manner...) where the language has a table. (Per-cell operator-by-layer witness counts are added by amendment once a per-sentence extractor exists; this version states exactly what is measured.)
+- **Surface S1(s):** token count, and counts of each UPOS.
+- **Plain relations S2(s):** S1 plus counts of each UD relation (first part before ':').
+- The **target** is C of the translation (every column of the cube vector, columns with no variance in the training part dropped).
+
+## Model and score
+Ridge regression (penalty chosen by inner 5-fold on the training sentences, from {0.1, 1, 10, 100}), fit on the training ids of the split and scored on the held ids of that split. Per target column: **R² against the training-mean predictor** (so a no-information guess scores 0 by construction, not 0.87), averaged over columns, then over pairs. Models: M0 mean; M1 = S1; M2 = S2; M3 = C; M4 = S2 + C; M5 = S2 + C shuffled across sentences (the control for adding that many columns).
+
+## Primary quantity
+**GAP = R²(M4) − R²(M2)**: what the cube adds beyond plain description, out of sample, in R² points. Secondary: R²(M3) − R²(M1) (cube alone against surface alone), R²(M3) − R²(M2), and the control GAP0 = R²(M5) − R²(M2), which must be ≤ 0 within its interval or the gap is attributed to extra columns, not to the cube.
+
+## Uncertainty
+Sentence-level bootstrap (1000 resamples of ids, the same resampled ids in every pair), whole fit repeated; 95% interval on GAP, GAP0 and on GAP − GAP0. Per-language GAP (averaged over the language as source and as target) is also reported with its own interval, so that a gap carried by a few languages is visible.
+
+## Verdicts (no hand-set size threshold: the size is reported, not judged against a number I picked)
+- **The cube does work beyond plain relations** if the interval of GAP − GAP0 excludes 0 from above, in the dev split and again in validation.
+- **Not supported** otherwise; the number and interval are the starting line either way. The gold and read conditions are reported separately and never merged.
+- The pasted figures (0.896 − 0.888 = 0.008) are compared with the gap only as a remark.
+
+## The error-correction loop this scorecard feeds (rules, not runs)
+1. On dev, for each cube column and language: the share of target R² lost between gold and read (reader error), and the share of GAP carried by that column. List by size.
+2. Find the earliest stage that is wrong for the biggest line (tokenizer, parser, role labelling, wh-slot table, table licence), and fix it there; never patch the cube side to hide a reader error.
+3. Each fix is its own commit and its own entry in the shared pharos (`gate.work()`), including refusals. It is accepted only if the validation GAP − GAP0 rises and the paired bootstrap interval of the difference (fix vs. no fix) excludes 0.
+4. After a series of accepted fixes, the final split is read once and reported as HELD-OUT. A second reading of final is REUSED and says so.
+5. A fix that raises GAP but also raises GAP0, or that adds columns, is not accepted as the cube working better.
+
+## What would count against the project
+GAP − GAP0 with an interval containing 0 in validation, in the gold condition: the theory as typed adds nothing measurable beyond plain relations, and no amount of reader repair changes that. If it is positive in gold but not in read, the work is the reader. If it is positive in both, the gap is the thing to raise.
+
+Harness `hypercube/scorecard.mjs`, committed before the run. Result `RESULT-SCORECARD.md/.json`. First run: dev and validation, gold and read, once; final is not read in the first run.
