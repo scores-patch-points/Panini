@@ -37,3 +37,16 @@ That the five rows are the right ones or the only ones; that negation and the qu
 
 ## Before the run
 The owner corrects the five rows. They are written to `panini-typing-eva.json`, its sha256 recorded here, and nothing changes after the first count.
+
+## Amendment 2026-12-01 (the owner asked "are we doing this EVA at a particular grain?"): grain, from the written source
+The rows above carry no grain, and the grain column of the frozen table (`panini-typing.json`) was assigned by a rule I took from the header of `kernel/universal-grammar.js` (Ground = clause frame, Figure = argument, Pattern = agreement). **That rule contradicts the repository's written account**, `THE-THREE-MATHEMATICS.md` §III: *grain is the order of difference*. **Ground** is the reference (the constant, the ambient: the void, the field, the atmosphere); **Figure** is the difference from its own ground (the first difference: the entity, the link, the lens); **Pattern** is the difference that figure made to the NEXT ground (the kind, the network, the paradigm; literally a difference equation). The doc reads EVA as "comparison of an accumulation to its bound (the definite integral against a threshold)", so "EVA·Figure ('compare this difference's accumulation to its bound') is almost self-computing"; its terrain row for calculus is Atmosphere (Ground), Lens (Figure), Paradigm (Pattern).
+- **Effect on the first run:** none on any verdict (those were on the 54 operator-and-layer cells), but the grain column of `panini-typing.json` and any reading of the 162 positions from it follow the wrong rule and are **withdrawn**. The file's bytes stay (hash unchanged); this paragraph supersedes its grain column.
+- **Proposed grain for the EVA rows, by that rule (the owner decides; these are my reading):**
+| layer | row | grain by order of difference |
+|---|---|---|
+| morpheme | degree affixes | Cmp is **Figure** (a difference from the positive reference); the positive and equative are **Ground** (the reference level, the equal bound); Sup is **Pattern** (the extreme that becomes the bound for the next comparison). One row split in three by the value of `Degree` |
+| word | negation | `Polarity=Neg` is **Figure** (a difference from affirmation); `Polarity=Pos` stated explicitly is **Ground** |
+| phrase | comparison of two things | the standard of comparison (the "than X" phrase, the bound) is **Ground**; the comparative word is the Figure and is the clause's row already |
+| sentence | the question | **Figure** (an open difference awaiting its judgement: "a define is a wish until its evaluate clears") |
+| discourse | the answer (yes, no) | **Pattern** (it changes what the next utterance starts from, the common ground) |
+- The tests then run on **EVA at each of its three grains**, 3 cells at each of the five layers = 15 positions, instead of one cell per layer; a grain with no observable is a gap by construction and is listed. Whether Sup is Pattern and the Ground readings of the positive and equative degrees are right is the owner's call; I have no source for them other than the §III reading above.
