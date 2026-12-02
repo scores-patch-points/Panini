@@ -66,3 +66,6 @@ Rung 3 as written said only "pointwise mutual information inside a window; each 
 - **Baselines:** link every token to its previous token; link every token to its next token (the first and last token with no partner on that side are wrong). The **stronger of the two per language** is the baseline.
 - **Control:** the same method trained on the train sentences with their words shuffled within each sentence. It must **not** beat the baseline.
 - **Bar:** the method beats the baseline and the control does not, in at least 27 of 38 languages (p = 0.0069, the correction of 5% / 6 kept).
+
+## Amendment 3b, 2026-12-02, before any rung 3 number
+Gold heads sit on UD's syntactic words, not on multi-word surface tokens, so "a multi-word token is one unit" cannot be scored for relations. **Sentences that contain a multi-word token are left out of rung 3, in the train file (the counts) and the test file (the score)**; the number left out is reported per language. The marginals of PPMI are taken from the (smoothed) pair counts themselves (the usual windowed form): PPMI(a, b) = max(0, log2( c'(a,b) T' / (m'(a) m'(b)) )), c' the pair count plus one for a pair seen at least once, m'(a) the sum of c' over the pairs holding a, T' the sum of all c'; a pair never seen in the train file has no PPMI and makes no link.
