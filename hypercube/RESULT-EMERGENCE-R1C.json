@@ -1,0 +1,1573 @@
+{
+ "prereg": "hypercube/PREREG-EMERGENCE-R1C.md",
+ "summary": {
+  "languages": 38,
+  "T1_realBeatsNull": 38,
+  "T1_controlBeatsNull": 38,
+  "T1_clean": 0,
+  "T3_significant": 30,
+  "T3_controlSignificant": 14,
+  "T3_clean": 17,
+  "bar": "27 of 38 (sign test p = 0.0069)"
+ },
+ "languages": [
+  {
+   "code": "afr",
+   "treebank": "UD_Afrikaans-AfriBooms",
+   "K": 3,
+   "goldBits": 3.321,
+   "A2": {
+    "predicted": 3210,
+    "bits": 5.944,
+    "nullMin": 6.532,
+    "beatsAllNull": true,
+    "ratioToGold": 1.79,
+    "T3": {
+     "wordsUsed": 1245,
+     "insideBoundaries": 333,
+     "hits": 78,
+     "expected": 35,
+     "enrichment": 2.23,
+     "z": 7.81,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 13852,
+    "bits": 4.806,
+    "nullMin": 6.264,
+    "beatsAllNull": true,
+    "ratioToGold": 1.45,
+    "T3": {
+     "wordsUsed": 1245,
+     "insideBoundaries": 3091,
+     "hits": 358,
+     "expected": 365.6,
+     "enrichment": 0.98,
+     "z": -0.43,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 2
+  },
+  {
+   "code": "bel",
+   "treebank": "UD_Belarusian-HSE",
+   "K": 3,
+   "goldBits": 4.697,
+   "A2": {
+    "predicted": 6033,
+    "bits": 7.431,
+    "nullMin": 8.168,
+    "beatsAllNull": true,
+    "ratioToGold": 1.58,
+    "T3": {
+     "wordsUsed": 6165,
+     "insideBoundaries": 1531,
+     "hits": 161,
+     "expected": 157.1,
+     "enrichment": 1.02,
+     "z": 0.34,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 24526,
+    "bits": 5.724,
+    "nullMin": 7.48,
+    "beatsAllNull": true,
+    "ratioToGold": 1.22,
+    "T3": {
+     "wordsUsed": 6165,
+     "insideBoundaries": 13718,
+     "hits": 1723,
+     "expected": 1783.1,
+     "enrichment": 0.97,
+     "z": -1.55,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 19
+  },
+  {
+   "code": "cat",
+   "treebank": "UD_Catalan-AnCora",
+   "K": 4,
+   "goldBits": 2.785,
+   "A2": {
+    "predicted": 36104,
+    "bits": 5.073,
+    "nullMin": 6.665,
+    "beatsAllNull": true,
+    "ratioToGold": 1.82,
+    "T3": {
+     "wordsUsed": 8759,
+     "insideBoundaries": 3687,
+     "hits": 1171,
+     "expected": 592.4,
+     "enrichment": 1.98,
+     "z": 26.78,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 66401,
+    "bits": 4.753,
+    "nullMin": 6.142,
+    "beatsAllNull": true,
+    "ratioToGold": 1.71,
+    "T3": {
+     "wordsUsed": 8759,
+     "insideBoundaries": 15303,
+     "hits": 2507,
+     "expected": 2516.3,
+     "enrichment": 1,
+     "z": -0.21,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 30
+  },
+  {
+   "code": "ces",
+   "treebank": "UD_Czech-CAC",
+   "K": 4,
+   "goldBits": 3.368,
+   "A2": {
+    "predicted": 13352,
+    "bits": 4.385,
+    "nullMin": 6.445,
+    "beatsAllNull": true,
+    "ratioToGold": 1.3,
+    "T3": {
+     "wordsUsed": 4038,
+     "insideBoundaries": 4782,
+     "hits": 1172,
+     "expected": 725.3,
+     "enrichment": 1.62,
+     "z": 18.22,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 14232,
+    "bits": 5.289,
+    "nullMin": 6.397,
+    "beatsAllNull": true,
+    "ratioToGold": 1.57,
+    "T3": {
+     "wordsUsed": 4038,
+     "insideBoundaries": 7176,
+     "hits": 1120,
+     "expected": 1069.4,
+     "enrichment": 1.05,
+     "z": 1.7,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 50
+  },
+  {
+   "code": "cym",
+   "treebank": "UD_Welsh-CCG",
+   "K": 3,
+   "goldBits": 3.723,
+   "A2": {
+    "predicted": 9630,
+    "bits": 5.682,
+    "nullMin": 6.847,
+    "beatsAllNull": true,
+    "ratioToGold": 1.53,
+    "T3": {
+     "wordsUsed": 928,
+     "insideBoundaries": 581,
+     "hits": 176,
+     "expected": 81.3,
+     "enrichment": 2.17,
+     "z": 11.46,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 18775,
+    "bits": 5.311,
+    "nullMin": 6.619,
+    "beatsAllNull": true,
+    "ratioToGold": 1.43,
+    "T3": {
+     "wordsUsed": 928,
+     "insideBoundaries": 1802,
+     "hits": 295,
+     "expected": 273.5,
+     "enrichment": 1.08,
+     "z": 1.44,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 2
+  },
+  {
+   "code": "dan",
+   "treebank": "UD_Danish-DDT",
+   "K": 3,
+   "goldBits": 3.958,
+   "A2": {
+    "predicted": 4295,
+    "bits": 6.181,
+    "nullMin": 6.842,
+    "beatsAllNull": true,
+    "ratioToGold": 1.56,
+    "T3": {
+     "wordsUsed": 2205,
+     "insideBoundaries": 638,
+     "hits": 98,
+     "expected": 88,
+     "enrichment": 1.11,
+     "z": 1.17,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 12340,
+    "bits": 5.196,
+    "nullMin": 6.506,
+    "beatsAllNull": true,
+    "ratioToGold": 1.31,
+    "T3": {
+     "wordsUsed": 2205,
+     "insideBoundaries": 4169,
+     "hits": 644,
+     "expected": 641.9,
+     "enrichment": 1,
+     "z": 0.09,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 12
+  },
+  {
+   "code": "eng",
+   "treebank": "UD_English-EWT",
+   "K": 4,
+   "goldBits": 3.266,
+   "A2": {
+    "predicted": 22497,
+    "bits": 4.393,
+    "nullMin": 6.399,
+    "beatsAllNull": true,
+    "ratioToGold": 1.34,
+    "T3": {
+     "wordsUsed": 2348,
+     "insideBoundaries": 2278,
+     "hits": 1027,
+     "expected": 401.3,
+     "enrichment": 2.56,
+     "z": 35.02,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 23982,
+    "bits": 5.252,
+    "nullMin": 6.369,
+    "beatsAllNull": true,
+    "ratioToGold": 1.61,
+    "T3": {
+     "wordsUsed": 2348,
+     "insideBoundaries": 3545,
+     "hits": 663,
+     "expected": 638.1,
+     "enrichment": 1.04,
+     "z": 1.11,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 15
+  },
+  {
+   "code": "fao",
+   "treebank": "UD_Faroese-FarPaHC",
+   "K": 3,
+   "goldBits": 3.707,
+   "A2": {
+    "predicted": 6008,
+    "bits": 5.024,
+    "nullMin": 6.457,
+    "beatsAllNull": true,
+    "ratioToGold": 1.36,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 8713,
+    "bits": 5.427,
+    "nullMin": 6.394,
+    "beatsAllNull": true,
+    "ratioToGold": 1.46,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 1
+  },
+  {
+   "code": "fin",
+   "treebank": "UD_Finnish-TDT",
+   "K": 3,
+   "goldBits": 4.633,
+   "A2": {
+    "predicted": 2693,
+    "bits": 7.682,
+    "nullMin": 7.872,
+    "beatsAllNull": true,
+    "ratioToGold": 1.66,
+    "T3": {
+     "wordsUsed": 9601,
+     "insideBoundaries": 677,
+     "hits": 116,
+     "expected": 83.6,
+     "enrichment": 1.39,
+     "z": 3.84,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 36948,
+    "bits": 5.126,
+    "nullMin": 6.879,
+    "beatsAllNull": true,
+    "ratioToGold": 1.11,
+    "T3": {
+     "wordsUsed": 9601,
+     "insideBoundaries": 22567,
+     "hits": 2876,
+     "expected": 2833.3,
+     "enrichment": 1.02,
+     "z": 0.87,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 10
+  },
+  {
+   "code": "gla",
+   "treebank": "UD_Scottish_Gaelic-ARCOSG",
+   "K": 3,
+   "goldBits": 3.16,
+   "A2": {
+    "predicted": 1980,
+    "bits": 6.361,
+    "nullMin": 6.656,
+    "beatsAllNull": true,
+    "ratioToGold": 2.01,
+    "T3": {
+     "wordsUsed": 748,
+     "insideBoundaries": 94,
+     "hits": 30,
+     "expected": 19.8,
+     "enrichment": 1.52,
+     "z": 2.74,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 11743,
+    "bits": 4.716,
+    "nullMin": 6.143,
+    "beatsAllNull": true,
+    "ratioToGold": 1.49,
+    "T3": {
+     "wordsUsed": 748,
+     "insideBoundaries": 1218,
+     "hits": 168,
+     "expected": 205.5,
+     "enrichment": 0.82,
+     "z": -2.98,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 3
+  },
+  {
+   "code": "gle",
+   "treebank": "UD_Irish-IDT",
+   "K": 4,
+   "goldBits": 3.714,
+   "A2": {
+    "predicted": 9816,
+    "bits": 4.716,
+    "nullMin": 6.451,
+    "beatsAllNull": true,
+    "ratioToGold": 1.27,
+    "T3": {
+     "wordsUsed": 919,
+     "insideBoundaries": 1032,
+     "hits": 292,
+     "expected": 173.5,
+     "enrichment": 1.68,
+     "z": 10.15,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 10256,
+    "bits": 5.26,
+    "nullMin": 6.418,
+    "beatsAllNull": true,
+    "ratioToGold": 1.42,
+    "T3": {
+     "wordsUsed": 919,
+     "insideBoundaries": 1447,
+     "hits": 236,
+     "expected": 233.3,
+     "enrichment": 1.01,
+     "z": 0.2,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 6
+  },
+  {
+   "code": "glv",
+   "treebank": "UD_Manx-Cadhan",
+   "K": 3,
+   "goldBits": 3.779,
+   "A2": {
+    "predicted": 7451,
+    "bits": 4.824,
+    "nullMin": 6.587,
+    "beatsAllNull": true,
+    "ratioToGold": 1.28,
+    "T3": {
+     "wordsUsed": 212,
+     "insideBoundaries": 301,
+     "hits": 82,
+     "expected": 44.4,
+     "enrichment": 1.85,
+     "z": 6.15,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 9154,
+    "bits": 5.326,
+    "nullMin": 6.495,
+    "beatsAllNull": true,
+    "ratioToGold": 1.41,
+    "T3": {
+     "wordsUsed": 212,
+     "insideBoundaries": 433,
+     "hits": 64,
+     "expected": 65.8,
+     "enrichment": 0.97,
+     "z": -0.25,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 1
+  },
+  {
+   "code": "hat",
+   "treebank": "UD_Haitian_Creole-Adolphe",
+   "K": 3,
+   "goldBits": 2.595,
+   "A2": {
+    "predicted": 3822,
+    "bits": 5.27,
+    "nullMin": 6.482,
+    "beatsAllNull": true,
+    "ratioToGold": 2.03,
+    "T3": {
+     "wordsUsed": 48,
+     "insideBoundaries": 15,
+     "hits": 9,
+     "expected": 5,
+     "enrichment": 1.8,
+     "z": 2.37,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 9266,
+    "bits": 4.633,
+    "nullMin": 6.139,
+    "beatsAllNull": true,
+    "ratioToGold": 1.79,
+    "T3": {
+     "wordsUsed": 48,
+     "insideBoundaries": 51,
+     "hits": 25,
+     "expected": 18.7,
+     "enrichment": 1.34,
+     "z": 1.96,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 2
+  },
+  {
+   "code": "hrv",
+   "treebank": "UD_Croatian-SET",
+   "K": 4,
+   "goldBits": 3.555,
+   "A2": {
+    "predicted": 30627,
+    "bits": 4.583,
+    "nullMin": 6.527,
+    "beatsAllNull": true,
+    "ratioToGold": 1.29,
+    "T3": {
+     "wordsUsed": 9205,
+     "insideBoundaries": 12290,
+     "hits": 2602,
+     "expected": 1833.1,
+     "enrichment": 1.42,
+     "z": 19.75,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 31044,
+    "bits": 5.24,
+    "nullMin": 6.511,
+    "beatsAllNull": true,
+    "ratioToGold": 1.47,
+    "T3": {
+     "wordsUsed": 9205,
+     "insideBoundaries": 15895,
+     "hits": 2436,
+     "expected": 2425.6,
+     "enrichment": 1,
+     "z": 0.23,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 13
+  },
+  {
+   "code": "hye",
+   "treebank": "UD_Armenian-ArmTDP",
+   "K": 3,
+   "goldBits": 4.495,
+   "A2": {
+    "predicted": 6237,
+    "bits": 6.398,
+    "nullMin": 7.612,
+    "beatsAllNull": true,
+    "ratioToGold": 1.42,
+    "T3": {
+     "wordsUsed": 3603,
+     "insideBoundaries": 1636,
+     "hits": 472,
+     "expected": 229.9,
+     "enrichment": 2.05,
+     "z": 17.52,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 15206,
+    "bits": 5.526,
+    "nullMin": 7.072,
+    "beatsAllNull": true,
+    "ratioToGold": 1.23,
+    "T3": {
+     "wordsUsed": 3603,
+     "insideBoundaries": 8137,
+     "hits": 989,
+     "expected": 1058.4,
+     "enrichment": 0.93,
+     "z": -2.33,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 5
+  },
+  {
+   "code": "ind",
+   "treebank": "UD_Indonesian-GSD",
+   "K": 3,
+   "goldBits": 3.423,
+   "A2": {
+    "predicted": 4367,
+    "bits": 7.548,
+    "nullMin": 8.304,
+    "beatsAllNull": true,
+    "ratioToGold": 2.2,
+    "T3": {
+     "wordsUsed": 283,
+     "insideBoundaries": 59,
+     "hits": 29,
+     "expected": 10.6,
+     "enrichment": 2.73,
+     "z": 6.62,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 17053,
+    "bits": 5.242,
+    "nullMin": 7.192,
+    "beatsAllNull": true,
+    "ratioToGold": 1.53,
+    "T3": {
+     "wordsUsed": 283,
+     "insideBoundaries": 603,
+     "hits": 96,
+     "expected": 81.2,
+     "enrichment": 1.18,
+     "z": 1.79,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 9
+  },
+  {
+   "code": "kat",
+   "treebank": "UD_Georgian-GLC",
+   "K": 3,
+   "goldBits": 4.602,
+   "A2": {
+    "predicted": 3020,
+    "bits": 7.396,
+    "nullMin": 7.861,
+    "beatsAllNull": true,
+    "ratioToGold": 1.61,
+    "T3": {
+     "wordsUsed": 2501,
+     "insideBoundaries": 614,
+     "hits": 102,
+     "expected": 78.4,
+     "enrichment": 1.3,
+     "z": 2.88,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 17241,
+    "bits": 5.281,
+    "nullMin": 7.135,
+    "beatsAllNull": true,
+    "ratioToGold": 1.15,
+    "T3": {
+     "wordsUsed": 2501,
+     "insideBoundaries": 5792,
+     "hits": 687,
+     "expected": 716.7,
+     "enrichment": 0.96,
+     "z": -1.2,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 4
+  },
+  {
+   "code": "kaz",
+   "treebank": "UD_Kazakh-KTB",
+   "K": 2,
+   "goldBits": 6.915,
+   "A2": {
+    "predicted": 13686,
+    "bits": 6.755,
+    "nullMin": 7.469,
+    "beatsAllNull": true,
+    "ratioToGold": 0.98,
+    "T3": {
+     "wordsUsed": 4163,
+     "insideBoundaries": 6927,
+     "hits": 1494,
+     "expected": 1071.4,
+     "enrichment": 1.39,
+     "z": 14.26,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 15130,
+    "bits": 6.808,
+    "nullMin": 7.496,
+    "beatsAllNull": true,
+    "ratioToGold": 0.98,
+    "T3": {
+     "wordsUsed": 4163,
+     "insideBoundaries": 8802,
+     "hits": 1762,
+     "expected": 1397.7,
+     "enrichment": 1.26,
+     "z": 10.8,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "kir",
+   "treebank": "UD_Kyrgyz-KTMU",
+   "K": 3,
+   "goldBits": 4.055,
+   "A2": {
+    "predicted": 12347,
+    "bits": 4.941,
+    "nullMin": 7.315,
+    "beatsAllNull": true,
+    "ratioToGold": 1.22,
+    "T3": {
+     "wordsUsed": 5806,
+     "insideBoundaries": 5402,
+     "hits": 1370,
+     "expected": 783.7,
+     "enrichment": 1.75,
+     "z": 22.96,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 18505,
+    "bits": 5.173,
+    "nullMin": 7.106,
+    "beatsAllNull": true,
+    "ratioToGold": 1.28,
+    "T3": {
+     "wordsUsed": 5806,
+     "insideBoundaries": 11831,
+     "hits": 1733,
+     "expected": 1655,
+     "enrichment": 1.05,
+     "z": 2.09,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 1
+  },
+  {
+   "code": "koi",
+   "treebank": "UD_Komi_Permyak-UH",
+   "K": 2,
+   "goldBits": 6.415,
+   "A2": {
+    "predicted": 841,
+    "bits": 6.212,
+    "nullMin": 6.762,
+    "beatsAllNull": true,
+    "ratioToGold": 0.97,
+    "T3": {
+     "wordsUsed": 271,
+     "insideBoundaries": 309,
+     "hits": 82,
+     "expected": 52.8,
+     "enrichment": 1.55,
+     "z": 4.47,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 799,
+    "bits": 6.48,
+    "nullMin": 6.75,
+    "beatsAllNull": true,
+    "ratioToGold": 1.01,
+    "T3": {
+     "wordsUsed": 271,
+     "insideBoundaries": 357,
+     "hits": 86,
+     "expected": 62.1,
+     "enrichment": 1.38,
+     "z": 3.37,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "kor",
+   "treebank": "UD_Korean-Kaist",
+   "K": 2,
+   "goldBits": 8.721,
+   "A2": {
+    "predicted": 20136,
+    "bits": 9.774,
+    "nullMin": 12.165,
+    "beatsAllNull": true,
+    "ratioToGold": 1.12,
+    "T3": {
+     "wordsUsed": 2133,
+     "insideBoundaries": 1162,
+     "hits": 555,
+     "expected": 403.6,
+     "enrichment": 1.38,
+     "z": 9.57,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 24519,
+    "bits": 10.592,
+    "nullMin": 11.982,
+    "beatsAllNull": true,
+    "ratioToGold": 1.21,
+    "T3": {
+     "wordsUsed": 2133,
+     "insideBoundaries": 2004,
+     "hits": 610,
+     "expected": 703.2,
+     "enrichment": 0.87,
+     "z": -4.48,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 31
+  },
+  {
+   "code": "lav",
+   "treebank": "UD_Latvian-LVTB",
+   "K": 4,
+   "goldBits": 3.725,
+   "A2": {
+    "predicted": 43003,
+    "bits": 4.7,
+    "nullMin": 6.662,
+    "beatsAllNull": true,
+    "ratioToGold": 1.26,
+    "T3": {
+     "wordsUsed": 15025,
+     "insideBoundaries": 17494,
+     "hits": 4311,
+     "expected": 2748.2,
+     "enrichment": 1.57,
+     "z": 33.01,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 46971,
+    "bits": 5.382,
+    "nullMin": 6.583,
+    "beatsAllNull": true,
+    "ratioToGold": 1.44,
+    "T3": {
+     "wordsUsed": 15025,
+     "insideBoundaries": 25043,
+     "hits": 4182,
+     "expected": 4010.5,
+     "enrichment": 1.04,
+     "z": 3.01,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 52
+  },
+  {
+   "code": "lit",
+   "treebank": "UD_Lithuanian-ALKSNIS",
+   "K": 3,
+   "goldBits": 4.523,
+   "A2": {
+    "predicted": 8065,
+    "bits": 6.076,
+    "nullMin": 6.946,
+    "beatsAllNull": true,
+    "ratioToGold": 1.34,
+    "T3": {
+     "wordsUsed": 5854,
+     "insideBoundaries": 3038,
+     "hits": 703,
+     "expected": 447.1,
+     "enrichment": 1.57,
+     "z": 13.28,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 18831,
+    "bits": 5.313,
+    "nullMin": 6.67,
+    "beatsAllNull": true,
+    "ratioToGold": 1.17,
+    "T3": {
+     "wordsUsed": 5854,
+     "insideBoundaries": 11627,
+     "hits": 1499,
+     "expected": 1667.5,
+     "enrichment": 0.9,
+     "z": -4.52,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 10
+  },
+  {
+   "code": "mar",
+   "treebank": "UD_Marathi-CMUPAN",
+   "K": 3,
+   "goldBits": 4.116,
+   "A2": {
+    "predicted": 7984,
+    "bits": 6.047,
+    "nullMin": 7.387,
+    "beatsAllNull": true,
+    "ratioToGold": 1.47,
+    "T3": {
+     "wordsUsed": 3612,
+     "insideBoundaries": 1729,
+     "hits": 642,
+     "expected": 279.5,
+     "enrichment": 2.3,
+     "z": 24.3,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 17584,
+    "bits": 5.549,
+    "nullMin": 6.989,
+    "beatsAllNull": true,
+    "ratioToGold": 1.35,
+    "T3": {
+     "wordsUsed": 3612,
+     "insideBoundaries": 6718,
+     "hits": 1007,
+     "expected": 1016.2,
+     "enrichment": 0.99,
+     "z": -0.32,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 8
+  },
+  {
+   "code": "mlt",
+   "treebank": "UD_Maltese-MUDT",
+   "K": 3,
+   "goldBits": 4.308,
+   "A2": {
+    "predicted": 8654,
+    "bits": 5.727,
+    "nullMin": 6.944,
+    "beatsAllNull": true,
+    "ratioToGold": 1.33,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 13168,
+    "bits": 5.63,
+    "nullMin": 6.807,
+    "beatsAllNull": true,
+    "ratioToGold": 1.31,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 1
+  },
+  {
+   "code": "nds",
+   "treebank": "UD_Low_Saxon-LSDC",
+   "K": 3,
+   "goldBits": 4.697,
+   "A2": {
+    "predicted": 9903,
+    "bits": 5.291,
+    "nullMin": 6.674,
+    "beatsAllNull": true,
+    "ratioToGold": 1.13,
+    "T3": {
+     "wordsUsed": 1573,
+     "insideBoundaries": 1534,
+     "hits": 418,
+     "expected": 296.4,
+     "enrichment": 1.41,
+     "z": 8.08,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 10666,
+    "bits": 5.701,
+    "nullMin": 6.654,
+    "beatsAllNull": true,
+    "ratioToGold": 1.21,
+    "T3": {
+     "wordsUsed": 1573,
+     "insideBoundaries": 2226,
+     "hits": 461,
+     "expected": 472.6,
+     "enrichment": 0.98,
+     "z": -0.62,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 1
+  },
+  {
+   "code": "nld",
+   "treebank": "UD_Dutch-LassySmall",
+   "K": 4,
+   "goldBits": 3.549,
+   "A2": {
+    "predicted": 28049,
+    "bits": 4.674,
+    "nullMin": 6.648,
+    "beatsAllNull": true,
+    "ratioToGold": 1.32,
+    "T3": {
+     "wordsUsed": 4095,
+     "insideBoundaries": 4206,
+     "hits": 1224,
+     "expected": 525.9,
+     "enrichment": 2.33,
+     "z": 33.03,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 36470,
+    "bits": 5.078,
+    "nullMin": 6.398,
+    "beatsAllNull": true,
+    "ratioToGold": 1.43,
+    "T3": {
+     "wordsUsed": 4095,
+     "insideBoundaries": 8687,
+     "hits": 1290,
+     "expected": 1171.1,
+     "enrichment": 1.1,
+     "z": 3.8,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 19
+  },
+  {
+   "code": "pcm",
+   "treebank": "UD_Naija-NSC",
+   "K": 4,
+   "goldBits": 2.924,
+   "A2": {
+    "predicted": 9506,
+    "bits": 4.041,
+    "nullMin": 6.017,
+    "beatsAllNull": true,
+    "ratioToGold": 1.38,
+    "T3": {
+     "wordsUsed": 250,
+     "insideBoundaries": 193,
+     "hits": 69,
+     "expected": 34.6,
+     "enrichment": 1.99,
+     "z": 6.56,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 8197,
+    "bits": 5.221,
+    "nullMin": 6.111,
+    "beatsAllNull": true,
+    "ratioToGold": 1.79,
+    "T3": {
+     "wordsUsed": 250,
+     "insideBoundaries": 305,
+     "hits": 56,
+     "expected": 65.6,
+     "enrichment": 0.85,
+     "z": -1.37,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 5
+  },
+  {
+   "code": "ron",
+   "treebank": "UD_Romanian-Nonstandard",
+   "K": 4,
+   "goldBits": 3.073,
+   "A2": {
+    "predicted": 14857,
+    "bits": 4.776,
+    "nullMin": 6.446,
+    "beatsAllNull": true,
+    "ratioToGold": 1.55,
+    "T3": {
+     "wordsUsed": 5445,
+     "insideBoundaries": 3161,
+     "hits": 987,
+     "expected": 583.5,
+     "enrichment": 1.69,
+     "z": 18.89,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 21574,
+    "bits": 4.906,
+    "nullMin": 6.147,
+    "beatsAllNull": true,
+    "ratioToGold": 1.6,
+    "T3": {
+     "wordsUsed": 5445,
+     "insideBoundaries": 8350,
+     "hits": 1425,
+     "expected": 1528,
+     "enrichment": 0.93,
+     "z": -2.97,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": true,
+   "seconds": 36
+  },
+  {
+   "code": "san",
+   "treebank": "UD_Sanskrit-Vedic",
+   "K": 4,
+   "goldBits": 2.973,
+   "A2": {
+    "predicted": 26436,
+    "bits": 4.207,
+    "nullMin": 5.548,
+    "beatsAllNull": true,
+    "ratioToGold": 1.42,
+    "T3": {
+     "wordsUsed": 12093,
+     "insideBoundaries": 12752,
+     "hits": 2538,
+     "expected": 2077.1,
+     "enrichment": 1.22,
+     "z": 11.24,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 30895,
+    "bits": 4.569,
+    "nullMin": 5.496,
+    "beatsAllNull": true,
+    "ratioToGold": 1.54,
+    "T3": {
+     "wordsUsed": 12093,
+     "insideBoundaries": 19206,
+     "hits": 3462,
+     "expected": 3305.1,
+     "enrichment": 1.05,
+     "z": 3.07,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 16
+  },
+  {
+   "code": "slk",
+   "treebank": "UD_Slovak-SNK",
+   "K": 3,
+   "goldBits": 5.61,
+   "A2": {
+    "predicted": 8227,
+    "bits": 6.625,
+    "nullMin": 7.353,
+    "beatsAllNull": true,
+    "ratioToGold": 1.18,
+    "T3": {
+     "wordsUsed": 5141,
+     "insideBoundaries": 3192,
+     "hits": 697,
+     "expected": 477.4,
+     "enrichment": 1.46,
+     "z": 11.04,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 18088,
+    "bits": 6.066,
+    "nullMin": 7.18,
+    "beatsAllNull": true,
+    "ratioToGold": 1.08,
+    "T3": {
+     "wordsUsed": 5141,
+     "insideBoundaries": 9815,
+     "hits": 1560,
+     "expected": 1480.5,
+     "enrichment": 1.05,
+     "z": 2.27,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 4
+  },
+  {
+   "code": "slv",
+   "treebank": "UD_Slovenian-SSJ",
+   "K": 4,
+   "goldBits": 3.959,
+   "A2": {
+    "predicted": 29877,
+    "bits": 4.678,
+    "nullMin": 6.596,
+    "beatsAllNull": true,
+    "ratioToGold": 1.18,
+    "T3": {
+     "wordsUsed": 8715,
+     "insideBoundaries": 11166,
+     "hits": 2277,
+     "expected": 1676.9,
+     "enrichment": 1.36,
+     "z": 16.11,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 31594,
+    "bits": 5.309,
+    "nullMin": 6.543,
+    "beatsAllNull": true,
+    "ratioToGold": 1.34,
+    "T3": {
+     "wordsUsed": 8715,
+     "insideBoundaries": 15836,
+     "hits": 2596,
+     "expected": 2450.6,
+     "enrichment": 1.06,
+     "z": 3.25,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 17
+  },
+  {
+   "code": "sms",
+   "treebank": "UD_Skolt_Sami-Giellagas",
+   "K": 2,
+   "goldBits": 6.472,
+   "A2": {
+    "predicted": 3279,
+    "bits": 6.291,
+    "nullMin": 7.105,
+    "beatsAllNull": true,
+    "ratioToGold": 0.97,
+    "T3": {
+     "wordsUsed": 758,
+     "insideBoundaries": 1137,
+     "hits": 195,
+     "expected": 193.4,
+     "enrichment": 1.01,
+     "z": 0.13,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 2118,
+    "bits": 6.435,
+    "nullMin": 6.771,
+    "beatsAllNull": true,
+    "ratioToGold": 0.99,
+    "T3": {
+     "wordsUsed": 758,
+     "insideBoundaries": 676,
+     "hits": 153,
+     "expected": 123.5,
+     "enrichment": 1.24,
+     "z": 3,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "tel",
+   "treebank": "UD_Telugu-MTG",
+   "K": 3,
+   "goldBits": 4.136,
+   "A2": {
+    "predicted": 842,
+    "bits": 4.706,
+    "nullMin": 6.722,
+    "beatsAllNull": true,
+    "ratioToGold": 1.14,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 635,
+    "bits": 5.512,
+    "nullMin": 6.786,
+    "beatsAllNull": true,
+    "ratioToGold": 1.33,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "tha",
+   "treebank": "UD_Thai-TUD",
+   "K": 3,
+   "goldBits": 2.903,
+   "A2": {
+    "predicted": 7773,
+    "bits": 3.917,
+    "nullMin": 7.426,
+    "beatsAllNull": true,
+    "ratioToGold": 1.35,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 8298,
+    "bits": 5.693,
+    "nullMin": 7.34,
+    "beatsAllNull": true,
+    "ratioToGold": 1.96,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 3
+  },
+  {
+   "code": "wol",
+   "treebank": "UD_Wolof-WTB",
+   "K": 3,
+   "goldBits": 4.247,
+   "A2": {
+    "predicted": 8076,
+    "bits": 5.497,
+    "nullMin": 7.012,
+    "beatsAllNull": true,
+    "ratioToGold": 1.29,
+    "T3": {
+     "wordsUsed": 935,
+     "insideBoundaries": 927,
+     "hits": 382,
+     "expected": 178.1,
+     "enrichment": 2.14,
+     "z": 17.26,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 9279,
+    "bits": 5.894,
+    "nullMin": 6.96,
+    "beatsAllNull": true,
+    "ratioToGold": 1.39,
+    "T3": {
+     "wordsUsed": 935,
+     "insideBoundaries": 1381,
+     "hits": 318,
+     "expected": 271.4,
+     "enrichment": 1.17,
+     "z": 3.21,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 1
+  },
+  {
+   "code": "wuu",
+   "treebank": "UD_Shanghainese-ShUD",
+   "K": 2,
+   "goldBits": 7.751,
+   "A2": {
+    "predicted": 221,
+    "bits": 9.961,
+    "nullMin": 11.618,
+    "beatsAllNull": true,
+    "ratioToGold": 1.29,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "control": {
+    "predicted": 107,
+    "bits": 10.732,
+    "nullMin": 11.438,
+    "beatsAllNull": true,
+    "ratioToGold": 1.38,
+    "T3": {
+     "wordsUsed": 0,
+     "insideBoundaries": 0,
+     "hits": 0,
+     "expected": 0,
+     "enrichment": null,
+     "z": 0,
+     "significant": false
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "ydd",
+   "treebank": "UD_Yiddish-YiTB",
+   "K": 3,
+   "goldBits": 3.378,
+   "A2": {
+    "predicted": 9161,
+    "bits": 4.378,
+    "nullMin": 6.358,
+    "beatsAllNull": true,
+    "ratioToGold": 1.3,
+    "T3": {
+     "wordsUsed": 1529,
+     "insideBoundaries": 1591,
+     "hits": 405,
+     "expected": 264.4,
+     "enrichment": 1.53,
+     "z": 9.74,
+     "significant": true
+    }
+   },
+   "control": {
+    "predicted": 10212,
+    "bits": 5.099,
+    "nullMin": 6.293,
+    "beatsAllNull": true,
+    "ratioToGold": 1.51,
+    "T3": {
+     "wordsUsed": 1529,
+     "insideBoundaries": 2237,
+     "hits": 473,
+     "expected": 429.9,
+     "enrichment": 1.1,
+     "z": 2.4,
+     "significant": true
+    }
+   },
+   "T1clean": false,
+   "T3clean": false,
+   "seconds": 1
+  }
+ ]
+}
