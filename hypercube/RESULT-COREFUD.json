@@ -1,0 +1,393 @@
+{
+ "prereg": "hypercube/PREREG-COREFUD.md",
+ "rowsSha256": "1d8a0271177ffe073b2d79952f4c166bf6af7d2be8dcf9cde172a7cc8368fef9",
+ "corpora": 24,
+ "H1": "supported",
+ "emptyPositions": [],
+ "positions": [
+  {
+   "operator": "INS",
+   "layer": "sentence",
+   "witnesses": 11528,
+   "corpora": 24
+  },
+  {
+   "operator": "INS",
+   "layer": "discourse",
+   "witnesses": 14781,
+   "corpora": 24
+  },
+  {
+   "operator": "REC",
+   "layer": "sentence",
+   "witnesses": 29621,
+   "corpora": 24
+  },
+  {
+   "operator": "REC",
+   "layer": "discourse",
+   "witnesses": 46255,
+   "corpora": 24
+  },
+  {
+   "operator": "DEF",
+   "layer": "sentence",
+   "witnesses": 16628,
+   "corpora": 24
+  },
+  {
+   "operator": "DEF",
+   "layer": "discourse",
+   "witnesses": 20222,
+   "corpora": 24
+  },
+  {
+   "operator": "NUL",
+   "layer": "sentence",
+   "witnesses": 7066,
+   "corpora": 10
+  },
+  {
+   "operator": "NUL",
+   "layer": "discourse",
+   "witnesses": 4612,
+   "corpora": 10
+  },
+  {
+   "operator": "SYN",
+   "layer": "sentence",
+   "witnesses": 22191,
+   "corpora": 24
+  },
+  {
+   "operator": "SYN",
+   "layer": "discourse",
+   "witnesses": 17853,
+   "corpora": 24
+  }
+ ],
+ "H2_corporaWithBothLayers": {
+  "INS": 24,
+  "REC": 24,
+  "DEF": 24,
+  "NUL": 10,
+  "SYN": 24
+ },
+ "discourseShareOfLinks": {
+  "INS": 0.562,
+  "REC": 0.61,
+  "DEF": 0.549,
+  "NUL": 0.395,
+  "SYN": 0.446
+ },
+ "byCorpus": {
+  "Ancient_Greek-PROIEL": {
+   "INS|discourse": 102,
+   "REC|discourse": 550,
+   "REC|sentence": 482,
+   "NUL|sentence": 193,
+   "NUL|discourse": 151,
+   "SYN|discourse": 134,
+   "SYN|sentence": 289,
+   "DEF|discourse": 183,
+   "INS|sentence": 87,
+   "DEF|sentence": 122,
+   "__clusters": 189,
+   "__mentions": 1270
+  },
+  "Ancient_Hebrew-PTNK": {
+   "INS|discourse": 210,
+   "REC|discourse": 983,
+   "REC|sentence": 833,
+   "DEF|sentence": 445,
+   "DEF|discourse": 358,
+   "SYN|discourse": 284,
+   "SYN|sentence": 533,
+   "INS|sentence": 158,
+   "__clusters": 368,
+   "__mentions": 2704
+  },
+  "Catalan-AnCora": {
+   "INS|discourse": 1003,
+   "REC|discourse": 2942,
+   "REC|sentence": 2356,
+   "DEF|sentence": 1497,
+   "DEF|discourse": 1343,
+   "SYN|discourse": 1283,
+   "SYN|sentence": 1706,
+   "NUL|sentence": 554,
+   "INS|sentence": 939,
+   "NUL|discourse": 207,
+   "__clusters": 1942,
+   "__mentions": 7280
+  },
+  "Czech-PCEDT": {
+   "INS|discourse": 2729,
+   "REC|discourse": 8369,
+   "DEF|discourse": 2658,
+   "SYN|discourse": 3531,
+   "INS|sentence": 4107,
+   "REC|sentence": 7821,
+   "DEF|sentence": 3558,
+   "SYN|sentence": 6111,
+   "NUL|discourse": 1497,
+   "NUL|sentence": 3049,
+   "__clusters": 6836,
+   "__mentions": 23976
+  },
+  "Czech-PDT": {
+   "INS|discourse": 3406,
+   "REC|discourse": 8279,
+   "DEF|discourse": 3637,
+   "SYN|discourse": 3783,
+   "NUL|discourse": 859,
+   "REC|sentence": 3674,
+   "SYN|sentence": 3047,
+   "INS|sentence": 1608,
+   "NUL|sentence": 882,
+   "DEF|sentence": 2168,
+   "__clusters": 5014,
+   "__mentions": 21293
+  },
+  "English-GUM": {
+   "INS|discourse": 684,
+   "REC|discourse": 2507,
+   "SYN|discourse": 812,
+   "INS|sentence": 418,
+   "REC|sentence": 1450,
+   "DEF|sentence": 964,
+   "DEF|discourse": 1082,
+   "SYN|sentence": 1059,
+   "__clusters": 1102,
+   "__mentions": 7897
+  },
+  "English-LitBank": {
+   "INS|discourse": 114,
+   "REC|discourse": 1206,
+   "SYN|discourse": 150,
+   "INS|sentence": 85,
+   "REC|sentence": 948,
+   "DEF|sentence": 650,
+   "DEF|discourse": 781,
+   "SYN|sentence": 537,
+   "__clusters": 199,
+   "__mentions": 2856
+  },
+  "English-ParCorFull": {
+   "INS|discourse": 7,
+   "REC|discourse": 41,
+   "DEF|discourse": 30,
+   "REC|sentence": 21,
+   "DEF|sentence": 18,
+   "SYN|discourse": 8,
+   "SYN|sentence": 19,
+   "INS|sentence": 9,
+   "__clusters": 16,
+   "__mentions": 79
+  },
+  "French-ANCOR": {
+   "INS|discourse": 642,
+   "REC|discourse": 1954,
+   "DEF|discourse": 776,
+   "REC|sentence": 1691,
+   "DEF|sentence": 1037,
+   "SYN|discourse": 825,
+   "SYN|sentence": 1025,
+   "INS|sentence": 521,
+   "__clusters": 1163,
+   "__mentions": 9545
+  },
+  "French-Democrat": {
+   "INS|discourse": 326,
+   "REC|discourse": 1506,
+   "DEF|discourse": 944,
+   "REC|sentence": 1232,
+   "DEF|sentence": 1054,
+   "SYN|discourse": 417,
+   "SYN|sentence": 840,
+   "INS|sentence": 386,
+   "__clusters": 712,
+   "__mentions": 7032
+  },
+  "German-ParCorFull": {
+   "INS|discourse": 6,
+   "REC|discourse": 36,
+   "DEF|discourse": 29,
+   "REC|sentence": 32,
+   "DEF|sentence": 27,
+   "SYN|discourse": 7,
+   "SYN|sentence": 28,
+   "INS|sentence": 15,
+   "__clusters": 21,
+   "__mentions": 94
+  },
+  "German-PotsdamCC": {
+   "INS|discourse": 55,
+   "REC|discourse": 120,
+   "REC|sentence": 57,
+   "DEF|sentence": 51,
+   "SYN|discourse": 63,
+   "SYN|sentence": 48,
+   "DEF|discourse": 85,
+   "INS|sentence": 25,
+   "__clusters": 80,
+   "__mentions": 602
+  },
+  "Hindi-HDTB": {
+   "INS|sentence": 158,
+   "REC|sentence": 336,
+   "DEF|sentence": 280,
+   "REC|discourse": 848,
+   "DEF|discourse": 314,
+   "SYN|discourse": 324,
+   "SYN|sentence": 286,
+   "INS|discourse": 248,
+   "__clusters": 406,
+   "__mentions": 1687
+  },
+  "Hungarian-KorKor": {
+   "INS|discourse": 55,
+   "REC|discourse": 160,
+   "DEF|discourse": 52,
+   "REC|sentence": 162,
+   "DEF|sentence": 58,
+   "SYN|discourse": 75,
+   "SYN|sentence": 110,
+   "INS|sentence": 62,
+   "NUL|sentence": 88,
+   "NUL|discourse": 30,
+   "__clusters": 117,
+   "__mentions": 470
+  },
+  "Hungarian-SzegedKoref": {
+   "INS|discourse": 240,
+   "REC|discourse": 570,
+   "REC|sentence": 382,
+   "DEF|sentence": 201,
+   "DEF|discourse": 287,
+   "SYN|discourse": 296,
+   "SYN|sentence": 280,
+   "INS|sentence": 195,
+   "NUL|sentence": 130,
+   "NUL|discourse": 59,
+   "__clusters": 435,
+   "__mentions": 1466
+  },
+  "Korean-ECMT": {
+   "INS|discourse": 1139,
+   "REC|discourse": 2591,
+   "DEF|discourse": 1967,
+   "SYN|discourse": 1265,
+   "REC|sentence": 777,
+   "DEF|sentence": 665,
+   "SYN|sentence": 662,
+   "INS|sentence": 334,
+   "__clusters": 1473,
+   "__mentions": 11103
+  },
+  "Lithuanian-LCC": {
+   "INS|discourse": 73,
+   "REC|discourse": 210,
+   "DEF|discourse": 96,
+   "SYN|discourse": 77,
+   "REC|sentence": 51,
+   "DEF|sentence": 45,
+   "SYN|sentence": 46,
+   "INS|sentence": 24,
+   "__clusters": 97,
+   "__mentions": 366
+  },
+  "Norwegian-BokmaalNARC": {
+   "INS|discourse": 377,
+   "REC|discourse": 1424,
+   "DEF|discourse": 775,
+   "SYN|discourse": 422,
+   "REC|sentence": 514,
+   "SYN|sentence": 407,
+   "INS|sentence": 141,
+   "DEF|sentence": 349,
+   "__clusters": 518,
+   "__mentions": 6479
+  },
+  "Norwegian-NynorskNARC": {
+   "INS|sentence": 112,
+   "REC|sentence": 393,
+   "DEF|sentence": 265,
+   "REC|discourse": 1220,
+   "DEF|discourse": 645,
+   "SYN|discourse": 337,
+   "SYN|sentence": 321,
+   "INS|discourse": 295,
+   "__clusters": 407,
+   "__mentions": 5206
+  },
+  "Old_Church_Slavonic-PROIEL": {
+   "INS|sentence": 147,
+   "REC|sentence": 793,
+   "DEF|sentence": 243,
+   "SYN|sentence": 580,
+   "INS|discourse": 263,
+   "REC|discourse": 1534,
+   "DEF|discourse": 601,
+   "NUL|discourse": 420,
+   "SYN|discourse": 327,
+   "NUL|sentence": 326,
+   "__clusters": 410,
+   "__mentions": 2823
+  },
+  "Polish-PCC": {
+   "INS|discourse": 1609,
+   "REC|discourse": 4428,
+   "DEF|discourse": 1452,
+   "REC|sentence": 1845,
+   "DEF|sentence": 640,
+   "SYN|discourse": 1798,
+   "SYN|sentence": 1400,
+   "NUL|discourse": 806,
+   "NUL|sentence": 751,
+   "INS|sentence": 550,
+   "__clusters": 2159,
+   "__mentions": 19300
+  },
+  "Russian-RuCor": {
+   "INS|sentence": 210,
+   "REC|sentence": 589,
+   "DEF|sentence": 521,
+   "REC|discourse": 1268,
+   "DEF|discourse": 773,
+   "SYN|discourse": 275,
+   "SYN|sentence": 476,
+   "INS|discourse": 225,
+   "__clusters": 435,
+   "__mentions": 2336
+  },
+  "Spanish-AnCora": {
+   "INS|sentence": 1100,
+   "REC|sentence": 2548,
+   "NUL|sentence": 563,
+   "REC|discourse": 2570,
+   "DEF|sentence": 1736,
+   "SYN|discourse": 1200,
+   "SYN|sentence": 1867,
+   "INS|discourse": 872,
+   "DEF|discourse": 1233,
+   "NUL|discourse": 204,
+   "__clusters": 1972,
+   "__mentions": 7161
+  },
+  "Turkish-ITCC": {
+   "INS|discourse": 101,
+   "REC|discourse": 939,
+   "NUL|discourse": 379,
+   "REC|sentence": 634,
+   "NUL|sentence": 530,
+   "SYN|discourse": 160,
+   "SYN|sentence": 514,
+   "INS|sentence": 137,
+   "DEF|sentence": 34,
+   "DEF|discourse": 121,
+   "__clusters": 238,
+   "__mentions": 1985
+  }
+ }
+}
