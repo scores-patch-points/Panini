@@ -1,0 +1,67 @@
+{
+ "prereg": "hypercube/PREREG-PANINI-SECOND-READING.md",
+ "typingSha256": "d1c46686d3082d60297f5864fbf8e4c489060aa4c9490984dbfc80f491238139",
+ "treebanks": 38,
+ "H1": "supported",
+ "emptySecond": [],
+ "rows": [
+  {
+   "cell": "word|REC",
+   "first": 711,
+   "second": 281,
+   "both": 10,
+   "shareOfSecondInFirst": 0.0356,
+   "shareOfFirstInSecond": 0.0141
+  },
+  {
+   "cell": "phrase|NUL",
+   "first": 46128,
+   "second": 839,
+   "both": 0,
+   "shareOfSecondInFirst": 0,
+   "shareOfFirstInSecond": 0
+  },
+  {
+   "cell": "phrase|INS",
+   "first": 1785,
+   "second": 1188,
+   "both": 2,
+   "shareOfSecondInFirst": 0.0017,
+   "shareOfFirstInSecond": 0.0011
+  },
+  {
+   "cell": "sentence|NUL",
+   "first": 9712,
+   "second": 406,
+   "both": 0,
+   "shareOfSecondInFirst": 0,
+   "shareOfFirstInSecond": 0
+  },
+  {
+   "cell": "sentence|INS",
+   "first": 5222,
+   "second": 917,
+   "both": 917,
+   "shareOfSecondInFirst": 1,
+   "shareOfFirstInSecond": 0.1756
+  },
+  {
+   "cell": "sentence|SIG",
+   "first": 1367,
+   "second": 3229,
+   "both": 0,
+   "shareOfSecondInFirst": 0,
+   "shareOfFirstInSecond": 0
+  }
+ ],
+ "H3": {
+  "phraseNUL": {
+   "second": 839,
+   "alsoClauseOrphans": 839
+  },
+  "sentenceNUL": {
+   "second": 406,
+   "note": "the second reading's sentence NUL keys are conj tokens that HAVE an orphan child, so they are not orphan tokens themselves; reported as a count"
+  }
+ }
+}
