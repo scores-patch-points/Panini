@@ -1,0 +1,1304 @@
+{
+ "prereg": "hypercube/PREREG-EMERGENCE-R1B.md",
+ "summary": {
+  "languages": 32,
+  "dropped": [
+   "glv",
+   "kaz",
+   "kir",
+   "koi",
+   "nds",
+   "sms"
+  ],
+  "A2_beatsNull": 32,
+  "A2_controlBeatsNull": 8,
+  "A2_clean": 24,
+  "B2_beatsNull": 32,
+  "B2_controlBeatsNull": 9,
+  "B2_beatsA2": 1,
+  "oldA_beatsNull": 32,
+  "bar": "24 of 32 (sign test p = 0.0035, corrected for six tests)"
+ },
+ "languages": [
+  {
+   "code": "afr",
+   "treebank": "UD_Afrikaans-AfriBooms",
+   "K": 3,
+   "devSentences": 194,
+   "gold": 4607,
+   "A_old": {
+    "f1": 0.6283,
+    "predicted": 8219,
+    "null95": 0.2437,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4158,
+    "predicted": 1987,
+    "null95": 0.1195,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2054,
+    "predicted": 7187,
+    "null95": 0.2318,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.1432,
+    "predicted": 489,
+    "null95": 0.0408,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2047,
+    "predicted": 7556,
+    "null95": 0.2358,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 2
+  },
+  {
+   "code": "bel",
+   "treebank": "UD_Belarusian-HSE",
+   "K": 3,
+   "devSentences": 1237,
+   "gold": 11485,
+   "A_old": {
+    "f1": 0.5006,
+    "predicted": 24697,
+    "null95": 0.2113,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.3793,
+    "predicted": 5450,
+    "null95": 0.103,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.19,
+    "predicted": 21385,
+    "null95": 0.2017,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0289,
+    "predicted": 276,
+    "null95": 0.0088,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.166,
+    "predicted": 22137,
+    "null95": 0.204,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 14
+  },
+  {
+   "code": "cat",
+   "treebank": "UD_Catalan-AnCora",
+   "K": 4,
+   "devSentences": 1708,
+   "gold": 48641,
+   "A_old": {
+    "f1": 0.6239,
+    "predicted": 74669,
+    "null95": 0.2564,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5093,
+    "predicted": 34437,
+    "null95": 0.1765,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.216,
+    "predicted": 64295,
+    "null95": 0.2413,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.1379,
+    "predicted": 5298,
+    "null95": 0.0431,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1975,
+    "predicted": 69292,
+    "null95": 0.2488,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 27
+  },
+  {
+   "code": "ces",
+   "treebank": "UD_Czech-CAC",
+   "K": 4,
+   "devSentences": 596,
+   "gold": 8804,
+   "A_old": {
+    "f1": 0.5403,
+    "predicted": 17222,
+    "null95": 0.2195,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5118,
+    "predicted": 13803,
+    "null95": 0.203,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2028,
+    "predicted": 14590,
+    "null95": 0.2075,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.1573,
+    "predicted": 1216,
+    "null95": 0.0437,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1803,
+    "predicted": 15849,
+    "null95": 0.2137,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 33
+  },
+  {
+   "code": "cym",
+   "treebank": "UD_Welsh-CCG",
+   "K": 3,
+   "devSentences": 409,
+   "gold": 7710,
+   "A_old": {
+    "f1": 0.5558,
+    "predicted": 11232,
+    "null95": 0.2723,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4567,
+    "predicted": 5118,
+    "null95": 0.1862,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2393,
+    "predicted": 9789,
+    "null95": 0.2577,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0816,
+    "predicted": 525,
+    "null95": 0.0325,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2489,
+    "predicted": 9985,
+    "null95": 0.2593,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 3
+  },
+  {
+   "code": "dan",
+   "treebank": "UD_Danish-DDT",
+   "K": 3,
+   "devSentences": 549,
+   "gold": 8389,
+   "A_old": {
+    "f1": 0.6168,
+    "predicted": 14559,
+    "null95": 0.2499,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4328,
+    "predicted": 4124,
+    "null95": 0.1333,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2345,
+    "predicted": 12253,
+    "null95": 0.2347,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0789,
+    "predicted": 511,
+    "null95": 0.0254,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2217,
+    "predicted": 12698,
+    "null95": 0.2382,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 5
+  },
+  {
+   "code": "eng",
+   "treebank": "UD_English-EWT",
+   "K": 4,
+   "devSentences": 1805,
+   "gold": 19635,
+   "A_old": {
+    "f1": 0.6657,
+    "predicted": 30316,
+    "null95": 0.2563,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.6342,
+    "predicted": 22932,
+    "null95": 0.2279,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2276,
+    "predicted": 24854,
+    "null95": 0.2361,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.2761,
+    "predicted": 4904,
+    "null95": 0.0866,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2663,
+    "predicted": 28918,
+    "null95": 0.2512,
+    "beatsNull": true
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 11
+  },
+  {
+   "code": "fao",
+   "treebank": "UD_Faroese-FarPaHC",
+   "K": 3,
+   "devSentences": 300,
+   "gold": 7144,
+   "A_old": {
+    "f1": 0.707,
+    "predicted": 10134,
+    "null95": 0.2719,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5841,
+    "predicted": 5833,
+    "null95": 0.2102,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2194,
+    "predicted": 8693,
+    "null95": 0.2554,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.1154,
+    "predicted": 550,
+    "null95": 0.0367,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2074,
+    "predicted": 8823,
+    "null95": 0.256,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 1
+  },
+  {
+   "code": "fin",
+   "treebank": "UD_Finnish-TDT",
+   "K": 3,
+   "devSentences": 1349,
+   "gold": 14282,
+   "A_old": {
+    "f1": 0.4553,
+    "predicted": 38019,
+    "null95": 0.1863,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.1589,
+    "predicted": 2473,
+    "null95": 0.0405,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.1477,
+    "predicted": 33136,
+    "null95": 0.1794,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0794,
+    "predicted": 1005,
+    "null95": 0.019,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1319,
+    "predicted": 32617,
+    "null95": 0.1786,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 7
+  },
+  {
+   "code": "gla",
+   "treebank": "UD_Scottish_Gaelic-ARCOSG",
+   "K": 3,
+   "devSentences": 619,
+   "gold": 8703,
+   "A_old": {
+    "f1": 0.5545,
+    "predicted": 12669,
+    "null95": 0.2664,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.2119,
+    "predicted": 1821,
+    "null95": 0.0813,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2575,
+    "predicted": 11459,
+    "null95": 0.2556,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.0268,
+    "predicted": 170,
+    "null95": 0.0104,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2534,
+    "predicted": 12250,
+    "null95": 0.2626,
+    "beatsNull": false
+   },
+   "A2clean": false,
+   "B2beatsA2": false,
+   "seconds": 2
+  },
+  {
+   "code": "gle",
+   "treebank": "UD_Irish-IDT",
+   "K": 4,
+   "devSentences": 448,
+   "gold": 8467,
+   "A_old": {
+    "f1": 0.5878,
+    "predicted": 12343,
+    "null95": 0.2617,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5073,
+    "predicted": 9878,
+    "null95": 0.2385,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2263,
+    "predicted": 10166,
+    "null95": 0.2418,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.257,
+    "predicted": 2031,
+    "null95": 0.089,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2232,
+    "predicted": 11530,
+    "null95": 0.2547,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 5
+  },
+  {
+   "code": "hat",
+   "treebank": "UD_Haitian_Creole-Adolphe",
+   "K": 3,
+   "devSentences": 264,
+   "gold": 5359,
+   "A_old": {
+    "f1": 0.7293,
+    "predicted": 6513,
+    "null95": 0.3085,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4887,
+    "predicted": 2359,
+    "null95": 0.1757,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2821,
+    "predicted": 5841,
+    "null95": 0.2938,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0115,
+    "predicted": 38,
+    "null95": 0.0056,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2714,
+    "predicted": 5724,
+    "null95": 0.2907,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 1
+  },
+  {
+   "code": "hrv",
+   "treebank": "UD_Croatian-SET",
+   "K": 4,
+   "devSentences": 960,
+   "gold": 18628,
+   "A_old": {
+    "f1": 0.5431,
+    "predicted": 33972,
+    "null95": 0.2289,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4892,
+    "predicted": 28337,
+    "null95": 0.2141,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2208,
+    "predicted": 29050,
+    "null95": 0.2162,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.2333,
+    "predicted": 3988,
+    "null95": 0.0649,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.196,
+    "predicted": 32949,
+    "null95": 0.2266,
+    "beatsNull": false
+   },
+   "A2clean": false,
+   "B2beatsA2": false,
+   "seconds": 11
+  },
+  {
+   "code": "hye",
+   "treebank": "UD_Armenian-ArmTDP",
+   "K": 3,
+   "devSentences": 572,
+   "gold": 8176,
+   "A_old": {
+    "f1": 0.489,
+    "predicted": 18118,
+    "null95": 0.2068,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5039,
+    "predicted": 6344,
+    "null95": 0.134,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.1752,
+    "predicted": 16031,
+    "null95": 0.199,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.1228,
+    "predicted": 811,
+    "null95": 0.0303,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.186,
+    "predicted": 16057,
+    "null95": 0.1991,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 4
+  },
+  {
+   "code": "ind",
+   "treebank": "UD_Indonesian-GSD",
+   "K": 3,
+   "devSentences": 558,
+   "gold": 9987,
+   "A_old": {
+    "f1": 0.5414,
+    "predicted": 20430,
+    "null95": 0.2202,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.3632,
+    "predicted": 4585,
+    "null95": 0.1061,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2107,
+    "predicted": 17988,
+    "null95": 0.2109,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.131,
+    "predicted": 1399,
+    "null95": 0.0436,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1988,
+    "predicted": 18448,
+    "null95": 0.213,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 4
+  },
+  {
+   "code": "kat",
+   "treebank": "UD_Georgian-GLC",
+   "K": 3,
+   "devSentences": 469,
+   "gold": 6841,
+   "A_old": {
+    "f1": 0.4057,
+    "predicted": 19304,
+    "null95": 0.1779,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.2484,
+    "predicted": 2732,
+    "null95": 0.0729,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.168,
+    "predicted": 16512,
+    "null95": 0.1708,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0413,
+    "predicted": 319,
+    "null95": 0.0131,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1676,
+    "predicted": 17132,
+    "null95": 0.1722,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 3
+  },
+  {
+   "code": "kor",
+   "treebank": "UD_Korean-Kaist",
+   "K": 2,
+   "devSentences": 2060,
+   "gold": 20367,
+   "A_old": {
+    "f1": 0.5996,
+    "predicted": 25429,
+    "null95": 0.3294,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5449,
+    "predicted": 17881,
+    "null95": 0.2781,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.3032,
+    "predicted": 21397,
+    "null95": 0.3042,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.5449,
+    "predicted": 17881,
+    "null95": 0.2784,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.3161,
+    "predicted": 23092,
+    "null95": 0.3156,
+    "beatsNull": true
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 12
+  },
+  {
+   "code": "lav",
+   "treebank": "UD_Latvian-LVTB",
+   "K": 4,
+   "devSentences": 2034,
+   "gold": 26092,
+   "A_old": {
+    "f1": 0.5561,
+    "predicted": 52081,
+    "null95": 0.2147,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4954,
+    "predicted": 40757,
+    "null95": 0.1968,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2093,
+    "predicted": 44708,
+    "null95": 0.2036,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.1981,
+    "predicted": 5390,
+    "null95": 0.0572,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1957,
+    "predicted": 50540,
+    "null95": 0.2126,
+    "beatsNull": false
+   },
+   "A2clean": false,
+   "B2beatsA2": false,
+   "seconds": 19
+  },
+  {
+   "code": "lit",
+   "treebank": "UD_Lithuanian-ALKSNIS",
+   "K": 3,
+   "devSentences": 296,
+   "gold": 4051,
+   "A_old": {
+    "f1": 0.4945,
+    "predicted": 8779,
+    "null95": 0.208,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4233,
+    "predicted": 3182,
+    "null95": 0.1377,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.1963,
+    "predicted": 7766,
+    "null95": 0.2006,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.1017,
+    "predicted": 413,
+    "null95": 0.0323,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1807,
+    "predicted": 7681,
+    "null95": 0.1993,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 2
+  },
+  {
+   "code": "mar",
+   "treebank": "UD_Marathi-CMUPAN",
+   "K": 3,
+   "devSentences": 982,
+   "gold": 9052,
+   "A_old": {
+    "f1": 0.5415,
+    "predicted": 18616,
+    "null95": 0.2107,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5092,
+    "predicted": 7636,
+    "null95": 0.1457,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.1916,
+    "predicted": 17269,
+    "null95": 0.2058,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0692,
+    "predicted": 479,
+    "null95": 0.018,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2053,
+    "predicted": 17119,
+    "null95": 0.2051,
+    "beatsNull": true
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 6
+  },
+  {
+   "code": "mlt",
+   "treebank": "UD_Maltese-MUDT",
+   "K": 3,
+   "devSentences": 432,
+   "gold": 8832,
+   "A_old": {
+    "f1": 0.5347,
+    "predicted": 13684,
+    "null95": 0.2493,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4683,
+    "predicted": 8539,
+    "null95": 0.2032,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2389,
+    "predicted": 12625,
+    "null95": 0.2413,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0505,
+    "predicted": 403,
+    "null95": 0.0201,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2621,
+    "predicted": 12466,
+    "null95": 0.2401,
+    "beatsNull": true
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 2
+  },
+  {
+   "code": "nld",
+   "treebank": "UD_Dutch-LassySmall",
+   "K": 4,
+   "devSentences": 1479,
+   "gold": 22959,
+   "A_old": {
+    "f1": 0.6161,
+    "predicted": 42304,
+    "null95": 0.2362,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5808,
+    "predicted": 26737,
+    "null95": 0.1968,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2185,
+    "predicted": 35402,
+    "null95": 0.2214,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.2876,
+    "predicted": 5666,
+    "null95": 0.0743,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2316,
+    "predicted": 39037,
+    "null95": 0.2295,
+    "beatsNull": true
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 16
+  },
+  {
+   "code": "pcm",
+   "treebank": "UD_Naija-NSC",
+   "K": 4,
+   "devSentences": 947,
+   "gold": 9314,
+   "A_old": {
+    "f1": 0.7686,
+    "predicted": 11071,
+    "null95": 0.303,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.6941,
+    "predicted": 9668,
+    "null95": 0.2841,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2673,
+    "predicted": 8283,
+    "null95": 0.2635,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.39,
+    "predicted": 2700,
+    "null95": 0.1285,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.3172,
+    "predicted": 10380,
+    "null95": 0.2941,
+    "beatsNull": true
+   },
+   "A2clean": false,
+   "B2beatsA2": false,
+   "seconds": 3
+  },
+  {
+   "code": "ron",
+   "treebank": "UD_Romanian-Nonstandard",
+   "K": 4,
+   "devSentences": 1028,
+   "gold": 14707,
+   "A_old": {
+    "f1": 0.6487,
+    "predicted": 21420,
+    "null95": 0.2697,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5816,
+    "predicted": 13273,
+    "null95": 0.2174,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2495,
+    "predicted": 18925,
+    "null95": 0.2567,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.136,
+    "predicted": 2076,
+    "null95": 0.0591,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.21,
+    "predicted": 20282,
+    "null95": 0.2638,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 21
+  },
+  {
+   "code": "san",
+   "treebank": "UD_Sanskrit-Vedic",
+   "K": 4,
+   "devSentences": 2960,
+   "gold": 20562,
+   "A_old": {
+    "f1": 0.5434,
+    "predicted": 43403,
+    "null95": 0.2182,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5002,
+    "predicted": 29819,
+    "null95": 0.1917,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2121,
+    "predicted": 36321,
+    "null95": 0.206,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.1696,
+    "predicted": 4149,
+    "null95": 0.0564,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2389,
+    "predicted": 39176,
+    "null95": 0.2116,
+    "beatsNull": true
+   },
+   "A2clean": false,
+   "B2beatsA2": false,
+   "seconds": 12
+  },
+  {
+   "code": "slk",
+   "treebank": "UD_Slovak-SNK",
+   "K": 3,
+   "devSentences": 1056,
+   "gold": 9846,
+   "A_old": {
+    "f1": 0.4669,
+    "predicted": 20208,
+    "null95": 0.2175,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.3933,
+    "predicted": 8615,
+    "null95": 0.1535,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2187,
+    "predicted": 17941,
+    "null95": 0.2092,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.0485,
+    "predicted": 556,
+    "null95": 0.0196,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2364,
+    "predicted": 17607,
+    "null95": 0.2081,
+    "beatsNull": true
+   },
+   "A2clean": false,
+   "B2beatsA2": false,
+   "seconds": 3
+  },
+  {
+   "code": "slv",
+   "treebank": "UD_Slovenian-SSJ",
+   "K": 4,
+   "devSentences": 1245,
+   "gold": 21498,
+   "A_old": {
+    "f1": 0.5674,
+    "predicted": 39315,
+    "null95": 0.2377,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5209,
+    "predicted": 31296,
+    "null95": 0.2182,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2344,
+    "predicted": 32594,
+    "null95": 0.2217,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.1635,
+    "predicted": 3413,
+    "null95": 0.0523,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2155,
+    "predicted": 34975,
+    "null95": 0.2278,
+    "beatsNull": false
+   },
+   "A2clean": false,
+   "B2beatsA2": false,
+   "seconds": 12
+  },
+  {
+   "code": "tel",
+   "treebank": "UD_Telugu-MTG",
+   "K": 3,
+   "devSentences": 130,
+   "gold": 388,
+   "A_old": {
+    "f1": 0.4779,
+    "predicted": 880,
+    "null95": 0.2129,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.3718,
+    "predicted": 731,
+    "null95": 0.2038,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.1771,
+    "predicted": 538,
+    "null95": 0.1857,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.1708,
+    "predicted": 92,
+    "null95": 0.0792,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1577,
+    "predicted": 817,
+    "null95": 0.2091,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 0
+  },
+  {
+   "code": "tha",
+   "treebank": "UD_Thai-TUD",
+   "K": 3,
+   "devSentences": 362,
+   "gold": 7054,
+   "A_old": {
+    "f1": 0.8023,
+    "predicted": 9426,
+    "null95": 0.2807,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.7742,
+    "predicted": 7519,
+    "null95": 0.2542,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2555,
+    "predicted": 8114,
+    "null95": 0.2631,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0743,
+    "predicted": 379,
+    "null95": 0.028,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2621,
+    "predicted": 8947,
+    "null95": 0.2744,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 2
+  },
+  {
+   "code": "wol",
+   "treebank": "UD_Wolof-WTB",
+   "K": 3,
+   "devSentences": 447,
+   "gold": 8175,
+   "A_old": {
+    "f1": 0.617,
+    "predicted": 10422,
+    "null95": 0.2894,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5362,
+    "predicted": 7716,
+    "null95": 0.2518,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.267,
+    "predicted": 9126,
+    "null95": 0.2727,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0791,
+    "predicted": 568,
+    "null95": 0.0368,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.2945,
+    "predicted": 9239,
+    "null95": 0.2745,
+    "beatsNull": true
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 1
+  },
+  {
+   "code": "wuu",
+   "treebank": "UD_Shanghainese-ShUD",
+   "K": 2,
+   "devSentences": 98,
+   "gold": 605,
+   "A_old": {
+    "f1": 0.6198,
+    "predicted": 292,
+    "null95": 0.466,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.4661,
+    "predicted": 206,
+    "null95": 0.3699,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2766,
+    "predicted": 118,
+    "null95": 0.2434,
+    "beatsNull": true
+   },
+   "B2": {
+    "f1": 0.4743,
+    "predicted": 213,
+    "null95": 0.379,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.433,
+    "predicted": 268,
+    "null95": 0.4444,
+    "beatsNull": false
+   },
+   "A2clean": false,
+   "B2beatsA2": true,
+   "seconds": 0
+  },
+  {
+   "code": "ydd",
+   "treebank": "UD_Yiddish-YiTB",
+   "K": 3,
+   "devSentences": 156,
+   "gold": 1418,
+   "A_old": {
+    "f1": 0.6383,
+    "predicted": 2342,
+    "null95": 0.2537,
+    "beatsNull": true
+   },
+   "A2": {
+    "f1": 0.5269,
+    "predicted": 1949,
+    "null95": 0.2382,
+    "beatsNull": true
+   },
+   "A2control": {
+    "f1": 0.2002,
+    "predicted": 2028,
+    "null95": 0.242,
+    "beatsNull": false
+   },
+   "B2": {
+    "f1": 0.0368,
+    "predicted": 50,
+    "null95": 0.0191,
+    "beatsNull": true
+   },
+   "B2control": {
+    "f1": 0.1915,
+    "predicted": 2153,
+    "null95": 0.2487,
+    "beatsNull": false
+   },
+   "A2clean": true,
+   "B2beatsA2": false,
+   "seconds": 1
+  }
+ ]
+}
