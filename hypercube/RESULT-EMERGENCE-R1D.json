@@ -1,0 +1,2070 @@
+{
+ "prereg": "hypercube/PREREG-EMERGENCE-R1D.md",
+ "summary": {
+  "languages": 38,
+  "T1_A2_beatsAllNulls": 29,
+  "T1_control_beatsAllNulls": 6,
+  "T1_clean": 24,
+  "T1_bar": "27 of 38",
+  "T3_languagesWithUsedWords": 33,
+  "T3_A2_significant": 30,
+  "T3_control_significant": 5,
+  "T3_clean": 25,
+  "T3_bar": "24 of 33",
+  "T3_A2_aboveControl": 30
+ },
+ "languages": [
+  {
+   "code": "afr",
+   "treebank": "UD_Afrikaans-AfriBooms",
+   "K": 3,
+   "heldSentences": 132,
+   "A2": {
+    "predicted": 2059,
+    "bits": 5.647,
+    "nullHashBits": [
+     6.161,
+     6.105,
+     6.006,
+     6.159,
+     6.101
+    ],
+    "nullChunkBits": 6.405,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 620,
+     "inside": 197,
+     "hits": 47,
+     "expected": 19.8,
+     "z": 7.84,
+     "significant": true,
+     "ratio": 2.37
+    }
+   },
+   "control": {
+    "predicted": 6605,
+    "bits": 4.689,
+    "nullHashBits": [
+     5.293,
+     5.241,
+     5.028,
+     5.243,
+     5.377
+    ],
+    "nullChunkBits": 3.786,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 620,
+     "inside": 1537,
+     "hits": 219,
+     "expected": 190.8,
+     "z": 2.6,
+     "significant": true,
+     "ratio": 1.15
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 2
+  },
+  {
+   "code": "bel",
+   "treebank": "UD_Belarusian-HSE",
+   "K": 3,
+   "heldSentences": 2226,
+   "A2": {
+    "predicted": 12111,
+    "bits": 7.215,
+    "nullHashBits": [
+     7.452,
+     7.474,
+     7.427,
+     7.492,
+     7.517
+    ],
+    "nullChunkBits": 7.958,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 12852,
+     "inside": 2623,
+     "hits": 455,
+     "expected": 379.7,
+     "z": 4.92,
+     "significant": true,
+     "ratio": 1.2
+    }
+   },
+   "control": {
+    "predicted": 48690,
+    "bits": 5.887,
+    "nullHashBits": [
+     6.462,
+     6.436,
+     6.553,
+     6.538,
+     6.773
+    ],
+    "nullChunkBits": 4.725,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 12852,
+     "inside": 26644,
+     "hits": 3772,
+     "expected": 3807.5,
+     "z": -0.73,
+     "significant": false,
+     "ratio": 0.99
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 22
+  },
+  {
+   "code": "cat",
+   "treebank": "UD_Catalan-AnCora",
+   "K": 4,
+   "heldSentences": 1312,
+   "A2": {
+    "predicted": 27913,
+    "bits": 5.001,
+    "nullHashBits": [
+     5.718,
+     5.847,
+     5.955,
+     5.861,
+     5.847
+    ],
+    "nullChunkBits": 4.732,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 6768,
+     "inside": 2986,
+     "hits": 938,
+     "expected": 628.3,
+     "z": 16.84,
+     "significant": true,
+     "ratio": 1.49
+    }
+   },
+   "control": {
+    "predicted": 49777,
+    "bits": 4.779,
+    "nullHashBits": [
+     5.253,
+     5.254,
+     5.274,
+     5.321,
+     5.265
+    ],
+    "nullChunkBits": 3.852,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 6768,
+     "inside": 11489,
+     "hits": 1930,
+     "expected": 1907,
+     "z": 0.7,
+     "significant": false,
+     "ratio": 1.01
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 34
+  },
+  {
+   "code": "ces",
+   "treebank": "UD_Czech-CAC",
+   "K": 4,
+   "heldSentences": 2343,
+   "A2": {
+    "predicted": 55209,
+    "bits": 4.498,
+    "nullHashBits": [
+     5.982,
+     6.003,
+     5.867,
+     5.934,
+     5.934
+    ],
+    "nullChunkBits": 4.284,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 15887,
+     "inside": 19980,
+     "hits": 4609,
+     "expected": 3039.9,
+     "z": 36.41,
+     "significant": true,
+     "ratio": 1.52
+    }
+   },
+   "control": {
+    "predicted": 57513,
+    "bits": 5.366,
+    "nullHashBits": [
+     5.961,
+     5.965,
+     5.831,
+     5.898,
+     5.894
+    ],
+    "nullChunkBits": 4.284,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 15887,
+     "inside": 28020,
+     "hits": 4463,
+     "expected": 4420.4,
+     "z": 0.85,
+     "significant": false,
+     "ratio": 1.01
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 61
+  },
+  {
+   "code": "cym",
+   "treebank": "UD_Welsh-CCG",
+   "K": 3,
+   "heldSentences": 136,
+   "A2": {
+    "predicted": 1961,
+    "bits": 5.606,
+    "nullHashBits": [
+     6.31,
+     6.417,
+     6.335,
+     6.35,
+     6.272
+    ],
+    "nullChunkBits": 6.378,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 157,
+     "inside": 127,
+     "hits": 37,
+     "expected": 19.5,
+     "z": 4.72,
+     "significant": true,
+     "ratio": 1.9
+    }
+   },
+   "control": {
+    "predicted": 3328,
+    "bits": 5.524,
+    "nullHashBits": [
+     6,
+     6.06,
+     5.989,
+     5.97,
+     5.893
+    ],
+    "nullChunkBits": 4.95,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 157,
+     "inside": 299,
+     "hits": 26,
+     "expected": 41.8,
+     "z": -2.86,
+     "significant": false,
+     "ratio": 0.62
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 1
+  },
+  {
+   "code": "dan",
+   "treebank": "UD_Danish-DDT",
+   "K": 3,
+   "heldSentences": 434,
+   "A2": {
+    "predicted": 3549,
+    "bits": 6.097,
+    "nullHashBits": [
+     6.525,
+     6.495,
+     6.48,
+     6.476,
+     6.514
+    ],
+    "nullChunkBits": 6.866,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 1732,
+     "inside": 517,
+     "hits": 92,
+     "expected": 64,
+     "z": 4.46,
+     "significant": true,
+     "ratio": 1.44
+    }
+   },
+   "control": {
+    "predicted": 9700,
+    "bits": 5.226,
+    "nullHashBits": [
+     5.723,
+     5.884,
+     5.739,
+     5.832,
+     5.802
+    ],
+    "nullChunkBits": 4.104,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 1732,
+     "inside": 3163,
+     "hits": 487,
+     "expected": 479.5,
+     "z": 0.44,
+     "significant": false,
+     "ratio": 1.02
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 4
+  },
+  {
+   "code": "eng",
+   "treebank": "UD_English-EWT",
+   "K": 4,
+   "heldSentences": 1240,
+   "A2": {
+    "predicted": 21903,
+    "bits": 4.205,
+    "nullHashBits": [
+     5.847,
+     5.879,
+     5.805,
+     5.766,
+     5.79
+    ],
+    "nullChunkBits": 4.178,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 2398,
+     "inside": 2247,
+     "hits": 1012,
+     "expected": 485.3,
+     "z": 29.9,
+     "significant": true,
+     "ratio": 2.09
+    }
+   },
+   "control": {
+    "predicted": 22497,
+    "bits": 5.202,
+    "nullHashBits": [
+     5.816,
+     5.853,
+     5.787,
+     5.743,
+     5.759
+    ],
+    "nullChunkBits": 4.178,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 2398,
+     "inside": 3416,
+     "hits": 693,
+     "expected": 673.1,
+     "z": 0.97,
+     "significant": false,
+     "ratio": 1.03
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 14
+  },
+  {
+   "code": "fao",
+   "treebank": "UD_Faroese-FarPaHC",
+   "K": 3,
+   "heldSentences": 102,
+   "A2": {
+    "predicted": 1448,
+    "bits": 4.33,
+    "nullHashBits": [
+     5.392,
+     5.483,
+     5.393,
+     5.299,
+     5.476
+    ],
+    "nullChunkBits": 5.077,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "control": {
+    "predicted": 2212,
+    "bits": 4.738,
+    "nullHashBits": [
+     5.301,
+     5.48,
+     5.271,
+     5.236,
+     5.248
+    ],
+    "nullChunkBits": 4.093,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "T1clean": true,
+   "T3used": false,
+   "T3clean": false,
+   "seconds": 1
+  },
+  {
+   "code": "fin",
+   "treebank": "UD_Finnish-TDT",
+   "K": 3,
+   "heldSentences": 1221,
+   "A2": {
+    "predicted": 3680,
+    "bits": 7.642,
+    "nullHashBits": [
+     7.719,
+     7.735,
+     7.676,
+     7.718,
+     7.724
+    ],
+    "nullChunkBits": 7.856,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 7629,
+     "inside": 866,
+     "hits": 147,
+     "expected": 99.9,
+     "z": 5.25,
+     "significant": true,
+     "ratio": 1.47
+    }
+   },
+   "control": {
+    "predicted": 30160,
+    "bits": 5.39,
+    "nullHashBits": [
+     6.275,
+     6.156,
+     6.028,
+     6.122,
+     6.129
+    ],
+    "nullChunkBits": 4.188,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 7629,
+     "inside": 18403,
+     "hits": 2230,
+     "expected": 2162.4,
+     "z": 1.62,
+     "significant": false,
+     "ratio": 1.03
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 14
+  },
+  {
+   "code": "gla",
+   "treebank": "UD_Scottish_Gaelic-ARCOSG",
+   "K": 3,
+   "heldSentences": 348,
+   "A2": {
+    "predicted": 927,
+    "bits": 6.208,
+    "nullHashBits": [
+     6.349,
+     6.371,
+     6.401,
+     6.4,
+     6.415
+    ],
+    "nullChunkBits": 6.727,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 266,
+     "inside": 13,
+     "hits": 4,
+     "expected": 0.8,
+     "z": 4.21,
+     "significant": true,
+     "ratio": 5.26
+    }
+   },
+   "control": {
+    "predicted": 5174,
+    "bits": 4.871,
+    "nullHashBits": [
+     5.165,
+     5.27,
+     5.176,
+     5.235,
+     5.102
+    ],
+    "nullChunkBits": 4.07,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 266,
+     "inside": 499,
+     "hits": 42,
+     "expected": 77.5,
+     "z": -4.61,
+     "significant": false,
+     "ratio": 0.54
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 3
+  },
+  {
+   "code": "gle",
+   "treebank": "UD_Irish-IDT",
+   "K": 3,
+   "heldSentences": 401,
+   "A2": {
+    "predicted": 2784,
+    "bits": 5.639,
+    "nullHashBits": [
+     5.817,
+     5.784,
+     5.783,
+     5.837,
+     5.751
+    ],
+    "nullChunkBits": 6.609,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 1499,
+     "inside": 173,
+     "hits": 48,
+     "expected": 24.9,
+     "z": 5.51,
+     "significant": true,
+     "ratio": 1.93
+    }
+   },
+   "control": {
+    "predicted": 14330,
+    "bits": 4.474,
+    "nullHashBits": [
+     4.82,
+     4.964,
+     4.743,
+     4.96,
+     4.86
+    ],
+    "nullChunkBits": 3.811,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 1499,
+     "inside": 3090,
+     "hits": 424,
+     "expected": 445.5,
+     "z": -1.19,
+     "significant": false,
+     "ratio": 0.95
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 5
+  },
+  {
+   "code": "glv",
+   "treebank": "UD_Manx-Cadhan",
+   "K": 3,
+   "heldSentences": 118,
+   "A2": {
+    "predicted": 540,
+    "bits": 4.583,
+    "nullHashBits": [
+     5.414,
+     5.851,
+     5.336,
+     5.44,
+     5.555
+    ],
+    "nullChunkBits": 4.875,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 11,
+     "inside": 15,
+     "hits": 3,
+     "expected": 3.8,
+     "z": -0.58,
+     "significant": false,
+     "ratio": 0.79
+    }
+   },
+   "control": {
+    "predicted": 649,
+    "bits": 5.125,
+    "nullHashBits": [
+     5.357,
+     5.711,
+     5.23,
+     5.347,
+     5.48
+    ],
+    "nullChunkBits": 4.875,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 11,
+     "inside": 18,
+     "hits": 2,
+     "expected": 2.1,
+     "z": -0.08,
+     "significant": false,
+     "ratio": 0.96
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "hat",
+   "treebank": "UD_Haitian_Creole-Adolphe",
+   "K": 3,
+   "heldSentences": 258,
+   "A2": {
+    "predicted": 2128,
+    "bits": 5.391,
+    "nullHashBits": [
+     5.891,
+     5.85,
+     5.753,
+     5.826,
+     5.745
+    ],
+    "nullChunkBits": 6.115,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 34,
+     "inside": 5,
+     "hits": 3,
+     "expected": 2.6,
+     "z": 0.63,
+     "significant": false,
+     "ratio": 1.13
+    }
+   },
+   "control": {
+    "predicted": 5220,
+    "bits": 4.805,
+    "nullHashBits": [
+     5.172,
+     5.245,
+     5.203,
+     5.15,
+     5.049
+    ],
+    "nullChunkBits": 4.094,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 34,
+     "inside": 30,
+     "hits": 17,
+     "expected": 17.2,
+     "z": -0.19,
+     "significant": false,
+     "ratio": 0.99
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 2
+  },
+  {
+   "code": "hrv",
+   "treebank": "UD_Croatian-SET",
+   "K": 4,
+   "heldSentences": 692,
+   "A2": {
+    "predicted": 19982,
+    "bits": 4.766,
+    "nullHashBits": [
+     6.044,
+     6.119,
+     5.965,
+     6.071,
+     6.05
+    ],
+    "nullChunkBits": 4.365,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 5846,
+     "inside": 8178,
+     "hits": 1652,
+     "expected": 1227.6,
+     "z": 16.02,
+     "significant": true,
+     "ratio": 1.35
+    }
+   },
+   "control": {
+    "predicted": 19663,
+    "bits": 5.411,
+    "nullHashBits": [
+     6.06,
+     6.134,
+     5.989,
+     6.092,
+     6.078
+    ],
+    "nullChunkBits": 4.365,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 5846,
+     "inside": 10189,
+     "hits": 1490,
+     "expected": 1551.1,
+     "z": -2.08,
+     "significant": false,
+     "ratio": 0.96
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 15
+  },
+  {
+   "code": "hye",
+   "treebank": "UD_Armenian-ArmTDP",
+   "K": 3,
+   "heldSentences": 434,
+   "A2": {
+    "predicted": 6481,
+    "bits": 6.264,
+    "nullHashBits": [
+     6.961,
+     7.028,
+     7.125,
+     6.977,
+     7
+    ],
+    "nullChunkBits": 7.193,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 3291,
+     "inside": 1595,
+     "hits": 493,
+     "expected": 245,
+     "z": 18.49,
+     "significant": true,
+     "ratio": 2.01
+    }
+   },
+   "control": {
+    "predicted": 14522,
+    "bits": 5.472,
+    "nullHashBits": [
+     6.081,
+     6.21,
+     6.117,
+     5.937,
+     6.196
+    ],
+    "nullChunkBits": 4.281,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 3291,
+     "inside": 7390,
+     "hits": 971,
+     "expected": 980.8,
+     "z": -0.36,
+     "significant": false,
+     "ratio": 0.99
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 6
+  },
+  {
+   "code": "ind",
+   "treebank": "UD_Indonesian-GSD",
+   "K": 3,
+   "heldSentences": 446,
+   "A2": {
+    "predicted": 3463,
+    "bits": 7.486,
+    "nullHashBits": [
+     7.765,
+     7.772,
+     7.625,
+     7.685,
+     7.8
+    ],
+    "nullChunkBits": 8.249,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 224,
+     "inside": 50,
+     "hits": 26,
+     "expected": 12.3,
+     "z": 5.08,
+     "significant": true,
+     "ratio": 2.12
+    }
+   },
+   "control": {
+    "predicted": 13729,
+    "bits": 5.287,
+    "nullHashBits": [
+     6.061,
+     6.158,
+     5.812,
+     5.855,
+     5.797
+    ],
+    "nullChunkBits": 4.076,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 224,
+     "inside": 497,
+     "hits": 56,
+     "expected": 69.5,
+     "z": -1.92,
+     "significant": false,
+     "ratio": 0.81
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 6
+  },
+  {
+   "code": "kat",
+   "treebank": "UD_Georgian-GLC",
+   "K": 3,
+   "heldSentences": 222,
+   "A2": {
+    "predicted": 1173,
+    "bits": 7.369,
+    "nullHashBits": [
+     7.55,
+     7.556,
+     7.514,
+     7.476,
+     7.522
+    ],
+    "nullChunkBits": 7.906,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 891,
+     "inside": 206,
+     "hits": 43,
+     "expected": 19.9,
+     "z": 6.18,
+     "significant": true,
+     "ratio": 2.16
+    }
+   },
+   "control": {
+    "predicted": 6157,
+    "bits": 5.431,
+    "nullHashBits": [
+     5.769,
+     6.074,
+     6.044,
+     6.026,
+     5.919
+    ],
+    "nullChunkBits": 4.668,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 891,
+     "inside": 2032,
+     "hits": 230,
+     "expected": 251.2,
+     "z": -1.59,
+     "significant": false,
+     "ratio": 0.92
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 3
+  },
+  {
+   "code": "kaz",
+   "treebank": "UD_Kazakh-KTB",
+   "K": 2,
+   "heldSentences": 4,
+   "A2": {
+    "predicted": 127,
+    "bits": 5.973,
+    "nullHashBits": [
+     6.535,
+     6.361,
+     6.255,
+     6.799,
+     6.661
+    ],
+    "nullChunkBits": 7.812,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 33,
+     "inside": 59,
+     "hits": 20,
+     "expected": 9.9,
+     "z": 3.66,
+     "significant": true,
+     "ratio": 2.01
+    }
+   },
+   "control": {
+    "predicted": 129,
+    "bits": 6.357,
+    "nullHashBits": [
+     6.66,
+     6.344,
+     6.4,
+     6.794,
+     6.8
+    ],
+    "nullChunkBits": 6.801,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 33,
+     "inside": 62,
+     "hits": 14,
+     "expected": 11,
+     "z": 1.03,
+     "significant": false,
+     "ratio": 1.27
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 0
+  },
+  {
+   "code": "kir",
+   "treebank": "UD_Kyrgyz-KTMU",
+   "K": 3,
+   "heldSentences": 131,
+   "A2": {
+    "predicted": 1358,
+    "bits": 5.182,
+    "nullHashBits": [
+     6.35,
+     6.365,
+     6.384,
+     6.361,
+     6.458
+    ],
+    "nullChunkBits": 6.068,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 596,
+     "inside": 653,
+     "hits": 165,
+     "expected": 108.1,
+     "z": 6.35,
+     "significant": true,
+     "ratio": 1.53
+    }
+   },
+   "control": {
+    "predicted": 1826,
+    "bits": 5.647,
+    "nullHashBits": [
+     6.061,
+     5.911,
+     5.913,
+     6.187,
+     6.003
+    ],
+    "nullChunkBits": 5.252,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 596,
+     "inside": 1174,
+     "hits": 150,
+     "expected": 154.4,
+     "z": -0.4,
+     "significant": false,
+     "ratio": 0.97
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 1
+  },
+  {
+   "code": "koi",
+   "treebank": "UD_Komi_Permyak-UH",
+   "K": 2,
+   "heldSentences": 4,
+   "A2": {
+    "predicted": 30,
+    "bits": 5.718,
+    "nullHashBits": [
+     5.782,
+     5.41,
+     5.526,
+     6.243,
+     5.898
+    ],
+    "nullChunkBits": 7.217,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 13,
+     "inside": 18,
+     "hits": 6,
+     "expected": 3.7,
+     "z": 2.08,
+     "significant": true,
+     "ratio": 1.63
+    }
+   },
+   "control": {
+    "predicted": 10,
+    "bits": 5.078,
+    "nullHashBits": [
+     5.557,
+     5.274,
+     5.489,
+     5.759,
+     5.639
+    ],
+    "nullChunkBits": 6.013,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 13,
+     "inside": 8,
+     "hits": 3,
+     "expected": 1.5,
+     "z": 1.73,
+     "significant": true,
+     "ratio": 2.03
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "kor",
+   "treebank": "UD_Korean-Kaist",
+   "K": 2,
+   "heldSentences": 2286,
+   "A2": {
+    "predicted": 18581,
+    "bits": 9.942,
+    "nullHashBits": [
+     11.282,
+     11.296,
+     11.187,
+     11.19,
+     11.345
+    ],
+    "nullChunkBits": 11.604,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 2286,
+     "inside": 1178,
+     "hits": 676,
+     "expected": 454,
+     "z": 14.81,
+     "significant": true,
+     "ratio": 1.49
+    }
+   },
+   "control": {
+    "predicted": 22845,
+    "bits": 10.489,
+    "nullHashBits": [
+     11.025,
+     11.054,
+     10.892,
+     10.966,
+     11.114
+    ],
+    "nullChunkBits": 9.555,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 2286,
+     "inside": 2001,
+     "hits": 712,
+     "expected": 730.2,
+     "z": -0.94,
+     "significant": false,
+     "ratio": 0.98
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 12
+  },
+  {
+   "code": "lav",
+   "treebank": "UD_Latvian-LVTB",
+   "K": 4,
+   "heldSentences": 1486,
+   "A2": {
+    "predicted": 34025,
+    "bits": 4.552,
+    "nullHashBits": [
+     5.972,
+     6.031,
+     5.81,
+     5.873,
+     5.898
+    ],
+    "nullChunkBits": 4.203,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 11703,
+     "inside": 14717,
+     "hits": 3279,
+     "expected": 2470.5,
+     "z": 22.59,
+     "significant": true,
+     "ratio": 1.33
+    }
+   },
+   "control": {
+    "predicted": 35758,
+    "bits": 5.325,
+    "nullHashBits": [
+     5.944,
+     6.004,
+     5.788,
+     5.844,
+     5.866
+    ],
+    "nullChunkBits": 4.203,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 11703,
+     "inside": 20599,
+     "hits": 3202,
+     "expected": 3187.1,
+     "z": 0.36,
+     "significant": false,
+     "ratio": 1
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 28
+  },
+  {
+   "code": "lit",
+   "treebank": "UD_Lithuanian-ALKSNIS",
+   "K": 3,
+   "heldSentences": 208,
+   "A2": {
+    "predicted": 1749,
+    "bits": 6.363,
+    "nullHashBits": [
+     6.7,
+     6.599,
+     6.557,
+     6.701,
+     6.655
+    ],
+    "nullChunkBits": 7.177,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 1478,
+     "inside": 714,
+     "hits": 142,
+     "expected": 114.8,
+     "z": 3.04,
+     "significant": true,
+     "ratio": 1.24
+    }
+   },
+   "control": {
+    "predicted": 4780,
+    "bits": 5.629,
+    "nullHashBits": [
+     6.121,
+     5.954,
+     6.023,
+     6.145,
+     6.036
+    ],
+    "nullChunkBits": 8.508,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 1478,
+     "inside": 2852,
+     "hits": 403,
+     "expected": 424.3,
+     "z": -1.24,
+     "significant": false,
+     "ratio": 0.95
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 3
+  },
+  {
+   "code": "mar",
+   "treebank": "UD_Marathi-CMUPAN",
+   "K": 3,
+   "heldSentences": 761,
+   "A2": {
+    "predicted": 6947,
+    "bits": 5.984,
+    "nullHashBits": [
+     6.812,
+     6.76,
+     6.824,
+     6.755,
+     6.784
+    ],
+    "nullChunkBits": 6.76,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 2992,
+     "inside": 1734,
+     "hits": 618,
+     "expected": 258.2,
+     "z": 24.73,
+     "significant": true,
+     "ratio": 2.39
+    }
+   },
+   "control": {
+    "predicted": 14054,
+    "bits": 5.604,
+    "nullHashBits": [
+     6.271,
+     6.177,
+     6.159,
+     6.168,
+     6.246
+    ],
+    "nullChunkBits": 4.515,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 2992,
+     "inside": 6230,
+     "hits": 868,
+     "expected": 875.6,
+     "z": -0.28,
+     "significant": false,
+     "ratio": 0.99
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 7
+  },
+  {
+   "code": "mlt",
+   "treebank": "UD_Maltese-MUDT",
+   "K": 3,
+   "heldSentences": 110,
+   "A2": {
+    "predicted": 2525,
+    "bits": 5.617,
+    "nullHashBits": [
+     6.512,
+     6.452,
+     6.465,
+     6.552,
+     6.446
+    ],
+    "nullChunkBits": 6.377,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "control": {
+    "predicted": 3544,
+    "bits": 5.719,
+    "nullHashBits": [
+     6.185,
+     6.221,
+     6.291,
+     6.363,
+     6.321
+    ],
+    "nullChunkBits": 5.442,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "T1clean": true,
+   "T3used": false,
+   "T3clean": false,
+   "seconds": 1
+  },
+  {
+   "code": "nds",
+   "treebank": "UD_Low_Saxon-LSDC",
+   "K": 3,
+   "heldSentences": 50,
+   "A2": {
+    "predicted": 1138,
+    "bits": 5.342,
+    "nullHashBits": [
+     6.29,
+     6.457,
+     6.258,
+     6.24,
+     6.345
+    ],
+    "nullChunkBits": 5.599,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 205,
+     "inside": 193,
+     "hits": 62,
+     "expected": 39.9,
+     "z": 4.32,
+     "significant": true,
+     "ratio": 1.55
+    }
+   },
+   "control": {
+    "predicted": 1159,
+    "bits": 5.857,
+    "nullHashBits": [
+     6.29,
+     6.461,
+     6.258,
+     6.24,
+     6.345
+    ],
+    "nullChunkBits": 5.599,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 205,
+     "inside": 265,
+     "hits": 61,
+     "expected": 58.5,
+     "z": 0.41,
+     "significant": false,
+     "ratio": 1.04
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 0
+  },
+  {
+   "code": "nld",
+   "treebank": "UD_Dutch-LassySmall",
+   "K": 4,
+   "heldSentences": 1363,
+   "A2": {
+    "predicted": 28927,
+    "bits": 4.369,
+    "nullHashBits": [
+     5.96,
+     5.837,
+     5.826,
+     5.831,
+     5.714
+    ],
+    "nullChunkBits": 4.387,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 3787,
+     "inside": 4103,
+     "hits": 1098,
+     "expected": 570.1,
+     "z": 25.59,
+     "significant": true,
+     "ratio": 1.93
+    }
+   },
+   "control": {
+    "predicted": 36021,
+    "bits": 5.01,
+    "nullHashBits": [
+     5.64,
+     5.566,
+     5.615,
+     5.63,
+     5.506
+    ],
+    "nullChunkBits": 3.913,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 3787,
+     "inside": 8174,
+     "hits": 1098,
+     "expected": 1094.5,
+     "z": 0.12,
+     "significant": false,
+     "ratio": 1
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 20
+  },
+  {
+   "code": "pcm",
+   "treebank": "UD_Naija-NSC",
+   "K": 4,
+   "heldSentences": 719,
+   "A2": {
+    "predicted": 10751,
+    "bits": 4.157,
+    "nullHashBits": [
+     5.67,
+     5.652,
+     5.561,
+     5.559,
+     5.61
+    ],
+    "nullChunkBits": 8.126,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 335,
+     "inside": 325,
+     "hits": 121,
+     "expected": 65,
+     "z": 8.61,
+     "significant": true,
+     "ratio": 1.86
+    }
+   },
+   "control": {
+    "predicted": 9031,
+    "bits": 5.314,
+    "nullHashBits": [
+     5.812,
+     5.821,
+     5.708,
+     5.686,
+     5.803
+    ],
+    "nullChunkBits": 4.301,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 335,
+     "inside": 419,
+     "hits": 94,
+     "expected": 82.2,
+     "z": 1.6,
+     "significant": false,
+     "ratio": 1.14
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 4
+  },
+  {
+   "code": "ron",
+   "treebank": "UD_Romanian-Nonstandard",
+   "K": 4,
+   "heldSentences": 2413,
+   "A2": {
+    "predicted": 42434,
+    "bits": 4.847,
+    "nullHashBits": [
+     5.911,
+     5.942,
+     5.975,
+     5.903,
+     5.872
+    ],
+    "nullChunkBits": 4.567,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 14084,
+     "inside": 8274,
+     "hits": 2509,
+     "expected": 1723.6,
+     "z": 22.9,
+     "significant": true,
+     "ratio": 1.46
+    }
+   },
+   "control": {
+    "predicted": 58758,
+    "bits": 5.128,
+    "nullHashBits": [
+     5.692,
+     5.681,
+     5.682,
+     5.64,
+     5.56
+    ],
+    "nullChunkBits": 4.075,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 14084,
+     "inside": 20485,
+     "hits": 4139,
+     "expected": 3893.8,
+     "z": 4.7,
+     "significant": true,
+     "ratio": 1.06
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 38
+  },
+  {
+   "code": "san",
+   "treebank": "UD_Sanskrit-Vedic",
+   "K": 4,
+   "heldSentences": 2137,
+   "A2": {
+    "predicted": 21274,
+    "bits": 4.096,
+    "nullHashBits": [
+     4.975,
+     4.9,
+     4.913,
+     4.894,
+     4.92
+    ],
+    "nullChunkBits": 3.671,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 9452,
+     "inside": 10671,
+     "hits": 1951,
+     "expected": 1580.6,
+     "z": 10.72,
+     "significant": true,
+     "ratio": 1.23
+    }
+   },
+   "control": {
+    "predicted": 23955,
+    "bits": 4.587,
+    "nullHashBits": [
+     4.917,
+     4.876,
+     4.852,
+     4.871,
+     4.857
+    ],
+    "nullChunkBits": 3.671,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 9452,
+     "inside": 15644,
+     "hits": 2604,
+     "expected": 2549.6,
+     "z": 1.28,
+     "significant": false,
+     "ratio": 1.02
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 18
+  },
+  {
+   "code": "slk",
+   "treebank": "UD_Slovak-SNK",
+   "K": 3,
+   "heldSentences": 821,
+   "A2": {
+    "predicted": 4328,
+    "bits": 6.512,
+    "nullHashBits": [
+     6.995,
+     6.99,
+     6.918,
+     6.881,
+     6.929
+    ],
+    "nullChunkBits": 7.272,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 2459,
+     "inside": 1487,
+     "hits": 321,
+     "expected": 251,
+     "z": 5.68,
+     "significant": true,
+     "ratio": 1.28
+    }
+   },
+   "control": {
+    "predicted": 8744,
+    "bits": 6.027,
+    "nullHashBits": [
+     6.536,
+     6.489,
+     6.409,
+     6.348,
+     6.409
+    ],
+    "nullChunkBits": 5.448,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 2459,
+     "inside": 4169,
+     "hits": 734,
+     "expected": 699.5,
+     "z": 1.69,
+     "significant": true,
+     "ratio": 1.05
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 5
+  },
+  {
+   "code": "slv",
+   "treebank": "UD_Slovenian-SSJ",
+   "K": 4,
+   "heldSentences": 1091,
+   "A2": {
+    "predicted": 19896,
+    "bits": 4.801,
+    "nullHashBits": [
+     6.052,
+     6.114,
+     6.033,
+     6.034,
+     6.004
+    ],
+    "nullChunkBits": 4.392,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 5951,
+     "inside": 7550,
+     "hits": 1541,
+     "expected": 1212.2,
+     "z": 12.43,
+     "significant": true,
+     "ratio": 1.27
+    }
+   },
+   "control": {
+    "predicted": 20653,
+    "bits": 5.419,
+    "nullHashBits": [
+     6.041,
+     6.101,
+     6.018,
+     6.023,
+     6.005
+    ],
+    "nullChunkBits": 4.392,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 5951,
+     "inside": 10429,
+     "hits": 1638,
+     "expected": 1664.4,
+     "z": -0.86,
+     "significant": false,
+     "ratio": 0.98
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 20
+  },
+  {
+   "code": "sms",
+   "treebank": "UD_Skolt_Sami-Giellagas",
+   "K": 2,
+   "heldSentences": 2,
+   "A2": {
+    "predicted": 24,
+    "bits": 6.044,
+    "nullHashBits": [
+     6.821,
+     6.922,
+     6.64,
+     6.832,
+     6.773
+    ],
+    "nullChunkBits": 7.279,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 4,
+     "inside": 8,
+     "hits": 2,
+     "expected": 1.5,
+     "z": 0.58,
+     "significant": false,
+     "ratio": 1.33
+    }
+   },
+   "control": {
+    "predicted": 18,
+    "bits": 6.057,
+    "nullHashBits": [
+     6.533,
+     6.584,
+     6.606,
+     6.639,
+     6.545
+    ],
+    "nullChunkBits": 6.995,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 4,
+     "inside": 7,
+     "hits": 1,
+     "expected": 0.8,
+     "z": 0.38,
+     "significant": false,
+     "ratio": 1.33
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "tel",
+   "treebank": "UD_Telugu-MTG",
+   "K": 3,
+   "heldSentences": 106,
+   "A2": {
+    "predicted": 574,
+    "bits": 4.856,
+    "nullHashBits": [
+     5.918,
+     6.119,
+     5.823,
+     6.134,
+     6.318
+    ],
+    "nullChunkBits": 5.467,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "control": {
+    "predicted": 419,
+    "bits": 5.81,
+    "nullHashBits": [
+     5.982,
+     6.22,
+     5.88,
+     6.303,
+     6.435
+    ],
+    "nullChunkBits": 5.928,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "T1clean": false,
+   "T3used": false,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "tha",
+   "treebank": "UD_Thai-TUD",
+   "K": 3,
+   "heldSentences": 291,
+   "A2": {
+    "predicted": 6500,
+    "bits": 3.845,
+    "nullHashBits": [
+     6.231,
+     6.124,
+     6.167,
+     6.251,
+     6.327
+    ],
+    "nullChunkBits": 5.153,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "control": {
+    "predicted": 6915,
+    "bits": 5.596,
+    "nullHashBits": [
+     6.198,
+     6.089,
+     6.149,
+     6.184,
+     6.279
+    ],
+    "nullChunkBits": 5.153,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "T1clean": true,
+   "T3used": false,
+   "T3clean": false,
+   "seconds": 6
+  },
+  {
+   "code": "wol",
+   "treebank": "UD_Wolof-WTB",
+   "K": 3,
+   "heldSentences": 119,
+   "A2": {
+    "predicted": 2359,
+    "bits": 5.381,
+    "nullHashBits": [
+     6.464,
+     6.545,
+     6.415,
+     6.435,
+     6.413
+    ],
+    "nullChunkBits": 5.659,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 235,
+     "inside": 239,
+     "hits": 93,
+     "expected": 54.4,
+     "z": 7.18,
+     "significant": true,
+     "ratio": 1.71
+    }
+   },
+   "control": {
+    "predicted": 2479,
+    "bits": 5.882,
+    "nullHashBits": [
+     6.439,
+     6.501,
+     6.401,
+     6.392,
+     6.368
+    ],
+    "nullChunkBits": 5.659,
+    "beatsAllNulls": false,
+    "T3": {
+     "wordsUsed": 235,
+     "inside": 319,
+     "hits": 45,
+     "expected": 58.9,
+     "z": -2.38,
+     "significant": false,
+     "ratio": 0.76
+    }
+   },
+   "T1clean": true,
+   "T3used": true,
+   "T3clean": true,
+   "seconds": 2
+  },
+  {
+   "code": "wuu",
+   "treebank": "UD_Shanghainese-ShUD",
+   "K": 2,
+   "heldSentences": 79,
+   "A2": {
+    "predicted": 156,
+    "bits": 10.482,
+    "nullHashBits": [
+     11.746,
+     11.778,
+     11.298,
+     11.813,
+     11.697
+    ],
+    "nullChunkBits": 12.088,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "control": {
+    "predicted": 55,
+    "bits": 10.896,
+    "nullHashBits": [
+     11.488,
+     11.173,
+     11.161,
+     11.342,
+     11.298
+    ],
+    "nullChunkBits": 10.911,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 0,
+     "inside": 0,
+     "hits": 0,
+     "expected": 0,
+     "z": 0,
+     "significant": false,
+     "ratio": null
+    }
+   },
+   "T1clean": false,
+   "T3used": false,
+   "T3clean": false,
+   "seconds": 0
+  },
+  {
+   "code": "ydd",
+   "treebank": "UD_Yiddish-YiTB",
+   "K": 3,
+   "heldSentences": 206,
+   "A2": {
+    "predicted": 1788,
+    "bits": 4.184,
+    "nullHashBits": [
+     5.514,
+     5.695,
+     5.697,
+     5.617,
+     5.46
+    ],
+    "nullChunkBits": 7.639,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 284,
+     "inside": 323,
+     "hits": 88,
+     "expected": 59.3,
+     "z": 4.6,
+     "significant": true,
+     "ratio": 1.48
+    }
+   },
+   "control": {
+    "predicted": 1677,
+    "bits": 5.02,
+    "nullHashBits": [
+     5.45,
+     5.701,
+     5.733,
+     5.659,
+     5.404
+    ],
+    "nullChunkBits": 7.906,
+    "beatsAllNulls": true,
+    "T3": {
+     "wordsUsed": 284,
+     "inside": 357,
+     "hits": 91,
+     "expected": 78.1,
+     "z": 1.86,
+     "significant": true,
+     "ratio": 1.17
+    }
+   },
+   "T1clean": false,
+   "T3used": true,
+   "T3clean": false,
+   "seconds": 1
+  }
+ ]
+}
