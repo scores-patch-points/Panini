@@ -1,0 +1,607 @@
+{
+ "schema": "SupportAux@1",
+ "source": "Universal Dependencies treebanks (counts only), see each language's treebanks",
+ "rule": "negated-only and question-only uses each outnumber plain uses beyond chance (Wilson 95%)",
+ "exploratory": true,
+ "languages": {
+  "abk": {
+   "treebanks": [
+    "UD_Abkhaz-AbNC"
+   ],
+   "support": {}
+  },
+  "afr": {
+   "treebanks": [
+    "UD_Afrikaans-AfriBooms"
+   ],
+   "support": {}
+  },
+  "aii": {
+   "treebanks": [
+    "UD_Assyrian-AS"
+   ],
+   "support": {}
+  },
+  "arb": {
+   "treebanks": [
+    "UD_Arabic-NYUAD",
+    "UD_Arabic-PUD"
+   ],
+   "support": {}
+  },
+  "auv": {
+   "treebanks": [
+    "UD_Occitan-TTB"
+   ],
+   "support": {}
+  },
+  "bam": {
+   "treebanks": [
+    "UD_Bambara-CRB"
+   ],
+   "support": {}
+  },
+  "bel": {
+   "treebanks": [
+    "UD_Belarusian-HSE"
+   ],
+   "support": {}
+  },
+  "ben": {
+   "treebanks": [
+    "UD_Bengali-BRU"
+   ],
+   "support": {}
+  },
+  "bho": {
+   "treebanks": [
+    "UD_Bhojpuri-BHTB"
+   ],
+   "support": {}
+  },
+  "bre": {
+   "treebanks": [
+    "UD_Breton-KEB"
+   ],
+   "support": {}
+  },
+  "bul": {
+   "treebanks": [
+    "UD_Bulgarian-BTB"
+   ],
+   "support": {}
+  },
+  "cat": {
+   "treebanks": [
+    "UD_Catalan-AnCora"
+   ],
+   "support": {}
+  },
+  "ceb": {
+   "treebanks": [
+    "UD_Cebuano-GJA"
+   ],
+   "support": {}
+  },
+  "ces": {
+   "treebanks": [
+    "UD_Czech-CAC",
+    "UD_Czech-PUD"
+   ],
+   "support": {}
+  },
+  "cmn": {
+   "treebanks": [
+    "UD_Chinese-GSD",
+    "UD_Chinese-PUD"
+   ],
+   "support": {}
+  },
+  "cym": {
+   "treebanks": [
+    "UD_Welsh-CCG"
+   ],
+   "support": {}
+  },
+  "dan": {
+   "treebanks": [
+    "UD_Danish-DDT"
+   ],
+   "support": {}
+  },
+  "eng": {
+   "treebanks": [
+    "UD_English-CHILDES",
+    "UD_English-EWT",
+    "UD_English-GUM",
+    "UD_English-PUD"
+   ],
+   "support": {
+    "do": {
+     "plain": 227,
+     "neg": 1223,
+     "question": 372,
+     "both": 59
+    }
+   }
+  },
+  "epo": {
+   "treebanks": [
+    "UD_Esperanto-Prago"
+   ],
+   "support": {}
+  },
+  "est": {
+   "treebanks": [
+    "UD_Estonian-EDT"
+   ],
+   "support": {}
+  },
+  "eus": {
+   "treebanks": [
+    "UD_Basque-BDT"
+   ],
+   "support": {}
+  },
+  "fao": {
+   "treebanks": [
+    "UD_Faroese-FarPaHC"
+   ],
+   "support": {}
+  },
+  "fin": {
+   "treebanks": [
+    "UD_Finnish-PUD",
+    "UD_Finnish-TDT"
+   ],
+   "support": {}
+  },
+  "fra": {
+   "treebanks": [
+    "UD_French-FTB",
+    "UD_French-PUD"
+   ],
+   "support": {}
+  },
+  "gla": {
+   "treebanks": [
+    "UD_Scottish_Gaelic-ARCOSG"
+   ],
+   "support": {}
+  },
+  "gle": {
+   "treebanks": [
+    "UD_Irish-IDT"
+   ],
+   "support": {}
+  },
+  "glg": {
+   "treebanks": [
+    "UD_Galician-CTG",
+    "UD_Galician-PUD"
+   ],
+   "support": {}
+  },
+  "glv": {
+   "treebanks": [
+    "UD_Manx-Cadhan"
+   ],
+   "support": {}
+  },
+  "gsw": {
+   "treebanks": [
+    "UD_Alemannic-DIVITAL"
+   ],
+   "support": {}
+  },
+  "gug": {
+   "treebanks": [
+    "UD_Guarani-OldTuDeT"
+   ],
+   "support": {}
+  },
+  "guj": {
+   "treebanks": [
+    "UD_Gujarati-GujTB"
+   ],
+   "support": {}
+  },
+  "hat": {
+   "treebanks": [
+    "UD_Haitian_Creole-Adolphe"
+   ],
+   "support": {}
+  },
+  "hau": {
+   "treebanks": [
+    "UD_Hausa-NorthernAutogramm"
+   ],
+   "support": {}
+  },
+  "heb": {
+   "treebanks": [
+    "UD_Hebrew-HTB"
+   ],
+   "support": {}
+  },
+  "hin": {
+   "treebanks": [
+    "UD_Hindi-HDTB",
+    "UD_Hindi-PUD"
+   ],
+   "support": {}
+  },
+  "hrv": {
+   "treebanks": [
+    "UD_Croatian-SET"
+   ],
+   "support": {}
+  },
+  "hsb": {
+   "treebanks": [
+    "UD_Upper_Sorbian-UFAL"
+   ],
+   "support": {}
+  },
+  "hun": {
+   "treebanks": [
+    "UD_Hungarian-Szeged"
+   ],
+   "support": {}
+  },
+  "hye": {
+   "treebanks": [
+    "UD_Armenian-ArmTDP"
+   ],
+   "support": {}
+  },
+  "ind": {
+   "treebanks": [
+    "UD_Indonesian-GSD",
+    "UD_Indonesian-PUD"
+   ],
+   "support": {}
+  },
+  "isl": {
+   "treebanks": [
+    "UD_Icelandic-GC",
+    "UD_Icelandic-PUD"
+   ],
+   "support": {}
+  },
+  "ita": {
+   "treebanks": [
+    "UD_Italian-ISDT",
+    "UD_Italian-PUD"
+   ],
+   "support": {}
+  },
+  "jav": {
+   "treebanks": [
+    "UD_Javanese-CSUI"
+   ],
+   "support": {}
+  },
+  "jpn": {
+   "treebanks": [
+    "UD_Japanese-BCCWJ",
+    "UD_Japanese-PUD"
+   ],
+   "support": {}
+  },
+  "kat": {
+   "treebanks": [
+    "UD_Georgian-GLC"
+   ],
+   "support": {}
+  },
+  "kaz": {
+   "treebanks": [
+    "UD_Kazakh-KTB"
+   ],
+   "support": {}
+  },
+  "kir": {
+   "treebanks": [
+    "UD_Kyrgyz-KTMU"
+   ],
+   "support": {}
+  },
+  "koi": {
+   "treebanks": [
+    "UD_Komi_Permyak-UH"
+   ],
+   "support": {}
+  },
+  "kor": {
+   "treebanks": [
+    "UD_Korean-Kaist",
+    "UD_Korean-PUD"
+   ],
+   "support": {}
+  },
+  "krl": {
+   "treebanks": [
+    "UD_Karelian-KKPP"
+   ],
+   "support": {}
+  },
+  "lat": {
+   "treebanks": [
+    "UD_Latin-ITTB"
+   ],
+   "support": {}
+  },
+  "lav": {
+   "treebanks": [
+    "UD_Latvian-LVTB"
+   ],
+   "support": {}
+  },
+  "lij": {
+   "treebanks": [
+    "UD_Ligurian-GLT"
+   ],
+   "support": {}
+  },
+  "lit": {
+   "treebanks": [
+    "UD_Lithuanian-ALKSNIS"
+   ],
+   "support": {}
+  },
+  "ltz": {
+   "treebanks": [
+    "UD_Luxembourgish-LuxBank"
+   ],
+   "support": {}
+  },
+  "mal": {
+   "treebanks": [
+    "UD_Malayalam-UFAL"
+   ],
+   "support": {}
+  },
+  "mar": {
+   "treebanks": [
+    "UD_Marathi-CMUPAN"
+   ],
+   "support": {}
+  },
+  "mkd": {
+   "treebanks": [
+    "UD_Macedonian-MTB"
+   ],
+   "support": {}
+  },
+  "mlt": {
+   "treebanks": [
+    "UD_Maltese-MUDT"
+   ],
+   "support": {}
+  },
+  "nds": {
+   "treebanks": [
+    "UD_Low_Saxon-LSDC"
+   ],
+   "support": {}
+  },
+  "nep": {
+   "treebanks": [
+    "UD_Nepali-BK"
+   ],
+   "support": {}
+  },
+  "nld": {
+   "treebanks": [
+    "UD_Dutch-LassySmall"
+   ],
+   "support": {}
+  },
+  "pan": {
+   "treebanks": [
+    "UD_Punjabi-DYZ"
+   ],
+   "support": {}
+  },
+  "pbu": {
+   "treebanks": [
+    "UD_Pashto-Sikaram"
+   ],
+   "support": {}
+  },
+  "pcm": {
+   "treebanks": [
+    "UD_Naija-NSC"
+   ],
+   "support": {}
+  },
+  "pes": {
+   "treebanks": [
+    "UD_Persian-Seraji"
+   ],
+   "support": {}
+  },
+  "pol": {
+   "treebanks": [
+    "UD_Polish-PDB",
+    "UD_Polish-PUD"
+   ],
+   "support": {}
+  },
+  "quc": {
+   "treebanks": [
+    "UD_Kiche-IU"
+   ],
+   "support": {}
+  },
+  "ron": {
+   "treebanks": [
+    "UD_Romanian-Nonstandard"
+   ],
+   "support": {}
+  },
+  "rus": {
+   "treebanks": [
+    "UD_Russian-PUD",
+    "UD_Russian-Taiga"
+   ],
+   "support": {}
+  },
+  "sah": {
+   "treebanks": [
+    "UD_Yakut-YKTDT"
+   ],
+   "support": {}
+  },
+  "san": {
+   "treebanks": [
+    "UD_Sanskrit-Vedic"
+   ],
+   "support": {}
+  },
+  "sin": {
+   "treebanks": [
+    "UD_Sinhala-STB"
+   ],
+   "support": {}
+  },
+  "slk": {
+   "treebanks": [
+    "UD_Slovak-SNK"
+   ],
+   "support": {}
+  },
+  "slv": {
+   "treebanks": [
+    "UD_Slovenian-SSJ"
+   ],
+   "support": {}
+  },
+  "sms": {
+   "treebanks": [
+    "UD_Skolt_Sami-Giellagas"
+   ],
+   "support": {}
+  },
+  "spa": {
+   "treebanks": [
+    "UD_Spanish-AnCora",
+    "UD_Spanish-PUD"
+   ],
+   "support": {}
+  },
+  "swe": {
+   "treebanks": [
+    "UD_Swedish-LinES",
+    "UD_Swedish-PUD"
+   ],
+   "support": {}
+  },
+  "tam": {
+   "treebanks": [
+    "UD_Tamil-TTB"
+   ],
+   "support": {}
+  },
+  "tat": {
+   "treebanks": [
+    "UD_Tatar-NMCTT"
+   ],
+   "support": {}
+  },
+  "tel": {
+   "treebanks": [
+    "UD_Telugu-MTG"
+   ],
+   "support": {}
+  },
+  "tgl": {
+   "treebanks": [
+    "UD_Tagalog-TRG"
+   ],
+   "support": {}
+  },
+  "tha": {
+   "treebanks": [
+    "UD_Thai-PUD",
+    "UD_Thai-TUD"
+   ],
+   "support": {}
+  },
+  "tsn": {
+   "treebanks": [
+    "UD_Tswana-Popapolelo"
+   ],
+   "support": {}
+  },
+  "tur": {
+   "treebanks": [
+    "UD_Turkish-BOUN",
+    "UD_Turkish-Kenet",
+    "UD_Turkish-PUD"
+   ],
+   "support": {}
+  },
+  "ukr": {
+   "treebanks": [
+    "UD_Ukrainian-IU"
+   ],
+   "support": {}
+  },
+  "urd": {
+   "treebanks": [
+    "UD_Urdu-UDTB"
+   ],
+   "support": {}
+  },
+  "vep": {
+   "treebanks": [
+    "UD_Veps-VWT"
+   ],
+   "support": {}
+  },
+  "vie": {
+   "treebanks": [
+    "UD_Vietnamese-TueCL"
+   ],
+   "support": {}
+  },
+  "wol": {
+   "treebanks": [
+    "UD_Wolof-WTB"
+   ],
+   "support": {}
+  },
+  "wuu": {
+   "treebanks": [
+    "UD_Shanghainese-ShUD"
+   ],
+   "support": {}
+  },
+  "ydd": {
+   "treebanks": [
+    "UD_Yiddish-YiTB"
+   ],
+   "support": {}
+  },
+  "yor": {
+   "treebanks": [
+    "UD_Yoruba-YTB"
+   ],
+   "support": {}
+  },
+  "yrk": {
+   "treebanks": [
+    "UD_Nenets-Tundra"
+   ],
+   "support": {}
+  },
+  "yue": {
+   "treebanks": [
+    "UD_Cantonese-HK"
+   ],
+   "support": {}
+  }
+ }
+}
