@@ -13,5 +13,8 @@ const put = (what, body) => work(process.env.PHAROS_REPO, { writer: "claude.pani
 let r; try { r = await readLayers(readFileSync(file, "utf8"), { language }); }
 catch (e) { const id = put("panini.read.refused", { language, reason: String(e.message).slice(0, 300) }); console.error(`refused (${id}): ${e.message}`); process.exit(1); }
 const s = summary(r), id = put(r.sentences.length ? "panini.read.layers" : "panini.read.refused", s);
+// each pronoun proposal is a trace of its own, where another repo's agent can take it up: addresses and scores, no text. CON·Figure: a link, not yet a belief.
+const { record } = await import(pathToFileURL(join(process.env.PHAROS_REPO, "lib/gate.mjs")).href);
+const proposals = (r.discourse?.pronounProposals ?? []).map((p, i) => record(process.env.PHAROS_REPO, { door: "panini:anaphora", cell: "CON·Figure", kind: "coref.proposal", writer: "panini.reader", addr: `sha256:${r.textSha256}#s${p.from.sentence}t${p.from.id}`, body: { ...p, language: r.language, giver: r.discourse.cueGiver?.giver ?? null, status: "proposed" }, pharosDir: log, chatterDir: join(log, "chatter") })?.id ?? null);
 if (i > 0) writeFileSync(process.argv[i + 1], JSON.stringify(r, null, 1));
-console.log(JSON.stringify({ pharosEntry: id, ...s }, null, 1));
+console.log(JSON.stringify({ pharosEntry: id, proposalEntries: proposals.length, ...s }, null, 1));
