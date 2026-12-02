@@ -13,7 +13,7 @@
 | Three-stage chain (khora → janus → penelope through the log) | `Panini/chain/chain.mjs` (committed locally); stand-ins `observe.mjs`, `clauses.mjs`, `penelope/` in `beliefs-build` outside git | khora now holds the exact text (NUL·Ground) and the correction lands; move the stand-ins into their repos |
 | Commons rule `domains` in the shared Panini log | **in force** (opencode assented). `panini.reader` was warned once as outside the boundary; **its next such write will be refused**, so `reading/read.mjs` pronoun proposals will fail until a new rule of this name admits it in Structure | `panini-pharos/commons/commons-cli.mjs <writer> status` |
 | Reader move into Panini | plan only (`MOVE-PLAN.md`); sent to "Work assessment and gaps" | waiting |
-| Panini local commits | not pushed since `852d139` (includes preregistrations, results, anaphora swap, this register) | push needs the owner's yes after the privacy check |
+| Panini commits | pushed through `23973d2` (2026-12-02). Commit as `Claude <noreply@anthropic.com>`, author and committer: the machine's git default is a personal address | each push needs the owner's yes after the privacy check, which must read commit authors too |
 
 ## 1. What stands
 | slot | what | measured |
