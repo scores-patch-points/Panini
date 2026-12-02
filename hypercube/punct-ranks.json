@@ -1,0 +1,49 @@
+{
+ "schema": "PunctRanks@1",
+ "frozen": "2026-12-02",
+ "prereg": "hypercube/PREREG-PUNCTUATION.md",
+ "note": "Which punctuation marks count as a break of which strength: strong (a full stop or its equivalents inside a sentence), medium (semicolon, colon, dash), weak (comma). A closed table written by me from the conventional functions of the marks; marks not listed (brackets, quotes, apostrophes, hyphens, slashes) are ignored. Not checked by the owner.",
+ "ranks": {
+  "strong": 1,
+  "medium": 2,
+  "weak": 3
+ },
+ "marks": {
+  "strong": [
+   ".",
+   "!",
+   "?",
+   "…",
+   "。",
+   "！",
+   "？",
+   "।",
+   "॥",
+   "۔",
+   "؟",
+   "։",
+   "᠃"
+  ],
+  "medium": [
+   ";",
+   "；",
+   ":",
+   "：",
+   "؛",
+   "—",
+   "–",
+   "―",
+   "‒",
+   "⁏"
+  ],
+  "weak": [
+   ",",
+   "，",
+   "、",
+   "،",
+   "՝",
+   "﹐",
+   "､"
+  ]
+ }
+}
