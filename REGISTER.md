@@ -27,6 +27,8 @@
 | layered read | `reading/layers.mjs`, `CANON.md` | tests pass |
 | log governance | `commons.mjs` in pharos branch `work-log` (5b1af6d, local) | 121 tests pass; first real violation caught |
 
+| words | codec mix, no declared language (`reading/codec-mix.mjs`): spa eng por cat ita deu on an unannounced spa/eng/por stream, 5,742 words (exploratory) | word alone 75.3%; power-law history 86.6%; sticky with counted switch rate 94.0% (first word after a switch 76.0 vs 82.0 alone); whole sentence, looking ahead 99.4% |
+
 ## 2. Dead ends and traps (do not repeat without new evidence)
 | id | tried | outcome | why, and what would justify retrying |
 |---|---|---|---|
@@ -46,6 +48,9 @@
 | D14 | Apertium disambiguation rules as a linker | rules that link words found in Ancient Greek only; function tags in 20 | untested for coverage or accuracy |
 
 | D15 | Expecting analysers to hand over a full morpheme cut | Apertium output is dictionary form + tags, no boundary; its dictionaries file a stem and an ending (perr|os, cant|aríamos), the ending still holding several morphemes | a segmenting analyser, or splitting endings against paradigms |
+
+| D16 | French in the codec mix | the only French train file on disk (FTB) has no words | needs a French treebank with text |
+| D17 | `codec-fold.mjs` (surprise over codecs, on main) | built but the canonical read still uses the language gate | wiring it into the read is the open step |
 
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
