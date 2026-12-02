@@ -4,6 +4,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
+import { gridOf } from "./cube-parse.mjs";
 export const SCHEMA = "PaniniLayers@1";
 export const WORKING_LAYERS = Object.freeze(["morpheme", "word", "phrase", "clause", "sentence", "discourse"]); // a working list; the number of layers is open (CANON.md)
 const CLAUSE_REL = new Set(["root", "ccomp", "xcomp", "csubj", "advcl", "acl", "parataxis"]);
@@ -44,7 +45,10 @@ export async function readLayers(text, { language }) {
     { gap: "no_morpheme_cut", detail: "word parts are not cut; the morpheme layer carries the reader's features, lemma and relation subtype", from: "panini" },
     pronounProposals.length ? { gap: "pronouns_partial", detail: "only what the read's presence rung binds (third-person singular, he/she class); nouns that refer to the same thing are not linked", from: "panini" } : { gap: "no_pronoun_binding", detail: w.skipped ? `the read bound no pronoun (read skipped: ${w.skipped})` : "the read bound no pronoun in this text", from: "panini" },
     ...(lang === "eng" ? [] : [{ gap: "no_apposition_links", detail: "the apposition binder reads English only", from: "panini" }])];
-  return { ...base, parseBy: w.parseBy ?? null, sentences, discourse, gaps };
+  // THE SAME PARSE, PLACED IN THE HYPERCUBE: which words witness which operator at which layer (cube-parse.mjs). Grain is a named gap.
+  const cube = gridOf(w.eot.map((e) => { const l = e.surface.lines.map((x) => x.split("\t")); return { toks: rowsFromLines(e.surface.lines), mwt: l.filter((c) => /^\d+-\d+$/.test(c[0])).length, empty: l.filter((c) => /^\d+\.\d+$/.test(c[0])).length, newdoc: false }; }), { stem: lang, karakaRows }); // regex-ok: CoNLL-U line ids
+  gaps.push({ ...cube.grain, from: "panini" });
+  return { ...base, parseBy: w.parseBy ?? null, sentences, discourse, cube, gaps };
 }
 /** counts and gaps only (no text): what goes into the shared log */
-export const summary = (r) => ({ schema: r.schema, textSha256: r.textSha256, language: r.language, sentences: r.sentences.length, counts: Object.fromEntries(["morpheme", "word", "phrase", "clause", "roles"].map((k) => [k, r.sentences.reduce((a, s) => a + s[k].length, 0)])), discourse: r.discourse ? { pronouns: r.discourse.pronouns.length, pronounProposals: r.discourse.pronounProposals.length, appositionLinks: r.discourse.appositionLinks.length } : null, gaps: [...new Set([...r.gaps, ...r.sentences.flatMap((s) => s.gaps)].map((g) => g.gap))] });
+export const summary = (r) => ({ cubeCellsWitnessed: r.cube ? r.cube.cells.filter((c) => c.witnesses > 0).length : 0, schema: r.schema, textSha256: r.textSha256, language: r.language, sentences: r.sentences.length, counts: Object.fromEntries(["morpheme", "word", "phrase", "clause", "roles"].map((k) => [k, r.sentences.reduce((a, s) => a + s[k].length, 0)])), discourse: r.discourse ? { pronouns: r.discourse.pronouns.length, pronounProposals: r.discourse.pronounProposals.length, appositionLinks: r.discourse.appositionLinks.length } : null, gaps: [...new Set([...r.gaps, ...r.sentences.flatMap((s) => s.gaps)].map((g) => g.gap))] });
