@@ -1,0 +1,149 @@
+{
+ "schema": "PiecesCheck@1",
+ "at": "2026-12-02",
+ "behaviour": {
+  "probes": 14,
+  "held": 12,
+  "results": [
+   {
+    "cell": "SIG·Ground",
+    "level": "sentence",
+    "claim": "cuts sentences, abbreviations and all",
+    "holds": true,
+    "saw": "2 sentences (2 expected)"
+   },
+   {
+    "cell": "SIG·Figure",
+    "level": "word",
+    "claim": "splits words by the language's rules",
+    "holds": true,
+    "saw": "They | do | n't | know | ."
+   },
+   {
+    "cell": "NUL·Pattern",
+    "level": "sentence",
+    "claim": "places the language without being told",
+    "holds": true,
+    "saw": "spa"
+   },
+   {
+    "cell": "INS·Ground",
+    "level": "morpheme",
+    "claim": "features on each word",
+    "holds": true,
+    "saw": "9 words with features"
+   },
+   {
+    "cell": "INS·Ground",
+    "level": "word",
+    "claim": "parts of speech and links, passive marked",
+    "holds": true,
+    "saw": "nsubj:pass"
+   },
+   {
+    "cell": "INS·Ground",
+    "level": "phrase",
+    "claim": "subtrees",
+    "holds": true,
+    "saw": "The dogs / by the man"
+   },
+   {
+    "cell": "INS·Ground",
+    "level": "clause",
+    "claim": "clause tree with the relative clause apart",
+    "holds": true,
+    "saw": "root,relative"
+   },
+   {
+    "cell": "INS·Figure",
+    "level": "clause",
+    "claim": "meaning keeps a denial",
+    "holds": true,
+    "saw": "did sign:-"
+   },
+   {
+    "cell": "CON·Figure",
+    "level": "clause",
+    "claim": "passive: the subject is the thing done to",
+    "holds": true,
+    "saw": "karman"
+   },
+   {
+    "cell": "CON·Figure",
+    "level": "phrase",
+    "claim": "'by the man' is the doer",
+    "holds": true,
+    "saw": "kartṛ"
+   },
+   {
+    "cell": "SEG·Figure",
+    "level": "clause",
+    "claim": "cuts each sentence into its clauses",
+    "holds": true,
+    "saw": "3 clauses (3 expected)"
+   },
+   {
+    "cell": "CON·Ground",
+    "level": "discourse",
+    "claim": "binds a pronoun to who it stands for",
+    "holds": true,
+    "saw": "1 bindings"
+   },
+   {
+    "cell": "CON·Ground",
+    "level": "discourse",
+    "claim": "the same in Spanish",
+    "holds": false,
+    "saw": "0 bindings"
+   },
+   {
+    "cell": "SIG·Pattern",
+    "level": "word",
+    "claim": "recognises lowercase names",
+    "holds": false,
+    "saw": "proper nouns: mina,Nashville"
+   }
+  ]
+ },
+ "declaredCells": {
+  "writers": 12,
+  "agree": 5,
+  "disagree": [
+   {
+    "writer": "reader's read receipt",
+    "codeDeclares": "SIG·Figure",
+    "mapSaid": "NUL·Ground"
+   },
+   {
+    "writer": "gender and pro-form of a being",
+    "codeDeclares": "DEF·Figure",
+    "mapSaid": "(not placed)"
+   },
+   {
+    "writer": "part-of links",
+    "codeDeclares": "SYN·Pattern",
+    "mapSaid": "(not placed)"
+   },
+   {
+    "writer": "codec weights",
+    "codeDeclares": "SIG·Figure",
+    "mapSaid": "NUL·Pattern"
+   },
+   {
+    "writer": "activation channel",
+    "codeDeclares": "SIG·Figure",
+    "mapSaid": "(not placed)"
+   },
+   {
+    "writer": "belief test",
+    "codeDeclares": "EVA·Figure",
+    "mapSaid": "DEF·Pattern"
+   },
+   {
+    "writer": "belief state",
+    "codeDeclares": "REC·Figure",
+    "mapSaid": "EVA·Ground"
+   }
+  ]
+ }
+}

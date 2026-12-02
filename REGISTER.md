@@ -36,6 +36,8 @@
 
 | all levels | the layered read places every parsed word in the hypercube (`reading/cube-parse.mjs`, `cube-show.mjs`): frozen Panini-first observables, per word | counts equal the frozen run over 38 treebanks, 54 cells, 0 differing; one English sentence witnesses 21 of 54 cells |
 
+| all levels | pieces placed at 27 positions x 6 working levels (`reading/pieces.json`, `pieces-show.mjs`): 12 working, 20 partial, 130 empty. Checked (`pieces-check.mjs`): 12 of 14 breaking cases held | **the placement is only partly confirmed**: see D24 |
+
 ## 2. Dead ends and traps (do not repeat without new evidence)
 | id | tried | outcome | why, and what would justify retrying |
 |---|---|---|---|
@@ -67,6 +69,9 @@
 
 | D22 | Grain per cell in the grid | withdrawn: the table's grain column contradicted the three-mathematics doc | type the other operators by order of difference (only EVA done) |
 | D23 | 20 of the 54 cells | have no observable by construction; discourse nearly empty | new observables (clause tree, referents, analysers) |
+
+| D24 | Which of the 27 each of our writers belongs to | the writing code's own declared cell agrees with the placement for 5 of 12 writers; disagrees on read receipt (SIG vs NUL), codec weights (SIG vs NUL), belief test (EVA vs DEF·Pattern), belief state (REC vs EVA·Ground); gender, part-of and activation writes were not placed | decide per writer whether the code's cell or the placement is wrong, before building on either |
+| D25 | Breaking cases: Spanish pronoun binding; lowercase names | no bindings in Spanish; "jonathan" not read as a name | the presence rung covers he/she; recaser partial |
 
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
