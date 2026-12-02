@@ -67,3 +67,6 @@ That the table is Pāṇini's own (it is the writer's reading of his categories 
 
 ## Before the run
 The owner reviews and corrects the table. The table is then committed as `panini-typing.json`, its sha256 recorded here, and no row is added, removed or changed after the first count.
+
+## Frozen 2026-12-01
+Owner: "Freeze table as drafted". The table above is committed as `hypercube/panini-typing.json` (schema `PaniniTyping@1`), **sha256 145e92bf7d0213e6149ddc72fd0dc1ed364d814a701ea5af0e4ba70774478d49**: 54 rows, 34 with an observable and 20 without, exactly as drafted. One thing was added at freezing, and is recorded in the file: the draft had no grain column, so each row's grain was assigned from the stated grain rule (Ground, Figure or Pattern) at that moment, before any count; the tests are on the 54 operator-and-layer cells, so the grains do not touch a verdict. No row is added, removed or changed after the first count; a later change is a new preregistration.

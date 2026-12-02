@@ -1,0 +1,440 @@
+{
+ "schema": "PaniniTyping@1",
+ "frozen": "2026-12-01",
+ "prereg": "hypercube/PREREG-PANINI-FIRST.md",
+ "note": "The table of the preregistration, as drafted (owner: 'Freeze table as drafted'). The grain column was not in the draft table; it is assigned here by the preregistration's grain rule (Ground = what sets the clause's frame; Figure = a participant or a unit; Pattern = agreement and concord) at the moment of freezing, before any count. The tests are on the 54 operator-and-layer cells, so the grains do not affect a verdict.",
+ "rows": [
+  {
+   "layer": "morpheme",
+   "operator": "SIG",
+   "category": "pratyaya: an affix is present",
+   "grain": "Figure",
+   "observable": "token whose form differs from its lemma",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "NUL",
+   "category": "lopa: a letter lost",
+   "grain": "Figure",
+   "observable": "token whose lemma has letters its form lacks",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "INS",
+   "category": "agama / adesa: a letter added or replaced inside",
+   "grain": "Figure",
+   "observable": "token longer than its lemma where the lemma is not a prefix of the form",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "SEG",
+   "category": "sandhi: a cut at a junction",
+   "grain": "Ground",
+   "observable": "a multi-word token (one surface form of two syntactic words)",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "CON",
+   "category": "vibhakti, vacana, linga concord",
+   "grain": "Pattern",
+   "observable": "a head and dependent sharing a value of Case, Number or Gender",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "SYN",
+   "category": "krt: a verbal derivative",
+   "grain": "Figure",
+   "observable": "VerbForm in Part, Conv, Ger, Gdv, Vnoun, Sup, Inf",
+   "status": "observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "DEF",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "morpheme",
+   "operator": "REC",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "word",
+   "operator": "SIG",
+   "category": "pada: a word that carries an ending (subanta or tinanta)",
+   "grain": "Figure",
+   "observable": "a NOUN, PROPN, ADJ, PRON, NUM or DET with Case; a VERB or AUX with Person or Tense",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "NUL",
+   "category": "zero copula, zero pronoun",
+   "grain": "Ground",
+   "observable": "a nominal predicate with no copula; a finite verb with no nominal subject",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "INS",
+   "category": "nipata, upasarga",
+   "grain": "Figure",
+   "observable": "a token with UPOS PART or INTJ or an adverb without features",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "SEG",
+   "category": "a pada boundary",
+   "grain": "Ground",
+   "observable": "the boundary between two tokens",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "CON",
+   "category": "karmapravacaniya and gati: a word that relates",
+   "grain": "Figure",
+   "observable": "a token with UPOS ADP or SCONJ or CCONJ",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "SYN",
+   "category": "a word made of words (taddhita, a lexicalised compound)",
+   "grain": "Figure",
+   "observable": "a compound or fixed or flat relation under one token",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "DEF",
+   "category": "samjna: a named class",
+   "grain": "Figure",
+   "observable": "an appositive or copular naming relation (appos; a copula with a nominal predicate)",
+   "status": "observable"
+  },
+  {
+   "layer": "word",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "word",
+   "operator": "REC",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "SYN",
+   "category": "samasa (tatpurusa, dvandva, bahuvrihi, avyayibhava)",
+   "grain": "Figure",
+   "observable": "a compound or flat relation",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "CON",
+   "category": "vibhakti selection by a governing word (upapada)",
+   "grain": "Pattern",
+   "observable": "an nmod or obl with a case child",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "SEG",
+   "category": "the edge of a phrase",
+   "grain": "Ground",
+   "observable": "the leftmost and rightmost token of a phrase subtree",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "SIG",
+   "category": "a marker that licenses a phrase",
+   "grain": "Ground",
+   "observable": "a case or mark relation",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "DEF",
+   "category": "an apposition (one referent, two names)",
+   "grain": "Figure",
+   "observable": "appos",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "REC",
+   "category": "a phrase inside a phrase",
+   "grain": "Figure",
+   "observable": "a nominal subtree containing a nominal subtree of the same head class",
+   "status": "observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "NUL",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "INS",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "phrase",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "CON",
+   "category": "the six karakas and hetu, kala, prayojana",
+   "grain": "Figure",
+   "observable": "karaka-total.mjs labels in the nine",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "SIG",
+   "category": "voice and mood marking (kartari / karmani / bhave; lakara)",
+   "grain": "Ground",
+   "observable": "Voice, Mood, Tense, Aspect features on the predicate",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "SEG",
+   "category": "a clause boundary",
+   "grain": "Ground",
+   "observable": "a clausal relation (advcl, ccomp, acl, csubj, parataxis)",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "NUL",
+   "category": "an omitted participant (ellipsis, orphan)",
+   "grain": "Figure",
+   "observable": "orphan, or an empty node",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "SYN",
+   "category": "a clause that combines participants under one action",
+   "grain": "Figure",
+   "observable": "a predicate with two or more core arguments",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "DEF",
+   "category": "a defining clause (copular or naming)",
+   "grain": "Ground",
+   "observable": "a copular clause with a nominal predicate",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "EVA",
+   "category": "an evaluative or comparative frame",
+   "grain": "Figure",
+   "observable": "advmod or amod with Degree Cmp or Sup",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "REC",
+   "category": "a clause inside a clause",
+   "grain": "Figure",
+   "observable": "a clausal dependent of a clause",
+   "status": "observable"
+  },
+  {
+   "layer": "clause",
+   "operator": "INS",
+   "category": "a causative or an adjunct brought in",
+   "grain": "Figure",
+   "observable": "a ccomp or xcomp, or a predicate with a causative verb form (Voice=Cau)",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "SEG",
+   "category": "sentence boundary, the pause",
+   "grain": "Ground",
+   "observable": "one sentence = one witness",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "CON",
+   "category": "coordination, subordination between clauses",
+   "grain": "Figure",
+   "observable": "conj, cc between clauses, mark on a clause",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "SYN",
+   "category": "the sentence as one whole (vakya: akanksa, yogyata, sannidhi)",
+   "grain": "Ground",
+   "observable": "the root of a sentence",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "REC",
+   "category": "the same clause type repeating inside the sentence",
+   "grain": "Pattern",
+   "observable": "two clauses of the same relation in one sentence",
+   "status": "observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "NUL",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "SIG",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "INS",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "DEF",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "sentence",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "SIG",
+   "category": "address and call (sambodhana; pluta, the prolated vowel for calling)",
+   "grain": "Figure",
+   "observable": "vocative or discourse relations",
+   "status": "observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "SEG",
+   "category": "a break in the text",
+   "grain": "Ground",
+   "observable": "a paragraph or section break where the treebank marks one (newpar, newdoc)",
+   "status": "observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "NUL",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "INS",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "CON",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "SYN",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "DEF",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "EVA",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  },
+  {
+   "layer": "discourse",
+   "operator": "REC",
+   "category": null,
+   "grain": null,
+   "observable": null,
+   "status": "no observable"
+  }
+ ]
+}
