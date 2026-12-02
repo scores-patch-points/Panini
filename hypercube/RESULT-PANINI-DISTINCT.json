@@ -1,0 +1,461 @@
+{
+ "prereg": "hypercube/PREREG-PANINI-DISTINCT.md",
+ "canonSha256": "b1e4fe950352c307cdefeaaa247943fd055b71abac825ec1396047d1b9ed1e2d",
+ "treebanks": 38,
+ "operators": [
+  {
+   "operator": "NUL",
+   "old": 6,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "strict": 6,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "creditLow": 6,
+   "creditHigh": 6,
+   "witnesses": 199873,
+   "sharedWitnesses": 4684,
+   "sharedShare": 0.0234,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 119962,
+     "exclusive": 119962
+    },
+    "word": {
+     "witnesses": 26171,
+     "exclusive": 21487
+    },
+    "phrase": {
+     "witnesses": 46128,
+     "exclusive": 46128
+    },
+    "clause": {
+     "witnesses": 1889,
+     "exclusive": 1889
+    },
+    "sentence": {
+     "witnesses": 9712,
+     "exclusive": 5028
+    },
+    "discourse": {
+     "witnesses": 695,
+     "exclusive": 695
+    }
+   }
+  },
+  {
+   "operator": "SIG",
+   "old": 6,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "strict": 5,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "discourse"
+   ],
+   "creditLow": 5,
+   "creditHigh": 6,
+   "witnesses": 527805,
+   "sharedWitnesses": 1367,
+   "sharedShare": 0.0026,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 210975,
+     "exclusive": 210975
+    },
+    "word": {
+     "witnesses": 191417,
+     "exclusive": 191417
+    },
+    "phrase": {
+     "witnesses": 58794,
+     "exclusive": 58794
+    },
+    "clause": {
+     "witnesses": 63017,
+     "exclusive": 61650
+    },
+    "sentence": {
+     "witnesses": 1367,
+     "exclusive": 0
+    },
+    "discourse": {
+     "witnesses": 3602,
+     "exclusive": 3602
+    }
+   }
+  },
+  {
+   "operator": "INS",
+   "old": 5,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence"
+   ],
+   "strict": 5,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence"
+   ],
+   "creditLow": 5,
+   "creditHigh": 5,
+   "witnesses": 101224,
+   "sharedWitnesses": 0,
+   "sharedShare": 0,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 48947,
+     "exclusive": 48947
+    },
+    "word": {
+     "witnesses": 30166,
+     "exclusive": 30166
+    },
+    "phrase": {
+     "witnesses": 1785,
+     "exclusive": 1785
+    },
+    "clause": {
+     "witnesses": 15104,
+     "exclusive": 15104
+    },
+    "sentence": {
+     "witnesses": 5222,
+     "exclusive": 5222
+    },
+    "discourse": {
+     "witnesses": 0,
+     "exclusive": 0
+    }
+   }
+  },
+  {
+   "operator": "SEG",
+   "old": 6,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "strict": 6,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "creditLow": 6,
+   "creditHigh": 6,
+   "witnesses": 738709,
+   "sharedWitnesses": 0,
+   "sharedShare": 0,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 5440,
+     "exclusive": 5440
+    },
+    "word": {
+     "witnesses": 530942,
+     "exclusive": 530942
+    },
+    "phrase": {
+     "witnesses": 129374,
+     "exclusive": 129374
+    },
+    "clause": {
+     "witnesses": 34147,
+     "exclusive": 34147
+    },
+    "sentence": {
+     "witnesses": 35817,
+     "exclusive": 35817
+    },
+    "discourse": {
+     "witnesses": 2989,
+     "exclusive": 2989
+    }
+   }
+  },
+  {
+   "operator": "CON",
+   "old": 6,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "strict": 6,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "creditLow": 6,
+   "creditHigh": 6,
+   "witnesses": 423851,
+   "sharedWitnesses": 8272,
+   "sharedShare": 0.0195,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 146582,
+     "exclusive": 146582
+    },
+    "word": {
+     "witnesses": 78633,
+     "exclusive": 78633
+    },
+    "phrase": {
+     "witnesses": 37060,
+     "exclusive": 31492
+    },
+    "clause": {
+     "witnesses": 110607,
+     "exclusive": 105039
+    },
+    "sentence": {
+     "witnesses": 55166,
+     "exclusive": 52462
+    },
+    "discourse": {
+     "witnesses": 4075,
+     "exclusive": 1371
+    }
+   }
+  },
+  {
+   "operator": "SYN",
+   "old": 5,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence"
+   ],
+   "strict": 4,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "clause",
+    "sentence"
+   ],
+   "creditLow": 4,
+   "creditHigh": 5,
+   "witnesses": 125071,
+   "sharedWitnesses": 19417,
+   "sharedShare": 0.1552,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 28559,
+     "exclusive": 28559
+    },
+    "word": {
+     "witnesses": 22614,
+     "exclusive": 3197
+    },
+    "phrase": {
+     "witnesses": 19417,
+     "exclusive": 0
+    },
+    "clause": {
+     "witnesses": 38081,
+     "exclusive": 38081
+    },
+    "sentence": {
+     "witnesses": 35817,
+     "exclusive": 35817
+    },
+    "discourse": {
+     "witnesses": 0,
+     "exclusive": 0
+    }
+   }
+  },
+  {
+   "operator": "DEF",
+   "old": 5,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence"
+   ],
+   "strict": 1,
+   "strictLayers": [
+    "morpheme"
+   ],
+   "creditLow": 2,
+   "creditHigh": 4,
+   "witnesses": 120922,
+   "sharedWitnesses": 10532,
+   "sharedShare": 0.0871,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 110390,
+     "exclusive": 110390
+    },
+    "word": {
+     "witnesses": 10532,
+     "exclusive": 0
+    },
+    "phrase": {
+     "witnesses": 3657,
+     "exclusive": 0
+    },
+    "clause": {
+     "witnesses": 6875,
+     "exclusive": 0
+    },
+    "sentence": {
+     "witnesses": 1772,
+     "exclusive": 0
+    },
+    "discourse": {
+     "witnesses": 0,
+     "exclusive": 0
+    }
+   }
+  },
+  {
+   "operator": "EVA",
+   "old": 6,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "strict": 6,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence",
+    "discourse"
+   ],
+   "creditLow": 6,
+   "creditHigh": 6,
+   "witnesses": 42040,
+   "sharedWitnesses": 1323,
+   "sharedShare": 0.0315,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 17223,
+     "exclusive": 15900
+    },
+    "word": {
+     "witnesses": 21292,
+     "exclusive": 21292
+    },
+    "phrase": {
+     "witnesses": 2,
+     "exclusive": 2
+    },
+    "clause": {
+     "witnesses": 1724,
+     "exclusive": 401
+    },
+    "sentence": {
+     "witnesses": 3092,
+     "exclusive": 3092
+    },
+    "discourse": {
+     "witnesses": 30,
+     "exclusive": 30
+    }
+   }
+  },
+  {
+   "operator": "REC",
+   "old": 5,
+   "oldLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence"
+   ],
+   "strict": 5,
+   "strictLayers": [
+    "morpheme",
+    "word",
+    "phrase",
+    "clause",
+    "sentence"
+   ],
+   "creditLow": 5,
+   "creditHigh": 5,
+   "witnesses": 93239,
+   "sharedWitnesses": 0,
+   "sharedShare": 0,
+   "perLayer": {
+    "morpheme": {
+     "witnesses": 414,
+     "exclusive": 414
+    },
+    "word": {
+     "witnesses": 711,
+     "exclusive": 711
+    },
+    "phrase": {
+     "witnesses": 54889,
+     "exclusive": 54889
+    },
+    "clause": {
+     "witnesses": 24082,
+     "exclusive": 24082
+    },
+    "sentence": {
+     "witnesses": 13143,
+     "exclusive": 13143
+    },
+    "discourse": {
+     "witnesses": 0,
+     "exclusive": 0
+    }
+   }
+  }
+ ]
+}
