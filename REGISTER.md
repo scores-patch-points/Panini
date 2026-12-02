@@ -29,6 +29,9 @@
 
 | words | codec mix, no declared language (`reading/codec-mix.mjs`): spa eng por cat ita deu on an unannounced spa/eng/por stream, 5,742 words (exploratory) | word alone 75.3%; power-law history 86.6%; sticky with counted switch rate 94.0% (first word after a switch 76.0 vs 82.0 alone); whole sentence, looking ahead 99.4% |
 
+| words | startle "not this language anymore" (`readNotAnymore`): spa/eng held, Finnish (not held) dropped in; 4,153 words (exploratory) | 28 of 28 Finnish stretches noticed, median 0 words late; 83.3% of Finnish words flagged unexplained; false flags spa 0.1%, eng 0.5% |
+| words | activation channel in the log (`codec-activation.mjs`, new kind `activation`) | after an English read "no" reads English 73%, after Spanish 98% Spanish; nothing held 82% Spanish |
+
 ## 2. Dead ends and traps (do not repeat without new evidence)
 | id | tried | outcome | why, and what would justify retrying |
 |---|---|---|---|
@@ -51,6 +54,9 @@
 
 | D16 | French in the codec mix | the only French train file on disk (FTB) has no words | needs a French treebank with text |
 | D17 | `codec-fold.mjs` (surprise over codecs, on main) | built but the canonical read still uses the language gate | wiring it into the read is the open step |
+
+| D18 | Startle as "dropping history changes the language heard" (two forms) | looser form releases on every disagreement (2,411 startles, equals word-alone 75.3%); stricter form 93.5% vs sticky 94.0%, 22 startles for 150 true switches | no gain for switching between held languages; the useful startle was leaving the followed language |
+| D19 | The log orders unchained entries by cause, not clock | the activation recall took the wrong deposit | sort by the entry's own time |
 
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
