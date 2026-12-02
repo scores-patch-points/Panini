@@ -1,0 +1,259 @@
+{
+ "prereg": "hypercube/PREREG-PARALLEL.md",
+ "languages": 21,
+ "bar": "16 of 21",
+ "rolesAboveNull": 21,
+ "rolesBeatRelations": 0,
+ "withMarkerTable": {
+  "n": 9,
+  "bar": "8 of 9",
+  "rolesAboveNull": 9,
+  "rolesBeatRelations": 0
+ },
+ "withoutMarkerTable": {
+  "n": 12,
+  "rolesAboveNull": 12,
+  "rolesBeatRelations": 0
+ },
+ "verdict": {
+  "P-roles": "supported",
+  "P-function": "not supported"
+ },
+ "meanMargin": {
+  "K": 0.063549927271272,
+  "U": 0.0924125400343849
+ },
+ "langs": [
+  {
+   "language": "Arabic",
+   "hasMarkerTable": false,
+   "marginK": 0.0571976590824085,
+   "marginU": 0.07628500689249536,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.009514376937095604,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Chinese",
+   "hasMarkerTable": true,
+   "marginK": 0.04368573491652026,
+   "marginU": 0.06456638170712667,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.00702568530255952,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Czech",
+   "hasMarkerTable": false,
+   "marginK": 0.07205738402305631,
+   "marginU": 0.10874396941400748,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.009366083944723708,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "English",
+   "hasMarkerTable": true,
+   "marginK": 0.08145989851285489,
+   "marginU": 0.11438116034386096,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.007929475426226074,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Finnish",
+   "hasMarkerTable": false,
+   "marginK": 0.07464898829103211,
+   "marginU": 0.08643933748939579,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.00871376541059089,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "French",
+   "hasMarkerTable": false,
+   "marginK": 0.062387505109889774,
+   "marginU": 0.09373501687417216,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.008743226022317242,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Galician",
+   "hasMarkerTable": false,
+   "marginK": 0.06956402693140055,
+   "marginU": 0.11467376080048144,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.009729395921364025,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "German",
+   "hasMarkerTable": true,
+   "marginK": 0.06585632706581661,
+   "marginU": 0.09231745163865579,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.008842565141314646,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Hindi",
+   "hasMarkerTable": false,
+   "marginK": 0.036789746016043054,
+   "marginU": 0.05792378328666788,
+   "shareAbove95K": 0.9,
+   "meanNull95K": 0.007892266261296872,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Icelandic",
+   "hasMarkerTable": false,
+   "marginK": 0.04893522359620945,
+   "marginU": 0.08545597645476852,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.007710990467042889,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Indonesian",
+   "hasMarkerTable": true,
+   "marginK": 0.07271045169445352,
+   "marginU": 0.09771030531389888,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.008916920853941673,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Italian",
+   "hasMarkerTable": true,
+   "marginK": 0.08316982418972743,
+   "marginU": 0.12289884272241416,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.009844813825411058,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Japanese",
+   "hasMarkerTable": false,
+   "marginK": 0.042636808559359925,
+   "marginU": 0.06287888595878027,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.008581954382122064,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Korean",
+   "hasMarkerTable": false,
+   "marginK": 0.056694404956539324,
+   "marginU": 0.06727589095275127,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.00945701693301781,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Polish",
+   "hasMarkerTable": true,
+   "marginK": 0.07932753991515128,
+   "marginU": 0.10828356492236849,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.009865323826448048,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Portuguese",
+   "hasMarkerTable": false,
+   "marginK": 0.0855234785355039,
+   "marginU": 0.11521981011200182,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.009396124437709402,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Russian",
+   "hasMarkerTable": true,
+   "marginK": 0.05728513086477921,
+   "marginU": 0.09139621241873733,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.007604431251430135,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Spanish",
+   "hasMarkerTable": false,
+   "marginK": 0.08389043755939932,
+   "marginU": 0.11717819589746999,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.009538530979018777,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Swedish",
+   "hasMarkerTable": true,
+   "marginK": 0.06813710094347843,
+   "marginU": 0.10458481496907175,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.008591091905861376,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Thai",
+   "hasMarkerTable": false,
+   "marginK": 0.04170991317233826,
+   "marginU": 0.06759667690249124,
+   "shareAbove95K": 1,
+   "meanNull95K": 0.008005391339841943,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  },
+  {
+   "language": "Turkish",
+   "hasMarkerTable": true,
+   "marginK": 0.05088088876075001,
+   "marginU": 0.09111829565046552,
+   "shareAbove95K": 0.95,
+   "meanNull95K": 0.008300576886196101,
+   "pairs": 20,
+   "rolesAboveNull": true,
+   "rolesBeatRelations": false
+  }
+ ]
+}
