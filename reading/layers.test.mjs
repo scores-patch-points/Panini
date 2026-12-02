@@ -11,13 +11,13 @@ test("one read laid out by layer, gaps named", { skip: need.length ? `set ${need
   assert.ok(a.phrase.some((p) => p.text === "The dogs"));
   assert.equal(a.roles.find((x) => x.id === 2).panini, "karman", "the passive subject is the thing done to");
   assert.ok(a.morpheme.some((m) => m.id === 3 && m.features.length), "a function word keeps its features");
-  const s = summary(r); assert.ok(s.gaps.includes("no_morpheme_cut") && s.gaps.includes("no_anaphora_table"));
+  const s = summary(r); assert.ok(s.gaps.includes("no_morpheme_cut") && s.gaps.includes("no_pronoun_binding"));
   assert.ok(!JSON.stringify(s).includes("dogs"), "the summary that goes to the shared log holds no text");
 });
-test("a language with a learned cue table gets pronoun proposals, never merges", { skip: need.length ? `set ${need.join(", ")}` : false }, async () => {
+test("the read's own pronoun bindings are laid out as proposals, never merges", { skip: need.length ? `set ${need.join(", ")}` : false }, async () => {
   const { readLayers } = await import("./layers.mjs");
-  const r = await readLayers("El presidente visitó la ciudad. Él habló con los vecinos.", { language: "spa" });
-  const [p] = r.discourse.pronounProposals;
-  assert.ok(p && p.to && p.to.sentence === 0 && typeof p.score === "number");
-  assert.ok(r.gaps.some((g) => g.gap === "pronouns_only_coreference"));
+  const r = await readLayers("Tom Sawyer lived with Aunt Polly in a small town. Tom did not like to work. One morning Aunt Polly told Tom to paint the fence. Tom took the brush and looked at the fence. He sighed and began to paint. Ben came down the street. Ben was eating an apple. He stopped and watched Tom. Aunt Polly was pleased when she saw the fence. She gave Tom an apple.", { language: "eng" });
+  const p = r.discourse.pronounProposals;
+  assert.ok(p.length && p.every((x) => x.mechanism && typeof x.margin === "number"));
+  assert.ok(r.gaps.some((g) => g.gap === "pronouns_partial"));
 });
