@@ -8,13 +8,13 @@ let seed = 20261210; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>
 const LANGS = { Arabic: "ara", Bengali: "ben", Chinese: "cmn", Czech: "ces", English: "eng", Finnish: "fin", French: "fra", Galician: "glg", German: "deu", Hindi: "hin", Icelandic: "isl", Indonesian: "ind", Italian: "ita", Japanese: "jpn", Korean: "kor", Magahi: "mag", Persian: "pes", Polish: "pol", Portuguese: "por", Russian: "rus", Spanish: "spa", Swedish: "swe", Thai: "tha", Turkish: "tur", Ukrainian: "ukr" };
 const base = (d) => String(d).split(":")[0]; const data = {}; const relSet = new Set();
 for (const [name, code] of Object.entries(LANGS)) {
-  const dir = join(TB, `UD_${name}-PUD`), f = readdirSync(dir).find((x) => /test\.conllu$/.test(x)); const sents = new Map(); let cur = null, id = null;
+  const dir = join(TB, `UD_${name}-PUD`), f = readdirSync(dir).find((x) => /test\.conllu$/.test(x)); if (!f) { console.error("no data for", name); continue; } const sents = new Map(); let cur = null, id = null;
   for (const l of readFileSync(join(dir, f), "utf8").split("\n")) { if (l.startsWith("# sent_id = ")) { id = l.slice(12).trim(); cur = []; continue; } if (l === "") { if (cur && id) { sents.set(id, cur); } cur = null; id = null; continue; } if (l[0] === "#" || !cur) continue; const c = l.split("\t"); if (/^\d+$/.test(c[0])) cur.push({ id: +c[0], form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: +c[6], deprel: c[7] }); }
   const vec = new Map(); for (const [sid, T] of sents) { let rows; try { rows = karakaRows(T, { stem: code, whSlots: null }); } catch { continue; } const K = {}, U = {}; for (const r of rows) if (r.karaka) { K[r.karaka] = (K[r.karaka] ?? 0) + 1; const rel = base(r.deprel); U[rel] = (U[rel] ?? 0) + 1; relSet.add(rel); } vec.set(sid, { K, U, len: T.length }); }
   data[name] = { code, hasMarkerTable: !!markerTableFor(code), vec };
 }
 const rels = [...relSet].sort(), toVec = (o, keys) => keys.map((k) => o[k] ?? 0), cos = (a, b) => { let d = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; } return x && y ? d / Math.sqrt(x * y) : null; };
-const names = Object.keys(LANGS), margins = {}; const K9 = KARAKAS;
+const names = Object.keys(data), margins = {}; const K9 = KARAKAS;
 function pairMargin(n1, n2, space) {
   const keys = space === "K" ? K9 : rels, ids = [...data[n1].vec.keys()].filter((i) => data[n2].vec.has(i)); const items = ids.map((i) => ({ a: toVec(data[n1].vec.get(i)[space], keys), b: toVec(data[n2].vec.get(i)[space], keys), len: data[n1].vec.get(i).len })).filter((x) => x.a.some(Boolean) && x.b.some(Boolean)); if (items.length < 50) return null;
   const mean = (xs) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length), real = mean(items.map((x) => cos(x.a, x.b))), order = items.map((_, i) => i).sort((p, q) => items[p].len - items[q].len), bins = Array.from({ length: 10 }, (_, k) => order.slice(Math.floor((k * order.length) / 10), Math.floor(((k + 1) * order.length) / 10))), nulls = [];
