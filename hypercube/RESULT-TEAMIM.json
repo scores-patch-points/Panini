@@ -1,0 +1,130 @@
+{
+ "prereg": "hypercube/PREREG-TEAMIM.md",
+ "tableSha256": "d039b5f6065cc78e21c8562186e7bc23a8b198a1d81a3f902d57e9e3e5d645a7",
+ "verses": 5608,
+ "excludedPoeticVerses": 0,
+ "disjunctiveGaps": 38624,
+ "gaps": 94336,
+ "H1": {
+  "D": 0.8522,
+  "nullA": {
+   "median": 0.1085,
+   "p983": 0.1301,
+   "p": 0
+  },
+  "nullB_chunk": -0.1105,
+  "beatsA": true,
+  "beatsChunk": true,
+  "verdict": "supported"
+ },
+ "H2": {
+  "rho": 0.3946,
+  "null": {
+   "median": 0.0608,
+   "p983": 0.0703
+  },
+  "verdict": "supported"
+ },
+ "H3": {
+  "versesWithEtnahta": 5318,
+  "meanPercentile": 0.2489,
+  "randomGapMean": 0.5,
+  "random_p017": 0.4907,
+  "middleGapRule": 0.5739,
+  "verdict": "supported"
+ },
+ "reported": {
+  "meanXbyAccent": {
+   "Tipeha": {
+    "n": 11450,
+    "meanX": 3.138
+   },
+   "Etnahta": {
+    "n": 5570,
+    "meanX": 2.558
+   },
+   "Revia": {
+    "n": 2484,
+    "meanX": 3.553
+   },
+   "Pashta": {
+    "n": 5560,
+    "meanX": 3.87
+   },
+   "ZaqefQatan": {
+    "n": 7131,
+    "meanX": 2.991
+   },
+   "Tevir": {
+    "n": 2708,
+    "meanX": 3.893
+   },
+   "Zinor": {
+    "n": 373,
+    "meanX": 4.005
+   },
+   "Segol": {
+    "n": 372,
+    "meanX": 3.489
+   },
+   "Geresh": {
+    "n": 1129,
+    "meanX": 4.281
+   },
+   "Yetiv": {
+    "n": 363,
+    "meanX": 3.623
+   },
+   "Gershayim": {
+    "n": 515,
+    "meanX": 3.903
+   },
+   "TelishaGedola": {
+    "n": 273,
+    "meanX": 4.659
+   },
+   "ZaqefGadol": {
+    "n": 534,
+    "meanX": 3.002
+   },
+   "Pazer": {
+    "n": 156,
+    "meanX": 4.288
+   },
+   "Shalshelet": {
+    "n": 4,
+    "meanX": 2.75
+   },
+   "GereshMuqdam": {
+    "n": 1,
+    "meanX": 4
+   },
+   "QarneyPara": {
+    "n": 1,
+    "meanX": 6
+   }
+  },
+  "meanXbyRank": {
+   "1": {
+    "n": 5570,
+    "meanX": 2.558
+   },
+   "2": {
+    "n": 19491,
+    "meanX": 3.087
+   },
+   "3": {
+    "n": 11488,
+    "meanX": 3.803
+   },
+   "4": {
+    "n": 2075,
+    "meanX": 4.238
+   }
+  },
+  "shareXzero": {
+   "disjunctive": 0,
+   "other": 0
+  }
+ }
+}
