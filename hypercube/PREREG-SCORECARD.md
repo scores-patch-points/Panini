@@ -44,3 +44,12 @@ Sentence-level bootstrap (1000 resamples of ids, the same resampled ids in every
 GAP − GAP0 with an interval containing 0 in validation, in the gold condition: the theory as typed adds nothing measurable beyond plain relations, and no amount of reader repair changes that. If it is positive in gold but not in read, the work is the reader. If it is positive in both, the gap is the thing to raise.
 
 Harness `hypercube/scorecard.mjs`, committed before the run. Result `RESULT-SCORECARD.md/.json`. First run: dev and validation, gold and read, once; final is not read in the first run.
+
+## AMENDMENT 1 (written before any code ran or any number was seen)
+Implementation choices that change the text above, all made for cost and none looking at data:
+1. **Out-of-sample scoring is exact leave-one-out ridge** (closed form with the hat matrix), not 5-fold. The ridge penalty is chosen per (source language, target language, model, split) from {0.1, 1, 10, 100} by the smallest summed standardised leave-one-out error. Columns are z-scored on the split's sentences (the same for every model).
+2. **Sentence set:** only sentence ids readable in every language of the condition are used (so a source's feature matrix does not depend on the pair). Splits are by rank in that sorted common list: dev = first 40%, validation = next 30%, final = last 30% (not read in the first run).
+3. **Bootstrap:** 200 resamples (not 1000) of the per-sentence leave-one-out errors, shared across pairs; the model is not refit inside a resample. Intervals are 2.5th and 97.5th percentiles.
+4. **Per-language gap** is reported as a point value (mean over pairs where the language is source or target), with the count of languages above 0, not with its own interval.
+5. **Cube columns** are the count of each Pāṇini label the role labelling gives a word (`panini`, including the wh-gloss slots where the language has a table) plus one column per wh slot used; the column set is the union over all languages. Plain UD relations are the first part of the relation before ':'.
+6. **Read condition:** the language's own held tokenizer and parser (Zenodotus `loadGrammar`) on the raw `# text`; a language without a held parser is out of that condition. Gold and read are never pooled.
