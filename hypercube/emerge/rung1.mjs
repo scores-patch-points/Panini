@@ -43,7 +43,7 @@ export { letters, units };
 
 // ---- ROUND 2 OF RUNG 1 (PREREG-EMERGENCE-R1B.md): the strength is the EXCESS entropy over what the same context gives in letter-shuffled text, so letter frequencies cancel.
 /** excess(real, base, k, chars) -> per gap: [H_real - H_base](left ctx) + [H_real - H_base](right ctx); a context missing from either table contributes 0 */
-function excess(real, base, k, chars) {
+export function excess(real, base, k, chars) {
   const n = chars.length, g = new Array(Math.max(0, n - 1)).fill(0);
   for (let i = 0; i < n - 1; i++) {
     const L = chars.slice(Math.max(0, i + 1 - k), i + 1).join(""), R = chars.slice(i + 1, i + 1 + k).reverse().join(""); let v = 0;
@@ -53,7 +53,7 @@ function excess(real, base, k, chars) {
   }
   return g;
 }
-const localMax = (g) => g.map((v, i) => v > 0 && v > (i > 0 ? g[i - 1] : -Infinity) && v > (i < g.length - 1 ? g[i + 1] : -Infinity));
+export const localMax = (g) => g.map((v, i) => v > 0 && v > (i > 0 ? g[i - 1] : -Infinity) && v > (i < g.length - 1 ? g[i + 1] : -Infinity));
 /** predictA2(real, base, K, chars): peaks of the order-K excess entropy */
 export const predictA2 = (real, base, K, chars) => localMax(excess(real, base, K, chars));
 /** predictB2(real, base, K, chars): ants that weigh each other. One ant per order 1..K, each with the boundary peaks of its own excess entropy. Pass 1: every ant weight 1. Each pass: the trail at a gap is the sum of the weights of the
@@ -70,4 +70,29 @@ export function predictB2(real, base, K, chars) {
     if (w.every((x) => x === 0)) break;
   }
   return C;
+}
+
+// ---- A3: compression chooses the order and the cut (no gold). For each order k and each quantile q of the boundary peaks' own strengths, segment a sample of the train text and take the (k, q) with the shortest
+// description length: the lexicon (each word type's letters) plus the corpus (each token at -log2 of its frequency). The cut is then that order's peaks at least as strong as the chosen quantile's value.
+const CAP = 200000;   // typed in: letters of train text the selection reads, for speed
+export function mdl(words, alphabet) { const c = new Map(); let N = 0; for (const w of words) { c.set(w, (c.get(w) ?? 0) + 1); N++; } let bits = 0; for (const [w, n] of c) bits += (Array.from(w).length + 1) * Math.log2(alphabet + 1) - n * Math.log2(n / N); return bits; }
+export function chooseA3(real, base, K, strings) {
+  const sample = []; let used = 0; for (const s of strings) { if (used > CAP) break; sample.push(Array.from(s)); used += s.length; }
+  const alphabet = new Set(sample.flat()).size, qs = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]; let best = null;
+  for (let k = 1; k <= K; k++) {
+    const per = sample.map((ch) => { const g = excess(real, base, k, ch); return { ch, g, pk: localMax(g) }; }), vals = per.flatMap((x) => x.g.filter((_, i) => x.pk[i])).sort((a, b) => a - b);
+    for (const q of qs) {
+      const tau = vals.length ? vals[Math.floor(q * (vals.length - 1))] : 0, words = [];
+      for (const x of per) { let from = 0; x.g.forEach((v, i) => { if (x.pk[i] && v >= tau) { words.push(x.ch.slice(from, i + 1).join("")); from = i + 1; } }); words.push(x.ch.slice(from).join("")); }
+      const bits = mdl(words, alphabet) / Math.max(1, used); if (!best || bits < best.bits) best = { k, q, tau, bits };
+    }
+  }
+  return best;
+}
+export const predictA3 = (real, base, choice, chars) => { const g = excess(real, base, choice.k, chars), pk = localMax(g); return g.map((v, i) => pk[i] && v >= choice.tau); };
+/** bitsPerLetter(trainSegs, heldSegs) -> code length of held-out text per letter under a unigram word model learned on the train segmentation; an unseen word costs its letters plus an escape (one word's share of the types) */
+export function bitsPerLetter(trainSegs, heldSegs, alphabet) {
+  const c = new Map(); let N = 0; for (const s of trainSegs) for (const w of s) { c.set(w, (c.get(w) ?? 0) + 1); N++; } const V = c.size; let bits = 0, letters_ = 0;
+  for (const s of heldSegs) for (const w of s) { letters_ += Array.from(w).length; const n = c.get(w); bits += n ? -Math.log2(n / (N + V)) : -Math.log2(V / (N + V)) + (Array.from(w).length + 1) * Math.log2(alphabet + 1); }
+  return bits / Math.max(1, letters_);
 }

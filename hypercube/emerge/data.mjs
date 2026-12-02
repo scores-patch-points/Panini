@@ -10,14 +10,14 @@ function conllu(file) {
     if (l === "") { if (cur.toks.length) sents.push(cur); cur = { text: null, toks: [] }; continue; }
     if (l.startsWith("# text = ")) { cur.text = l.slice(9); continue; } if (l[0] === "#") continue;
     const c = l.split("\t"); if (/^\d+-\d+$/.test(c[0])) { cur.mwt = [...(cur.mwt ?? []), { from: +c[0].split("-")[0], to: +c[0].split("-")[1], form: c[1] }]; continue; } if (!/^\d+$/.test(c[0])) continue;
-    cur.toks.push({ id: +c[0], form: c[1], upos: c[3] });
+    cur.toks.push({ id: +c[0], form: c[1], lemma: c[2], upos: c[3] });
   }
   if (cur.toks.length) sents.push(cur); return sents;
 }
 /** units(sentence) -> the gold units of a sentence: tokens, a multi-word token counted once, PUNCT tokens dropped; each unit's letters (punctuation removed) */
 export function units(s) {
   const skip = new Set(); const out = [];
-  for (const t of s.toks) { if (skip.has(t.id)) continue; const m = (s.mwt ?? []).find((x) => x.from === t.id); if (m) { for (let k = m.from; k <= m.to; k++) skip.add(k); out.push({ form: m.form, upos: t.upos }); } else if (t.upos !== "PUNCT") out.push({ form: t.form, upos: t.upos }); }
+  for (const t of s.toks) { if (skip.has(t.id)) continue; const m = (s.mwt ?? []).find((x) => x.from === t.id); if (m) { for (let k = m.from; k <= m.to; k++) skip.add(k); out.push({ form: m.form, upos: t.upos, mwt: true }); } else if (t.upos !== "PUNCT") out.push({ form: t.form, lemma: t.lemma, upos: t.upos }); }
   return out.map((u) => ({ ...u, letters: letters(u.form) })).filter((u) => u.letters);
 }
 export function load(treebank) {
