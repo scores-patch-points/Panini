@@ -197,10 +197,16 @@
    "penelope test: survives removing a source"
   ],
   [
+   "NUL·Ground",
+   "discourse",
+   "partial",
+   "khora keeps the exact text once; the observation rests on it (stand-in chain)"
+  ],
+  [
    "EVA·Ground",
    "clause",
    "partial",
-   "penelope holds, waits or contests; a correction did not land (D9)"
+   "penelope holds, waits or contests; a correction contests the claim (stand-in chain)"
   ],
   [
    "EVA·Pattern",
