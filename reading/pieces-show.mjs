@@ -1,0 +1,9 @@
+// pieces-show.mjs — which of our pieces sits at each of the 27 actions, at each holonic level.  usage: node reading/pieces-show.mjs [--md]
+import { readFileSync } from "node:fs";
+const P = JSON.parse(readFileSync(new URL("./pieces.json", import.meta.url))), OPS = ["NUL", "SIG", "INS", "SEG", "CON", "SYN", "DEF", "EVA", "REC"], GRAINS = ["Ground", "Figure", "Pattern"];
+const NAMES = { "NUL·Ground": "hold", "NUL·Figure": "script", "NUL·Pattern": "language", "SIG·Ground": "sentences", "SIG·Figure": "words", "SIG·Pattern": "spellings", "INS·Ground": "signs", "INS·Figure": "meaning", "INS·Pattern": "record", "SEG·Ground": "context", "SEG·Figure": "boundaries", "SEG·Pattern": "intent", "CON·Ground": "references", "CON·Figure": "roles", "CON·Pattern": "route", "SYN·Ground": "evidence", "SYN·Figure": "reason", "SYN·Pattern": "record", "DEF·Ground": "frame", "DEF·Figure": "claims", "DEF·Pattern": "verify", "EVA·Ground": "prune", "EVA·Figure": "order", "EVA·Pattern": "sources", "REC·Ground": "render", "REC·Figure": "join", "REC·Pattern": "deliver" };
+const at = (c, l) => { const x = P.pieces.filter((p) => p[0] === c && p[1] === l); return x.some((p) => p[2] === "works") ? "●" : x.length ? "◐" : "·"; };
+console.log(["position", ...P.levels].join(" | ")); console.log(["---", ...P.levels.map(() => "---")].join(" | "));
+let works = 0, part = 0; for (const o of OPS) for (const g of GRAINS) { const c = `${o}·${g}`, row = P.levels.map((l) => at(c, l)); works += row.filter((x) => x === "●").length; part += row.filter((x) => x === "◐").length; console.log([`${c} ${NAMES[c]}`, ...row].join(" | ")); }
+console.log(`\n${27 * P.levels.length} positions: ${works} working, ${part} partial, ${27 * P.levels.length - works - part} empty`);
+console.log("per level:", P.levels.map((l) => `${l} ${new Set(P.pieces.filter((p) => p[1] === l).map((p) => p[0])).size}/27`).join(", "));
