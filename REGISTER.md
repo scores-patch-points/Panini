@@ -45,8 +45,14 @@
 | D13 | Apertium's macOS install script | needs the administrator password | use the extracted bundle through `apertium/env.sh` |
 | D14 | Apertium disambiguation rules as a linker | rules that link words found in Ancient Greek only; function tags in 20 | untested for coverage or accuracy |
 
+| D15 | Expecting analysers to hand over a full morpheme cut | Apertium output is dictionary form + tags, no boundary; its dictionaries file a stem and an ending (perr|os, cant|aríamos), the ending still holding several morphemes | a segmenting analyser, or splitting endings against paradigms |
+
+## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
+Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
+
 ## 3. Next ideas, not started
 - Slots (words, links, roles, across sentences), one bench, this register fed by it (the owner asked how to stop retrying).
+- A morpheme layer from analysers: stem|ending from Apertium dictionaries first (closes `no_morpheme_cut` partly); GiellaLT for full cuts if its segmenters do it (unverified).
 - A linker on the three conditions of Indian theory (expectancy, fitness, nearness), Apertium readings in, unfilled expectations as log gaps; try on Ancient Greek.
 - Watch releases (treebanks, tools, trainer) and flag stale parsers; adopt only if it reads no worse.
 - Each reading step writes to the log as it happens.
