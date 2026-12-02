@@ -28,3 +28,8 @@ Reported without a verdict: agreement of L and E, accuracy where they agree and 
 H2 failing: this ending reader sees nothing, and the comparison says nothing about Pāṇinian reading in general. H1 failing would mean hand rules over counted endings match the learned parser even on its own treebank, which would argue for building the rule reader out. H1 holding says only that THIS rule set loses.
 
 Harness `hypercube/endings.mjs`, committed before the run. Result `RESULT-ENDINGS.md/.json`.
+
+## AMENDMENT 1 (before any harness ran or any score was seen)
+1. The Perseus train file the ending prior was counted from is no longer on this machine. The **preposition list** (word forms whose most frequent tag is ADP) and the **skip list** for rule 1 (forms whose most frequent tag is DET, PART, CCONJ or ADV) are therefore counted from **UD_Ancient_Greek-PROIEL train**, same treebank as the test but a different split. The case, number and voice endings still come from the Perseus-derived prior.
+2. Endings are matched as the prior's consumer does: accents stripped, lower case, final sigma folded, longest of 3, 2, 1 letters.
+3. The learned parser's recorded training is PROIEL train, Perseus train and Pedalion train. The harness reports how many test sentences occur word for word in PROIEL train and Pedalion train; Perseus train cannot be checked here.
