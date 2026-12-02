@@ -1,0 +1,92 @@
+{
+ "schema": "AccentRanks@1",
+ "frozen": "2026-12-02",
+ "prereg": "hypercube/PREREG-TEAMIM.md",
+ "note": "The standard four-rank hierarchy of the DISJUNCTIVE accents of the prose books, as I recall it from the tradition (Wickes' treatment): 1 emperors, 2 kings, 3 dukes, 4 counts. Written from memory and not checked; the owner should correct it BEFORE the run (a change after is a new preregistration). Silluq, the verse-final emperor, does not occur as a value in this treebank; the verse end is the sentence end. Conjunctives are the accents that join a word to the next.",
+ "disjunctive": {
+  "Etnahta": {
+   "rank": 1,
+   "name": "emperor"
+  },
+  "ZaqefQatan": {
+   "rank": 2,
+   "name": "king"
+  },
+  "ZaqefGadol": {
+   "rank": 2,
+   "name": "king"
+  },
+  "Segol": {
+   "rank": 2,
+   "name": "king"
+  },
+  "Shalshelet": {
+   "rank": 2,
+   "name": "king"
+  },
+  "Tipeha": {
+   "rank": 2,
+   "name": "king"
+  },
+  "Revia": {
+   "rank": 3,
+   "name": "duke"
+  },
+  "Zinor": {
+   "rank": 3,
+   "name": "duke"
+  },
+  "Pashta": {
+   "rank": 3,
+   "name": "duke"
+  },
+  "Yetiv": {
+   "rank": 3,
+   "name": "duke"
+  },
+  "Tevir": {
+   "rank": 3,
+   "name": "duke"
+  },
+  "Geresh": {
+   "rank": 4,
+   "name": "count"
+  },
+  "GereshMuqdam": {
+   "rank": 4,
+   "name": "count"
+  },
+  "Gershayim": {
+   "rank": 4,
+   "name": "count"
+  },
+  "Pazer": {
+   "rank": 4,
+   "name": "count"
+  },
+  "TelishaGedola": {
+   "rank": 4,
+   "name": "count"
+  },
+  "QarneyPara": {
+   "rank": 4,
+   "name": "count"
+  }
+ },
+ "conjunctive": [
+  "Munah",
+  "Merkha",
+  "MerkhaKefula",
+  "Mahapakh",
+  "Qadma",
+  "Darga",
+  "TelishaQetana",
+  "YerahBenYomo"
+ ],
+ "excluded_books": [
+  "Psalms",
+  "Proverbs",
+  "Job"
+ ],
+ "excluded_why": "these three books use a different accent system (the poetic one), whose hierarchy is not the prose one above"
+}
