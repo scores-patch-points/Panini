@@ -1,0 +1,557 @@
+{
+ "prereg": "hypercube/PREREG-TRANSFER.md",
+ "languages": 38,
+ "bar": "26 of 38",
+ "C_beats_A": 10,
+ "C_beats_D": 14,
+ "E_beats_A": 15,
+ "B_beats_A": 15,
+ "C_beats_E": 1,
+ "recoveryMedian": 0.75,
+ "recoveryDefinedIn": 15,
+ "verdict": {
+  "T-transfer": "not supported",
+  "T-roles": "not supported"
+ },
+ "meanAcc": {
+  "A": 0.886,
+  "E": 0.8936,
+  "C": 0.8743,
+  "D": 0.8702,
+  "B": 0.8938
+ },
+ "results": [
+  {
+   "code": "afr",
+   "sentences": 300,
+   "goldFinite": 13,
+   "acc": {
+    "A": 0.9633,
+    "E": 0.9633,
+    "C": 0.8,
+    "D": 0.9633,
+    "B": 0.9367
+   },
+   "recovery": null,
+   "seconds": 14
+  },
+  {
+   "code": "bel",
+   "sentences": 300,
+   "goldFinite": 167,
+   "acc": {
+    "A": 0.8567,
+    "E": 0.85,
+    "C": 0.8567,
+    "D": 0.8533,
+    "B": 0.8533
+   },
+   "recovery": null,
+   "seconds": 6
+  },
+  {
+   "code": "cat",
+   "sentences": 300,
+   "goldFinite": 287,
+   "acc": {
+    "A": 0.94,
+    "E": 0.94,
+    "C": 0.94,
+    "D": 0.94,
+    "B": 0.94
+   },
+   "recovery": null,
+   "seconds": 8
+  },
+  {
+   "code": "ces",
+   "sentences": 300,
+   "goldFinite": 212,
+   "acc": {
+    "A": 0.8733,
+    "E": 0.87,
+    "C": 0.87,
+    "D": 0.87,
+    "B": 0.87
+   },
+   "recovery": null,
+   "seconds": 5
+  },
+  {
+   "code": "cym",
+   "sentences": 300,
+   "goldFinite": 277,
+   "acc": {
+    "A": 0.89,
+    "E": 0.89,
+    "C": 0.89,
+    "D": 0.89,
+    "B": 0.89
+   },
+   "recovery": null,
+   "seconds": 2
+  },
+  {
+   "code": "dan",
+   "sentences": 300,
+   "goldFinite": 265,
+   "acc": {
+    "A": 0.8833,
+    "E": 0.8933,
+    "C": 0.8933,
+    "D": 0.8667,
+    "B": 0.8933
+   },
+   "recovery": 1,
+   "seconds": 4
+  },
+  {
+   "code": "eng",
+   "sentences": 300,
+   "goldFinite": 188,
+   "acc": {
+    "A": 0.8267,
+    "E": 0.9233,
+    "C": 0.92,
+    "D": 0.8267,
+    "B": 0.9267
+   },
+   "recovery": 0.966,
+   "seconds": 5
+  },
+  {
+   "code": "fao",
+   "sentences": 300,
+   "goldFinite": 287,
+   "acc": {
+    "A": 0.8867,
+    "E": 0.8433,
+    "C": 0.8267,
+    "D": 0.8533,
+    "B": 0.8533
+   },
+   "recovery": null,
+   "seconds": 3
+  },
+  {
+   "code": "fin",
+   "sentences": 300,
+   "goldFinite": 276,
+   "acc": {
+    "A": 0.8367,
+    "E": 0.8833,
+    "C": 0.8833,
+    "D": 0.8433,
+    "B": 0.89
+   },
+   "recovery": 1,
+   "seconds": 3
+  },
+  {
+   "code": "gla",
+   "sentences": 300,
+   "goldFinite": 241,
+   "acc": {
+    "A": 0.91,
+    "E": 0.91,
+    "C": 0.91,
+    "D": 0.91,
+    "B": 0.91
+   },
+   "recovery": null,
+   "seconds": 2
+  },
+  {
+   "code": "gle",
+   "sentences": 300,
+   "goldFinite": 170,
+   "acc": {
+    "A": 0.8933,
+    "E": 0.8967,
+    "C": 0.8867,
+    "D": 0.8933,
+    "B": 0.8933
+   },
+   "recovery": -2,
+   "seconds": 5
+  },
+  {
+   "code": "glv",
+   "sentences": 300,
+   "goldFinite": 261,
+   "acc": {
+    "A": 0.9233,
+    "E": 0.95,
+    "C": 0.9433,
+    "D": 0.9233,
+    "B": 0.95
+   },
+   "recovery": 0.75,
+   "seconds": 2
+  },
+  {
+   "code": "hat",
+   "sentences": 300,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 3
+  },
+  {
+   "code": "hrv",
+   "sentences": 300,
+   "goldFinite": 288,
+   "acc": {
+    "A": 0.9067,
+    "E": 0.9133,
+    "C": 0.9133,
+    "D": 0.9067,
+    "B": 0.9133
+   },
+   "recovery": 1,
+   "seconds": 3
+  },
+  {
+   "code": "hye",
+   "sentences": 300,
+   "goldFinite": 230,
+   "acc": {
+    "A": 0.8767,
+    "E": 0.8767,
+    "C": 0.8767,
+    "D": 0.8767,
+    "B": 0.8767
+   },
+   "recovery": null,
+   "seconds": 2
+  },
+  {
+   "code": "ind",
+   "sentences": 300,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 3
+  },
+  {
+   "code": "kat",
+   "sentences": 300,
+   "goldFinite": 279,
+   "acc": {
+    "A": 0.8567,
+    "E": 0.8567,
+    "C": 0.8567,
+    "D": 0.8567,
+    "B": 0.8567
+   },
+   "recovery": null,
+   "seconds": 3
+  },
+  {
+   "code": "kaz",
+   "sentences": 300,
+   "goldFinite": 233,
+   "acc": {
+    "A": 0.65,
+    "E": 0.6167,
+    "C": 0.6167,
+    "D": 0.6133,
+    "B": 0.6167
+   },
+   "recovery": null,
+   "seconds": 1
+  },
+  {
+   "code": "kir",
+   "sentences": 300,
+   "goldFinite": 264,
+   "acc": {
+    "A": 0.89,
+    "E": 0.8833,
+    "C": 0.8367,
+    "D": 0.8433,
+    "B": 0.8867
+   },
+   "recovery": null,
+   "seconds": 2
+  },
+  {
+   "code": "koi",
+   "sentences": 106,
+   "goldFinite": 90,
+   "acc": {
+    "A": 0.566,
+    "E": 0.566,
+    "C": 0.566,
+    "D": 0.566,
+    "B": 0.566
+   },
+   "recovery": null,
+   "seconds": 0
+  },
+  {
+   "code": "kor",
+   "sentences": 300,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 2
+  },
+  {
+   "code": "lav",
+   "sentences": 300,
+   "goldFinite": 247,
+   "acc": {
+    "A": 0.86,
+    "E": 0.8567,
+    "C": 0.85,
+    "D": 0.8367,
+    "B": 0.8567
+   },
+   "recovery": null,
+   "seconds": 2
+  },
+  {
+   "code": "lit",
+   "sentences": 300,
+   "goldFinite": 193,
+   "acc": {
+    "A": 0.8467,
+    "E": 0.8533,
+    "C": 0.85,
+    "D": 0.8533,
+    "B": 0.86
+   },
+   "recovery": 0.5,
+   "seconds": 3
+  },
+  {
+   "code": "mar",
+   "sentences": 300,
+   "goldFinite": 267,
+   "acc": {
+    "A": 0.9267,
+    "E": 0.9533,
+    "C": 0.6133,
+    "D": 0.6833,
+    "B": 0.95
+   },
+   "recovery": -11.75,
+   "seconds": 3
+  },
+  {
+   "code": "mlt",
+   "sentences": 300,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 5
+  },
+  {
+   "code": "nds",
+   "sentences": 300,
+   "goldFinite": 256,
+   "acc": {
+    "A": 0.7367,
+    "E": 0.7967,
+    "C": 0.7833,
+    "D": 0.7433,
+    "B": 0.7867
+   },
+   "recovery": 0.778,
+   "seconds": 3
+  },
+  {
+   "code": "nld",
+   "sentences": 300,
+   "goldFinite": 200,
+   "acc": {
+    "A": 0.83,
+    "E": 0.9,
+    "C": 0.8967,
+    "D": 0.8,
+    "B": 0.8833
+   },
+   "recovery": 0.952,
+   "seconds": 2
+  },
+  {
+   "code": "pcm",
+   "sentences": 300,
+   "goldFinite": 23,
+   "acc": {
+    "A": 0.9833,
+    "E": 0.9633,
+    "C": 0.9633,
+    "D": 0.9833,
+    "B": 0.9867
+   },
+   "recovery": null,
+   "seconds": 3
+  },
+  {
+   "code": "ron",
+   "sentences": 300,
+   "goldFinite": 249,
+   "acc": {
+    "A": 0.8633,
+    "E": 0.89,
+    "C": 0.89,
+    "D": 0.7533,
+    "B": 0.8867
+   },
+   "recovery": 1,
+   "seconds": 5
+  },
+  {
+   "code": "san",
+   "sentences": 300,
+   "goldFinite": 139,
+   "acc": {
+    "A": 0.81,
+    "E": 0.8167,
+    "C": 0.8,
+    "D": 0.8467,
+    "B": 0.83
+   },
+   "recovery": -1.5,
+   "seconds": 4
+  },
+  {
+   "code": "slk",
+   "sentences": 300,
+   "goldFinite": 67,
+   "acc": {
+    "A": 0.9567,
+    "E": 0.9633,
+    "C": 0.95,
+    "D": 0.9633,
+    "B": 0.9633
+   },
+   "recovery": -1,
+   "seconds": 2
+  },
+  {
+   "code": "slv",
+   "sentences": 300,
+   "goldFinite": 293,
+   "acc": {
+    "A": 0.8833,
+    "E": 0.89,
+    "C": 0.8867,
+    "D": 0.8833,
+    "B": 0.89
+   },
+   "recovery": 0.5,
+   "seconds": 7
+  },
+  {
+   "code": "sms",
+   "sentences": 247,
+   "goldFinite": 238,
+   "acc": {
+    "A": 0.6235,
+    "E": 0.6235,
+    "C": 0.6235,
+    "D": 0.6154,
+    "B": 0.6235
+   },
+   "recovery": null,
+   "seconds": 1
+  },
+  {
+   "code": "tel",
+   "sentences": 146,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 0
+  },
+  {
+   "code": "tha",
+   "sentences": 300,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 6
+  },
+  {
+   "code": "wol",
+   "sentences": 300,
+   "goldFinite": 290,
+   "acc": {
+    "A": 0.9167,
+    "E": 0.9233,
+    "C": 0.83,
+    "D": 0.81,
+    "B": 0.9233
+   },
+   "recovery": -13,
+   "seconds": 5
+  },
+  {
+   "code": "wuu",
+   "sentences": 99,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 1
+  },
+  {
+   "code": "ydd",
+   "sentences": 300,
+   "goldFinite": 0,
+   "acc": {
+    "A": 1,
+    "E": 1,
+    "C": 1,
+    "D": 1,
+    "B": 1
+   },
+   "recovery": null,
+   "seconds": 2
+  }
+ ]
+}
