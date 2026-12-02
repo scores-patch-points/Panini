@@ -90,6 +90,8 @@
 English Wiktionary: 217,434 recorded buildings, 2,457 affixes. Rule: an affix goes on a class only where the low end (Wilson 95%, the one typed number) of its share is at least the usual share for prefixes or suffixes; a suffix is spelled only where English records the spelling, or writing it straight on is usual after that letter; where nothing fits, the dictionary gloss is used.
 Held out (affix test, 18,165 pairs): picks the real affix over another 76.1% (coin 50%). Meno: compounds 87 distinct / 216 uses -> 49 / 119; exact words English records 1 -> 13; plain translation identical on all 566 turns. Blind rating by one model on the 34 words built both ways and changed: well formed 2 -> 15 (none lost), meaning guessable 8 -> 15 (10 gained, 3 lost). 19 of 34 still rated not English.
 
+Update, same day (owner's yes): the definition match was dropped except for "not". Meno compounds 49 / 119 uses -> 43 / 112; plain translation still identical. Of the 34 blind-rated words 28 are still built; with the earlier ratings 14 are well formed and 14 guessable (two of the 28 have new spellings, not rated: over-bring, back-send). Dropped: eu-god, eu-luck, offcome, off-destroy, off-go (all rated bad) and pre-put (rated good).
+
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
 
