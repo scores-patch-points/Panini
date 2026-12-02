@@ -1,0 +1,38 @@
+{
+ "schema": "CorefUDRows@1",
+ "frozen": "2026-12-02",
+ "prereg": "hypercube/PREREG-COREFUD.md",
+ "rows": [
+  {
+   "operator": "INS",
+   "category": "the first mention of a referent that is mentioned again: a new individual enters",
+   "observable": "the first mention of a cluster with two or more mentions; layer is sentence when the cluster's second mention is in the same sentence, discourse otherwise",
+   "canon": "firstmention"
+  },
+  {
+   "operator": "REC",
+   "category": "a referent returning: the same individual again",
+   "observable": "each mention after the first, linked to the cluster's previous mention; layer is sentence when that previous mention is in the same sentence, discourse otherwise",
+   "canon": "return"
+  },
+  {
+   "operator": "DEF",
+   "category": "one referent given a different description: the same individual, another expression",
+   "observable": "each mention after the first whose head lemma (lowercased) differs from the head lemma of the cluster's previous mention (both with a head lemma, neither a zero mention); layer by where the previous mention is",
+   "canon": "redescribe"
+  },
+  {
+   "operator": "NUL",
+   "category": "a referent present in sense and absent in sound: zero anaphora",
+   "observable": "each mention after the first that stands on an empty node (a zero mention); layer by where the previous mention is",
+   "canon": "zero"
+  },
+  {
+   "operator": "SYN",
+   "category": "a whole built from mentions: a chain that spans the text",
+   "observable": "at the discourse layer, each cluster whose mentions lie in two or more sentences; at the sentence layer, each (cluster, sentence) with two or more mentions of the cluster in that sentence",
+   "canon": "chain"
+  }
+ ],
+ "note": "Five operators, each at the sentence and the discourse layer: 10 positions. Clusters with two or more mentions only. A cluster is an Entity eID in one document of a CorefUD file. The mapping from a coreference phenomenon to an operator is the writer's reading; the phenomena themselves are the annotators'."
+}
