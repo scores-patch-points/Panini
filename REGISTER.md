@@ -17,6 +17,10 @@
 
 **Translation score, 2026-12-02 (exploratory, character overlap with Jowett; chance = turns shuffled):** Meno frozen baseline 21.2 (chance 9.3, 562 turns). Sophist, 24 Nov run 12.6 (chance 7.8, 1146 turns); a second human (Fowler) on the Sophist 43.2 (chance 11.1). No second human Meno on disk. Seen in samples: an opening `οὐκ` ("No") dropped, `ἢ` ("or") written "than".
 
+**Translator fixes, 2026-12-02.** (a) A negator was said only under a verb, so "not taught" and "not me" lost it; now said under any predicate and in "or not". (b) khora's gloss reader threw away a gloss that WAS "or"/"and", so `ἤ` came out "than" and `καί` "even"; fixed in the local khora clone only (the same line is on khora main), with "than" chosen after a comparative. Whole Meno: 250 of 566 turns changed; "not" 207→328 (Greek οὐ/μή forms 293), "or" 0→85, "and" 92→507, "even" 437→31. Limit: a comparative the parser does not mark still gives "or".
+
+**Owner's direction:** accuracy over matching any published translation; manner of Joe Sachs, meaning compounds built from a word's parts ("being-at-work-staying-itself"). Probe: splitting Meno verbs into preposition + headword verb finds 47 of 508 and makes false splits (`ἀπορέω` read as ἀπό + ῥέω). Needs a real word-formation source; do not split by spelling.
+
 ## 1. What stands
 | slot | what | measured |
 |---|---|---|
