@@ -182,6 +182,15 @@ const withLearned = (key, base) => {
   const L = priorJson(`karaka-markers-${key}.json`);
   return L && (L.case || L.mark) ? Object.freeze({ ...base, case: Object.freeze({ ...(L.case ?? {}), ...base.case }), mark: Object.freeze({ ...(L.mark ?? {}), ...base.mark }), learned: Object.freeze({ file: `karaka-markers-${key}.json`, evidence: L.evidence ?? {}, provenance: L.provenance ?? null }) }) : base;
 };
+// THE VIBHAKTI SLOT, for any language: a prior `vibhakti-<stem>.json` (native/scripts/build-vibhakti.mjs) adds entries keyed "marker|Case", the Case
+// of the governed word. Such a key is asked before the marker alone; entries for a marker alone never override a declared one. No prior, no change.
+const withVibhakti = (key, base) => {
+  const V = priorJson(`vibhakti-${key}.json`);
+  if (!V?.case) return base;
+  const cased = Object.fromEntries(Object.entries(V.case).filter(([k]) => k.includes("|"))), bare = Object.fromEntries(Object.entries(V.case).filter(([k]) => !k.includes("|")));
+  const b = base ?? { case: {}, mark: {}, passiveAgent: null, giver: V.giver ?? "prior" };
+  return Object.freeze({ ...b, case: Object.freeze({ ...bare, ...b.case, ...cased }), mark: b.mark, vibhakti: Object.freeze({ file: `vibhakti-${key}.json`, standing: V.standing ?? null, giver: V.giver ?? null }) });
+};
 const _markerCache = new Map(), _mergedTables = new Map(); let _markerGeneration = -1;   // _mergedTables: one object per table, so stems that share a table share it
 export const markerTableFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
@@ -190,7 +199,7 @@ export const markerTableFor = (stem) => {
   // 1. Hardcoded tables (hand-authored, high quality) take precedence
   const hardcoded = MARKER_TABLES[STEM_TABLE[s]] ?? null;
   if (hardcoded) {
-    const key = STEM_TABLE[s]; if (!_mergedTables.has(key)) _mergedTables.set(key, withLearned(key, hardcoded));
+    const key = STEM_TABLE[s]; if (!_mergedTables.has(key)) _mergedTables.set(key, withVibhakti(key, withLearned(key, hardcoded)));
     _markerCache.set(s, _mergedTables.get(key)); return _mergedTables.get(key);
   }
   // 2. Try priors (mechanically extracted from UD treebanks)
@@ -201,6 +210,7 @@ export const markerTableFor = (stem) => {
       fromPrior = Object.freeze({ case: Object.freeze(p.case), mark: Object.freeze(p.mark), passiveAgent: p.passiveAgent ?? null, giver: p.giver ?? "prior" });
     }
   } catch (e) { /* no prior: fall through */ }
+  fromPrior = withVibhakti(s, fromPrior);
   _markerCache.set(s, fromPrior);
   return fromPrior;
 };
@@ -271,7 +281,9 @@ export function karakaRows(rows, { stem = "eng" } = {}) {
           if (m.joined && !t[m.phrase] && !other[m.phrase]) continue;
           // the parser attaches some prepositions as `mark` ("by doing", "for him to go"): the other table is asked second
           const tries = m.joined ? [[t, m.phrase], [other, m.phrase]] : [[t, m.phrase], [t, m.head], [other, m.phrase], [other, m.head]];
-          const hit = tries.find(([tb, key]) => tb[key]);
+          // the vibhakti is the marker AND the case it governs: "marker|Case" is asked before the marker alone
+          const governed = attr(r.feats, "Case");
+          const hit = (governed ? tries.flatMap(([tb, key]) => [[tb, `${key}|${governed}`], [tb, key]]) : tries).find(([tb, key]) => tb[key]);
           const cands = hit ? hit[0][hit[1]] : null;
           // ṣaṣṭhī (sambandha) is a relation between NOMINALS: on a verb's oblique the marker does not decide the role
           if (cands && cands[0] === "sambandha" && b !== "nmod") continue;
