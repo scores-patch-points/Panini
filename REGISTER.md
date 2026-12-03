@@ -146,8 +146,57 @@ Other languages (test files, up to 300 evenly spaced sentences each, the 300 typ
 Published tables rebuilt (2026-12-02; supersedes "released tables are NOT rebuilt"): all 38 rebuilt from the local treebank copies came out identical to the published ones in every older field; only `end` and `wordN` are new; the manifest changed only in sha256 and bytes. A copy already fetched into a reader's codec cache is not refetched.
 Gap: the builder cannot build Greek by itself (its parser is the combined one, no treebank named; built here with the treebank forced).
 
+### Who is who: the sieves of Lee et al. 2013 beside the learned ranker (2026-12-03, exploratory, CorefUD dev reused, unofficial stand-in scorer; `scripts/sieves.mjs`, `reports.mjs`, `sieve-eval.mjs`)
+All ten passes on khora's mentions and kāraka rows. CoNLL, Greek PROIEL / English GUM: passes 1-9 27.68 / 32.53; passes 1-10 34.65 / 36.26; learned ranker 42.22 / 46.64; ranker with floors from learned reporting verbs 41.70 / 46.68; passes 1-9 then ranker 40.45 / 45.44; passes 1-10 then ranker 35.84 / 35.39. Third-person anaphors traced: passes 1-10 82/321, 288/1010; ranker 149/321, 508/1010.
+Joins right of those the gold can judge: speaker 137/158, 117/136; exact extent 52/66, 282/332; strict head A 42/48, 236/336; strict head C 2/9, 39/104; precise constructs 0/1, 118/212; pronouns 117/248, 696/1454.
+Dead ends: running the sieves ahead of the ranker lowers CoNLL on both; first-agreeing-antecedent pronouns are right under half the time. Not tried: adding single safe passes ahead of the ranker (speaker, exact extent, strict head A), or their joins as clues to it.
+Departures and typed gaps are in the header of `sieves.mjs` (no named-entity types, gender/animacy lexicons, demonyms, stop words, role appositive, given speakers). "to noun" denominators differ where pass 4 adds predicate nouns (English 713 against 687).
+Trap: a speech-frame rule that looks only inside the sentence opens nothing in PROIEL (quoted words are the next sentence). Frames plus what each party has heard (old rule, English): CoNLL 46.64 → 46.50 frames → 46.82 with hearing; traced 508 → 511 → 493 of 1010.
+
+### Who is who beside the authors' own sieve software, and what the comparison led to (2026-12-03, exploratory, CorefUD dev reused, unofficial stand-in scorer; `dcoref-eval.mjs`, `RunDcoref.java`, `predict-eval.mjs`, `noun-eval.mjs`)
+Stanford CoreNLP 4.6.0 dcoref, gold tokens and sentences, transcript speakers, 10 of 30 English GUM dev documents (not a random pick): CoNLL 53.30; our ranker on the same 10, 48.89 (51.68 leaving verb-carried subjects out of the answer: that key marks none); with the wider admission rule 49.73 / 52.49. Link precision / recall: theirs 77.7 / 51.8; ranker written-only 68.7 / 54.7. Third-person pronouns right of 235: theirs 160, ranker 161. Our re-implementation of their sieves: 41.69 on the same 10, so it is not evidence about their method.
+All 30 English (all / written only): ranker 46.64 / 50.61; wider admission (conjuncts of participants, nominal predicates, a verbless sentence's nominal) 48.50 / 52.51; every noun weighed instead of joined on the same word 42.50 / 46.27; plus determiner/modifier/name-part clues 44.56 / 48.47; wider+every+grammar+sieve clues 47.40 / 51.69. Greek (all): ranker 42.22; wider 41.63; every noun 40.34.
+Predictive reading over true beings (third person, top choice right, Greek / English): most recent 94/318, 205/1007; expectation before the word 136, 311; word alone 136, 472; both 177, 622. The posterior's top share orders accuracy (quarters 39,50,65,69% / 31,52,73,90%). As clues to the ranker: CoNLL 41.76 / 44.17, below the ranker.
+Dead end: weighing every repeated noun with these clues lowers CoNLL on both languages although link precision rises. The wider rule was chosen after reading these documents' misses: needs unseen text before khora takes it.
+
+## Who is who: Panini learns the habits once, keeps them, and reads with the kept copies (2026-12-03, exploratory)
+`scripts/who-learn.mjs <corefud-dir>` learns and saves: mention admission (`admission.mjs`: every word of the tree, and every verb-carried subject khora finds, weighed on tree clues), reporting verbs, head kinds and genders, and per admission the sentence reach and the ranker weights. `scripts/who-read.mjs` reads with saved habits only (sha256 checked). Every ninth training document is held out (`who-common.mjs`; typed). Saved in `panini-habits/<corpus>/` outside the repository with a `MANIFEST.json`: GUM and PROIEL are CC BY-NC-SA 4.0, so all are **withheld** from `tables/` and releases.
+
+| CoNLL, unofficial stand-in; gold hand trees | English held out (20 docs) | English dev (30) | Greek held out (1 doc) | Greek dev (5) |
+|---|---|---|---|---|
+| khora's admission | 46.87 | 46.39 | 34.66 | 41.53 |
+| trial hand rule | 49.73 | 48.24 | 35.43 | 42.77 |
+| learned admission | 56.90 | 55.51 | 45.04 | 44.54 |
+| learned + safe sieves (passes 1, 2, 5) | 57.64 | 56.52 | 45.16 | 45.02 |
+
+Mention heads found / own that are marked, English held out: khora 78.2/74.9%, hand 87.5/76.2%, learned 94.6/93.0%. Greek held out: 77.8/56.0, 79.6/54.4, 80.6/87.0.
+Greek's gain is mostly in verb-carried subjects: written mentions only, dev 32.71 → 33.45.
+Beside Stanford CoreNLP dcoref on the 10 English dev documents it finished: theirs 53.30 (link precision 77.7, recall 51.8; third-person pronouns 160/235); khora admission 48.62; learned 57.82; learned + safe sieves 58.21 (67.5, 68.0; 158/235). **Not like for like:** ours reads the treebank's hand trees; theirs gets tokens and speakers and parses itself.
+Dead end: the hand-written wider admission rule (tried on dev) is beaten by the learned one on unseen text; do not move it into khora.
+Not done: the running reading on the log (khora → janus → penelope) loads none of these; for written words the learned habit does not consult khora's participant rule; the next-mention prediction model is not saved (it did not help the ranker); nothing run on our own parser's trees.
+
+## Who is who: khora admits with the kept habit on the log; correction to the entry above (2026-12-03, exploratory)
+**Correction:** in the entry above, only the *held-out* arms read gold hand trees. The *dev* arms, here and in earlier who-is-who dev numbers read from the log, use the language codec's **own parse** of the text (English GUM and Greek combined parsers); logged rows match the gold tree in word, head and relation for 72.1% (English) and 69.5% (Greek). So "ours reads the treebank's hand trees" beside dcoref was wrong: both parsed for themselves (ours from sentence text with the gold's sentence breaks; theirs from gold tokens and speakers).
+Wired: the habit now takes khora's own judgment as a clue (`takes part` / `does not`); `khora/spine/admit.mjs` asks for it by language (`KHORA_HABITS_DIR`, `PANINI_HOME`), names the gap `no_admission_habit` when there is none, refuses changed bytes; `record.mjs` puts the habit's sha on the run and `takes` on each mention. `admit-eval.mjs` and `link-eval.mjs` admit through it. Relearned, then khora re-admitted and janus relinked the dev documents on the shared log (English: added 1222, withdrawn 1741, unchanged 2387; Greek: 229, 284, 434; same parsers as before).
+| CoNLL, unofficial stand-in | English held out | English dev | Greek held out | Greek dev |
+|---|---|---|---|---|
+| khora's rule alone | 46.87 | 46.39 | 34.66 | 41.53 |
+| learned habit with khora's clue | 57.08 | 55.55 | 44.76 | 44.72 |
+| + safe sieves | 57.85 | 56.20 | 44.76 | 45.52 |
+| mentions read straight from the log, learned ranker | - | 55.55 | - | 44.72 |
+The log arm equals the direct arm exactly: the wiring carries the habit. khora's clue itself moved little (English held out 56.90 → 57.08; Greek held out 45.04 → 44.76).
+Ten dcoref documents: theirs 53.30; from the log 57.59; + safe sieves 57.81; third-person pronouns 160/235 each.
+janus's own links over the new mentions (link-eval): English dev 53.07, Greek dev 39.21.
+Not wired: Penelope's weighing on the running log still does not load the saved ranker; no habit for other languages (khora's rule, gap named).
+
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
+
+### Words matched by their places across two languages (2026-12-02, exploratory; code in the local translator folder)
+Owner: "find the words that have the same karakas relationships respectively within the bound of a DMD in the two different languages". Hidden words: 1,244 Greek nouns, verbs and adjectives (10+ uses), each looked for among English lemmas of its class by cosine of positive pointwise mutual information over places; partners carried across by dictionary, five folds. Gold parses (UD_Ancient_Greek-PROIEL, all splits; UD_English EWT+GUM, all splits). Typed numbers: 10, 5 folds, window 4, 5 shuffles, 1000 resamples, 95th percentile bound.
+Mean reciprocal rank, first dictionary rendering / dictionary word English uses most (second pairing added after seeing bad pairs in the first): chance .033; neighbours .051/.040; partners .060/.047; partners+direction .070/.050; kāraka .075/.062; UD relation .084/.075; kāraka labels shuffled .059/.060. Kāraka over shuffled: +.016 [.008,.024] then +.003 [-.005,.010]: not established. Kāraka under UD relation both times (-.009, -.013). Winner's lead above the shuffled bound: right 1 of 129, 1 of 92.
+Control, same code, English against English (GUM words found in EWT): chance .013, partners .302, direction .314, kāraka .358, UD relation .366, shuffled .156; above the bound 117 of 164 right.
+So the method works inside one language and does not yet cross these two corpora. Not separated: weak bridge pairs against different books. Dead end until one of those changes.
 
 ## 3. Next ideas, not started
 - Slots (words, links, roles, across sentences), one bench, this register fed by it (the owner asked how to stop retrying).
@@ -162,3 +211,162 @@ Fix at the earliest wrong stage. One reading path. Everything through EOT. No ty
 
 ## Licences
 Apertium data and anything derived from it is mostly GPL: kept outside this repo until the owner decides. Non-commercial treebanks are never released.
+
+## 2026-12-03 — One front door to one fresh log: a short story runs from plain text to beliefs (exploratory)
+- Built: `chain/story.mjs` (each stage its own process, reading the log), khora `spine/perceive.mjs` (one canonical read into EOT; mentions admitted from rows rebuilt off the records), janus `organs/referents.mjs` (who is written into the meaning from what Penelope holds; clauses rest on the joins used). Nothing committed.
+- One made-up story, 7 sentences, one teller: 19 mentions, 13 joins held (read by eye: all 13 right), 5 asserted claims; claims said again 0 of 5 on the words alone, 1 of 5 with who written in. One story written by the builder: a wiring check, not a measure.
+- Failures, both in the codec: "She hired her brother Daniel last spring" and "Maria hired him last spring" come out Voice=Pass VerbForm=Part, and "spring" as a verb "spr"; so neither hiring is asserted. "He says the bakery lost money" has the wrong clause relation.
+- Mentions through EOT: every 4th sentence of English GUM dev (394): 2012 admitted off the parser's rows, 1991 off EOT, 1981 the same. Punctuation is not in the meaning layer. Effect on the coreference score: not measured.
+- The default reader's English codec (EWT) is not the one the habits were learned over (GUM); the runner hands the GUM codec to the one reader and names it on the record.
+- Open: clauses.mjs and observe.mjs are still stand-ins; names do not carry across tellings; no questions can be asked yet.
+
+## 2026-12-03 — A neural English parser against ours, same sentences, one scorer (exploratory; owner approved the download)
+- Stanza 1.15.1, English GUM package (BiLSTM, no large language model; 333 MB of models, PyTorch), local only, outside the repos. Model sha256 (first 16): depparse 3beec5e81673cd10, pos 482ca87139bed02a. Models checked against the catalogue's md5.
+- CorefUD English GUM dev, 1575 sentences, 28119 words, gold sentence breaks, each parser cuts its own words; `scripts/parser-compare.mjs` (unofficial). Ours → Stanza: words found 98.72 → 99.79; UPOS 94.37 → 98.16; UAS 81.01 → 92.26; LAS 77.49 → 90.16; sentences with every word right 480 → 761; gold past finite verbs read as past finite 343 → 500 of 512, read as passive 120 → 5. Time for the set: ours 1.3 s, Stanza about 90 s on an 8-core M3.
+- Training overlap: these 30 documents are UD English GUM dev; none of their 6+ word sentences is in the local UD GUM train. The UD version Stanza 1.15.1 trained on was not checked.
+- Story (`chain/story.mjs` with ROWS_CONLLU): both hirings and "He says the bakery lost money" parsed right; asserted claims 5 → 7; 14 joins. The admission and linking habits are the ones learned over the treebank's own trees (corrected the same day: this line first said they were learned over our parser's rows, which was wrong). The two hirings are still two claims ("her brother Daniel" keeps "brother").
+- Not measured: who-is-who on Stanza's parses (habits need relearning); Ancient Greek.
+
+## 2026-12-03 — Penelope wired through the log: the from-log score equals the direct one (exploratory)
+- `scripts/who-hold.mjs`, CorefUD dev, our parsers, habits learned over gold trees, unofficial stand-in scorer: English (30 documents) 3968 joins held, CoNLL 55.55 (direct: 55.55); Greek (5 documents) 815 joins, CoNLL 44.72, written only 34.12 (direct: 44.72).
+
+## 2026-12-03 — Who is who with a better parse, and habits relearned over it (exploratory)
+- CorefUD English GUM dev, 30 documents, gold sentence breaks, unofficial stand-in scorer; each arm through its own fresh log (khora admits, janus links and offers, Penelope holds; scored from the log).
+- Our parser, habits learned over gold trees: CoNLL 55.55 (3968 joins; reproduces the earlier figure). janus links alone 50.99.
+- Stanza's parse, the same habits: 58.28 (3975 joins). janus alone 52.18.
+- Stanza's parse, habits relearned over Stanza's parses of the 157 training documents: 58.25 (3966 joins). janus alone 52.39. No gain from relearning; Stanza was trained on GUM train, so those parses are in-sample and probably close to the gold trees (not measured).
+- One comparison on dev, no test split, no interval. Relearned habits are kept apart (panini-habits-stanza), withheld (CC BY-NC-SA 4.0).
+
+## 2026-12-03 — Correcting a "who is who": only what read it is worked out again (exploratory)
+- `chain/story.mjs <rundir> correct <source> <word@s> <word@s|none>`: the telling supersedes the join (basis `told`; a later `hold` leaves it), Penelope judges again only the calls that read a changed being (`reholdBeings`; each join entry says what its judgement read), janus cuts again only those beings' sentences (changed clauses superseded at the same address), claims are tested again, and the overturn is kept as `reading.difference` (SIG·Figure) with the clues that carried the old call. Nothing is learned from the marks yet.
+- Seven-sentence story, "She" in s2 told to be nobody: 12 of 13 calls judged again, none other moved, 5 of 7 sentences cut again, 1 claim superseded, 487 of 824,191 learned clues looked up. Told back: the first claim returns.
+- Three CorefUD English GUM dev documents (shortest, median, longest), held weighed calls told "none" one at a time, evenly sampled (about 40 each; TYPED), nothing written. Median share of calls judged again: 21 sentences 89.2% (max 99.3%), 40 sentences 23.9% (max 93.3%), 166 sentences 18.4% (max 24.6%). Median share of sentences touched 33.3 / 20.0 / 4.2%. Median share of learned clues looked up 1.4 / 0.4 / 0.2%. Mean time per correction 69 / 20 / 8 ms.
+- Missed dependencies: in 121 of 122 corrections no call would still move if looked at; the other one is the one that did not settle (a cycle).
+- The short way and weighing everything afresh gave identical calls in 112 of 122 (36/41, 40/41, 36/40; 49 mentions differ in all). Both are settled readings reached in a different order. Which is right more often: not measured.
+- Still dense: the whole habit is loaded to use under 2% of it; finding dependents and every stage read the whole log; Stanza runs all its weights on every word. No index.
+- Gaps: tellings are not tested against each other (latest stands); a telling cannot name a being not among the mentions; nothing notices a wrong call by itself.
+
+## 2026-12-03 — Indexes, so a correction loads only the clues and log entries it needs (exploratory)
+- Habit: `scripts/habit-index.mjs <habits>/<corpus> <habit>` writes a keyed copy beside the habit (node:sqlite, experimental in Node 24; 49.1 MB for English ranker-learned; derived, CC BY-NC-SA, stays outside the repo). Used when present; `PANINI_HABITS_WHOLE=1` reads the habit whole. On the 166-sentence document: load 363 ms → 2 ms, memory after load 465 → 118 MB. The 122 test corrections on three documents gave identical results with it.
+- Log: pharos `lib/scoped.mjs` (new; `appendEntries` exported) keeps where each entry lies and gives one document's entries plus the claims it shares; woven writes take `seen` from the index. `story.mjs correct` uses it for tell, recut and believe (`LOG_WHOLE=1` for the whole log). Two corrections on the story wrote the same entries, in the same order, with the same `of` and `seen`, as the whole-log path. pharos tests 138/138, three of them new.
+- One correction on a log of 9,474 entries (the story and 30 more documents only perceived), medians of 5: whole 3.91 s, peak 605 MB; indexed 0.41 s, peak 70 MB; 148 entries read. An earlier run of 3 gave 1.84 s for whole against 0.53 s indexed (before the new kind was declared through the index): whole-log timings vary with the machine.
+- Index of that log: 943 ms to build once, 0.3 ms to look again, 8.6 MB.
+- Still whole: `show`, and every first-reading stage (perceive, relate, hold, clauses, believe); the parser. The scoped view is not the whole causal order (no fold up to a cursor through it), refuses chosen meanings, and does not rehash a habit index.
+
+## 2026-12-03 — First reading through the log index: adding a text no longer loads every earlier one (exploratory)
+- `chain/story.mjs <rundir> add <source> <textfile>`: every stage works on the new text alone and reads through pharos `lib/scoped.mjs` (`LOG_WHOLE=1` for the whole log). New in scoped: blobs appended without reading earlier ones, the index follows the binary chain from where it last checked, `count` and `scope`. khora `record.mjs` honours `PHAROS_LIB`; `perceive.mjs` takes the log's count and names the document after the read; janus stand-in `segment` takes `only`.
+- A short text added to the story log both ways wrote the same 77 entries with the same `of` and `seen` (order differs among entries of one millisecond). The two story corrections still match too.
+- Log of 3,706 entries (story + 3 documents), one run: relate, hold, clauses, believe together whole 1.86 s (up to 372 MB), indexed 0.22 s (up to 66 MB). perceive 4.79 s whole, 4.89 s indexed: it is the parser and reader.
+- Log of 44,178 entries (story + 30 documents read one by one), indexed only, two added texts: the same four stages 0.62 and 0.55 s, up to 69 MB; perceive 7.05 and 5.79 s, about 840 MB. The whole-log path was NOT run at this size (disk nearly full, swap nearly full).
+- Per-document times while growing (10.6 s at the first, 11.3 s at the thirtieth, up to 125 s between) were taken on a loaded machine (load average about 20, another process holding 5.5 GB): not usable as a curve.
+- The log itself: about 200 MB of entries for 31 texts. belief_share bodies 73.9 MB, clause bodies 36.0 MB, janus.possibilities 17.3 MB, observations 13.0 MB. Its index 66 MB (126 MB before claim keys were kept as hashes), built in 5.8 s.
+- Gates: pharos 138/138, penelope 4/4, who-is-who and belief tests pass. khora `npm test` cannot run in that checkout (no sibling Zenodotus beside it).
+
+## 2026-12-03 — How much of the log is the same thing written again (measurement only, no format changed; exploratory)
+- Log measured: the seven-sentence story plus 10 CorefUD English GUM dev documents (every third of 30), all stages: 14,277 entries, 70.4 MB of entry lines. One log, one run.
+- By kind: belief_share 37.1%, clause 15.5%, janus.possibilities 9.1%, belief_test 9.0%, belief_state 8.9%, belief_proposed 8.8%, observation (the texts and readings) 5.3%, penelope.join 3.0%, khora.mention 1.7%.
+- 64-character ids: 440,639 written, 16,510 different, 28.2 MB = 40.1%.
+- Claim keys (the whole meaning as a string): 2,313 copies of 1,148; 14.1 MB against 5.0 MB once each.
+- belief_share `sequence` is a second copy of the shares in the entries it names: 12.4 MB; rebuilt exactly from them for 1,812 of 1,812. A second reading was identical to the first in 86 of 1,812. 12.1% of 151,440 share rows are written 0.0000.
+- Rewrites tried on a copy, cumulative: (a) second copy replaced by a short hash 58.0 MB; (b) each claim key once, pointed at (key restored, checked) 39.9 MB; (c) ids named by a number (restored, checked) 25.1 MB = 35.6%. gzip -9 of the original lines as one stream 4.6 MB, of (c) 2.1 MB. pharos's existing binary format (`convertFile`) on the same entries: 63.4 MB.
+- Not established: (c) assumes one stable numbering, which a log with several writers does not give; ids are what entries are known by across logs. Leaving out clause meanings as well (20.5 MB on the (a)-(c) copy) needs the stages to work them out again on reading and was not tried. Reading speed after any rewrite: not measured.
+
+## 2026-12-03 — The log in binary, claim keys once per file, the second copy of the odds gone (exploratory)
+- pharos (uncommitted, pharos-work): new binary entry codings 3 and 4. A 64-character hash in addr, body or basis is kept as its 32 bytes; an entry's `body.key` is written once per writer file in a TEXT record, and body and addr point to its offset there. Storage only: an entry and its id are unchanged, and ids stay whole (no numbering). Codings 1 and 2 and text logs are still read, mixed in one folder. A pharos without this change reports the new records as undecodable.
+- `lib/scoped.mjs` now indexes and appends binary entries (index file `.index.v3.sqlite`); damage is passed over as the whole-log path does.
+- `belief_share` keeps `sequence_sha256` in place of the written-out `sequence`; older entries are compared by hashing theirs. A rerun of `hold` on the old log and on the new one added nothing.
+- `chain/story.mjs` writes binary unless PHAROS_FORMAT=jsonl. pharos's own default is still text lines.
+- Same build as the measurement above (story + 10 documents), all files in the log folder: 71.5 MB → 30.6 MB (entries 25.1, claim keys 4.4, texts and readings 1.1). 14,277 entries each; matched by content and `of`, with times, hashes, the first source's name and run stamps left out: none unmatched. `convertFile` of the old log alone (old `sequence` kept) gave 37.5 MB of entries and keys-with-blobs and restored every file byte for byte.
+- Reading the whole log, 3 runs each: 0.67-0.68 s and about 475 MB peak (text) against 0.65-0.66 s and about 355 MB (binary). Building the index once: 0.83 s against 1.07 s; index 24.5 and 24.6 MB.
+- Story run, one correction and one added text: text, binary through the index, and binary whole wrote the same 190 entries with the same `of` and `seen` (order differs within a millisecond).
+- Gates: pharos 146/146, penelope 4/4, belief, who-is-who and referent tests pass. khora's gate still cannot run in that checkout.
+- Not done: the claim's meaning object in each clause is still written; ids are still 32 bytes at every mention; nothing is compressed. The reading-pharos log and other existing logs were not converted.
+
+## 2026-12-03 — Binary is pharos's default (owner's yes; uncommitted, pharos-work only)
+- `open()` writes PHB unless `format` or PHAROS_FORMAT says jsonl. A folder may hold both; nothing was converted.
+- Text-only readers now read binary too: eoql's `lib:` folder reader and its jsonl decoding, `lib/sig.mjs` Tail, `scripts/reading-status.mjs`, `hypercube/pharos-tools/read.mjs` (which also printed each entry once per writer file; now once).
+- Checks: pharos 147/147, penelope organs 24/24, penelope gate 4/4. eoql's folder reader gave 14,277 of 14,277 entries on the 10-document binary log. A default story run, correction and added text matched the earlier text-lines run: 190 entries, none unmatched (run stamps left out).
+- Not changed: other copies of pharos (the nexus checkout, the one used as the reading gate, eoql/vendor) still write text and report the new records as undecodable. eoql's own writer still appends text lines. This holds elsewhere only once the pharos-work change is committed and merged.
+
+### The language loop in the read (2026-12-03, exploratory; reader worktree, uncommitted, base 8002414b, 16 behind origin/main)
+Owner: "Yes, wire it". `native/the-fold/language-loop.mjs`, called from `pharos-gate.mjs#recordRead` (every door). Ground: the expectation left in the log (kind `activation`). Figure: each word's surprisal. Pattern: how far it moved the expectation; a sentence is heard where the moved belief sits; another language than the one read as is the gap `language_not_as_read`. No codec is switched. Models: word counts from the reader's pos priors (56 languages) plus spelling.
+Report half (odd PUD / EWT test sentences): English PUD in reads of 10: 0/500 misheard. Short English web sentences: 36/560 in reads of 10, 37/560 alone. 1 to 3 foreign sentences inside English or Spanish, 20 documents per language: foreign sentences heard as not the home language 39/39 except Turkish named 38/39, Galician inside Spanish 31/39. Surrounding sentences misheard 0/120 each (Galician in Spanish 1/120).
+Negative: following only a startle's doubt left surrounding English misheard in 80 / 85 / 167 of 1080 (1/2/3 witnesses, dev). The startle mark fires on 1040/9098 words of plain English: recorded only.
+Negative: carrying the expectation always doubled short English misheard right after a foreign read (11 to 22 of 100, dev). Kept only if it saves bits: 15 against 12 of 100 (report), still no better than starting fresh; short reads in a row 36 against 37 of 560. The carried ground is not shown to help.
+Typed in, named: the assumed language's half share. Cost: about 2 s to load the models once per process. Not done: consequence (did the movement change a conclusion).
+
+Tests (42 files that touch the read doors, 272 tests): loop off and on both 228 pass, 23 fail, 2 skipped, same failing names (failures not investigated); wall time 48 s off, 84 s on. The full suite was not run.
+
+### English verb voice: the published feature-place fix, measured (2026-12-03, exploratory, UD_English-PUD test, REUSED file)
+Clean 8002414b vs clean c49ac464, default EWT codec: gold finite past verbs 551, read as passive 211 -> 60; gold passive verbs 406, found 301 -> 335; said passive 578 (301 right) -> 418 (335 right); head+relation 16332/21180 both.
+Do not use beliefs-build/Zenodotus as a baseline: it holds uncommitted reader changes (a feature-place.js among them) and showed no difference.
+42 door test files on c49ac464 plus the language loop: 272 tests, 228 pass, 23 fail, 2 skipped; failing names identical to 8002414b.
+Story run (clerk/neighbor, beliefs-build/story-trace/TRACE.txt): "She signed the contract" joined She to "council" (0.90); Maria, council: gender null, number Sing. The two signing claims never met.
+
+## Mechanical rewrite, shortening and summary: how strong (2026-12-03, EXPLORATORY)
+Split: UD_English-GUM dev+test, 60 documents, 2992 sentences (non-commercial: local only). Reader: zeno-main c49ac464 (origin/main) plus the uncommitted language loop (corrected: first written as 8002414b; the checkout had moved before the run). Scripts: beliefs-build/summary-test/ (outside this repo). One run, no stamp.
+- Rewrite from the EOT record (khora kernel/eot-realize.js, word order and forms measured from EWT train): word for word 26.8% (1-5 words 72.0%, 6-10 33.0%, 11-20 17.1%, 21+ 3.9%); words returned 96.9%; in order 79.4%; negative-word count equal in 487/487 sentences that had one. Re-read of the rewrite (504 sentences): subject/object links kept 74.8%, every link kept 53.8%, subject and object traded in 4. It is the same words re-ordered, not a paraphrase.
+- Shortening (chat/condense.mjs, no name given): words changed in 165 of 2998 sentences. DEFECT: 26 outputs have no letters (a sentence that is all bracket). A bracketed "not" is dropped with its bracket.
+- Summary: no document summarizer exists in the reader. Tried a one-sentence pick, F1 of content words against the human summary: random .083, first line .157, first full sentence .159, word frequency .152, recurring core-role heads .130, roles with an earliness weight .180, word frequency with the same weight .189, best possible single sentence .307. Three sentences: first three .233, roles .172, frequency .198.
+- NEGATIVE: the roles of the read did not beat word counting at picking sentences (roles-early minus freq-early -.009, 95% -.036 to .013). Falsifier for revisiting: a pick using bound referents (not head lemmas) that beats freq-early with the interval above 0.
+- Typed in: words in over half the documents dropped; earliness weight 1/(1+log2(1+place)).
+
+## Natural language into EOT with referents: one passage (2026-12-03, EXPLORATORY, made-up text, read by eye)
+Seven sentences about one bakery and its owner. chain/story.mjs, our parser (GUM codec) and Stanza: the same 8 joins. All 8 read as right. Missed: "Lopez" not joined to "Maria Lopez"; "the owner" not joined to her; "the shop" and "The business" not joined to "the bakery". The reader's in-order cast (referents-in-order) joins Lopez and the repeated "bakery", no pronouns. The EOT record carries no referent id; janus writes an identity into a meaning only for a pronoun or name whose being has a proper name, so "it" joined to "the shop" stays "it". Default reader (EWT codec, c49ac464): the lemma of "Daniel" comes out as an e-mail-address string from the EWT training annotation.
+
+## Referent addresses in EOT (2026-12-03, EXPLORATORY; owner: "Yes, add the IDs"; uncommitted)
+- janus organs/referents.mjs: every mention's node in a written meaning carries `referent` (a carried subject: `unwritten` on the verb) = the log address of the mention at the root of its held joins. The word stays as a description. Claim keys do not read it. The joins used are in `of`; resegment cuts a clause again when its addresses change. story.mjs show letters them (#A).
+- CorefUD English GUM dev, 30 documents, 1575 sentences, our parser, GUM codec, gold sentence breaks, unofficial stand-in scorer (scripts/referent-eot.mjs): khora mentions carrying an address in a clause meaning 7965/7986 (5 words have no node; 16 in no clause meaning or otherwise not found); noun, name and pronoun words in clause meanings 7602/8548 (the rest were not admitted as mentions or were not placed); gold mention heads carrying one 7108/7794 (khora admitted 7121). CoNLL: what Penelope holds 55.46, read back from the addresses in EOT alone 55.37.
+- 55.46 here against 55.55 in the earlier entry (3960 joins against 3968): not traced.
+- 2316 common nouns share an address with another mention; only 51 of them are on a referent that also has a name. NEGATIVE: the addresses do not join "the owner" to a name or "shop" to "bakery"; the linking is what it was.
+- Bakery story: told "It" is nobody, 3 sentences cut again and it/its get their own address apart from the shop; told back, they rejoin. Tests: janus referents 5/5, penelope belief, identity and who-held 17/17, scripts/who.test.mjs 2/2.
+- Not done: no entry per referent (its descriptions are gathered only by reading the clauses); addresses are per document; a mention outside every clause carries nothing.
+
+## Joining descriptions to names: traced, two rules and kind induction tried (2026-12-03, EXPLORATORY, CorefUD English GUM dev REUSED, 30 documents, our parser, unofficial stand-in scorer; scripts in beliefs-build/noun-join/, outside this repo; nothing wired)
+- Of 332 common-noun mentions of 129 gold entities that also have a proper name: joined to the name 55; offered but not chosen 163; never offered 36; name not admitted 46; noun not admitted 32. Where the noun itself was weighed among the 163 (99), Penelope held none 97 times.
+- Of 199 lost joins with both ends admitted: the text states it (apposition or "X is a Y") 6; the noun is a word of the name 26; neither, nor stated elsewhere in the document, 167.
+- NEGATIVE, rules added after what Penelope holds (typed rules): apposition/copula 19 joins, 5 of 15 judgeable right, CoNLL 55.46 → 55.42; definite noun that is a word of an earlier name 27 joins, 6 of 21, → 55.38; both 45, 10 of 35, → 55.33. Not wired. Falsifier for revisiting: a rule with more right than wrong added joins on unseen text.
+- NEGATIVE, kind induction on the held referents (pooled 4,025 referents; question: does "same licensed kind" separate a description's right name from the others in its document; 144 descriptions, 22.5 name choices each; base rate of right pairs about 5.8%): by role profiles, characteristic sets (39 draws, typed) 7 kinds, one holding 2,330: same kind for 47/78 right pairs and 686/1,275 wrong; the general inducer, run per document, 73 kinds, many with no signature: 129/150 against 1,844/2,300. By role-and-predicate profiles almost no referent is in a kind (291 and 75 of 4,025). Not usable as it stands; not tried over more text.
+
+## Name sorts: best case measured before asking Wikidata (2026-12-03, EXPLORATORY, CorefUD English GUM dev REUSED, 30 documents, unofficial stand-in scorer; nothing downloaded, nothing sent out)
+- Name's sort taken from the gold's entity types (better than any outside giver could be); noun's sort = the type it most often heads in the gold train split. 996 definite or demonstrative nouns have no name in their held group (157 never seen in train); mean 2.1 earlier names of the noun's sort; the right one is among them for 42.
+- Join to the nearest such name: 545 joins, 23 of 512 judgeable right, CoNLL 55.46 → 51.23. Only when one such name: 190, 7 of 182, → 54.15. Most mentioned: 27 of 512, → 51.24. Perfect choice among them: 50, 50 of 50, → 56.37 (the most this slice can give).
+- NEGATIVE: sort alone cannot decide whether a noun points at a name at all. Wikidata not fetched. Not tried: sort as a clue to the learned ranker (can be tried on gold sorts first, no download).
+
+## Standing: what has worked, and whether the pipeline has it (2026-12-03, checked against each checkout's git state)
+| result | evidence (split as in its own entry) | where | in a repo's main? | in the running chain? |
+|---|---|---|---|---|
+| learned admission + linking habit | CoNLL dev 55.55 vs 46.39, held out 57.08 vs 46.87 | khora spine/{admit,beings,perceive,record}; penelope organs; Panini scripts; habits kept outside (NC) | NO, untracked | yes (chain/story.mjs) |
+| safe sieves beside it | with transcript speakers: held out 57.85 vs 57.08, dev 56.20 vs 55.55. WITHOUT speakers, as the chain runs: held out 56.78 vs 57.08, dev 55.37 vs 55.46 | Panini scripts/sieves.mjs, tables/who-passes.json | NO, untracked | wired into Penelope's weigher, switched OFF |
+| referent addresses in EOT | 7,965 of 7,986 mentions carried; read back 55.37 vs held 55.46 | janus organs/referents.mjs; clauses.mjs (in no repo) | NO, untracked | yes |
+| correction redoes only dependents | 122 tellings; see its entry | khora/janus/penelope/Panini chain | NO, untracked | yes |
+| log indexes and binary log | pharos tests 146/146; see entries | pharos | NO, uncommitted, checkout 2 behind | yes (local checkout) |
+| language loop in the read | foreign stretches noticed 39 of 39; carried expectation not shown to help | Zenodotus the-fold/{language-loop,pharos-gate}.mjs | NO, uncommitted | yes (local checkout) |
+| verb features weighed by counts | Greek test (REUSED) all features 88.3 vs 69.9 | Zenodotus | YES (PR 43) | yes |
+| neural parse (Stanza) instead of ours | CoNLL dev 58.28 vs 55.55 | optional by environment | script untracked | only when asked |
+Not to be wired (negatives on record): sentence pick from roles; name joins by apposition, name word or sort; kind induction as a name-joining signal. The chat reads none of the who-is-who chain.
+
+## Safe sieves wired into the running chain, measured, switched off (2026-12-03, EXPLORATORY, unofficial stand-in scorer)
+- Penelope's weigher reads Panini tables/who-passes.json; what a pass joins is not weighed and its basis on the log is `sieve`. The log carries no speakers, so the passes get none.
+- English GUM held-out training documents (20, treebank trees, learned admission and ranker): no passes 57.08 (as recorded before); speaker+exact extent+strict head A 56.78; exact extent alone 57.08; strict head A alone 56.78; both 56.80. Dev (30, our parser, through a copy of the log): 55.46 → 55.37.
+- NEGATIVE: the earlier gain does not carry to the running chain. The list is empty (off). Penelope's belief, identity and who-held tests 17/17.
+
+## Take away one cue at a time, 36 languages (2026-12-03, held out once; beliefs-build/cue-test, PREREG aba12066927b3072, cue.py 12da66da71ddfdee)
+Subject vs object, two nouns under one verb, UD train -> test, annotation labels, logistic regression over named cues. Chance .50.
+Predictions on "drop when one cue is removed": P1 English, Chinese order largest HELD (drop .27, .39). P2 ending > order: Estonian HELD;
+Russian, Latin, Finnish DEAD; Turkish-BOUN not eligible. P3 little words largest: Hindi, Persian DEAD. P4 order drop falls as drop of
+ending+little rises: HELD, rho -.61, p .0001, 36 languages (relatedness not corrected). By its own rule (P1-P3 mostly die) the remove-one-cue
+measure is not to be trusted on roles.
+After the fact, no verdict: on clauses with the language's rarer noun order, removing order HELPS (Estonian .83 -> .93, n=91 clauses;
+Finnish .55 -> .95, n=21; Latvian .85 -> .91, n=66; Persian .10 -> .70, n=5); endings alone there .84-.95 (Basque, Estonian, Latvian, Finnish,
+Latin, Sanskrit). Reading: cues agree in ordinary text, so removal costs little; they separate only in conflict. Needs a fresh preregistered test
+(dev splits were not opened by this one). Nothing wired.
+
+## Conflict clauses: which mark carries the role where order is the rarer one (2026-12-03, DEV scored once; cue-test, CONFLICT-PREREG f52f06536b0f257f, conflict.py 645857c939ad0d86)
+>=20 conflict dev clauses only: Basque (87), Estonian (82), Latvian (55), Polish (41), Sanskrit (31). All else too few (every particle language).
+A without order above chance and better than with: HELD Basque, Estonian, Latvian, Polish; DEAD Sanskrit (.90 -> .94, interval touches 0).
+B endings beat little words and agreement: HELD Basque .87, Estonian .90, Latvian .91; DEAD Sanskrit (.89 vs agreement .77), Polish (.79 vs .81).
+C real endings beat the same suffixes cut from the lemma: HELD 5/5 (.79-.91 vs .63-.73).
+D endings beat word identities: HELD 4/5; DEAD Polish (.79 vs .70).
+Shows: on conflict clauses in these five, the inflected ending carries role beyond word identity, and order misleads a reader fitted mostly on
+usual order. Not shown: anything for particles, Finnish, Latin, Russian, Turkish. Nothing wired.
