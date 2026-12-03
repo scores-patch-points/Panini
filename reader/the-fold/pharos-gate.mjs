@@ -43,16 +43,24 @@ if (IS_NODE) {
 }
 
 // janus's link-gate (Structure link entries: karaka, identity, binding). The owner rule: khora computes these transiently for its own
-// read but does NOT write them; janus owns the entries. Loaded the same resilient way as pharos's lib (a sibling beside khora); absent
-// janus is a silent skip for this read (the pre-existing pattern when P itself is absent above), never a crash and never khora writing
-// Structure. (Stage 1: khora hands computed values to janus's weaver; the computation moves once khora's pipeline reads janus's entries back.)
-let JANUS_LINKS = null;
+// read but does NOT write them; janus owns the entries. Loaded as a sibling beside this repo (KHORA_JANUS_HOME is authoritative when set). WITHOUT IT THOSE ENTRIES ARE
+// NOT WRITTEN, AND THAT IS SAID (2026-12-03): it was a silent skip, and public janus main had no link-gate from 2026-11-29 on. The read still returns; it carries the typed
+// gap `no_link_writer` (so its pharos entry names it) and the log gets one chatter line per process. A writer that throws is the gap `link_weave_failed`.
+let JANUS_LINKS = null, linkLoadError = null;
+const linkTried = IS_NODE ? (process.env.KHORA_JANUS_HOME ? [process.env.KHORA_JANUS_HOME] : [N.path.join(ROOT, "..", "janus"), N.path.join(ROOT, "janus"), N.path.join(N.os.homedir(), "Documents", "janus")]).map((x) => N.path.resolve(x)) : [];
 if (IS_NODE) {
-  for (const p of [N.path.join(ROOT, "..", "janus"), N.path.join(ROOT, "janus"), N.path.join(N.os.homedir(), "Documents", "janus")].map((x) => N.path.resolve(x))) {
+  for (const p of linkTried) {
     const f = N.path.join(p, "native", "organs", "link-gate.mjs");
     if (!N.fs.existsSync(f)) continue;
-    try { JANUS_LINKS = await import(N.url.pathToFileURL(f).href); break; } catch { /* absent or unloadable janus: skip the link weaves for this read */ }
+    try { JANUS_LINKS = await import(N.url.pathToFileURL(f).href); break; } catch (e) { linkLoadError = `${f} did not load: ${String(e?.message ?? e).slice(0, 160)}`; }
   }
+}
+const noLinkWriter = () => ({ gap: "no_link_writer", detail: `karaka, binding and identity entries are not written: no janus native/organs/link-gate.mjs. Looked in: ${linkTried.join(", ")}${linkLoadError ? `. ${linkLoadError}` : ""}. Clone janus beside this repo: gh repo clone scores-patch-points/janus ../janus (or set KHORA_JANUS_HOME)` });
+const linkWeaveFailed = (what, e) => ({ gap: "link_weave_failed", detail: `janus link-gate ${what}: ${String(e?.message ?? e).slice(0, 160)}` });
+const NOTED = new Set();
+function noteLinkGap(g) {
+  const k = `${g.gap}|${dirs().chatterDir ?? ""}`; if (g.gap === "no_link_writer") { if (NOTED.has(k)) return; NOTED.add(k); }
+  try { CHATTER?.chatter({ level: "error", where: "khora", what: g.gap, detail: g.detail }, { writer: "khora", dir: dirs().chatterDir }); } catch { /* a failed note must not fail the read */ }
 }
 
 // where the log and the chatter go: PHAROS / PHAROS_CHATTER when set; under `node --test` a temp directory (tests never write to the real ~/.pharos); otherwise pharos' own default.
@@ -135,7 +143,8 @@ export function weaveReferents({ text, referents, edges = [] }) {
     proformForms: b.proformForms ?? [], pronouns: (b.pronouns ?? []).slice(0, 12), proform: b.proform ? { cls: b.proform.cls, contested: !!b.proform.contested, p: b.proform.p ?? null } : null, source: "reading-in-order.mjs (rows)" } });
   // identity edges are janus's (Structure, SYN·Pattern — never merges): khora hands the edges to janus's link-gate, which declares + weaves them as janus.
   let nLinks = 0;
-  if (JANUS_LINKS) { try { nLinks = JANUS_LINKS.weaveIdentityLinks({ P, pharosDir, log: "khora", doc, edges }); } catch { /* janus failing on this read is a gap, never a crash */ } }
+  if (!JANUS_LINKS) { if (edges.length) noteLinkGap(noLinkWriter()); }
+  else { try { nLinks = JANUS_LINKS.weaveIdentityLinks({ P, pharosDir, log: "khora", doc, edges }); } catch (e) { noteLinkGap(linkWeaveFailed("weaveIdentityLinks", e)); } }
   if (typeof P.weaveMany === "function") P.weaveMany(h, batch); else for (const x of batch) P.weave(h, x);
   return batch.length + nLinks;
 }
@@ -184,6 +193,7 @@ export function recordRead(w, text, { door, allowDegraded = false } = {}) {
   const str = String(text ?? ""); const c = w?.competency;
   const sha = `sha256:${N.crypto.createHash("sha256").update(str).digest("hex")}`;
   const heard = hearRead(w, str, pharosDir);   // before the read's own entry, so that entry names its language gap
+  if (P && !JANUS_LINKS) { const g = noLinkWriter(); if (!(w.gaps ??= []).some((x) => x?.gap === g.gap)) w.gaps.push(g); noteLinkGap(g); }   // likewise
   GATE.record(ROOT, {
     door, addr: sha, degraded: allowDegraded, pharosDir, chatterDir, writer: "khora",
     capacities: capacitiesOf(w),
@@ -260,8 +270,9 @@ export function weaveFullRead(w, text, { door, pharosDir } = {}) {
   // Structure link entries (karaka, binding) are janus's writer: khora computed them transiently above for its own read and hands the
   // values to janus's link-gate, which declares + weaves them as janus (same cell/kind/addr/body khora wove, only the writer changes).
   if (JANUS_LINKS) {
-    try { JANUS_LINKS.weaveKarakaEdges({ P, pharosDir, log: "khora", doc, edges: [...edges.values()] }); } catch { /* janus failing on this read is a gap, never a crash */ }
-    try { JANUS_LINKS.weaveBindings({ P, pharosDir, log: "khora", doc, bindings }); } catch { /* janus failing on this read is a gap, never a crash */ }
+    const failed = (what, e) => { const g = linkWeaveFailed(what, e); (w.gaps ??= []).push(g); noteLinkGap(g); };
+    try { JANUS_LINKS.weaveKarakaEdges({ P, pharosDir, log: "khora", doc, edges: [...edges.values()] }); } catch (e) { failed("weaveKarakaEdges", e); }
+    try { JANUS_LINKS.weaveBindings({ P, pharosDir, log: "khora", doc, bindings }); } catch (e) { failed("weaveBindings", e); }
   }
   // weave() wrote an identical entry once (a re-weave of the same content is a no-op); the bulk path keeps that: an entry repeated within this read
   // (a confident binding is also in the guesses; a gender the chain gives twice) is written once. Measured on 8 documents: the same 6,120 distinct entries.
