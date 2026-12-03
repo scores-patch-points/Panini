@@ -189,7 +189,7 @@ const withVibhakti = (key, base) => {
   if (!V?.case) return base;
   const cased = Object.fromEntries(Object.entries(V.case).filter(([k]) => k.includes("|"))), bare = Object.fromEntries(Object.entries(V.case).filter(([k]) => !k.includes("|")));
   const b = base ?? { case: {}, mark: {}, passiveAgent: null, giver: V.giver ?? "prior" };
-  return Object.freeze({ ...b, case: Object.freeze({ ...bare, ...b.case, ...cased }), mark: b.mark, vibhakti: Object.freeze({ file: `vibhakti-${key}.json`, standing: V.standing ?? null, giver: V.giver ?? null }) });
+  return Object.freeze({ ...b, case: Object.freeze({ ...bare, ...b.case, ...cased }), mark: b.mark, agents: Object.freeze([...(V.agents ?? [])]), vibhakti: Object.freeze({ file: `vibhakti-${key}.json`, standing: V.standing ?? null, giver: V.giver ?? null }) });
 };
 const _markerCache = new Map(), _mergedTables = new Map(); let _markerGeneration = -1;   // _mergedTables: one object per table, so stems that share a table share it
 export const markerTableFor = (stem) => {
@@ -277,6 +277,12 @@ export function karakaRows(rows, { stem = "eng" } = {}) {
         if (ms.length > 1) ms.unshift({ kind: ms[0].kind, phrase: ms.map((m) => m.phrase).join(" "), head: ms[0].head, joined: true });
         for (const m of ms) {
           if (!m.joined && table.passiveAgent && m.head === table.passiveAgent && b === "obl" && passive(r.head)) return { panini: "kartṛ", via: `voice:agent-marker:${m.phrase}` };
+          // a vibhakti the dictionary files as naming the doer, under a passive head: the passive shown by its auxiliary or subject, or by the head's own
+          // Voice=Pass (a synthetic passive has neither). The feature is asked only here; it does not turn any subject into a patient.
+          if (!m.joined && table.agents?.length && b === "obl" && (passive(r.head) || attr(byId.get(r.head)?.feats, "Voice") === "Pass")) {
+            const k = [`${m.head}|${attr(r.feats, "Case")}`, m.head].find((x) => table.agents.includes(x));
+            if (k) return { panini: "kartṛ", via: `voice:agent-vibhakti:${k}` };
+          }
           const t = m.kind === "case" ? table.case : table.mark, other = m.kind === "case" ? table.mark : table.case;
           if (m.joined && !t[m.phrase] && !other[m.phrase]) continue;
           // the parser attaches some prepositions as `mark` ("by doing", "for him to go"): the other table is asked second
