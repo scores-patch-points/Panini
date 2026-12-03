@@ -140,6 +140,35 @@ export function weaveReferents({ text, referents, edges = [] }) {
   return batch.length + nLinks;
 }
 
+// THE LANGUAGE LOOP OF EVERY READ (2026-12-03, owner "Yes, wire it"; the-fold/language-loop.mjs). GROUND: the expectation the last read left in the log (kind `activation`, the channel Panini
+// reading/codec-activation.mjs declared, at the cell it declared). FIGURE and PATTERN: each word's surprisal and how far it moved the expectation. The read carries it as `languageLoop` (off
+// the wire), a sentence heard as another language than the one it was read as is the typed gap `language_not_as_read`, and the moved expectation is left for the next read. It switches no codec.
+// KHORA_NO_LANGUAGE_LOOP=1 turns it off (the control).
+const LOOP = IS_NODE ? await import("./language-loop.mjs") : null;
+let LOOP_LOG = null;
+function hearRead(w, str, pharosDir) {
+  if (!LOOP || !P || process.env.KHORA_NO_LANGUAGE_LOOP === "1") return null;
+  try {
+    const key = pharosDir || process.env.PHAROS || "";
+    if (LOOP_LOG?.key !== key) LOOP_LOG = { key, h: P.open("khora", { dir: pharosDir, writer: "khora" }) };
+    const last = P.recent(LOOP_LOG.h, { kinds: ["activation"], limit: 1 })[0] ?? null;
+    const from = last?.body?.shares ? { shares: last.body.shares, switches: last.body.switches ?? 0, seen: last.body.seen ?? 0, at: Date.parse(last.at), id: last.id } : null;
+    const sentences = w?.sentences?.length ? w.sentences.map((x) => x.text) : [str];
+    const r = LOOP.languageLoop(sentences, { assumed: w?.language?.stem ?? "eng", from });
+    Object.defineProperty(w, "languageLoop", { value: r, enumerable: false, configurable: true });
+    const gap = r.gap ?? (r.away.length ? { gap: "language_not_as_read", detail: `read as ${r.assumed}; heard otherwise: ${r.away.slice(0, 12).map((a) => `sentence ${a.order} ${a.heard}`).join(", ")}${r.away.length > 12 ? ` and ${r.away.length - 12} more` : ""}` } : null);
+    if (gap) (w.gaps ??= []).push(gap);
+    return r;
+  } catch (e) { (w.gaps ??= []).push({ gap: "language_loop_failed", detail: String(e?.message ?? e).slice(0, 160) }); return null; }
+}
+function leaveExpectation(r, addr, { door, pharosDir, chatterDir }) {
+  if (!r || r.gap || !r.words) return;
+  GATE.record(ROOT, { door, addr, cell: "NUL·Pattern", kind: "language.loop", writer: "khora", pharosDir, chatterDir,
+    body: { assumed: r.assumed, words: r.words, expected: r.expected, surpriseBits: r.surpriseBits, movedBits: r.movedBits, startles: r.startles, away: r.away.slice(0, 50), awayCount: r.away.length, typed: r.typed } });
+  GATE.record(ROOT, { door, addr: "activation:codec", cell: "SIG·Figure", kind: "activation", writer: "khora", pharosDir, chatterDir,
+    body: { shares: r.state.shares, switches: r.state.switches, seen: r.state.seen, words: r.words, at_ms: Date.now() } });
+}
+
 // WRITES-TO-PHAROS + FULL-CAPACITY at the moment of acting: write ONE entry for this read into pharos (what was read by content hash, never the text; the capacities; the competency tier) and refuse when a capacity was left out.
 // A throw here means the caller does not get the read. Under `node --test` the log and chatter go to the temp directory unless PHAROS / PHAROS_CHATTER say otherwise, so tests never write to the real ~/.pharos.
 // THE FOLD IS WRITTEN WITH EVERY READ (2026-11-28). A read that passes this gate also leaves, in the same log, the encoding of its text (the codec's rows, packed) and what is folded from it (the-fold/fold-door.mjs registers the
@@ -153,11 +182,14 @@ export function recordRead(w, text, { door, allowDegraded = false } = {}) {
   assertPharos();
   const { pharosDir, chatterDir } = dirs();
   const str = String(text ?? ""); const c = w?.competency;
+  const sha = `sha256:${N.crypto.createHash("sha256").update(str).digest("hex")}`;
+  const heard = hearRead(w, str, pharosDir);   // before the read's own entry, so that entry names its language gap
   GATE.record(ROOT, {
-    door, addr: `sha256:${N.crypto.createHash("sha256").update(str).digest("hex")}`, degraded: allowDegraded, pharosDir, chatterDir, writer: "khora",
+    door, addr: sha, degraded: allowDegraded, pharosDir, chatterDir, writer: "khora",
     capacities: capacitiesOf(w),
     body: { chars: str.length, language: c?.stem ?? w?.language?.stem ?? null, tier: c?.tier ?? null, skipped: w?.skipped ?? null, homes: compactHomes(), gaps: [...new Set((w?.gaps ?? []).map((g) => g?.gap ?? g))].slice(0, 20), pronounsBound: Array.isArray(w?.pronounsPresence) ? w.pronounsPresence.length : null },
   });
+  leaveExpectation(heard, sha, { door, pharosDir, chatterDir });
   weaveFullRead(w, str, { door, pharosDir });
   if (FOLD_WRITER && process.env.KHORA_NO_FOLD !== "1") { try { FOLD_WRITER(w, str, { P, pharosDir, door }); } catch (e) { try { Object.defineProperty(w, "fold", { value: { gap: "fold_failed", why: String(e?.message ?? e).slice(0, 200) }, enumerable: false, configurable: true }); } catch { /* a frozen entry keeps what it has */ } } }
   return w;
