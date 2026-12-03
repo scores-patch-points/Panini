@@ -124,6 +124,11 @@ Is the picture a signature: 26 nouns with 8+ occurrences, 40 random half cuts, s
 ἀρετή: 119 occurrences read (119 forms in the text). Partners: teacher, teachable, knowledge, part, about, at a loss, one, seek, supply. Halves differ in partners more than 99.95% of random cuts; the same cut puts 6 of 26 nouns below the 5% line and 3 beyond ἀρετή: a change of talk, which this cannot tell from a change of meaning.
 Reading quality: 15 random occurrences checked by hand (one reader, not a Greek scholar): the word's own head link right in about 10, wrong in 5; many links carry no role (38 of 119 to the head undetermined). Upstream blocker for any role-structure match.
 
+### Correction to the role picture (2026-12-02)
+Supersedes two lines above. The fold read only the nine kāraka field, so every relation that is not a kāraka (the genitive's relation, qualifiers, copulas) showed as undetermined. The labels were in the EOT record all along. With all labels read, ἀρετή's link to its head is undetermined in 5 of 119 (not 38) and generic in 12. Rerun: partners alone 57%, full places 45% (was 51% with kāraka only), roles with class only 40%: roles still add nothing over partners here.
+Reader on held-out UD_Ancient_Greek-PROIEL test (Herodotus, New Testament; 962 sentences, 85 skipped where tokens differ): right head for every word 76%, genitive of a noun 77% (217), subject of "X is Y" 64% (121). Plato reads worse than PROIEL (Greek reading status, 2026-11-30).
+Greek preposition table: the default priors folder lacks the candidate table drafted 2026-11-30 (hand-made from Smyth's senses plus inferred; never ratified); the one loaded holds a single marker. Trial arm only: generic participants in the Meno 284 -> 89 of 9,683; full places 46%. Not adopted: it needs the owner's ratification.
+
 ## Analyser coverage of the 38 table languages (checked 2026-12-02, listings only)
 Apertium repository: 28 (a dictionary found by our check: 26). GiellaLT `lang-*` repository: 13 (ces eng fao fin gle koi lav lit nds ron sms tel tha; licences vary: GPL, LGPL, some unstated). No Apertium repository: hat hrv koi lav nds pcm sms wol wuu ydd (of these GiellaLT has koi lav nds sms). Nothing from GiellaLT is downloaded.
 
