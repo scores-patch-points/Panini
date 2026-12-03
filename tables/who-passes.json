@@ -1,0 +1,14 @@
+{
+ "schema": "WhoPasses@1",
+ "about": "which passes of scripts/sieves.mjs (Lee et al. 2013) join ahead of the learned linking habit in the running chain. Penelope reads this; remove a number to stop that pass.",
+ "passes": [],
+ "names": {
+  "1": "speaker",
+  "2": "exact extent",
+  "5": "strict head A"
+ },
+ "chosen": "2026-12-03: OFF. Turned on for the running chain as [1,2,5], measured without speakers, and turned off again (see measured_in_the_chain)",
+ "evidence": "CoNLL (unofficial stand-in), learned habit alone -> with these passes: English held out 57.08 -> 57.85, English dev 55.55 -> 56.20, Greek held out 44.76 -> 44.76, Greek dev 44.72 -> 45.52; those arms were given transcript speakers, which the running chain does not have",
+ "measured_in_the_chain": "CoNLL (unofficial stand-in), no speakers, same weigher. English held out (20 documents): none 57.08; [1,2,5] 56.78; [2] 57.08; [5] 56.78; [2,5] 56.80. English dev through the log: none 55.46; [1,2,5] 55.37",
+ "revisit": "when the log carries who is speaking, or on a language where a pass raises the held-out score"
+}
