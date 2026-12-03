@@ -8,8 +8,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "c50b6bc89ed9d644f5bca1dcc99290e14cd98264079f0feb6fd05ec22dfa2f91",
-  "bytes": 17331
+  "sha256": "49f1464a80bf0611784c63bc4d49e097fdd47062bf66077f6f1d75711a1c9d6a",
+  "bytes": 20604
  },
  {
   "table": "featctx",
@@ -20,8 +20,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "d893a934a33ee310c713fceaa74fc526afa59fcb70ab8d445a9487f0f45b3b50",
-  "bytes": 187321
+  "sha256": "ac6cdfcda2969579c3f2b4c26cdbb8e59cd5fb111ab4c289847f0541637c612a",
+  "bytes": 232728
  },
  {
   "table": "featctx",
@@ -32,8 +32,8 @@
   "licence": "CC BY 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "bc2f1f3496bbf79a77fc9725975412d1642f8c87c4231892cbe73eaaab5a6ae0",
-  "bytes": 157990
+  "sha256": "df50c70d97508c21c62fa62c3fa8c391c3f0e2975ed4877d3895a0bf49c8c4a9",
+  "bytes": 178416
  },
  {
   "table": "featctx",
@@ -44,8 +44,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "293e83a8945084b4f7d0722c16f4f917a0d78287951430fe4a54563252e6593c",
-  "bytes": 196464
+  "sha256": "8bf54b5d21eb3bed4e43bb98fb75f6f50a439d00afcaa251fa7ea15475cb1034",
+  "bytes": 236615
  },
  {
   "table": "featctx",
@@ -56,8 +56,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "9e21f424cd057b41d448204c06f08900b2a4551e4d82f769ab684b24d10ee39c",
-  "bytes": 8459
+  "sha256": "cab3843c53ccf28189752396d2af05bedad517b14cc9ea93690484bb54f4412f",
+  "bytes": 10579
  },
  {
   "table": "featctx",
@@ -68,8 +68,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "3adf94ebffe3617c1eb018d17d79045bd4b5fcfa42e66cccb2d65ac05e9400de",
-  "bytes": 50308
+  "sha256": "2d6c29e132ed4a810d5c878ffa466777757d70fed0ff3dffb5490e18e21db0f5",
+  "bytes": 59116
  },
  {
   "table": "featctx",
@@ -80,8 +80,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "ff305bc3696ad6ee23e3eb95c39336572a1fc676ffff6601731fcd9a066ab928",
-  "bytes": 99040
+  "sha256": "3736c72769d37760cbc01c80edb94e8cd8f171ef7b2865e8569b187376edf1b3",
+  "bytes": 121538
  },
  {
   "table": "featctx",
@@ -92,8 +92,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "ec63955db7fa5c8d5786bd4d39e11c3d3b85c02efbf05db8896fe242952181b5",
-  "bytes": 17393
+  "sha256": "d7434dea611ea54444e8b072d0f28a95268406ea24ae0ceea8913856c6eba9a9",
+  "bytes": 20373
  },
  {
   "table": "featctx",
@@ -104,8 +104,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "c71ae761d2ef9d6ab8530ef0e24bd82a708c548530d7d8274a08f63abff79856",
-  "bytes": 152213
+  "sha256": "7218eaef4a225f7ac9b31a8e6505e9bffc28d009e58891063342af08fc54ca3a",
+  "bytes": 184998
  },
  {
   "table": "featctx",
@@ -116,8 +116,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "f5e225adb2d73e3987510f45b37dd9215b27f1f974f12d93a11f88ac20799748",
-  "bytes": 13112
+  "sha256": "ff20f717361c277b873749e5935bcab7e2458daa3aba8536ee779f712d4ef16c",
+  "bytes": 16044
  },
  {
   "table": "featctx",
@@ -128,8 +128,8 @@
   "licence": "CC BY-SA 3.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "0e0824554632ddf51e2616b34eda2f24d7c271982933fd3e92c9f37fb41baed7",
-  "bytes": 24987
+  "sha256": "d6bb177189c80053dbcdd752c8d01d5b0d94564b9bf7c7af7377ae0476309aa5",
+  "bytes": 30845
  },
  {
   "table": "featctx",
@@ -140,8 +140,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "3435f06b921548b1d8f13b0b7ccd2076a1e357a1df7085a4f7d6a95fc4b97413",
-  "bytes": 4161
+  "sha256": "1913d061e1436c63b52e9ffe15bd456c96a4a4518bf988cbe06f0c3e16778eed",
+  "bytes": 4963
  },
  {
   "table": "featctx",
@@ -152,8 +152,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "c6ebb94d9b2e14c6a92c48ee054633ee9b3d6523899468c3cf8da9cf865a72e5",
-  "bytes": 22703
+  "sha256": "ac85c4957a865b03f5cb76c9382d4577966a318b73acb2de1216d178ff0c00dc",
+  "bytes": 24380
  },
  {
   "table": "featctx",
@@ -164,8 +164,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "420b921cfd9f2361a4aa0650da1f7b343f7a4277d87996a3d5a902b8e0ae0897",
-  "bytes": 83013
+  "sha256": "345093a3c1bda55acc6713558d92ee07baece68448c47684b6617bfb4da0fe27",
+  "bytes": 97192
  },
  {
   "table": "featctx",
@@ -176,8 +176,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "2f60cd8069340126b50768ba20dfc672e35c516b09d79b1de0bc97be40b554c7",
-  "bytes": 77389
+  "sha256": "f811192ca43142504af1cba11226b84c9b6305bb22f024500203e460ee863dfe",
+  "bytes": 94977
  },
  {
   "table": "featctx",
@@ -188,8 +188,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "2a1e9e6fc0b880834804cb2f259bba34c0165bef00ffd78dfb313546ce1307f6",
-  "bytes": 54436
+  "sha256": "0129fb732c659be01b8c122ab4b9a99fa067d394d2746ac3642a0cdd721c115f",
+  "bytes": 65350
  },
  {
   "table": "featctx",
@@ -200,8 +200,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "915806ff16fd753cff53dd171f36e501d178dda6842e62b11e586cace279da02",
-  "bytes": 24469
+  "sha256": "ed95b37e444f7bfd7cc6b169f07ab974353130b16ad4889cc19e553435db0643",
+  "bytes": 30222
  },
  {
   "table": "featctx",
@@ -212,8 +212,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "545d54c6588b526903eb1645c68783ca5480aa87e4ef7d71f205301497cf019d",
-  "bytes": 2173
+  "sha256": "b09ae8469f872632e3bdc7dc84302708f7137e31f1e47ed63699c21c98ec08f4",
+  "bytes": 2625
  },
  {
   "table": "featctx",
@@ -224,8 +224,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "b06e7ee96cc4a59780cfd64784ab6dfecc9e4bf13578c566e9611aea3b886ef4",
-  "bytes": 16557
+  "sha256": "f5532953ab814b551c35da324e6a13aeb233353f103b6100165b15814dfcedb0",
+  "bytes": 22812
  },
  {
   "table": "featctx",
@@ -236,8 +236,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "1ea82a72b4d053a0329102b1f2640cbd599b52e11f5e7c809f9e799ad2de8ff2",
-  "bytes": 1271
+  "sha256": "4684e7c9ac3a4eb46766bb4ac0f2495c2eaa330ae0e56ac4da28135f511e02c0",
+  "bytes": 1428
  },
  {
   "table": "featctx",
@@ -248,8 +248,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "697f139dcdecea1c6ca0e57fbb305bc68abad38b8a09add03a11d7b28a94ffbb",
-  "bytes": 384781
+  "sha256": "38b759cd0e9ff2e2d9993db35d032213fa9c84f06027063ea7796d26ee4ef0ee",
+  "bytes": 408946
  },
  {
   "table": "featctx",
@@ -260,8 +260,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "549d1964d3b9efd7f72cd0f4e24b73bd1aaa8c5763e15752165d742a37cd9ed3",
-  "bytes": 258510
+  "sha256": "df637aa25af361625156dbe1a7134ce4f5863e0530a2e487a29f93d3263d88cb",
+  "bytes": 316439
  },
  {
   "table": "featctx",
@@ -272,8 +272,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "6774b66eaf3d2d521354fdd6145c6ed1575766ce613f38c0f6618ca9eca3b396",
-  "bytes": 57376
+  "sha256": "cc5b846095cb1fe6dc905b227ceb9cae5241721d873aba99609c5143fdc915da",
+  "bytes": 71745
  },
  {
   "table": "featctx",
@@ -284,8 +284,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "6f75f814aaab0ff710cc391543d4fa804056fb6ae67bad34db9d8b122042c48b",
-  "bytes": 65294
+  "sha256": "3d0d11c297aa0eddefb9eab0a88ff2875b5187806c1281753d852b51c1e01cdd",
+  "bytes": 83290
  },
  {
   "table": "featctx",
@@ -296,8 +296,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "b28488ca77449a880241373ac9dd3bd01497736f5c29ee2691a800f7d2f3ad0c",
-  "bytes": 28351
+  "sha256": "7e15872814ca02a586686c601b138d9e1406fce4bf626c50cf4786f061eb1227",
+  "bytes": 33509
  },
  {
   "table": "featctx",
@@ -308,8 +308,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "8fb2da3a39d13cc8fe5f0fc3eaddf85909fdbda95c42d0d970875341ad7bd2d1",
-  "bytes": 15658
+  "sha256": "16b630a3b61b46783ccf2f8df135d3cc8aab35c391fb6ea56d24f5280897bd3f",
+  "bytes": 19219
  },
  {
   "table": "featctx",
@@ -320,8 +320,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "286729978f35d8bea8cabc203c48d0545025f62318bfea0486545d997dc48daa",
-  "bytes": 97685
+  "sha256": "90f6229e6c4bc803cac643aca97e4e798a7099ae4898a1cbc5ba50b06d7ecfcf",
+  "bytes": 117513
  },
  {
   "table": "featctx",
@@ -332,8 +332,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "16d09c914a62b76c0a2ee5c89edcf6f00757e8cc20c2565b7918f89738113af0",
-  "bytes": 35097
+  "sha256": "3968e2a9f8642272a5f3e35bd5057df67c0ffa083a0cb3ac9c5196e0f633fe5e",
+  "bytes": 38039
  },
  {
   "table": "featctx",
@@ -344,8 +344,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "b60229362c3994cc39efefba95c255c69821f8a5b3d6e15977cffdb577c1ed37",
-  "bytes": 292449
+  "sha256": "ce03c76a30625d47502af2811058f3321cfa5608d9b7aaf377717927a15f32ff",
+  "bytes": 345095
  },
  {
   "table": "featctx",
@@ -356,8 +356,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "8591b8d7e8820c55cc3b0cf5ba95c81bcb3eea97d0f18c96306bb5ae877c381f",
-  "bytes": 171628
+  "sha256": "8cb2130ca71bde0ed2d5bceac5030a39eb40dad0339107f37a07cf0dec094085",
+  "bytes": 213106
  },
  {
   "table": "featctx",
@@ -368,8 +368,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "7419b083dfc13e6413efc7e07ae217ff8a762d00edddfd5848d57803038b3447",
-  "bytes": 82946
+  "sha256": "3b203947dfb7df72e348123e2263d75fc69ba142d988ad3535f1b8f02d06cf09",
+  "bytes": 102794
  },
  {
   "table": "featctx",
@@ -380,8 +380,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "f4c67368d8a1c4c52e2bd84bda975692b964be58abdb420e71d623d5366dd26c",
-  "bytes": 131217
+  "sha256": "55732be903d66d218cd2ff5a02885548d80d129130710c86249add1d7b5f6d10",
+  "bytes": 157214
  },
  {
   "table": "featctx",
@@ -392,8 +392,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "fe2844fce4698000215dd05a9bf1ce85de1ec28eab607a55819376326e327d5a",
-  "bytes": 1277
+  "sha256": "b3c432058a5a29a1ef8828e6aec8cb52b712eebb0649da11ecb0c18c2f911849",
+  "bytes": 1430
  },
  {
   "table": "featctx",
@@ -404,8 +404,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "402ee508514cf1a57398e4427a00a0e0a8f7a30c02355e42181ff69e030b0728",
-  "bytes": 10339
+  "sha256": "782a31941068a78e56212ae102537c2477603a9bd0eedc50f59ed8e259bb7fd9",
+  "bytes": 12489
  },
  {
   "table": "featctx",
@@ -416,8 +416,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "b1c9e62c238477f9716d5bd83262e2f99bb3a270a62df81b69d778505131d100",
-  "bytes": 53533
+  "sha256": "7343aa8501b22bf5a3aaab2edc2491066aeeca57896dcd0b4acb0dc89c3b61eb",
+  "bytes": 57553
  },
  {
   "table": "featctx",
@@ -428,8 +428,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "5de60b6f744aa2c1852559615eeb9be126cc3678592f12f49bd54ba3156296db",
-  "bytes": 28802
+  "sha256": "12a61163a1e7db66dfbc1b0a4b7756b22d021c143d750304e9feee554a5c7b1f",
+  "bytes": 34821
  },
  {
   "table": "featctx",
@@ -440,8 +440,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "3f22dde488b6180f7559c337a838086817eb33539f95a0f8faaa6d9401cf9d29",
-  "bytes": 12165
+  "sha256": "ea05e4da5f4d06a703cbb202ff658d1678c19ab9e5e999008b1f9b9b96ebec15",
+  "bytes": 12792
  },
  {
   "table": "featctx",
@@ -452,8 +452,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "inventory",
   "status": "released",
-  "sha256": "ac7ddbc4dc39a76226d0da9997ed49c227d0171b01274cb4a70b0d8fbfc99c14",
-  "bytes": 15391
+  "sha256": "91d62df256abe262d0789c10ccc52328d4566c6af1939fd6ded488e6bf7ea5c0",
+  "bytes": 18101
  },
  {
   "table": "whslots",

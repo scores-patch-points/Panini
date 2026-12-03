@@ -18,6 +18,9 @@ Each language's question adverbs (UD PronType Int or Rel) are placed in the slot
 ## Measured (UD test split, 28 languages with a table and ≥ 20 finite sentences)
 Finite main verb found 0.847 → 0.863; English 0.771 → 0.943. Eight languages better by more than 2 points, two worse (Faroese, Kazakh, about 5 points each). A back-off by place alone was tried and dropped: it made verbs finite that were not. 29 held parsers have no table (no treebank train file on the build machine).
 
+## Tables with counts (rebuilt 2026-12-02, exploratory)
+Each table now also files how often every shared ending (`end`) and every ambiguous word (`wordN`) took each reading; the older fields are unchanged, so a reader without the counting guess reads exactly as before. The gain needs Zenodotus [pull request 43](https://github.com/scores-patch-points/Zenodotus/pull/43). 37 languages (test files, up to 300 evenly spaced sentences each), old guess → counting guess: all verb features 82.3 → 84.0% (13 better by 2+ points, 1 worse), voice over 13 languages 80.4 → 83.1% (5 better, none worse), finite main verb 89.7 → 90.0% (3 better, 1 worse). Worse than no table: Kazakh, Komi Permyak, English voice. Details in `REGISTER.md`.
+
 ## Rule (owner, 2026-12-01): commercial-safe treebanks only
 A table is built into a release only from a treebank whose licence allows commercial use (CC0, CC BY, CC BY-SA). Non-commercial (NC), no-derivatives (ND) and unknown licences are never released: `release-featctx.mjs` withholds and names them, and a table built from one stays out of `tables/`.
 
