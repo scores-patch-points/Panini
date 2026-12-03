@@ -32,9 +32,14 @@ for (const code of codes) {
     sent.push({ id: +c[0], form: c[1], upos: c[3], feats: Object.fromEntries(c[5] === "_" ? [] : c[5].split("|").map((x) => x.split("="))), head: +c[6], deprel: c[7] });
   }
   flush();
+  // HOW OFTEN each ending took each reading: every ending of every length that two or more forms share (one form's ending is the word itself), and the class as a whole under the empty ending
+  const byEnd = new Map(), sharers = new Map();
+  for (const [w, c] of byWord) { const cut = w.lastIndexOf("|"), chars = [...w.slice(0, cut)], upos = w.slice(cut + 1); for (let k = 0; k <= chars.length; k++) { const key = `${chars.slice(chars.length - k).join("")}|${upos}`, m = byEnd.get(key) ?? byEnd.set(key, new Map()).get(key); for (const [v, n] of c) m.set(v, (m.get(v) ?? 0) + n); sharers.set(key, (sharers.get(key) ?? 0) + 1); } }
+  const end = Object.fromEntries([...byEnd].filter(([k]) => k[0] === "|" || sharers.get(k) >= 2).map(([k, c]) => [k, Object.fromEntries(c)]));
+  const wordN = Object.fromEntries([...byWord].filter(([, c]) => c.size >= 2).map(([k, c]) => [k, Object.fromEntries(c)]));
   const ambiguous = (m, min = 2) => Object.fromEntries([...m].filter(([, c]) => c.size >= min).map(([k, c]) => [k, Object.keys(Object.fromEntries(c))]));
   const top = (m, min) => Object.fromEntries([...m].map(([k, c]) => [k, [...c].sort((a, b) => b[1] - a[1])[0]]).filter(([, [, n]]) => n >= min).map(([k, [v]]) => [k, v]));
-  const table = { code, treebank: dir, train: tr, verbal: VERBAL, form: top(byForm, 1), uposAt: Object.fromEntries([...uposAt].filter(([k]) => /aux/.test(k)).map(([k, c]) => [k, Object.fromEntries(c)])), word: ambiguous(byWord), seen: Object.fromEntries([...byWord.keys()].map((k) => [k, 1])), end3: ambiguous(byEnd3, 1), end2: ambiguous(byEnd2, 1), place: Object.fromEntries([...byPlace].map(([k, c]) => [k, Object.fromEntries(c)])) };
+  const table = { code, treebank: dir, train: tr, verbal: VERBAL, form: top(byForm, 1), uposAt: Object.fromEntries([...uposAt].filter(([k]) => /aux/.test(k)).map(([k, c]) => [k, Object.fromEntries(c)])), word: ambiguous(byWord), seen: Object.fromEntries([...byWord.keys()].map((k) => [k, 1])), end3: ambiguous(byEnd3, 1), end2: ambiguous(byEnd2, 1), end, wordN, place: Object.fromEntries([...byPlace].map(([k, c]) => [k, Object.fromEntries(c)])) };
   writeFileSync(join(OUT, `ud-featctx-${code}.json.gz`), gzipSync(JSON.stringify(table)));
   console.error(code, Object.keys(table.form).length, "form-places", Object.keys(table.word).length, "ambiguous forms");
 }
