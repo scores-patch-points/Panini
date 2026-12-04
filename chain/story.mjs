@@ -14,7 +14,7 @@
 //        node chain/story.mjs <rundir> perceive <source> <textfile> | relate | hold | clauses | believe | show
 // env: ZENODOTUS, KHORA_HOME, JANUS_HOME, PENELOPE_HOME, PANINI_HOME, PANINI_HABITS_DIR, PHAROS_REPO, KHORA_PRIORS_DIR,
 //      PHAROS_HOME (the pharos whose rules gate the reader), FOLD_UD_CODECS or ENG_PRIORS (the folder of our own GUM codec)
-//      STANZA_PYTHON, STANZA_MODELS (the neural English parser; without them, or with PARSER=ours, our own codec parses)
+//      STANZA_PYTHON, STANZA_MODELS (the neural English parser, the DEFAULT since 2026-12-04; PARSER=ours asks for our own codec instead)
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -83,7 +83,11 @@ if (stage === "perceive") {
   // of our own, said so on the record. PARSER=ours asks for ours. Either way the one reader reads, and the model file's hash is on the log.
   const text = readFileSync(file, "utf8");
   let parser = { name: `${G.parser.file.split("/").at(-1)}:${sha(G.parser.file)}`, parse: (t) => G.rowsOf(t) };
-  if (process.env.PARSER !== "ours" && process.env.STANZA_PYTHON && process.env.STANZA_MODELS) {
+  // Stanza is the English reader by default (measured 2026-12-04, UP English EWT dev, roles right through the parse: ours 64.3%, Stanza 74.9%;
+  // Panini REGISTER). Not configured is a refusal that says how, never a silent fall back to the weaker parser.
+  if (process.env.PARSER !== "ours" && !(process.env.STANZA_PYTHON && process.env.STANZA_MODELS))
+    throw new Error("the English reader is Stanza: set STANZA_PYTHON (a Python with stanza installed) and STANZA_MODELS (its English GUM models, local), or PARSER=ours to read with our own GUM codec");
+  if (process.env.PARSER !== "ours") {
     const { stanzaRows } = await load("PANINI_HOME", "scripts/rows-from.mjs"), { splitSentences } = await load("ZENODOTUS", "native/adapters/text/spans.js");
     parser = stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work: join(run, "parse") });
     parser.prefetch(splitSentences(text).map((x) => x.text));
