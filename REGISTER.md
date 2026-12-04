@@ -381,3 +381,204 @@ all verbal features exact: EWT 3455 -> 3481 of 3751; GUM 3631 -> 3696 of 4064; P
 Rebuilding the AFRIKAANS table made it slightly worse (exact 1302 -> 1295 of 1375), so only English and Finnish are rebuilt. With old tables the new
 code reads identically (Catalan, Danish, Afrikaans: same counts; no published table counts a word the old rule did not already weigh).
 Still wrong: "destroyed", "declined" in plain clauses; "Ben bought ..." (the name read as an auxiliary).
+
+## Our reader on rare-order sentences: it trades who did what (2026-12-03, held out once; beliefs-build/rare-order, PREREG f88d31f4d85687eb, rare.mjs cd278fa8880237b1, reader Zenodotus c49ac464)
+loadGrammar + rowsOf, UD dev+test; clause = gold nsubj+obj nouns (English with pronouns); "right" = both args on the verb with own label.
+usual -> rare order, right (rare n, traded on rare): Croatian .66->.04 (81, .75); Slovak .52->.02 (50, .80); Belarusian .61->.07 (31, .68);
+Slovenian .52->.12 (86, .64); Finnish .36->.00 (36, .72); Georgian .43->.18 (57, .54); Latvian .39->.17 (121, .24); Sanskrit .41->.07 (58, .21);
+Turkish(other treebank) .18->.00 (22, .23); English .79->.59 (61, .03).
+R1 lower right HELD 10/10; R3 lower label-given-attached HELD 10/10; R2 more trades HELD 7/10 (Sanskrit, English, Turkish dead).
+Too few rare clauses: German 13, Persian 9, Russian 18. Gaps: lav san slv bel kat tur parsers read without their training lexicon; fin slk hrv do not.
+EXPLORATORY diag (diag.mjs, diag2.mjs): gold case separates subj/obj in nearly all rare clauses. The reader's own case was right for 69/72 Finnish
+rare args, yet role right on only 5/51 correctly-cased, correctly-attached args: the parse decision ignores the case it holds. Slavic parsers also
+misread case often (Croatian 62/162 other). karakaRows repairs nothing: kāraka counts equal label counts in all 9 languages (it follows deprel).
+Stage to fix (Zola): the parser's decision (and Slavic case reading before it). Nothing changed or wired.
+
+## Swap vs removal for role, verdicts (2026-12-03, held out; swap-test, PREREG f3ed46904798a104, ERRATUM-1, ERRATUM-2, reader c49ac464)
+Rerun after a crash in H6 (one line); all ten representation scores identical to the crashed run. 7 roles, nomic-embed-text, balanced acc:
+swap .274, removal .285, mask .317, mask delta .389, bare .273, wrong slot .266, window .648, gold marks .825, window+swap .616, null97.5 .176.
+H1 swap beats others DEAD (-.115 [-.171,-.058] vs mask delta). H2 beats wrong slot DEAD (.008). H3 beats window DEAD (-.374). H4 adds to window DEAD
+(-.032 [-.066,.002]). H5 passives no verdict (10 slots). H6 role reversal no verdict (unexchanged .283 <= .5). H7 second filler panel survives.
+Swapping is dead with this embedder. Dead end: do not rebuild.
+
+## Same-or-different: ten passage pairs through the whole chain (2026-12-03, EXPLORATORY, my wordings; beliefs-build/same-other)
+Two routes: the log (claim keys identical) and kernel/eot-claim-match verdict both ways with relation-defs over local Wiktionary.
+log: P0 identical, P1 voice right; 8 "cannot tell", none wrong. matcher: right P0 P1 P2(buy/purchase) P5(roles traded); WRONG P8 ("not same" for
+a same pair: reads pay against buy as reversed direction; ignores she=Maria); cannot tell P3 P4 P6 P7 P9. Changing P3's source (P9) moved nothing.
+First breaks: P4 and P5 READING ("The dog chased the man": chased tagged passive participle, claim not asserted; "Ben bought ...": Ben tagged AUX);
+P2(log) no relation of verbs; P3 P6 P9 nothing relates nouns (physician/doctor, automobile/car, vendor/supplier); P8 matcher's transfer frame.
+P7 (unrelated) "cannot tell" is a held state, not an error.
+
+## Rare-order parser fix, Finnish (2026-12-03; rare-fix PREREG; Zenodotus c49ac464 worktree zeno-rare, nothing installed)
+V1 case-pair features, V2 balance, V3 both. Chosen on unused Finnish train (4217 sents): V3 (rare nouns .13->.24 of 106; LAS 64.46->64.60).
+Held out dev+test (read before by the diagnosis, not used to choose), V0 -> V3: rare nouns both right 3/36 -> 10/36 (+.19 [.08,.33]) F1 HELD;
+usual 233 -> 237/423 F2 HELD; LAS 68.22 -> 68.64 F3 HELD; traded .36 -> .25 [-.24, 0]. Croatian confirm: training.
+
+## Plain past read as passive participle: the one-sighting rule (2026-12-03; past-fix PREREG; worktree past-fix/zeno, tables past-fix/tables)
+Cause: a verb form met only one way in the table's treebank was never weighed (applyPlace); wordN now counts every form. old -> new:
+past finite read as participle: GUM test 47 -> 26/665, PUD 73 -> 49/864 (PUD read before), EWT test 12 -> 12/516 (Q1 dead there).
+passives found: GUM 381->392/454, PUD 336->347/390, EWT 210->216/256, Finnish 450->460/496; Danish 44->43/48, Catalan none.
+exact verbal features: EWT, GUM, PUD, Finnish up; Danish, Catalan flat; AFRIKAANS DOWN 1302 -> 1295/1375 (Q3 DEAD there): not shippable as is.
+Fixes "The dog chased the man", "A storm damaged the roof"; "Ben bought ..." remains (Ben tagged AUX: tagger).
+Croatian confirm (trained anew V0, V3; dev+test): rare nouns both right 27/81 -> 31/81 (+.049 [.000,.112]) F1 DEAD by its rule (interval touches 0);
+usual 393 -> 388/592 (-.008 [-.030,.013]) F2 held; LAS 76.98 -> 77.20 F3 held; traded -.074 [-.155,-.011]; with pronouns 47 -> 57/156 (+.064 [.020,.115],
+no verdict set). Verdict: the fix is shown for Finnish only; Croatian leans the same way and does not confirm. Round closed as agreed (one round). Not installed.
+
+## Find, then judge, for someone (2026-12-03, EXPLORATORY; beliefs-build/judge, PREREG acc081f1a9f1d112 incl. fresh.json 5f20..., AMEND-1/2, judge.mjs 965a8e4dc1df578c)
+Verdicts only for a declared perspective and listing what they rest on. Dictionary: same only if each word's meaning SAYS it is the other (parsed
+definition roots), else one-way = kind; smell recorded on open slots, decides nothing. Reader: trial past-verb fix.
+12 fresh pairs, scored once: expected 4 (F9 for the wrong reason: no claim read), wrong 0; existing matcher expected 5, wrong 0.
+J1 no wrong verdict HELD. J2 beat the matcher DEAD. J3 no look-alike called same HELD. J4 perspectives differ HELD (F11 only: begin/start same-if).
+Misses: reading ("stole" kept as lemma; "bit" read as a noun in F9; "lent" lemma "loan" with the recipient lost in F5/F6); dictionary one-way only
+(inspect->examine, find->locate); rule gap (F4 roles traded between kartṛ and apādāna; the matcher gets it); no tie at all for look-alikes (held open).
+Old ten (rules made after seeing them): 3 expected, 1 wrong (P8: any claim pair saying not-same sinks the passage, more than the written rule says);
+EXACT's difference on P1 is the passive's "by" counted as "which one": a fault in that question. Not routed through same-for.js: typed gap.
+
+## Three reading faults: "stole", "bit", "lent" (2026-12-03; read-three PREREG; nothing installed): NONE of the three sentences fixed
+A (GUM codec given UniMorph morphology + lexicon lemma unlisted by the prior gives way): K1 DEAD (GUM test verb lemma 2817->2817/3019; EWT +4, PUD +1).
+U (A + tagger/parser retrained with UniMorph POS list, vs V0 retrained without): K2 DEAD (gold verbs tagged VERB 2787->2805/3019, interval includes 0);
+K3 held; K4 DEAD (fresh words: now 14/20, A 16, V0 14, U 15; U loses "The wind blew the tent" (blew as ADP)).
+Not predicted: U raises word-class accuracy on all three sets (GUM 22718->22921/24847, PUD 17235->17380/18732) and LAS on GUM +1.2, PUD +1.0.
+Why the three remain: "stole" and "lent" need the right lemma (steal, lend) to have been SEEN in GUM train before either rule uses it (priorLemma's
+attestation condition and the new rule's) - a lead, not changed after seeing; "bit" stays NOUN even with the list (53 noun sightings, no verb).
+
+## Kinds from content-removed argument slots, 45 treebanks (2026-12-03; sub agent; beliefs-build/kind-ablation/REPORT.md, PREREG + FREEZE; UD syntactic relations as gold, not kārakas)
+Project inducer (terrain-induction.js, formerly kindInduction), settings chosen on English/Latvian TRAIN against gold; its own null licensed kinds on dealt-out features.
+Dev once: kinds beat shuffles 45/45 (median AMI .124); balanced acc marks .44, position .36, content .28, chance .25. Removing each language's leaned marks costs
+more than unleaned ones (+.080 [.028,.118]) - carried by ending languages (+.161, 17/19), not shown for order/adposition/verb-mark; on 27 dev files not read earlier P2, P5 intervals include 0.
+Rare order .590 vs position .434. Raw vs lemma suffix DEAD. Cross-language (15 PUD, 105 pairs): excess correspondence gold .293, mark kinds .012, position .114:
+P8, P9, P10 DEAD. runs/ holds treebank-derived (some non-commercial) material: not for release.
+
+## The dictionary's lemma where training is silent (2026-12-03; read-four PREREG 6b2ef476323283fb): DEAD END, do not rebuild on UniMorph alone
+Rule: VERB/NOUN/ADJ lemma listed by UniMorph for no reading of the form gives way to a listed one. All predictions DEAD. Gold lemma accuracy DOWN on all
+four sets and classes: all words GUM 21862->21782/23058, EWT 18421->18341/19908, PUD 16363->16283/17013, CHILDES 38480->38029/46106.
+Fresh words 12->17/24 but lost "saw" (noun -> see) and "sheep" (-> shoop). Fixes "lent"->lend; "stole" unchanged (tie steal/steale); "bit" -> lemma bite.
+Cause: this prior does not list a base word as a form of itself and carries archaic, slang and phrase entries (come->cum, man->"every man for himself",
+red->rede, day->daytrade, mouse/mice reversed against gold). It is not clean enough to overrule a lemma. Nothing installed.
+
+## One pair carried all the way (2026-12-04, EXPLORATORY; beliefs-build/one-pair, PREREG eca160b22cf4024f, ties.tsv af0f1864a1e6a112, judge.mjs 4f107606a90c5508; installed reader)
+"The physician purchased an automobile" / "A doctor bought a car". 9/9 cases: cannot tell (only car/automobile open) until W says both "an automobile
+is a car" and the reverse; then same for W, not for V; sold -> not same; denial -> not same; nurse, truck, song never same. The nine were designed on
+this pair's own traced ties: not a generalisation measure.
+New tie BARE (a dictionary meaning has a part, between ; or ,, that is just the other word): on 40 unseen word pairs tied 16/20 same pairs (old
+both-ways rule 6) T2 HELD; 1/20 look-alikes (lend/borrow, lend #5 "To borrow") T1 DEAD (old rule ties it too). Conditional on the named meaning.
+
+## New passage pairs through the same path (2026-12-04; new-pairs PREREG 3744b07fac7f39e3, pairs 1f013b1b7fe9e362, rules one-pair judge 4f107606a90c5508 unchanged; installed reader)
+20 pairs written before lookup. OPEN and TAKER: expected 5/20, wrong 0. Without the BARE tie: also 5, wrong 0. Existing matcher: expected 7, wrong 1 (N20 future "same").
+N1 no wrong verdict HELD; N2 beat matcher DEAD; N3 BARE adds a passage DEAD. One of the 5 (N17) hollow: no claim read.
+8 of 20 pairs had a side with NO asserted claim (N6 7 10 11 17 18 19 20): reading is the block. BARE never reached a deciding slot.
+Diagnostic after scoring: of the 11 claimless sides, 10 are a plain past read as participle by the installed reader (the 11th is "will land").
+The trial past-verb fix (not installed) reads 8 of those 10 finite; "destroyed", "declined" remain. Its code is inert with old tables (wordN there
+holds only forms already weighed), so it can ship with new tables for English/Finnish only and leave Afrikaans as it is.
+
+## 20 new pairs, reread with the past-verb fix; natural logic; steps in the cube (2026-12-04, EXPLORATORY; new-pairs/judge-cube.mjs, runs-pastfix)
+Owner: "zoom out, what would fix this ... prior art ... put them in the cube". Claimless pairs 8 -> 3 (left: destroyed, declined, will land).
+Expected 6/20 (was 5), wrong 0; matcher 7, wrong 1. Natural logic (MacCartney & Manning 2007): a one-way dictionary tie in plain affirmed slots now
+says which side entails which (shut->close, sparrow->bird, rose->flower) instead of only "cannot tell". Each verdict per perspective written to the
+pair's log as sameness_proposed DEF·Figure -> sameness_test EVA·Figure -> sameness_state REC·Figure (Penelope's belief convention), writer panini.
+Rules written after the first scoring of these pairs: not a fresh measure.
+
+## WordNet as a second giver (2026-12-04, EXPLORATORY, reused pairs; beliefs-build/wordnet/ties.py, new-pairs/judge-wn.mjs)
+Local Princeton WordNet 3.0 (nltk_data zip, no download). Same synset -> same under that sense; antonym -> opposite (natural-logic negation, not same);
+hypernym path <=3 -> one way. Siblings under one hypernym NOT used as opposite (teenager/youth and tourist/visitor are siblings there).
+20 new pairs with the past-verb fix: expected 9/20 (was 6), wrong 0; existing matcher 7, wrong 1. New: N3 shut/close, N14 prize/award + denial,
+N19 uncle/aunt opposite. author/writer, prize/award, singer/vocalist, complete/finish tied; novel->book, cow->cattle one way.
+Seen-pair caveat: rules added after these pairs were scored twice. Fresh pairs needed.
+
+## SICK, 500 test pairs, scored once (2026-12-04; beliefs-build/sick500, PREREG 0a22f80bc5776e2d, gold 19de813b7482a886; trial past-verb reader, judge-wn)
+First use of SICK (CC BY-NC-SA, test only). 500 judged, 5 with a side unread. TAKER perspective, A->B:
+ours: ENTAILMENT 69 answered, 78.3% right; CONTRADICTION 29 answered, 62.1% right; rest abstain (402).
+existing matcher: ENTAILMENT 54 at 83.3%; CONTRADICTION 56 at 83.9%. word-subset baseline: ENTAILMENT 46 at 65.2%. Base rates .282 / .148.
+S1 HELD (+.41 to +.59 over base), S2 HELD, S3 HELD (ours minus words [-.036, .298]). The matcher answers more and is more often right on contradiction.
+After scoring: of 11 wrong CONTRADICTION answers, 9 are opposite fillers or verbs on INDEFINITE referents that SICK calls
+NEUTRAL: "not same" there is right for same/other, wrong as contradiction (our mapping, not the judge). 1 real reading fault: in two reordered coordinated
+subjects the first conjunct is taken as the whole subject. Next: mapping by definiteness; read coordination as a set.
+
+## Penelope: what a belief holds under (2026-12-04; penelope/organs/atms.mjs + atms.test.mjs, uncommitted, not wired)
+Assumption-based TMS written from de Kleer 1986 (no code copied; no maintained library exists). Labels = minimal consistent assumption sets; nogoods
+from contradictions; holds(node, perspective) names the set it rests on, missing() says what a person lacks. From the log: each standing saying is an
+assumption, inferences justify, affirm+deny of a key is a nogood, retractions support nothing. 6 tests pass (textbook cases, physician/doctor for W
+and not V, log adapter); other organ tests 29 pass, 0 fail, 1 not run. Next: Penelope's consider()/standingOf() read their states from it.
+
+## SICK fresh 500: our parser vs Stanza (2026-12-04; sick500 PREREG-2 c6ba1f641b546f02, gold2 ba02036e55aa52f5, ERRATUM-2; scored once)
+Same chain and judge; "a X"/"a Y" opposites scored as not-entailment (fixed before). Sides unread: ours 10, Stanza 0 (P2 held).
+ours: answered 115, right 96 (83.5%). Stanza: answered 122, right 104 (85.2%); P1 HELD (more answers, rate diff [-.024, .058]).
+Old matcher (its own reader, the same in both arms): 133 answered, 105 right (78.9%). Ours-then-matcher: Stanza 190 answered, 148 right (77.9%)
+vs matcher alone 105: P3 HELD. Reading Stanza adds a little (+8 right); combining the judge with the old matcher adds most (+43 right over the matcher).
+
+## Definition ties: "is the same as" vs "is a kind of" (2026-12-04, EXPLORATORY, seen material; new-pairs/judge-wn.mjs, before: judge-wn.before.mjs)
+A definition alternative (split on ";" only) is read by the reader: the word at its head (or an alternative joined to it) with nothing hanging on it
+says SAME; at the head with modifiers says KIND (one way); a WordNet same outranks a one-way definition reading. Fixes "man #15 A person, usually
+male, ..." being read as same. Word pairs (40 + 4): same pairs tied same 18/22 (2 now one-way: present/gift, inspect/examine), look-alikes tied same
+1/20 (lend/borrow, unchanged), one-way on look-alikes 2 (give/take, ask/answer: both wrong). 20 new pairs: 8 expected (was 9), 0 wrong; N3 guard/
+sentry now "the second implies the first" (sentry #1 "A guard, particularly on duty ..."): more exact than the earlier "same". "Rests on" now names
+the reader the log recorded for each pair.
+Penelope wired (same day): beliefs.mjs judge() now reads from the ATMS (each source's latest saying an assumption; affirm+deny a nogood; "drop each
+source" = perspectives trusting all others). Adds `under` (the claim's label: minimal source sets) and holdsFor(entries, key, sources) with missing().
+Unchanged behaviour shown: beliefs tests 7/7 before and after; all Penelope organ tests 29 pass, 0 fail; the old ACCEPT.md case runner gives
+identical PASS/FAIL lines before and after (3 of 12 both times: that runner's low score predates this and comes from its reader, not Penelope).
+
+## Who is who by activation, ACT-R's retrieval rule (2026-12-04, EXPLORATORY; Panini/scripts/act-eval.mjs, uncommitted): NO GAIN
+Activation = base level (recency and frequency of a being's mentions, d = 0.5 typed, ACT-R's standard) + spreading from the anaphor's cues (sex,
+role), S taken as ln(pool size). Rank handed to the learned ranker as clues. CorefUD English GUM, same split as word-knowledge-eval:
+held out: CoNLL 57.08 -> 56.93, third person 431 -> 425 of 716, he/she 132 -> 132 of 175. dev (reused): 55.55 -> 55.75, 511 -> 519 of 1022,
+he/she 172 -> 177 of 295. 13 short passages: identical to plain (2 right); the clerk story still joins She to council.
+Reading: recency already sits in the ranker's own clues; the cue that would help ("she" wants a female being) is silent for most names and nouns,
+so spreading has nothing to spread. Activation does not supply knowledge the givers lack. Not wired.
+
+## Map: case marks -> kārakas -> cube cells, Ancient Greek and English (2026-12-04, sub agent, read-only; spot-checked)
+Live labeller karaka-total.mjs (KT). Cases reach the cube only as FEATURE cells (kernel/cube.js CELL_OF_GRAMMAR: Nom SEG·Figure, Acc CON·Figure,
+Gen CON·Pattern, Dat CON·Ground, Voc SIG·Ground; called "measured" there but the cited source says "declared theory"); arcs take cells from the UD
+relation (universal-grammar.js); prepositions are CON·Pattern markers. NO code maps a kāraka to a cell. Greek: all ties hand-written; preposition
+roles keyed by lemma ignoring case (μετά, διά, ὑπό wrong for some cases); Greek passive subjects come out kartṛ (parser lacks subtypes); genitive
+of agent/time/object and instrumental/locative dative are gaps. English: KT plus opt-in panini-roles.mjs; agent/object genitive of a noun made from
+a verb (2.3.65) implemented nowhere. Four other duplicate case->kāraka tables disagree in places (karaka-map.mjs reads passive "he" as kartṛ).
+Unmerged branch vibhakti-slot (c5d56166) adds marker|Case keys from Wiktionary, unscored. No gold kāraka roles held for either language.
+
+## One role table, learned, English (2026-12-04; beliefs-build/roles-gold, learn.mjs frozen before test; gold UD trees, roles step only)
+Gold: Universal PropBank 1.0 English EWT (human), mapped ARG0 kartṛ, ARG1 karman, TMP kāla, LOC adhikaraṇa, CAU hetu, PRP/PNC prayojana; arguments
+hanging on their predicate. Active subjects set apart: Pāṇini makes them kartṛ (svatantra) whatever PropBank says (PropBank calls 399 of 1496 test ones
+ARG1). Table = mark (relation | marker word | case | word class | voice | predicate class) -> kāraka, majority from train, backed off only where unseen.
+TEST, scored once: live karaka-total 1857/2856 (65.0%) -> learned table 2526/2856 (88.4%). karman 77 -> 95%, kāla 35 -> 86%, kartṛ (passive agents
+etc.) 11 -> 73%, hetu 58 -> 72%, prayojana 38 -> 39%; adhikaraṇa WORSE 76 -> 64% (the table cannot tell time from place under "in": the live
+labeller's WordNet time nouns did). Next: the noun's kind (time/place) as part of the mark; then into the vibhakti slot (PR 42); then remove duplicates.
+Then (dev only; test already used once): the noun's kind from WordNet lexicographer files (time / place / thing) added as part of the mark
+(learn-kind.mjs): dev 88.2 -> 90.8% (live 67.6%); kāla 95.5%, prayojana 76%, adhikaraṇa 68% (live 72%), kartṛ 64%.
+Wired (same day; branch role-table in worktree beliefs-build/zeno-roles = PR 42 vibhakti-slot + origin/main acd1941d; uncommitted): karaka-total.mjs
+asks the learned table (roles-<stem>.json + noun-kinds-<stem>.json, priors) first for a predicate's arguments, never a subject (voice and Pāṇini decide
+those), under a noun only when train shows that noun heading a frame (1050 action nouns: Pāṇini 2.3.65, learned); "defer" falls through to the rules.
+Dev through the wired labeller: 67.6% -> 85.0% (table alone deferring 86.3%). Earlier test 88.4% was an earlier table (test now seen). The table's
+majority over "defer" brought the true-ARG-other claims to 443/2363 wrong-class claims on dev.
+karaka-total tests: no table 11/11; with table 8/11 (two only change the reported route, same role; "died of hunger" table says karman, the hand test
+wants it undecided). Removed: karaka-sniffer.mjs and phasepost-sniffer.mjs (+ tests; nothing imported them). karaka-map.mjs STAYS: nest-from-read.js
+and row-recovery.js import it (its passive-"he" bug remains). ud-parser.js CASE_KARAKA stays (trained parsers depend on it).
+FOUND: PR 42 itself, merged with current main, breaks 3 speech/quotation tests (quote-frames, speech-frames) that pass on main; not yet traced.
+Verb in the mark (same day; roles-gold/learn-wb.mjs): keys add verb|relation|marker(|kind); distributions smoothed general -> specific by Witten-Bell
+(as feature-place.js; nothing typed), an adverb's own lemma most specific. Dev 86.3 -> 89.0% (marks-only in-sample ceiling was 89.2%); test (seen
+before, not fresh) 88.7%; wrong claims on non-mapped roles 443 -> 312 (dev). Not yet wired (zeno-roles still has the verbless table).
+ARG2-4 still unscored: 1032 verb+argument pairs in train (be.ARG2 4809 = predicate attribute, not a kāraka; go.ARG4 destination; tell/give/send ARG2
+recipient; put ARG2 place; use ARG2 purpose). Mapping them needs each frame's thematic roles: PropBank frame files (VerbNet links), not downloaded.
+Numbered roles through PropBank frames (same day; benchmarks/propbank-frames, CC BY-SA 4.0, 11,197 rolesets; roles-gold/learn-frames.mjs,
+vn-karaka.json = a DECLARED 18-entry map VerbNet role -> kāraka by Pāṇini's definitions, typed by Claude, giver named; experiencer, attribute, result,
+goal and others left out). ARG2-5 now scored where the frame's VerbNet role maps. Dev: 3259 arguments, live 64.9% -> table 88.1%; sampradāna 69%
+(live 53), apādāna 63% (60), adhikaraṇa incl. destinations 80% (52), karaṇa 5 cases only. Test printed alongside (seen before for the old roles;
+numbered roles first scored here).
+Wired the frame-aware table (verb + marks, Witten-Bell general->specific) into karaka-total on branch role-table (uncommitted). Through REAL parses,
+dev (3259 arguments; right = hung on its predicate AND gold kāraka; roles-gold/parse-eval.mjs):
+              old labeller   learned table   attached to the right predicate
+ gold trees   64.9%          86.9%           100%
+ our parser   48.5%          64.3%           78.5%
+ Stanza       55.6%          74.9%           88.2%
+The table adds ~16-20 points whichever parser reads; the parser caps it (ours loses 21.5 points of arguments to attachment, Stanza 11.8).
+Same day: (1) Stanza made the story chain's default English reader (Panini chain/story.mjs, local, uncommitted): not configured -> a refusal that
+says how; PARSER=ours opts out. Checked on the clerk story: runs, codec on the record "stanza-gum:3beec5e81673cd10"; "She" still joins the council.
+(2) The 3 "PR 42 breaks" speech/quotation tests are NOT PR 42: they fail on untouched origin/main acd1941d too whenever janus/penelope siblings sit
+beside the checkout (48 tests, 3 fail); the earlier comparison copy had no siblings, so they were skipped (37 tests, 0 fail). Pre-existing, untraced.
+Same day: local janus (beliefs-build/janus) fast-forwarded to origin/main 00a9138 (link writer); its 8 local changes untouched. The reading gate
+(zeno-roles native/the-fold/pharos-gate.mjs) now builds kāraka edges FROM THE EOT RECORDS (the labeller's arcs, with the route), not from the
+reader's own parse; its private role rules ("to"/"from", re-attachment) removed; no roles on any arc is a named gap. Clerk story with Stanza: 8
+karaka entries (SYN·Pattern) now on the reader log (were 0). Pronoun bindings still 0 when the caller hands in its own rows (untraced). Gate tests:
+pharos-roles 7/7; antistrauss-pharos and pharos-reading each fail 1 test, the same ones that fail on untouched main.
+
+## Merged to main (2026-12-04)
+Penelope assumption sets: penelope PR 30. Stanza the default English reader: Panini PR 3. Learned role table: Zenodotus PR 48, its data PR 49.
