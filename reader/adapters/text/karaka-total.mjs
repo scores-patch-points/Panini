@@ -191,6 +191,17 @@ const withVibhakti = (key, base) => {
   const b = base ?? { case: {}, mark: {}, passiveAgent: null, giver: V.giver ?? "prior" };
   return Object.freeze({ ...b, case: Object.freeze({ ...bare, ...b.case, ...cased }), mark: b.mark, agents: Object.freeze([...(V.agents ?? [])]), vibhakti: Object.freeze({ file: `vibhakti-${key}.json`, standing: V.standing ?? null, giver: V.giver ?? null }) });
 };
+// THE LEARNED ROLE TABLE (RoleTable@1, roles-<stem>.json; Panini beliefs-build/roles-gold/learn-final.mjs): the MARK of an argument, which is its
+// relation, its marker word(s), the kind of thing it names (time or place, from noun-kinds-<stem>.json), its case, its word class, the head's voice
+// and the head's class, together; learned from human roles, backed off to fewer parts only where the fuller mark was never seen. Where the
+// majority there was a role that is not a kāraka the table knows ("defer"), the rules below decide as before. No prior, no change.
+// Pāṇini decides what the table never may: the subject of an active verb is kartṛ, the independent one.
+const _roleTables = new Map();
+const roleTableFor = (stem) => {
+  const s = String(stem ?? "").toLowerCase();
+  if (!_roleTables.has(s)) { const T = priorJson(`roles-${s}.json`), N = priorJson(`noun-kinds-${s}.json`); _roleTables.set(s, T?.table ? { table: T.table, kinds: N?.kinds ?? {}, actions: new Set(T.predNouns ?? []), giver: T.giver ?? null } : null); }
+  return _roleTables.get(s);
+};
 const _markerCache = new Map(), _mergedTables = new Map(); let _markerGeneration = -1;   // _mergedTables: one object per table, so stems that share a table share it
 export const markerTableFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
@@ -245,7 +256,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   for (const list of kids.values()) list.sort((a, b) => a.id - b.id);
   const childrenOf = (id) => kids.get(id) ?? [];
   const passive = (id) => childrenOf(id).some((c) => c.deprel === "aux:pass" || c.deprel === "nsubj:pass" || c.deprel === "csubj:pass");
-  const table = markerTableFor(stem);
+  const table = markerTableFor(stem), roles = roleTableFor(stem);
+  const passiveAny = (id) => childrenOf(id).some((c) => /:pass$/.test(String(c.deprel))) || attr(byId.get(id)?.feats, "Voice") === "Pass"; // regex-ok: a UD relation subtype
   const wh = whSlots === undefined ? whSlotsFor(stem) : whSlots;   // the language's question words by the slot they ask for (Panini ud-whslots-<code>); none: the old label stands
 
   // the marker phrases on a row: each case/mark child with its fixed children, in surface order
@@ -265,6 +277,23 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     const b = baseOf(d);
     if (!d) return { panini: "aniścita", via: "no_deprel" };
     if (b === "conj") return null; // inherits after the first pass
+    // 1b. the learned table, for an argument of a predicate (an active subject stays Pāṇini's kartṛ)
+    // an argument of a predicate (what the table was learned on). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names an action (otherwise ṣaṣṭhī between nominals is sambandha)
+    const subj = b === "nsubj" || b === "csubj", nominal = ["NOUN", "PROPN", "PRON"].includes(byId.get(r.head)?.upos);
+    const action = nominal && roles?.actions.has(String(byId.get(r.head)?.lemma ?? "").toLowerCase());   // a noun that names an action: its genitive carries kārakas (Pāṇini 2.3.65)
+    if (roles && byId.get(r.head) && !subj && !(nominal && !action)) {
+      const head = byId.get(r.head), marker = childrenOf(r.id).filter((c) => ["case", "mark"].includes(c.deprel)).map((c) => String(c.lemma ?? c.form).toLowerCase()).join("+") || "-";
+      const kind = roles.kinds[String(r.lemma ?? "").toLowerCase()] ?? "other", voice = passiveAny(r.head) ? "pass" : "act", Case = attr(r.feats, "Case") === "_" ? "-" : attr(r.feats, "Case");
+      const verb = String(head.lemma ?? "").toLowerCase();
+      // most specific first: the adverb's own word, the verb with its argument's relation and marker, then the marks without the verb
+      const keys = [...(r.upos === "ADV" ? [`ADV|${String(r.lemma ?? "").toLowerCase()}|${head.upos}`] : []), `V|${verb}|${d}|${marker}|${kind}`, `V|${verb}|${d}|${marker}`, `${d}|${marker}|${kind}|${Case}|${r.upos}|${voice}|${head.upos}`, `${d}|${marker}|${kind}`, `${d}|${marker}|${voice}|${head.upos}`, `${b}|${marker}`, `${b}`];
+      // WITTEN-BELL (as feature-place.js), general to specific: each fuller mark's counts are trusted by their number n against the T kinds they show
+      let dist = null, used = [];
+      for (const k of [...keys].reverse()) { const c = roles.table[k]; if (!c) continue; used.push(k); const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length;
+        if (!dist) { dist = Object.fromEntries(Object.entries(c).map(([v, x]) => [v, x / n])); continue; }
+        const next = {}; for (const v of new Set([...Object.keys(dist), ...Object.keys(c)])) next[v] = ((c[v] ?? 0) + T * (dist[v] ?? 0)) / (n + T); dist = next; }
+      if (dist) { const [best] = Object.entries(dist).sort((p, q) => q[1] - p[1])[0]; if (best !== "defer") return { panini: best, via: `learned-role:${used.at(-1)}` }; }
+    }
     // 2. voice
     if ((b === "nsubj" || b === "csubj") && passive(r.head)) return { panini: "karman", via: "voice:passive-subject" };
     // 2b. a QUESTION WORD is the slot it asks for ("where" is the locus, "when" the time, "why" the reason): the language's table, built from each word's dictionary gloss (Panini scripts/build-whslots.mjs)
