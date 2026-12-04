@@ -582,3 +582,9 @@ pharos-roles 7/7; antistrauss-pharos and pharos-reading each fail 1 test, the sa
 
 ## Merged to main (2026-12-04)
 Penelope assumption sets: penelope PR 30. Stanza the default English reader: Panini PR 3. Learned role table: Zenodotus PR 48, its data PR 49.
+
+## Sameness for someone, on main (2026-12-04; chain/same.mjs + janus organs/word-ties.mjs + penelope organs/asker.mjs, sameness.mjs)
+Ported from the local experiment (judging rules unchanged; smell nearness dropped from the printout). Run end to end from these branches, Stanza reading
+the passages, on one seen pair: nobody's say gives "same (if)" on three ties; an asker who accepted them gets "same", one who trusts them too; refusing the
+doctor ties moves both to "cannot tell"; a person who refuses the car tie gets "cannot tell" until their own two car sentences are read. All in the pharos.
+Gaps: dictionary definitions are parsed with our GUM codec while passages are read with Stanza; opposites, kind-of, converses are not per person; English only.
