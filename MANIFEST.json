@@ -80,8 +80,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "3736c72769d37760cbc01c80edb94e8cd8f171ef7b2865e8569b187376edf1b3",
-  "bytes": 121538
+  "sha256": "ceb8a0d94e90f28a4fe07c690f1a967c436c705007b58ca5249452ba167ee5d0",
+  "bytes": 136228
  },
  {
   "table": "featctx",
@@ -104,8 +104,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "7218eaef4a225f7ac9b31a8e6505e9bffc28d009e58891063342af08fc54ca3a",
-  "bytes": 184998
+  "sha256": "2f72feb0e0c0ffd150f1832fc83ab8c64142a9072ee1a8fbcacab1bb94d9fe91",
+  "bytes": 239197
  },
  {
   "table": "featctx",
