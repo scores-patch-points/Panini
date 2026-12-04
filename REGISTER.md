@@ -370,3 +370,14 @@ C real endings beat the same suffixes cut from the lemma: HELD 5/5 (.79-.91 vs .
 D endings beat word identities: HELD 4/5; DEAD Polish (.79 vs .70).
 Shows: on conflict clauses in these five, the inflected ending carries role beyond word identity, and order misleads a reader fitted mostly on
 usual order. Not shown: anything for particles, Finnish, Latin, Russian, Turkish. Nothing wired.
+
+## A verb form met only one way was never weighed (2026-12-04, exploratory; rules written before scoring, 2026-12-03)
+Cause: `applyPlace` weighed a form against its place only if it was met two ways or more, or never: "chased", seen once as a passive participle, stayed
+a participle in a clause with a subject and an object, and the claim was never finite. Change: `wordN` counts every form; Zenodotus weighs any counted
+form. Same parser, old table -> new, gold UD test files, paired bootstrap over sentences:
+plain finite past read as participle: English GUM 47 -> 26 of 665; PUD 73 -> 49 of 864 (PUD had been read before); EWT 12 -> 12 of 516 (no gain).
+passives found: EWT 210 -> 216 of 256; GUM 381 -> 392 of 454; PUD 336 -> 347 of 390; Finnish TDT 450 -> 460 of 496.
+all verbal features exact: EWT 3455 -> 3481 of 3751; GUM 3631 -> 3696 of 4064; PUD 2607 -> 2672 of 2985; Finnish 3644 -> 3679 of 3896.
+Rebuilding the AFRIKAANS table made it slightly worse (exact 1302 -> 1295 of 1375), so only English and Finnish are rebuilt. With old tables the new
+code reads identically (Catalan, Danish, Afrikaans: same counts; no published table counts a word the old rule did not already weigh).
+Still wrong: "destroyed", "declined" in plain clauses; "Ben bought ..." (the name read as an auxiliary).
