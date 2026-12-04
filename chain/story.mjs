@@ -45,7 +45,7 @@ if (stage === "correct") {
   const scoped = join(env.PHAROS_REPO, "lib/scoped.mjs");
   let work = env;
   if (process.env.LOG_WHOLE !== "1" && existsSync(scoped)) { const S = await import(pathToFileURL(scoped).href), doc = S.newestObservation(dir, process.env.STORY_DOC || null); if (!doc) throw new Error("no such document on the log"); work = { ...env, STORY_LIB: pathToFileURL(scoped).href, PHAROS_SCOPE: doc }; }
-  for (const [s, ...a] of [["tell", ...rest], ["recut"], ["believe"], ["show"]]) execFileSync(process.execPath, [...process.execArgv, SELF, run, s, ...a], { stdio: "inherit", env: s === "show" || s === "believe" ? env : work });   // believing reads the whole log (see add)
+  for (const [s, ...a] of [["tell", ...rest], ["recut"], ["believe"], ["show"]]) execFileSync(process.execPath, [...process.execArgv, SELF, run, s, ...a], { stdio: "inherit", env: s === "show" ? env : work });
   process.exit(0);
 }
 
@@ -56,9 +56,8 @@ if (stage === "add") {
   child(first, "perceive", ...rest);
   const L = await import(lib), doc = indexed ? L.newestObservation(dir, source) : L.entries(L.open("reading", { dir, writer: "panini" })).filter((e) => e.kind === "observation" && e.body.source === source).sort((a, b) => (a.at < b.at ? -1 : 1)).at(-1)?.body.doc;
   if (!doc) throw new Error("the text just perceived is not on the log");
-  for (const s of ["relate", "hold", "clauses"]) child({ ...first, STORY_ONLY: doc, ...(indexed ? { PHAROS_SCOPE: doc } : {}) }, s);
-  // believing reads the whole log: whether another saying bears on a claim is decided by referents held one, which a view of one document does not hold
-  child({ ...env, STORY_ONLY: doc }, "believe");
+  // believing reads only what bears on what changed since she last believed, found by referent through the pharos index (penelope salient.mjs)
+  for (const s of ["relate", "hold", "clauses", "believe"]) child({ ...first, STORY_ONLY: doc, ...(indexed ? { PHAROS_SCOPE: doc } : {}) }, s);
   process.exit(0);
 }
 
@@ -167,8 +166,9 @@ if (stage === "perceive") {
   const r = resegment(h, o, { records, refer, stands });
   say({ janus: "cut again", sentences: `${records.size} of ${o.body.records.length}`, clausesCut: r.cut, superseded: r.wrote.length, leftAsTheyWere: r.held, logEntriesRead: P.entries(h).length, ...(P.size ? { ofLogEntries: P.size(dir).entries } : {}) });
 } else if (stage === "believe") {
-  const { consider, openPenelope } = await load("PENELOPE_HOME", "organs/beliefs.mjs"), w = consider(openPenelope(dir, "reading"));
-  say({ penelope: "beliefs", wrote: w.length });
+  const { openPenelope } = await load("PENELOPE_HOME", "organs/beliefs.mjs"), { considerWhatChanged } = await load("PENELOPE_HOME", "organs/salient.mjs");
+  const r = considerWhatChanged(openPenelope(dir, "reading"));
+  say({ penelope: "beliefs", wrote: r.wrote.length, read: r.mode, entriesRead: r.entriesRead });
 } else if (stage === "show") {
   const { layerOf } = await load("JANUS_HOME", "native/organs/mention-links.mjs"), { clausesOf, currentClauses } = await load("JANUS_HOME", "native/organs/clauses.mjs"), { belief } = await load("PENELOPE_HOME", "organs/beliefs.mjs");
   const h = open("penelope"), all = P.entries(h), clauses = currentClauses(all).sort((a, b) => a.body.record - b.body.record);
