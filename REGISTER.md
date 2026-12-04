@@ -588,3 +588,8 @@ Ported from the local experiment (judging rules unchanged; smell nearness droppe
 the passages, on one seen pair: nobody's say gives "same (if)" on three ties; an asker who accepted them gets "same", one who trusts them too; refusing the
 doctor ties moves both to "cannot tell"; a person who refuses the car tie gets "cannot tell" until their own two car sentences are read. All in the pharos.
 Gaps: dictionary definitions are parsed with our GUM codec while passages are read with Stanza; opposites, kind-of, converses are not per person; English only.
+
+## The system asks its conditional question (2026-12-04; penelope organs/questions.mjs; chain/same.mjs ask | reply | talk; EXPLORATORY, one seen pair)
+Only a tie whose yes and no would change the verdict or its conditions is asked; the question and the reply are in the pharos, and yes or no becomes the
+asker's own saying resting on the question. Run on "physician purchased an automobile" / "doctor bought a car": yes three times gives "same"; refusing one
+doctor tie asks the other; refusing buy/purchase ends at "cannot tell" with nothing more to ask. Not asked: words with no offered tie, opposites, kind-of.
