@@ -251,20 +251,23 @@ export function weaveFullRead(w, text, { door, pharosDir } = {}) {
   // their beings — the edge is between referents, the "everything is a referent" rule made literal.
   const refAt = new Map();
   for (const c of w.cast ?? []) for (const [a, b] of c.mentionSpans ?? []) for (let i = a; i < b; i++) if (!refAt.has(i)) refAt.set(i, c.ref);
+  // kāraka edges FROM THE CLAIM RECORDS (EOT): the roles the labeller already wrote on each arc (karaka-total.mjs, one place that decides roles),
+  // whichever parser read the text. (Until 2026-12-04 they were rebuilt here from the reader's own parse, with rules of their own on "to"/"from"
+  // and re-attachment: a second role decision after the labeller, and nothing at all when the caller handed in its own rows.)
   const edges = new Map();
-  for (const p of w.parse ?? []) { const headOf = (id) => p.rows.find((x) => x.id === id);
-    const caseMarker = (row) => p.rows.find((x) => x.head === row.id && x.deprel === "case")?.lemma;   // the preposition that marks the case
-    for (const row of p.rows ?? []) if (row.karaka && row.head) {
-      // the case marker disambiguates a locus: "to" is a recipient (sampradāna), "from" a source (apādāna)
-      let role = row.karaka;
-      if (role === "adhikaraṇa") { const cm = caseMarker(row)?.toLowerCase(); if (cm === "to") role = "sampradāna"; else if (cm === "from") role = "apādāna"; }
-      let hd = headOf(row.head);
-      // re-attach a recipient/source to the verb: "gave the book TO Mina" — the parser hangs Mina off book (nmod),
-      // but the recipient is an argument of the verb, so climb one head to the verb
-      if ((role === "sampradāna" || role === "apādāna") && hd && hd.upos !== "VERB" && hd.head) { const up = headOf(hd.head); if (up?.upos === "VERB") hd = up; }
-      if (hd?.lemma) { const argRef = refAt.get((p.offset ?? 0) + (row.start ?? 0)) ?? (row.lemma ?? row.form); const k = `${hd.lemma}|${role}|${argRef}`; if (!edges.has(k)) edges.set(k, { head: hd.lemma, role, arg: argRef }); }
+  for (const rec of w.eot ?? []) {
+    const m = rec.meaning; if (!m?.arcs) continue;
+    const node = new Map(m.nodes.map((n) => [n.key, n])), idOf = new Map(Object.entries(rec.surface?.keyOfId ?? {}).map(([id, k]) => [k, +id]));
+    // each token's character start in the text, so an argument resolves to its referent (the cast's mention spans), not to a word
+    const startOf = new Map(); { let at = 0; const text = String(rec.surface?.text ?? ""); for (const line of rec.surface?.lines ?? []) { const c = String(line).split("\t"); const i = text.indexOf(c[1], at); if (i >= 0) { startOf.set(+c[0], (rec.offset ?? 0) + i); at = i + c[1].length; } } }
+    for (const arc of m.arcs) {
+      if (!arc.from || !arc.karaka) continue;
+      const head = node.get(arc.from)?.lemma, argNode = node.get(arc.to); if (!head || !argNode) continue;
+      const argRef = refAt.get(startOf.get(idOf.get(arc.to))) ?? argNode.lemma, k = `${head}|${arc.karaka}|${argRef}`;
+      if (!edges.has(k)) edges.set(k, { head, role: arc.karaka, arg: argRef, via: arc.karakaVia ?? null });
     }
   }
+  if (!edges.size && (w.eot ?? []).length) (w.gaps ??= []).push({ gap: "no_karaka_in_records", detail: "the claim records carry no kāraka on any arc, so no kāraka edges were written" });
   // pronoun bindings: janus's (Structure, CON·Figure) — handed to janus's link-gate below, not woven by khora.
   const bindings = [...(w.pronounsPresence ?? []), ...(w.pronounsGuess ?? [])];
   // Structure link entries (karaka, binding) are janus's writer: khora computed them transiently above for its own read and hands the
