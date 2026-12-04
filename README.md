@@ -21,6 +21,9 @@ Finite main verb found 0.847 → 0.863; English 0.771 → 0.943. Eight languages
 ## Tables with counts (rebuilt 2026-12-02, exploratory)
 Each table now also files how often every shared ending (`end`) and every ambiguous word (`wordN`) took each reading; the older fields are unchanged, so a reader without the counting guess reads exactly as before. The gain needs Zenodotus [pull request 43](https://github.com/scores-patch-points/Zenodotus/pull/43). 37 languages (test files, up to 300 evenly spaced sentences each), old guess → counting guess: all verb features 82.3 → 84.0% (13 better by 2+ points, 1 worse), voice over 13 languages 80.4 → 83.1% (5 better, none worse), finite main verb 89.7 → 90.0% (3 better, 1 worse). Worse than no table: Kazakh, Komi Permyak, English voice. Details in `REGISTER.md`.
 
+## A form met only one way is weighed too (2026-12-04, exploratory)
+The build now files every verbal form's counts (`wordN`), not only forms met two ways or more, so one sighting no longer outvotes the place. Only the **English and Finnish** tables are rebuilt; the other tables are unchanged and read exactly as before. Needs the matching Zenodotus change (`feature-place.js`, branch `past-verb-one-sighting`). Numbers in `REGISTER.md`.
+
 ## Rule (owner, 2026-12-01): commercial-safe treebanks only
 A table is built into a release only from a treebank whose licence allows commercial use (CC0, CC BY, CC BY-SA). Non-commercial (NC), no-derivatives (ND) and unknown licences are never released: `release-featctx.mjs` withholds and names them, and a table built from one stays out of `tables/`.
 
