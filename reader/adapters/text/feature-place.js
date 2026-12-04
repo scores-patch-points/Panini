@@ -1,6 +1,6 @@
 // feature-place.js — the PLACE a verbal word stands in, as the parse shows it: its own relation and the relations of what hangs from it.
 // ONE definition, used to learn a language's verbal features from its treebank (build-featctx.mjs) and to read them back after a parse (ud-parser.js).
-// A form met in this place takes what it took there; a form the treebank read more than one way, or never met, takes the reading weighed heaviest by its counts and the place; a form met only one way is left as the lexicon read it.
+// A form met in this place takes what it took there; a form the treebank read more than one way, or never met, takes the reading weighed heaviest by its counts and the place; a form met only one way is weighed the same way where the table files its count, and otherwise left as the lexicon read it.
 // No word and no language is named: UD's relation names are the universal vocabulary, and a language that has none of them simply learns a smaller place.
 export const VERBAL = ["VerbForm", "Mood", "Tense", "Voice", "Aspect"];
 const PLACED = /^(aux|cop|nsubj|csubj|expl|mark|obj)(:pass)?$/;
@@ -43,7 +43,9 @@ export function applyPlace(table, rows) {
     let v = table.form[`${w}|${k}`];
     // a form the treebank never met takes a reading its ENDING takes, weighed by how often it takes each (weigh), together with the place
     const unmet = table.form[`${w}|${k}`] == null && !(w in table.seen);
-    if (v == null && table.end && (table.word[w] || unmet)) { const wt = weigh(table, r.form, r.upos, k); if (wt) v = heaviest(table.word[w] ?? Object.keys(wt), wt); }
+    // a form met only ONE way is weighed too, where the table counts it (wordN): one sighting must not outvote the place ("chased", seen once as a passive
+    // participle, in a clause with a subject and an object). A table that counts only the forms met two ways or more reads exactly as before.
+    if (v == null && table.end && (table.word[w] || unmet || table.wordN?.[w])) { const wt = weigh(table, r.form, r.upos, k); if (wt) v = heaviest(table.word[w] ?? Object.keys(wt), wt); }
     // a table filed without counts: the readings of the last three letters, else two, chosen by place alone
     if (v == null && !table.end) {
       const f = String(r.form).toLowerCase(), own = table.word[w] ?? (unmet ? table.end3[`${f.slice(-3)}|${r.upos}`] ?? table.end2[`${f.slice(-2)}|${r.upos}`] : null), at = table.place[`${r.upos}|${k}`];
