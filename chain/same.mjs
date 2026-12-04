@@ -4,6 +4,9 @@
 //   node chain/same.mjs <rundir> hear <person> <textfile>                 a person's own sentences, read the same way
 //   node chain/same.mjs <rundir> say <person> <key> [affirm|deny]         meaning:<word>:<giver>:<other> | stance:takes-dictionary | trusts:<name> | asks:which-one
 //   node chain/same.mjs <rundir> judge <person>                           the verdict for them, with the tie ids they may accept or refuse
+//   node chain/same.mjs <rundir> ask <person>                             the verdict and the next question that could change it
+//   node chain/same.mjs <rundir> reply <person> yes|no|skip               their answer to the waiting question, then the next one
+//   node chain/same.mjs <rundir> talk <person>                            the same, as a conversation: answer each question as it comes
 // env: as story.mjs, and PENELOPE_HOME, JANUS_HOME, WORDNET_ZIP (WordNet 3.0), WIKTIONARY_READER, ENG_PRIORS (folder of the GUM codec; the dictionary's
 // definitions are parsed with it: a second parser beside the reader's, a declared gap).
 import { execFileSync } from "node:child_process";
@@ -16,7 +19,7 @@ const SELF = fileURLToPath(import.meta.url), STORY = join(dirname(SELF), "story.
 const NEED = ["ZENODOTUS", "JANUS_HOME", "PENELOPE_HOME", "PHAROS_REPO"];
 const missing = NEED.filter((k) => !process.env[k]); if (missing.length) { console.error(`refused: set ${missing.join(", ")}`); process.exit(2); }
 const [dirArg, verb, ...rest] = process.argv.slice(2);
-const usage = () => { console.error("usage: node chain/same.mjs <rundir> read <a.txt> <b.txt> | hear <person> <file> | say <person> <key> [affirm|deny] | judge <person>"); process.exit(2); };
+const usage = () => { console.error("usage: node chain/same.mjs <rundir> read <a.txt> <b.txt> | hear <person> <file> | say <person> <key> [affirm|deny] | judge <person> | ask <person> | reply <person> yes|no|skip | talk <person>"); process.exit(2); };
 if (!dirArg || !verb) usage();
 const run = resolve(dirArg), dir = join(run, "log");
 const story = (...a) => execFileSync(process.execPath, [...process.execArgv, STORY, run, ...a], { stdio: ["ignore", "ignore", "inherit"], env: process.env });
@@ -33,7 +36,9 @@ if (verb === "hear") { if (rest.length !== 2) usage(); story("add", rest[0], res
 const P = await load("PHAROS_REPO", "lib/pharos.mjs"), { say, personOf } = await load("PENELOPE_HOME", "organs/asker.mjs");
 const book = () => P.open("reading", { dir, writer: "penelope" });
 if (verb === "say") { const [who, key, polarity = "affirm"] = rest; if (!who || !key) usage(); say(P, book(), who, key, polarity); console.log(`${who} ${polarity}s ${key}`); process.exit(0); }
-if (verb !== "judge" || !rest[0]) usage();
+if (!["judge", "ask", "reply", "talk"].includes(verb) || !rest[0]) usage();
+const Q = await load("PENELOPE_HOME", "organs/questions.mjs");
+if (verb === "reply") { if (!Q.REPLIES.includes(rest[1])) usage(); if (!Q.pending(P.entries(book()), rest[0])) { console.error(`refused: nothing is waiting for ${rest[0]}; ask first`); process.exit(2); } Q.reply(P, book(), rest[0], rest[1]); }
 
 const { claimsOf, makeSameness, record } = await load("PENELOPE_HOME", "organs/sameness.mjs");
 const { makeWordTies, wordnetTies } = await load("JANUS_HOME", "native/organs/word-ties.mjs");
@@ -55,10 +60,33 @@ await T.want(uniq([...nouns, ...verbs]));
 let more = verbs; for (let d = 0; d < 2; d++) { more = uniq(more.flatMap((v) => T.defines(v, "verb"))); await T.want(more); }   // 2 steps of verb definitions: typed
 const relations = makeRelationDefs((w) => { const g = T.glosses(w, "verb"); return g.length ? g : null; });
 const S = makeSameness({ slot: T.slot, relate: (a, b) => relations.relate(a, b), rests: ["claims: the story chain's reader, as the log records it", "dictionary: English Wiktionary (local pack)", "WordNet 3.0 (Princeton)", "rules: penelope organs/sameness.mjs, declared"] });
-const entries = P.entries(h), asker = personOf(entries, rest[0]), verdict = S.judge(A, B, asker);
-const from = entries.filter((e) => ["meaning_choice", "clause", "word_ties"].includes(e.kind) && (!e.body.source || asker.trusted.includes(e.body.source) || ["source-a", "source-b"].includes(e.body.source))).map((e) => e.id);
-record(P, h, { id: "a~b", asker, verdict, from, upTo: entries.length });
-console.log(`for ${asker.who}: ${verdict.v}${verdict.conditions.length ? " (if)" : ""}\n  ${verdict.why}`);
-for (const n of verdict.notes) console.log(`  ${n}`);
-for (const c of verdict.conditions) console.log(`  if ${c}`);
-if (verdict.offered.length) console.log(`  ties they may accept or refuse:\n    ${verdict.offered.join("\n    ")}`);
+const heard = [A, B];
+// judge for them as the log now stands, and land that verdict in it
+const land = () => {
+  const entries = P.entries(h), asker = personOf(entries, rest[0]), verdict = S.judge(...heard, asker);
+  const from = entries.filter((e) => ["meaning_choice", "clause", "word_ties"].includes(e.kind) && (!e.body.source || asker.trusted.includes(e.body.source) || ["source-a", "source-b"].includes(e.body.source))).map((e) => e.id);
+  record(P, h, { id: "a~b", asker, verdict, from, upTo: entries.length });
+  console.log(`for ${asker.who}: ${verdict.v}${verdict.conditions.length ? " (if)" : ""}`);
+  return verdict;
+};
+const detail = (v) => { console.log(`  ${v.why}`); for (const n of v.notes) console.log(`  ${n}`); for (const c of v.conditions) console.log(`  if ${c}`); };
+const put = (q) => console.log(`\n${q.body.ask}\n  ${q.body.ifYes === q.body.ifNo ? "either answer leaves more to ask" : `yes -> ${q.body.ifYes}    no -> ${q.body.ifNo}`}`);
+
+if (verb === "judge") { const v = land(); detail(v); if (v.offered.length) console.log(`  ties they may accept or refuse:\n    ${v.offered.join("\n    ")}`); process.exit(0); }
+if (verb === "ask" || verb === "reply") {
+  const v = land(), { question } = Q.ask(P, h, S, ...heard, rest[0]);
+  if (question) { put(question); console.log(`answer with: node chain/same.mjs ${dirArg} reply ${rest[0]} yes|no|skip`); } else { detail(v); console.log("nothing more to ask"); }
+  process.exit(0);
+}
+// talk: one question at a time until none could change the answer
+const { createInterface } = await import("node:readline");
+const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
+for (;;) {
+  const v = land(), { question } = Q.ask(P, h, S, ...heard, rest[0]);
+  if (!question) { detail(v); console.log("nothing more to ask"); break; }
+  put(question);
+  let word = null;
+  while (word === null) { process.stdout.write("yes, no or skip> "); const n = await lines.next(); if (n.done) { console.log("\n(left waiting)"); process.exit(0); } const t = n.value.trim(); if (Q.REPLIES.includes(t)) word = t; }
+  console.log(word); Q.reply(P, h, rest[0], word);
+}
+process.exit(0);
