@@ -45,7 +45,7 @@ if (stage === "correct") {
   const scoped = join(env.PHAROS_REPO, "lib/scoped.mjs");
   let work = env;
   if (process.env.LOG_WHOLE !== "1" && existsSync(scoped)) { const S = await import(pathToFileURL(scoped).href), doc = S.newestObservation(dir, process.env.STORY_DOC || null); if (!doc) throw new Error("no such document on the log"); work = { ...env, STORY_LIB: pathToFileURL(scoped).href, PHAROS_SCOPE: doc }; }
-  for (const [s, ...a] of [["tell", ...rest], ["recut"], ["believe"], ["show"]]) execFileSync(process.execPath, [...process.execArgv, SELF, run, s, ...a], { stdio: "inherit", env: s === "show" ? env : work });
+  for (const [s, ...a] of [["tell", ...rest], ["recut"], ["believe"], ["show"]]) execFileSync(process.execPath, [...process.execArgv, SELF, run, s, ...a], { stdio: "inherit", env: s === "show" || s === "believe" ? env : work });   // believing reads the whole log (see add)
   process.exit(0);
 }
 
@@ -56,7 +56,9 @@ if (stage === "add") {
   child(first, "perceive", ...rest);
   const L = await import(lib), doc = indexed ? L.newestObservation(dir, source) : L.entries(L.open("reading", { dir, writer: "panini" })).filter((e) => e.kind === "observation" && e.body.source === source).sort((a, b) => (a.at < b.at ? -1 : 1)).at(-1)?.body.doc;
   if (!doc) throw new Error("the text just perceived is not on the log");
-  for (const s of ["relate", "hold", "clauses", "believe"]) child({ ...first, STORY_ONLY: doc, ...(indexed ? { PHAROS_SCOPE: doc } : {}) }, s);
+  for (const s of ["relate", "hold", "clauses"]) child({ ...first, STORY_ONLY: doc, ...(indexed ? { PHAROS_SCOPE: doc } : {}) }, s);
+  // believing reads the whole log: whether another saying bears on a claim is decided by referents held one, which a view of one document does not hold
+  child({ ...env, STORY_ONLY: doc }, "believe");
   process.exit(0);
 }
 
