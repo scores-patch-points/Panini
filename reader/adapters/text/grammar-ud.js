@@ -7,7 +7,9 @@
 // English is read here like every other language (2026-11-30: grammar-en.js retired). A reading convention some language needs and another
 // does not is a PACK FIELD (grammar-packs.js), declared data with its giver; nothing here names a language to decide how to read it.
 //   makeGrammar(lang, { model, tokenizer, glossary }) → { rowsOf(text), rowsOfK(text, k), claimsOf(text, rows) }
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { stemOf, iso1Of } from "../../the-fold/language-grammar.js";
@@ -16,7 +18,7 @@ import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
 import { PACKS } from "./grammar-packs.js";
-import { PRIORS_HOME } from "../../the-fold/prior-source.mjs";
+import { PRIORS_HOME, featctxDirs } from "../../the-fold/prior-source.mjs";
 
 const feat = (r, k) => new RegExp(`(^|\\|)${k}(\\||$)`).test(r?.feats ?? "");
 const lem = (r) => String(r?.lemma && r.lemma !== "_" ? r.lemma : r?.form ?? "").toLowerCase();
@@ -361,6 +363,18 @@ export function codecStatus(lang, { priors, shipped, cache = codecCache() } = {}
 
 // one grammar per set of files: a model is tens of megabytes of weights, loaded once a process
 const _loaded = new Map();
+// THE FEATURE TABLES ONLINE. A release (MANIFEST.json + ud-featctx-<code>.json.gz) at $FOLD_FEATCTX_URL is read ONCE per language, checked against the manifest's sha256, and kept in the codec cache; after that
+// it is read from disk. Nothing is fetched unless that variable is set (a person's yes to the download), and a failed or mismatched fetch is a typed gap: the language is read without the table.
+async function fetchFeatPlace(code, cache) {
+  const base = process.env.FOLD_FEATCTX_URL.replace(/\/$/, ""), name = `ud-featctx-${code}.json.gz`, dest = join(cache, name);
+  try {
+    const m = (await (await fetch(`${base}/MANIFEST.json`)).json()).find((x) => x.code === code && x.status === "released"); if (!m) return null;
+    const buf = Buffer.from(await (await fetch(`${base}/${name}`)).arrayBuffer());
+    if (createHash("sha256").update(buf).digest("hex") !== m.sha256) return null;
+    mkdirSync(cache, { recursive: true }); writeFileSync(dest, buf);
+    return JSON.parse(gunzipSync(buf));
+  } catch { return null; }
+}
 export async function loadGrammar(lang, { priors, shipped, cache = codecCache(), glossary = null } = {}) {
   const code = codeOf(lang); if (!code) return null;
   const P = UD_PRIORS[lang] ?? Object.values(UD_PRIORS).find((x) => x.code === code) ?? null;
@@ -375,15 +389,21 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   // openModelFile keeps the parser's index in a compiled cache; the clusters are read only by a model trained with them
   const file = await openModelFile(m);
   const model = file.load({ lex: lx ? await loadLexiconFile(lx) : null, clusters: file.meta?.clusters && cl ? await loadClustersFile(cl) : null, morphology: mo ? await readJsonMaybeGz(mo) : null });
+  // the verbal features this language's treebank gives a word IN ITS PLACE in the parse (feature-place.js), filed beside the parser when it is held; absent, the reading is the lexicon's alone
+  const fp = findCodecFile(featctxDirs(), (f) => f === `ud-featctx-${code}.json.gz`);   // the one door's list of table homes (prior-source.mjs), not a lookup of this module's own
+  if (fp) model.featPlace = await readJsonMaybeGz(fp);
+  else if (process.env.FOLD_FEATCTX_URL) model.featPlace = await fetchFeatPlace(code, cache);
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
+  g.setFeatPlace = (table) => { model.featPlace = table; };   // for experiments that compare tables (Panini hypercube/transfer.mjs): null reads without one
   // what this reading does without, each a typed gap: an input the parser was TRAINED with and is not held (it still parses, worse), and an
   // unfiled pack. An absent morphology prior is read-core.mjs's own gap (no_morphology), not repeated here
   g.gaps = Object.freeze([
     ...(file.meta?.lexicon && !lx ? [{ gap: "no_parser_lexicon", stem: code, detail: `unimorph-${code}-pos.json.gz absent: the tagger was trained with it and reads without it` }] : []),
     ...(file.meta?.clusters && !cl ? [{ gap: "no_parser_clusters", stem: code, detail: `clusters-${code}.json.gz absent: the parser was trained with it and reads without it` }] : []),
     ...(g.packGap ? [{ gap: "no_pack", stem: code, detail: g.packGap }] : []),
+    ...(!model.featPlace ? [{ gap: "no_feature_place", stem: code, detail: `ud-featctx-${code}.json.gz not found in ${featctxDirs().join(", ")}: a plain past tense may be read as a participle. Panini publishes it where the treebank's licence allows: gh repo clone scores-patch-points/Panini ../Panini, or set FOLD_FEATCTX_DIR / FOLD_FEATCTX_URL` }] : []),
   ]);
   if (!glossary) _loaded.set(id, g);
   return g;
