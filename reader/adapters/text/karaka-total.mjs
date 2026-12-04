@@ -237,7 +237,7 @@ const isTimeNoun = (r) => {
  *   karakaVia       the evidence that decided it ("conj", "voice", "deprel-subtype", "marker:<m>", "case:<C>", "relation:<d>", ...)
  *   karakaContested the other candidates when the evidence was ambiguous (omitted when it was not)
  */
-export function karakaRows(rows, { stem = "eng" } = {}) {
+export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   if (!Array.isArray(rows)) return rows;
   const byId = new Map(rows.map((r) => [r.id, r]));
   const kids = new Map();
@@ -246,6 +246,7 @@ export function karakaRows(rows, { stem = "eng" } = {}) {
   const childrenOf = (id) => kids.get(id) ?? [];
   const passive = (id) => childrenOf(id).some((c) => c.deprel === "aux:pass" || c.deprel === "nsubj:pass" || c.deprel === "csubj:pass");
   const table = markerTableFor(stem);
+  const wh = whSlots === undefined ? whSlotsFor(stem) : whSlots;   // the language's question words by the slot they ask for (Panini ud-whslots-<code>); none: the old label stands
 
   // the marker phrases on a row: each case/mark child with its fixed children, in surface order
   const markersOf = (r) => {
@@ -266,6 +267,8 @@ export function karakaRows(rows, { stem = "eng" } = {}) {
     if (b === "conj") return null; // inherits after the first pass
     // 2. voice
     if ((b === "nsubj" || b === "csubj") && passive(r.head)) return { panini: "karman", via: "voice:passive-subject" };
+    // 2b. a QUESTION WORD is the slot it asks for ("where" is the locus, "when" the time, "why" the reason): the language's table, built from each word's dictionary gloss (Panini scripts/build-whslots.mjs)
+    if (b === "advmod" && wh && /(^|,)(Int|Rel)(,|$)/.test(attr(r.feats, "PronType") ?? "")) { const hit = wh[`${low(r)}|${r.upos}`]; if (hit) return { panini: hit.slot, via: `wh-gloss:${low(r)}`, sort: hit.sort ?? null }; }
     // 3. subtype
     if (UD_SUBTYPES[d]) return { panini: UD_SUBTYPES[d], via: "deprel-subtype" };
     // 4-5. obliques and adverbial clauses: the marker, then bare case
@@ -328,12 +331,22 @@ export function karakaRows(rows, { stem = "eng" } = {}) {
   return rows.map((r) => {
     const x = label.get(r.id) ?? { panini: "aniścita", via: "conj:unresolved" };
     const out = { ...r, panini: x.panini, karaka: KARAKAS.includes(x.panini) ? x.panini : null, karakaVia: x.via };
+    if (x.sort) out.karakaSort = x.sort; else delete out.karakaSort;
     if (x.contested && x.contested.length) out.karakaContested = x.contested;
     else delete out.karakaContested;
     return out;
   });
 }
 
+// the table of a language's question words, read through the one door's list of table homes; absent is null
+import { featctxDirs, IS_NODE } from "../../the-fold/prior-source.mjs";
+const WH = new Map();
+const nodeFs = IS_NODE ? (await import("node:fs")).default : null, nodePath = IS_NODE ? (await import("node:path")).default : null, nodeZlib = IS_NODE ? (await import("node:zlib")).default : null;
+function whSlotsFor(stem) {
+  if (!IS_NODE) return null; if (WH.has(stem)) return WH.get(stem);
+  let t = null; try { for (const d of featctxDirs()) { const f = nodePath.join(d, `ud-whslots-${stem}.json.gz`); if (nodeFs.existsSync(f)) { t = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))).words; break; } } } catch { t = null; }
+  WH.set(stem, t); return t;
+}
 /** Coverage over many sentences' rows: the 100% (labelled) beside the honest parts (specific, generic, contested, undetermined). */
 export function karakaCoverage(rowsList) {
   const c = { rows: 0, labelled: 0, participants: 0, specific: 0, generic: 0, contested: 0, undetermined: 0, byLabel: {}, unlisted: {} };
