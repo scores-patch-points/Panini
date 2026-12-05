@@ -681,3 +681,19 @@ Smell = nearness of a local embedding (nomic-embed-text) of the bare noun to the
 - P1 (.75 for English and Spanish) HELD. P3 (English highest) HELD. P2 (every shuffle under .65) FAILED: Japanese real equals shuffled, Danish nearly so: no signal there with this model.
 - Same preposition, Spanish "en" (AnCora train and PUD; dev/test not on disk, a change from the prediction), read by one reader: 8 of 20 epoch nominations and 11 of 20 place nominations right. P4 (14 of 20 each) FAILED.
 - Why: two choices only, so everything that is neither ("en parte", "en respuesta", "en broma") is pushed into one; 1402 of 2064 smelled as epoch. The bare noun cannot hear the idiom. Not tried: a "neither" side; smelling the whole phrase.
+
+## Smelling the whole phrase, with a third answer "neither" (2026-12-05; EXPLORATORY; predictions stamped, labels made and stamped before any guess)
+
+Spanish phrases headed by a noun under "en" (AnCora train, sentences not read before), 60 at random, labelled epoch / place / neither by one reader first.
+Averages learned from other sentences of the same bank, each phrase taking its noun's wordnet filing (no hand labels in training).
+
+| guesser | right of 60 | epoch found | place found | neither found |
+|---|---|---|---|---|
+| always "neither" | 34 | 0/13 | 0/13 | 34/34 |
+| bare noun smell (averages from only 31 nouns a kind: weak footing) | 36 | 7/13 | 10/13 | 19/34 |
+| wordnet filing of the noun | 42 | 6/13 | 3/13 | 33/34 |
+| whole phrase smell (175 phrases a kind) | 50 | 10/13 | 12/13 | 28/34 |
+
+- All four predictions HELD (phrase beats noun smell; beats wordnet; at least 36 of 60; finds at least half of "neither").
+- Misses seen: a bare year (en 1897) smelled "neither"; events used as settings (en la guerra, en la etapa) smelled place.
+- One language, one sample of 60, one labeller who also built the test. Smell nominates; it is not wired in and decides nothing.
