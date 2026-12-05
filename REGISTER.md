@@ -651,3 +651,20 @@ One role per adposition, chosen on half the PUD pairs against the English readin
 - Predictions: learned beats no table where ten or more markers were learned: HELD. Precision above .45 in three of five new languages: FAILED (one). Beats the judged dictionary table on the reused four: FAILED (two of four). At least 12 of 20 sampled roles acceptable (one reader's judgement): FAILED, French 7, Spanish 7.
 - Why it fails when read: one role per marker cannot say "in April" and "in Romania" (time read as place, the commonest error); idioms and verb-governed adpositions get a place; English "according to" teaches a recipient. Agreement with English is far above what reading the roles shows.
 - DEAD as it stands: one role per marker learned by agreement. Not installed. Next that might move it: the role learned per (marker, kind of noun), with kinds from the Open Multilingual Wordnet, on languages not yet read.
+
+## Epoch apart from place, and aspect as a first trace of durée (2026-12-05; EXPLORATORY; predictions stamped before)
+
+Wording (owner): not "time". EPOCH is the dated stretch a thing happened in (ground, beside place). DURÉE is the lived unfolding (not a participant, so not a kāraka).
+Idea tested: the role is "setting"; whether it is an epoch is the KIND of the noun, not something the marker decides. Gold `obl:tmod`, all subtypes hidden;
+learned on train, scored on dev+test; balanced accuracy. Nouns: Open Multilingual Wordnet, filed strictly most under noun.time.
+
+| epoch against every other oblique | gold epochs | marker alone | noun kind alone | noun where filed, else marker |
+|---|---|---|---|---|
+| Danish DDT | 30 of 1312 | .91 | .65 | .89 |
+| Indonesian GSD | 129 of 1397 | .95 | .87 | .93 |
+
+- P1 (noun beats marker) FAILED in both. Epoch against place could not be run (Danish has 4 gold places in dev+test; Indonesian none).
+- The gold cannot test the idea well: `obl:tmod` is tied to the form by annotation habit (Danish: 29 of 30 are bare phrases; Indonesian: 126 of 129 take *pada*). So the marker "knows". A test needs gold that labels epoch and place by meaning, over the same markers. DEAD as a test: `obl:tmod` for marker-versus-noun.
+- P2 (noun-then-marker no worse than noun) held. P3 (under 70% of oblique head nouns filed in the wordnet in at least half the languages) held: Danish 52%, Indonesian 76%.
+- Aspect (a first trace of how one action unfolds, nothing across sentences): the reader's aspect matches gold on at least 80% of aligned verbs in 10 of 15 aspect-marking languages (Slovenian 94% ... Russian 59%), 80 sentences each. P4 held. In several of these aspect is a property of the verb itself, so this is largely dictionary knowledge.
+- Not built: anything that reads durée that changes what follows.
