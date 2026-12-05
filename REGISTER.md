@@ -631,3 +631,23 @@ Read before building a capacity, a table or a test for another language.
   Planted wrong entries were rejected 253 of 261 times, others 163 of 269. Kept in Japanese: から, で, まで; the quotative と, which the whole table read as "with", was rejected. Precision against English is still about one half; the bar is strict and costs recall. One fix after the first run, before judging the predictions: the grader had been dropping a language's shipped marker table (erratum, Indonesian "none" .000 -> .150).
 
 **Not done.** No loop proposes its own moves: which fixes belong to which gap is declared by hand. Where there is no translation and no gold, a slot has no check: leave it a typed gap. "Time or place" is not a slot of the EOT grammar; it hides inside the role choice. Nothing above was installed from the marker bar.
+
+## Learning marker roles straight from translations (`reading/marker-project.mjs`; 2026-12-05; EXPLORATORY; rules stamped before the run)
+
+One role per adposition, chosen on half the PUD pairs against the English reading, kept only past the marker bar, tested on the other half. No dictionary.
+
+| PUD test half | no table F1 | learned precision / F1 | kept markers | judged dictionary table F1 |
+|---|---|---|---|---|
+| French | .000 | .41 / .41 | 11 of 28 | |
+| German | .075 | .38 / .40 | 13 of 38 | |
+| Swedish | .000 | .55 / .46 | 13 of 37 | |
+| Portuguese | .000 | .43 / .45 | 5 of 7 | |
+| Russian | .203 | .18 / .21 | 2 of 38 | |
+| Spanish (reused) | .021 | .36 / .42 | 9 of 21 | .43 |
+| Japanese (reused) | .000 | .30 / .34 | 4 of 19 | .29 |
+| Indonesian (reused) | .150 | .55 / .52 | 14 of 34 | .48 |
+| Italian (reused) | .000 | .37 / .40 | 8 of 29 | .44 |
+
+- Predictions: learned beats no table where ten or more markers were learned: HELD. Precision above .45 in three of five new languages: FAILED (one). Beats the judged dictionary table on the reused four: FAILED (two of four). At least 12 of 20 sampled roles acceptable (one reader's judgement): FAILED, French 7, Spanish 7.
+- Why it fails when read: one role per marker cannot say "in April" and "in Romania" (time read as place, the commonest error); idioms and verb-governed adpositions get a place; English "according to" teaches a recipient. Agreement with English is far above what reading the roles shows.
+- DEAD as it stands: one role per marker learned by agreement. Not installed. Next that might move it: the role learned per (marker, kind of noun), with kinds from the Open Multilingual Wordnet, on languages not yet read.
