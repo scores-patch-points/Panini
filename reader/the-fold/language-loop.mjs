@@ -12,7 +12,7 @@
 // WORDS ONLY. It decides no codec: where the followed language leaves the read's, the read says so in a typed gap. Switching what a sentence is read WITH is not done here.
 // TYPED IN, named (nexus rule 13, a typed gap, not measured against a null): the assumed language starts with half of the expectation (the others share the rest). The unassigned
 // letter space is Unicode's size.
-import { priorJson } from "./prior-source.mjs";
+import { priorJson, priorsHome, priorGeneration, IS_NODE } from "./prior-source.mjs";
 import { availableStems } from "./langid.mjs";
 import { trailWeight } from "../kernel/stigmergy.js";
 import { tokensWithOffsets } from "./codec-regions.mjs";
@@ -20,7 +20,8 @@ import { tokensWithOffsets } from "./codec-regions.mjs";
 export const LOOP_SCHEMA = "LanguageLoop@1", ASSUMED_SHARE = 0.5, UNICODE = 0x110000;
 export const wordsOf = (text) => tokensWithOffsets(String(text ?? "").normalize("NFC")).map((t) => t.form.toLowerCase()); // the one word cut codec-regions already scores
 
-function modelOf(code) {
+// what a model is built from, counted out of the language's prior
+function countsFor(code) {
   let d; try { d = priorJson(`pos-${code}.json`); } catch { return null; }
   const w = new Map(); let N = 0;
   for (const [f, tags] of Object.entries(d?.forms ?? {})) { let c = 0; for (const x of Object.values(tags)) if (typeof x === "number") c += x; if (!c) continue; const k = f.toLowerCase(); w.set(k, (w.get(k) ?? 0) + c); N += c; }
@@ -28,14 +29,38 @@ function modelOf(code) {
   const uni = new Map(), bi = new Map(), ctx = new Map(), types = new Map(); let C = 0;
   for (const [f, c] of w) { let prev = "^"; for (const ch of [...f, "$"]) { uni.set(ch, (uni.get(ch) ?? 0) + c); C += c; const k = prev + ch; if (!bi.has(k)) types.set(prev, (types.get(prev) ?? 0) + 1); bi.set(k, (bi.get(k) ?? 0) + c); ctx.set(prev, (ctx.get(prev) ?? 0) + c); prev = ch; } }
   let once = 0; for (const c of w.values()) if (c === 1) once++;
+  return { code, N, once, C, w, uni, bi, ctx, types };
+}
+function modelFrom({ code, N, once, C, w, uni, bi, ctx, types }) {
   const u = (once || 1) / N;
   const letter = (ch) => (uni.has(ch) ? uni.get(ch) / (C + uni.size) : uni.size / (C + uni.size) / UNICODE);
   const pair = (p, ch) => { const n = ctx.get(p) ?? 0, t = types.get(p) ?? 0; return n ? ((bi.get(p + ch) ?? 0) + t * letter(ch)) / (n + t) : letter(ch); };
   const spell = (f) => { let bits = 0, prev = "^"; for (const ch of [...f, "$"]) { bits -= Math.log2(pair(prev, ch)); prev = ch; } return bits; };
   return { code, knows: (x) => w.has(x), bits: (x) => (w.has(x) ? -Math.log2((1 - u) * w.get(x) / N) : -Math.log2(u) + spell(x)) };
 }
+// THE COUNTS ARE REMEMBERED. Counting them out of every language's prior was most of what the loop cost, on every read, though they change only when a prior
+// does. They are kept as a derived file beside the reader's other compiled indexes (KHORA_COMPILED_DIR, else ~/.khora/compiled), named after the priors folder and each prior's
+// size and time of change; it can be deleted at any time and is built again. If any prior cannot be dated, or the file cannot be used, they are counted.
+const KEPT = "language-loop-counts-1";
+function remembered(stems) {
+  const home = priorsHome().dir;
+  if (!IS_NODE || !process.getBuiltinModule || !home || priorGeneration() !== 0) return null;   // another prior source handed in: its files cannot be dated, so count
+  const fs = process.getBuiltinModule("node:fs"), path = process.getBuiltinModule("node:path"), os = process.getBuiltinModule("node:os"), crypto = process.getBuiltinModule("node:crypto"), v8 = process.getBuiltinModule("node:v8");
+  let named; try { named = stems.map((c) => { const st = fs.statSync(path.join(home, `pos-${c}.json`)); return `${c}:${st.size}:${Math.round(st.mtimeMs)}`; }).join("|"); } catch { return null; }
+  const dir = process.env.KHORA_COMPILED_DIR || path.join(os.homedir(), ".khora", "compiled"), file = path.join(dir, `${KEPT}.${crypto.createHash("sha256").update(`${home}|${named}`).digest("hex").slice(0, 24)}.bin`);
+  return {
+    read: () => { try { return v8.deserialize(fs.readFileSync(file)); } catch { return null; } },
+    write: (counts) => { try { fs.mkdirSync(dir, { recursive: true }); const part = `${file}.${process.pid}.part`; fs.writeFileSync(part, v8.serialize(counts)); fs.renameSync(part, file); } catch { /* unwritable: the next read counts again */ } },
+  };
+}
 let MODELS = null;
-export function models() { return (MODELS ??= availableStems().map(modelOf).filter(Boolean)); }
+export function models() {
+  if (MODELS) return MODELS;
+  const stems = availableStems(), kept = remembered(stems);
+  let counts = kept?.read() ?? null;
+  if (!counts) { counts = stems.map(countsFor).filter(Boolean); kept?.write(counts); }
+  return (MODELS = counts.map(modelFrom));
+}
 
 /** languageLoop(sentences, { assumed, from }) -> LanguageLoop@1. `from` = a carried state { shares, switches, seen, at, id } or null. Pure but for the priors.
  *  A CARRIED EXPECTATION IS KEPT ONLY IF IT SAVES BITS (owner 2026-12-02, priors steered by surprise: a source that saves none is off): the text is heard from what was carried and from
