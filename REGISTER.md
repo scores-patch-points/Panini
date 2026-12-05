@@ -697,3 +697,17 @@ Averages learned from other sentences of the same bank, each phrase taking its n
 - All four predictions HELD (phrase beats noun smell; beats wordnet; at least 36 of 60; finds at least half of "neither").
 - Misses seen: a bare year (en 1897) smelled "neither"; events used as settings (en la guerra, en la etapa) smelled place.
 - One language, one sample of 60, one labeller who also built the test. Smell nominates; it is not wired in and decides nothing.
+
+## Phrase smell beyond Spanish: DID NOT HOLD (2026-12-05; EXPLORATORY; predictions stamped; labels stamped before any guess)
+
+Same method. French-GSD is not on disk and French-FTB's text is blanked, so Portuguese (CINTIL train, "em") replaced French before anything was drawn; Italian (ISDT train, "in"). 60 phrases each, one labeller. Erratum: the first scoring run learned nothing (a variable overwrote the wordnet map); fixed, labels unchanged.
+
+| right of 60 | always neither | noun smell | whole-phrase smell | wordnet filing of the noun |
+|---|---|---|---|---|
+| Portuguese | 47 | 32 | 38 | 56 |
+| Italian | 43 | 27 | 43 | 46 |
+| Spanish (previous run) | 34 | 36 | 50 | 42 |
+
+- P1 (phrase smell beats wordnet) FAILED in both. P2 (at least 36 and beats always-neither) FAILED. P3 (finds half of "neither") held. P4 (beats noun smell) held.
+- The Spanish win does not generalize. Where most phrases are neither (47 and 43 of 60, against 34 in the Spanish draw), the cautious wordnet is hard to beat.
+- Averages stood on less here (105 and 131 phrases a kind, 175 in Spanish); whether that is the cause was not tested.
