@@ -592,3 +592,42 @@ Gaps: dictionary definitions are parsed with our GUM codec while passages are re
 ## Languages that never write the indicative (2026-12-05; EXPLORATORY; branch mood-marking, with janus unmarked-mood)
 
 janus counted a main clause as asserted only with Mood=Ind, so in languages whose annotation never writes it nothing was ever asserted, gold trees included. `reading/mood-marking.mjs` lists them from the treebanks (releasable licences only; one sighting of Mood=Ind keeps a language out): 84 measured, 24 listed (`tables/mood-marking.json`). With the table, on up to 60 treebank sentences per language (dev, or test where no dev; exploratory, no preregistration), main clauses asserted from GOLD trees went from 0 to between 20 and 59 in the 23 listed languages that have a parser; English, German, Spanish, Finnish unchanged; claim match unchanged everywhere. Korean is NOT listed: Korean-PUD writes the mark, Korean-Kaist (the parser's treebank) never does, so Korean still asserts nothing. Limits: a command written with no mood mark counts as asserted; questions are not told apart here (that is the act of the message); there is no gold "asserted" label, so this is coverage, not accuracy.
+
+## Reading across languages: where it stands and how fixes are judged (2026-12-05; all EXPLORATORY, one run unless said)
+
+Read before building a capacity, a table or a test for another language.
+
+**State of the chat's reading (UD gold trees as the answer).**
+- Claims (predicate, polarity, doer, thing) matched on 200 sentences: chat reader EWT dev 64%, PUD 62%; the Stanza path 72%, 77%.
+- Past verbs read as passive: cause was configuration, not code: the reader had no `ud-featctx-eng` table. Given it (`FOLD_FEATCTX_DIR`): EWT dev / PUD 7.4 / 15.1% -> 1.1 / 2.9%. With every table installed, Kazakh got worse (1.2 -> 6.2%), so only eng and fin were turned on.
+- 242 treebank languages tried: 78 parse; median claims matched 47%. Of the 78, all nine kārakas are ever assigned (gold trees) in 4: English, Chinese, Ancient Greek, Sanskrit. Coverage, not accuracy.
+- The chat's own claim comparisons matched words, not referent addresses; the speech gate passed a false claim about one of two same-named people. Fixed in the chat's working copy, not committed at the time of writing.
+
+**Role tables for other languages** (`build-vibhakti` over Wiktionary definitions of a treebank's own `case`/`mark` adpositions; `build-noun-kinds` from the Open Multilingual Wordnet; Zenodotus PR 51).
+- Spanish gold trees: participants of unknown role AnCora 30 -> 12%, PUD 34 -> 15%; 9 of 13 sampled roles acceptable (one reader's judgement). Time nouns moved 51 phrases place -> time.
+- Japanese by the same route: 2 of 7 sampled acceptable. The definitions describe grammar and do not translate.
+- The Wiktionary REST service refuses a few dozen requests in a row (429, or a reset). Stop; do not push on.
+
+**Finding what needs work** (`reading/slot-surprise.mjs`: our EOT grammar's slots; predictions written before each run).
+- Surprise alone ranks lexical choice (which subordinator, article, tense). It is not competency.
+- Surprise x consequence, and left-undecided x consequence, put the role slot first or second in Spanish and Japanese. (The undecided count includes the reader's own "unknown role": partly by construction.)
+- Single-slot probes miss locks. Japanese states nothing: filling Mood alone closed 0 of 82, VerbForm alone 0, both 82. A pair probe found exactly that pair on held-back sentences; every other pair 0.
+- A slot the reader ignores scores no consequence however much it holds (Japanese particles). "Held but unused" ranks them first in Japanese, 4th in Spanish, and also ranks word class high: not specific.
+- SPENT: sentences with index ending 9 of ja_pud and es_ancora-ud-train were read once for this. Do not call them held out again.
+
+**Judging a fix** (the part that failed first).
+- Closing the loop once on Indonesian kept nothing: the only check (gold `obl:tmod`/`obl:agent`, 75 phrases) could not move, because the reader already read all it could see. Check that a check can change before trying a fix.
+- Never admit a fix for leaving less unknown: a wrong table does that too.
+- `reading/translated-grade.mjs`: roles on obliques against the same PUD sentences in English. Misaligned pairing scores far lower, so it sees something. "The whole table beats 20 scrambles" ADMITTED the Japanese table judged mostly wrong: too low a bar. DEAD as an admission rule.
+- `reading/marker-bar.mjs`: judge each marker on half the pairs (better than removed, no other single role better, above the 95th percentile of misaligned pairs), test on the other half. Four predictions written first, all held:
+
+| PUD, test half | none F1 | whole table precision / F1 | kept markers precision / F1 | kept |
+|---|---|---|---|---|
+| Spanish | .021 | .39 / .41 | .45 / .43 | 6 of 13 |
+| Japanese | .000 | .33 / .28 | .48 / .29 | 3 of 10 |
+| Indonesian | .150 | .47 / .47 | .52 / .48 | 7 of 16 |
+| Italian (table built for this run) | .000 | .42 / .43 | .46 / .44 | 9 of 14 |
+
+  Planted wrong entries were rejected 253 of 261 times, others 163 of 269. Kept in Japanese: から, で, まで; the quotative と, which the whole table read as "with", was rejected. Precision against English is still about one half; the bar is strict and costs recall. One fix after the first run, before judging the predictions: the grader had been dropping a language's shipped marker table (erratum, Indonesian "none" .000 -> .150).
+
+**Not done.** No loop proposes its own moves: which fixes belong to which gap is declared by hand. Where there is no translation and no gold, a slot has no check: leave it a typed gap. "Time or place" is not a slot of the EOT grammar; it hides inside the role choice. Nothing above was installed from the marker bar.
