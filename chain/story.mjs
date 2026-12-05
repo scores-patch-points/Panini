@@ -89,8 +89,9 @@ if (stage === "perceive") {
   if (process.env.PARSER !== "ours" && !(process.env.STANZA_PYTHON && process.env.STANZA_MODELS))
     throw new Error("the English reader is Stanza: set STANZA_PYTHON (a Python with stanza installed) and STANZA_MODELS (its English GUM models, local), or PARSER=ours to read with our own GUM codec");
   if (process.env.PARSER !== "ours") {
-    const { stanzaRows } = await load("PANINI_HOME", "scripts/rows-from.mjs"), { splitSentences } = await load("ZENODOTUS", "native/adapters/text/spans.js");
-    parser = stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work: join(run, "parse") });
+    const { stanzaRows, parseMemory } = await load("PANINI_HOME", "scripts/rows-from.mjs"), { splitSentences } = await load("ZENODOTUS", "native/adapters/text/spans.js");
+    const memory = await parseMemory({ pharosRepo: env.PHAROS_REPO, dir: process.env.READER_MEMORY ?? dir });
+    parser = stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work: join(run, "parse"), memory });
     parser.prefetch(splitSentences(text).map((x) => x.text));
   }
   const codec = parser.name, rowsOf = (t) => karakaRows(parser.parse(t), { stem: LANG }); // every word with its kāraka label, so the roles travel on the EOT arcs
