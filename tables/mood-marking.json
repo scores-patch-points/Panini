@@ -1,0 +1,286 @@
+{
+ "schema": "MoodMarking@1",
+ "source": "Universal Dependencies treebanks (counts only), the treebanks named per language",
+ "licence": "CC BY-SA 4.0",
+ "rule": "listed only when no token of any releasable treebank of the language writes Mood=Ind",
+ "exploratory": true,
+ "measured": 84,
+ "languages": {
+  "afr": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Afrikaans-AfriBooms",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 1934,
+   "otherMoodTokens": 0
+  },
+  "bam": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Bambara-CRB",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 1026,
+   "otherMoodTokens": 72
+  },
+  "cmn": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Chinese-GSD",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "name": "UD_Chinese-PUD",
+     "licence": "CC BY-SA 3.0"
+    }
+   ],
+   "mainPredicates": 5997,
+   "otherMoodTokens": 2
+  },
+  "gsw": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Alemannic-DIVITAL",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 977,
+   "otherMoodTokens": 0
+  },
+  "gug": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Guarani-OldTuDeT",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 59,
+   "otherMoodTokens": 3
+  },
+  "guj": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Gujarati-GujTB",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 187,
+   "otherMoodTokens": 0
+  },
+  "hat": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Haitian_Creole-Adolphe",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 3314,
+   "otherMoodTokens": 69
+  },
+  "hau": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Hausa-NorthernAutogramm",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 1305,
+   "otherMoodTokens": 452
+  },
+  "ind": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Indonesian-GSD",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "name": "UD_Indonesian-PUD",
+     "licence": "CC BY-SA 3.0"
+    }
+   ],
+   "mainPredicates": 6598,
+   "otherMoodTokens": 0
+  },
+  "jav": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Javanese-CSUI",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 1000,
+   "otherMoodTokens": 0
+  },
+  "jpn": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Japanese-PUD",
+     "licence": "CC BY-SA 3.0"
+    }
+   ],
+   "mainPredicates": 1000,
+   "otherMoodTokens": 0
+  },
+  "ltz": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Luxembourgish-LuxBank",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 20,
+   "otherMoodTokens": 0
+  },
+  "mlt": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Maltese-MUDT",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 2074,
+   "otherMoodTokens": 0
+  },
+  "quc": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Kiche-IU",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 1435,
+   "otherMoodTokens": 48
+  },
+  "sah": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Yakut-YKTDT",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 299,
+   "otherMoodTokens": 66
+  },
+  "tel": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Telugu-MTG",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 1328,
+   "otherMoodTokens": 0
+  },
+  "tha": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Thai-PUD",
+     "licence": "CC BY-SA 3.0"
+    },
+    {
+     "name": "UD_Thai-TUD",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 4627,
+   "otherMoodTokens": 0
+  },
+  "tsn": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Tswana-Popapolelo",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 50,
+   "otherMoodTokens": 0
+  },
+  "vie": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Vietnamese-TueCL",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 100,
+   "otherMoodTokens": 16
+  },
+  "wuu": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Shanghainese-ShUD",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 983,
+   "otherMoodTokens": 0
+  },
+  "ydd": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Yiddish-YiTB",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 3309,
+   "otherMoodTokens": 0
+  },
+  "yor": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Yoruba-YTB",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 317,
+   "otherMoodTokens": 0
+  },
+  "yrk": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Nenets-Tundra",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 170,
+   "otherMoodTokens": 0
+  },
+  "yue": {
+   "neverIndicative": true,
+   "treebanks": [
+    {
+     "name": "UD_Cantonese-HK",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "mainPredicates": 1004,
+   "otherMoodTokens": 0
+  }
+ }
+}

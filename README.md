@@ -39,3 +39,7 @@ UD_TREEBANKS=... node scripts/release-featctx.mjs <out dir>
 ## The UD bank (planned home)
 `bank/` holds the manifests of the Universal Dependencies treebanks the build machine keeps (`INVENTORY.tsv`: language, treebank, sentences, tokens, licence; `PROVENANCE*.tsv`: where each came from). The treebanks themselves (2.8 GB; about 37 are non-commercial) are NOT committed: they are fetched from the UD releases into `$UD_TREEBANKS`, and only those whose licence allows derived data feed a published table.
 Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `english-parser`, `grammar-packs`, `feature-place`) still live in Zenodotus, which about 137 files import. Moving them here is a separate, larger change.
+
+## Mood marking
+
+`reading/mood-marking.mjs <treebanks> <ud-codecs.json>` writes `tables/mood-marking.json`: the languages whose releasable treebanks never write `Mood=Ind` (counts only, CC BY-SA 4.0, treebanks named per language). janus reads it at `FOLD_MOOD_MARKING`.
