@@ -668,3 +668,16 @@ learned on train, scored on dev+test; balanced accuracy. Nouns: Open Multilingua
 - P2 (noun-then-marker no worse than noun) held. P3 (under 70% of oblique head nouns filed in the wordnet in at least half the languages) held: Danish 52%, Indonesian 76%.
 - Aspect (a first trace of how one action unfolds, nothing across sentences): the reader's aspect matches gold on at least 80% of aligned verbs in 10 of 15 aspect-marking languages (Slovenian 94% ... Russian 59%), 80 sentences each. P4 held. In several of these aspect is a property of the verb itself, so this is largely dictionary knowledge.
 - Not built: anything that reads durée that changes what follows.
+
+## Smelling epoch from place by meaning (2026-12-05; EXPLORATORY; predictions stamped before)
+
+Smell = nearness of a local embedding (nomic-embed-text) of the bare noun to the average of wordnet-filed time nouns against place nouns. It only nominates.
+
+| held-out wordnet nouns, balanced accuracy | English | Spanish | Indonesian | Japanese | Italian | Danish |
+|---|---|---|---|---|---|---|
+| smell | .94 | .80 | .74 | .70 | .70 | .60 |
+| kinds shuffled | .47 | .50 | .52 | .70 | .42 | .59 |
+
+- P1 (.75 for English and Spanish) HELD. P3 (English highest) HELD. P2 (every shuffle under .65) FAILED: Japanese real equals shuffled, Danish nearly so: no signal there with this model.
+- Same preposition, Spanish "en" (AnCora train and PUD; dev/test not on disk, a change from the prediction), read by one reader: 8 of 20 epoch nominations and 11 of 20 place nominations right. P4 (14 of 20 each) FAILED.
+- Why: two choices only, so everything that is neither ("en parte", "en respuesta", "en broma") is pushed into one; 1402 of 2064 smelled as epoch. The bare noun cannot hear the idiom. Not tried: a "neither" side; smelling the whole phrase.
