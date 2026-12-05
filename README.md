@@ -43,3 +43,12 @@ Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `e
 ## Mood marking
 
 `reading/mood-marking.mjs <treebanks> <ud-codecs.json>` writes `tables/mood-marking.json`: the languages whose releasable treebanks never write `Mood=Ind` (counts only, CC BY-SA 4.0, treebanks named per language). janus reads it at `FOLD_MOOD_MARKING`.
+
+## Finding and judging reading fixes (2026-12-05, exploratory)
+
+- `reading/slot-surprise.mjs <stem> <.conllu>`: ranks the EOT grammar's slots by what may need work.
+- `reading/translated-grade.mjs <stem> <PUD .conllu>`: grades oblique roles against the same sentences in English.
+- `reading/marker-bar.mjs <stem> <PUD .conllu> <vibhakti.json> <out.json>`: keeps a role marker only if it clears the bar on half the pairs and reports the other half.
+- `reading/marker-project.mjs <stem> <PUD .conllu> <out.json>`: learns a role per marker from the translations (measured weak: see REGISTER.md).
+
+All take their checkouts and treebanks from the environment (see each file's head). What they measured, and what died, is in `REGISTER.md`.

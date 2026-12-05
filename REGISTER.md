@@ -592,3 +592,122 @@ Gaps: dictionary definitions are parsed with our GUM codec while passages are re
 ## Languages that never write the indicative (2026-12-05; EXPLORATORY; branch mood-marking, with janus unmarked-mood)
 
 janus counted a main clause as asserted only with Mood=Ind, so in languages whose annotation never writes it nothing was ever asserted, gold trees included. `reading/mood-marking.mjs` lists them from the treebanks (releasable licences only; one sighting of Mood=Ind keeps a language out): 84 measured, 24 listed (`tables/mood-marking.json`). With the table, on up to 60 treebank sentences per language (dev, or test where no dev; exploratory, no preregistration), main clauses asserted from GOLD trees went from 0 to between 20 and 59 in the 23 listed languages that have a parser; English, German, Spanish, Finnish unchanged; claim match unchanged everywhere. Korean is NOT listed: Korean-PUD writes the mark, Korean-Kaist (the parser's treebank) never does, so Korean still asserts nothing. Limits: a command written with no mood mark counts as asserted; questions are not told apart here (that is the act of the message); there is no gold "asserted" label, so this is coverage, not accuracy.
+
+## Reading across languages: where it stands and how fixes are judged (2026-12-05; all EXPLORATORY, one run unless said)
+
+Read before building a capacity, a table or a test for another language.
+
+**State of the chat's reading (UD gold trees as the answer).**
+- Claims (predicate, polarity, doer, thing) matched on 200 sentences: chat reader EWT dev 64%, PUD 62%; the Stanza path 72%, 77%.
+- Past verbs read as passive: cause was configuration, not code: the reader had no `ud-featctx-eng` table. Given it (`FOLD_FEATCTX_DIR`): EWT dev / PUD 7.4 / 15.1% -> 1.1 / 2.9%. With every table installed, Kazakh got worse (1.2 -> 6.2%), so only eng and fin were turned on.
+- 242 treebank languages tried: 78 parse; median claims matched 47%. Of the 78, all nine kārakas are ever assigned (gold trees) in 4: English, Chinese, Ancient Greek, Sanskrit. Coverage, not accuracy.
+- The chat's own claim comparisons matched words, not referent addresses; the speech gate passed a false claim about one of two same-named people. Fixed in the chat's working copy, not committed at the time of writing.
+
+**Role tables for other languages** (`build-vibhakti` over Wiktionary definitions of a treebank's own `case`/`mark` adpositions; `build-noun-kinds` from the Open Multilingual Wordnet; Zenodotus PR 51).
+- Spanish gold trees: participants of unknown role AnCora 30 -> 12%, PUD 34 -> 15%; 9 of 13 sampled roles acceptable (one reader's judgement). Time nouns moved 51 phrases place -> time.
+- Japanese by the same route: 2 of 7 sampled acceptable. The definitions describe grammar and do not translate.
+- The Wiktionary REST service refuses a few dozen requests in a row (429, or a reset). Stop; do not push on.
+
+**Finding what needs work** (`reading/slot-surprise.mjs`: our EOT grammar's slots; predictions written before each run).
+- Surprise alone ranks lexical choice (which subordinator, article, tense). It is not competency.
+- Surprise x consequence, and left-undecided x consequence, put the role slot first or second in Spanish and Japanese. (The undecided count includes the reader's own "unknown role": partly by construction.)
+- Single-slot probes miss locks. Japanese states nothing: filling Mood alone closed 0 of 82, VerbForm alone 0, both 82. A pair probe found exactly that pair on held-back sentences; every other pair 0.
+- A slot the reader ignores scores no consequence however much it holds (Japanese particles). "Held but unused" ranks them first in Japanese, 4th in Spanish, and also ranks word class high: not specific.
+- SPENT: sentences with index ending 9 of ja_pud and es_ancora-ud-train were read once for this. Do not call them held out again.
+
+**Judging a fix** (the part that failed first).
+- Closing the loop once on Indonesian kept nothing: the only check (gold `obl:tmod`/`obl:agent`, 75 phrases) could not move, because the reader already read all it could see. Check that a check can change before trying a fix.
+- Never admit a fix for leaving less unknown: a wrong table does that too.
+- `reading/translated-grade.mjs`: roles on obliques against the same PUD sentences in English. Misaligned pairing scores far lower, so it sees something. "The whole table beats 20 scrambles" ADMITTED the Japanese table judged mostly wrong: too low a bar. DEAD as an admission rule.
+- `reading/marker-bar.mjs`: judge each marker on half the pairs (better than removed, no other single role better, above the 95th percentile of misaligned pairs), test on the other half. Four predictions written first, all held:
+
+| PUD, test half | none F1 | whole table precision / F1 | kept markers precision / F1 | kept |
+|---|---|---|---|---|
+| Spanish | .021 | .39 / .41 | .45 / .43 | 6 of 13 |
+| Japanese | .000 | .33 / .28 | .48 / .29 | 3 of 10 |
+| Indonesian | .150 | .47 / .47 | .52 / .48 | 7 of 16 |
+| Italian (table built for this run) | .000 | .42 / .43 | .46 / .44 | 9 of 14 |
+
+  Planted wrong entries were rejected 253 of 261 times, others 163 of 269. Kept in Japanese: から, で, まで; the quotative と, which the whole table read as "with", was rejected. Precision against English is still about one half; the bar is strict and costs recall. One fix after the first run, before judging the predictions: the grader had been dropping a language's shipped marker table (erratum, Indonesian "none" .000 -> .150).
+
+**Not done.** No loop proposes its own moves: which fixes belong to which gap is declared by hand. Where there is no translation and no gold, a slot has no check: leave it a typed gap. "Time or place" is not a slot of the EOT grammar; it hides inside the role choice. Nothing above was installed from the marker bar.
+
+## Learning marker roles straight from translations (`reading/marker-project.mjs`; 2026-12-05; EXPLORATORY; rules stamped before the run)
+
+One role per adposition, chosen on half the PUD pairs against the English reading, kept only past the marker bar, tested on the other half. No dictionary.
+
+| PUD test half | no table F1 | learned precision / F1 | kept markers | judged dictionary table F1 |
+|---|---|---|---|---|
+| French | .000 | .41 / .41 | 11 of 28 | |
+| German | .075 | .38 / .40 | 13 of 38 | |
+| Swedish | .000 | .55 / .46 | 13 of 37 | |
+| Portuguese | .000 | .43 / .45 | 5 of 7 | |
+| Russian | .203 | .18 / .21 | 2 of 38 | |
+| Spanish (reused) | .021 | .36 / .42 | 9 of 21 | .43 |
+| Japanese (reused) | .000 | .30 / .34 | 4 of 19 | .29 |
+| Indonesian (reused) | .150 | .55 / .52 | 14 of 34 | .48 |
+| Italian (reused) | .000 | .37 / .40 | 8 of 29 | .44 |
+
+- Predictions: learned beats no table where ten or more markers were learned: HELD. Precision above .45 in three of five new languages: FAILED (one). Beats the judged dictionary table on the reused four: FAILED (two of four). At least 12 of 20 sampled roles acceptable (one reader's judgement): FAILED, French 7, Spanish 7.
+- Why it fails when read: one role per marker cannot say "in April" and "in Romania" (time read as place, the commonest error); idioms and verb-governed adpositions get a place; English "according to" teaches a recipient. Agreement with English is far above what reading the roles shows.
+- DEAD as it stands: one role per marker learned by agreement. Not installed. Next that might move it: the role learned per (marker, kind of noun), with kinds from the Open Multilingual Wordnet, on languages not yet read.
+
+## Epoch apart from place, and aspect as a first trace of durée (2026-12-05; EXPLORATORY; predictions stamped before)
+
+Wording (owner): not "time". EPOCH is the dated stretch a thing happened in (ground, beside place). DURÉE is the lived unfolding (not a participant, so not a kāraka).
+Idea tested: the role is "setting"; whether it is an epoch is the KIND of the noun, not something the marker decides. Gold `obl:tmod`, all subtypes hidden;
+learned on train, scored on dev+test; balanced accuracy. Nouns: Open Multilingual Wordnet, filed strictly most under noun.time.
+
+| epoch against every other oblique | gold epochs | marker alone | noun kind alone | noun where filed, else marker |
+|---|---|---|---|---|
+| Danish DDT | 30 of 1312 | .91 | .65 | .89 |
+| Indonesian GSD | 129 of 1397 | .95 | .87 | .93 |
+
+- P1 (noun beats marker) FAILED in both. Epoch against place could not be run (Danish has 4 gold places in dev+test; Indonesian none).
+- The gold cannot test the idea well: `obl:tmod` is tied to the form by annotation habit (Danish: 29 of 30 are bare phrases; Indonesian: 126 of 129 take *pada*). So the marker "knows". A test needs gold that labels epoch and place by meaning, over the same markers. DEAD as a test: `obl:tmod` for marker-versus-noun.
+- P2 (noun-then-marker no worse than noun) held. P3 (under 70% of oblique head nouns filed in the wordnet in at least half the languages) held: Danish 52%, Indonesian 76%.
+- Aspect (a first trace of how one action unfolds, nothing across sentences): the reader's aspect matches gold on at least 80% of aligned verbs in 10 of 15 aspect-marking languages (Slovenian 94% ... Russian 59%), 80 sentences each. P4 held. In several of these aspect is a property of the verb itself, so this is largely dictionary knowledge.
+- Not built: anything that reads durée that changes what follows.
+
+## Smelling epoch from place by meaning (2026-12-05; EXPLORATORY; predictions stamped before)
+
+Smell = nearness of a local embedding (nomic-embed-text) of the bare noun to the average of wordnet-filed time nouns against place nouns. It only nominates.
+
+| held-out wordnet nouns, balanced accuracy | English | Spanish | Indonesian | Japanese | Italian | Danish |
+|---|---|---|---|---|---|---|
+| smell | .94 | .80 | .74 | .70 | .70 | .60 |
+| kinds shuffled | .47 | .50 | .52 | .70 | .42 | .59 |
+
+- P1 (.75 for English and Spanish) HELD. P3 (English highest) HELD. P2 (every shuffle under .65) FAILED: Japanese real equals shuffled, Danish nearly so: no signal there with this model.
+- Same preposition, Spanish "en" (AnCora train and PUD; dev/test not on disk, a change from the prediction), read by one reader: 8 of 20 epoch nominations and 11 of 20 place nominations right. P4 (14 of 20 each) FAILED.
+- Why: two choices only, so everything that is neither ("en parte", "en respuesta", "en broma") is pushed into one; 1402 of 2064 smelled as epoch. The bare noun cannot hear the idiom. Not tried: a "neither" side; smelling the whole phrase.
+
+## Smelling the whole phrase, with a third answer "neither" (2026-12-05; EXPLORATORY; predictions stamped, labels made and stamped before any guess)
+
+Spanish phrases headed by a noun under "en" (AnCora train, sentences not read before), 60 at random, labelled epoch / place / neither by one reader first.
+Averages learned from other sentences of the same bank, each phrase taking its noun's wordnet filing (no hand labels in training).
+
+| guesser | right of 60 | epoch found | place found | neither found |
+|---|---|---|---|---|
+| always "neither" | 34 | 0/13 | 0/13 | 34/34 |
+| bare noun smell (averages from only 31 nouns a kind: weak footing) | 36 | 7/13 | 10/13 | 19/34 |
+| wordnet filing of the noun | 42 | 6/13 | 3/13 | 33/34 |
+| whole phrase smell (175 phrases a kind) | 50 | 10/13 | 12/13 | 28/34 |
+
+- All four predictions HELD (phrase beats noun smell; beats wordnet; at least 36 of 60; finds at least half of "neither").
+- Misses seen: a bare year (en 1897) smelled "neither"; events used as settings (en la guerra, en la etapa) smelled place.
+- One language, one sample of 60, one labeller who also built the test. Smell nominates; it is not wired in and decides nothing.
+
+## Phrase smell beyond Spanish: DID NOT HOLD (2026-12-05; EXPLORATORY; predictions stamped; labels stamped before any guess)
+
+Same method. French-GSD is not on disk and French-FTB's text is blanked, so Portuguese (CINTIL train, "em") replaced French before anything was drawn; Italian (ISDT train, "in"). 60 phrases each, one labeller. Erratum: the first scoring run learned nothing (a variable overwrote the wordnet map); fixed, labels unchanged.
+
+| right of 60 | always neither | noun smell | whole-phrase smell | wordnet filing of the noun |
+|---|---|---|---|---|
+| Portuguese | 47 | 32 | 38 | 56 |
+| Italian | 43 | 27 | 43 | 46 |
+| Spanish (previous run) | 34 | 36 | 50 | 42 |
+
+- P1 (phrase smell beats wordnet) FAILED in both. P2 (at least 36 and beats always-neither) FAILED. P3 (finds half of "neither") held. P4 (beats noun smell) held.
+- The Spanish win does not generalize. Where most phrases are neither (47 and 43 of 60, against 34 in the Spanish draw), the cautious wordnet is hard to beat.
+- Averages stood on less here (105 and 131 phrases a kind, 175 in Spanish); whether that is the cause was not tested.
