@@ -234,10 +234,14 @@ const low = (r) => String(r?.lemma ?? r?.form ?? "").toLowerCase();
 // WordNet first-sense prior (nounClassOfLemma carries WordNet's own plural morphology). NUM = a four-digit year (a form, not language).
 let _timeNouns = null;
 const timeNouns = () => { if (_timeNouns === null) _timeNouns = (priorJson("noun-class-en.json") ?? {}).classes ?? {}; return _timeNouns; };
-const isTimeNoun = (r) => {
+// ENGLISH asks its own first-sense class. ANOTHER LANGUAGE asks the nouns filed for it (noun-kinds-<stem>.json, scripts/build-noun-kinds.py); with none filed
+// it is asked as English was, which finds only the words the two happen to share.
+const isTimeNoun = (r, stem = "eng") => {
   const u = r?.upos;
   if (u === "NUM") { const f = String(r.form ?? "").trim(); const n = Number(f); return f.length === 4 && Number.isInteger(n) && String(n) === f && n >= 1000 && n <= 2099; }
   if (u !== "NOUN" && u !== "PROPN") return false;
+  const s = String(stem ?? "").toLowerCase(), own = s === "eng" || s === "en" ? null : priorJson(`noun-kinds-${s}.json`)?.kinds;
+  if (own) return String(own[low(r)] ?? "").includes("time");
   return nounClassOfLemma(low(r), timeNouns()) === "time";
 };
 
@@ -326,7 +330,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
           // ṣaṣṭhī (sambandha) is a relation between NOMINALS: on a verb's oblique the marker does not decide the role
           if (cands && cands[0] === "sambandha" && b !== "nmod") continue;
           // a time noun under an ambiguous locative-temporal marker reads as time, not the locus (the band's first candidate)
-          if (cands && cands.length > 1 && cands[0] === "adhikaraṇa" && cands.includes("kāla") && isTimeNoun(r)) {
+          if (cands && cands.length > 1 && cands[0] === "adhikaraṇa" && cands.includes("kāla") && isTimeNoun(r, stem)) {
             return { panini: "kāla", via: `marker:${hit[1]}:time-noun`, contested: cands.filter((c) => c !== "kāla") };
           }
           if (cands) return { panini: cands[0], via: `marker:${hit[1]}`, contested: cands.length > 1 ? cands.slice(1) : null };
