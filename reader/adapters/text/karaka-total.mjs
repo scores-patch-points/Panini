@@ -63,6 +63,7 @@ export const PANINI_LABELS = Object.freeze({
 });
 
 const PARTICIPANT = new Set([...KARAKAS, "kāraka"]);
+const FUNCTION_LABELS = new Set(["virāma", "vibhakti", "sahāyaka", "samuccaya", "samāsa", "nipāta", "sambodhana"]);   // the Pāṇinian labels of punctuation, case and mark words, auxiliaries and copulas, conjunctions, compounds and flat names, discourse words, vocatives
 export const isParticipant = (label) => PARTICIPANT.has(label);
 
 /** Every UD v2 universal relation (37) -> its default label. `null` for conj: it inherits (step 1). */
@@ -285,7 +286,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     // an argument of a predicate (what the table was learned on). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names an action (otherwise ṣaṣṭhī between nominals is sambandha)
     const subj = b === "nsubj" || b === "csubj", nominal = ["NOUN", "PROPN", "PRON"].includes(byId.get(r.head)?.upos);
     const action = nominal && roles?.actions.has(String(byId.get(r.head)?.lemma ?? "").toLowerCase());   // a noun that names an action: its genitive carries kārakas (Pāṇini 2.3.65)
-    if (roles && byId.get(r.head) && !subj && !(nominal && !action)) {
+    // a mark, an auxiliary, a conjunction, a compound part, a full stop or a vocative is no participant of the action: the table was learned on arguments, and read on "V|give|punct" it gave the full stop of "gave the sailor a horse." the role karman (found 2026-12-06 by the paraphrase test)
+    const functional = FUNCTION_LABELS.has(UD_RELATIONS[b]);
+    if (roles && byId.get(r.head) && !subj && !functional && !(nominal && !action)) {
       const head = byId.get(r.head), marker = childrenOf(r.id).filter((c) => ["case", "mark"].includes(c.deprel)).map((c) => String(c.lemma ?? c.form).toLowerCase()).join("+") || "-";
       const kind = roles.kinds[String(r.lemma ?? "").toLowerCase()] ?? "other", voice = passiveAny(r.head) ? "pass" : "act", Case = attr(r.feats, "Case") === "_" ? "-" : attr(r.feats, "Case");
       const verb = String(head.lemma ?? "").toLowerCase();
