@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto"; import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process"; import { tmpdir } from "node:os"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { readConllu } from "./conllu.mjs";
-const key = (t) => t.split(" ").filter(Boolean).join(" ");
+const key = (t) => t.split(/\s+/).filter(Boolean).join(" "); // regex-ok: white space only, as stanza-parse.py collapses it (a passage with line breaks was not found again)
 const hashOf = (f) => createHash("sha256").update(readFileSync(f)).digest("hex").slice(0, 16);
 /** each word's place in the sentence's text */
 const placed = (text, rows) => { let at = 0; return rows.map((r) => { const i = text.indexOf(r.form, at); if (i < 0) return { ...r, start: at, end: at }; at = i + r.form.length; return { ...r, start: i, end: at }; }); };
@@ -59,5 +59,7 @@ export function stanzaRows({ python, models, work, memory = null }) {
     memory?.keep(made, fresh);
   };
   const parse = (text) => { prefetch([text]); return placed(text, by.get(key(text))); };
-  return { name: parser, prefetch, parse };
+  // what the pharos already remembers of these sentences, with nothing parsed: a sentence not remembered is null (the layered reader asks this before it asks for a parse)
+  const recalled = (texts) => { const want = [...new Set(texts.map(key))].filter((t) => t && !by.has(t)); if (want.length) for (const [t, rows] of memory?.recall(made, want) ?? []) by.set(t, rows); return texts.map((t) => (by.has(key(t)) ? placed(t, by.get(key(t))) : null)); };
+  return { name: parser, prefetch, parse, recalled };
 }
