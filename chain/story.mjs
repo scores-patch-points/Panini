@@ -91,7 +91,11 @@ if (stage === "perceive") {
   if (process.env.PARSER !== "ours") {
     const { stanzaRows, parseMemory } = await load("PANINI_HOME", "scripts/rows-from.mjs"), { splitSentences } = await load("ZENODOTUS", "native/adapters/text/spans.js");
     const memory = await parseMemory({ pharosRepo: env.PHAROS_REPO, dir: process.env.READER_MEMORY ?? dir });
-    parser = stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work: join(run, "parse"), memory });
+    // the parser's working files hold the text in the plain: in a sealed log they go to the system's temporary folder and are removed when this stage ends
+    const sealed = await load("PHAROS_REPO", "lib/disk.mjs").then((d) => !!d.sealedRoot(dir), () => false);
+    const work = sealed ? (await import("node:fs")).mkdtempSync(join((await import("node:os")).tmpdir(), "parse-")) : join(run, "parse");
+    if (sealed) { const { rmSync } = await import("node:fs"); process.on("exit", () => rmSync(work, { recursive: true, force: true })); }
+    parser = stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work, memory });
     parser.prefetch(splitSentences(text).map((x) => x.text));
   }
   const codec = parser.name, rowsOf = (t) => karakaRows(parser.parse(t), { stem: LANG }); // every word with its kāraka label, so the roles travel on the EOT arcs
