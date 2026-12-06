@@ -53,7 +53,18 @@ const posFromPrior = (w) => { if (defaultPos === undefined) defaultPos = priorJs
 // middle of a sentence is a title, a heading or an emphasis, not a name ("Psychology in the Light of the East"), so the notebook does not copy it. A word the prior has never met ("natasha") or that is
 // mostly a proper noun there ("mark", "bill") is not ordinary: a capital on it may be a name.
 const ordinaryFromPrior = (w) => { if (defaultPos === undefined) posFromPrior("a"); if (!defaultPos) return false; const c = classifyWord(w, { posPrior: defaultPos }); if (!c?.found || c.attested === "shape") return false; if (!c.total) return true; const propn = c.candidates?.find((x) => x.upos === "PROPN")?.count ?? 0; return c.total - propn > propn; };
-export function recaseEnglish(text, { table = priorJson("truecase-eng.json"), names = givenNames(), known = null, unattested = UNATTESTED_GIVEN_NAMES, posOf = posFromPrior, ordinaryWord = ordinaryFromPrior } = {}) {
+export function recaseEnglish(text, opts = {}) {
+  const T = String(text ?? "");
+  // A MESSAGE WITH NO SMALL LETTER IN IT ("HAHAH", "ITS TOO MUCH") carries no information in its capitals: it is read as text typed without them, and the same givers restore what they know.
+  // A single letter is left alone ("I"). Offsets hold only where lowering moves no character, else the text is read as typed.
+  const low = T.toLowerCase(), letters = [...T].filter(isLetter);
+  if (letters.length < 2 || T !== T.toUpperCase() || low.length !== T.length) return recaseCased(T, opts);
+  const inner = recaseCased(low, opts), toks = tokenize(inner.text), by = new Map(inner.changes.map((c) => [c.start, c.by]));
+  const changes = toks.filter((t) => T.slice(t.start, t.end) !== t.form).map((t) => ({ start: t.start, end: t.end, typed: T.slice(t.start, t.end), cased: t.form, by: by.get(t.start) ?? "all-capitals", nth: toks.filter((u) => u.start < t.start && u.form === t.form).length }));
+  return { ...inner, changes };
+}
+
+function recaseCased(text, { table = priorJson("truecase-eng.json"), names = givenNames(), known = null, unattested = UNATTESTED_GIVEN_NAMES, posOf = posFromPrior, ordinaryWord = ordinaryFromPrior } = {}) {
   const T = String(text ?? ""), gaps = [], changes = [], candidates = [];
   if (!table) { gaps.push({ gap: "no_truecase_prior", detail: "native/priors-shipped/truecase-eng.json is absent: build it with native/scripts/build-truecase-eng.mjs; nothing was recased" }); return { text: T, changes, candidates, gaps }; }
   if (!names) gaps.push({ gap: "no_given_name_giver", detail: "identity/givers/wikidata-given-names-en.json is absent: only the treebank's own casing was applied" });
