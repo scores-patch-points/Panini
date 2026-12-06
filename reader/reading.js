@@ -59,6 +59,28 @@ async function aliasesFor(text, { language, lexicon }) {
 // parse, `by: "bare"`): never English applied to it. A caller that reads `gap` sees no parse; a parser that does read lists on `gaps` what it
 // reads without. The hook is what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
 const parsers = new Map();
+/** Panini's warm Stanza parser (scripts/rows-from.mjs), its parses remembered in the log. The parser's working files hold the text in the plain, so they live in a private temporary folder and are removed after each read. */
+async function stanzaReader() {
+  const need = ["PANINI_HOME", "STANZA_PYTHON", "STANZA_MODELS", "PHAROS_REPO"].filter((k) => !process.env[k]);
+  if (need.length) throw new Error(`the English reader is Stanza: set ${need.join(", ")}`);
+  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path"), { pathToFileURL } = await import("node:url");
+  const R = await import(pathToFileURL(path.join(process.env.PANINI_HOME, "scripts", "rows-from.mjs")).href);
+  const log = process.env.READER_MEMORY ?? (process.env.CHAT_PHAROS_DIR ? path.join(process.env.CHAT_PHAROS_DIR, "who", "memory") : null);
+  const memory = log ? await R.parseMemory({ pharosRepo: process.env.PHAROS_REPO, dir: log }) : null;
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "fold-parse-")); process.on("exit", () => fs.rmSync(work, { recursive: true, force: true }));
+  const st = R.stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work, memory }), had = new Map();
+  const read = (text) => {
+    const t = String(text ?? ""); if (!t.trim()) return [];
+    if (!had.has(t)) { try { had.set(t, st.parse(t)); } finally { fs.rmSync(work, { recursive: true, force: true }); } }
+    // Stanza hangs some first names on the surname as a title (UD nmod:desc: "Sigma Quill"). A proper noun there is part of the name, written as the rest of
+    // the chat knows name parts (compound). A common noun there ("king Leopold") stays a title.
+    return had.get(t).map((x) => ({ ...x, ...(x.deprel === "nmod:desc" && x.upos === "PROPN" ? { deprel: "compound" } : {}) }));
+  };
+  // a page's sentences are parsed in one go: measured 2026-12-05 on 30 sentences, 5.9 s one at a time against 1.0 s together
+  read.prefetch = (texts) => { try { st.prefetch(texts.map((t) => String(t ?? "")).filter((t) => t.trim())); } finally { fs.rmSync(work, { recursive: true, force: true }); } };
+  read.recalled = (text) => st.recalled([String(text ?? "")])[0];   // what the pharos remembers of a sentence, nothing parsed (the layered reader asks this first)
+  read.reader = st.name; return read;
+}
 export async function rowsOfFor(stem) {
   if (parsers.has(stem)) return parsers.get(stem);
   let p;
@@ -101,6 +123,31 @@ export async function rowsOfFor(stem) {
         rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text), c.changes, c.candidates); };
       }
       p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows) };
+      // ENGLISH THROUGH STANZA where the process asks for it (FOLD_READER=stanza; the owner, 2026-12-05: "Yes, switch to Stanza"). Ours tagged plain past verbs as passive, so
+      // "He regretted it." was never read as stated (measured against gold, another session 2026-12-05: false passive 7% and 15% against 0.4% and 1.2%). Asked for and not
+      // had is a refusal: there is no fall back to the weaker reader.
+      if (stem === "eng" && process.env.FOLD_READER === "stanza") {
+        const st = await stanzaReader();
+        let rows2 = (t) => st(cleanText(sliceSentence(t)).text);
+        if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); rows2 = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(st(c.text), c.changes, c.candidates); }; }
+        // the same cleaning (and recasing) as a single read, so what is prefetched is what is asked for
+        let cleaned = (t) => cleanText(sliceSentence(t)).text;
+        if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); cleaned = (t, o = {}) => R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }).text; }
+        p = { ...p, rowsOf: rows2, prefetch: (texts, o) => st.prefetch(texts.map((t) => cleaned(t, o))), by: st.reader };
+      }
+      // ENGLISH AS LAYERS (FOLD_READER=layered, or kosa for the same; the owner, 2026-12-06: "lets not assume we will use stanza built in by default"): remembered parses, then our parser, then the neural parser
+      // only for a long sentence our parser is likely wrong in, whose parse is kept for next time. No neural parser configured is not a refusal here: layers 0 and 1 are the reader.
+      if (stem === "eng" && ["layered", "kosa"].includes(process.env.FOLD_READER)) {
+        // the layers are Panini's (the reading pipeline: reading/layered-reader.mjs), found the way the neural parser's script is, through PANINI_HOME; without it this is a refusal that says how to get it
+        if (!process.env.PANINI_HOME) throw new Error("the layered reader is Panini's: set PANINI_HOME to a Panini checkout (reading/layered-reader.mjs)");
+        const { pathToFileURL } = await import("node:url"), pathMod = await import("node:path");
+        const { layeredReader } = await import(pathToFileURL(pathMod.join(process.env.PANINI_HOME, "reading", "layered-reader.mjs")).href);
+        let st = null; try { st = await stanzaReader(); } catch { /* none configured */ }
+        let cleaned = (t) => cleanText(sliceSentence(t)).text;
+        if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); cleaned = (t, o = {}) => R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }).text; }
+        const L = layeredReader({ ours: p.rowsOf, stanza: st ? (c) => st(c) : null, stanzaPrefetch: st ? (xs) => st.prefetch(xs) : null, recalled: st ? st.recalled : null, cleaned });
+        p = { ...p, rowsOf: L.rowsOf, prefetch: L.prefetch, layered: L, by: `layered:${p.by}${st ? `+${st.reader}` : ""}` };
+      }
     }
     // the priors this read does without, by name (no `gaps` field when it has them all)
     const gaps = [...priorsFor(stem).gaps, ...(g?.gaps ?? [])]; if (gaps.length) p.gaps = gaps;
