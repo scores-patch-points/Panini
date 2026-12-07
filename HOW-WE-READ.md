@@ -33,7 +33,7 @@ Read in the order the text runs. A sentence is judged only with what came before
 | 9 | Cut claims, clause by clause. | Predicate, every participant with the words it was said in, affirmed or denied, and whether it was stated at all. A possible, reported, intended or supposed clause is not a fact. What could not be read travels with the claim as a gap. | `chat/eot-claims.mjs`, janus `native/organs/clauses.mjs` |
 | 10 | Record the read. | The act, the beings, their pro-forms and what contains what; janus writes the role, pronoun and identity links. A revision is a new entry that supersedes; nothing is erased. | `the-fold/pharos-gate.mjs`, janus `link-gate.mjs` |
 
-Paths are in Zenodotus `native/` unless another repo is named.
+Paths are in Zenodotus `native/` unless another repo is named; those stage 1 moved are now at the same path under `reader/` here.
 
 ## Laws that bind every step
 
