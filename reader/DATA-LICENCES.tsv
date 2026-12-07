@@ -1,0 +1,24 @@
+# Where each data file under reader/ came from. Checked 2026-12-07 from file headers, treebank READMEs and by rebuilding the marker tables. Not a legal review.
+file	source	evidence
+reader/priors-shipped/frame-san.json	Sanskrit-Vedic (CC BY-SA 4.0)	stated
+reader/priors-shipped/language-aliases.json	Library of Congress ISO 639-2 (ODC-PDDL)	stated
+reader/priors-shipped/marker-table-cat.json	Catalan-AnCora	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-cym.json	Welsh-CCG	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-deu.json	German-GSD	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-egy.json	Egyptian-PC	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-gla.json	Scottish_Gaelic-ARCOSG	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-hye.json	Armenian-ArmTDP	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-hyw.json	Western_Armenian-ArmTDP	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-ind.json	Indonesian-GSD	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-kat.json	Georgian-GLC	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-nld.json	Dutch-LassySmall	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-ott.json	Ottoman_Turkish-DUDU	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-pol.json	Polish-PUD	rebuilds exactly from commercial-safe treebank(s); sentence count differs, so record this source, not the original
+reader/priors-shipped/marker-table-san.json	Sanskrit-Vedic	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-swe.json	Swedish-PUD	rebuilds exactly from commercial-safe treebank(s); sentence count differs, so record this source, not the original
+reader/priors-shipped/marker-table-tuk.json	Turkmen-TUD	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/marker-table-tur.json	Turkish-BOUN	rebuilds exactly from commercial-safe treebank(s); sentence count differs, so record this source, not the original
+reader/priors-shipped/marker-table-yid.json	Yiddish-YiTB	rebuilds exactly from commercial-safe treebank(s)
+reader/priors-shipped/noun-class-en.json	WordNet 3.0	stated; notice travels with the data
+reader/priors-shipped/truecase-eng.json	English-EWT (CC BY-SA 4.0), Wikidata (CC0)	stated
+reader/priors-shipped/ud-tokenizer-eng.json.gz	English-EWT (CC BY-SA 4.0)	stated
