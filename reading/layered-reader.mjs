@@ -8,12 +8,15 @@
 // ground and figure are the reader, and the stats say how many sentences would have gone up.
 // DECLARED, typed in, and derived rather than set: ESCALATE_WORDS = 13, the knee of the curve "LAS against share of sentences sent up" on EWT dev (1,001 sentences), by length;
 // on EWT test that sends 38% of sentences up for LAS 86.1 against 82.7 (ours) and 86.5 (Stanza alone), exploratory, 2026-12-06. English only: another language is derived from its own dev set.
+// NOT RECONCILED: the message of the commit that added this (a5f9c89) states LAS 82.9 / 77.5 / 83.2 for the same test; which scorer gave which figures is not recorded, so quote neither until it is rerun.
 // The line is LEARNED where the reader has logged outcomes (loop 5): see escalateWordsFrom. ESCALATE_WORDS stands as the declared default until the record is thick enough to move it.
 export const ESCALATE_WORDS = 13;
+// a verb has ONE subject, whatever its kind: an ordinary and a passive (or clausal) subject on one verb fill the same slot. `nsubj:outer` and `csubj:outer` are the outer clause's, a different slot.
+const SLOT = new Map([["nsubj", "subject"], ["nsubj:pass", "subject"], ["csubj", "subject"], ["csubj:pass", "subject"], ["obj", "obj"], ["iobj", "iobj"]]);
 /** violations(rows): how many things a parse says that no sentence can be: a verb with two subjects, two objects or two indirect objects, more than one root (conjuncts and appositions are other relations and do not count) */
 export function violations(rows) {
   const n = new Map(); let roots = 0;
-  for (const r of rows ?? []) { if (r.head === 0) roots++; const d = String(r.deprel ?? ""); if (["nsubj", "nsubj:pass", "csubj", "obj", "iobj"].includes(d)) n.set(`${r.head}|${d}`, (n.get(`${r.head}|${d}`) ?? 0) + 1); }
+  for (const r of rows ?? []) { if (r.head === 0) roots++; const slot = SLOT.get(String(r.deprel ?? "")); if (slot) n.set(`${r.head}|${slot}`, (n.get(`${r.head}|${slot}`) ?? 0) + 1); }
   const root = (rows ?? []).find((r) => r.head === 0), partRoot = root && root.upos === "VERB" && /VerbForm=(Part|Ger)/.test(root.feats ?? "") && !(rows ?? []).some((r) => r.head === root.id && (/^(nsubj|csubj|expl|aux)/.test(r.deprel ?? "")));   // regex-ok: a feature string and dependency labels
   return Math.max(0, roots - 1) + [...n.values()].filter((x) => x > 1).length + (partRoot ? 1 : 0);
 }
@@ -27,11 +30,16 @@ export function mend(rows) {
 /**
  * LOOP 5: the escalation line, learned from what the reader logged. An outcome is { words, oursWrong }: how long the sentence was
  * (the parse's length, the measure wantsUp draws the line on) and whether OUR parser was the one that read it wrong there (Stanza beat
- * it on violations, or the meaning level sent it back to Stanza). The line is derived, never set: a length is in the failing tail when,
- * with the smallest uniform prior (one right and one wrong imagined, as outcomes.mjs), its wrong-rate stands above the record's own
- * base rate; the tail is the run of failing lengths that reaches the longest one seen. A length counts only from its second sighting
- * (one sighting swings the rate the full width of the prior). With no such tail the declared default (ESCALATE_WORDS, the EWT-dev
- * knee) stands.
+ * it on violations, or the meaning level sent it back to Stanza). The line is derived, never set: a length is in the failing tail when
+ * it holds a REAL failure and, with the smallest uniform prior (one right and one wrong imagined, as outcomes.mjs), its wrong-rate
+ * stands above the record's own base rate; the tail is the run of failing lengths that reaches the longest one seen. A length counts
+ * only from its second sighting (one sighting swings the rate the full width of the prior). With no such tail the declared default
+ * (ESCALATE_WORDS, the EWT-dev knee) stands.
+ * THE IMAGINED FAILURE IS NOT EVIDENCE (found 2026-12-07): without the real-failure condition, a record with no failure at all put every
+ * rarely seen length "above base" and the line fell to the shortest length seen, sending every sentence up.
+ * THE LINE NEVER RISES ABOVE THE ONE IT WAS GIVEN: the reader learns whether ours was wrong mostly on sentences it sent up, so a
+ * raised line would not see below itself again and could not come back down. TYPED GAP: raising it needs a probe of sentences below
+ * the line, which is not built.
  */
 export function escalateWordsFrom(outcomes, { prior = ESCALATE_WORDS } = {}) {
   const by = new Map();
@@ -41,8 +49,8 @@ export function escalateWordsFrom(outcomes, { prior = ESCALATE_WORDS } = {}) {
   let wrong = 0, total = 0; for (const w of lens) { const b = by.get(w); wrong += b.wrong; total += b.total; }
   const base = (wrong + 1) / (total + 2);
   let line = prior;
-  for (let i = lens.length - 1; i >= 0; i--) { const w = lens[i], b = by.get(w); if ((b.wrong + 1) / (b.total + 2) <= base) break; line = w; }
-  return line;
+  for (let i = lens.length - 1; i >= 0; i--) { const w = lens[i], b = by.get(w); if (b.wrong === 0 || (b.wrong + 1) / (b.total + 2) <= base) break; line = w; }
+  return Math.min(line, prior);
 }
 const key = (t) => String(t ?? "").split(/\s+/).filter(Boolean).join(" ");   // regex-ok: white space only, as the parse memory keys it
 export function layeredReader({ ours, stanza = null, stanzaPrefetch = null, recalled = null, cleaned = (t) => t, escalateWords = ESCALATE_WORDS, limit = 50000, onOutcome = null, onCorrection = null }) {
@@ -84,7 +92,7 @@ export function layeredReader({ ours, stanza = null, stanzaPrefetch = null, reca
   const chosen = new Map();
   function readingBy(text, o, by) { const c = cleaned(text, o); if (by === "ours") return mend(ours(text, o)); if (!stanza) return null; try { return mend(stanza(c)); } catch { return null; } }
   function current(text, o) { const k = key(cleaned(text, o)); return chosen.get(k) ?? byOf.get(k) ?? "ours"; }
-  function choose(text, o, by) { const c = cleaned(text, o), k = key(c), was = byOf.get(k) ?? "ours", rows = readingBy(text, o, by); if (!rows) return false; keep(k, rows); chosen.set(k, by); byOf.set(k, by); S.sentBack++; if (by !== was) { note({ words: (rows?.length ?? 0), oursWrong: was === "ours" }); if (was === "ours") correct({ text: c, rows }); } return true; }
+  function choose(text, o, by) { const c = cleaned(text, o), k = key(c), was = byOf.get(k) ?? "ours", rows = readingBy(text, o, by); if (!rows) return false; keep(k, rows); chosen.set(k, by); byOf.set(k, by); S.sentBack++; if (by !== was) { note({ words: (ours(text, o)?.length ?? 0), oursWrong: was === "ours" }); if (was === "ours") correct({ text: c, rows }); } return true; }
   function other(text, o) { const now = current(text, o); return now === "ours" ? "stanza" : "ours"; }
   /** fold(): one turn of the helix, as the two re-groundings this reader has logged. `ground` is what compiles into the next ground (Stanza's corrections, to train ours);
    *  `line` is the pattern re-derived from the outcomes (the escalation line, learned). Nothing is written or trained inside the reader: the caller persists these. */
