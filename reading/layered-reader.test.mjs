@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import { layeredReader, ESCALATE_WORDS, violations, mend } from "./layered-reader.mjs";
+import { layeredReader, ESCALATE_WORDS, escalateWordsFrom, violations, mend } from "./layered-reader.mjs";
 const rows = (n, by) => Array.from({ length: n }, (_, i) => ({ id: i + 1, form: "w" + i, upos: i === 0 ? "VERB" : "NOUN", by }));
 const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
 const mk = (extra = {}) => { const calls = { ours: 0, stanza: 0, batch: [] }; const r = layeredReader({ ours: (t) => { calls.ours++; return rows(words(t), "ours"); }, stanza: (t) => { calls.stanza++; return rows(words(t), "stanza"); }, stanzaPrefetch: (xs) => calls.batch.push(...xs), ...extra }); return { r, calls }; };
@@ -49,4 +49,66 @@ test("a sentence can be sent back: the other layer's reading is chosen, kept, an
   const r = layeredReader({ ours: () => one, stanza: () => two, escalateWords: 99 });
   assert.equal(r.rowsOf("go")[0].by, "ours"); assert.equal(r.other("go"), "stanza");
   assert.equal(r.choose("go", undefined, "stanza"), true); assert.equal(r.rowsOf("go")[0].by, "stanza", "the chosen reading stands and is kept"); assert.equal(r.stats().sentBack, 1);
+});
+
+test("an outcome is logged with whether ours was the wrong reader (loop 5)", () => {
+  const bad = [{ id: 1, head: 3, deprel: "nsubj" }, { id: 2, head: 3, deprel: "nsubj" }, { id: 3, head: 0, deprel: "root", upos: "VERB", by: "x" }];
+  const good = [{ id: 1, head: 3, deprel: "nsubj" }, { id: 2, head: 1, deprel: "flat" }, { id: 3, head: 0, deprel: "root", upos: "VERB", by: "y" }];
+  const r = layeredReader({ ours: () => bad, stanza: () => good, escalateWords: 99 });
+  r.rowsOf("King Leopold applied");
+  assert.deepEqual(r.outcomes()[0], { words: 3, oursWrong: true }, "Stanza beat ours, so ours was wrong");
+  const r2 = layeredReader({ ours: () => good, stanza: () => bad, escalateWords: 1 });
+  r2.rowsOf("King Leopold applied");
+  assert.deepEqual(r2.outcomes()[0], { words: 3, oursWrong: false }, "ours beat Stanza, so ours was not wrong");
+  assert.equal(r2.stats().oursWrong, 0, "no wrong counted where ours stood");
+});
+
+test("a send-back that rejects our reading is logged as ours wrong (loop 5)", () => {
+  const one = [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "ours" }], two = [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "stanza" }];
+  const r = layeredReader({ ours: () => one, stanza: () => two, escalateWords: 99 });
+  r.rowsOf("go"); r.choose("go", undefined, "stanza");
+  assert.deepEqual(r.outcomes()[0], { words: 1, oursWrong: true });
+  assert.equal(r.stats().oursWrong, 1);
+});
+
+test("Stanza's correction of ours is kept as a training row for our parser (loop 2)", () => {
+  const bad = [{ id: 1, head: 3, deprel: "nsubj" }, { id: 2, head: 3, deprel: "nsubj" }, { id: 3, head: 0, deprel: "root", upos: "VERB", by: "x" }];
+  const good = [{ id: 1, head: 3, deprel: "nsubj" }, { id: 2, head: 1, deprel: "flat" }, { id: 3, head: 0, deprel: "root", upos: "VERB", by: "y" }];
+  const r = layeredReader({ ours: () => bad, stanza: () => good, escalateWords: 99 });
+  r.rowsOf("King Leopold applied");
+  assert.equal(r.corrections().length, 1); assert.equal(r.corrections()[0].text, "King Leopold applied"); assert.equal(r.corrections()[0].rows[1].deprel, "flat", "the standing (neural) parse is the training target");
+  assert.equal(r.stats().corrections, 1);
+  const r2 = layeredReader({ ours: () => good, stanza: () => bad, escalateWords: 1 });
+  r2.rowsOf("King Leopold applied");
+  assert.equal(r2.corrections().length, 0, "ours winning leaves nothing to train on");
+});
+
+test("a sentence sent back from our reading to Stanza is a correction too (loop 2)", () => {
+  const one = [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "ours" }], two = [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "stanza" }];
+  const r = layeredReader({ ours: () => one, stanza: () => two, escalateWords: 99 });
+  r.rowsOf("go"); r.choose("go", undefined, "stanza");
+  assert.deepEqual(r.corrections()[0], { text: "go", rows: two });
+});
+
+test("the helix phases are counted, and fold() returns the two re-groundings", () => {
+  const bad = [{ id: 1, head: 3, deprel: "nsubj" }, { id: 2, head: 3, deprel: "nsubj" }, { id: 3, head: 0, deprel: "root", upos: "VERB", by: "x" }];
+  const good = [{ id: 1, head: 3, deprel: "nsubj" }, { id: 2, head: 1, deprel: "flat" }, { id: 3, head: 0, deprel: "root", upos: "VERB", by: "y" }];
+  const r = layeredReader({ ours: () => bad, stanza: () => good, escalateWords: 99 });
+  r.rowsOf("King Leopold applied");
+  assert.deepEqual(r.stats().gfp, { ground: 0, figure: 1, pattern: 1 }, "one read by the neural parser, one re-grounding act");
+  const f = r.fold();
+  assert.equal(f.ground.length, 1); assert.equal(f.ground[0].rows[1].deprel, "flat", "the correction is the next ground");
+  assert.equal(f.line, 99, "a thin record keeps the declared default line");
+  const r2 = layeredReader({ ours: () => [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "ours" }], recalled: (t) => (t === "go" ? [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "z" }] : null) });
+  r2.rowsOf("go");
+  assert.deepEqual(r2.stats().gfp, { ground: 1, figure: 0, pattern: 0 }, "a remembered sentence is ground, nothing read, nothing re-ground");
+});
+
+test("the escalation line is learned as the start of the failing tail, and stays at the declared default on a thin record (loop 5)", () => {
+  assert.equal(escalateWordsFrom([]), ESCALATE_WORDS);
+  assert.equal(escalateWordsFrom([{ words: 5, oursWrong: true }]), ESCALATE_WORDS, "one sighting is not evidence");
+  const tail = []; for (const [w, wrong] of [[10, 0], [11, 0], [12, 1], [13, 2], [14, 2]]) for (let i = 0; i < 2; i++) tail.push({ words: w, oursWrong: i < wrong });
+  assert.equal(escalateWordsFrom(tail), 13, "the line sits where ours starts failing above its own base rate");
+  const iso = []; for (const [w, wrong] of [[10, 0], [12, 2], [14, 0]]) for (let i = 0; i < 2; i++) iso.push({ words: w, oursWrong: i < wrong });
+  assert.equal(escalateWordsFrom(iso), ESCALATE_WORDS, "an isolated failure that does not reach the longest length does not move the line");
 });
