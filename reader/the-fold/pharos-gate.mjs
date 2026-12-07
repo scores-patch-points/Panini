@@ -318,3 +318,11 @@ export function readerOutcomes() {
   const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
   return (P.recent?.(h, { kinds: ["parse_outcome"], limit: 10000 }) ?? []).map((e) => e?.body ?? {}).filter((b) => Number.isInteger(b.words));
 }
+/** the corrections logged so far (loop 2), one a sentence, for the trainer: { text, rows, parser }. THEY CARRY THE TEXT THAT WAS READ, which may be private. */
+export function readerCorrections() {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P) return [];
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
+  const once = new Map();
+  for (const e of P.recent?.(h, { kinds: ["parse_correction"], limit: 10000 }) ?? []) { const b = e?.body; if (b?.text && b.rows?.length && !once.has(b.text)) once.set(b.text, b); }
+  return [...once.values()];
+}
