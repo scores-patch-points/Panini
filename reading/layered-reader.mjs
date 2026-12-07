@@ -7,22 +7,40 @@
 // DECLARED, typed in, and derived rather than set: ESCALATE_WORDS = 13, the knee of the curve "LAS against share of sentences sent up" on EWT dev (1,001 sentences), by length;
 // on EWT test that sends 38% of sentences up for LAS 86.1 against 82.7 (ours) and 86.5 (Stanza alone), exploratory, 2026-12-06. English only: another language is derived from its own dev set.
 export const ESCALATE_WORDS = 13;
+/** violations(rows): how many things a parse says that no sentence can be: a verb with two subjects, two objects or two indirect objects, more than one root (conjuncts and appositions are other relations and do not count) */
+export function violations(rows) {
+  const n = new Map(); let roots = 0;
+  for (const r of rows ?? []) { if (r.head === 0) roots++; const d = String(r.deprel ?? ""); if (["nsubj", "nsubj:pass", "csubj", "obj", "iobj"].includes(d)) n.set(`${r.head}|${d}`, (n.get(`${r.head}|${d}`) ?? 0) + 1); }
+  const root = (rows ?? []).find((r) => r.head === 0), partRoot = root && root.upos === "VERB" && /VerbForm=(Part|Ger)/.test(root.feats ?? "") && !(rows ?? []).some((r) => r.head === root.id && (/^(nsubj|csubj|expl|aux)/.test(r.deprel ?? "")));   // regex-ok: a feature string and dependency labels
+  return Math.max(0, roots - 1) + [...n.values()].filter((x) => x > 1).length + (partRoot ? 1 : 0);
+}
+/** mend(rows): two adjacent proper nouns that a parse made two subjects (or two objects) of one verb are one name: the second hangs on the first as a flat part. Nothing else is changed. */
+export function mend(rows) {
+  if (!rows?.length) return rows; const out = rows.map((r) => ({ ...r })); let changed = false;
+  for (const d of ["nsubj", "nsubj:pass", "obj"]) { const by = new Map(); for (const r of out) if (r.deprel === d) (by.get(r.head) ?? by.set(r.head, []).get(r.head)).push(r);
+    for (const xs of by.values()) if (xs.length === 2 && Math.abs(xs[0].id - xs[1].id) === 1 && xs.every((x) => x.upos === "PROPN")) { const [a, b] = xs[0].id < xs[1].id ? xs : [xs[1], xs[0]]; b.head = a.id; b.deprel = "flat"; changed = true; } }
+  return changed ? out : rows;
+}
 const key = (t) => String(t ?? "").split(/\s+/).filter(Boolean).join(" ");   // regex-ok: white space only, as the parse memory keys it
 export function layeredReader({ ours, stanza = null, stanzaPrefetch = null, recalled = null, cleaned = (t) => t, escalateWords = ESCALATE_WORDS, limit = 50000 }) {
-  const cache = new Map(), S = { memory: 0, ours: 0, stanza: 0, stanzaFailed: 0, wouldEscalate: 0 };
+  const cache = new Map(), S = { memory: 0, ours: 0, stanza: 0, stanzaFailed: 0, wouldEscalate: 0, repaired: 0 };
   const keep = (k, rows) => { if (cache.size >= limit) cache.delete(cache.keys().next().value); cache.set(k, rows); };
   // two reasons to ask the neural parser: the sentence is long enough that ours is likely wrong in it (ESCALATE_WORDS), or ours finds no predicate at all in it: a bare word, a laugh, a mark.
   // Chat-register fragments ("HAHAHA", "Onz!", an emoticon) are read by Stanza as interjections and by ours as nothing in particular (found 2026-12-06 by the other session's 120-line replay: 9 lines).
   const noPredicate = (rows) => (rows?.length ?? 0) > 0 && !rows.some((r) => r.upos === "VERB" || r.upos === "AUX");
   const wantsUp = (rows) => (rows?.length ?? 0) >= escalateWords || noPredicate(rows);
+  // A parse that cannot be right is a surprise a parser does not report: one verb with two subjects, two objects, or two roots. The other parser is asked, and the reading with fewer such impossibilities stands
+  // (found 2026-12-06: the neural parser read "King Leopold, alleging ..., applied" with King and Leopold both subjects of "applied", and the essay's card then handed the mouth two names).
+  const pick = (a, b) => { const m = mend(a), n = mend(b); return violations(n) < violations(m) ? n : m; };
   function rowsOf(text, o) {
     const c = cleaned(text, o), k = key(c); if (!k) return ours(text, o);
     if (cache.has(k)) { S.memory++; return cache.get(k); }
-    const mem = recalled?.(c); if (mem) { S.memory++; keep(k, mem); return mem; }
+    const mem = recalled?.(c);
+    if (mem) { if (violations(mem) === 0) { S.memory++; keep(k, mem); return mem; } const mine = ours(text, o), best = pick(mem, mine); if (best !== mem) S.repaired++; S.memory++; keep(k, best); return best; }
     const mine = ours(text, o);
-    if (!wantsUp(mine)) { S.ours++; return mine; }                       // short enough: ours stands (not kept: it is cheap to read again)
+    if (!wantsUp(mine) && violations(mine) === 0) { S.ours++; return mine; }                       // short enough and well formed: ours stands (not kept: it is cheap to read again)
     if (!stanza) { S.ours++; S.wouldEscalate++; return mine; }
-    try { const up = stanza(c); S.stanza++; keep(k, up); return up; } catch (e) { S.stanzaFailed++; S.ours++; return mine; }
+    try { const up = stanza(c), best = pick(up, mine); if (best !== up) S.repaired++; S.stanza++; keep(k, best); return best; } catch (e) { S.stanzaFailed++; S.ours++; return mine; }
   }
   /** a page's sentences: ours reads each, and the long ones that are not remembered go to the neural parser in ONE batch */
   function prefetch(texts, o) {
