@@ -43,3 +43,10 @@ test("two adjacent proper nouns made two subjects of one verb are mended into on
   const m = mend(rows); assert.equal(m[1].deprel, "flat"); assert.equal(m[1].head, 1); assert.equal(violations(m), 0); assert.equal(rows[1].deprel, "nsubj", "the original is not changed");
   assert.equal(violations([{ id: 1, upos: "VERB", head: 0, deprel: "root", feats: "VerbForm=Ger" }]), 1);
 });
+
+test("a sentence can be sent back: the other layer's reading is chosen, kept, and counted", () => {
+  const one = [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "ours" }], two = [{ id: 1, head: 0, deprel: "root", upos: "VERB", by: "stanza" }];
+  const r = layeredReader({ ours: () => one, stanza: () => two, escalateWords: 99 });
+  assert.equal(r.rowsOf("go")[0].by, "ours"); assert.equal(r.other("go"), "stanza");
+  assert.equal(r.choose("go", undefined, "stanza"), true); assert.equal(r.rowsOf("go")[0].by, "stanza", "the chosen reading stands and is kept"); assert.equal(r.stats().sentBack, 1);
+});

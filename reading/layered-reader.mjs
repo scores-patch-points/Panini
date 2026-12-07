@@ -23,7 +23,7 @@ export function mend(rows) {
 }
 const key = (t) => String(t ?? "").split(/\s+/).filter(Boolean).join(" ");   // regex-ok: white space only, as the parse memory keys it
 export function layeredReader({ ours, stanza = null, stanzaPrefetch = null, recalled = null, cleaned = (t) => t, escalateWords = ESCALATE_WORDS, limit = 50000 }) {
-  const cache = new Map(), S = { memory: 0, ours: 0, stanza: 0, stanzaFailed: 0, wouldEscalate: 0, repaired: 0 };
+  const cache = new Map(), S = { memory: 0, ours: 0, stanza: 0, stanzaFailed: 0, wouldEscalate: 0, repaired: 0, sentBack: 0 };
   const keep = (k, rows) => { if (cache.size >= limit) cache.delete(cache.keys().next().value); cache.set(k, rows); };
   // two reasons to ask the neural parser: the sentence is long enough that ours is likely wrong in it (ESCALATE_WORDS), or ours finds no predicate at all in it: a bare word, a laugh, a mark.
   // Chat-register fragments ("HAHAHA", "Onz!", an emoticon) are read by Stanza as interjections and by ours as nothing in particular (found 2026-12-06 by the other session's 120-line replay: 9 lines).
@@ -31,16 +31,17 @@ export function layeredReader({ ours, stanza = null, stanzaPrefetch = null, reca
   const wantsUp = (rows) => (rows?.length ?? 0) >= escalateWords || noPredicate(rows);
   // A parse that cannot be right is a surprise a parser does not report: one verb with two subjects, two objects, or two roots. The other parser is asked, and the reading with fewer such impossibilities stands
   // (found 2026-12-06: the neural parser read "King Leopold, alleging ..., applied" with King and Leopold both subjects of "applied", and the essay's card then handed the mouth two names).
-  const pick = (a, b) => { const m = mend(a), n = mend(b); return violations(n) < violations(m) ? n : m; };
+  const byOf = new Map();   // which reading stands for a sentence kept: "ours" or "stanza"
+  const pick = (a, b, aBy = "stanza", bBy = "ours") => { const m = mend(a), n = mend(b); return violations(n) < violations(m) ? { rows: n, by: bBy } : { rows: m, by: aBy }; };
   function rowsOf(text, o) {
     const c = cleaned(text, o), k = key(c); if (!k) return ours(text, o);
     if (cache.has(k)) { S.memory++; return cache.get(k); }
     const mem = recalled?.(c);
-    if (mem) { if (violations(mem) === 0) { S.memory++; keep(k, mem); return mem; } const mine = ours(text, o), best = pick(mem, mine); if (best !== mem) S.repaired++; S.memory++; keep(k, best); return best; }
+    if (mem) { if (violations(mem) === 0) { S.memory++; keep(k, mem); byOf.set(k, "stanza"); return mem; } const mine = ours(text, o), best = pick(mem, mine); if (best.by === "ours") S.repaired++; S.memory++; keep(k, best.rows); byOf.set(k, best.by); return best.rows; }
     const mine = ours(text, o);
     if (!wantsUp(mine) && violations(mine) === 0) { S.ours++; return mine; }                       // short enough and well formed: ours stands (not kept: it is cheap to read again)
     if (!stanza) { S.ours++; S.wouldEscalate++; return mine; }
-    try { const up = stanza(c), best = pick(up, mine); if (best !== up) S.repaired++; S.stanza++; keep(k, best); return best; } catch (e) { S.stanzaFailed++; S.ours++; return mine; }
+    try { const up = stanza(c), best = pick(up, mine); if (best.by === "ours") S.repaired++; S.stanza++; keep(k, best.rows); byOf.set(k, best.by); return best.rows; } catch (e) { S.stanzaFailed++; S.ours++; return mine; }
   }
   /** a page's sentences: ours reads each, and the long ones that are not remembered go to the neural parser in ONE batch */
   function prefetch(texts, o) {
@@ -48,5 +49,12 @@ export function layeredReader({ ours, stanza = null, stanzaPrefetch = null, reca
     const up = []; for (const t of texts) { const c = cleaned(t, o), k = key(c); if (!k || cache.has(k) || recalled?.(c)) continue; if (wantsUp(ours(t, o))) up.push(c); }
     if (up.length) { try { stanzaPrefetch(up); S.stanza += up.length; } catch { /* each is parsed when asked, and refused there */ } }
   }
-  return { rowsOf, prefetch, stats: () => ({ ...S, asked: S.memory + S.ours + S.stanza, escalateWords, kosa: { 0: S.memory, 1: S.ours, 2: S.stanza } }) };
+  // SENDING A SENTENCE BACK: the meaning level (a claim that fails its check) can ask for the other layer's reading of the same sentence. choose() sets which reading stands, so the next rowsOf
+  // returns it (through the caller's own role wrapper); current() says which stands now. A reading chosen this way is kept, so what a failed check taught is not forgotten.
+  const chosen = new Map();
+  function readingBy(text, o, by) { const c = cleaned(text, o); if (by === "ours") return mend(ours(text, o)); if (!stanza) return null; try { return mend(stanza(c)); } catch { return null; } }
+  function current(text, o) { const k = key(cleaned(text, o)); return chosen.get(k) ?? byOf.get(k) ?? "ours"; }
+  function choose(text, o, by) { const k = key(cleaned(text, o)), rows = readingBy(text, o, by); if (!rows) return false; keep(k, rows); chosen.set(k, by); byOf.set(k, by); S.sentBack++; return true; }
+  function other(text, o) { const now = current(text, o); return now === "ours" ? "stanza" : "ours"; }
+  return { rowsOf, prefetch, current, choose, other, stats: () => ({ ...S, asked: S.memory + S.ours + S.stanza, escalateWords, kosa: { 0: S.memory, 1: S.ours, 2: S.stanza } }) };
 }
