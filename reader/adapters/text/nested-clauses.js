@@ -32,7 +32,7 @@ export const CLAUSAL = Object.freeze({
 });
 const SUBJECT = new Set(["nsubj", "nsubj:pass", "csubj", "csubj:pass", "expl", "nsubj:outer"]);
 const OBJECT = new Set(["obj", "iobj", "dobj"]);
-const NEG_LEMMA = new Set(["not", "n't", "n’t", "never", "no", "none", "nobody", "nothing", "nowhere", "neither", "nor", "cannot"]);
+// clause negation is read off the parse's own UD features (Polarity=Neg / PronType=Neg), the same schema negation-read.js reads — no hand-typed word list (NO-FIXED-LISTS).
 
 const base = (d) => String(d ?? "").split(":")[0];
 
@@ -85,7 +85,9 @@ export function clausesOf(rows) {
     const whAdv = ch.find((c) => c.deprel === "advmod" && /^(when|where|while|whenever|wherever|how|why|before|after|until|since|once|as)$/i.test(c.form));
     const relPro = subj && /^(who|whom|whose|which|that)$/i.test(subj.form) ? subj : ch.find((c) => OBJECT.has(c.deprel) && /^(who|whom|whose|which|that)$/i.test(c.form)) ?? null;
     const aux = ch.filter((c) => c.deprel === "aux" || c.deprel === "aux:pass" || c.deprel === "cop").sort((a, b) => a.id - b.id);
-    const neg = [h, ...ch].some((c) => (c.deprel === "advmod" || c.deprel === "det" || c.deprel === "nsubj" || c === h || c.deprel === "advmod:neg") && NEG_LEMMA.has(String(c.lemma ?? c.form).toLowerCase())) || ch.some((c) => c.deprel === "advmod" && NEG_LEMMA.has(String(c.form).toLowerCase()));
+    const hasNegFeature = (c) => typeof c.feats === "string" && c.feats.split("|").some((f) => f === "Polarity=Neg" || f === "PronType=Neg");
+    // a discourse/vocative "No" is an answer to another turn, not this clause's negation (negation-read.js's answer-particle gap)
+    const neg = own.some((c) => hasNegFeature(c) && c.deprel !== "discourse" && c.deprel !== "vocative" && c.deprel !== "punct");
     const compl = heads.filter((c) => parentOf(c.id) === h.id && (c.deprel === "ccomp" || c.deprel === "xcomp" || c.deprel === "csubj")).map((c) => clauseOf.get(c.id));
     const depth = (() => { let d = 0, p = pid; while (p) { d++; p = parentOf(p); } return d; })();
     const predText = text([...aux, h].sort((a, b) => a.id - b.id));
