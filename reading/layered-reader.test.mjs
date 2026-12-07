@@ -112,3 +112,29 @@ test("the escalation line is learned as the start of the failing tail, and stays
   const iso = []; for (const [w, wrong] of [[10, 0], [12, 2], [14, 0]]) for (let i = 0; i < 2; i++) iso.push({ words: w, oursWrong: i < wrong });
   assert.equal(escalateWordsFrom(iso), ESCALATE_WORDS, "an isolated failure that does not reach the longest length does not move the line");
 });
+
+const record = (spec) => spec.flatMap(([words, total, wrong]) => Array.from({ length: total }, (_, i) => ({ words, oursWrong: i < wrong })));
+test("a record with no failure never moves the line, however thin some lengths are (the imagined failure is not evidence)", () => {
+  const clean = record([[1, 2, 0], ...Array.from({ length: 28 }, (_, i) => [13 + i, 3, 0])]);
+  assert.equal(escalateWordsFrom(clean), ESCALATE_WORDS, "two laughs and long sentences all read right: the line stays");
+  assert.equal(escalateWordsFrom(record([[13, 40, 1], [20, 2, 0], [30, 40, 0]])), ESCALATE_WORDS, "a rare failure below a clean long end moves nothing");
+});
+
+test("the line never rises: a raised line could not see below itself to come back", () => {
+  assert.equal(escalateWordsFrom(record([[13, 20, 0], [14, 20, 0], [40, 2, 2]])), ESCALATE_WORDS);
+  assert.equal(escalateWordsFrom(record([[5, 2, 0], [6, 2, 2], [7, 2, 2], [13, 20, 1], [30, 2, 2]]), { prior: 13 }), 13, "a gap of low failure stops the tail");
+  assert.equal(escalateWordsFrom(record([[3, 30, 0], [8, 2, 2], [9, 2, 2], [10, 2, 2]])), 8, "it still falls where real failures run to the longest length seen");
+});
+
+test("a verb has one subject whatever its kind: an ordinary and a passive subject on one verb cannot both be", () => {
+  const on = (a, b) => [{ id: 1, head: 3, deprel: a }, { id: 2, head: 3, deprel: b }, { id: 3, head: 0, deprel: "root", upos: "VERB" }];
+  for (const pair of [["nsubj", "nsubj:pass"], ["nsubj", "csubj"], ["csubj:pass", "nsubj:pass"]]) assert.equal(violations(on(...pair)), 1, pair.join(" + "));
+  for (const pair of [["nsubj", "nsubj:outer"], ["nsubj", "obj"], ["obj", "iobj"]]) assert.equal(violations(on(...pair)), 0, pair.join(" + "));
+});
+
+test("a send-back files the length by our parse, the measure the line is drawn on", () => {
+  const ourRows = [{ id: 1, head: 0, deprel: "root", upos: "VERB" }, { id: 2, head: 1, deprel: "obj" }], theirs = [{ id: 1, head: 0, deprel: "root", upos: "VERB" }, { id: 2, head: 1, deprel: "obj" }, { id: 3, head: 1, deprel: "punct" }];
+  const r = layeredReader({ ours: () => ourRows, stanza: () => theirs, escalateWords: 99 });
+  r.rowsOf("go now"); r.choose("go now", undefined, "stanza");
+  assert.equal(r.outcomes()[0].words, 2);
+});
