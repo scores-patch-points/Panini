@@ -1,0 +1,33 @@
+{
+  "schema": "MarkerPrior@1",
+  "language": "Egyptian",
+  "iso": "egy",
+  "giver": "Universal Dependencies (mechanical extraction from deprel subtypes)",
+  "built": "2026-11-29",
+  "builtBy": "extract2.py",
+  "markers": 3,
+  "sentences": 2290,
+  "case": {
+    "ꞽn": [
+      "kartṛ"
+    ],
+    "mr": [
+      "kāla"
+    ],
+    "č̣r": [
+      "kāla"
+    ]
+  },
+  "mark": {
+    "ꞽn": [
+      "kartṛ"
+    ],
+    "mr": [
+      "kāla"
+    ],
+    "č̣r": [
+      "kāla"
+    ]
+  },
+  "passiveAgent": null
+}
