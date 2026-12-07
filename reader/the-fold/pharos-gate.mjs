@@ -291,3 +291,30 @@ export function weaveFullRead(w, text, { door, pharosDir } = {}) {
   }
   if (unique.length) { if (typeof P.weaveMany === "function") P.weaveMany(h, unique); else for (const x of unique) P.weave(h, x); }
 }
+
+// THE READER'S RE-GROUNDING NOTES (Panini reading/layered-reader.mjs, loops 2 and 5): each outcome (how long a sentence was, and whether ours read it
+// wrong there) and each correction (a sentence and the neural parse that beat ours) is woven as its own kind, so a later reader re-derives the escalation
+// line from the outcomes and the trainer reads the corrections. The reader itself stays pure (no pharos); these are the write side only, and a miss never
+// fails the read (the reader still returns its rows; the deposit is additive, as every note in the log is).
+export function weaveReaderOutcome({ words, oursWrong, parser = null }) {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P) return false;
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
+  const kind = "parse_outcome", cell = "EVA·Figure";
+  if (!P.entries(h).some((e) => e.kind === "kind" && e.addr === `kind:${kind}`)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
+  P.weave(h, { cell, kind, addr: `parse_outcome:${Date.now().toString(36)}:${Math.floor(Math.random() * 46656).toString(36)}`, body: { words, oursWrong: !!oursWrong, parser } });
+  return true;
+}
+export function weaveReaderCorrection({ text, rows, parser = null }) {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P) return false;
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
+  const kind = "parse_correction", cell = "INS·Figure";
+  if (!P.entries(h).some((e) => e.kind === "kind" && e.addr === `kind:${kind}`)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
+  P.weave(h, { cell, kind, addr: `parse_correction:${N.crypto.createHash("sha256").update(String(text ?? "")).digest("hex").slice(0, 16)}`, body: { text: String(text ?? ""), rows, parser } });
+  return true;
+}
+/** the outcomes logged so far, in log order, for re-deriving the line (loop 5). No gate or no pharos: empty, and the declared default line stands. */
+export function readerOutcomes() {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P) return [];
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
+  return (P.recent?.(h, { kinds: ["parse_outcome"], limit: 10000 }) ?? []).map((e) => e?.body ?? {}).filter((b) => Number.isInteger(b.words));
+}

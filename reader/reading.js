@@ -15,7 +15,7 @@
 // the prior's) · or a lexicon organ a caller built (organs/lexicon.js::makeHyperlexicon over its own door, or makeLexicon over a giver).
 // HL_DOOR names the door (default http://127.0.0.1:11450).
 
-import { assertPharos, recordRead } from "./the-fold/pharos-gate.mjs";
+import { assertPharos, recordRead, weaveReaderOutcome, weaveReaderCorrection, readerOutcomes } from "./the-fold/pharos-gate.mjs";
 import { readToWeft, canonicalReaderOptions, canonicalDeclension, noteMissingRuling, assertPrimed } from "./the-fold/read-process.mjs";
 import { readCanonical } from "./the-fold/read-door-canonical.mjs";
 import { priorsFor, consultAliases, readDocument as readCore } from "./the-fold/read-core.mjs";
@@ -141,11 +141,16 @@ export async function rowsOfFor(stem) {
         // the layers are Panini's (the reading pipeline: reading/layered-reader.mjs), found the way the neural parser's script is, through PANINI_HOME; without it this is a refusal that says how to get it
         if (!process.env.PANINI_HOME) throw new Error("the layered reader is Panini's: set PANINI_HOME to a Panini checkout (reading/layered-reader.mjs)");
         const { pathToFileURL } = await import("node:url"), pathMod = await import("node:path");
-        const { layeredReader } = await import(pathToFileURL(pathMod.join(process.env.PANINI_HOME, "reading", "layered-reader.mjs")).href);
+        const { layeredReader, escalateWordsFrom, ESCALATE_WORDS } = await import(pathToFileURL(pathMod.join(process.env.PANINI_HOME, "reading", "layered-reader.mjs")).href);
         let st = null; try { st = await stanzaReader(); } catch { /* none configured */ }
         let cleaned = (t) => cleanText(sliceSentence(t)).text;
         if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); cleaned = (t, o = {}) => R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }).text; }
-        const L = layeredReader({ ours: p.rowsOf, stanza: st ? (c) => st(c) : null, stanzaPrefetch: st ? (xs) => st.prefetch(xs) : null, recalled: st ? st.recalled : null, cleaned });
+        // the helix closed (loops 2 and 5): the line is re-derived from the outcomes already logged (P.recent by kind), and each new outcome and correction
+        // is woven back, so the next reader starts from a higher ground. The reader stays pure: these are the write and re-derive sides, and a miss never fails the read.
+        const L = layeredReader({ ours: p.rowsOf, stanza: st ? (c) => st(c) : null, stanzaPrefetch: st ? (xs) => st.prefetch(xs) : null, recalled: st ? st.recalled : null, cleaned,
+          escalateWords: escalateWordsFrom(readerOutcomes(), { prior: ESCALATE_WORDS }),
+          onOutcome: (o) => { try { weaveReaderOutcome({ ...o, parser: st?.reader ?? null }); } catch { /* additive; a miss never blocks an answer */ } },
+          onCorrection: (c) => { try { weaveReaderCorrection({ ...c, parser: st?.reader ?? null }); } catch { /* additive; a miss never blocks an answer */ } } });
         p = { ...p, rowsOf: L.rowsOf, prefetch: L.prefetch, layered: L, by: `layered:${p.by}${st ? `+${st.reader}` : ""}` };
       }
     }
