@@ -155,11 +155,13 @@ export function weaveReferents({ text, referents, edges = [] }) {
 // KHORA_NO_LANGUAGE_LOOP=1 turns it off (the control).
 const LOOP = IS_NODE ? await import("./language-loop.mjs") : null;
 let LOOP_LOG = null;
+const holonName = () => { try { return JSON.parse(N.fs.readFileSync(N.path.join(ROOT, "holon.json"), "utf8")).name || N.path.basename(ROOT); } catch { return N.path.basename(ROOT); } };
 function hearRead(w, str, pharosDir) {
   if (!LOOP || !P || process.env.KHORA_NO_LANGUAGE_LOOP === "1") return null;
   try {
     const key = pharosDir || process.env.PHAROS || "";
-    if (LOOP_LOG?.key !== key) LOOP_LOG = { key, h: P.open("khora", { dir: pharosDir, writer: "khora" }) };
+    // read from the log leaveExpectation WRITES to (GATE.record names it after holon.json); with no PHAROS set, another name is another folder, and the loop forgot every read
+    if (LOOP_LOG?.key !== key) LOOP_LOG = { key, h: P.open(holonName(), { dir: pharosDir, writer: "khora" }) };
     const last = P.recent(LOOP_LOG.h, { kinds: ["activation"], limit: 1 })[0] ?? null;
     const from = last?.body?.shares ? { shares: last.body.shares, switches: last.body.switches ?? 0, seen: last.body.seen ?? 0, at: Date.parse(last.at), id: last.id } : null;
     const sentences = w?.sentences?.length ? w.sentences.map((x) => x.text) : [str];
