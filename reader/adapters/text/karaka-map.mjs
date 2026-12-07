@@ -13,6 +13,9 @@
 //
 // Genitive (ṣaṣṭhī) and vocative (sambodhana) are NOT kārakas — they are relations, not roles.
 //
+// THE SIX ARE PĀṆINI'S; THE OTHER THREE ARE THIS PROJECT'S. kāla (time), hetu (cause) and prayojana (purpose), listed below beside the six,
+// are an extension made here and are not kārakas in the Aṣṭādhyāyī, where hetu names the one who gets another to act (1.4.55).
+//
 // THE MAP IS DECLARED, NOT MEASURED. It is a translation between two schemes (UD and Panini),
 // not a fact inherited from either. A kāraka is a semantic role; a UD tag is a surface form.
 // The mapping is a hypothesis, falsifiable by a language where the mapping fails.
@@ -89,10 +92,16 @@ export const CASE_KARAKA = Object.freeze({
   "Voc": "vocative",   // NOT a kāraka
 });
 
-export const KARAKA_GIVER = "Panini, Aṣṭādhyāyī, ~5th century BCE (kāraka theory: semantic roles carried by surface forms; the NINE are kartṛ, karman, karaṇa, sampradāna, apādāna, adhikaraṇa, kāla, hetu, prayojana; the core six are present in all languages with clear surface signals; the extended three (kāla, hetu, prayojana) are there too but only surface as deprel subtypes in Pattern languages; genitive and vocative are relations, not roles)";
+export const KARAKA_GIVER = "Panini, Aṣṭādhyāyī, ~5th century BCE (kāraka theory: semantic roles carried by surface forms). Pāṇini's six are kartṛ, karman, karaṇa, sampradāna, apādāna, adhikaraṇa; this project adds kāla, hetu and prayojana, which are not Pāṇini's kārakas and surface only as deprel subtypes in Pattern languages; genitive and vocative are relations, not roles";
+
+// A ROLE AND A CASE ENDING ARE DIFFERENT THINGS (Pāṇini 2.3.1, anabhihite): in a passive the patient wears the nominative and the agent an
+// instrumental or genitive. Where the relation itself says the voice, it decides before the ending does.
+const VOICE_DECIDES = new Map([["nsubj:pass", "karman"], ["csubj:pass", "karman"], ["obl:agent", "kartṛ"]]);
 
 /** Given a UD row (form, upos, feats, deprel, head), return the kāraka it carries, or null. */
 export function karakaOf(row) {
+  const byVoice = VOICE_DECIDES.get(String(row.deprel ?? ""));
+  if (byVoice) return byVoice;
   // Genitive and vocative are NOT kārakas (relations, not roles). Check case first.
   const caseVal = attr(row.feats, "Case");
   if (caseVal === "Gen" || caseVal === "Voc") return null;
