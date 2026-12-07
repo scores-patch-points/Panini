@@ -296,7 +296,10 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
       const keys = [...(r.upos === "ADV" ? [`ADV|${String(r.lemma ?? "").toLowerCase()}|${head.upos}`] : []), `V|${verb}|${d}|${marker}|${kind}`, `V|${verb}|${d}|${marker}`, `${d}|${marker}|${kind}|${Case}|${r.upos}|${voice}|${head.upos}`, `${d}|${marker}|${kind}`, `${d}|${marker}|${voice}|${head.upos}`, `${b}|${marker}`, `${b}`];
       // WITTEN-BELL (as feature-place.js), general to specific: each fuller mark's counts are trusted by their number n against the T kinds they show
       let dist = null, used = [];
-      for (const k of [...keys].reverse()) { const c = roles.table[k]; if (!c) continue; used.push(k); const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length;
+      // the goal of a verb is one participant whether it is said as an indirect object or as a "to" phrase ("handed the visitor a form" / "handed a form to the visitor"): the two wordings pool their counts for that verb, so the role does not depend on which was said (found 2026-12-06 by the paraphrase test)
+      const twin = (k) => (k.startsWith("V|") ? (k.includes("|iobj|-") ? k.replace("|iobj|-", "|obl|to") : k.includes("|obl|to") ? k.replace("|obl|to", "|iobj|-") : null) : null);
+      const countsOf = (k) => { const x = roles.table[k], t = twin(k), y = t ? roles.table[t] : null; if (!x || !y) return x ?? y ?? null; const m = { ...x }; for (const [v, n] of Object.entries(y)) m[v] = (m[v] ?? 0) + n; return m; };
+      for (const k of [...keys].reverse()) { const c = countsOf(k); if (!c) continue; used.push(k); const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length;
         if (!dist) { dist = Object.fromEntries(Object.entries(c).map(([v, x]) => [v, x / n])); continue; }
         const next = {}; for (const v of new Set([...Object.keys(dist), ...Object.keys(c)])) next[v] = ((c[v] ?? 0) + T * (dist[v] ?? 0)) / (n + T); dist = next; }
       if (dist) { const [best] = Object.entries(dist).sort((p, q) => q[1] - p[1])[0]; if (best !== "defer") return { panini: best, via: `learned-role:${used.at(-1)}` }; }
