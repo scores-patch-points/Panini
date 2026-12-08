@@ -78,7 +78,7 @@ function q(c, T) { return Math.min(255, Math.max(0, Math.round(-Math.log(c / T) 
 function scriptOfStem(stem, prior) {
   const counts = {};
   for (const f of Object.keys(prior.forms || {}).slice(0, 4000)) for (const [name] of Object.entries(SCRIPT_RES)) { /* handled below */ }
-  const order = [["Han", /\p{Script=Han}/u], ["Kana", /[\p{Script=Hiragana}\p{Script=Katakana}]/u], ["Hangul", /\p{Script=Hangul}/u], ["Arabic", /\p{Script=Arabic}/u], ["Hebrew", /\p{Script=Hebrew}/u], ["Cyrillic", /\p{Script=Cyrillic}/u], ["Greek", /\p{Script=Greek}/u], ["Devanagari", /\p{Script=Devanagari}/u], ["Bengali", /\p{Script=Bengali}/u], ["Thai", /\p{Script=Thai}/u], ["Latin", /\p{Script=Latin}/u]];
+  const order = SCRIPT_RES;
   for (const f of Object.keys(prior.forms || {}).slice(0, 4000)) { for (const [name, re] of order) if (re.test(f)) { counts[name] = (counts[name] || 0) + 1; break; } }
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   return top ? top[0] : "Latin";
@@ -166,7 +166,10 @@ function groupOf(stems, script) {
   const g = decodeGroup(stems, script);
   groupCache.set(key, g); return g;
 }
-const SCRIPT_RES = [["Han", /\p{Script=Han}/u], ["Kana", /[\p{Script=Hiragana}\p{Script=Katakana}]/u], ["Hangul", /\p{Script=Hangul}/u], ["Arabic", /\p{Script=Arabic}/u], ["Hebrew", /\p{Script=Hebrew}/u], ["Cyrillic", /\p{Script=Cyrillic}/u], ["Greek", /\p{Script=Greek}/u], ["Devanagari", /\p{Script=Devanagari}/u], ["Bengali", /\p{Script=Bengali}/u], ["Thai", /\p{Script=Thai}/u], ["Latin", /\p{Script=Latin}/u]];
+const SCRIPT_RES = [["Han", /\p{Script=Han}/u], ["Kana", /[\p{Script=Hiragana}\p{Script=Katakana}]/u], ["Hangul", /\p{Script=Hangul}/u], ["Arabic", /\p{Script=Arabic}/u], ["Hebrew", /\p{Script=Hebrew}/u], ["Cyrillic", /\p{Script=Cyrillic}/u], ["Greek", /\p{Script=Greek}/u], ["Devanagari", /\p{Script=Devanagari}/u], ["Bengali", /\p{Script=Bengali}/u], ["Thai", /\p{Script=Thai}/u],
+  // every other script SINGLE names: without a row its letters were counted as Latin and the one-owner rule below never ran (2026-12-07: Tamil, Telugu, Georgian read as "Latin")
+  ...Object.keys(SINGLE).filter((s) => !["Hangul", "Hebrew", "Greek", "Thai", "Bengali"].includes(s)).map((s) => [s, new RegExp(`\\p{Script=${s}}`, "u")]),
+  ["Latin", /\p{Script=Latin}/u]];
 const LETTER = /\p{L}/u, MARKR = /\p{M}/u;
 function runsOf(text) {
   const s = String(text ?? "").normalize("NFC").toLowerCase();
@@ -216,7 +219,7 @@ export function identifyLanguage(text, { stems = availableStems(), language = nu
     // priors allow; every other single-script language is unchanged.
     const lang = script === "Greek" && stems.includes("grc") && stems.includes(SINGLE.Greek)
       ? ancientGreekOf(text, stems)
-      : (stems.includes(SINGLE[script]) ? SINGLE[script] : null);
+      : (stems.includes(SINGLE[script]) || (script !== "Greek" && availableStems({ pin: null }).includes(SINGLE[script])) ? SINGLE[script] : null);
     if (lang) return { language: lang, script, confident: true, hits: 1, margin: Infinity, second: lang === "grc" && stems.includes("ell") ? "ell" : null, fit: 1, ...(script === "Greek" ? { register: lang === "grc" ? "ancient" : "modern" } : {}) };
     return { language: null, script, confident: false, hits: 0, margin: 0, gap: "no prior on disk for this script (" + script + ")" };
   }
