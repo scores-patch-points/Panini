@@ -346,6 +346,18 @@ const codeOf = (lang) => {
 };
 const findCodecFile = (dirs, pred) => { for (const d of dirs) { try { const f = readdirSync(d).find(pred); if (f) return join(d, f); } catch { /* an absent dir holds nothing */ } } return null; };
 const _codecManifests = new Map();
+/** heldCodecs() → every code this machine can read: a parser AND a tokenizer in one of the codec directories */
+export function heldCodecs({ priors, shipped, cache = codecCache() } = {}) {
+  const parsers = new Set(), tokenizers = new Set();
+  for (const d of dirsOf({ priors, shipped, cache })) {
+    let names = []; try { names = readdirSync(d); } catch { continue; }
+    for (const f of names) {
+      if (f.startsWith("ud-parser-") && f.endsWith(".json.gz")) parsers.add(f.slice("ud-parser-".length).split("-")[0]);
+      else if (f.startsWith("ud-tokenizer-") && f.endsWith(".json.gz")) tokenizers.add(f.slice("ud-tokenizer-".length, -".json.gz".length));
+    }
+  }
+  return [...parsers].filter((c) => tokenizers.has(c)).sort();
+}
 /** codecStatus(lang) → what this machine holds for the language's codec, which file is missing, and where its source is when it is pointed at
  *  (never fetched here). Held means it can read: a parser AND a tokenizer. */
 export function codecStatus(lang, { priors, shipped, cache = codecCache() } = {}) {
