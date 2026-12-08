@@ -410,6 +410,9 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
   g.setFeatPlace = (table) => { model.featPlace = table; };   // for experiments that compare tables (Panini hypercube/transfer.mjs): null reads without one
+  // WHICH WORDS DENY, by this codec's own treebank: the negative feature its lexicon files a form under, per word class, or null. For rows another parser
+  // made without the mark (the neural English reader leaves "never" and "nowhere" unmarked). A giver's annotation, never a word list.
+  g.negatorMark = (form, upos) => model.lexicon?.form?.[`${String(form ?? "").toLowerCase()}|${upos}`]?.split("\t")[1]?.split("|").find((f) => f === "Polarity=Neg" || f === "PronType=Neg") ?? null;
   // what this reading does without, each a typed gap: an input the parser was TRAINED with and is not held (it still parses, worse), and an
   // unfiled pack. An absent morphology prior is read-core.mjs's own gap (no_morphology), not repeated here
   g.gaps = Object.freeze([
