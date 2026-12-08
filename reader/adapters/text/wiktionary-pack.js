@@ -12,6 +12,7 @@
 //   localLexicon(lang)  → makeLexicon({ ask }) over the pack, with .gap when there is none
 
 import fs from "node:fs";
+import { execFile } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -30,6 +31,23 @@ export function packPath() {
   return best ? path.join(PACK_DIR, best[0]) : null;
 }
 
+// THE STANDARD (owner 2026-12-07): a machine without the pack downloads it from Zenodotus's release, once (the repo's own installer: resumes, verifies sha256).
+// Not under node --test, not when WIKTIONARY_PACK names a file, not when WIKTIONARY_NO_FETCH=1: then a missing pack stays the typed gap it was.
+let fetching = null;
+export async function ensurePack() {
+  const have = packPath();
+  if (have && fs.existsSync(have)) return have;
+  if (process.env.WIKTIONARY_PACK || process.env.WIKTIONARY_NO_FETCH === "1" || process.env.NODE_TEST_CONTEXT) return null;
+  fetching ??= new Promise((done) => {
+    console.error("no Wiktionary pack here: downloading it from Zenodotus's release (192 MB, once)");
+    execFile(process.execPath, [path.join(HERE, "..", "..", "..", "scripts", "wiktionary", "fetch-wiktionary-slim.mjs")], (e, _out, err) => {
+      if (e) { console.error(`Wiktionary pack not installed: ${String(err).slice(-200)}`); fetching = null; }
+      done(e ? null : packPath());
+    });
+  });
+  return fetching;
+}
+
 export function readerPath() {
   if (process.env.WIKTIONARY_READER) return process.env.WIKTIONARY_READER;
   // native/adapters/text → the repository → the workspace root, beside it Zenodotus
@@ -41,6 +59,7 @@ let dict = null; // null: not tried · false: absent · Dictionary
 let gap = null;
 async function dictionary() {
   if (dict !== null) return dict || null;
+  await ensurePack();
   const pack = packPath(), reader = readerPath();
   if (!pack || !fs.existsSync(pack)) { dict = false; gap = "no Wiktionary pack on this machine"; return null; }
   if (!reader || !fs.existsSync(reader)) { dict = false; gap = "the pack reader (Zenodotus scripts/wiktionary/lookup.mjs) is not beside this repository"; return null; }
