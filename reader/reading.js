@@ -204,13 +204,30 @@ export async function rowsOfWithPaniniRoles(stem, { wiktionary = true } = {}) {
  *  it is a script no prior holds or the identifier did not decide). `candidate` is the identifier's weak guess when it did not stand ("it might be Welsh"): for the words of the reply, never an assertion.
  *  per message, never per thread (a thread can code-switch). `thread` is the thread's language, used only when the message has nothing in it to read; `known` is the names the thread was
  *  told (the notebook), handed to the English recaser. rowsOf(text) from rowsOfFor("eng") is unchanged, for callers that have already decided the language. */
-export async function readerFor(text, { thread = null, known = null } = {}) {
-  const { classifyWord } = await import("./adapters/text/wordclass.js"), { identifyLanguage } = await import("./the-fold/langid.mjs");
+/** placeLanguage(text, { thread }) → what language a message is in, without loading any parser: the identifier, then the same identifier with every held codec among its candidates */
+export async function placeLanguage(text, { thread = null } = {}) {
+  const { classifyWord } = await import("./adapters/text/wordclass.js"), { identifyLanguage, availableStems } = await import("./the-fold/langid.mjs");
   const { languageOf } = await import("./adapters/text/language-gate.mjs"), { givenNames } = await import("./adapters/text/recase.mjs");
   const pr = priorsFor("eng"), names = givenNames();
   const countOf = (w) => { const c = classifyWord(w, { posPrior: pr.posPrior }); return c?.found ? c.total : 0; };
   const lexicons = new Map(), knownIn = (w, stem) => { if (!lexicons.has(stem)) { let p = null; try { p = priorsFor(stem)?.posPrior ?? null; } catch { /* no prior for that stem: null says so */ } lexicons.set(stem, p); } const p = lexicons.get(stem); if (!p) return null; const c = classifyWord(w, { posPrior: p }); return c?.found ? c.total : 0; };
-  const lang = languageOf(text, { thread, countOf, knownIn, isName: (w) => !!names?.has(w), identify: (t, o) => identifyLanguage(t, o) });
+  let lang = languageOf(text, { thread, countOf, knownIn, isName: (w) => !!names?.has(w), identify: (t, o) => identifyLanguage(t, o) });
+  // A LANGUAGE WITH A READER THAT THE IDENTIFIER WAS NOT MEASURED ON (2026-12-07). Its candidates are pinned (langid-stems.json), so Icelandic, Tagalog and others with a codec here were "undecided" and never read.
+  // Only when the pinned ask places nothing: ask again with the held codecs added, and take the answer only if the identifier is confident AND more of the words are known to that language's prior than to English's.
+  if (!lang.language) {
+    const { heldCodecs } = await import("./adapters/text/grammar-ud.js"), held = new Set(heldCodecs()), pinned = new Set(availableStems()), more = availableStems({ pin: null }).filter((s) => held.has(s) && !pinned.has(s));
+    const wide = more.length ? identifyLanguage(text, { stems: [...pinned, ...more] }) : null;
+    if (wide?.confident && more.includes(wide.language)) {
+      const words = String(text).toLowerCase().match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];   // regex-ok: runs of letters in any script; no language is assumed
+      const there = words.filter((w) => knownIn(w, wide.language) > 0).length, here = words.filter((w) => countOf(w) > 0).length;
+      if (there > here) lang = { ...lang, language: wide.language, evidence: "detector-wide", detail: `placed only when the held codecs were added to the identifier's candidates (${there} of ${words.length} words known to ${wide.language}, ${here} to English)` };
+    }
+  }
+  return lang;
+}
+
+export async function readerFor(text, { thread = null, known = null } = {}) {
+  const lang = await placeLanguage(text, { thread });
   const gapEvidence = lang.evidence === "script" ? "script" : "detector";
   if (!lang.language) return { rows: [], language: null, evidence: lang.evidence, gap: { gap: "no_language", language: null, evidence: gapEvidence, detail: lang.detail, ...(lang.candidate ? { candidate: lang.candidate } : {}), readable: lang.readable, knownToEnglish: lang.knownToEnglish } };
   const p = await rowsOfFor(lang.language);
