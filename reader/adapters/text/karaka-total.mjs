@@ -91,7 +91,9 @@ export const UD_RELATIONS = Object.freeze({
 
 /** UD subtypes that decide a role outright (consistent with karaka-map.mjs KARAKA_MAP; passive subject corrected). */
 export const UD_SUBTYPES = Object.freeze({
-  "nsubj:pass": "karman", "csubj:pass": "karman", "nsubj:outer": "kartṛ",
+  "nsubj:pass": "karman", "csubj:pass": "karman",
+  // the subject of an outer clause ("MY HOPE was to get the facts") is set beside the whole clause: it does nothing in it
+  "nsubj:outer": "samānādhikaraṇa", "csubj:outer": "samānādhikaraṇa",
   "obl:agent": "kartṛ", "obl:patient": "karman", "obl:instr": "karaṇa", "obl:benef": "sampradāna",
   "obl:from": "apādāna", "obl:source": "apādāna", "obl:loc": "adhikaraṇa", "obl:lmod": "adhikaraṇa",
   "obl:tmod": "kāla", "nmod:tmod": "kāla", "advcl:tcl": "kāla",
@@ -282,6 +284,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     const b = baseOf(d);
     if (!d) return { panini: "aniścita", via: "no_deprel" };
     if (b === "conj") return null; // inherits after the first pass
+    if (d === "nsubj:outer" || d === "csubj:outer") return { panini: UD_SUBTYPES[d], via: "deprel-subtype" };   // before voice: an outer subject of a passive clause is not its done-to either
     // 1b. the learned table, for an argument of a predicate (an active subject stays Pāṇini's kartṛ)
     // an argument of a predicate (what the table was learned on). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names an action (otherwise ṣaṣṭhī between nominals is sambandha)
     const subj = b === "nsubj" || b === "csubj", nominal = ["NOUN", "PROPN", "PRON"].includes(byId.get(r.head)?.upos);
@@ -355,8 +358,20 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     return { panini: "aniścita", via: `relation_unknown:${d}` };
   };
 
+  // A DATE ("May 12", "12 June"): a number with a proper noun beside it that the noun-kinds prior files as time. It says WHEN, whatever marker it takes: "set for May 12" is not set for a person,
+  // and "May" is part of the date, not its doer (found 2026-12-07: "When is the hearing?" had nothing to answer from). Proper nouns only: "lease" is filed as time too.
+  const dayName = (x) => x?.upos === "PROPN" && isTimeNoun(x, stem);
+  const part = (c) => ["nmod", "compound", "flat", "nummod"].includes(baseOf(c.deprel));
+  const dateHead = (x) => !!x && ((x.upos === "NUM" && childrenOf(x.id).some((c) => part(c) && dayName(c))) || (dayName(x) && childrenOf(x.id).some((c) => part(c) && c.upos === "NUM")));
+  const timed = (x) => dateHead(x) || dayName(x);
+
   const label = new Map();
-  for (const r of rows) { const x = decide(r); if (x) label.set(r.id, x); }
+  for (const r of rows) {
+    const h = byId.get(r.head);
+    if (part(r) && dateHead(h)) { label.set(r.id, { panini: "samāsa", via: "date-part" }); continue; }
+    if (dateHead(r) && baseOf(r.deprel) === "obl") { label.set(r.id, { panini: "kāla", via: "date" }); continue; }
+    const x = decide(r); if (x) label.set(r.id, x);
+  }
   // 1. conj inherits from its first conjunct (chains resolve in a few passes; a cycle or a broken head is undetermined)
   for (let pass = 0; pass < rows.length && label.size < rows.length; pass++) {
     for (const r of rows) {
@@ -370,6 +385,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   return rows.map((r) => {
     const x = label.get(r.id) ?? { panini: "aniścita", via: "conj:unresolved" };
     const out = { ...r, panini: x.panini, karaka: KARAKAS.includes(x.panini) ? x.panini : null, karakaVia: x.via };
+    if (timed(r)) out.temporal = true; else delete out.temporal;
+    // a predicate said with "be" and a marker the language's table reads as a locus ("is IN Paris") names a place
+    if (childrenOf(r.id).some((c) => c.deprel === "cop") && table && markersOf(r).some((m) => (table.case[m.phrase] ?? table.case[m.head])?.[0] === "adhikaraṇa")) out.spatial = true; else delete out.spatial;
     if (x.sort) out.karakaSort = x.sort; else delete out.karakaSort;
     if (x.contested && x.contested.length) out.karakaContested = x.contested;
     else delete out.karakaContested;
