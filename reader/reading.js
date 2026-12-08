@@ -60,11 +60,12 @@ async function aliasesFor(text, { language, lexicon }) {
 // reads without. The hook is what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
 const parsers = new Map();
 /** Panini's warm Stanza parser (scripts/rows-from.mjs), its parses remembered in the log. The parser's working files hold the text in the plain, so they live in a private temporary folder and are removed after each read. */
-async function stanzaReader() {
+async function stanzaReader(codec = null) {
   const need = ["PANINI_HOME", "STANZA_PYTHON", "STANZA_MODELS", "PHAROS_REPO"].filter((k) => !process.env[k]);
   if (need.length) throw new Error(`the English reader is Stanza: set ${need.join(", ")}`);
   const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path"), { pathToFileURL } = await import("node:url");
   const R = await import(pathToFileURL(path.join(process.env.PANINI_HOME, "scripts", "rows-from.mjs")).href);
+  const { denying } = await import("./adapters/text/negators.mjs"), { byForm } = await import("./adapters/text/verb-forms.mjs");
   const log = process.env.READER_MEMORY ?? (process.env.CHAT_PHAROS_DIR ? path.join(process.env.CHAT_PHAROS_DIR, "who", "memory") : null);
   const memory = log ? await R.parseMemory({ pharosRepo: process.env.PHAROS_REPO, dir: log }) : null;
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "fold-parse-")); process.on("exit", () => fs.rmSync(work, { recursive: true, force: true }));
@@ -74,7 +75,9 @@ async function stanzaReader() {
     if (!had.has(t)) { try { had.set(t, st.parse(t)); } finally { fs.rmSync(work, { recursive: true, force: true }); } }
     // Stanza hangs some first names on the surname as a title (UD nmod:desc: "Sigma Quill"). A proper noun there is part of the name, written as the rest of
     // the chat knows name parts (compound). A common noun there ("king Leopold") stays a title.
-    return had.get(t).map((x) => ({ ...x, ...(x.deprel === "nmod:desc" && x.upos === "PROPN" ? { deprel: "compound" } : {}) }));
+    // and two things it leaves wrong that the chat's reasoning stands on, put right HERE so every reader of the rows sees the same words: a negator left
+    // unmarked (negators.mjs) and a past form filed under another verb (verb-forms.mjs).
+    return had.get(t).map((x) => byForm(denying({ ...x, ...(x.deprel === "nmod:desc" && x.upos === "PROPN" ? { deprel: "compound" } : {}) }, codec)));
   };
   // a page's sentences are parsed in one go: measured 2026-12-05 on 30 sentences, 5.9 s one at a time against 1.0 s together
   read.prefetch = (texts) => { try { st.prefetch(texts.map((t) => String(t ?? "")).filter((t) => t.trim())); } finally { fs.rmSync(work, { recursive: true, force: true }); } };
@@ -127,7 +130,7 @@ export async function rowsOfFor(stem) {
       // "He regretted it." was never read as stated (measured against gold, another session 2026-12-05: false passive 7% and 15% against 0.4% and 1.2%). Asked for and not
       // had is a refusal: there is no fall back to the weaker reader.
       if (stem === "eng" && process.env.FOLD_READER === "stanza") {
-        const st = await stanzaReader();
+        const st = await stanzaReader(g);
         let rows2 = (t) => st(cleanText(sliceSentence(t)).text);
         if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); rows2 = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(st(c.text), c.changes, c.candidates); }; }
         // the same cleaning (and recasing) as a single read, so what is prefetched is what is asked for
@@ -142,7 +145,7 @@ export async function rowsOfFor(stem) {
         if (!process.env.PANINI_HOME) throw new Error("the layered reader is Panini's: set PANINI_HOME to a Panini checkout (reading/layered-reader.mjs)");
         const { pathToFileURL } = await import("node:url"), pathMod = await import("node:path");
         const { layeredReader, escalateWordsFrom, ESCALATE_WORDS } = await import(pathToFileURL(pathMod.join(process.env.PANINI_HOME, "reading", "layered-reader.mjs")).href);
-        let st = null; try { st = await stanzaReader(); } catch { /* none configured */ }
+        let st = null; try { st = await stanzaReader(g); } catch { /* none configured */ }
         let cleaned = (t) => cleanText(sliceSentence(t)).text;
         if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); cleaned = (t, o = {}) => R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }).text; }
         // the helix closed (loops 2 and 5): the line is re-derived from the outcomes already logged (P.recent by kind), and each new outcome and correction
