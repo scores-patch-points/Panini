@@ -7,7 +7,7 @@
   "reader/the-fold/language-names.data.js": "a2acaaf1f6c5652c4246584800d3cebca0bb7d144a7da6fcf6b1516c9e77dbd2",
   "reader/the-fold/prior-source.mjs": "d1fe86528b99be7d69546db5c59bd235791249397eff7ac1fe3551fc97aeedfd",
   "reader/priors-shipped/frame-san.json": "a77aa7301bd35fca3af3bb61b8ed32aa20590f1d38eadc7aa1074731fc5d83c0",
-  "reader/adapters/text/karaka-total.mjs": "1ef904d355c4db03c770b8af00a2e2dc49acd373b796506e30c5dc6306c56a6e",
+  "reader/adapters/text/karaka-total.mjs": "6f986e39620578e420fcddba6313989c2416d2d3f5de04a8539f96a77a488826",
   "reader/priors-shipped/language-aliases.json": "5fbdb5aeed301654f7a4e3f2a059e0b6f7b8491ef8ce5909aea2ecad1f4e6859",
   "reader/priors-shipped/truecase-eng.json": "5c5ded4aaeae23222924a222cdda510233f547b17e9fb86db6fddf49ccfd4b7e",
   "reader/adapters/text/panini-roles.mjs": "216e1f081cf086adb78e891516ab7a085e160c5f89c44ff4440dd879058fcba1",
