@@ -5,14 +5,14 @@
 
 [HOW-WE-READ.md](HOW-WE-READ.md) says how a text is read. Every read is written to the instance's pharos log.
 
-**Not all of it is here yet.** The parser, role labelling, the holograph tree, referent tracking and the front door are still in Zenodotus `native/`. [MOVE-PLAN.md](MOVE-PLAN.md) (not started) moves 29 of those files and leaves the door behind; the owner has since ruled (2026-12-07) that the whole reader moves, the door included.
+**Not all of it is here yet.** The parser, grammar loader, role labelling and clauses are in [reader/](reader/README.md), stage 1 of [MOVE-PLAN.md](MOVE-PLAN.md). The holograph tree, referent tracking, claim cutting and the front door are still in Zenodotus `native/`.
 
 **What is here today**
 - The reader's instructions, and the canon for laying a read out by layer (`reading/layers.mjs`, `reading/read.mjs`).
 - The layered reader, which chooses which parser reads a sentence (`reading/layered-reader.mjs`).
 - Per-language grammar tables learned from treebanks: which verbal features a word takes **in its place in the parse** (VerbForm, Mood, Tense, Voice, Aspect), so a plain past tense is read as a finite verb and not as a participle. Built from each language's own treebank train file (`scripts/build-featctx.mjs` → `tables/ud-featctx-<code>.json.gz`) and published only where the treebank's licence allows (`scripts/release-featctx.mjs` → `MANIFEST.json` with sha256).
 
-Until the move, Zenodotus (`native/adapters/text/feature-place.js`, called from `ud-parser.js`) loads a table from its priors dirs, `$FOLD_FEATCTX_DIR`, or fetches it once from `$FOLD_FEATCTX_URL` into its codec cache, checking the sha256. No table: the language is read as before, and that is a typed gap.
+The reader (`reader/adapters/text/feature-place.js`, called from `ud-parser.js`) loads a table from its priors dirs, `$FOLD_FEATCTX_DIR`, or fetches it once from `$FOLD_FEATCTX_URL` into its codec cache, checking the sha256. No table: the language is read as before, and that is a typed gap.
 
 ## Start here
 [REGISTER.md](REGISTER.md): what was tried, what stands, the dead ends, and how to resume. Read it before building anything.
