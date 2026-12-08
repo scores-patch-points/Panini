@@ -186,6 +186,7 @@ export async function rowsOfWithPaniniRoles(stem, { wiktionary = true } = {}) {
   // the Wiktionary fallback for a noun WordNet misses (panini-wikt.mjs); a pack that is not here is a typed gap beside the read, the labeller still runs on WordNet
   let nounFallback = null;
   if (wiktionary) {
+    await (await import("./adapters/text/wiktionary-pack.js")).ensurePack();   // the standard: the pack is downloaded where it is missing
     const { wiktionaryNounFallback } = await import("./adapters/text/panini-wikt.mjs"), nouns = paniniPriors().nouns;
     const wf = wiktionaryNounFallback({ rowsOf: (g) => p.rowsOf(g), nounClassOf: (w) => nounClassOfLemma(w, nouns) });
     nounFallback = wf.fn; if (wf.gap) q.paniniWiktGap = wf.gap;
