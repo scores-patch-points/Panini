@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from 
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
+import { invertedCondition } from "./inverted-condition.js";
 import { homedir } from "node:os";
 import { stemOf, iso1Of } from "../../the-fold/language-grammar.js";
 import { analyse, analyseK, loadModel, openModelFile, loadLexiconFile, loadClustersFile, readJsonMaybeGz } from "./ud-parser.js";
@@ -211,7 +212,7 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
       const inClause = (r) => { let x = r; for (let i = 0; i < 4 && x; i++) { if (x.head === v.id) return true; if (/^(acl|acl:relcl|advcl|ccomp|conj)$/.test(x.deprel)) return false; x = byId(x.head); } return false; };
       const agent = rows.find((r) => /^(obl|obl:agent|nmod)$/.test(r.deprel) && inClause(r) && (r.deprel === "obl:agent" || hasCase(rows, r, L.agent)));
       const tense = tenseOf([v, ...auxes, ...shared, ...(carrier ? [carrier, ...kidsOf(rows, carrier.id).filter((k) => /^aux/.test(k.deprel))] : [])]);
-      const asserted = !reported(v) && ![v, ...auxes, ...shared, ...(carrier ? [carrier] : [])].some(hedged);
+      const asserted = !reported(v) && ![v, ...auxes, ...shared, ...(carrier ? [carrier] : [])].some(hedged) && !(L === PACKS.en && invertedCondition(v.id, rows));
       const discourse = (k) => L.discourse.has(spanOf(rows, k.id).map(low).join("_"));
       const than = (k) => hasCase(rows, k, L.than);
       const obls = ks.filter((k) => /^(obl|obl:tmod|obl:npmod|obl:unmarked|obl:arg|nmod|advcl)$/.test(k.deprel) && k !== agent && k !== kind && !discourse(k) && (k.deprel !== "advcl" || than(k)))
