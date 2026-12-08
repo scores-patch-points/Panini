@@ -1,7 +1,7 @@
 # Plan: move the reader into Panini
 
 ## Status, 2026-12-07: approved; stage 1 proposed
-The owner has since ruled that the whole reader moves here and that Zenodotus is only a library. That replaces "Scope of this move: the 29" below; those files (30 on today's main) are stage 1.
+The owner has since ruled that the whole reader moves here and that Zenodotus is only a library. That replaces "Scope of this move: the 29" below; those files (31 on today's main) are stage 1.
 - **Stage 1:** the closed set, with its history, tests and the releasable part of `priors-shipped/`. On fixed inputs its output is byte-identical before and after.
 - **Stage 2:** everything else the reader needs: the door `reading.js`, referent tracking, the tree, claim cutting (with janus' clause cutter), the baseline and the reading documents.
 - **Licence:** data whose source forbids commercial use, or is not established, is not copied here, in the tree or in history. It stays in Zenodotus `derived-priors/reader-held-back/`.
