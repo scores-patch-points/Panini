@@ -1,5 +1,13 @@
-# Plan: move the reader into Panini (not started)
+# Plan: move the reader into Panini
 
+## Status, 2026-12-07: approved; stage 1 proposed
+The owner has since ruled that the whole reader moves here and that Zenodotus is only a library. That replaces "Scope of this move: the 29" below; those files (30 on today's main) are stage 1.
+- **Stage 1:** the closed set, with its history, tests and the releasable part of `priors-shipped/`. On fixed inputs its output is byte-identical before and after.
+- **Stage 2:** everything else the reader needs: the door `reading.js`, referent tracking, the tree, claim cutting (with janus' clause cutter), the baseline and the reading documents.
+- **Licence:** data whose source forbids commercial use, or is not established, is not copied here, in the tree or in history. It stays in Zenodotus `derived-priors/reader-held-back/`.
+- **The log:** writing every read to the instance's pharos log is its own change, after the move.
+
+## The plan as first written (2026-12-02)
 Asked by the owner, 2026-12-02 ("Yes, plan the move"). Earlier rulings it follows: Panini is to be the reading pipeline (2026-12-01); one reading path, even if it reads worse (2026-12-01). Nothing here is done.
 
 Measured on Zenodotus branch `feature-place-tables` at cd980f61 (6 commits ahead of `main`, 4 behind; main at afe41f8a). Counts are from static and literal-string imports in tracked `.js`/`.mjs` files; an import built at run time would be missed.

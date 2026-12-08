@@ -1,0 +1,17 @@
+{
+ "schema": "ReadingBaseline@1",
+ "about": "The reading-critical files held in Panini. A change re-records this (record.mjs --note) in the same commit; reader/tests/reading-baseline.test.mjs fails otherwise.",
+ "files": {
+  "reader/the-fold/language-grammar.js": "f1daca89877115065f7da24896a76e58cd51fadbdb89776e7a77e186ec5d1131",
+  "reader/the-fold/language-names.js": "cff0de2097bc1279ccd16f506957ae2c963afe86273aa148b845b2fe81ff8522",
+  "reader/the-fold/language-names.data.js": "a2acaaf1f6c5652c4246584800d3cebca0bb7d144a7da6fcf6b1516c9e77dbd2",
+  "reader/the-fold/prior-source.mjs": "d1fe86528b99be7d69546db5c59bd235791249397eff7ac1fe3551fc97aeedfd",
+  "reader/priors-shipped/frame-san.json": "a77aa7301bd35fca3af3bb61b8ed32aa20590f1d38eadc7aa1074731fc5d83c0",
+  "reader/adapters/text/karaka-total.mjs": "1ef904d355c4db03c770b8af00a2e2dc49acd373b796506e30c5dc6306c56a6e",
+  "reader/priors-shipped/language-aliases.json": "5fbdb5aeed301654f7a4e3f2a059e0b6f7b8491ef8ce5909aea2ecad1f4e6859",
+  "reader/priors-shipped/truecase-eng.json": "5c5ded4aaeae23222924a222cdda510233f547b17e9fb86db6fddf49ccfd4b7e",
+  "reader/adapters/text/panini-roles.mjs": "216e1f081cf086adb78e891516ab7a085e160c5f89c44ff4440dd879058fcba1",
+  "reader/priors-shipped/noun-class-en.json": "a356da32991fd1e745082d197629d103330baf45874363d51aedde0d25390c15"
+ },
+ "recorded": "2026-12-08"
+}

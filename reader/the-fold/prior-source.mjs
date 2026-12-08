@@ -43,7 +43,10 @@ function nodeHome() {
   const also = !process.env.KHORA_PRIORS_DIR && dir !== vendored && fs.existsSync(vendored) && fs.realpathSync(vendored) !== fs.realpathSync(dir) ? vendored : null;
   // priors khora itself SHIPS (derived by a script in this repo from a received treebank, with its giver and licence in the file): native/priors-shipped, read last, for a name no other home holds
   const shipped = path.join(here, "..", "priors-shipped");
-  return { kind: "fs", dir, also, shipped: fs.existsSync(shipped) ? shipped : null, base: null, root, janus: path.join(root, "janus") };
+  // priors this repo does not ship, because their source forbids commercial use or is not established: the library holds them (Zenodotus derived-priors/reader-held-back),
+  // beside this repo or at FOLD_LIBRARY, read last. Without it each is the caller's typed gap.
+  const library = path.join(process.env.FOLD_LIBRARY || path.join(root, "Zenodotus"), "derived-priors", "reader-held-back");
+  return { kind: "fs", dir, also, shipped: fs.existsSync(shipped) ? shipped : null, library: fs.existsSync(library) ? library : null, base: null, root, janus: path.join(root, "janus") };
 }
 
 const HOME = IS_NODE ? nodeHome() : { kind: "fetch", dir: null, base: new URL("../priors/", import.meta.url).href, root: null, janus: null };
@@ -58,8 +61,8 @@ export function readJsonAt(dir, name) {
 const LISTED = new Map();
 const listAt = (dir) => { try { if (!dir) return []; const m = fs.statSync(dir).mtimeMs, c = LISTED.get(dir); if (c && c.m === m) return c.names; const names = fs.readdirSync(dir); LISTED.set(dir, { m, names }); return names; } catch { return []; } };
 const fsSource = () => ({
-  read: (name) => readJsonAt(HOME.dir, name) ?? (HOME.also ? readJsonAt(HOME.also, name) : null) ?? (HOME.shipped ? readJsonAt(HOME.shipped, name) : null),
-  list: () => [...new Set([...listAt(HOME.dir), ...listAt(HOME.also), ...listAt(HOME.shipped)])],
+  read: (name) => readJsonAt(HOME.dir, name) ?? (HOME.also ? readJsonAt(HOME.also, name) : null) ?? (HOME.shipped ? readJsonAt(HOME.shipped, name) : null) ?? (HOME.library ? readJsonAt(HOME.library, name) : null),
+  list: () => [...new Set([...listAt(HOME.dir), ...listAt(HOME.also), ...listAt(HOME.shipped), ...listAt(HOME.library)])],
 });
 
 // the page's source: what was fetched, by name; a read of anything else is a recorded miss
@@ -120,7 +123,7 @@ const refuse = (need, looked, how) => {
   try { sink?.({ code: e.code, need, looked, how }); } catch { /* a failing sink must not hide the refusal */ }
   return e;
 };
-const homesList = () => [HOME.dir, HOME.also, HOME.shipped].filter(Boolean);
+const homesList = () => [HOME.dir, HOME.also, HOME.shipped, HOME.library].filter(Boolean);
 /** needPrior(name, { how }) -> the prior, or throws PRIOR_MISSING naming the file, every place looked, and how to get it. priorJson stays the soft read (null = a typed gap the caller keeps). */
 export function needPrior(name, { how = HOW.priors } = {}) {
   const v = priorJson(name); if (v != null) return v;
