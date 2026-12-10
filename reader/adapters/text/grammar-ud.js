@@ -18,7 +18,7 @@ import { analyse, analyseK, loadModel, openModelFile, loadLexiconFile, loadClust
 import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
-import { PACKS } from "./grammar-packs.js";
+import { PACKS, YEAR_SHAPE } from "./grammar-packs.js";
 import { PRIORS_HOME, featctxDirs } from "../../the-fold/prior-source.mjs";
 
 const feat = (r, k) => new RegExp(`(^|\\|)${k}(\\||$)`).test(r?.feats ?? "");
@@ -141,7 +141,7 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     if (i < w.length - 1 && ordinal(w[i])) i++;
     if (i < w.length - 1 && L.months.has(w[i])) i++;
     if (i < w.length - 1 && ordinal(w[i])) i++;
-    return i === w.length - 1 && /^(1\d{3}|2[01]\d{2})$/.test(w[i]) ? w[i] : null;
+    return i === w.length - 1 && YEAR_SHAPE.test(w[i]) ? w[i] : null;
   }
   const yearsOf = (texts) => { const ys = [...new Set(texts.map(pointYear).filter(Boolean))].sort(); return ys.length ? ys : null; };
 
