@@ -15,6 +15,10 @@ const LEN = (f) => ["length", f], MASS = (f) => ["mass", f], TIME = (f) => ["tim
 // recipient stays as the grammar read it (never a guessed label), and a Case=Dat word with no adposition is written "dat".
 export const RECIPIENT = Object.freeze({ en: "to", es: "a", fr: "à", ja: "に" });
 
+/** the shape of a year the reader uses (1000-2199): one expression, shared by grammar-ud.js's pointYear and by date-marks.js so the two cannot drift apart. It lives here, beside the
+ *  months, because this file imports nothing and so stays safe to load in a page; grammar-ud.js does not. */
+export const YEAR_SHAPE = /^(1\d{3}|2[01]\d{2})$/;
+
 export const PACKS = {
   // ENGLISH (giver: the closed classes any reference grammar of English lists, e.g. CGEL; unit factors: the SI and US customary definitions).
   // Moved from the retired grammar-en.js on 2026-11-30, as data. The fields below the numbers are READING CONVENTIONS English asks of the
