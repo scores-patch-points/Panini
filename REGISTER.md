@@ -711,3 +711,18 @@ Same method. French-GSD is not on disk and French-FTB's text is blanked, so Port
 - P1 (phrase smell beats wordnet) FAILED in both. P2 (at least 36 and beats always-neither) FAILED. P3 (finds half of "neither") held. P4 (beats noun smell) held.
 - The Spanish win does not generalize. Where most phrases are neither (47 and 43 of 60, against 34 in the Spanish draw), the cautious wordnet is hard to beat.
 - Averages stood on less here (105 and 131 phrases a kind, 175 in Spanish); whether that is the cause was not tested.
+
+## A clause under "shall" can be claimed by janus too (2026-12-14; EXPLORATORY; branch claude/helper-mood, with janus claude/helper-mood)
+
+janus asserted a clause only with Mood=Ind, and the English treebanks write no mood on any modal, so nothing under "shall", "must", "will" was ever asserted: none could be matched or contradicted. `grammar-ud` already asserted them and held back the pack's hedges ("may might could would"). `reading/helper-mood.mjs` counts the helpers that never carry a mood (60 languages write the indicative; 5 have one: eng mar pcm sin tat; only eng has a pack) and marks each from the pack; `tables/helper-mood.json`; janus reads it and asserts under a non-hedge. The count uses the treebanks that regenerate `mood-marking.json` byte for byte.
+
+Stamp: Panini base 66b4371, janus base fbcb77d, Zenodotus f8ab7876, English parser sha256[:16] 123043199b65bdd5.
+- 17 wordings written for this, each pair compared by janus clause key and polarity: 8 as expected before, 15 after. "may"/"might"/"would" flips stay unflagged; "shall X" is not "X".
+- English UDHR, cut into the reader's 102 sentences: sentences with an asserted clause 47 -> 63, none lost.
+- Tests: janus 34 -> 42 pass (the one failure needs kin-lexicon.json, as before); Panini's suite 61 -> 63 pass, same 7 failures (one location-dependent test run on its own with janus/priors linked); the-fold's eot-claims tests 12/12 with the table unset and set.
+- NEGATIVE: a contradiction by the subject is still missed ("No officer shall enter" / "An officer shall enter": the determiner stays in the key while it flips the polarity). Falsifier: that pair read `contradicts`.
+- NEGATIVE, upstream: the parser reads "The city provides water." as a noun phrase, so no clause.
+- DOWNSTREAM, not measured live: penelope counts asserted clauses as testimony. In UD_English-EWT gold, main clauses under a non-hedge modal are 1,226 against 9,049 indicative (+13.5%). Nothing changes until FOLD_HELPER_MOOD is set.
+- TYPED GAP: mar, pcm, sin, tat have such helpers and no pack; left unasserted (`hedges_unread`). "can" and "will" are claims because the pack does not list them as hedges; that list is declared, not measured.
+
+- NEGATIVE, found on the source itself, not caused by this change: the slavery article still matches no fragment of itself. The parser hangs the second "slavery" on the first clause across the semicolon, and janus reads a parataxis clause as part of the clause before it, unasserted. Falsifier: "No one shall be held in slavery or servitude." read `same` against the whole sentence.
