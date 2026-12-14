@@ -743,3 +743,4 @@ Neighbourhoods: left and right neighbour counts from 24M tokens of corpus text (
 - NEGATIVE: retraining the whole parser on the added sentences attaches words worse on EWT test than the released parser. Their heads are Stanza's, in GUM's conventions. Falsifier: a full retrain matching the released score.
 - NEGATIVE: "The city repairs roads." is still four nouns; in this text "repairs" is mostly a noun. On EWT test the new tagger invents a predicate in 4 more verbless sentences.
 - NOT RELEASED, the owner's call: the Stanza labels (a model trained on a non-commercial treebank), and a new pinned priors asset.
+- The combination was chosen after seeing the full retrain's EWT test score, so its EWT test figure is not a one-time test. Attachment on two sets not looked at before the choice (head and relation right, released to hybrid): EWT dev 80.7% to 81.6%, PUD test 81.3% to 82.9%.
