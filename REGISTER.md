@@ -728,3 +728,18 @@ Same method. French-GSD is not on disk and French-FTB's text is blanked, so Port
 - NEGATIVE: two tagger features (a verb already tagged; a later word the lexicon allows as one) did not help. Plain EWT: dev 14.6 -> 13.7%, test 9.5 -> 11.1%. With silver + clusters + lexicon: dev 6.7 -> 8.9%, test 5.3% both. Not kept. Falsifier: a lower rate on both splits.
 - NEGATIVE: the silver + clusters model is not a full fix. "The city repairs roads." is still four-square noun, and it newly reads "feeds" as a noun in "The school feeds pupils and teachers.".
 - NOT RELEASED, the owner's call: a silver model needs a licence check (Stanza-labelled sentences; clusters of Stanza's word vectors) and a new pinned priors asset. Any number under it is a new reader stamp. The EWT train on this machine (fa6b2c9fc048273e) is not the file the released model records (d68e06122a702464).
+
+## Word neighbourhoods as a smell for verbs, and the released parser with a new tagger (2026-12-14; EXPLORATORY; branch claude/tagger-predicate)
+
+Neighbourhoods: left and right neighbour counts from 24M tokens of corpus text (first-person voices first; no court, penal or non-commercial source), PPMI, rank-100 SVD, spherical k-means at 64 and 512. Tagger trained on EWT train plus 34,059 sentences (marginalized and global-south voices two to one; no court, penal or non-commercial source) labelled by Stanza's gum models, with the lexicon and these neighbourhoods. Stamp: training file 8b547d36514e8ce1, neighbourhoods aa2becf8db08a6ea, hybrid 79c0d2d9345c823b, released 123043199b65bdd5.
+
+| held out | released | full retrain | released parser + new tagger |
+|---|---|---|---|
+| 3rd-sing present read as noun, dev / EWT test | 13.3% / 10.0% | 6.7% / 5.3% | 6.7% / 5.3% |
+| predicate invented where gold has none, dev / test | 25 / 16 | 22 / 20 | 22 / 20 |
+| UPOS, EWT test | 94.9% | 95.4% | 95.4% |
+| head and relation right, EWT test / GUM dev | 81.5% / 78.7% | 80.4% / 80.7% | 82.1% / 80.5% |
+
+- NEGATIVE: retraining the whole parser on the added sentences attaches words worse on EWT test than the released parser. Their heads are Stanza's, in GUM's conventions. Falsifier: a full retrain matching the released score.
+- NEGATIVE: "The city repairs roads." is still four nouns; in this text "repairs" is mostly a noun. On EWT test the new tagger invents a predicate in 4 more verbless sentences.
+- NOT RELEASED, the owner's call: the Stanza labels (a model trained on a non-commercial treebank), and a new pinned priors asset.
