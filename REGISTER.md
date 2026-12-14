@@ -726,3 +726,12 @@ Stamp: Panini base 66b4371, janus base fbcb77d, Zenodotus f8ab7876, English pars
 - TYPED GAP: mar, pcm, sin, tat have such helpers and no pack; left unasserted (`hedges_unread`). "can" and "will" are claims because the pack does not list them as hedges; that list is declared, not measured.
 
 - NEGATIVE, found on the source itself, not caused by this change: the slavery article still matches no fragment of itself. The parser hangs the second "slavery" on the first clause across the semicolon, and janus reads a parataxis clause as part of the clause before it, unasserted. Falsifier: "No one shall be held in slavery or servitude." read `same` against the whole sentence.
+
+## Summary as parthood: cutting a claim, and naming a whole (2026-12-14; EXPLORATORY; branch claude/summary-mereology, with janus)
+
+janus `parthood.mjs`: a span is a part of a source when its claim tree is the source's with branches cut and nothing added. A cut is judged: unsafe under a denial or inside a total quantifier (it claims more), for an adverbial clause (a condition cannot be told from a reason), and for naming a whole that gathers cut parts. The pack's new `both` / `either` say which words join a set. Claim keys are unchanged (208 clauses, byte for byte).
+
+- 20 wordings written for this: 14 as expected, none called a summary that should not be. All 6 misses were the parser, not the relation: it reads "The library lends films." and "The city repairs roads." as noun phrases. Reworded in the past tense, 3 of 6; the other 3 are two more parser misreads and a part-level contradiction that is not built.
+- NEGATIVE, upstream: the UD-EWT parser tags "The school closes." NOUN NOUN, in `grammar-ud` too; `ud-featctx-eng` does not change it. Falsifier: "closes" tagged VERB.
+- Ties (`reading/part-whole-givers.py`): WordNet 3.0 gives 100,026 lemma pairs, the hyperlexicon's Wiktionary holo/mero 1,286 more (101,312 in all). Between lemmas, not senses ("member" is also part of a body), so a tie is evidence only.
+- NEGATIVE, corpus (`reading/part-whole.mjs`; encyclopedic and textbook texts, 93 files, 918,286 tokens): 280 path shapes beat 999 reshufflings (0.35 expected by chance), but of 14,887 pairs they found only 12 are held-back seed pairs (rate 0.0008 against 0.0004 for any two nearby nouns, 2x). A sample reads as relatedness, not parthood (law/nature, woman/man, conclusion/premise). Not used. Falsifier: a held-back rate that makes the pairs usable as ties.
