@@ -1,6 +1,6 @@
 // grammar-packs.js — each language's CLOSED classes, for grammar-ud.js. Everything here is declared (giver: that language's grammar, as any
 // reference grammar lists it); open-class words never appear: their keys come from the glossary (Wiktionary) or stay the language's own lemma.
-// A pack says which words carry negation, the agent of a passive, the base of a comparison, a reported or hedged clause, a quantity, a
+// A pack says which words carry negation, the agent of a passive, the base of a comparison, a reported or hedged clause, the joining of a coordinated set (both: all of them; either: any of them; read by janus parthood.mjs), a quantity, a
 // possession, a title; and its number and unit words. Where UD features carry the same thing (Polarity=Neg, Tense=Past, Mood=Cnd,
 // PronType=Rel, Degree=Cmp), grammar-ud.js reads the feature first and the pack only as a fallback.
 
@@ -23,7 +23,7 @@ export const PACKS = {
     neg: set("not n't never no"), agent: set("by"), than: set("than"), more: set("more"), less: set("less"), with: set("with"),
     have: set("have"), pronouns: set("he she it they"), we: set("we us our ours ourselves"), possessive: set("his her its their"), relatives: set("which who whom that"),
     naming: set("call name dub term nickname rename"), namingAs: set("know refer designate"), as: set("as"),
-    report: set("say claim report believe allege suggest argue think rumor rumour insist"), modal: set("may might could would"),
+    report: set("say claim report believe allege suggest argue think rumor rumour insist"), modal: set("may might could would"), both: set("and"), either: set("or nor"),
     quant: { all: "all", every: "all", each: "all", some: "some", many: "many", most: "most", few: "few", no: "none" },
     discourse: set("in_addition in_particular for_example for_instance in_fact in_turn in_short in_contrast on_the_other_hand as_a_result in_summary in_conclusion"),
     titles: set("dr mr mrs ms sir dame saint st lord lady king queen prince princess president professor prof"),
