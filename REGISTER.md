@@ -735,3 +735,36 @@ janus `parthood.mjs`: a span is a part of a source when its claim tree is the so
 - NEGATIVE, upstream: the UD-EWT parser tags "The school closes." NOUN NOUN, in `grammar-ud` too; `ud-featctx-eng` does not change it. Falsifier: "closes" tagged VERB.
 - Ties (`reading/part-whole-givers.py`): WordNet 3.0 gives 100,026 lemma pairs, the hyperlexicon's Wiktionary holo/mero 1,286 more (101,312 in all). Between lemmas, not senses ("member" is also part of a body), so a tie is evidence only.
 - NEGATIVE, corpus (`reading/part-whole.mjs`; encyclopedic and textbook texts, 93 files, 918,286 tokens): 280 path shapes beat 999 reshufflings (0.35 expected by chance), but of 14,887 pairs they found only 12 are held-back seed pairs (rate 0.0008 against 0.0004 for any two nearby nouns, 2x). A sample reads as relatedness, not parthood (law/nature, woman/man, conclusion/premise). Not used. Falsifier: a held-back rate that makes the pairs usable as ties.
+
+## A verb read as a noun: "The school closes." (2026-12-14; EXPLORATORY; branch claude/tagger-predicate)
+
+`reading/tagger-noun-verb.mjs` scores a tagger on a treebank's own tokens. Held out: dev = EWT dev + GUM dev + PUD (4,576 sentences); EWT test (2,077). Stamp: Panini 66b4371, released parser sha256[:16] 123043199b65bdd5, lexicon f6741a37aea662e9; local UD copies.
+
+| model | 3rd-sing present read as noun, dev / test | after a common noun | predicate invented where gold has none | UPOS |
+|---|---|---|---|---|
+| released | 13.3% / 10.0% | 32.5% / 25.0% | 25 of 770 / 16 of 662 | 95.1 / 94.9 |
+| + 20k silver sentences + clusters (6 December, no lexicon) | 7.6% / 5.8% | 17.2% / 13.9% | 16 / 12 | 95.9 / 95.2 |
+| + 100k silver (6 December) | 6.8% / 5.8% | 17.2% / 11.1% | 23 / 22 | 96.1 / 94.7 |
+| tagger only: 20k silver + clusters + lexicon | 6.7% / 5.3% | 12.7% / 13.9% | 15 / 12 | 96.2 / 95.3 |
+
+- Stage: the tagger, from its training data. Finite past is under 1%; the failure is the -s verb. After a pronoun it is 1.9%, after a common noun 32.5%. In EWT train, an s-word the lexicon allows as a verb, right after a common noun, is NOUN 737 times and VERB or AUX 373. A lexicon entry of "V" alone is outweighed by the ending and the full stop.
+- `tagWithPredicate` (2026-11-20) already targets this. Only the-fold's reading path calls it, it needs a word after the verb (so not "The school closes."), and on EWT dev it invents a predicate in 56 of 549 verbless sentences.
+- NEGATIVE: two tagger features (a verb already tagged; a later word the lexicon allows as one) did not help. Plain EWT: dev 14.6 -> 13.7%, test 9.5 -> 11.1%. With silver + clusters + lexicon: dev 6.7 -> 8.9%, test 5.3% both. Not kept. Falsifier: a lower rate on both splits.
+- NEGATIVE: the silver + clusters model is not a full fix. "The city repairs roads." is still four-square noun, and it newly reads "feeds" as a noun in "The school feeds pupils and teachers.".
+- NOT RELEASED, the owner's call: a silver model needs a licence check (Stanza-labelled sentences; clusters of Stanza's word vectors) and a new pinned priors asset. Any number under it is a new reader stamp. The EWT train on this machine (fa6b2c9fc048273e) is not the file the released model records (d68e06122a702464).
+
+## Word neighbourhoods as a smell for verbs, and the released parser with a new tagger (2026-12-14; EXPLORATORY; branch claude/tagger-predicate)
+
+Neighbourhoods: left and right neighbour counts from 24M tokens of corpus text (first-person voices first; no court, penal or non-commercial source), PPMI, rank-100 SVD, spherical k-means at 64 and 512. Tagger trained on EWT train plus 34,059 sentences (marginalized and global-south voices two to one; no court, penal or non-commercial source) labelled by Stanza's gum models, with the lexicon and these neighbourhoods. Stamp: training file 8b547d36514e8ce1, neighbourhoods aa2becf8db08a6ea, hybrid 79c0d2d9345c823b, released 123043199b65bdd5.
+
+| held out | released | full retrain | released parser + new tagger |
+|---|---|---|---|
+| 3rd-sing present read as noun, dev / EWT test | 13.3% / 10.0% | 6.7% / 5.3% | 6.7% / 5.3% |
+| predicate invented where gold has none, dev / test | 25 / 16 | 22 / 20 | 22 / 20 |
+| UPOS, EWT test | 94.9% | 95.4% | 95.4% |
+| head and relation right, EWT test / GUM dev | 81.5% / 78.7% | 80.4% / 80.7% | 82.1% / 80.5% |
+
+- NEGATIVE: retraining the whole parser on the added sentences attaches words worse on EWT test than the released parser. Their heads are Stanza's, in GUM's conventions. Falsifier: a full retrain matching the released score.
+- NEGATIVE: "The city repairs roads." is still four nouns; in this text "repairs" is mostly a noun. On EWT test the new tagger invents a predicate in 4 more verbless sentences.
+- NOT RELEASED, the owner's call: the Stanza labels (a model trained on a non-commercial treebank), and a new pinned priors asset.
+- The combination was chosen after seeing the full retrain's EWT test score, so its EWT test figure is not a one-time test. Attachment on two sets not looked at before the choice (head and relation right, released to hybrid): EWT dev 80.7% to 81.6%, PUD test 81.3% to 82.9%.
