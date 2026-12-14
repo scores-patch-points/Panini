@@ -52,6 +52,10 @@ Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `e
 
 `reading/mood-marking.mjs <treebanks> <ud-codecs.json>` writes `tables/mood-marking.json`: the languages whose releasable treebanks never write `Mood=Ind` (counts only, CC BY-SA 4.0, treebanks named per language). janus reads it at `FOLD_MOOD_MARKING`.
 
+## Helpers with no mood
+
+`reading/helper-mood.mjs <treebanks> <ud-codecs.json>` writes `tables/helper-mood.json`: the auxiliaries a language never writes a mood on (counts only, CC BY-SA 4.0, treebanks named per language), each marked a hedge or not by its grammar pack. janus reads it at `FOLD_HELPER_MOOD`: under a helper that is no hedge ("shall", "must") a clause is stated, as `grammar-ud` already reads it; under a hedge ("may", "might") it is not.
+
 ## Finding and judging reading fixes (2026-12-05, exploratory)
 
 - `reading/slot-surprise.mjs <stem> <.conllu>`: ranks the EOT grammar's slots by what may need work.

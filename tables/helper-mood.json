@@ -1,0 +1,206 @@
+{
+ "schema": "HelperMood@1",
+ "source": "Universal Dependencies treebanks (counts only), the treebanks named per language",
+ "licence": "CC BY-SA 4.0",
+ "rule": "a finite AUX lemma is listed only when not one of its tokens writes a Mood, in a language that does write Mood=Ind",
+ "hedgeGiver": "reader/adapters/text/grammar-packs.js, field modal (declared)",
+ "exploratory": true,
+ "measured": 60,
+ "languages": {
+  "eng": {
+   "pack": "en",
+   "treebanks": [
+    {
+     "name": "UD_English-CHILDES",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "name": "UD_English-EWT",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "name": "UD_English-PUD",
+     "licence": "CC BY-SA 3.0"
+    }
+   ],
+   "helpers": {
+    "can": {
+     "finite": 912,
+     "hedge": false
+    },
+    "could": {
+     "finite": 380,
+     "hedge": true
+    },
+    "may": {
+     "finite": 238,
+     "hedge": true
+    },
+    "might": {
+     "finite": 102,
+     "hedge": true
+    },
+    "must": {
+     "finite": 81,
+     "hedge": false
+    },
+    "ought": {
+     "finite": 2,
+     "hedge": false
+    },
+    "shall": {
+     "finite": 35,
+     "hedge": false
+    },
+    "should": {
+     "finite": 313,
+     "hedge": false
+    },
+    "will": {
+     "finite": 1308,
+     "hedge": false
+    },
+    "would": {
+     "finite": 843,
+     "hedge": true
+    }
+   }
+  },
+  "mar": {
+   "pack": null,
+   "treebanks": [
+    {
+     "name": "UD_Marathi-CMUPAN",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "helpers": {
+    "पाहिजे": {
+     "finite": 64,
+     "hedge": null
+    },
+    "येणे": {
+     "finite": 503,
+     "hedge": null
+    },
+    "शकणे": {
+     "finite": 204,
+     "hedge": null
+    }
+   }
+  },
+  "pcm": {
+   "pack": null,
+   "treebanks": [
+    {
+     "name": "UD_Naija-NSC",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "helpers": {
+    "can": {
+     "finite": 1,
+     "hedge": null
+    },
+    "could": {
+     "finite": 1,
+     "hedge": null
+    },
+    "must": {
+     "finite": 40,
+     "hedge": null
+    },
+    "shall": {
+     "finite": 1,
+     "hedge": null
+    },
+    "should": {
+     "finite": 8,
+     "hedge": null
+    },
+    "will": {
+     "finite": 76,
+     "hedge": null
+    },
+    "would": {
+     "finite": 4,
+     "hedge": null
+    }
+   }
+  },
+  "sin": {
+   "pack": null,
+   "treebanks": [
+    {
+     "name": "UD_Sinhala-STB",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "helpers": {
+    "ඇත": {
+     "finite": 5,
+     "hedge": null
+    },
+    "තිබ": {
+     "finite": 1,
+     "hedge": null
+    },
+    "නෑ": {
+     "finite": 2,
+     "hedge": null
+    },
+    "යුතු": {
+     "finite": 4,
+     "hedge": null
+    },
+    "හැකි": {
+     "finite": 5,
+     "hedge": null
+    }
+   }
+  },
+  "tat": {
+   "pack": null,
+   "treebanks": [
+    {
+     "name": "UD_Tatar-NMCTT",
+     "licence": "CC BY-SA 4.0"
+    }
+   ],
+   "helpers": {
+    "ал": {
+     "finite": 3,
+     "hedge": null
+    },
+    "башла": {
+     "finite": 1,
+     "hedge": null
+    },
+    "бир": {
+     "finite": 1,
+     "hedge": null
+    },
+    "бул": {
+     "finite": 1,
+     "hedge": null
+    },
+    "иде": {
+     "finite": 2,
+     "hedge": null
+    },
+    "кил": {
+     "finite": 2,
+     "hedge": null
+    },
+    "тор": {
+     "finite": 2,
+     "hedge": null
+    },
+    "үт": {
+     "finite": 1,
+     "hedge": null
+    }
+   }
+  }
+ }
+}
