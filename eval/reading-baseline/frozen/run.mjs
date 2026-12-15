@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// eval/freeze/run.mjs: the reader's output on a fixed set of documents, so a move of its files can be shown to change nothing.
-//   node eval/freeze/run.mjs --out <dir>                 read every fixture, write the outputs and their hashes into <dir>
-//   node eval/freeze/run.mjs --out <dir> --check         the same, then compare with FROZEN.json; exit 1 on any difference
-//   node eval/freeze/run.mjs --out <dir> --record        the same, then write FROZEN.json
-//   --only <id,...>   some fixtures       --jobs <n>   languages read at once (default 2)
+// eval/reading-baseline/frozen/run.mjs: the second half of the reading baseline. record.mjs holds the reading-critical files to a hash; this holds the
+// reader's OUTPUT on a fixed set of documents to one, so a move of its files can be shown to change nothing.
+//   node eval/reading-baseline/frozen/run.mjs --out <dir>                          read every fixture, write the outputs and their hashes into <dir>
+//   node eval/reading-baseline/frozen/run.mjs --out <dir> --check                  the same, then compare with FROZEN.json; exit 1 on any difference
+//   node eval/reading-baseline/frozen/run.mjs --out <dir> --record --note "why"    the same, then write FROZEN.json and note it in ../CHANGES.md
+//   --only <id,...>   some fixtures (not with --record)       --jobs <n>   languages read at once (default 2)
 // The workspace (FREEZE_WORKSPACE, else the folder holding this repository) holds sibling checkouts of Panini, Zenodotus, janus, penelope, khora and pharos.
 // KHORA_PRIORS_DIR names the priors (Zenodotus `node scripts/fetch-priors.mjs --all`). FREEZE_DOOR names the front door (default Zenodotus/native/reading.js).
 import fs from "node:fs";
@@ -14,7 +15,7 @@ import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const WS = path.resolve(process.env.FREEZE_WORKSPACE || path.join(HERE, "..", "..", ".."));
+const WS = path.resolve(process.env.FREEZE_WORKSPACE || path.join(HERE, "..", "..", "..", ".."));
 const FROZEN = path.join(HERE, "FROZEN.json");
 const REPOS = ["Panini", "Zenodotus", "janus", "penelope", "khora", "pharos"];
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -22,7 +23,9 @@ const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const arg = (name, d = null) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : d; };
 const flag = (name) => process.argv.includes(`--${name}`);
 const out = arg("out");
-if (!out) { console.error("usage: run.mjs --out <dir> [--check|--record] [--only id,...] [--jobs n]"); process.exit(2); }
+if (!out) { console.error('usage: run.mjs --out <dir> [--check | --record --note "why"] [--only id,...] [--jobs n]'); process.exit(2); }
+if (flag("record") && !arg("note")) { console.error('a note is required: --record --note "why the output changed"'); process.exit(2); }
+if (flag("record") && arg("only")) { console.error("refused: --record writes the whole set, so it cannot be used with --only"); process.exit(2); }
 if (!process.env.KHORA_PRIORS_DIR) { console.error("refused: set KHORA_PRIORS_DIR (node scripts/fetch-priors.mjs --all, in Zenodotus)"); process.exit(2); }
 for (const r of REPOS) if (!fs.existsSync(path.join(WS, r))) { console.error(`refused: ${r} is not checked out in ${WS} (gh repo clone scores-patch-points/${r})`); process.exit(2); }
 
@@ -90,7 +93,11 @@ fs.writeFileSync(path.join(out, "hashes.json"), JSON.stringify(result, null, 1) 
 console.log(`${Object.keys(outputs).length} outputs from ${fixtures.length} fixtures in ${byLanguage.size} languages -> ${path.join(out, "hashes.json")}`);
 if (failed.length) { console.error(`failed: ${failed.map((f) => f.language).join(", ")} (see ${path.join(out, "logs")})`); process.exit(1); }
 
-if (flag("record")) { fs.writeFileSync(FROZEN, JSON.stringify(result, null, 1) + "\n"); console.log(`recorded ${FROZEN}`); }
+if (flag("record")) {
+  fs.writeFileSync(FROZEN, JSON.stringify(result, null, 1) + "\n");
+  fs.appendFileSync(path.join(HERE, "..", "CHANGES.md"), `\n## ${new Date().toISOString().slice(0, 10)}: ${arg("note")}\nfrozen output recorded: ${Object.keys(outputs).length} outputs from ${fixtures.length} texts\n`);
+  console.log(`recorded ${FROZEN}`);
+}
 if (flag("check")) {
   const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
   const changedInputs = Object.keys(result.inputs).filter((k) => frozen.inputs[k] !== result.inputs[k]);
