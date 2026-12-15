@@ -6,7 +6,7 @@
 // TYPED, named: two steps; a form-of chain of at most two. Nothing is written or learned.
 export async function lexiconHeads({ zenodotus, rowsOf }) {
   const { pathToFileURL } = await import("node:url"), path = await import("node:path");
-  const { localLexicon } = await import(pathToFileURL(path.join(zenodotus, "native/adapters/text/wiktionary-pack.js")).href);
+  const { localLexicon } = await import("../reader/adapters/text/wiktionary-pack.js");
   const lex = localLexicon("en"), parsed = new Map();
   const rootOf = (gloss) => {
     if (parsed.has(gloss)) return parsed.get(gloss);

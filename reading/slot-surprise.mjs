@@ -6,7 +6,7 @@
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const need=(k)=>{const v=process.env[k]; if(!v) throw new Error(`set ${k}`); return v;}; const load=(h,f)=>import(pathToFileURL(path.join(need(h),f)).href);
 const T=need("UD_TREEBANKS"), D=need("SLOT_OUT");
-const {rowsOfFor}=await load("ZENODOTUS","native/reading.js"), {toEot}=await load("ZENODOTUS","native/kernel/eot-rich.js"), {karakaRows}=await load("ZENODOTUS","native/adapters/text/karaka-total.mjs");
+const {rowsOfFor}=await import("../reader/reading.js"), {toEot}=await import("../reader/kernel/eot-rich.js"), {karakaRows}=await import("../reader/adapters/text/karaka-total.mjs");
 const C=await load("JANUS_HOME","native/organs/clauses.mjs");
 const [stem,file,LEARN="600",UNSEEN="200",TRY="100"]=process.argv.slice(2); if(!stem||!file){console.error("usage: node slot-surprise.mjs <stem> <.conllu> [learn] [unseen] [probe]");process.exit(2);}
 const NONE="∅";

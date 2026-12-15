@@ -9,8 +9,8 @@ const need = (n) => { const v = process.env[n]; if (!v) throw new Error(`set ${n
 const load = (home, f) => import(pathToFileURL(path.join(need(home), f)).href);
 const { weighPossibilities, depositShares } = await load("PENELOPE_HOME", "organs/identity-beliefs.mjs");
 const { linksOf, depositPossibilities } = await load("JANUS_HOME", "native/organs/mention-links.mjs");
-const { resolvePronounsByPresence } = await load("READER_HOME", "native/adapters/text/pronouns.js");
-const { PRONOUN_PRESENCE_DEFAULT: D } = await load("READER_HOME", "native/adapters/text/pronoun-presence-chosen.js");
+const { resolvePronounsByPresence } = await import("../reader/adapters/text/pronouns.js");
+const { PRONOUN_PRESENCE_DEFAULT: D } = await import("../reader/adapters/text/pronoun-presence-chosen.js");
 const dials = { window: D.window, boost: D.boost, feed: D.feed, floor: D.floor, margin: D.margin };
 const P = await load("PHAROS_REPO", "lib/pharos.mjs");
 const { goldLayers } = await import("./gold-layer.mjs");

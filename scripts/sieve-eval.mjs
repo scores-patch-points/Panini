@@ -19,10 +19,10 @@ const { mentionsOf, differenceOf } = await load("PENELOPE_HOME", "organs/identit
 const { holdBeings } = await load("PENELOPE_HOME", "organs/beings-held.mjs");
 const { floorsOf, partyOf, accessOf } = await load("PENELOPE_HOME", "organs/floors.mjs");
 const { beingsOf } = await load("KHORA_HOME", "spine/beings.mjs");
-const { karakaRows } = await load("READER_HOME", "native/adapters/text/karaka-total.mjs");
+const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
 const { linksOf, offersOf } = await load("JANUS_HOME", "native/organs/mention-links.mjs");
-const { resolvePronounsByPresence } = await load("READER_HOME", "native/adapters/text/pronouns.js");
-const { PRONOUN_PRESENCE_DEFAULT: D } = await load("READER_HOME", "native/adapters/text/pronoun-presence-chosen.js");
+const { resolvePronounsByPresence } = await import("../reader/adapters/text/pronouns.js");
+const { PRONOUN_PRESENCE_DEFAULT: D } = await import("../reader/adapters/text/pronoun-presence-chosen.js");
 const dials = { window: D.window, boost: D.boost, feed: D.feed, floor: D.floor, margin: D.margin };
 const P = await load("PHAROS_REPO", "lib/pharos.mjs"), dir = need("KHORA_READING_LOG"), python = need("SCORE_PYTHON");
 const stem = DIR.includes("Greek") ? "grc" : "eng"; // regex-ok: a corpus folder name
