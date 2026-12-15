@@ -1,0 +1,85 @@
+# reading-a-document.eot -- what reading ONE document of the library must leave: referents, each with a chain of custody. A construction to be refuted; nothing here is built or measured.
+# THE CLAIM. Memory is true for us only as far as it conforms to what we hold as the presentation of the truth, and we can only know that by the chain of custody of the perception:
+# who said it, in which document, at which bytes, read by what, under which licence. A remembered thing with no chain cannot be checked, so it cannot be used.
+# EVERYTHING HERE IS A REFERENT. The document, the speaker, each being, each claim: each is born once, has an address, and is never silently merged or overwritten.
+# THE BOUND. A claim counts only while its chain reaches a byte span of a document that stands in the teaching edition. Break the chain and the claim, and everything resting on it, falls.
+# THE GATES. A refusal or a typed gap stops the chain at that assembly's checkpoint: the next assembly is not started. A verdict is never read by a step that came before it in the helix.
+
+library : assumed         # the folder the caller named; there is no default
+doc : assumed             # one document's bytes
+edition : assumed         # the teaching edition: which documents stand as witnesses, by hash
+priors : assumed          # the language's own priors, by name
+pharos : assumed          # the instance's log
+
+# ── the document, as a referent ──
+arrival : room
+arrival.contract.ops = NUL, SEG
+arrival.contract.terrains = Void, Entity, Link
+arrival.contract.stances = Clearing, Dissecting
+!NUL(Void, Clearing) library_before reads library               # the folder before anything is read
+!NUL(Entity, Dissecting) document reads doc                     # one document, held as it is
+!SEG(Link, Dissecting) header_claims reads document             # the header cut off from the body: what the file states of itself; a claim no one states is null, never guessed
+!SEG(Link, Dissecting) address reads document                   # its address is the sha256 of its bytes; every part will keep a span into them
+!EVA arrival
+
+# ── may it be read, and as what ──
+standing : room
+standing.contract.ops = DEF, EVA
+standing.contract.terrains = Lens
+standing.contract.stances = Dissecting, Binding
+!DEF(Lens, Dissecting) licence_given reads header_claims        # the licence line as the file states it, never as we wish it
+!DEF(Lens, Dissecting) admitted reads address, edition, header_claims   # in the edition by hash: a witness. A source with no declared standpoint is a control, never ground
+!EVA(Lens, Binding) may_read reads licence_given, admitted      # a licence that forbids copying refuses the read; the refusal is itself an entry
+!EVA standing
+
+# ── which language ──
+language : room
+language.contract.ops = DEF, EVA
+language.contract.terrains = Lens
+language.contract.stances = Dissecting, Binding
+!DEF(Lens, Dissecting) tongue reads header_claims, document     # the declared language, else the one heard; the entry says which
+!EVA(Lens, Binding) readable reads tongue, priors               # no prior for it: a typed gap. It is never read as English
+!EVA language
+
+# ── who is who, and who said it ──
+reading : room
+reading.contract.ops = INS, SEG, CON
+reading.contract.terrains = Entity, Link, Network
+reading.contract.stances = Making, Dissecting, Binding, Tracing
+!INS(Entity, Making) beings reads document                      # born at first mention and keeping that address; recurrence raises standing, not existence; sameness does not chain
+!INS(Entity, Making) speaker reads document, beings             # whose voice it is, from the first source that exists: the header's author, interviewee or who; the catalogue author; the speaker code in the file name; the archive as an institutional voice. Else a typed gap. Reported speech takes its own speaker, or is a typed gap
+!SEG(Link, Dissecting) clauses reads document, beings           # clause by clause, in the order the text runs, each with its byte span
+!CON(Link, Binding) claims reads clauses, beings, speaker       # predicate, each participant as a referent, affirmed or denied, stated or not, WHOSE, and the span it came from
+!CON(Network, Tracing) said_by reads claims, speaker            # every claim followed to the one who said it
+!EVA reading
+
+# ── the chain of custody ──
+custody : room
+custody.contract.ops = CON, DEF, EVA
+custody.contract.terrains = Link, Lens
+custody.contract.stances = Dissecting, Binding
+!CON(Link, Binding) chain reads claims, address                 # each claim reaches a byte span of this document's address
+!DEF(Lens, Dissecting) whole_means reads address, edition       # what unbroken means: this document, by this hash, stands in the edition
+!EVA(Lens, Binding) custody_whole reads chain, whole_means      # a broken chain, or a document that has left the edition: the claim and all that rests on it fall
+!EVA custody
+
+# ── the record ──
+record : room
+record.contract.ops = DEF, EVA, REC
+record.contract.terrains = Lens
+record.contract.stances = Dissecting, Binding, Making
+!DEF(Lens, Dissecting) writable reads pharos                    # what counts as written: the entry is in the instance's log and reads back
+!EVA(Lens, Binding) writes_ok reads claims, writable            # a read that cannot be written does not happen
+!REC(Lens, Making) entry reads claims, chain, speaker, licence_given, may_read, writes_ok   # one entry per act; it carries the licence of its least permissive source
+!REC(Lens, Making) revised reads entry, custody_whole           # a revision is a new entry that supersedes; nothing is erased
+!EVA record
+
+# ── what becomes a belief ──
+beliefs : room
+beliefs.contract.ops = DEF, EVA, REC
+beliefs.contract.terrains = Lens
+beliefs.contract.stances = Dissecting, Binding, Making
+!DEF(Lens, Dissecting) proposed reads claims, said_by            # a told claim is proposed: "you told me", never "I hold"
+!EVA(Lens, Binding) tested reads proposed, said_by              # held only if it survives removing any one source; a source counts once, by its latest saying
+!REC(Lens, Making) landed reads tested, custody_whole           # held, refused, contested or waiting; a later entry supersedes, never an edit
+!EVA beliefs
