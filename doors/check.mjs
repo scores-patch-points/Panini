@@ -2,7 +2,8 @@
 // doors/check.mjs: does every file that another checkout names in the reader belong to a door, or to a named gap?
 //   node doors/check.mjs [workspace]     workspace: the folder of sibling checkouts (default: the folder holding this repository)
 // Static text scan of tracked files: a path assembled at run time from variables is not seen. Committed copies (vendor/) are not counted as uses.
-// Exit 1 when product code names a file that no door and no gap holds. Tests and experiments are counted apart: they move with what they test.
+// Exit 1 when product code names a file that no door and no gap holds, or when reader/ imports code from outside this repository.
+// Tests and experiments are counted apart: they move with what they test.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -58,4 +59,15 @@ console.log(`${product.size} reader files named by product code in ${repos.lengt
 console.log(`${[...aside.keys()].filter((f) => !product.has(f)).length} more named only by tests and experiments`);
 if (unused.length) console.log(`listed but named by no checkout here: ${unused.join(", ")}`);
 for (const f of missing) console.log(`  in neither: ${f}  (${[...product.get(f)].length} checkouts)`);
-process.exit(missing.length ? 1 : 0);
+// THE LOOP STAYS CUT: nothing under reader/ imports code from outside this repository (data is read through libraryFile, never imported).
+const IMPORT = /(?:\bfrom|\bimport\s*\(|^\s*import)\s*["'](\.[^"']+)["']/gm; // regex-ok: import paths in source code, not language
+const here = path.join(WS, "Panini"), outward = [];
+for (const file of ls("Panini").filter((f) => f.startsWith("reader/") && CODE.test(f))) {
+  const code = fs.readFileSync(path.join(here, file), "utf8").split("\n").filter((l) => !COMMENT.test(l)).join("\n");
+  for (const m of code.matchAll(IMPORT)) {
+    const to = path.resolve(here, path.dirname(file), m[1]);
+    if (!to.startsWith(here + path.sep)) outward.push(`${file} -> ${path.relative(WS, to)}`);
+  }
+}
+console.log(outward.length ? `reader/ imports code outside this repository:\n  ${outward.join("\n  ")}` : "reader/ imports nothing outside this repository");
+process.exit(missing.length || outward.length ? 1 : 0);

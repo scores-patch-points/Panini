@@ -1,6 +1,6 @@
 {
- "standing": "Step 1 of the move, proposed 2026-12-14. Names only: no door is wired and no file has moved. Files are sorted from their header lines, not from reading the code.",
- "base": "Zenodotus/native",
+ "standing": "Proposed 2026-12-14. Names only: no door is wired. The front door and what it loads are in reader/; other files listed here are still in Zenodotus native/. Sorted from header lines, not from reading the code.",
+ "base": "reader/ (the same paths as Zenodotus native/, which forwards here)",
  "doors": {
   "read": {
    "gives": "read(text) -> the record of a text: sentences, who is who, what is claimed by whom, meaning records, and typed gaps",
