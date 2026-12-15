@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // eval/reading-baseline/record.mjs — the sha256 of every reading-critical file held here, so a reading change cannot land silently.
 //   node eval/reading-baseline/record.mjs --note "why the reading changed and what was measured"
-// The measured scores stay with Zenodotus' baseline until the front door moves here (stage 2): a change here that can move them is measured there.
+// The measured scores are BASELINE.json's `metrics` (they came here with the front door, stage 2): a change that moves them records the new numbers in the same commit.
+// Data the reader reads from the library is hashed by the library's own baseline (Zenodotus eval/reading-baseline).
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."); const FILE = path.join(ROOT, "eval/reading-baseline/BASELINE.json");
 export const READING_FILES = [
@@ -14,7 +15,35 @@ export const READING_FILES = [
   "reader/priors-shipped/language-aliases.json",
   "reader/priors-shipped/truecase-eng.json",
   "reader/adapters/text/panini-roles.mjs",
-  "reader/priors-shipped/noun-class-en.json"
+  "reader/priors-shipped/noun-class-en.json",
+  "reader/reading.js",
+  "reader/the-fold/pharos-gate.mjs",
+  "reader/the-fold/fold-door.mjs",
+  "reader/the-fold/pharos-fold.mjs",
+  "reader/the-fold/fold-coref.mjs",
+  "reader/the-fold/fold-names.mjs",
+  "reader/the-fold/pharos-reading.mjs",
+  "reader/the-fold/reading-pack.mjs",
+  "reader/the-fold/read-process.mjs",
+  "reader/the-fold/read-core.mjs",
+  "reader/adapters/text/pronouns.js",
+  "reader/adapters/text/pronoun-registers.js",
+  "reader/adapters/text/pronoun-presence-chosen.js",
+  "reader/adapters/text/non-personal.js",
+  "reader/adapters/text/name-prior.js",
+  "reader/adapters/text/case-marked-clauses.js",
+  "reader/adapters/text/greek-seam.js",
+  "reader/adapters/text/language-competency.js",
+  "reader/adapters/text/gender-from-corpus.js",
+  "reader/adapters/text/name-convention.js",
+  "reader/adapters/text/role-collapse.js",
+  "reader/adapters/text/recase.mjs",
+  "reader/adapters/text/language-gate.mjs",
+  "reader/adapters/text/gender-chain.js",
+  "reader/adapters/text/gender-of-words.js",
+  "reader/adapters/text/speakers.js",
+  "reader/adapters/text/panini-doc.mjs",
+  "reader/adapters/text/panini-wikt.mjs"
 ];
 export const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, f))).digest("hex");
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {

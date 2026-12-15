@@ -1,0 +1,639 @@
+{
+ "priors": "Zenodotus release priors-v1, all three assets",
+ "probes": [
+  "read",
+  "claims",
+  "spine",
+  "say",
+  "detect"
+ ],
+ "notes": {
+  "noEdition": [
+   "gsw",
+   "sms",
+   "grc"
+  ]
+ },
+ "fixtures": [
+  {
+   "id": "udhr-abk",
+   "language": "abk",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-abk.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-afr",
+   "language": "afr",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-afr.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-aii",
+   "language": "aii",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-aii.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-bam",
+   "language": "bam",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-bam.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-bel",
+   "language": "bel",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-bel.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ben",
+   "language": "ben",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ben.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-bho",
+   "language": "bho",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-bho.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-bre",
+   "language": "bre",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-bre.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-cat",
+   "language": "cat",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-cat.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ceb",
+   "language": "ceb",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ceb.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ces",
+   "language": "ces",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ces.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-cmn",
+   "language": "cmn",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-cmn_hans.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-dan",
+   "language": "dan",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-dan.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-deu",
+   "language": "deu",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-deu_1996.txt",
+   "after": "Publisher:",
+   "chars": 1200,
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "detected-read"
+   ]
+  },
+  {
+   "id": "udhr-eng",
+   "language": "eng",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-eng.txt",
+   "after": "Publisher:",
+   "chars": 4000,
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "door",
+    "weft"
+   ]
+  },
+  {
+   "id": "udhr-epo",
+   "language": "epo",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-epo.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-fao",
+   "language": "fao",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-fao.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-fin",
+   "language": "fin",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-fin.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-fra",
+   "language": "fra",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-fra.txt",
+   "after": "Publisher:",
+   "chars": 1200,
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "detected-read"
+   ]
+  },
+  {
+   "id": "udhr-gle",
+   "language": "gle",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-gle.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-glv",
+   "language": "glv",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-glv.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-gug",
+   "language": "gug",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-gug.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-guj",
+   "language": "guj",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-guj.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-hat",
+   "language": "hat",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-hat_kreyol.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-hau",
+   "language": "hau",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-hau_NG.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-hrv",
+   "language": "hrv",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-hrv.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-hye",
+   "language": "hye",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-hye.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ind",
+   "language": "ind",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ind.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-isl",
+   "language": "isl",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-isl.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-jav",
+   "language": "jav",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-jav.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-jpn",
+   "language": "jpn",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-jpn.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-kaz",
+   "language": "kaz",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-kaz.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-kir",
+   "language": "kir",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-kir.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-koi",
+   "language": "koi",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-koi.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-krl",
+   "language": "krl",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-krl.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-lav",
+   "language": "lav",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-lav.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-lit",
+   "language": "lit",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-lit.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ltz",
+   "language": "ltz",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ltz.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-mal",
+   "language": "mal",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-mal.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-mar",
+   "language": "mar",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-mar.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-mkd",
+   "language": "mkd",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-mkd.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-mlt",
+   "language": "mlt",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-mlt.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-nds",
+   "language": "nds",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-nds.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-nep",
+   "language": "nep",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-nep.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-pan",
+   "language": "pan",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-pan.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-pbu",
+   "language": "pbu",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-pbu.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-pcm",
+   "language": "pcm",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-pcm.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-pes",
+   "language": "pes",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-pes_1.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-quc",
+   "language": "quc",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-quc.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ron",
+   "language": "ron",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ron_2006.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-rus",
+   "language": "rus",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-rus.txt",
+   "after": "Publisher:",
+   "chars": 1200,
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "detected-read"
+   ]
+  },
+  {
+   "id": "udhr-sin",
+   "language": "sin",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-sin.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-slk",
+   "language": "slk",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-slk.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-spa",
+   "language": "spa",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-spa.txt",
+   "after": "Publisher:",
+   "chars": 1200,
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "detected-read"
+   ]
+  },
+  {
+   "id": "udhr-swe",
+   "language": "swe",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-swe.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-tgl",
+   "language": "tgl",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-tgl.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-tha",
+   "language": "tha",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-tha.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-tsn",
+   "language": "tsn",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-tsn.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-tur",
+   "language": "tur",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-tur.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-vep",
+   "language": "vep",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-vep.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-vie",
+   "language": "vie",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-vie.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-wol",
+   "language": "wol",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-wol.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-wuu",
+   "language": "wuu",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-wuu.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ydd",
+   "language": "ydd",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ydd.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-yor",
+   "language": "yor",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-yor.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-yrk",
+   "language": "yrk",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-yrk.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-yue",
+   "language": "yue",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-yue.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-arb",
+   "language": "arb",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-arb.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-hin",
+   "language": "hin",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-hin.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ita",
+   "language": "ita",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ita.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-kor",
+   "language": "kor",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-kor.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-lat",
+   "language": "lat",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-lat.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-nld",
+   "language": "nld",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-nld.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-pol",
+   "language": "pol",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-pol.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-por",
+   "language": "por",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-por_PT.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "udhr-ukr",
+   "language": "ukr",
+   "path": "Zenodotus/06-government-legal/un-udhr/udhr-ukr.txt",
+   "after": "Publisher:",
+   "chars": 1200
+  },
+  {
+   "id": "lit-austen",
+   "language": "eng",
+   "path": "Zenodotus/01-literature-books/gutenberg/pg1342_Pride_and_Prejudice.txt",
+   "from": "It is a truth universally acknowledged",
+   "chars": 4000,
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "door",
+    "weft"
+   ]
+  },
+  {
+   "id": "lit-doyle",
+   "language": "eng",
+   "path": "Zenodotus/01-literature-books/gutenberg/pg768_The_Adventures_of_Sherlock_Holmes.txt",
+   "from": "To Sherlock Holmes she is always",
+   "chars": 4000,
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "door",
+    "weft"
+   ]
+  },
+  {
+   "id": "own-cases",
+   "language": "eng",
+   "path": "Panini/eval/reading-baseline/frozen/own-cases-eng.txt",
+   "probes": [
+    "read",
+    "claims",
+    "spine",
+    "say",
+    "detect",
+    "door",
+    "weft",
+    "message"
+   ]
+  }
+ ]
+}

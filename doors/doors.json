@@ -1,0 +1,59 @@
+{
+ "standing": "Proposed 2026-12-14. Names only: no door is wired. The front door and what it loads are in reader/; other files listed here are still in Zenodotus native/. Sorted from header lines, not from reading the code.",
+ "base": "reader/ (the same paths as Zenodotus native/, which forwards here)",
+ "doors": {
+  "read": {
+   "gives": "read(text) -> the record of a text: sentences, who is who, what is claimed by whom, meaning records, and typed gaps",
+   "today": ["reading.js", "reading-full.js", "adapters/text/classical-chinese-reader.mjs", "the-fold/read-process.mjs", "the-fold/read-core.mjs", "the-fold/source-address.mjs", "kernel/eot-rich.js", "eval/the-fold/scene/reader-en.mjs", "adapters/text/referents-in-order.mjs", "adapters/text/text-mereology.mjs", "adapters/text/speakers.js", "adapters/text/speech-frames.js", "adapters/text/frames-layer.js", "adapters/text/inverted-condition.js", "adapters/text/gender-from-corpus.js", "adapters/text/gender-of-words.js", "adapters/text/name-gender.js", "adapters/text/name-prior.js", "adapters/text/gfp-relations-composed.js", "adapters/text/question-grammar.en.js", "adapters/text/karaka-total.mjs", "organs/grounding.js"]
+  },
+  "parse": {
+   "gives": "parse(text, language) -> one labelled row a word, without the rest of a read",
+   "today": ["adapters/text/grammar-ud.js", "adapters/text/english-parser.js", "scripts/train-ud-language.mjs"]
+  },
+  "split": {
+   "gives": "split(text) -> sentences and words, each with its address",
+   "today": ["adapters/text/spans.js", "adapters/text/ud-tokenizer.js"]
+  },
+  "language": {
+   "gives": "language(text) -> which language, or a typed gap; never English by default",
+   "today": ["adapters/text/language-gate.mjs", "the-fold/langid.mjs"]
+  },
+  "word": {
+   "gives": "word(form, language) -> what one word is: class, forms, meaning, casing",
+   "today": ["adapters/text/wordclass.js", "adapters/text/morphology.js", "adapters/text/recase.mjs", "adapters/text/numeral-words.js", "adapters/text/wiktionary-definition.mjs", "adapters/text/wiktionary-pack.js", "adapters/text/priors.js", "organs/verb-equivalents.js"]
+  },
+  "claims": {
+   "gives": "claims(record) -> each clause marked off, with whether it was stated and whether it was denied",
+   "today": ["kernel/gfp-claim.js", "organs/puzzle-reader.js"],
+   "arrives": ["janus/native/organs/clauses.mjs"]
+  },
+  "say": {
+   "gives": "say(record, language) -> a sentence, or a typed gap",
+   "today": ["kernel/eot-realize.js", "organs/claim-realize.js"],
+   "arrives": ["penelope/organs/say-eot.mjs"]
+  },
+  "summarise": {
+   "gives": "summarise(record) -> the part of what was claimed that carries the rest",
+   "today": [],
+   "gap": "no app names a function that does this; janus native/organs/parthood.mjs and reading/part-whole.mjs are the pieces"
+  },
+  "priors": {
+   "gives": "priors(name, language) -> the language data a reading needs, or a typed gap saying how to get it",
+   "today": ["the-fold/prior-source.mjs"]
+  }
+ },
+ "gaps": {
+  "reasoning over claims, not text to structure; proposed home janus": ["kernel/bayes-surprise.js", "kernel/consequential-surprise.js", "kernel/cascade.js", "kernel/perspective.js", "kernel/undecided.js", "kernel/trail-rules.js", "kernel/task-log.js", "kernel/entity-kind-induction.js", "organs/derivation.js", "organs/hyperlexicon.js", "interpretation/declarations.js", "the-fold/arithmetic.js"],
+  "writing to the log; proposed home pharos, called by the doors": ["the-fold/pharos-gate.mjs", "the-fold/pharos-roles.mjs", "demo/record.mjs"],
+  "app and screen code; proposed home penelope or the app that shows it": ["the-fold/surface/bench.mjs", "the-fold/surface/notebook.mjs", "the-fold/surface/notebook-store.mjs", "the-fold/surface/notebook-workspace.mjs", "organs/overview.js", "kernel/profile-page.js", "kernel/reality-register.js", "demo/knowledge.mjs", "organs/gary.js", "the-fold/code-loop.js", "the-fold/corpus-resonance.js"],
+  "models, sources and private data; unsorted, needs a reading of the code": ["adapters/text/embed-personhood.js", "organs/gemma2-tokenizer.mjs", "organs/goffman.js", "organs/school-runner.mjs", "organs/void-hunt.js", "organs/hunt-sources.js"]
+ },
+ "duplicates": {
+  "rule": "one body for one job: each set below becomes one before or while it moves, in its own change, with the frozen output checked",
+  "sentence splitting": ["adapters/text/spans.js", "organs/grounding.js", "organs/cite.js", "the-fold/admission.js", "reader/adapters/text/english-parser.js"],
+  "same file twice": ["organs/firewall.js", "the-fold/firewall.js"],
+  "text notes ledger": ["organs/hyperlexicon.js", "organs/notes-text.js"],
+  "old engine copy beside the current one": ["legacy-ported/packages/engine/perceiver/text/", "adapters/text/"],
+  "ways to read": ["reading.js#readDocument", "reading.js#readForDoor", "reading.js#readerFor", "the-fold/read-process.mjs#readToWeft", "reading-one.mjs", "reading-in-order.mjs", "reading-full.js"]
+ }
+}

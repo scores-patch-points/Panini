@@ -10,3 +10,7 @@ test("every record has a note", () => {
   assert.ok(B.recorded && Object.keys(B.files).length === READING_FILES.length);
   assert.match(fs.readFileSync(path.join(ROOT, "eval/reading-baseline/CHANGES.md"), "utf8"), /## \d{4}-\d{2}-\d{2}:/);
 });
+test("the baseline records what it was measured at", () => {
+  const p = B.metrics.english_pronoun_binding.pooled; assert.ok(p.documents >= 100 && p.precision > 0.5 && p.precision < 1 && p.answerable > 1000);
+  const w = B.metrics.english_pronoun_binding.why_wrong; assert.ok(w.shareOfErrorsNonPersonal > 0.5, "the diagnosis the guards rest on");
+});

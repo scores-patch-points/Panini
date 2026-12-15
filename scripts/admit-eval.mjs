@@ -8,7 +8,7 @@ const argv = process.argv.slice(2), at = argv.indexOf("--base"), baseFile = at >
 const need = (n) => { const v = process.env[n]; if (!v) throw new Error(`set ${n}`); return v; };
 const load = (home, f) => import(pathToFileURL(path.join(need(home), f)).href);
 const file = path.join(DIR, fs.readdirSync(DIR).find((f) => f.endsWith(`-${split}.conllu`)));
-const { loadGrammar } = await load("READER_HOME", "native/adapters/text/grammar-ud.js");
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js");
 const { admitterFor } = await load("KHORA_HOME", "spine/admit.mjs");
 const { openReadingLog, depositAdmission } = await load("KHORA_HOME", "spine/record.mjs");
 function readConllu(path) { // → sentences [{ key, text, toks:[{id,form}], nodes:[{id, empty, depsHead}], mentions:[{ent, head}] }]

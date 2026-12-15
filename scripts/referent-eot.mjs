@@ -11,7 +11,7 @@ const load = (home, f) => import(pathToFileURL(path.join(need(home), f)).href);
 const { heldOf } = await load("PENELOPE_HOME", "organs/who-held.mjs");
 const { referentsOf } = await load("JANUS_HOME", "native/organs/referents.mjs");
 const { clausesOf } = await load("JANUS_HOME", "native/organs/clauses.mjs");
-const E = await load("READER_HOME", "native/kernel/eot-rich.js");
+const E = await import("../reader/kernel/eot-rich.js");
 const P = await load("PHAROS_REPO", "lib/pharos.mjs"), dir = need("KHORA_READING_LOG");
 const { docs, file, source, h } = goldLayers({ P, dir, corpus: DIR, split });
 const NOMINAL = new Set(["NOUN", "PROPN", "PRON"]), n = { mentions: 0, carried: 0, nominal: 0, nominalWith: 0, gold: 0, goldMention: 0, goldCarried: 0, records: 0, noClause: 0, unplaced: 0, shared: 0, sharedCommon: 0, sharedCommonNamed: 0 };

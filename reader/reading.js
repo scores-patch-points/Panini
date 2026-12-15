@@ -1,0 +1,298 @@
+// reading.js — THE READING PIPELINE'S FRONT DOOR under Node (2026-10-24; the hyperlexicon asked through its door since 2026-10-25).
+//
+// One call reads a document the canonical way and asks the hyperlexicon first. The read itself is synchronous
+// (the-fold/read-core.mjs::readWith, through read-process.mjs::readToWeft); a lookup is not, so this door asks the hyperlexicon about
+// the dotted forms the priors and the text cannot settle, then reads with the aliases it kept. The hyperlexicon is janus's ledger,
+// asked through its door (janus native/organs/hyperlexicon/door.mjs, on loopback): its givers' claims sit there as candidates beside
+// the concordance of every use; no giver's pack is read directly. Where no door answers, the entry says so (a typed gap), and the cut
+// still has the priors' read-ahead dotted words (janus priors/dotted-<stem>.json, whose giver is the same hyperlexicon).
+//
+//   readDocument(text, { language, lexicon, address, category, quality }) → Promise<WeftEntry@4>
+//   readForDoor(text, { name, language, category, maxCharacters, lexicon }) → Promise<EORead@1> (POST /v1/read's body)
+//   lexiconFor(language) → the hyperlexicon for a language, through its door (cached)
+//
+// `lexicon`: "hyperlexicon" (the default; "local" is the same) · false (read without asking; the aliases are then the text's own and
+// the prior's) · or a lexicon organ a caller built (organs/lexicon.js::makeHyperlexicon over its own door, or makeLexicon over a giver).
+// HL_DOOR names the door (default http://127.0.0.1:11450).
+
+import { assertPharos, recordRead, weaveReaderOutcome, weaveReaderCorrection, readerOutcomes } from "./the-fold/pharos-gate.mjs";
+import { readToWeft, canonicalReaderOptions, canonicalDeclension, noteMissingRuling, assertPrimed } from "./the-fold/read-process.mjs";
+import { readCanonical } from "./the-fold/read-door-canonical.mjs";
+import { priorsFor, consultAliases, readDocument as readCore } from "./the-fold/read-core.mjs";
+import { registerCodec } from "./the-fold/eot-codecs.mjs";
+import { languageContextFor } from "./the-fold/language-context.js";
+import { stemOf, iso1Of } from "./the-fold/language-grammar.js";
+import { karakaRows } from "./adapters/text/karaka-total.mjs";
+import { sniffByExemplar } from "./adapters/text/exemplar-pool.mjs";
+import { nearestCellByString } from "./adapters/text/exemplar-pool.mjs";
+import { makeHyperlexicon } from "./organs/lexicon.js";
+
+export { readToWeft } from "./the-fold/read-process.mjs";
+export { readCanonical } from "./the-fold/read-door-canonical.mjs";
+export { readWith, makeReader, relationsFor, priorsFor, buildPriors, abbreviationsFor, consultAliases } from "./the-fold/read-core.mjs";
+
+const DOOR = () => (process.env.HL_DOOR || "http://127.0.0.1:11450").replace(/\/$/, "");
+const doorAsk = async (body) => {
+  const r = await fetch(`${DOOR()}/v1/batch`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+  return r.ok ? r.json() : { gap: `the hyperlexicon's door (${DOOR()}) answered ${r.status}` };
+};
+const lexicons = new Map();
+export function lexiconFor(language) {
+  const code = iso1Of(language);
+  if (!code) return null;
+  if (!lexicons.has(code)) lexicons.set(code, makeHyperlexicon({ ask: doorAsk, lang: code, door: DOOR() }));
+  return lexicons.get(code);
+}
+const isDefault = (lexicon) => lexicon === "hyperlexicon" || lexicon === "local";
+
+async function aliasesFor(text, { language, lexicon }) {
+  const stem = (language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
+  const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
+  if (!lex) return { stem, aliases: [], report: { giver: null, rows: [], gap: lexicon === false ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}` } };
+  const c = await consultAliases(text, lex, { priors: priorsFor(stem) });
+  return { stem, aliases: c.aliases, report: { giver: c.giver, rows: c.rows, gap: c.gap, ...(c.settled ? { settled: c.settled } : {}) } };
+}
+
+// THE UNIVERSAL PARSE for a language (opt-in: `rows: true`). Every language, English among them, reads through grammar-ud's loadGrammar (a UD
+// parser and tokenizer per language, from the prior door and this machine's codec cache); it is lazy, so a read that does not ask for rows loads
+// none. A language with no codec is a typed gap that names the missing file, and its rows are BARE (grammar-ud.js bareReader: the words, no
+// parse, `by: "bare"`): never English applied to it. A caller that reads `gap` sees no parse; a parser that does read lists on `gaps` what it
+// reads without. The hook is what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
+const parsers = new Map();
+/** Panini's warm Stanza parser (scripts/rows-from.mjs), its parses remembered in the log. The parser's working files hold the text in the plain, so they live in a private temporary folder and are removed after each read. */
+async function stanzaReader(codec = null) {
+  const need = ["PANINI_HOME", "STANZA_PYTHON", "STANZA_MODELS", "PHAROS_REPO"].filter((k) => !process.env[k]);
+  if (need.length) throw new Error(`the English reader is Stanza: set ${need.join(", ")}`);
+  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path"), { pathToFileURL } = await import("node:url");
+  const R = await import(pathToFileURL(path.join(process.env.PANINI_HOME, "scripts", "rows-from.mjs")).href);
+  const { denying } = await import("./adapters/text/negators.mjs"), { byForm } = await import("./adapters/text/verb-forms.mjs");
+  const log = process.env.READER_MEMORY ?? (process.env.CHAT_PHAROS_DIR ? path.join(process.env.CHAT_PHAROS_DIR, "who", "memory") : null);
+  const memory = log ? await R.parseMemory({ pharosRepo: process.env.PHAROS_REPO, dir: log }) : null;
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "fold-parse-")); process.on("exit", () => fs.rmSync(work, { recursive: true, force: true }));
+  const st = R.stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work, memory }), had = new Map();
+  const read = (text) => {
+    const t = String(text ?? ""); if (!t.trim()) return [];
+    if (!had.has(t)) { try { had.set(t, st.parse(t)); } finally { fs.rmSync(work, { recursive: true, force: true }); } }
+    // Stanza hangs some first names on the surname as a title (UD nmod:desc: "Sigma Quill"). A proper noun there is part of the name, written as the rest of
+    // the chat knows name parts (compound). A common noun there ("king Leopold") stays a title.
+    // and two things it leaves wrong that the chat's reasoning stands on, put right HERE so every reader of the rows sees the same words: a negator left
+    // unmarked (negators.mjs) and a past form filed under another verb (verb-forms.mjs).
+    return had.get(t).map((x) => byForm(denying({ ...x, ...(x.deprel === "nmod:desc" && x.upos === "PROPN" ? { deprel: "compound" } : {}) }, codec)));
+  };
+  // a page's sentences are parsed in one go: measured 2026-12-05 on 30 sentences, 5.9 s one at a time against 1.0 s together
+  read.prefetch = (texts) => { try { st.prefetch(texts.map((t) => String(t ?? "")).filter((t) => t.trim())); } finally { fs.rmSync(work, { recursive: true, force: true }); } };
+  read.recalled = (text) => st.recalled([String(text ?? "")])[0];   // what the pharos remembers of a sentence, nothing parsed (the layered reader asks this first)
+  read.reader = st.name; return read;
+}
+export async function rowsOfFor(stem) {
+  if (parsers.has(stem)) return parsers.get(stem);
+  let p;
+  try {
+    // a pronunciation in brackets ("Mount Rainier ( ray-NEER)") breaks every parser and is no part of the sentence: it is cut out BEFORE the parse, here, with the parser, so the
+    // reader's rows are those of the cleaned sentence and no layer above re-cleans (read-atoms.js::cleanText is the one cut; the entry's rows are keyed by it, see weft-atoms.js)
+    const { cleanText } = await import("./organs/read-atoms.js");
+    // THE CLITIC SLICE (adapters/text/clitic-slice.mjs), kept only where nothing else cuts clitics. English had it until 2026-11-30: its codec's
+    // tokenizer cuts clitics itself, and on UD_English-EWT dev the slice changed 1 sentence of 2001 and no token's score, while moving byte offsets
+    let sliceSentence = (t) => t;
+    if (stem === "san") {
+      try {
+        const { loadModel, smell } = await import("./adapters/text/emergent-smell.mjs");
+        const markers = new Set(JSON.parse(await (await fetch(new URL(`./adapters/text/data/clitic-markers-${stem}.json`, import.meta.url))).text()));
+        const model = loadModel(stem);
+        const { proposeCut } = await import("./adapters/text/clitic-slice.mjs");
+        const smellFn = (form) => { try { return smell({ model, form }); } catch { return null; } };
+        sliceSentence = (t) => t.split(/(\s+)/).map((tok) => {
+          if (!tok.trim()) return tok;
+          const pc = proposeCut({ form: tok, smell: smellFn, markers });
+          if (!pc) return tok;
+          return pc.host + " " + pc.marker;
+        }).join("");
+      } catch (e) { /* model-missing or marker-missing: slice is a no-op */ }
+    }
+    // the language's codec, committed, shipped or vendored on this machine (grammar-ud.js reads all three through the prior door); a pointed-at
+    // codec not yet vendored names its source
+    const code = iso1Of(stem) ?? stem, { loadGrammar, codecStatus, bareReader } = await import("./adapters/text/grammar-ud.js"), g = await loadGrammar(code);
+    if (!g) {
+      // no claimsOf: a claim needs a parse, and a caller asking for claims gets the gap
+      const bare = await bareReader(stem);
+      p = { gap: codecStatus(stem).why ?? `no UD parser is filed for ${stem}`, by: "bare", cut: bare.cut, rowsOf: (t) => bare.rowsOf(cleanText(sliceSentence(t)).text) };
+    } else {
+      let rowsOf = (t) => g.rowsOf(cleanText(sliceSentence(t)).text);
+      // MECHANIC 3 (names without capitals), for a language whose pack declares a recaser: the capitals a message was typed without are restored from givers with provenance BEFORE the
+      // parse (recase.mjs: the treebank's own casing and the Wikidata given names). A prior, never a verdict: a word the writer cased is left alone, and each row it changed says what
+      // was typed and which giver (row.recased).
+      if (g.recaser) {
+        const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`);
+        rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text), c.changes, c.candidates); };
+      }
+      p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows) };
+      // ENGLISH THROUGH STANZA where the process asks for it (FOLD_READER=stanza; the owner, 2026-12-05: "Yes, switch to Stanza"). Ours tagged plain past verbs as passive, so
+      // "He regretted it." was never read as stated (measured against gold, another session 2026-12-05: false passive 7% and 15% against 0.4% and 1.2%). Asked for and not
+      // had is a refusal: there is no fall back to the weaker reader.
+      if (stem === "eng" && process.env.FOLD_READER === "stanza") {
+        const st = await stanzaReader(g);
+        let rows2 = (t) => st(cleanText(sliceSentence(t)).text);
+        if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); rows2 = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(st(c.text), c.changes, c.candidates); }; }
+        // the same cleaning (and recasing) as a single read, so what is prefetched is what is asked for
+        let cleaned = (t) => cleanText(sliceSentence(t)).text;
+        if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); cleaned = (t, o = {}) => R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }).text; }
+        p = { ...p, rowsOf: rows2, prefetch: (texts, o) => st.prefetch(texts.map((t) => cleaned(t, o))), by: st.reader };
+      }
+      // ENGLISH AS LAYERS (FOLD_READER=layered, or kosa for the same; the owner, 2026-12-06: "lets not assume we will use stanza built in by default"): remembered parses, then our parser, then the neural parser
+      // only for a long sentence our parser is likely wrong in, whose parse is kept for next time. No neural parser configured is not a refusal here: layers 0 and 1 are the reader.
+      if (stem === "eng" && ["layered", "kosa"].includes(process.env.FOLD_READER)) {
+        // the layers are Panini's (the reading pipeline: reading/layered-reader.mjs), found the way the neural parser's script is, through PANINI_HOME; without it this is a refusal that says how to get it
+        if (!process.env.PANINI_HOME) throw new Error("the layered reader is Panini's: set PANINI_HOME to a Panini checkout (reading/layered-reader.mjs)");
+        const { pathToFileURL } = await import("node:url"), pathMod = await import("node:path");
+        const { layeredReader, escalateWordsFrom, ESCALATE_WORDS } = await import(pathToFileURL(pathMod.join(process.env.PANINI_HOME, "reading", "layered-reader.mjs")).href);
+        let st = null; try { st = await stanzaReader(g); } catch { /* none configured */ }
+        let cleaned = (t) => cleanText(sliceSentence(t)).text;
+        if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); cleaned = (t, o = {}) => R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }).text; }
+        // the helix closed (loops 2 and 5): the line is re-derived from the outcomes already logged (P.recent by kind), and each new outcome and correction
+        // is woven back, so the next reader starts from a higher ground. The reader stays pure: these are the write and re-derive sides, and a miss never fails the read.
+        const L = layeredReader({ ours: p.rowsOf, stanza: st ? (c) => st(c) : null, stanzaPrefetch: st ? (xs) => st.prefetch(xs) : null, recalled: st ? st.recalled : null, cleaned,
+          escalateWords: escalateWordsFrom(readerOutcomes(), { prior: ESCALATE_WORDS }),
+          onOutcome: (o) => { try { weaveReaderOutcome({ ...o, parser: st?.reader ?? null }); } catch { /* additive; a miss never blocks an answer */ } },
+          onCorrection: (c) => { try { weaveReaderCorrection({ ...c, parser: st?.reader ?? null }); } catch { /* additive; a miss never blocks an answer */ } } });
+        p = { ...p, rowsOf: L.rowsOf, prefetch: L.prefetch, layered: L, by: `layered:${p.by}${st ? `+${st.reader}` : ""}` };
+      }
+    }
+    // the priors this read does without, by name (no `gaps` field when it has them all)
+    const gaps = [...priorsFor(stem).gaps, ...(g?.gaps ?? [])]; if (gaps.length) p.gaps = gaps;
+  } catch (e) { p = { gap: `parser for ${stem} did not load: ${String(e?.message ?? e).slice(0, 80)}` }; }
+  // a held parser is kept for the process; a gap is not, so a codec vendored after the first ask is read by the next one
+  // Wire the Pāṇinian relations into the parse rows, read over the WHOLE sentence (karaka-total.mjs): every row gets
+  // `panini` (one label of a closed set, never null), `karaka` (one of the nine, or null for a non-kāraka relation or an
+  // undetermined participant), `karakaVia` (the evidence) and, when the evidence was ambiguous, `karakaContested`.
+  // (Was: two copies of a row-local karakaOf wrapper that looked up only the base relation; see karaka-map.mjs.)
+  if (p.rowsOf && !p.gap) {
+    const origRowsOf = p.rowsOf;
+    p.rowsOf = (t, o) => {
+      const rows = origRowsOf(t, o);
+      if (!Array.isArray(rows)) return rows;
+      return karakaRows(rows, { stem }).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
+    };
+  }
+  if (!p.gap) { parsers.set(stem, p); registerCodec(stem, p.rowsOf); }   // every read of this language in this process, through any door, can now become EOT
+  return p;
+}
+
+/** The parser for a stem with the Pāṇini-faithful role labels added to each row (`paniniRoles`; adapters/text/panini-roles.mjs). Opt-in and additive: the rows are the canonical ones plus that field.
+ *  English only; any other stem is a typed gap (`no_panini_table`), never English by default, and missing priors a typed gap that names the build script. The gap is kept on `.paniniGap`. */
+export async function rowsOfWithPaniniRoles(stem, { wiktionary = true } = {}) {
+  const p = await rowsOfFor(stem);
+  if (!p.rowsOf || p.gap) return p;
+  const { withPaniniRoles, paniniRolesOf, paniniPriors, nounClassOfLemma } = await import("./adapters/text/panini-roles.mjs");
+  const probe = paniniRolesOf([], { stem });
+  const q = { ...p, paniniGap: probe.gap ? probe : null };
+  if (probe.gap) return q;
+  // the Wiktionary fallback for a noun WordNet misses (panini-wikt.mjs); a pack that is not here is a typed gap beside the read, the labeller still runs on WordNet
+  let nounFallback = null;
+  if (wiktionary) {
+    await (await import("./adapters/text/wiktionary-pack.js")).ensurePack();   // the standard: the pack is downloaded where it is missing
+    const { wiktionaryNounFallback } = await import("./adapters/text/panini-wikt.mjs"), nouns = paniniPriors().nouns;
+    const wf = wiktionaryNounFallback({ rowsOf: (g) => p.rowsOf(g), nounClassOf: (w) => nounClassOfLemma(w, nouns) });
+    nounFallback = wf.fn; if (wf.gap) q.paniniWiktGap = wf.gap;
+  }
+  q.rowsOf = (t, o) => { const rows = p.rowsOf(t, o); return Array.isArray(rows) ? withPaniniRoles(rows, { stem, nounFallback }).rows : rows; };
+  registerCodec(stem, q.rowsOf);   // the role-labelled codec supersedes the plain one for the reads that follow
+  return q;
+}
+
+/** READ ONE MESSAGE (mechanic 5): which language is it, then its rows; when no codec can read it, a typed gap and no rows. NEVER English by default (nexus rule 8).
+ *  The man in the box asks what language a line is before he reads it (adapters/text/language-gate.mjs: the language identifier, then how much of it is English the reader knows).
+ *    readerFor(text, { thread, known }) -> { rows, language, evidence, parseBy?, gap: null | { gap: "no_codec" | "no_language", language: <stem>|null, evidence: "script" | "detector", detail, candidate?, readable, knownToEnglish } }
+ *  `readable` = the message's words of two or more letters with no digit; `knownToEnglish` = how many of them the English POS prior has met (so a caller can tell "Hmm" from "kal milte hai yaar").
+ *  gap "no_codec": the language is known and no codec reads it (language says which); gap "codec_not_vendored": a codec is catalogued for it (pointed at, not redistributable) but not built on this machine, and the detail says the command; gap "no_language": the message's language could not be established (language is null; evidence says whether
+ *  it is a script no prior holds or the identifier did not decide). `candidate` is the identifier's weak guess when it did not stand ("it might be Welsh"): for the words of the reply, never an assertion.
+ *  per message, never per thread (a thread can code-switch). `thread` is the thread's language, used only when the message has nothing in it to read; `known` is the names the thread was
+ *  told (the notebook), handed to the English recaser. rowsOf(text) from rowsOfFor("eng") is unchanged, for callers that have already decided the language. */
+/** placeLanguage(text, { thread }) → what language a message is in, without loading any parser: the identifier, then the same identifier with every held codec among its candidates */
+export async function placeLanguage(text, { thread = null } = {}) {
+  const { classifyWord } = await import("./adapters/text/wordclass.js"), { identifyLanguage, availableStems } = await import("./the-fold/langid.mjs");
+  const { languageOf } = await import("./adapters/text/language-gate.mjs"), { givenNames } = await import("./adapters/text/recase.mjs");
+  const pr = priorsFor("eng"), names = givenNames();
+  const countOf = (w) => { const c = classifyWord(w, { posPrior: pr.posPrior }); return c?.found ? c.total : 0; };
+  const lexicons = new Map(), knownIn = (w, stem) => { if (!lexicons.has(stem)) { let p = null; try { p = priorsFor(stem)?.posPrior ?? null; } catch { /* no prior for that stem: null says so */ } lexicons.set(stem, p); } const p = lexicons.get(stem); if (!p) return null; const c = classifyWord(w, { posPrior: p }); return c?.found ? c.total : 0; };
+  let lang = languageOf(text, { thread, countOf, knownIn, isName: (w) => !!names?.has(w), identify: (t, o) => identifyLanguage(t, o) });
+  // A LANGUAGE WITH A READER THAT THE IDENTIFIER WAS NOT MEASURED ON (2026-12-07). Its candidates are pinned (langid-stems.json), so Icelandic, Tagalog and others with a codec here were "undecided" and never read.
+  // Only when the pinned ask places nothing: ask again with the held codecs added, and take the answer only if the identifier is confident AND more of the words are known to that language's prior than to English's.
+  if (!lang.language) {
+    const { heldCodecs } = await import("./adapters/text/grammar-ud.js"), held = new Set(heldCodecs()), pinned = new Set(availableStems()), more = availableStems({ pin: null }).filter((s) => held.has(s) && !pinned.has(s));
+    const wide = more.length ? identifyLanguage(text, { stems: [...pinned, ...more] }) : null;
+    if (wide?.confident && more.includes(wide.language)) {
+      const words = String(text).toLowerCase().match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];   // regex-ok: runs of letters in any script; no language is assumed
+      const there = words.filter((w) => knownIn(w, wide.language) > 0).length, here = words.filter((w) => countOf(w) > 0).length;
+      if (there > here) lang = { ...lang, language: wide.language, evidence: "detector-wide", detail: `placed only when the held codecs were added to the identifier's candidates (${there} of ${words.length} words known to ${wide.language}, ${here} to English)` };
+    }
+  }
+  return lang;
+}
+
+export async function readerFor(text, { thread = null, known = null } = {}) {
+  const lang = await placeLanguage(text, { thread });
+  const gapEvidence = lang.evidence === "script" ? "script" : "detector";
+  if (!lang.language) return { rows: [], language: null, evidence: lang.evidence, gap: { gap: "no_language", language: null, evidence: gapEvidence, detail: lang.detail, ...(lang.candidate ? { candidate: lang.candidate } : {}), readable: lang.readable, knownToEnglish: lang.knownToEnglish } };
+  const p = await rowsOfFor(lang.language);
+  // A CODEC THAT IS CATALOGUED BUT NOT INSTALLED IS NOT "NO CODEC" (found 2026-11-29): a treebank whose licence forbids redistribution is pointed at in janus priors/ud-codecs.json and built on the machine that uses it
+  // (janus scripts/vendor-ud-codec.mjs <code>). Saying "no codec" for it tells the user nothing can be done; the gap says what is missing and the command that fills it.
+  if (p.gap) { const { codecStatus } = await import("./adapters/text/grammar-ud.js"), cs = codecStatus(lang.language);
+    if (cs.pointed && !cs.held) return { rows: [], language: lang.language, evidence: lang.evidence, gap: { gap: "codec_not_vendored", language: lang.language, evidence: gapEvidence, detail: cs.why, licence: cs.licence, source: cs.source, readable: lang.readable, knownToEnglish: lang.knownToEnglish } }; }
+  if (p.gap) return { rows: [], language: lang.language, evidence: lang.evidence, gap: { gap: "no_codec", language: lang.language, evidence: gapEvidence, detail: p.gap, readable: lang.readable, knownToEnglish: lang.knownToEnglish } };
+  return { rows: p.rowsOf(text, { known }) ?? [], language: lang.language, evidence: lang.evidence, parseBy: p.by, gap: null };
+}
+
+/** THE MASTER PIPELINE under Node: read-core.mjs::readDocument asking the hyperlexicon through its door (lexicon: "hyperlexicon", the
+ *  default), or a caller's own lexicon organ, or false to read without one. `rows: true` adds the universal parse (entry.parse). */
+export async function readDocument(text, { language = null, lexicon = "hyperlexicon", rows = false, paniniRoles = true, ...opts } = {}) {
+  assertPharos(); // khora works only through pharos: its rules are held there (pharos-gate.mjs)
+  const stem = (language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
+  const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
+  // a language declared but with no stem filed is read with the default priors (a typed gap on the entry, read-core's own); its sentences are NOT parsed by the
+  // English parser on top of that: no parse is a gap, never English applied to it (Greenberg)
+  const unknown = !!language && !stemOf(language);
+  // a declared language with no stem filed may still have its CODEC on this machine (a UD parser, committed or vendored): its sentences decode
+  // through it. Only with neither is the parse a gap.
+  let parser = null;
+  if (rows && !opts.rowsOf) {
+    if (!unknown) parser = paniniRoles ? await rowsOfWithPaniniRoles(stem) : await rowsOfFor(stem);
+    else {
+      const { codecStatus } = await import("./adapters/text/grammar-ud.js");
+      const st = codecStatus(language);
+      parser = st.held ? await rowsOfFor(st.code) : { gap: `no parser: ${language} has no stem filed${st.why ? `; ${st.why}` : ""}` };
+    }
+  }
+  // EVERY READ IS EOT: the codec is loaded whether or not the caller asked for parser rows (`rows` now only says whether they are returned beside the records).
+  // One parse: a codec already chosen for the rows (the caller's, or this door's) is the one the records are made from.
+  const eotCodec = unknown || opts.eotRowsOf || opts.rowsOf || parser ? null : await rowsOfWithPaniniRoles(stem);
+  // THE ONE DOOR (2026-11-18): this front door reads with the SAME canonical options as read-process.mjs::readToWeft (pronoun presence, name ruling, case-marked clauses, declension), so a caller who
+  // enters here gets the canonical read, not a weaker one. A caller's own readerOptions win; `readerOptions: { pronounPresence: null }` turns the rung off. native/tests/one-door.test.mjs holds the two doors equal.
+  // bare rows are not a parse: the entry's `parse` holds parsed sentences only, so a gap parser's rows are not handed in
+  const w = await readCore(text, { declension: canonicalDeclension, ...(eotCodec?.rowsOf && !eotCodec.gap ? { eotRowsOf: eotCodec.rowsOf } : {}), ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf && !parser.gap ? { rowsOf: parser.rowsOf } : {}) });
+  assertPrimed(w, { allowDegraded: opts.allowDegraded === true });
+  if (!w.aliasReport?.nonPersonal) noteMissingRuling(w, opts.readerOptions ?? {});
+  if (parser?.gap) (w.gaps ??= []).push({ gap: "no_parser", stem, detail: parser.gap });
+  for (const g of parser?.gaps ?? []) if (!(w.gaps ??= []).some((x) => x.gap === g.gap)) w.gaps.push(g);
+  if (parser?.paniniWiktGap) (w.gaps ??= []).push({ gap: parser.paniniWiktGap.gap, stem, detail: parser.paniniWiktGap.detail });
+  if (parser?.paniniGap) (w.gaps ??= []).push({ gap: parser.paniniGap.gap, stem, detail: parser.paniniGap.detail });
+  if (parser?.by && w.parse) w.parseBy = parser.by;
+  if (!lex) w.aliasReport = { giver: null, rows: [], gap: lexicon === false ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}` };
+  return recordRead(w, text, { door: "native/reading.js#readDocument", allowDegraded: opts.allowDegraded === true }); // written into pharos, or refused (pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
+}
+
+/** POST /v1/read's body, the hyperlexicon asked first. Throws the door's typed refusals (a malformed tag, a bad maxCharacters). */
+export async function readForDoor(text, { language = null, lexicon = "hyperlexicon", ...opts } = {}) {
+  await rowsOfWithPaniniRoles((language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng");   // load the codec so this door's read is EOT
+  const { aliases, report } = await aliasesFor(text, { language, lexicon });
+  return readCanonical(text, { ...opts, language, aliases, aliasReport: report });
+}
+
+/** ARE TWO TEXTS THE SAME, FOR A PERSPECTIVE? Sameness as a defeasible commitment (kernel/commitments.js) read by organs/same-for.js: each text read
+ *  by readDocument, its acts heard onto one notes ledger, every correspondence a same-as from its giver, every unplaced part put forward as noise,
+ *  each tested against the perspective with a named null. Verdict "same" | "other" | "gap"; every residual difference is SIG (○) or NUL (∅).
+ *  questions: the asking perspective (strings), or none for the reader's default (every role of every act). licence(l1, l2) → "same" | "converse"
+ *  | null: a caller's giver for correspondences across two relations. Loaded lazily: the adapter itself reads through this file. */
+export async function sameFor(first, second, opts = {}) {
+  const { sameForText } = await import("./adapters/text/same-for-text.js");
+  return sameForText(first, second, opts);
+}

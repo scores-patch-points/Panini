@@ -5,7 +5,7 @@
 import { join } from "node:path"; import { pathToFileURL } from "node:url";
 export const ADDR = "activation:codec";
 export async function channel({ pharosRepo, zenodotus, dir, writer = "panini.reader" }) {
-  const P = await import(pathToFileURL(join(pharosRepo, "lib/pharos.mjs")).href), { record } = await import(pathToFileURL(join(pharosRepo, "lib/gate.mjs")).href), { trailWeight } = await import(pathToFileURL(join(zenodotus, "native/kernel/stigmergy.js")).href);
+  const P = await import(pathToFileURL(join(pharosRepo, "lib/pharos.mjs")).href), { record } = await import(pathToFileURL(join(pharosRepo, "lib/gate.mjs")).href), { trailWeight } = await import("../reader/kernel/stigmergy.js");
   return {
     /** the latest deposit, faded toward knowing nothing by its age -> { shares, switches, seen, weight, ageSeconds } or null */
     recall(codes, now = Date.now()) {
