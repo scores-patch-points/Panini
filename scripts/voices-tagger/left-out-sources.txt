@@ -1,0 +1,30 @@
+Sources left out of the parser training set as penal material (2026-12-14). Chosen by title and subject heading.
+
+prisoner's own account                     20-first-person-voices/gutenberg/gap-berkman-34406.txt
+prisoner's own account                     20-first-person-voices/gutenberg/gap-goldman-berkman-66938.txt
+trial, court, execution, police or penal   20-first-person-voices/docsouth-slave-narratives/neh-arthur-arthur.txt
+trial, court, execution, police or penal   20-first-person-voices/docsouth-slave-narratives/neh-fortis-fortis.txt
+trial, court, execution, police or penal   20-first-person-voices/docsouth-slave-narratives/neh-henderson-henderson.txt
+trial, court, execution, police or penal   20-first-person-voices/docsouth-slave-narratives/neh-johnstone-johnstone.txt
+trial, court, execution, police or penal   20-first-person-voices/docsouth-slave-narratives/neh-mountain-mountain.txt
+trial, court, execution, police or penal   20-first-person-voices/docsouth-slave-narratives/neh-pomp-pomp.txt
+trial, court, execution, police or penal   20-first-person-voices/docsouth-slave-narratives/neh-smithste-smithste.txt
+trial, court, execution, police or penal   20-first-person-voices/gutenberg/gap-packard-36591.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/12288-Taylor-The-Witchcraft-Delusion-in-Colonial-Conn.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/13987-Hossack-Speech-of-John-Hossack-Convicted-of-a-Vi.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/17604-Anonymous-Amusing-Trial-in-which-a-Yankee-Lawyer-R.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/17845-Upham-Salem-Witchcraft-Volumes-I-and-II-With-a.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/26446-Goodell-The-Trial-and-Execution-for-Petit-Treaso.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/26978-Upham-Salem-Witchcraft-and-Cotton-Mather-A-Rep.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/28197-Unknown-The-Trial-of-Reuben-Crandall-M-D-Charged.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/31424-Davis-Report-of-the-Proceedings-at-the-Examina.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/39176-Lee-Delusion-or-The-Witch-of-New-England.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/49964-Griffiths-Prisons-Over-Seas-Deportation-and-Coloni.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/54371-Garis-With-Force-and-Arms-A-Tale-of-Love-and-S.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/59516-Stearns-The-Scamperers.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/60538-Student-of-the-Temple-The-Trial-of-Captain-John-Kimber-for-the.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/63348-Zulueta-Trial-of-Pedro-de-Zulueta-jun-on-a-Charg.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/68249-Mighels-When-a-witch-is-young-a-historical-novel.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/69256-Estwick-Considerations-on-the-Negroe-cause-commo.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/71660-Garrett-To-make-a-hero.txt
+trial, court, execution, police or penal   21-anti-colonial/colonial-studies/71766-Neal-Rachel-Dyer.txt
