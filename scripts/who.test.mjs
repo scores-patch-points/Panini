@@ -1,8 +1,11 @@
 // what is learned is kept and taken back unchanged, and a changed file is refused
-import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
+import run from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
 import { admission } from "./admission.mjs";
 import { store } from "./habits-store.mjs";
-const { beingsOf } = await import(pathToFileURL(path.join(process.env.KHORA_HOME ?? "../../../khora", "spine/beings.mjs")).href);
+// admission learns over khora's judgment of who takes part: a khora checkout is handed in (KHORA_HOME), with no default; without it these tests are skipped
+const KHORA = process.env.KHORA_HOME;
+const { beingsOf } = KHORA ? await import(pathToFileURL(path.join(path.resolve(KHORA), "spine/beings.mjs")).href) : {};
+const test = KHORA ? run : (name) => run(name, { skip: "no khora checkout given (KHORA_HOME)" }, () => {});
 const row = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel });
 const sentences = [{ order: 0, rows: [row(1, "dogs", "NOUN", 2, "nsubj"), row(2, "chase", "VERB", 0, "root", "VerbForm=Fin"), row(3, "cats", "NOUN", 2, "obj"), row(4, "today", "ADV", 2, "advmod")] }];
 const d = { sents: [{ text: "dogs chase cats today", toks: [], lines: ["1\tdogs\t_\t_\t_\t_\t_\t_\t_\tEntity=(e1--1)", "2\tchase\t_\t_\t_\t_\t_\t_\t_\t_", "3\tcats\t_\t_\t_\t_\t_\t_\t_\tEntity=(e2--1)", "4\ttoday\t_\t_\t_\t_\t_\t_\t_\t_"] }] };

@@ -4,8 +4,10 @@
 // usage: node chain/chain.mjs <logdir> govern | perceive <source> <iso639-3> "<text>" | relate | believe | show
 // env: BUILD (folder holding observe.mjs, clauses.mjs, penelope/), ZENODOTUS (reader), PHAROS_REPO (a pharos with lib/commons.mjs), KHORA_PRIORS_DIR, FOLD_FEATCTX_DIR
 import { join, resolve } from "node:path"; import { pathToFileURL } from "node:url";
+import { penelopeKit } from "./penelope-kit.mjs";
 const missing = ["BUILD", "ZENODOTUS", "PHAROS_REPO"].filter((k) => !process.env[k]); if (missing.length) { console.error(`refused: set ${missing.join(", ")}`); process.exit(2); }
 process.env.PHAROS_LIB = pathToFileURL(join(process.env.PHAROS_REPO, "lib/pharos.mjs")).href;
+penelopeKit(); // before penelope is loaded: she reads it at load
 const [dirArg, stage, ...rest] = process.argv.slice(2); if (!dirArg || !stage) { console.error("usage: node chain/chain.mjs <logdir> govern|perceive|relate|believe|show"); process.exit(2); }
 const dir = resolve(dirArg), B = (f) => import(pathToFileURL(join(process.env.BUILD, f)).href), P = await import(process.env.PHAROS_LIB), NAME = "beliefs";
 const say = (x) => console.log(JSON.stringify(x));
