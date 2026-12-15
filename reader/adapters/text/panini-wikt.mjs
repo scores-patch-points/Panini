@@ -14,7 +14,7 @@ export const PANINI_WIKT_GIVER = "English Wiktionary slim pack (CC BY-SA 4.0), g
 /** nounFallback({ rowsOf, nounClassOf }) -> { fn(word) -> class|undefined, gap, snapshot }. rowsOf(text) -> parse rows (the canonical reader); nounClassOf(lemma) -> WordNet class|undefined. */
 export function wiktionaryNounFallback({ rowsOf, nounClassOf, pack = null } = {}) {
   const p = pack ?? packPath();
-  if (!p || !fs.existsSync(p)) return { fn: null, gap: { gap: "no_wiktionary_pack", detail: "no English Wiktionary slim pack on this machine; install it with node ../Zenodotus/scripts/wiktionary/fetch-wiktionary-slim.mjs (into ~/.cache/live_priors/wiktionary) or set WIKTIONARY_PACK" } };
+  if (!p || !fs.existsSync(p)) return { fn: null, gap: { gap: "no_wiktionary_pack", detail: "no English Wiktionary slim pack on this machine; install it with the library's scripts/wiktionary/fetch-wiktionary-slim.mjs (into ~/.cache/live_priors/wiktionary) or set WIKTIONARY_PACK" } };
   let dict; try { dict = openSlim(p); } catch (e) { return { fn: null, gap: { gap: "wiktionary_pack_unreadable", detail: String(e?.message ?? e).slice(0, 100) } }; }
   const memo = new Map();
   const headOf = (gloss) => {

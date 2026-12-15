@@ -1,24 +1,31 @@
 // eval/reading-baseline/frozen/worker.mjs: reads one language's fixtures through every door the move touches and writes what came out, one JSON file per fixture and probe.
-// Run by run.mjs in its own process with an empty HOME and no network (nonet.mjs). argv: <workspace> <outDir> <jobs.json>
+// Run by run.mjs in its own process with an empty HOME and no network (nonet.mjs). argv: <outDir> <jobs.json>; each checkout is named in the environment.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { stable } from "./stable.mjs";
 
-const [ws, outDir, jobsFile] = process.argv.slice(2);
+const [outDir, jobsFile] = process.argv.slice(2);
 const jobs = JSON.parse(fs.readFileSync(jobsFile, "utf8"));
-const at = (rel) => pathToFileURL(path.join(ws, rel)).href;
+const GIVEN = { Panini: "PANINI_HOME", Zenodotus: "ZENODOTUS_HOME", janus: "JANUS_HOME", penelope: "PENELOPE_HOME", khora: "KHORA_HOME" };
+const at = (rel) => { const [repo, ...rest] = rel.split("/"); return pathToFileURL(path.join(process.env[GIVEN[repo]], ...rest)).href; };
 const load = (rel) => import(at(rel));
 const door = process.env.FREEZE_DOOR || "Zenodotus/native/reading.js";
 
 const R = await load(door);
 const clauses = await load("janus/native/organs/clauses.mjs");
+// penelope takes the reader's kernel as a kit (her organs/outside.mjs). This harness is what puts the checkouts together, so it writes the kit.
+const kit = path.join(process.env.HOME, "penelope-kit.mjs");
+fs.writeFileSync(kit, [["eotRich", "native/kernel/eot-rich.js"], ["eotRealize", "native/kernel/eot-realize.js"], ["priorSource", "native/the-fold/prior-source.mjs"]].map(([name, file]) => `export * as ${name} from ${JSON.stringify(at(`Zenodotus/${file}`))};`).join("\n"));
+process.env.PENELOPE_KIT = kit;
 const say = await load("penelope/organs/say-eot.mjs");
 const perceive = await load("khora/spine/perceive.mjs");
 const beings = await load("khora/spine/beings.mjs");
 const sig = await load("khora/spine/sig.mjs");
+const cutter = await load("Zenodotus/native/adapters/text/ud-tokenizer.js"); // the organs khora's spine is handed
 
-const places = [[fs.realpathSync(ws), "<ws>"], [ws, "<ws>"], [process.env.HOME, "<home>"]];
+// a checkout's own path is written as <ws>/<repo>, so the outputs do not depend on where each one sits
+const places = [...Object.entries(GIVEN).flatMap(([repo, name]) => [[fs.realpathSync(process.env[name]), `<ws>/${repo}`], [process.env[name], `<ws>/${repo}`]]), [process.env.HOME, "<home>"]];
 const write = (id, probe, value) => fs.writeFileSync(path.join(outDir, `${id}.${probe}.json`), stable(value, places));
 /** a probe that throws is frozen as its error: a move must not turn a refusal into an answer, or the reverse */
 const probe = async (id, name, fn) => {
@@ -38,7 +45,7 @@ for (const job of jobs) {
     await probe(id, "claims", () => eot.map((r) => clauses.clausesOf(r.meaning, r.language).map((c) => ({ ...c, identity: c.identity }))));
   if (probes.includes("spine")) await probe(id, "spine", () => {
     const sentences = eot.map((r, order) => ({ order, rows: perceive.rowsFromEot(r) }));
-    return { sentences: sig.sentencesOf(text, language), words: sig.wordsOf(text, language), rows: sentences, beings: beings.beingsOf(sentences) };
+    return { sentences: sig.sentencesOf(text, language, cutter), words: sig.wordsOf(text, language, cutter), rows: sentences, beings: beings.beingsOf(sentences) };
   });
   if (probes.includes("say")) await probe(id, "say", async () => {
     const code = entry?.eot?.[0]?.language ?? language, W = await say.loadWriter(code), out = [];

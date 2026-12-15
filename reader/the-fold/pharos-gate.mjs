@@ -1,7 +1,7 @@
 // the-fold/pharos-gate.mjs — KHORA WORKS ONLY IF IT FLOWS THROUGH PHAROS (2026-11-18).
 // The rules every repo works under are held ONCE, in pharos (pharos/rules/rules.json, checked by pharos/lib/gate.mjs). khora carries only a pointer: its holon.json (its one door, what the door needs, the hash of the rules it
 // acknowledged). `assertPharos()` runs that gate at the door and REFUSES when it fails: no pharos found, a missing need, a stale acknowledgement. A refusal also leaves a chatter line in pharos (SAY-WHEN-REFUSED).
-//   Where pharos is: PHAROS_HOME (authoritative when set), else a `pharos` checkout beside this repo, else <repo>/pharos, else ~/Documents/pharos.
+//   Where pharos is: PHAROS_HOME, handed in with no default.
 //   Off (for a test or a one-off run that knows what it is doing): KHORA_NO_PHAROS_GATE=1. A page has no pharos and no gate: it is not a door.
 import { IS_NODE, onNeedRefused, homesReport, libraryFile } from "./prior-source.mjs";
 import { loadNamePrior } from "../adapters/text/name-prior.js";
@@ -15,9 +15,9 @@ const N = IS_NODE ? { crypto: (await import("node:crypto")).default, fs: (await 
 // moved here, so one person's history is not split between two folders; this repository's own where no library stands. One log setting replaces this (plan step 7).
 const ROOT = IS_NODE ? (N.fs.existsSync(libraryFile("holon.json")) ? libraryFile() : N.path.resolve(N.path.dirname(N.url.fileURLToPath(import.meta.url)), "..", "..")) : null;
 
+// pharos is handed in as PHAROS_HOME, with no default: this repository looks for no other (nexus rule 15)
 function candidates() {
-  if (process.env.PHAROS_HOME) return [N.path.resolve(process.env.PHAROS_HOME)];
-  return [N.path.join(ROOT, "..", "pharos"), N.path.join(ROOT, "pharos"), N.path.join(N.os.homedir(), "Documents", "pharos")].map((p) => N.path.resolve(p));
+  return process.env.PHAROS_HOME ? [N.path.resolve(process.env.PHAROS_HOME)] : [];
 }
 const tried = IS_NODE ? candidates() : [];
 let GATE = null, loadError = null;
@@ -45,11 +45,11 @@ if (IS_NODE) {
 }
 
 // janus's link-gate (Structure link entries: karaka, identity, binding). The owner rule: khora computes these transiently for its own
-// read but does NOT write them; janus owns the entries. Loaded as a sibling beside this repo (KHORA_JANUS_HOME is authoritative when set). WITHOUT IT THOSE ENTRIES ARE
+// read but does NOT write them; janus owns the entries. Loaded from KHORA_JANUS_HOME when that is given. WITHOUT IT THOSE ENTRIES ARE
 // NOT WRITTEN, AND THAT IS SAID (2026-12-03): it was a silent skip, and public janus main had no link-gate from 2026-11-29 on. The read still returns; it carries the typed
 // gap `no_link_writer` (so its pharos entry names it) and the log gets one chatter line per process. A writer that throws is the gap `link_weave_failed`.
 let JANUS_LINKS = null, linkLoadError = null;
-const linkTried = IS_NODE ? (process.env.KHORA_JANUS_HOME ? [process.env.KHORA_JANUS_HOME] : [N.path.join(ROOT, "..", "janus"), N.path.join(ROOT, "janus"), N.path.join(N.os.homedir(), "Documents", "janus")]).map((x) => N.path.resolve(x)) : [];
+const linkTried = IS_NODE && process.env.KHORA_JANUS_HOME ? [N.path.resolve(process.env.KHORA_JANUS_HOME)] : [];
 if (IS_NODE) {
   for (const p of linkTried) {
     const f = N.path.join(p, "native", "organs", "link-gate.mjs");
@@ -57,7 +57,7 @@ if (IS_NODE) {
     try { JANUS_LINKS = await import(N.url.pathToFileURL(f).href); break; } catch (e) { linkLoadError = `${f} did not load: ${String(e?.message ?? e).slice(0, 160)}`; }
   }
 }
-const noLinkWriter = () => ({ gap: "no_link_writer", detail: `karaka, binding and identity entries are not written: no janus native/organs/link-gate.mjs. Looked in: ${linkTried.join(", ")}${linkLoadError ? `. ${linkLoadError}` : ""}. Clone janus beside this repo: gh repo clone scores-patch-points/janus ../janus (or set KHORA_JANUS_HOME)` });
+const noLinkWriter = () => ({ gap: "no_link_writer", detail: `karaka, binding and identity entries are not written: no janus native/organs/link-gate.mjs. Looked in: ${linkTried.join(", ") || "(nowhere: KHORA_JANUS_HOME is not set)"}${linkLoadError ? `. ${linkLoadError}` : ""}. Set KHORA_JANUS_HOME to a janus checkout` });
 const linkWeaveFailed = (what, e) => ({ gap: "link_weave_failed", detail: `janus link-gate ${what}: ${String(e?.message ?? e).slice(0, 160)}` });
 const NOTED = new Set();
 function noteLinkGap(g) {
@@ -72,7 +72,7 @@ export function assertPharos({ fresh = false } = {}) {
   if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1") return { ok: true, skipped: true };
   if (verdict && !fresh) { if (!verdict.ok) throw verdict.error; return verdict; }
   if (!GATE) {
-    const err = new Error(`khora refused: pharos was not found, and khora works only through pharos (it holds the rules). Looked for lib/gate.mjs in: ${tried.join(" | ")}${loadError ? `. ${loadError}` : ""}. Clone it beside khora: gh repo clone scores-patch-points/pharos ${N.path.join(ROOT, "..", "pharos")}  (or set PHAROS_HOME). Needs pharos with the gate (lib/gate.mjs).`);
+    const err = new Error(`khora refused: pharos was not found, and khora works only through pharos (it holds the rules). Looked for lib/gate.mjs in: ${tried.join(" | ") || "(nowhere: PHAROS_HOME is not set)"}${loadError ? `. ${loadError}` : ""}. Set PHAROS_HOME to a pharos checkout with the gate (lib/gate.mjs).`);
     verdict = { ok: false, error: err }; throw err;
   }
   const r = GATE.gate(ROOT, { writer: "khora", ...dirs() });

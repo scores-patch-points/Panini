@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { penelopeKit } from "./penelope-kit.mjs";
 
 const SELF = fileURLToPath(import.meta.url), LANG = "eng";
 const NEED = ["ZENODOTUS", "KHORA_HOME", "JANUS_HOME", "PENELOPE_HOME", "PANINI_HOME", "PANINI_HABITS_DIR", "PHAROS_REPO", "KHORA_PRIORS_DIR", "PHAROS_HOME"];
@@ -28,7 +29,8 @@ const missing = NEED.filter((k) => !process.env[k]); if (missing.length) { conso
 const [dirArg, stage, ...rest] = process.argv.slice(2); if (!dirArg || !stage) { console.error("usage: node chain/story.mjs <rundir> run|add|correct|perceive|relate|hold|clauses|believe|show"); process.exit(2); }
 const run = resolve(dirArg), dir = join(run, "log");
 const env = { ...process.env, PHAROS: join(run, "reader"), PHAROS_CHATTER: join(run, "chatter"), PHAROS_LIB: process.env.STORY_LIB ?? pathToFileURL(join(process.env.PHAROS_REPO, "lib/pharos.mjs")).href,
-  FOLD_SUPPORT_AUX: process.env.FOLD_SUPPORT_AUX ?? join(process.env.PANINI_HOME, "tables/support-aux.json") };
+  FOLD_SUPPORT_AUX: process.env.FOLD_SUPPORT_AUX ?? join(process.env.PANINI_HOME, "tables/support-aux.json"),
+  PENELOPE_KIT: penelopeKit(), JANUS_ALIASES: process.env.JANUS_ALIASES ?? join(process.env.JANUS_HOME, "native/organs/aliases.mjs") };
 Object.assign(process.env, env);
 const say = (x) => console.log(JSON.stringify(x));
 

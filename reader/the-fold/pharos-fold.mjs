@@ -17,7 +17,7 @@ import { beingsFromRows, speakersFromRows, nominalsFromRows, neuterFromRows, con
 import { TEXT_KIND, READING_KIND, CUTS_KIND, REFERENTS_KIND, LATEST, sha16, grammarFor, readingRows, cutsOf } from "./pharos-reading.mjs"; import { episodesByCarry, episodesBySurprise, groupOfSentence, blockAt, blocksOfText } from "./fold-episodes.mjs"; import { packRows, unpackRows, PACK_SCHEMA } from "./reading-pack.mjs";
 export const MARKS_KIND = "text-marks";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const pharosLib = () => [process.env.PHAROS_HOME, path.join(ROOT, "..", "pharos"), path.join(ROOT, "pharos"), path.join(os.homedir(), "Documents", "pharos")].filter(Boolean).map((p) => path.join(path.resolve(p), "lib", "pharos.mjs")).find((f) => fs.existsSync(f));
+const pharosLib = () => [process.env.PHAROS_HOME].filter(Boolean).map((p) => path.join(path.resolve(p), "lib", "pharos.mjs")).find((f) => fs.existsSync(f));
 const canon = (v) => (Array.isArray(v) ? `[${v.map(canon).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}` : JSON.stringify(v));
 
 /** foldReferents({ text, rows, cuts, language }) -> { body } | { gap, why }: pure; one text's text-referents body from its three entries' bodies. */

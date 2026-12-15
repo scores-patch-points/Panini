@@ -17,7 +17,7 @@ import { codecQuotes } from "../adapters/text/quote-frames.js";
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import os from "node:os"; import { fileURLToPath } from "node:url";
 import { libraryFile } from "./prior-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const PRIORS = process.env.KHORA_PRIORS_DIR ? path.resolve(process.env.KHORA_PRIORS_DIR) : path.resolve(HERE, "..", "..", "..", "janus", "priors");
+export const PRIORS = process.env.KHORA_PRIORS_DIR ? path.resolve(process.env.KHORA_PRIORS_DIR) : path.resolve(HERE, "..", "priors"); // handed in; else the vendored folder, if any
 const CAL_FILE = libraryFile("native", "the-fold", "codec-fold-calibration.json"); let CAL; const calibration = () => (CAL !== undefined ? CAL : (CAL = (() => { try { return JSON.parse(fs.readFileSync(CAL_FILE, "utf8")); } catch { return null; } })()));
 export const ESCAPE = 0.1, UNIVERSE = 2 ** 22, NULL_SHUFFLES = 20, INDEX_CACHE = process.env.FOLD_CODEC_INDEX || path.join(os.homedir(), ".cache", "fold", "codec-index.json");
 // a letter is a Unicode letter or a combining mark (Devanagari vowel signs, Arabic points), so caseless scripts count: Chinese, Japanese, Korean, Persian, Thai, the Indic scripts (found by the Genesis measurement: the case-difference test made them letterless)
