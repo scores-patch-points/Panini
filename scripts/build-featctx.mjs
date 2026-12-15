@@ -8,8 +8,8 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS || join(B, "..", "Zenodotus"), TB = process.env.UD_TREEBANKS || join(process.env.HOME, "ud-treebanks"), OUT = process.env.FOLD_FEATCTX_DIR || join(B, "tables");
 mkdirSync(OUT, { recursive: true });
-const { placeKey, VERBAL } = await import(`${ZEN}/native/adapters/text/feature-place.js`);
-const { loadGrammar } = await import(`${ZEN}/native/adapters/text/grammar-ud.js`);
+const { placeKey, VERBAL } = await import("../reader/adapters/text/feature-place.js");
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js");
 const only = process.argv[2]?.split(",");
 const codes = readdirSync(`${process.env.KHORA_PRIORS_DIR}`).filter((f) => /^ud-parser-.*\.json\.gz$/.test(f)).map((f) => f.replace(/^ud-parser-/, "").replace(/\.json\.gz$/, "").split("-")[0]);
 for (const code of codes) {

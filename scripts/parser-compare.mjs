@@ -28,7 +28,7 @@ function score(sysOf) {
   });
   return c;
 }
-const { loadGrammar } = await import(pathToFileURL(path.join(process.env.ZENODOTUS, "native/adapters/text/grammar-ud.js")).href);
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js");
 const G = await loadGrammar("eng", { priors: path.join(process.env.FOLD_UD_CODECS, "eng-gum") });
 const neural = readConllu(path.join(OUT, "stanza.conllu"));
 if (neural.length !== gold.length) throw new Error(`stanza has ${neural.length} sentences, gold ${gold.length}`);
