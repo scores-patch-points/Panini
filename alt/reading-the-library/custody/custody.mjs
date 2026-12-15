@@ -85,12 +85,13 @@ export function link(P, h, docs) {
 export function verify(P, h, docs) {
   const es = P.entries(h), byId = new Map(es.map((e) => [e.id, e])), bySha = new Map(docs.map((d) => [d.sha, d]));
   const refs = es.filter((e) => e.kind === "doc.referent"), report = { documents: [], standing: 0, fallen: 0, byKind: {} };
-  const reach = (e, seen = new Set()) => { if (seen.has(e.id)) return null; seen.add(e.id); if (e.kind === "doc.referent") return e; for (const id of e.of ?? []) { const r = reach(byId.get(id), seen); if (r) return r; } return null; };
+  // every document an entry rests on, not the first one found: an entry resting on two documents falls if either changes
+  const reachAll = (e, seen = new Set(), out = new Set()) => { if (!e || seen.has(e.id)) return out; seen.add(e.id); if (e.kind === "doc.referent") { out.add(e); return out; } for (const id of e.of ?? []) reachAll(byId.get(id), seen, out); return out; };
   const holds = new Map();
   for (const r of refs) { const d = bySha.get(r.body.sha256); holds.set(r.id, !!d); report.documents.push({ file: r.body.file, sha256: r.body.sha256.slice(0, 12), bytesMatchAddress: !!d }); }
   for (const e of es.filter((x) => x.kind.startsWith("doc.") || x.of?.length)) {
-    const r = reach(e), kind = e.kind, c = (report.byKind[kind] ??= { reaches: 0, broken: 0, noDocument: 0 });
-    if (!r) c.noDocument++; else if (holds.get(r.id)) { c.reaches++; report.standing++; } else { c.broken++; report.fallen++; }
+    const rs = [...reachAll(e)], kind = e.kind, c = (report.byKind[kind] ??= { reaches: 0, broken: 0, noDocument: 0 });
+    if (!rs.length) c.noDocument++; else if (rs.every((r) => holds.get(r.id))) { c.reaches++; report.standing++; } else { c.broken++; report.fallen++; }
   }
   return report;
 }

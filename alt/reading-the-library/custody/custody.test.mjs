@@ -45,3 +45,28 @@ test("the chain reaches the document, and a changed document breaks what rests o
   assert.ok(broken.fallen >= 4 && broken.standing === 0);
 });
 const open1 = (P, dir) => P.open("khora", { dir, writer: "claude.custody", frame: false });
+
+test("an entry resting on two documents falls when either one changes", { skip }, async () => {
+  const P = await import(pathToFileURL(path.resolve(lib)).href), dir = tmp(), docs = tmp();
+  const texts = { "a.txt": "---\ntitle: A\nauthor: One\n---\nCharlie spoke.", "b.txt": "---\ntitle: B\nauthor: Two\n---\nMatthews spoke." };
+  const h = P.open("khora", { dir, writer: "reader" });
+  for (const [k, c] of [["act", "SIG·Figure"], ["being", "INS·Figure"], ["joint", "CON·Figure"]]) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: c } });
+  const beings = [];
+  for (const [file, text] of Object.entries(texts)) {
+    fs.writeFileSync(path.join(docs, file), text);
+    P.weave(h, { cell: "SIG·Figure", kind: "act", addr: `sha256:${sha256(Buffer.from(text))}`, body: { door: "test" } });
+    const name = text.includes("Charlie") ? "Charlie" : "Matthews", at = text.indexOf(name);
+    beings.push(P.weave(h, { cell: "INS·Figure", kind: "being", addr: `ref:auto:${name.toLowerCase()}`, body: { surface: name, surfaces: [name], spans: [[at, at + name.length]] } }));
+  }
+  link(P, open1(P, dir), documentsIn(docs));
+  const scoped = P.entries(open1(P, dir)).filter((e) => e.kind === "doc.being");
+  P.weave(open1(P, dir), { cell: "CON·Figure", kind: "joint", addr: "joint:both", of: scoped.map((e) => e.id), body: {} });
+  const joint = (r) => r.byKind.joint;
+  assert.deepEqual(joint(verify(P, open1(P, dir), documentsIn(docs))), { reaches: 1, broken: 0, noDocument: 0 });
+  // each document in turn: the entry must fall whichever one changed, not only the one that happens to be found first
+  for (const file of Object.keys(texts)) {
+    fs.appendFileSync(path.join(docs, file), " x");
+    assert.deepEqual(joint(verify(P, open1(P, dir), documentsIn(docs))), { reaches: 0, broken: 1, noDocument: 0 }, `${file} changed`);
+    fs.writeFileSync(path.join(docs, file), texts[file]);
+  }
+});
