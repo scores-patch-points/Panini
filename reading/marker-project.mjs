@@ -6,7 +6,7 @@
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`set ${k}`); return v; };
 const at = (f) => import(pathToFileURL(path.join(need("ZENODOTUS"), f)).href);
-const { karakaRows, KARAKAS } = await at("native/adapters/text/karaka-total.mjs"), { setPriorSource, priorJson } = await at("native/the-fold/prior-source.mjs");
+const { karakaRows, KARAKAS } = await import("../reader/adapters/text/karaka-total.mjs"), { setPriorSource, priorJson } = await import("../reader/the-fold/prior-source.mjs");
 const [stem, file, out, otherFile] = process.argv.slice(2), priors = need("PRIORS"), TABLE = `vibhakti-${stem}.json`;
 const ALPHA = 0.05, NULLS = 200, SEEDS = 10;   // typed in: the repository's rule for every null; the draws
 // what the reader holds of this language from any of its other homes is looked up first, as it stands, so that only the judged table differs

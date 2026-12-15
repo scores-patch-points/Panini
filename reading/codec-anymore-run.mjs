@@ -1,7 +1,7 @@
 // codec-anymore-run.mjs — a stream of Spanish and English sentences with Finnish ones (a language NOT held) dropped in. Does the reader notice? EXPLORATORY.
 import { readFileSync, readdirSync } from "node:fs"; import { join } from "node:path"; import { gunzipSync } from "node:zlib"; import { pathToFileURL } from "node:url";
 import { source, readNotAnymore } from "./codec-mix.mjs";
-const Z = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS, { tokensWithOffsets } = await import(pathToFileURL(join(Z, "native/the-fold/codec-regions.mjs")).href);
+const Z = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS, { tokensWithOffsets } = await import("../reader/the-fold/codec-regions.mjs");
 const words = (t) => tokensWithOffsets(t).map((x) => x.form).filter((f) => /\p{L}/u.test(f)); // regex-ok: has a letter
 const texts = (tb, split) => { const f = readdirSync(join(TB, tb)).find((x) => x.endsWith(`-${split}.conllu`)); return readFileSync(join(TB, tb, f), "utf8").split("\n").filter((l) => l.startsWith("# text = ")).map((l) => words(l.slice(9))).filter((s) => s.length); };
 const sources = [["spa", "UD_Spanish-AnCora"], ["eng", "UD_English-EWT"]].map(([code, tb]) => { const counts = new Map(); for (const s of texts(tb, "train")) for (const w of s) { const k = w.toLowerCase(); counts.set(k, (counts.get(k) ?? 0) + 1); } return source(code, { counts, dict: new Set(Object.keys(JSON.parse(gunzipSync(readFileSync(join(process.env.WORDLISTS, `apertium-${code}-pos.json.gz`)))).forms)) }); });

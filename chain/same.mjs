@@ -37,7 +37,7 @@ if (verb !== "judge" || !rest[0]) usage();
 
 const { claimsOf, makeSameness, record } = await load("PENELOPE_HOME", "organs/sameness.mjs");
 const { makeWordTies, wordnetTies } = await load("JANUS_HOME", "native/organs/word-ties.mjs");
-const { loadGrammar } = await load("ZENODOTUS", "native/adapters/text/grammar-ud.js"), { localLexicon } = await load("ZENODOTUS", "native/adapters/text/wiktionary-pack.js"), { makeRelationDefs } = await load("ZENODOTUS", "native/organs/relation-defs.js");
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { localLexicon } = await import("../reader/adapters/text/wiktionary-pack.js"), { makeRelationDefs } = await load("ZENODOTUS", "native/organs/relation-defs.js");
 const h = book(), A = claimsOf(P.entries(h), "source-a"), B = claimsOf(P.entries(h), "source-b");
 const claims = [...A, ...B], uniq = (x) => [...new Set(x)];
 const nouns = uniq(claims.flatMap((c) => [...c.roles.values()].map((r) => r.word))), verbs = uniq(claims.map((c) => c.pred));
