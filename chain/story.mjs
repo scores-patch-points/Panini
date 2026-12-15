@@ -70,13 +70,13 @@ const observations = (h) => P.entries(h).filter((e) => e.kind === "observation" 
 const admissionOf = (h, doc) => P.entries(h).filter((e) => e.kind === "khora.admission_run" && e.addr === `sha256:${doc}`).sort((a, b) => (a.at > b.at ? 1 : -1)).at(-1)?.body.habit ?? null;
 const newestBy = (h, kind, doc) => { const m = new Map(); for (const e of P.entries(h)) if (e.kind === kind && e.body.doc === doc && !(m.get(e.addr)?.at > e.at)) m.set(e.addr, e); return [...m.values()]; };
 const weigher = async (admission, offersOf) => {
-  const { karakaRows } = await load("ZENODOTUS", "native/adapters/text/karaka-total.mjs"), { weigherFor } = await load("PENELOPE_HOME", "organs/who-held.mjs");
+  const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs"), { weigherFor } = await load("PENELOPE_HOME", "organs/who-held.mjs");
   const W = await weigherFor(LANG, { admission, karakaRows, offersOf }); if (!W.weigh) throw new Error(`${W.gap.gap}: ${W.gap.detail}`); return W;
 };
 
 if (stage === "perceive") {
   const [source, file] = rest;
-  const { readDocument } = await load("ZENODOTUS", "native/reading.js"), { loadGrammar } = await load("ZENODOTUS", "native/adapters/text/grammar-ud.js"), { karakaRows } = await load("ZENODOTUS", "native/adapters/text/karaka-total.mjs");
+  const { readDocument } = await import("../reader/reading.js"), { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
   const { admitterFor } = await load("KHORA_HOME", "spine/admit.mjs"), { perceive } = await load("KHORA_HOME", "spine/perceive.mjs");
   // the codec the who-is-who habits were learned over, handed to the one reader and named on the record
   const G = await loadGrammar(LANG, { priors: process.env.ENG_PRIORS ?? join(process.env.FOLD_UD_CODECS ?? join(homedir(), ".fold/ud-codecs"), "eng-gum") }); if (!G) throw new Error("no codec for " + LANG);
@@ -89,7 +89,7 @@ if (stage === "perceive") {
   if (process.env.PARSER !== "ours" && !(process.env.STANZA_PYTHON && process.env.STANZA_MODELS))
     throw new Error("the English reader is Stanza: set STANZA_PYTHON (a Python with stanza installed) and STANZA_MODELS (its English GUM models, local), or PARSER=ours to read with our own GUM codec");
   if (process.env.PARSER !== "ours") {
-    const { stanzaRows, parseMemory } = await load("PANINI_HOME", "scripts/rows-from.mjs"), { splitSentences } = await load("ZENODOTUS", "native/adapters/text/spans.js");
+    const { stanzaRows, parseMemory } = await load("PANINI_HOME", "scripts/rows-from.mjs"), { splitSentences } = await import("../reader/adapters/text/spans.js");
     const memory = await parseMemory({ pharosRepo: env.PHAROS_REPO, dir: process.env.READER_MEMORY ?? dir });
     // the parser's working files hold the text in the plain: in a sealed log they go to the system's temporary folder and are removed when this stage ends
     const sealed = await load("PHAROS_REPO", "lib/disk.mjs").then((d) => !!d.sealedRoot(dir), () => false);
@@ -110,7 +110,7 @@ if (stage === "perceive") {
   say({ khora: "perceived", source, sentences: out.sentences, mentions: out.admitted, gaps: [...new Set(out.gaps)] });
 } else if (stage === "relate") {
   const { layerOf, linksOf, offersOf, depositLinks, depositPossibilities } = await load("JANUS_HOME", "native/organs/mention-links.mjs");
-  const { resolvePronounsByPresence } = await load("ZENODOTUS", "native/adapters/text/pronouns.js"), { PRONOUN_PRESENCE_DEFAULT: D } = await load("ZENODOTUS", "native/adapters/text/pronoun-presence-chosen.js");
+  const { resolvePronounsByPresence } = await import("../reader/adapters/text/pronouns.js"), { PRONOUN_PRESENCE_DEFAULT: D } = await import("../reader/adapters/text/pronoun-presence-chosen.js");
   const dials = { window: D.window, boost: D.boost, feed: D.feed, floor: D.floor, margin: D.margin };
   const h = open("janus");
   for (const o of observations(h)) {

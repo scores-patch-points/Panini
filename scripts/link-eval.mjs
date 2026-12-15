@@ -10,9 +10,9 @@ const argv = process.argv.slice(2), at = argv.indexOf("--base"), baseFile = at >
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const need = (n) => { const v = process.env[n]; if (!v) throw new Error(`set ${n}`); return v; };
 const load = (home, f) => import(pathToFileURL(path.join(need(home), f)).href);
-const { loadGrammar } = await load("READER_HOME", "native/adapters/text/grammar-ud.js");
-const { resolvePronounsByPresence } = await load("READER_HOME", "native/adapters/text/pronouns.js");
-const { PRONOUN_PRESENCE_DEFAULT: D } = await load("READER_HOME", "native/adapters/text/pronoun-presence-chosen.js");
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js");
+const { resolvePronounsByPresence } = await import("../reader/adapters/text/pronouns.js");
+const { PRONOUN_PRESENCE_DEFAULT: D } = await import("../reader/adapters/text/pronoun-presence-chosen.js");
 const { admitterFor } = await load("KHORA_HOME", "spine/admit.mjs");
 const { openReadingLog, depositAdmission } = await load("KHORA_HOME", "spine/record.mjs");
 const { layerOf, linksOf, depositLinks } = await load("JANUS_HOME", "native/organs/mention-links.mjs");
