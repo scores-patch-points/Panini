@@ -5,3 +5,6 @@ files changed since the last record: reader/the-fold/language-grammar.js, reader
 
 ## 2026-12-08: the Voice of the fold changes to grammar-ud.js, karaka-total.mjs and langid.mjs (Zenodotus pull request 66) arrive byte for byte with their history
 files changed since the last record: reader/adapters/text/karaka-total.mjs
+
+## 2026-12-14: the reader's output frozen before the front door moves here (reader code as at Panini 9c4db10, Zenodotus f8ab7876, janus 20e6332, penelope 2bf9666, khora 8104dc94); two runs gave the same bytes
+frozen output recorded: 408 outputs from 79 texts

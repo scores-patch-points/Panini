@@ -1,4 +1,4 @@
-// eval/freeze/worker.mjs: reads one language's fixtures through every door the move touches and writes what came out, one JSON file per fixture and probe.
+// eval/reading-baseline/frozen/worker.mjs: reads one language's fixtures through every door the move touches and writes what came out, one JSON file per fixture and probe.
 // Run by run.mjs in its own process with an empty HOME and no network (nonet.mjs). argv: <workspace> <outDir> <jobs.json>
 import fs from "node:fs";
 import path from "node:path";

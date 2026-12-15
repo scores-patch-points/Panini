@@ -1,4 +1,4 @@
-// eval/freeze/stable.mjs: one spelling for a value, so two runs can be compared byte for byte.
+// eval/reading-baseline/frozen/stable.mjs: one spelling for a value, so two runs can be compared byte for byte.
 // Object keys are sorted, Maps and Sets are written out (JSON would silently write them as {}), elapsed time (`ms`) is left out,
 // and the folders a run happens in are replaced by names.
 export function stable(value, places = []) {

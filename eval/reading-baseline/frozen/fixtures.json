@@ -623,7 +623,7 @@
   {
    "id": "own-cases",
    "language": "eng",
-   "path": "Panini/eval/freeze/own-cases-eng.txt",
+   "path": "Panini/eval/reading-baseline/frozen/own-cases-eng.txt",
    "probes": [
     "read",
     "claims",
