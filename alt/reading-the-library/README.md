@@ -70,3 +70,29 @@ What it does not leave:
 | The licence | No entry carries it |
 
 So the referents the plan wants mostly exist. What is missing is the chain, a document-scoped address for each being and speaker, the claims, whose, and the licence. That is a smaller change than the plan first suggested, and the chain and scoping are checkable on their own, before any "whose" is built.
+
+## Prototype: a custody layer beside the reader (`custody/`)
+
+Panini's own files are untouched (read from `origin/main` at `1f544c2`). `custody/custody.mjs` reads what the reader wrote and writes new entries that cite the old ones. Run: `PHAROS_LIB=<pharos lib/pharos.mjs> node custody/run.mjs <log folder> <documents folder>`. There is no default path to pharos: a missing one is refused by name. Add `--verify-only` to only check. Exit 1 if any link is broken.
+
+| Entry | Cites | Address | Holds |
+|---|---|---|---|
+| `doc.referent` | the reader's `act` | `doc:<sha256 of the file's bytes>` | file, size, and the licence/title/source the file states of itself |
+| `doc.speaker` | the `doc.referent` | `doc:<sha>/speaker` | name, where it came from (`header.author`, file name, `header.attribution`), and a kind: person, code, institution, or the gap `no_speaker` |
+| `doc.being` | the reader's `being` and the `doc.referent` | `doc:<sha>/being:<name>` | spans, and the proof: the characters at the span are the being's surface |
+| `doc.chain` | a reader entry and the `doc.referent` | per entry | how it was tied: by address, or the sha named in the entry |
+
+**Measured (EXPLORATORY, three documents, the same ones as above, a copy of the log).**
+
+- 3 documents, 3 speakers, 76 of 80 beings scoped to exactly one document, 73 reader entries chained. 155 entries reach a document by following `of`. 0 broken.
+- A being's span is proved by comparing the characters at it (not bytes: the reader's offsets are characters) with its surface, ignoring punctuation. Compared exactly, 59 of 76 match; the rest differ by trailing punctuation or "Mr." against "Mr". None matched more than one document.
+- Break on purpose: one character added to one document → that document's referent, speaker and the 74 entries resting on it report broken, the other two stand, exit 1. One document removed from the folder → 124 entries report broken, exit 1. Untouched → exit 0.
+- Tests: `custody.test.mjs`, 3, all pass with pharos named; the one that needs it is skipped without. The 6 patterns in the layer carry `regex-ok` for what they are (a file's header, a file-name code, an id prefix, punctuation at a span); none reads language.
+
+**Named gaps this prototype leaves, not fills.**
+
+- **4 beings have no span** (3 are the reader's `one:speaker` for "I", one other). Nothing proves which document they came from, so they stay unlinked. Tying "I" to the document's speaker needs the reader to write the document with that being.
+- **The licence of the CORAAL document is null**: its file states none. Zenodotus's manifest holds it. Taking it from there is a decision about Panini reading the library (see the stand-alone question); not done.
+- **The speaker of the SAHO document is the archive, kind `institution`.** The title names E.S. Reddy but no field does, and a title is not read by pattern. A person who is only in a title stays a typed gap until the reader's clause reading carries it.
+- **Claims are still not stored**, so there is nothing yet to say "whose" about. That step waits on the clause cutter (see Panini's answer in the plan).
+- A reader entry with no document address and no sha in its body (the `kind` and `frame` bookkeeping) is not chained, on purpose.
