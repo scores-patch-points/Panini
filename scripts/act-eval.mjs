@@ -30,8 +30,8 @@ import { lexiconHeads } from "./lexicon-heads.mjs";
 const [DIR] = process.argv.slice(2);
 const O = await organs(DIR), python = O.need("SCORE_PYTHON");
 if (!O.english) throw new Error("the givers read here are English; another language is a typed gap");
-const { resolvePronounsByPresence } = await O.load("READER_HOME", "native/adapters/text/pronouns.js");
-const { PRONOUN_PRESENCE_DEFAULT: D } = await O.load("READER_HOME", "native/adapters/text/pronoun-presence-chosen.js");
+const { resolvePronounsByPresence } = await import("../reader/adapters/text/pronouns.js");
+const { PRONOUN_PRESENCE_DEFAULT: D } = await import("../reader/adapters/text/pronoun-presence-chosen.js");
 const dials = { window: D.window, boost: D.boost, feed: D.feed, floor: D.floor, margin: D.margin };
 const P = await O.load("PHAROS_REPO", "lib/pharos.mjs"), dir = O.need("KHORA_READING_LOG");
 const OUT = process.env.OUT_DIR ?? path.join(tmpdir(), "word-knowledge"); fs.mkdirSync(OUT, { recursive: true });
@@ -46,7 +46,7 @@ const names = apertiumNames(O.need("APERTIUM_ENG_DIX"));
 const dictionary = JSON.parse(fs.readFileSync(path.join(O.need("ZENODOTUS"), "native/adapters/text/name-gender/dictionary-en.json"), "utf8")).words;
 const known = corpusKnowledge(learning.map((x) => x.d)), crossed = [0, 1].map((h) => corpusKnowledge(learning.filter((x, i) => i % 2 !== h).map((x) => x.d)));
 if (!process.env.PROFORMS) throw new Error("set PROFORMS to a table written by proform-table.mjs");
-const { proformOf, proformKey } = await O.load("ZENODOTUS", "native/adapters/text/gender-from-corpus.js");
+const { proformOf, proformKey } = await import("../reader/adapters/text/gender-from-corpus.js");
 const proforms = JSON.parse(fs.readFileSync(process.env.PROFORMS, "utf8")).words, FEAT = { m: "Masc", f: "Fem", n: "Neut", x: "Plur" };
 const lemmaOf = (m) => String(m.lemma ?? m.up?.[0]?.lemma ?? m.word);
 /** what each giver says one mention's head can be: { "ap sex": "Fem", ... }; a silent giver is absent */
@@ -75,7 +75,7 @@ const knowledge = (knowledgeOfLayer, SEX) => ({
 
 const layersOf = layers.map((x, i) => { const L = { sentences: x.sentences, mentions: halves[i % 2].admit(x.sentences, x.n), half: i % 2 }; return { L, ...goldOfMentions(x.d, L) }; });
 const reach = H.reachOf(layersOf);
-const { loadGrammar } = await O.load("ZENODOTUS", "native/adapters/text/grammar-ud.js"), { splitSentences } = await O.load("ZENODOTUS", "native/adapters/text/spans.js");
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { splitSentences } = await import("../reader/adapters/text/spans.js");
 const G = await loadGrammar("eng", { priors: O.need("ENG_PRIORS") });
 const LEX = await lexiconHeads({ zenodotus: O.need("ZENODOTUS"), rowsOf: (t) => G.rowsOf(t) });
 const wordOf = (r) => (r.upos === "NOUN" ? String(r.lemma ?? r.form).toLowerCase() : r.upos === "PROPN" ? String(r.form) : null);

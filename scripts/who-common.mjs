@@ -13,7 +13,7 @@ export async function organs(dir) {
   const { holdBeings } = await load("PENELOPE_HOME", "organs/beings-held.mjs");
   const { floorsOf, partyOf, accessOf } = await load("PENELOPE_HOME", "organs/floors.mjs");
   const { beingsOf } = await load("KHORA_HOME", "spine/beings.mjs");
-  const { karakaRows } = await load("READER_HOME", "native/adapters/text/karaka-total.mjs");
+  const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
   const { linksOf, offersOf } = await load("JANUS_HOME", "native/organs/mention-links.mjs");
   const english = !dir.includes("Greek"); // regex-ok: a corpus folder name
   return { need, load, holdBeings, beingsOf, linksOf, offersOf, english, stem: english ? "eng" : "grc", WHO: ["third", "speech", "noun"], RANK: { noun: 0, speech: 1, third: 2 },
