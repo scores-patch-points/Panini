@@ -18,9 +18,10 @@ import { priorGenderFromNames, loadNameGender } from "./name-gender.js";
 import { genderPriorFromGiver, snapshotGiverFrom } from "./wikidata-name-giver.js";
 import { genderPriorFromCorpus } from "./gender-from-corpus.js";
 import { makeDefaultNameGenderPrior, genderPriorFromWords } from "./gender-of-words.js";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HERE, "..", "..", "..");
+const REPO = libraryFile();
 
 /** The chain itself: { text, cast } -> Map ref -> class, layering name table (lowest), Wikidata vote-giver (fallback), the words prior (title, dictionary, snapshot), then the corpus, then what the user told (highest). */
 export function genderPriorChain({ text, cast, corpusTable = null, giver = null, nameTable = null, words = null, told = null }) {
@@ -36,7 +37,7 @@ export function genderPriorChain({ text, cast, corpusTable = null, giver = null,
 // The corpus table is built offline (scripts/build-corpus-gender.mjs) from already-ingested
 // material and stored as { table: { name: { class: count } }, language, provenance }; the Map is
 // rebuilt here so genderPriorFromCorpus keeps its Map shape.
-const loadCorpusTable = (stem) => { try { const j = JSON.parse(fs.readFileSync(path.join(HERE, "name-gender", `corpus-${stem}.json`), "utf8")); return { table: new Map(Object.entries(j.table ?? {}).map(([n, c]) => [n, new Map(Object.entries(c))])), language: j.language, provenance: j.provenance }; } catch { return null; } };
+const loadCorpusTable = (stem) => { try { const j = JSON.parse(fs.readFileSync(path.join(REPO, "native", "adapters", "text", "name-gender", `corpus-${stem}.json`), "utf8")); return { table: new Map(Object.entries(j.table ?? {}).map(([n, c]) => [n, new Map(Object.entries(c))])), language: j.language, provenance: j.provenance }; } catch { return null; } };
 const loadWikidataSnapshot = () => { try { return snapshotGiverFrom(path.join(REPO, "identity", "givers", "wikidata-given-names-en.json")); } catch { return null; } };
 
 /**

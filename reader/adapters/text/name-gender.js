@@ -3,8 +3,9 @@
 // one gender has strictly more than the other and the total is at least 2 (the declared minimum of two observations used by the name table). The result is a Map ref -> "m" | "f" for pronouns.js `priorGender`: the rung's own clause-local evidence overrides it.
 // Further givers (a Wikidata given-name giver through the hyperlexicon door, cached) answer the same shape: { words } or { ask }. Pure. Status: EXPERIMENTAL.
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)); let cached = null;
-export function loadNameGender(file = path.join(HERE, "name-gender", "eng.json")) { try { const j = JSON.parse(fs.readFileSync(file, "utf8")); if (file.endsWith(path.join("name-gender", "eng.json"))) cached = j; return j; } catch { return null; } }
+export function loadNameGender(file = libraryFile("native", "adapters", "text", "name-gender", "eng.json")) { try { const j = JSON.parse(fs.readFileSync(file, "utf8")); if (file.endsWith(path.join("name-gender", "eng.json"))) cached = j; return j; } catch { return null; } }
 export const MIN_EVIDENCE = 2;
 export function priorGenderFromNames({ text, cast, table }) {
   const out = new Map(); if (!table?.words) return out; const T = String(text ?? "");

@@ -14,9 +14,10 @@
 // The table is built by scripts/build-name-gender-dictionary.mjs from the dictionary (a giver, CC BY-SA), not typed here. Pure: the table, the snapshot and the person test are injected.
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { snapshotGiverFrom, Q } from "./wikidata-name-giver.js";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const DICTIONARY_FILE = path.join(HERE, "name-gender", "dictionary-en.json");
-export const SNAPSHOT_FILE = path.join(HERE, "..", "..", "..", "identity", "givers", "wikidata-given-names-en.json");
+export const DICTIONARY_FILE = libraryFile("native", "adapters", "text", "name-gender", "dictionary-en.json");
+export const SNAPSHOT_FILE = libraryFile("identity", "givers", "wikidata-given-names-en.json");
 /** loadNameGenderDictionary(file) -> the NameGenderDictionary@1 table, or null (a typed gap: the caller says the table is missing, it does not run without saying so) */
 export function loadNameGenderDictionary(file = DICTIONARY_FILE) { try { const j = JSON.parse(fs.readFileSync(file, "utf8")); return j?.schema === "NameGenderDictionary@1" ? j : null; } catch { return null; } }
 const norm = (w) => String(w ?? "").replace(/[.,;:!?'’“”"]+$/u, "").replace(/^[“"'‘]+/u, "").toLowerCase();   // regex-ok: punctuation around a name word

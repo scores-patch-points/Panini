@@ -34,9 +34,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { normalizedIndex } from "../organs/quotes.js";
+import { libraryFile } from "./prior-source.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.join(HERE, "..", "..");
+const REPO_ROOT = libraryFile();
 const PHYSICS_FILE = path.join(REPO_ROOT, "antistrauss-physics.txt");
 const CANON_ROOT = path.join(REPO_ROOT, "canon");
 

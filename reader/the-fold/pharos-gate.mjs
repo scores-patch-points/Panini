@@ -3,7 +3,7 @@
 // acknowledged). `assertPharos()` runs that gate at the door and REFUSES when it fails: no pharos found, a missing need, a stale acknowledgement. A refusal also leaves a chatter line in pharos (SAY-WHEN-REFUSED).
 //   Where pharos is: PHAROS_HOME (authoritative when set), else a `pharos` checkout beside this repo, else <repo>/pharos, else ~/Documents/pharos.
 //   Off (for a test or a one-off run that knows what it is doing): KHORA_NO_PHAROS_GATE=1. A page has no pharos and no gate: it is not a door.
-import { IS_NODE, onNeedRefused, homesReport } from "./prior-source.mjs";
+import { IS_NODE, onNeedRefused, homesReport, libraryFile } from "./prior-source.mjs";
 import { loadNamePrior } from "../adapters/text/name-prior.js";
 import { genderPriorChainFor } from "../adapters/text/gender-chain.js";
 import { nestFromRead, containmentFromKarakas } from "../adapters/text/nest-from-read.js";
@@ -11,7 +11,9 @@ import { proformOf, rowsCarryFeats } from "../adapters/text/gender-from-corpus.j
 import { competencyOf } from "../adapters/text/language-competency.js";
 
 const N = IS_NODE ? { crypto: (await import("node:crypto")).default, fs: (await import("node:fs")).default, os: (await import("node:os")).default, path: (await import("node:path")).default, url: await import("node:url") } : null;
-const ROOT = IS_NODE ? N.path.resolve(N.path.dirname(N.url.fileURLToPath(import.meta.url)), "..", "..") : null;
+// THE HOLON THAT ANSWERS FOR A READ: pharos takes its rules from that folder's holon.json and files the log under its name. The library's, as before the reader
+// moved here, so one person's history is not split between two folders; this repository's own where no library stands. One log setting replaces this (plan step 7).
+const ROOT = IS_NODE ? (N.fs.existsSync(libraryFile("holon.json")) ? libraryFile() : N.path.resolve(N.path.dirname(N.url.fileURLToPath(import.meta.url)), "..", "..")) : null;
 
 function candidates() {
   if (process.env.PHAROS_HOME) return [N.path.resolve(process.env.PHAROS_HOME)];

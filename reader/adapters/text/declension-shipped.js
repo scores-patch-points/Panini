@@ -4,9 +4,9 @@
 // Status: EXPERIMENTAL (Ancient Greek only today; identity/pronouns-multilingual/grc/).
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 
-const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "declension-priors");
+const DIR = libraryFile("native", "adapters", "text", "declension-priors");
 const stemKey = (stem) => String(stem ?? "").toLowerCase().replace(/[-_].*$/, "");
 const cache = new Map();
 export function shippedDeclensionFor(stem) {

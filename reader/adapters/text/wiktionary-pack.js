@@ -6,7 +6,7 @@
 // (learned/changed/delta all go to /dev/null).
 //
 //   WIKTIONARY_PACK     the pack file (default: the newest ~/.cache/live_priors/wiktionary/wiktionary-slim-<date>[-v<n>].pack)
-//   WIKTIONARY_READER   the reader module (default: <workspace root>/Zenodotus/scripts/wiktionary/lookup.mjs)
+//   WIKTIONARY_READER   the reader module (default: scripts/wiktionary/lookup.mjs in this repository)
 //
 //   wiktionaryAsk()     → ask(forms, lang) for makeLexicon, or null with .gap when either file is absent (a typed gap)
 //   localLexicon(lang)  → makeLexicon({ ask }) over the pack, with .gap when there is none
@@ -17,6 +17,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLexicon } from "../../organs/lexicon.js";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACK_DIR = path.join(os.homedir(), ".cache", "live_priors", "wiktionary");
@@ -40,7 +41,7 @@ export async function ensurePack() {
   if (process.env.WIKTIONARY_PACK || process.env.WIKTIONARY_NO_FETCH === "1" || process.env.NODE_TEST_CONTEXT) return null;
   fetching ??= new Promise((done) => {
     console.error("no Wiktionary pack here: downloading it from Zenodotus's release (192 MB, once)");
-    execFile(process.execPath, [path.join(HERE, "..", "..", "..", "scripts", "wiktionary", "fetch-wiktionary-slim.mjs")], (e, _out, err) => {
+    execFile(process.execPath, [libraryFile("scripts", "wiktionary", "fetch-wiktionary-slim.mjs")], (e, _out, err) => {
       if (e) { console.error(`Wiktionary pack not installed: ${String(err).slice(-200)}`); fetching = null; }
       done(e ? null : packPath());
     });
@@ -51,7 +52,7 @@ export async function ensurePack() {
 export function readerPath() {
   if (process.env.WIKTIONARY_READER) return process.env.WIKTIONARY_READER;
   // native/adapters/text → the repository → the workspace root, beside it Zenodotus
-  const p = path.join(HERE, "..", "..", "..", "..", "Zenodotus", "scripts", "wiktionary", "lookup.mjs");
+  const p = path.join(HERE, "..", "..", "..", "scripts", "wiktionary", "lookup.mjs");
   return fs.existsSync(p) ? p : null;
 }
 
@@ -62,7 +63,7 @@ async function dictionary() {
   await ensurePack();
   const pack = packPath(), reader = readerPath();
   if (!pack || !fs.existsSync(pack)) { dict = false; gap = "no Wiktionary pack on this machine"; return null; }
-  if (!reader || !fs.existsSync(reader)) { dict = false; gap = "the pack reader (Zenodotus scripts/wiktionary/lookup.mjs) is not beside this repository"; return null; }
+  if (!reader || !fs.existsSync(reader)) { dict = false; gap = "the pack reader (scripts/wiktionary/lookup.mjs) is not in this repository"; return null; }
   try {
     const { Dictionary } = await import(pathToFileURL(reader).href);
     dict = new Dictionary({ pack, learned: "/dev/null", changed: "/dev/null", delta: "/dev/null" });
