@@ -7,7 +7,7 @@
 // The canonical read (read-process.mjs) passes `presenceOptionsFor` as readerOptions.pronounPresence; read-core.mjs calls it with the language stem it settled on. A language with no register gets
 // { gap: { gap: "pronoun_presence_no_register" } }, filed on the entry: never the English class applied silently to another language. A register WITHOUT a recorded evaluation gets
 // { gap: { gap: "pronoun_presence_unmeasured" } }: no unmeasured binding ships. Status: EXPERIMENTAL.
-import { priorsHome, IS_NODE } from "../../the-fold/prior-source.mjs";
+import { priorsHome, IS_NODE, libraryFile } from "../../the-fold/prior-source.mjs";
 // Node's modules are loaded only under Node, as prior-source.mjs does, so the page's import graph reaches no `node:` specifier statically (native/tests/reading-pipeline.test.js proves it; this file broke that on 2026-11-17 and CI
 // stayed red from then). In a page there is no file to read: registerFor returns null and the read files the typed gap pronoun_presence_no_register, never a silent English binding.
 const fs = IS_NODE ? (await import("node:fs")).default : null;
@@ -17,7 +17,7 @@ const { fileURLToPath } = IS_NODE ? await import("node:url") : { fileURLToPath: 
 import { defaultPronounPresence } from "./pronoun-presence-chosen.js";
 
 const HERE = IS_NODE ? path.dirname(fileURLToPath(import.meta.url)) : null;
-export const SHIPPED_DIR = IS_NODE ? path.join(HERE, "pronoun-registers") : null;
+export const SHIPPED_DIR = libraryFile("native", "adapters", "text", "pronoun-registers");
 export const UNSPACED_STEMS = Object.freeze(new Set(["cmn", "zho", "yue", "jpn", "tha", "khm", "lao", "mya"]));
 const stemKey = (stem) => String(stem ?? "").toLowerCase().replace(/[-_].*$/, "");
 const priorsDir = () => process.env.KHORA_PRIORS_DIR ?? priorsHome().dir ?? path.join(os.homedir(), "Documents", "janus", "priors"); // the one door's home (the-fold/prior-source.mjs)

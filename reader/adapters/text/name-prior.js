@@ -3,8 +3,9 @@
 // A being is non-personal iff, summed over the words of its mention spans that the table knows, not-person > person and the total >= 2. A word the table does not know rules nothing.
 // Pure; English only (the table is English). Status: EXPERIMENTAL.
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)); let cached = null;
-export function loadNamePrior(file = path.join(HERE, "name-prior", "eng.json")) { if (file === path.join(HERE, "name-prior", "eng.json") && cached) return cached; try { const p = JSON.parse(fs.readFileSync(file, "utf8")); if (file.endsWith("eng.json")) cached = p; return p; } catch { return null; } }
+export function loadNamePrior(file = libraryFile("native", "adapters", "text", "name-prior", "eng.json")) { if (file === libraryFile("native", "adapters", "text", "name-prior", "eng.json") && cached) return cached; try { const p = JSON.parse(fs.readFileSync(file, "utf8")); if (file.endsWith("eng.json")) cached = p; return p; } catch { return null; } }
 export const MIN_EVIDENCE = 2;
 export function nonPersonalFromNames({ text, cast, prior }) {
   const out = new Set(); if (!prior?.words) return out; const T = String(text ?? "");

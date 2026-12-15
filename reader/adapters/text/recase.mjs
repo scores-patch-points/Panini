@@ -25,6 +25,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 import { tokenize } from "./english-parser.js";
 import { priorJson } from "../../the-fold/prior-source.mjs";
 import { classifyWord } from "./wordclass.js";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // a given name must be at least this many letters: a two-letter token in chat is a greeting or an abbreviation ("hi", "ty", "np", "ya"), and two-letter given names are rare; a declared dial, chosen on EWT dev and confirmed on EWT test (eval/chat-register/recase-check.mjs)
@@ -32,7 +33,7 @@ export const MIN_GIVEN_NAME_LETTERS = Number(process.env.KHORA_RECASE_MIN_NAME ?
 // a given name the treebank never met is NOT recased unless asked (unattested: true). Measured on real chat (eval/chat-register/recase-chat.mjs) the giver's labels collide with other languages' words
 // (Hindi in Roman letters: "hai", "kaha", "raha"), SMS spellings and technical words ("samba", "daemon", "ram"): an English giver cannot tell them from names without knowing the language, which is mechanic 5.
 export const UNATTESTED_GIVEN_NAMES = process.env.KHORA_RECASE_UNATTESTED === "1";
-export const GIVEN_NAMES_FILE = path.join(HERE, "..", "..", "..", "identity", "givers", "wikidata-given-names-en.json");
+export const GIVEN_NAMES_FILE = libraryFile("identity", "givers", "wikidata-given-names-en.json");
 let given; // undefined = not read yet; null = absent (a typed gap)
 export function givenNames(file = GIVEN_NAMES_FILE) {
   if (given !== undefined && file === GIVEN_NAMES_FILE) return given;
