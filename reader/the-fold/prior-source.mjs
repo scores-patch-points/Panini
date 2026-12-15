@@ -29,6 +29,10 @@ const path = IS_NODE ? (await import("node:path")).default : null;
 const url = IS_NODE ? await import("node:url") : null;
 const os = IS_NODE ? (await import("node:os")).default : null;
 
+/** A file the library holds (Zenodotus beside this repository, or FOLD_LIBRARY) and this repository does not: data not cleared to move here, or that the
+ *  library itself distributes. A file that is not there is the caller's typed gap, as before. Node only; null in a page. */
+export const libraryFile = (...parts) => (IS_NODE ? path.join(path.resolve(process.env.FOLD_LIBRARY || path.join(url.fileURLToPath(new URL("../../..", import.meta.url)), "Zenodotus")), ...parts) : null);
+
 function nodeHome() {
   const here = path.dirname(url.fileURLToPath(import.meta.url));
   const root = path.join(here, "..", "..", "..");
@@ -45,7 +49,7 @@ function nodeHome() {
   const shipped = path.join(here, "..", "priors-shipped");
   // priors this repo does not ship, because their source forbids commercial use or is not established: the library holds them (Zenodotus derived-priors/reader-held-back),
   // beside this repo or at FOLD_LIBRARY, read last. Without it each is the caller's typed gap.
-  const library = path.join(process.env.FOLD_LIBRARY || path.join(root, "Zenodotus"), "derived-priors", "reader-held-back");
+  const library = libraryFile("derived-priors", "reader-held-back");
   return { kind: "fs", dir, also, shipped: fs.existsSync(shipped) ? shipped : null, library: fs.existsSync(library) ? library : null, base: null, root, janus: path.join(root, "janus") };
 }
 

@@ -9,8 +9,9 @@
 //   README and non-commercial ones kept out) and carried with their provenance and their measured held-out precision and calibration.
 // Pure: the weights and the rows are injected. English only (the weights are English and the determiner marks are English's); another language is a typed gap, never an English guess.
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const WEIGHTS_FILE = path.join(HERE, "anaphoricity", "nominal-weights.json");
+export const WEIGHTS_FILE = libraryFile("native", "adapters", "text", "anaphoricity", "nominal-weights.json");
 export const FEATURE_NAMES = Object.freeze(["bias", "log(1 + sentences back)", "the last same-head mention was indefinite", "post-modifier (nmod / acl)", "log(1 + earlier mentions of the being)", "one being has this head (constant here)", "determiner: the", "determiner: a / an", "determiner: this / that / these / those", "determiner: other (possessive and the rest); bare is the baseline"]);
 /** loadNominalWeights(file) -> the NominalLink@1 table, or null (a typed gap: the caller says the rung has no weights, it does not link without saying so) */
 export function loadNominalWeights(file = WEIGHTS_FILE) { try { const j = JSON.parse(fs.readFileSync(file, "utf8")); return j?.schema === "NominalLink@1" && j.weights?.length === FEATURE_NAMES.length ? j : null; } catch { return null; } }

@@ -2,6 +2,7 @@
 // A form is unnameable (null) when it was not clustered (unseen, or count < 5): no evidence is not a vote (GL-CL-01, GL-SM-01..04). The smell is a REVISABLE PRESSURE, never a verdict, and its calibration cards live in the ledger (GL-SM-01..04), not here.
 // Pinned per language by sha256 (first 16 hex) so a changed model is refused, never assumed (as organs/pos-sniff.mjs pins its model). This file does no I/O except reading its own pinned models.
 import fs from "node:fs"; import crypto from "node:crypto";
+import { libraryFile } from "../../the-fold/prior-source.mjs";
 export const SCHEMA = "EmergentSmell@1";
 export const MODELS = Object.freeze({ eng: "9c22cff32fe90b31", grc: "b6b59b901f3c0150", zh: "1f40dbcab2869459", sa: "660e7f4c47255bbb" });
 export const LANGS = Object.freeze(["eng", "grc", "zh", "sa"]);
@@ -9,7 +10,7 @@ export class EmergentSmellGap extends Error { constructor(code, why) { super(`${
 const sha16 = (b) => crypto.createHash("sha256").update(b).digest("hex").slice(0, 16);
 export function loadModel(lang = "eng") {
   if (!MODELS[lang]) throw new EmergentSmellGap("no_model_for_language", "the emergent smell was built for " + JSON.stringify(LANGS) + "; " + JSON.stringify(lang) + " has no pinned model");
-  const file = new URL(`./emergent-smell/emergent-smell-${lang}.json`, import.meta.url);
+  const file = libraryFile("native", "adapters", "text", "emergent-smell", `emergent-smell-${lang}.json`);
   const bytes = fs.readFileSync(file);
   if (sha16(bytes) !== MODELS[lang]) throw new EmergentSmellGap("bad_model_pin", "the model file is not the pinned emergent-smell-" + lang + ".json (sha256 mismatch): re-pin, never assume");
   return JSON.parse(bytes.toString("utf8"));

@@ -15,9 +15,10 @@
 // NOT HERE (stated, not hidden): morphology beyond the form table (an inflected form the table never attested counts as unseen); a codec that exists but is not vendored yet (nl-eot.mjs loadGrammar vendors it, in the background); mixed-language text.
 import { codecQuotes } from "../adapters/text/quote-frames.js";
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import os from "node:os"; import { fileURLToPath } from "node:url";
+import { libraryFile } from "./prior-source.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PRIORS = process.env.KHORA_PRIORS_DIR ? path.resolve(process.env.KHORA_PRIORS_DIR) : path.resolve(HERE, "..", "..", "..", "janus", "priors");
-const CAL_FILE = path.join(HERE, "codec-fold-calibration.json"); let CAL; const calibration = () => (CAL !== undefined ? CAL : (CAL = (() => { try { return JSON.parse(fs.readFileSync(CAL_FILE, "utf8")); } catch { return null; } })()));
+const CAL_FILE = libraryFile("native", "the-fold", "codec-fold-calibration.json"); let CAL; const calibration = () => (CAL !== undefined ? CAL : (CAL = (() => { try { return JSON.parse(fs.readFileSync(CAL_FILE, "utf8")); } catch { return null; } })()));
 export const ESCAPE = 0.1, UNIVERSE = 2 ** 22, NULL_SHUFFLES = 20, INDEX_CACHE = process.env.FOLD_CODEC_INDEX || path.join(os.homedir(), ".cache", "fold", "codec-index.json");
 // a letter is a Unicode letter or a combining mark (Devanagari vowel signs, Arabic points), so caseless scripts count: Chinese, Japanese, Korean, Persian, Thai, the Indic scripts (found by the Genesis measurement: the case-difference test made them letterless)
 const LETTER = /[\p{L}\p{M}]/u;   // regex-ok: a Unicode property, not a reading of any language
