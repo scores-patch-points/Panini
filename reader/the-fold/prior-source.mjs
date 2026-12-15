@@ -29,31 +29,24 @@ const path = IS_NODE ? (await import("node:path")).default : null;
 const url = IS_NODE ? await import("node:url") : null;
 const os = IS_NODE ? (await import("node:os")).default : null;
 
-/** A file the library holds (Zenodotus beside this repository, or FOLD_LIBRARY) and this repository does not: data not cleared to move here, or that the
- *  library itself distributes. A file that is not there is the caller's typed gap, as before. Node only; null in a page. */
-export const libraryFile = (...parts) => (IS_NODE ? path.join(path.resolve(process.env.FOLD_LIBRARY || path.join(url.fileURLToPath(new URL("../../..", import.meta.url)), "Zenodotus")), ...parts) : null);
+/** A file the library holds and this repository does not: data not cleared to move here, or that the library itself distributes. The library is handed in as
+ *  FOLD_LIBRARY, with no default (nexus rule 15: this repository looks for no other). Without it the path names nothing, so the file is the caller's typed gap,
+ *  as before. Node only; null in a page. */
+export const libraryFile = (...parts) => (IS_NODE ? path.join(path.resolve(process.env.FOLD_LIBRARY || url.fileURLToPath(new URL("../../.library-not-given", import.meta.url))), ...parts) : null);
 
 function nodeHome() {
   const here = path.dirname(url.fileURLToPath(import.meta.url));
-  const root = path.join(here, "..", "..", "..");
-  const janus = path.join(root, "janus", "priors");
-  const vendored = path.join(here, "..", "priors");
-  // ONE PRIORS-HOME RULE (found 2026-11-18: native/priors is a symlink that dangles in every checkout, so a read found 0 priors and every language read bare, Greek as English): KHORA_PRIORS_DIR, else janus beside the workspace root,
-  // else ~/Documents/janus/priors (where janus lives on this machine), else a vendored native/priors that exists, else the janus path (and the gaps say so).
-  const userJanus = os ? path.join(os.homedir(), "Documents", "janus", "priors") : null;
-  const dir = process.env.KHORA_PRIORS_DIR || (fs.existsSync(janus) ? janus : userJanus && fs.existsSync(userJanus) ? userJanus : fs.existsSync(vendored) ? vendored : janus);
-  // a vendored tree may carry some priors beside janus and others in its own native/priors (EO-terminal does): a name the home
-  // lacks is read from there. In khora itself native/priors is the janus home, so the two are one directory.
-  const also = !process.env.KHORA_PRIORS_DIR && dir !== vendored && fs.existsSync(vendored) && fs.realpathSync(vendored) !== fs.realpathSync(dir) ? vendored : null;
-  // priors khora itself SHIPS (derived by a script in this repo from a received treebank, with its giver and licence in the file): native/priors-shipped, read last, for a name no other home holds
+  // ONE PRIORS-HOME RULE: KHORA_PRIORS_DIR, handed in with no default; else priors vendored here (reader/priors), else nothing is there and the gaps say so.
+  const dir = process.env.KHORA_PRIORS_DIR || path.join(here, "..", "priors");
+  // priors this repo SHIPS (derived by a script here from a received treebank, with its giver and licence in the file): priors-shipped, read last
   const shipped = path.join(here, "..", "priors-shipped");
-  // priors this repo does not ship, because their source forbids commercial use or is not established: the library holds them (Zenodotus derived-priors/reader-held-back),
-  // beside this repo or at FOLD_LIBRARY, read last. Without it each is the caller's typed gap.
+  // priors this repo does not ship, because their source forbids commercial use or is not established: the library holds them (derived-priors/reader-held-back),
+  // at FOLD_LIBRARY, read last. Without it each is the caller's typed gap.
   const library = libraryFile("derived-priors", "reader-held-back");
-  return { kind: "fs", dir, also, shipped: fs.existsSync(shipped) ? shipped : null, library: fs.existsSync(library) ? library : null, base: null, root, janus: path.join(root, "janus") };
+  return { kind: "fs", dir, shipped: fs.existsSync(shipped) ? shipped : null, library: fs.existsSync(library) ? library : null, base: null };
 }
 
-const HOME = IS_NODE ? nodeHome() : { kind: "fetch", dir: null, base: new URL("../priors/", import.meta.url).href, root: null, janus: null };
+const HOME = IS_NODE ? nodeHome() : { kind: "fetch", dir: null, base: new URL("../priors/", import.meta.url).href };
 
 export function readJsonAt(dir, name) {
   if (!fs || !dir) return null;
@@ -65,8 +58,8 @@ export function readJsonAt(dir, name) {
 const LISTED = new Map();
 const listAt = (dir) => { try { if (!dir) return []; const m = fs.statSync(dir).mtimeMs, c = LISTED.get(dir); if (c && c.m === m) return c.names; const names = fs.readdirSync(dir); LISTED.set(dir, { m, names }); return names; } catch { return []; } };
 const fsSource = () => ({
-  read: (name) => readJsonAt(HOME.dir, name) ?? (HOME.also ? readJsonAt(HOME.also, name) : null) ?? (HOME.shipped ? readJsonAt(HOME.shipped, name) : null) ?? (HOME.library ? readJsonAt(HOME.library, name) : null),
-  list: () => [...new Set([...listAt(HOME.dir), ...listAt(HOME.also), ...listAt(HOME.shipped), ...listAt(HOME.library)])],
+  read: (name) => readJsonAt(HOME.dir, name) ?? (HOME.shipped ? readJsonAt(HOME.shipped, name) : null) ?? (HOME.library ? readJsonAt(HOME.library, name) : null),
+  list: () => [...new Set([...listAt(HOME.dir), ...listAt(HOME.shipped), ...listAt(HOME.library)])],
 });
 
 // the page's source: what was fetched, by name; a read of anything else is a recorded miss
@@ -116,8 +109,8 @@ if (!IS_NODE) await preloadPriors(["reading-rules.json"]);
 // The owner's rule: everything's work goes straight to the pharos log, so what broke is findable there. This door does not know pharos; it offers a sink. Whoever holds the pharos (the-fold/pharos-gate.mjs) registers one, and every
 // refusal below, and the homes a read was made from, reach the log. The how-to-get lines are what the needing repo declared in holon.json.
 const HOW = Object.freeze({
-  priors: "Clone janus beside khora: gh repo clone scores-patch-points/janus ../janus (or set KHORA_PRIORS_DIR)",
-  tables: "Clone Panini beside khora: gh repo clone scores-patch-points/Panini ../Panini (CC BY-SA tables; or set FOLD_FEATCTX_DIR, or FOLD_FEATCTX_URL to fetch once and cache)",
+  priors: "Set KHORA_PRIORS_DIR to a folder that holds them",
+  tables: "The CC BY-SA tables are in this repository's tables/; or set FOLD_FEATCTX_DIR, or FOLD_FEATCTX_URL to fetch once and cache",
 });
 let sink = null;
 /** onNeedRefused(fn | null): fn({ need, looked, how, code }) is called before a refusal is thrown (and by homesReport's holders), so the refusal is in the log */
@@ -127,26 +120,26 @@ const refuse = (need, looked, how) => {
   try { sink?.({ code: e.code, need, looked, how }); } catch { /* a failing sink must not hide the refusal */ }
   return e;
 };
-const homesList = () => [HOME.dir, HOME.also, HOME.shipped, HOME.library].filter(Boolean);
+const homesList = () => [HOME.dir, HOME.shipped, HOME.library].filter(Boolean);
 /** needPrior(name, { how }) -> the prior, or throws PRIOR_MISSING naming the file, every place looked, and how to get it. priorJson stays the soft read (null = a typed gap the caller keeps). */
 export function needPrior(name, { how = HOW.priors } = {}) {
   const v = priorJson(name); if (v != null) return v;
   throw refuse(name, homesList(), how);
 }
-/** featctxDirs() -> the places a language's verbal-feature table (ud-featctx-<code>.json.gz) is looked for, in order: a named directory, Panini beside the workspace, the codec cache, the priors homes */
+/** featctxDirs() -> the places a language's verbal-feature table (ud-featctx-<code>.json.gz) is looked for, in order: a named directory, this repository's tables, the codec cache, the priors homes */
 export function featctxDirs() {
   if (!IS_NODE) return [];
-  const root = HOME.root ?? path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..", "..", "..");
+  const own = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "..", "..", "tables");
   const cache = process.env.FOLD_UD_CODECS || path.join(os.homedir(), ".fold", "ud-codecs");
-  return [...new Set([process.env.FOLD_FEATCTX_DIR, path.join(root, "Panini", "tables"), path.join(root, "..", "Panini", "tables"), cache, ...homesList()].filter(Boolean).map((p) => path.resolve(p)))];
+  return [...new Set([process.env.FOLD_FEATCTX_DIR, own, cache, ...homesList()].filter(Boolean).map((p) => path.resolve(p)))];
 }
 const holds = (dir, re) => { try { return fs.readdirSync(dir).some((f) => re.test(f)); } catch { return false; } };
 /** homesReport() -> where each home is, how it was chosen, whether it holds anything, and how to get it when it does not. Written into the read's pharos entry. */
 export function homesReport() {
   if (!IS_NODE) return { kind: "fetch", priors: { base: HOME.base } };
-  const chose = process.env.KHORA_PRIORS_DIR ? "env KHORA_PRIORS_DIR" : HOME.dir && HOME.dir.endsWith(path.join("janus", "priors")) ? "janus beside the workspace" : "default";
+  const chose = process.env.KHORA_PRIORS_DIR ? "env KHORA_PRIORS_DIR" : "none given";
   const priors = { dir: HOME.dir, chose, held: !!HOME.dir && holds(HOME.dir, /^pos-.*\.json$/), ...(!(HOME.dir && holds(HOME.dir, /^pos-.*\.json$/)) ? { how: HOW.priors } : {}) };
-  const named = (d) => (d === path.resolve(process.env.FOLD_FEATCTX_DIR ?? "\0") ? "env FOLD_FEATCTX_DIR" : /Panini/.test(d) ? "Panini beside the workspace" : d === path.resolve(process.env.FOLD_UD_CODECS ?? path.join(os.homedir(), ".fold", "ud-codecs")) ? "codec cache" : "priors home");
+  const named = (d) => (d === path.resolve(process.env.FOLD_FEATCTX_DIR ?? "\0") ? "env FOLD_FEATCTX_DIR" : d === path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "..", "..", "tables") ? "this repository's tables" : d === path.resolve(process.env.FOLD_UD_CODECS ?? path.join(os.homedir(), ".fold", "ud-codecs")) ? "codec cache" : "priors home");
   const dirs = featctxDirs().map((d) => ({ dir: d, chose: named(d), held: holds(d, /^ud-featctx-.*\.json\.gz$/) }));
   return { kind: "fs", priors, tables: { dirs, held: dirs.some((d) => d.held), ...(dirs.some((d) => d.held) ? {} : { how: HOW.tables }) }, commit: process.env.GIT_COMMIT ?? null };
 }

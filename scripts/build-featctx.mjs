@@ -6,7 +6,8 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS || join(B, "..", "Zenodotus"), TB = process.env.UD_TREEBANKS || join(process.env.HOME, "ud-treebanks"), OUT = process.env.FOLD_FEATCTX_DIR || join(B, "tables");
+const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS || join(process.env.HOME, "ud-treebanks"), OUT = process.env.FOLD_FEATCTX_DIR || join(B, "tables");
+if (!ZEN) { console.error("refused: set ZENODOTUS to a checkout of the library (no default: nexus rule 15)"); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
 const { placeKey, VERBAL } = await import("../reader/adapters/text/feature-place.js");
 const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js");

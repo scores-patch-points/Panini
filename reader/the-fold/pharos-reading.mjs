@@ -99,8 +99,8 @@ export function readingRows(g, text, { predicate = false } = {}) {   // predicat
   }
   return rows;
 }
-// where pharos is: PHAROS_HOME, else a checkout beside this repo, else <repo>/pharos, else ~/Documents/pharos (the same places the gate looks)
-export const pharosLib = () => [process.env.PHAROS_HOME, path.join(ROOT, "..", "pharos"), path.join(ROOT, "pharos"), path.join(os.homedir(), "Documents", "pharos")].filter(Boolean).map((p) => path.join(path.resolve(p), "lib", "pharos.mjs")).find((f) => fs.existsSync(f));
+// where pharos is: PHAROS_HOME, handed in with no default (the same one place the gate looks)
+export const pharosLib = () => [process.env.PHAROS_HOME].filter(Boolean).map((p) => path.join(path.resolve(p), "lib", "pharos.mjs")).find((f) => fs.existsSync(f));
 /**
  * writeReading(text, { language, log, dir, writer }) -> { text: id, reading: id, written: [kinds], skipped: [kinds] } or { gap, why }
  * log / dir name the pharos log (PHAROS_LOG, PHAROS as the other doors); the writer is "khora".

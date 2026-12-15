@@ -5,7 +5,8 @@
 //   node eval/reading-baseline/frozen/run.mjs --out <dir> --check                  the same, then compare with FROZEN.json; exit 1 on any difference
 //   node eval/reading-baseline/frozen/run.mjs --out <dir> --record --note "why"    the same, then write FROZEN.json and note it in ../CHANGES.md
 //   --only <id,...>   some fixtures (not with --record)       --jobs <n>   languages read at once (default 2)
-// The workspace (FREEZE_WORKSPACE, else the folder holding this repository) holds sibling checkouts of Panini, Zenodotus, janus, penelope, khora and pharos.
+// This repository looks for no other (nexus rule 15). The other checkouts it reads are each handed in, with no default:
+//   ZENODOTUS, JANUS_HOME, PENELOPE_HOME, KHORA_HOME, PHAROS_REPO   (the same names chain/story.mjs takes). Panini is this checkout.
 // KHORA_PRIORS_DIR names the priors (Zenodotus `node scripts/fetch-priors.mjs --all`). FREEZE_DOOR names the front door (default Zenodotus/native/reading.js).
 import fs from "node:fs";
 import os from "node:os";
@@ -15,9 +16,11 @@ import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const WS = path.resolve(process.env.FREEZE_WORKSPACE || path.join(HERE, "..", "..", "..", ".."));
+const SELF = path.resolve(HERE, "..", "..", "..");
 const FROZEN = path.join(HERE, "FROZEN.json");
 const REPOS = ["Panini", "Zenodotus", "janus", "penelope", "khora", "pharos"];
+const GIVEN = { Zenodotus: "ZENODOTUS", janus: "JANUS_HOME", penelope: "PENELOPE_HOME", khora: "KHORA_HOME", pharos: "PHAROS_REPO" };
+const homeOf = (repo) => (repo === "Panini" ? SELF : path.resolve(process.env[GIVEN[repo]]));
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 
 const arg = (name, d = null) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -27,11 +30,12 @@ if (!out) { console.error('usage: run.mjs --out <dir> [--check | --record --note
 if (flag("record") && !arg("note")) { console.error('a note is required: --record --note "why the output changed"'); process.exit(2); }
 if (flag("record") && arg("only")) { console.error("refused: --record writes the whole set, so it cannot be used with --only"); process.exit(2); }
 if (!process.env.KHORA_PRIORS_DIR) { console.error("refused: set KHORA_PRIORS_DIR (node scripts/fetch-priors.mjs --all, in Zenodotus)"); process.exit(2); }
-for (const r of REPOS) if (!fs.existsSync(path.join(WS, r))) { console.error(`refused: ${r} is not checked out in ${WS} (gh repo clone scores-patch-points/${r})`); process.exit(2); }
+for (const [repo, name] of Object.entries(GIVEN)) if (!process.env[name] || !fs.existsSync(process.env[name])) { console.error(`refused: set ${name} to a checkout of ${repo}`); process.exit(2); }
 
-/** A fixture's text: a slice of a file in a sibling checkout, cut at a paragraph break. Nothing from another repository is copied into this one. */
+/** A fixture's text: a slice of a file in a handed-in checkout, cut at a paragraph break. Nothing from another repository is copied into this one. */
 function textOf(f) {
-  let s = fs.readFileSync(path.join(WS, f.path), "utf8").split("\r\n").join("\n");
+  const [repo, ...rest] = f.path.split("/");
+  let s = fs.readFileSync(path.join(homeOf(repo), ...rest), "utf8").split("\r\n").join("\n");
   if (f.after) { const i = s.indexOf(f.after); if (i < 0) throw new Error(`${f.id}: ${JSON.stringify(f.after)} is not in ${f.path}`); s = s.slice(s.indexOf("\n", i + f.after.length) + 1); }
   if (f.from) { const i = s.indexOf(f.from); if (i < 0) throw new Error(`${f.id}: ${JSON.stringify(f.from)} is not in ${f.path}`); s = s.slice(i); }
   s = s.trim();
@@ -57,15 +61,16 @@ function worker(language, jobs) {
     PATH: process.env.PATH, TMPDIR: os.tmpdir(), HOME: home, LANG: "en_US.UTF-8", TZ: "UTC",
     KHORA_PRIORS_DIR: process.env.KHORA_PRIORS_DIR, ...(process.env.FREEZE_DOOR ? { FREEZE_DOOR: process.env.FREEZE_DOOR } : {}),
     ...(process.env.NODE_V8_COVERAGE ? { NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE } : {}),
-    PANINI_HOME: path.join(WS, "Panini"), FOLD_SUITE: WS, FOLD_LIBRARY: path.join(WS, "Zenodotus"), ZENODOTUS_HOME: path.join(WS, "Zenodotus"),
-    JANUS_HOME: path.join(WS, "janus"), KHORA_HOME: path.join(WS, "khora"), PHAROS_HOME: path.join(WS, "pharos"), PHAROS_REPO: path.join(WS, "pharos"),
-    PHAROS_LIB: path.join(WS, "pharos", "lib", "pharos.mjs"), FOLD_SUPPORT_AUX: path.join(WS, "Panini", "tables", "support-aux.json"),
-    FOLD_MOOD_MARKING: path.join(WS, "Panini", "tables", "mood-marking.json"), FOLD_HELPER_MOOD: path.join(WS, "Panini", "tables", "helper-mood.json"),
+    PANINI_HOME: SELF, FOLD_LIBRARY: homeOf("Zenodotus"), ZENODOTUS_HOME: homeOf("Zenodotus"),
+    JANUS_HOME: homeOf("janus"), KHORA_HOME: homeOf("khora"), PENELOPE_HOME: homeOf("penelope"), PHAROS_HOME: homeOf("pharos"), PHAROS_REPO: homeOf("pharos"),
+    PHAROS_LIB: path.join(homeOf("pharos"), "lib", "pharos.mjs"), KHORA_JANUS_HOME: homeOf("janus"), JANUS_ALIASES: path.join(homeOf("janus"), "native", "organs", "aliases.mjs"),
+    FOLD_SUPPORT_AUX: path.join(SELF, "tables", "support-aux.json"),
+    FOLD_MOOD_MARKING: path.join(SELF, "tables", "mood-marking.json"), FOLD_HELPER_MOOD: path.join(SELF, "tables", "helper-mood.json"),
     WIKTIONARY_NO_FETCH: "1", HL_DOOR: "http://127.0.0.1:1",
   };
   const log = fs.openSync(path.join(out, "logs", `${language}.log`), "w");
   return new Promise((done) => {
-    const child = spawn(process.execPath, ["--max-old-space-size=4096", "--import", path.join(HERE, "nonet.mjs"), path.join(HERE, "worker.mjs"), WS, path.join(out, "outputs"), jobsFile], { env, stdio: ["ignore", log, log] });
+    const child = spawn(process.execPath, ["--max-old-space-size=4096", "--import", path.join(HERE, "nonet.mjs"), path.join(HERE, "worker.mjs"), path.join(out, "outputs"), jobsFile], { env, stdio: ["ignore", log, log] });
     child.on("exit", (code, signal) => { fs.closeSync(log); fs.rmSync(home, { recursive: true, force: true }); done({ language, code, signal }); });
   });
 }
@@ -80,7 +85,7 @@ await Promise.all(Array.from({ length: width }, async () => {
   }
 }));
 
-const head = (r) => { try { return execFileSync("git", ["-C", path.join(WS, r), "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); } catch { return null; } };
+const head = (r) => { try { return execFileSync("git", ["-C", homeOf(r), "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); } catch { return null; } };
 const wanted = new Set(fixtures.map((f) => f.id));
 const outputs = Object.fromEntries(fs.readdirSync(path.join(out, "outputs")).sort().filter((n) => wanted.has(n.slice(0, n.indexOf("."))))
   .map((n) => [n.slice(0, -".json".length), sha(fs.readFileSync(path.join(out, "outputs", n)))]));
