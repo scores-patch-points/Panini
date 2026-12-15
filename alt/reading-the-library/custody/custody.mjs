@@ -64,20 +64,24 @@ export function link(P, h, docs) {
     P.weave(h, { cell: "INS·Figure", kind: "doc.speaker", addr: `doc:${d.sha}/speaker`, of: [ref.id], body: spk });
     refs.set(d.sha, ref); counts.documents++; counts.speakers++;
   }
-  const link1 = (from, ref, proof) => { P.weave(h, { cell: "CON·Figure", kind: "doc.chain", addr: `doc:${ref.body.sha256}/chain:${from.id.slice(0, 12)}`, of: [from.id, ref.id], body: { proof } }); counts.linked++; };
+  // the many entries (a being, a chain link) go in one write where the log library can: pharos's weave reads every entry on each call. Each cites only what is already in the log
+  const have = new Set(es.filter((e) => e.kind === "doc.being" || e.kind === "doc.chain").map((e) => e.addr)), inputs = [];
+  const add = (input) => { if (!have.has(input.addr)) { have.add(input.addr); inputs.push(input); } };
+  const link1 = (from, ref, proof) => { add({ cell: "CON·Figure", kind: "doc.chain", addr: `doc:${ref.body.sha256}/chain:${from.id.slice(0, 12)}`, of: [from.id, ref.id], body: { proof } }); counts.linked++; };
   for (const e of es) {
     if (e.kind === "being" && !e.body?.spans?.length) { counts.beingsWithoutSpan++; continue; } // named, not guessed: no span, no proof of which document
     if (e.kind === "being" && e.body?.spans?.length) {
       const hits = docs.filter((d) => refs.has(d.sha) && spanProves(e.body, d.text));
       if (hits.length !== 1) { counts.beingsUnproved++; continue; }
       const ref = refs.get(hits[0].sha), name = String(e.addr).replace(/^ref:auto:/, ""); // regex-ok: the prefix of an address, an id
-      P.weave(h, { cell: "INS·Figure", kind: "doc.being", addr: `doc:${hits[0].sha}/being:${name}`, of: [e.id, ref.id], body: { name, surface: e.body.surface, spans: e.body.spans, proof: "the characters at the span are the surface" } });
+      add({ cell: "INS·Figure", kind: "doc.being", addr: `doc:${hits[0].sha}/being:${name}`, of: [e.id, ref.id], body: { name, surface: e.body.surface, spans: e.body.spans, proof: "the characters at the span are the surface" } });
       counts.beingsScoped++;
     } else if (["coref.proposal", "act", "language.loop", "text-marks", "text-referents", "work"].includes(e.kind)) {
       const body = JSON.stringify(e.body ?? {}), sha = [...refs.keys()].find((s) => String(e.addr).includes(s) || String(e.addr).includes(s.slice(0, 16)) || body.includes(s));
       if (sha) link1(e, refs.get(sha), String(e.addr).includes(sha.slice(0, 16)) ? "address" : "named in the entry");
     }
   }
+  if (typeof P.weaveMany === "function") P.weaveMany(h, inputs); else for (const input of inputs) P.weave(h, input);
   return counts;
 }
 
