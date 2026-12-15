@@ -20,7 +20,7 @@ const HERE = IS_NODE ? path.dirname(fileURLToPath(import.meta.url)) : null;
 export const SHIPPED_DIR = libraryFile("native", "adapters", "text", "pronoun-registers");
 export const UNSPACED_STEMS = Object.freeze(new Set(["cmn", "zho", "yue", "jpn", "tha", "khm", "lao", "mya"]));
 const stemKey = (stem) => String(stem ?? "").toLowerCase().replace(/[-_].*$/, "");
-const priorsDir = () => process.env.KHORA_PRIORS_DIR ?? priorsHome().dir ?? path.join(os.homedir(), "Documents", "janus", "priors"); // the one door's home (the-fold/prior-source.mjs)
+const priorsDir = () => process.env.KHORA_PRIORS_DIR ?? priorsHome().dir; // the one door's home (the-fold/prior-source.mjs)
 const cache = new Map();
 
 export function registerFor(stem) {
