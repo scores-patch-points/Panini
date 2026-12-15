@@ -75,8 +75,8 @@ test("declared shapes settle numerals, e-mail, URLs and identifiers whatever the
   assert.equal(shapeClass("D.2"), null);
 });
 
-const REAL = fileURLToPath(new URL("../../../../janus/priors/", import.meta.url));
-test("the real lexicon answers Metro-contract vocabulary the treebank lacks (skipped if the prior is absent)", { skip: !fs.existsSync(REAL + "pos-eng-lexicon.json") }, () => {
+const REAL = process.env.KHORA_PRIORS_DIR ? process.env.KHORA_PRIORS_DIR + "/" : null; // handed in, with no default
+test("the real lexicon answers Metro-contract vocabulary the treebank lacks (skipped if the prior is absent)", { skip: !(REAL && fs.existsSync(REAL + "pos-eng-lexicon.json")) && "no real lexicon given (KHORA_PRIORS_DIR)" }, () => {
   const real = { ...JSON.parse(fs.readFileSync(REAL + "pos-eng.json", "utf8")), lexicon: JSON.parse(fs.readFileSync(REAL + "pos-eng-lexicon.json", "utf8")) };
   const expect = { accordance: ["NOUN"], indemnify: ["VERB"], breach: ["NOUN", "VERB"], hereunder: ["ADV"], thereof: ["ADV"], hereinafter: ["ADV"], forthwith: ["ADV"] };
   for (const [w, up] of Object.entries(expect)) assert.deepEqual(classifyWord(w, { posPrior: real }).candidates.map((k) => k.upos), up, w);
