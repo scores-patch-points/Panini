@@ -96,3 +96,27 @@ Panini's own files are untouched (read from `origin/main` at `1f544c2`). `custod
 - **The speaker of the SAHO document is the archive, kind `institution`.** The title names E.S. Reddy but no field does, and a title is not read by pattern. A person who is only in a title stays a typed gap until the reader's clause reading carries it.
 - **Claims are still not stored**, so there is nothing yet to say "whose" about. That step waits on the clause cutter (see Panini's answer in the plan).
 - A reader entry with no document address and no sha in its body (the `kind` and `frame` bookkeeping) is not chained, on purpose.
+
+## Baseline v0: the layers run together on 32 witnesses (2026-12-15)
+
+EXPLORATORY, one run, protocol stamped `0fbb69a6c183` (with one erratum, made before any kind was seen: kinds are induced over a 240-being sample). 32 documents from the library in five kinds of source (CORAAL, SAHO, first-person voices, oral histories, anti-colonial), each under 60 kB, selected by size and sha256 only. All 32 read without failure into one log: 31,065 entries.
+
+| Layer | Result |
+|---|---|
+| Documents tied to the reader's act by sha256 | 32 of 32 |
+| Documents with a speaker | 32 of 32: 16 a named person, 8 a speaker code, 8 an archive |
+| Documents whose file states a licence | 24 of 32 (the 8 without are CORAAL) |
+| Beings tied to their document by the characters at their span | 2,510 (115 unproved, 43 with no span) |
+| Claims, each citing its speaker and its document (`custody/claims.mjs`) | 22,059, of which 5,591 are main clauses with no marker (asserted) |
+| Entries whose chain reaches their document | 26,665, 0 broken |
+| One character added to one document | its 116 claims break, the other 21,943 stand; the 2 kinds and the judgement that rest on it break |
+| Kinds over the 240-being sample, against 10 column-dealt runs | 6, all grammatical. 5 have more units than any dealt run gave, 1 (every Figure) does not |
+
+**Found by reading what it wrote.**
+
+- **"Whose" is wrong inside a document.** Mabini's Decalogue is printed with an editor's biography of Mabini. Both are filed under the document's speaker, so the log has Mabini asserting "Mabini was born" and "Mabini was arrested". Every claim carries `speakerScope: "document"` for this reason. A document needs its parts attributed (body, front matter, quotation, turn) before any claim counts as that person's testimony, and before any belief is formed from it.
+- **Claims are often cut short**: "Mabini came", "he became". The clause's subject and predicate are kept and the oblique or complement that makes it a claim is not.
+- **The reader calls punctuation a being.** One induced kind is exactly that: 26 of the 240 sampled beings are punctuation marks (0 to 2 under the dealt columns). Upstream of this layer.
+- **Two things do not scale as they are.** pharos's `weave` scans the log on every call, so writing an entry at a time is quadratic (this layer batches with `weaveMany`). Terrain induction did not finish in seven minutes over 1,439 beings; 240 take seconds.
+
+Falsifier for the next version: with parts attributed, no asserted claim in the Decalogue's biography is filed under Mabini, and the decalogue's own lines still are.
