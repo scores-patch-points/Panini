@@ -120,3 +120,22 @@ EXPLORATORY, one run, protocol stamped `0fbb69a6c183` (with one erratum, made be
 - **Two things do not scale as they are.** pharos's `weave` scans the log on every call, so writing an entry at a time is quadratic (this layer batches with `weaveMany`). Terrain induction did not finish in seven minutes over 1,439 beings; 240 take seconds.
 
 Falsifier for the next version: with parts attributed, no asserted claim in the Decalogue's biography is filed under Mabini, and the decalogue's own lines still are.
+
+## Who said what, inside a document (2026-12-16)
+
+Baseline v0 filed every claim under its file's speaker, so an editor's biography printed with Mabini's Decalogue had Mabini reporting Mabini's own arrest. `custody/voice.mjs` splits a file into parts and says whose each part is: the author's or interviewee's own, somebody else's, quoted, nobody's (a header or a corpus's note), or unknown. It reads several things (the file's format, turn labels, bylines, how a section talks about its author, quotation marks, the author line) and every answer says which of them decided it.
+
+**Measured (EXPLORATORY).** 90 sentences, 3 per document from the 30 documents that are not the Mabini text, drawn by hash, labelled by Claude by reading them before any answer was computed, scored once on frozen code (`voice.mjs` sha256 `291403c58df5`).
+
+| | right | put in the wrong mouth | would not say |
+|---|---|---|---|
+| the file's speaker for every line (v0) | 66 (73%) | 13 | 11 |
+| `voice.mjs` | 83 (92%) | 5 | 2 |
+
+An earlier 90 were scored first (frozen `bf5a53490152`: 51 right, 9 wrong, 30 would not say), used to fix four bugs, and are development data since. The labels are one model's reading and have not been checked by a person.
+
+On the whole baseline: of 19,253 claims that had been filed under a named person or speaker, 2,137 (11%) are not that person's words.
+
+**Known misses, one family: front and back matter.** A title page and a publisher's line presumed to be the author's; a compiler's preface and a court record inside *The Confessions of Nat Turner* presumed to be Turner's; an author's bio line at the foot of an article. Also seen in the development set and not fixable from format: a transcript that prints the interviewee's closing answer under the interviewer's name. The three counts in `LIMITS` are typed in and owed a null.
+
+**Source counting.** The Mabini text is in the library twice, byte-identical in two collections. Counting files would have made it two sources and held. Sources are counted by the text of the file, so it is one.
