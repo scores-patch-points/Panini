@@ -1,5 +1,5 @@
 // marker-typing.mjs — typing one figure on the middle cube from its marks, with what no mark says handled as inferred, never as marked.
-// An axis ends in one of three states: marked (a mark fixed it), inferred (something other than a mark narrowed it, with the carrier and the rule that did), or open
+// An axis ends in one of three states (a row's own axis can also be superposed, which types as open and keeps its candidates; marker-candidates.mjs): marked (a mark fixed it), inferred (something other than a mark narrowed it, with the carrier and the rule that did), or open
 // (the base: an unmarked slot holds every position at once, and marking only narrows it). Two rules:
 //   a mark beats an inference: an inference that contradicts a mark is dropped and kept in `dropped` with the reason, never applied.
 //   an inference never counts as a mark: it keeps its carrier and rule, so what is later built on it can be traced back and revised (rule 11).
@@ -18,11 +18,15 @@ export const CARRIERS = Object.freeze({
 
 /** typeFigure({ marks, inferred }, lookup) — `marks` are row ids of the translation table, `lookup(id)` gives the row. `inferred` is [{ axis, value, carrier, rule }]. */
 export function typeFigure({ marks = [], inferred = [] }, lookup) {
-  const axes = Object.fromEntries(Object.keys(AXES).map((a) => [a, { state: "open", value: null, from: null }])), dropped = [], seen = new Map();
+  const axes = Object.fromEntries(Object.keys(AXES).map((a) => [a, { state: "open", value: null, from: null }])), dropped = [], seen = new Map(), superposed = new Map();
   for (const id of marks) {
     const row = lookup(id); if (!row) throw new Error(`no row ${id}`);
-    for (const [a, v] of Object.entries(row.cube?.axes ?? {})) if (v.state === "marked") (seen.get(a) ?? seen.set(a, []).get(a)).push({ id, value: v.value });
+    for (const [a, v] of Object.entries(row.cube?.axes ?? {})) {
+      if (v.state === "marked") (seen.get(a) ?? seen.set(a, []).get(a)).push({ id, value: v.value });
+      else if (v.state === "superposed") (superposed.get(a) ?? superposed.set(a, []).get(a)).push(id);
+    }
   }
+  for (const [a, ids] of superposed) if (!seen.has(a)) axes[a] = { state: "open", value: null, from: null, superposed: ids }; // narrows nothing; keeps the rows whose live candidates would
   for (const [a, list] of seen) {
     const signs = new Set(list.map((x) => x.value));
     axes[a] = signs.size === 1 ? { state: "marked", value: list[0].value, from: list.map((x) => x.id) } : { state: "open", value: null, from: null, conflict: list.map((x) => x.id) };
