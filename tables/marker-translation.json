@@ -3,6 +3,7 @@
  "exploratory": true,
  "note": "A floor, not a total. The attested counts come from 38 languages' verbal tables only; the inventories name more markers than any treebank shows. Every placement on a cube is a typed gap until measured (rules 13 and 14).",
  "states": {
+  "superposed": "live candidates disagree on this axis: it narrows nothing, and keeps the candidates for a later measurement to collapse; weights are never typed in",
   "marked": "a mark fixed it",
   "inferred": "structure, a paradigm, a default, a word or an omission narrowed it, with the carrier and rule recorded (marker-typing.mjs)",
   "open": "the base: an unmarked slot holds every position at once; marking only narrows it",
@@ -478,7 +479,7 @@
    "id": "panini-featctx",
    "name": "Panini's own UD feature tables (verbal markers, counts only)",
    "url": "https://github.com/scores-patch-points/Panini",
-   "commit": "43c8307145fad176e2d3be2e3dbce9bab9915067",
+   "commit": "45acf5898f103d2920be01a9b38c2447186a7e78",
    "licence": "CC BY-SA 4.0 (counts only; the treebanks are named in each table)",
    "licenceFile": null,
    "licenceSha256": null,
@@ -682,11 +683,15 @@
  "handLayers": [
   {
    "path": "reading/marker-layers.mjs",
-   "sha256": "8d865faae34bfe8f9a2c132703d7d1bf00617a4764a861d452080778ec5c22f8"
+   "sha256": "8ac138acab2b8f7a6fc6a50e7c82c56dc8a86b165440d1c778dac621c336413d"
   },
   {
    "path": "reading/marker-crosswalk.mjs",
    "sha256": "14b59ee984ccf9a7964352ee02ae00f6fd9757b473160b6a40cc2d453b701e13"
+  },
+  {
+   "path": "reading/marker-candidates.mjs",
+   "sha256": "a85c72f02474b7d8f2937f61967a94e9c213ffcd5c139f476f77aeca41e98a6e"
   }
  ],
  "languages": [
@@ -3182,7 +3187,24 @@
      "grain": null
     },
     "basis": "derived",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3233,7 +3255,24 @@
      "grain": null
     },
     "basis": "derived",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3286,7 +3325,24 @@
      "grain": null
     },
     "basis": "derived",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3340,7 +3396,24 @@
      "grain": "Pattern"
     },
     "basis": "derived",
-    "note": "a habit is many occasions"
+    "note": "a habit is many occasions",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "one_many": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": "Pattern"
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3390,7 +3463,24 @@
      "grain": "Pattern"
     },
     "basis": "meaning",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "one_many": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": "Pattern"
+      },
+      "basis": "meaning",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3439,7 +3529,22 @@
      "grain": null
     },
     "basis": "rule",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "rule",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3488,7 +3593,22 @@
      "grain": null
     },
     "basis": "rule",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "rule",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3577,7 +3697,22 @@
      "grain": null
     },
     "basis": "rule",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "rule",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3626,7 +3761,22 @@
      "grain": null
     },
     "basis": "rule",
-    "note": "not a kāraka"
+    "note": "not a kāraka",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "rule",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3675,7 +3825,22 @@
      "grain": null
     },
     "basis": "open",
-    "note": "not a kāraka"
+    "note": "not a kāraka",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3724,7 +3889,22 @@
      "grain": null
     },
     "basis": "rule",
-    "note": "the one ending that types two roles"
+    "note": "the one ending that types two roles",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "rule",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -3972,7 +4152,22 @@
      "grain": null
     },
     "basis": "rule",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "rule",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -4160,7 +4355,22 @@
      "grain": null
     },
     "basis": "rule",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "rule",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -4419,9 +4629,16 @@
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": -1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
       "state": "open",
@@ -4429,9 +4646,16 @@
       "from": null
      },
      "one_many": {
-      "state": "open",
+      "state": "superposed",
       "value": null,
-      "from": null
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      }
     },
     "holocube": {
@@ -4439,8 +4663,64 @@
      "operator": null,
      "grain": null
     },
-    "basis": "meaning",
-    "note": null
+    "basis": "derived",
+    "note": "a first-person \"we\" that includes the addressee: non-singular by definition, so many. Was `meaning` for inside only; nothing in the meaning of inclusive says inside in the cube's sense (hypercube/FALSIFY-PLACEMENTS.md)",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": -1,
+       "one_many": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Clusivity is a person-by-number category defined by whether the addressee is inside the 'we'; it is not a free axis (Wikipedia's Clusivity page, relayed)."
+       },
+       {
+        "direction": "neutral",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Clusivity was counted and not analysed: 4 of 34 treebanks carry it, 191 tokens in all."
+       },
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Inclusive first-person pronouns lack a singular (relayed from Wikipedia's Grammatical number page), so the many sign is supported."
+       }
+      ],
+      "status": "mixed"
+     },
+     {
+      "id": "clusivity-is-person-by-number",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Clusivity is a product of person and number, not a placement of its own."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "mixed"
    }
   },
   {
@@ -4461,9 +4741,16 @@
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
       "state": "open",
@@ -4471,9 +4758,16 @@
       "from": null
      },
      "one_many": {
-      "state": "open",
+      "state": "superposed",
       "value": null,
-      "from": null
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      }
     },
     "holocube": {
@@ -4481,8 +4775,64 @@
      "operator": null,
      "grain": null
     },
-    "basis": "meaning",
-    "note": null
+    "basis": "derived",
+    "note": "a first-person \"we\" that excludes the addressee: non-singular by definition, so many (see Inclusive)",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": 1,
+       "one_many": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Clusivity is a person-by-number category defined by whether the addressee is inside the 'we'; it is not a free axis (Wikipedia's Clusivity page, relayed)."
+       },
+       {
+        "direction": "neutral",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Clusivity was counted and not analysed: 4 of 34 treebanks carry it, 191 tokens in all."
+       },
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Inclusive first-person pronouns lack a singular (relayed from Wikipedia's Grammatical number page), so the many sign is supported."
+       }
+      ],
+      "status": "mixed"
+     },
+     {
+      "id": "clusivity-is-person-by-number",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Clusivity is a product of person and number, not a placement of its own."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "mixed"
    }
   },
   {
@@ -4618,7 +4968,22 @@
      "grain": null
     },
     "basis": "open",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -4994,14 +5359,28 @@
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": -1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
-      "state": "open",
+      "state": "superposed",
       "value": null,
-      "from": null
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "evidentiality-as-epistemic-modality"
+      ]
      },
      "one_many": {
       "state": "open",
@@ -5015,7 +5394,64 @@
      "grain": null
     },
     "basis": "derived",
-    "note": "inside the speaker's experience"
+    "note": "inside the speaker's experience",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "neutral",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Evident is annotated on verbs in 11 of 34 treebanks and 8 of those are Turkish: close to one language, not eleven. The inside/outside axis cannot be assessed from UD marks."
+       },
+       {
+        "direction": "against",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Evident x Tense: median Cramér's V 0.507 over the 6 qualifying treebanks, all Turkish; evidentiality is partly fused with tense (past), so a mark for inside/outside is entangled with one for possible/actual."
+       },
+       {
+        "direction": "against",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Fh is the large majority value in Turkish-Kenet, -Penn, -Tourism, -FrameNet and -ATIS (Nfh 18%, 5%, 2%, 13%, 0%): the result reads that as Fh applied as a default, an annotation convention, not evidence that speakers mark direct experience."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "evidentiality-as-epistemic-modality",
+      "axes": {
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Evidentiality is often treated as a subtype of epistemic modality (relayed from Wikipedia's Evidentiality page), and is confined to particular tenses in several languages. The sign (direct as actual, indirect as possible) is my reading, not the page's."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -5039,14 +5475,28 @@
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
-      "state": "open",
+      "state": "superposed",
       "value": null,
-      "from": null
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "evidentiality-as-epistemic-modality"
+      ]
      },
      "one_many": {
       "state": "open",
@@ -5060,7 +5510,64 @@
      "grain": null
     },
     "basis": "derived",
-    "note": "hearsay or inference: outside it"
+    "note": "hearsay or inference: outside it",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "neutral",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Evident is annotated on verbs in 11 of 34 treebanks and 8 of those are Turkish: close to one language, not eleven. The inside/outside axis cannot be assessed from UD marks."
+       },
+       {
+        "direction": "against",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Evident x Tense: median Cramér's V 0.507 over the 6 qualifying treebanks, all Turkish; evidentiality is partly fused with tense (past), so a mark for inside/outside is entangled with one for possible/actual."
+       },
+       {
+        "direction": "against",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Fh is the large majority value in Turkish-Kenet, -Penn, -Tourism, -FrameNet and -ATIS (Nfh 18%, 5%, 2%, 13%, 0%): the result reads that as Fh applied as a default, an annotation convention, not evidence that speakers mark direct experience."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "evidentiality-as-epistemic-modality",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Evidentiality is often treated as a subtype of epistemic modality (relayed from Wikipedia's Evidentiality page), and is confined to particular tenses in several languages. The sign (direct as actual, indirect as possible) is my reading, not the page's."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -5606,7 +6113,24 @@
      "grain": null
     },
     "basis": "derived",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -5666,9 +6190,16 @@
       "from": null
      },
      "possible_actual": {
-      "state": "marked",
-      "value": -1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "one_many": {
       "state": "open",
@@ -5682,7 +6213,56 @@
      "grain": null
     },
     "basis": "derived",
-    "note": "commanded, not yet so"
+    "note": "commanded, not yet so",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Imperative/prohibitive is listed among the irrealis categories (relayed from Wikipedia's Irrealis mood page)."
+       },
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "The research file's reading: imperative is not 'possible' in any obvious sense but 'to be made actual'."
+       }
+      ],
+      "status": "mixed"
+     },
+     {
+      "id": "imperative-is-to-be-made-actual",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "An imperative asks for a state to be made actual; it fixes neither pole of possible/actual."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "mixed"
    }
   },
   {
@@ -5751,7 +6331,24 @@
      "grain": null
     },
     "basis": "meaning",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "meaning",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -5805,7 +6402,24 @@
      "grain": null
     },
     "basis": "meaning",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "meaning",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -5865,7 +6479,24 @@
      "grain": null
     },
     "basis": "derived",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -6064,7 +6695,24 @@
      "grain": null
     },
     "basis": "meaning",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "meaning",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -7353,7 +8001,37 @@
      "grain": null
     },
     "basis": "meaning",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "one_many": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "meaning",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Mood x Number: median V 0.071 over 20 treebanks, 17 below 0.2 and none at or above 0.5: one/many is separable from possible/actual in these annotations."
+       },
+       {
+        "direction": "neutral",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Number is a family of different things (count, collective as a lexical class, clusivity, associative plural); dual against plural is not individual against collective."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "for"
    }
   },
   {
@@ -7398,7 +8076,37 @@
      "grain": null
     },
     "basis": "meaning",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "one_many": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "meaning",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Mood x Number: median V 0.071 over 20 treebanks, 17 below 0.2 and none at or above 0.5."
+       },
+       {
+        "direction": "neutral",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Number is a family of different things; plural is not collective."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "for"
    }
   },
   {
@@ -7443,7 +8151,22 @@
      "grain": null
     },
     "basis": "open",
-    "note": "is two many? the cube does not say"
+    "note": "is two many? the cube does not say",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -8037,9 +8760,16 @@
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": -1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
       "state": "open",
@@ -8058,7 +8788,56 @@
      "grain": null
     },
     "basis": "derived",
-    "note": "inside the speech act"
+    "note": "inside the speech act",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Mood x Person: median V 0.416 over 20 treebanks, 6 at or above 0.5 (Russian 0.848, Turkish 0.608 in the first run): the possible/actual marks and the person marks travel together, so a person placement on inside/outside makes that axis depend on the other. The likely reason is mechanical (imperatives are second person); not checked."
+       },
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Person is the shared variable cutting both inside/outside (egophoric marking follows person) and individual/collective (clusivity is person by number); the research file's own reading is that the cube may need person as a component."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "person-is-its-own-dimension",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Person is a fourth dimension doing work in two axes; person-linked categories may belong to neither."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -8103,7 +8882,22 @@
      "grain": null
     },
     "basis": "open",
-    "note": "addressed: inside or outside is not settled"
+    "note": "addressed: inside or outside is not settled",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -8127,9 +8921,16 @@
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
       "state": "open",
@@ -8148,7 +8949,56 @@
      "grain": null
     },
     "basis": "derived",
-    "note": "outside it"
+    "note": "outside it",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "repo-measure",
+        "ref": "Bateson UD-INDEPENDENCE-PREREG.md, extension (34 treebanks)",
+        "claim": "Mood x Person: median V 0.416 over 20 treebanks, 6 at or above 0.5 (Russian 0.848, Turkish 0.608 in the first run): the possible/actual marks and the person marks travel together, so a person placement on inside/outside makes that axis depend on the other. The likely reason is mechanical (imperatives are second person); not checked."
+       },
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Person is the shared variable cutting both inside/outside (egophoric marking follows person) and individual/collective (clusivity is person by number); the research file's own reading is that the cube may need person as a component."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "person-is-its-own-dimension",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Person is a fourth dimension doing work in two axes; person-linked categories may belong to neither."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -8233,7 +9083,22 @@
      "grain": null
     },
     "basis": "open",
-    "note": "not actual, or actual-that-fails? the axis cannot say which"
+    "note": "not actual, or actual-that-fails? the axis cannot say which",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -9174,7 +10039,24 @@
      "grain": null
     },
     "basis": "derived",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -9253,7 +10135,24 @@
      "grain": null
     },
     "basis": "derived",
-    "note": "the document glosses actual as \"real and ongoing\""
+    "note": "the document glosses actual as \"real and ongoing\"",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -9320,7 +10219,31 @@
      "grain": null
     },
     "basis": "derived",
-    "note": null
+    "note": null,
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "neutral",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Unverified recall (Bybee et al. 1994): future markers are modal in origin, and many languages have no dedicated future. Sanskrit's inventory fuses tense and mood: six of ten lakāras are tense-like."
+       }
+      ],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -9887,7 +10810,22 @@
      "grain": null
     },
     "basis": "open",
-    "note": "swaps which role is the agent; fixes no axis itself"
+    "note": "swaps which role is the agent; fixes no axis itself",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -18764,20 +19702,34 @@
    "source": {
     "id": "marker-layers",
     "file": "reading/marker-layers.mjs",
-    "sha256": "8d865faae34bfe8f9a2c132703d7d1bf00617a4764a861d452080778ec5c22f8"
+    "sha256": "8ac138acab2b8f7a6fc6a50e7c82c56dc8a86b165440d1c778dac621c336413d"
    },
    "attested": null,
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "one_many": {
       "state": "open",
@@ -18791,7 +19743,51 @@
      "grain": "Figure"
     },
     "basis": "page",
-    "note": "outside, actual: the efficient cause"
+    "note": "outside, actual: the efficient cause",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": 1,
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": "Server (+1)",
+       "operator": null,
+       "grain": "Figure"
+      },
+      "basis": "page",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Recalled and unverified: Pāṇini's six kārakas are semantic-syntactic roles mapped to case endings, not an inside/outside distinction; if anything they are role slots, not an epistemic axis. The placement of a role on the middle cube rests only on the Karaka page, which marks it derived."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "role-slot-only",
+      "axes": {},
+      "holocube": {
+       "slot": "Server (+1)",
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "The same reading: a role is a slot on the small cube, not a position on the middle one."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -18806,20 +19802,34 @@
    "source": {
     "id": "marker-layers",
     "file": "reading/marker-layers.mjs",
-    "sha256": "8d865faae34bfe8f9a2c132703d7d1bf00617a4764a861d452080778ec5c22f8"
+    "sha256": "8ac138acab2b8f7a6fc6a50e7c82c56dc8a86b165440d1c778dac621c336413d"
    },
    "attested": null,
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": -1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
-      "state": "marked",
-      "value": -1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "one_many": {
       "state": "open",
@@ -18833,7 +19843,51 @@
      "grain": "Figure"
     },
     "basis": "page",
-    "note": "inside, possible: a weak fit to the material cause"
+    "note": "inside, possible: a weak fit to the material cause",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": -1,
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": "Operand (−1)",
+       "operator": null,
+       "grain": "Figure"
+      },
+      "basis": "page",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Recalled and unverified: Pāṇini's six kārakas are semantic-syntactic roles mapped to case endings, not an inside/outside distinction; if anything they are role slots, not an epistemic axis. The placement of a role on the middle cube rests only on the Karaka page, which marks it derived."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "role-slot-only",
+      "axes": {},
+      "holocube": {
+       "slot": "Operand (−1)",
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "The same reading: a role is a slot on the small cube, not a position on the middle one."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -18848,20 +19902,34 @@
    "source": {
     "id": "marker-layers",
     "file": "reading/marker-layers.mjs",
-    "sha256": "8d865faae34bfe8f9a2c132703d7d1bf00617a4764a861d452080778ec5c22f8"
+    "sha256": "8ac138acab2b8f7a6fc6a50e7c82c56dc8a86b165440d1c778dac621c336413d"
    },
    "attested": null,
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
-      "state": "marked",
-      "value": -1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       -1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "one_many": {
       "state": "open",
@@ -18875,7 +19943,51 @@
      "grain": "Figure"
     },
     "basis": "page",
-    "note": "outside, possible: the final cause"
+    "note": "outside, possible: the final cause",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": 1,
+       "possible_actual": -1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": "CON",
+       "grain": "Figure"
+      },
+      "basis": "page",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Recalled and unverified: Pāṇini's six kārakas are semantic-syntactic roles mapped to case endings, not an inside/outside distinction; if anything they are role slots, not an epistemic axis. The placement of a role on the middle cube rests only on the Karaka page, which marks it derived."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "role-slot-only",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "The same reading: a role is a slot on the small cube, not a position on the middle one."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -18890,20 +20002,34 @@
    "source": {
     "id": "marker-layers",
     "file": "reading/marker-layers.mjs",
-    "sha256": "8d865faae34bfe8f9a2c132703d7d1bf00617a4764a861d452080778ec5c22f8"
+    "sha256": "8ac138acab2b8f7a6fc6a50e7c82c56dc8a86b165440d1c778dac621c336413d"
    },
    "attested": null,
    "cube": {
     "axes": {
      "inside_outside": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "possible_actual": {
-      "state": "marked",
-      "value": 1,
-      "from": "mark"
+      "state": "superposed",
+      "value": null,
+      "from": null,
+      "values": [
+       1,
+       null
+      ],
+      "candidates": [
+       "original"
+      ]
      },
      "one_many": {
       "state": "open",
@@ -18917,7 +20043,51 @@
      "grain": null
     },
     "basis": "page",
-    "note": "near the efficient cause; weak"
+    "note": "near the efficient cause; weak",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {
+       "inside_outside": 1,
+       "possible_actual": 1
+      },
+      "holocube": {
+       "slot": null,
+       "operator": "CON",
+       "grain": null
+      },
+      "basis": "page",
+      "evidence": [
+       {
+        "direction": "against",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "Recalled and unverified: Pāṇini's six kārakas are semantic-syntactic roles mapped to case endings, not an inside/outside distinction; if anything they are role slots, not an epistemic axis. The placement of a role on the middle cube rests only on the Karaka page, which marks it derived."
+       }
+      ],
+      "status": "against"
+     },
+     {
+      "id": "role-slot-only",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "derived",
+      "evidence": [
+       {
+        "direction": "for",
+        "kind": "literature",
+        "ref": "Bateson LINGUISTIC-MARKERS-RESEARCH.md (sources fetched through a summarising tool; not read in the primary literature)",
+        "claim": "The same reading: a role is a slot on the small cube, not a position on the middle one."
+       }
+      ],
+      "status": "for"
+     }
+    ],
+    "status": "against"
    }
   },
   {
@@ -18932,7 +20102,7 @@
    "source": {
     "id": "marker-layers",
     "file": "reading/marker-layers.mjs",
-    "sha256": "8d865faae34bfe8f9a2c132703d7d1bf00617a4764a861d452080778ec5c22f8"
+    "sha256": "8ac138acab2b8f7a6fc6a50e7c82c56dc8a86b165440d1c778dac621c336413d"
    },
    "attested": null,
    "cube": {
@@ -18959,7 +20129,22 @@
      "grain": "Figure"
     },
     "basis": "open",
-    "note": "the page finds no place on the four causes"
+    "note": "the page finds no place on the four causes",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": "SEG",
+       "grain": "Figure"
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   },
   {
@@ -18974,7 +20159,7 @@
    "source": {
     "id": "marker-layers",
     "file": "reading/marker-layers.mjs",
-    "sha256": "8d865faae34bfe8f9a2c132703d7d1bf00617a4764a861d452080778ec5c22f8"
+    "sha256": "8ac138acab2b8f7a6fc6a50e7c82c56dc8a86b165440d1c778dac621c336413d"
    },
    "attested": null,
    "cube": {
@@ -19001,7 +20186,22 @@
      "grain": null
     },
     "basis": "open",
-    "note": "weak on the page"
+    "note": "weak on the page",
+    "candidates": [
+     {
+      "id": "original",
+      "axes": {},
+      "holocube": {
+       "slot": null,
+       "operator": null,
+       "grain": null
+      },
+      "basis": "open",
+      "evidence": [],
+      "status": "untested"
+     }
+    ],
+    "status": "untested"
    }
   }
  ],
@@ -23419,5 +24619,5 @@
    "conflicts": []
   }
  ],
- "fingerprint": "0a1ce0221c0dc33be65ee7b7cb021e6901f432ec6744116ba39bc3f03d76c058"
+ "fingerprint": "9f099c3accf9a0c94b8d9847d20112566b6403b3878297e1915cf2927869d98f"
 }
