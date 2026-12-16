@@ -9,6 +9,7 @@ import { sha, udFeaturePage, udFeatureList, unimorphCategories, csv, build } fro
 import { compose, MARKS, AXES, SLOTS, GRAINS, OPERATORS } from "../../reading/marker-layers.mjs";
 import { CATEGORY, VALUE } from "../../reading/marker-crosswalk.mjs";
 import { typeFigure, CARRIERS } from "../../reading/marker-typing.mjs";
+import { CANDIDATES, statusOf } from "../../reading/marker-candidates.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const table = JSON.parse(fs.readFileSync(path.join(ROOT, "tables", "marker-translation.json"), "utf8"));
@@ -52,8 +53,12 @@ test("every value UD's universal feature pages head is a row, and every UniMorph
   assert.equal(new Set(tags).size, tags.length, "a UniMorph tag appears on two rows");
   assert.equal(tags.length, 310);
 });
-test("a row carries marked or open on an axis and never inferred: inference arises when a figure is typed", () => {
-  for (const r of table.rows) if (r.cube) for (const [a, v] of Object.entries(r.cube.axes)) { assert.ok(a in AXES); assert.ok(["marked", "open"].includes(v.state), `${r.id} ${a}`); assert.equal(v.value === null, v.state === "open", `${r.id} ${a}`); }
+test("a row carries marked, open or superposed on an axis and never inferred: inference arises when a figure is typed", () => {
+  for (const r of table.rows) if (r.cube) for (const [a, v] of Object.entries(r.cube.axes)) {
+    assert.ok(a in AXES); assert.ok(["marked", "open", "superposed"].includes(v.state), `${r.id} ${a}`);
+    assert.equal(v.value === null, v.state !== "marked", `${r.id} ${a}`);
+    if (v.state === "superposed") { assert.ok(v.values.length > 1, `${r.id} ${a}`); assert.ok(v.candidates.length > 0, `${r.id} ${a}`); }
+  }
 });
 test("case endings sit on no axis; genitive and vocative type no role", () => {
   const cases = table.rows.filter((r) => r.types);
@@ -137,4 +142,54 @@ test("an inference must name a carrier of meaning and the rule that made it", ()
   assert.throws(() => typeFigure({ inferred: [{ axis: "one_many", value: 1, carrier: "vibes", rule: "x" }] }, look), /not a carrier/);
   assert.throws(() => typeFigure({ inferred: [{ axis: "one_many", value: 1, carrier: "word" }] }, look), /rule/);
   assert.equal(Object.keys(CARRIERS).length, 5);
+});
+
+// ── superposition and the evidence ──────────────────────────────────────────────────────────────────────────────────────────
+const placed = table.rows.filter((r) => r.cube);
+test("every placed row has its own placement as candidate 0, and a status computed from its evidence alone", () => {
+  for (const r of placed) {
+    const c = r.cube.candidates; assert.equal(c[0].id, "original", r.id);
+    for (const x of c) assert.equal(x.status, statusOf(x.evidence), `${r.id} ${x.id}`);
+    assert.equal(r.cube.status, c[0].status, r.id);
+  }
+});
+test("every piece of evidence says its direction, its kind and where it came from; literature is never recorded as a measure", () => {
+  for (const [id, e] of Object.entries(CANDIDATES)) for (const x of [...e.original, ...e.alternatives.flatMap((a) => a.evidence)]) {
+    assert.ok(["for", "against", "neutral"].includes(x.direction), id); assert.ok(["repo-measure", "literature"].includes(x.kind), id);
+    assert.ok(x.ref && x.claim, id);
+    if (x.kind === "repo-measure") assert.match(x.ref, /UD-INDEPENDENCE-PREREG/, id);
+    if (x.kind === "literature") assert.match(x.ref, /not read in the primary literature/, id);
+  }
+  assert.equal(statusOf([]), "untested");
+  assert.equal(statusOf([{ direction: "for" }, { direction: "against" }]), "mixed");
+});
+test("a candidate table entry names a row that exists and is placed", () => {
+  const ids = new Set(placed.map((r) => r.id));
+  for (const id of Object.keys(CANDIDATES)) assert.ok(ids.has(id), `${id} is not a placed row`);
+});
+test("an axis the live candidates disagree on is superposed, including a candidate that says nothing on it; one they agree on is not", () => {
+  const imp = table.rows.find((r) => r.id === "UD:Mood=Imp").cube;
+  assert.deepEqual(imp.axes.possible_actual, { state: "superposed", value: null, from: null, values: [-1, null], candidates: ["original"] });
+  assert.equal(imp.axes.inside_outside.state, "open");
+  const sing = table.rows.find((r) => r.id === "UD:Number=Sing").cube;
+  assert.equal(sing.axes.one_many.state, "marked"); assert.equal(sing.candidates.length, 1);
+});
+test("eleven rows hold live alternatives, and each has evidence against its original", () => {
+  const multi = placed.filter((r) => r.cube.candidates.length > 1);
+  assert.equal(multi.length, 11);
+  for (const r of multi) assert.ok(r.cube.candidates[0].evidence.some((x) => x.direction === "against"), r.id);
+});
+test("Clusivity is derived, not meaning, and fixes many as well as inside or outside", () => {
+  for (const [code, io] of [["In", -1], ["Ex", 1]]) {
+    const m = MARKS.find((x) => x.feature === "Clusivity" && x.code === code);
+    assert.equal(m.basis, "derived"); assert.deepEqual(m.fixes, { inside_outside: io, one_many: 1 });
+  }
+});
+test("a superposed row types as open on the axis and names the rows whose candidates would narrow it; a mark on the axis still wins", () => {
+  const t = typeFigure({ marks: ["UD:Person=1"] }, look);
+  assert.deepEqual(t.axes.inside_outside, { state: "open", value: null, from: null, superposed: ["UD:Person=1"] });
+  const t2 = typeFigure({ marks: ["UD:Person=1", "UD:Number=Plur"] }, look);
+  assert.equal(t2.axes.one_many.state, "marked"); assert.equal(t2.axes.inside_outside.state, "open");
+  const t3 = typeFigure({ marks: ["UD:Tense=Past"], inferred: [{ axis: "inside_outside", value: 1, carrier: "default", rule: "r" }] }, look);
+  assert.equal(t3.axes.inside_outside.state, "inferred");
 });

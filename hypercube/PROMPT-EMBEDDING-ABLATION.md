@@ -29,7 +29,7 @@ For each axis pole and each of the 8 middle-cube corners: take hidden states at 
 ### 3. Evidence for a slot, and evidence against
 A position has evidence **for** it only if all of these hold on the held-out split, against nulls (permuted labels, random directions of equal norm, 200 draws, 10 seeds, as this repository does):
 1. **Separable**: the signature separates the poles above the null.
-2. **Causal**: projecting the signature out of the hidden states changes the model's prediction on an axis-specific held-out probe (the logit shift on continuations that depend on the axis) more than projecting out a random direction does.
+2. **Causal**: removing the signature from the hidden states (use Mean Projection or LEACE; not iterative nullspace projection alone, which adds random modifications; see `PRIOR-ART-MARKERS.md`) changes the model's prediction on an axis-specific held-out probe (the logit shift on continuations that depend on the axis) more than removing a random direction of equal norm does. Judge by behaviour: erasing a probe's accuracy can leave behaviour unchanged.
 3. **Specific**: ablating the signature of axis X moves axis Y's probe no more than the null does.
 4. **Transfers**: the signature found in one language family works in another (name the families; a signature that works only inside one language is that language's, not the cube's).
 5. **Survives confounds**: not explained by token frequency, length, position in the sentence, or language identity.
@@ -52,5 +52,8 @@ A mark is one carrier of meaning. The others are construction, the paradigm, def
 - One row per table placement and per cell: signature found or not, effect and its null percentile, languages and families that replicate, the models it holds in, and a verdict: **for**, **against**, or **smell only** (with the witness it still needs). A verdict from the embedding alone is never "for"; it is "smell only" until a mark, gold annotation or causal test closes it.
 - The slots the experiment cannot reach, listed.
 - A negative result written up with its falsifier. Do not tune the probes after seeing the held-out split.
+
+### 7. Superposed placements
+A row in the table may hold several live candidates (`cube.candidates`), and an axis they disagree on is `superposed`. Report per candidate, not per row. Rows with `against` evidence were listed in `FALSIFY-PLACEMENTS.md`: Evident, Person, Clusivity, Imperative, and the four kāraka roles. Test the alternatives as seriously as the originals, including "no placement on this axis". Two alternative explanations to name before the run: a failure of specificity may be interference (features sharing directions, Elhage et al. 2022), not a wrong axis; and independence should be judged under the causal inner product (Park et al. 2023), not the raw one. Register the prediction from Stańczak et al. 2022 that transfer across languages falls as the number of values grows.
 
 Do not edit `CLAUDE.md` or anything generated from the nexus manifest. Do not push, merge or change configuration without the owner's yes (rule 5). Quote every number with its split and its stamp.
