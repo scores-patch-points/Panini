@@ -64,3 +64,11 @@ Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `e
 - `reading/marker-project.mjs <stem> <PUD .conllu> <out.json>`: learns a role per marker from the translations (measured weak: see REGISTER.md).
 
 All take their checkouts and treebanks from the environment (see each file's head). What they measured, and what died, is in `REGISTER.md`.
+
+## The marker translation table (2026-12-16, exploratory)
+
+- `tables/marker-translation.json`: every grammatical marker that Universal Dependencies (66 universal feature pages, 328 values, 220 language-specific features) and UniMorph (24 categories, 310 tags) name, joined where the two mean the same (71 pairs), with the verbal markers nested as paths (322 of 41,580 possible tuples occur in the 38 languages' tables) and a cube placement where one has been made. **Every placement is a typed gap** (rules 13 and 14): nothing has measured it. The counts are a floor, not a total.
+- Every source is fingerprinted: each file read is hashed, each source has its commit, licence and a rollup hash, each row names its file and that file's hash, the two hand layers are hashed, and the table carries its own hash. `reader/tests/marker-translation.test.mjs` recomputes all of it.
+- `reading/marker-translation.mjs --ud <UD docs> --unimorph <um-canonicalize> --wals <WALS cldf> --grambank <Grambank cldf>`: rebuilds it. The folders are handed in; there is no default.
+- `reading/marker-layers.mjs`, `reading/marker-crosswalk.mjs`: the two hand layers. `reading/marker-typing.mjs`: types a figure as marked, inferred (carrier and rule recorded) or open; a mark beats an inference.
+- `hypercube/PROMPT-EMBEDDING-ABLATION.md`: a prompt for running, on a machine with the models and treebanks, the experiment that looks for each position's signature in embeddings. Not run.
