@@ -3,14 +3,14 @@
 //
 //   node reading/marker-translation.mjs --ud <UD docs folder> --unimorph <um-canonicalize folder> --wals <WALS cldf folder> --grambank <Grambank cldf folder> [--out tables/marker-translation.json]
 //
-// The folders are handed in; nothing is looked for on disk (rule 15). Nothing is typed in that the sources or the treebank tables do not say, except the two hand layers named in
-// the output (marker-layers.mjs, marker-crosswalk.mjs), which are fingerprinted too and are every one of them a typed gap until something measures them (rules 13 and 14).
+// The folders are handed in; nothing is looked for on disk (rule 15). Nothing is typed in that the sources or the treebank tables do not say, except the three hand layers named in
+// the output (marker-layers.mjs, marker-crosswalk.mjs, marker-candidates.mjs), which are fingerprinted too and are every one of them a typed gap until something measures them (rules 13 and 14).
 //
 // FINGERPRINTS. Every file read is hashed (sha256 of its bytes) and listed under its source, with the source's commit and licence file hash; a source's `fingerprint` is the hash of its
 // sorted "path, hash" lines. Each row names the file it came from and that file's hash. The hand layers are hashed. The table's own `fingerprint` is the hash of the table without it.
 // reader/tests/marker-translation.test.mjs recomputes all of it, so a layer edited, a source re-read or a row changed without rebuilding is caught there.
 //
-// THREE STATES. A typed value on an axis is marked (a mark fixed it), inferred (structure, a paradigm, a default, a word or an omission narrowed it; marker-typing.mjs), or open.
+// FOUR STATES. A typed value on an axis is superposed (live candidates disagree: it narrows nothing and keeps them; marker-candidates.mjs), marked (a mark fixed it), inferred (structure, a paradigm, a default, a word or an omission narrowed it; marker-typing.mjs), or open.
 // Open is the base, not a blank: an unmarked slot holds every position at once and marking only narrows it. A row here carries marked and open; inferred arises when a figure is typed.
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { MARKS, AXES, compose } from "./marker-layers.mjs";
 import { CATEGORY, VALUE } from "./marker-crosswalk.mjs";
+import { CANDIDATES, statusOf } from "./marker-candidates.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "..");
 export const sha = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
@@ -83,6 +84,22 @@ const udFeatureOf = (m) => UD_FEATURE[m.feature] ?? m.feature;
 const axesOf = (fixes) => Object.fromEntries(Object.keys(AXES).map((ax) => [ax, ax in fixes ? { state: "marked", value: fixes[ax], from: "mark" } : { state: "open", value: null, from: null }]));
 const cubeOf = (m) => ({ axes: axesOf(m.fixes), holocube: { slot: m.holo?.slot ?? null, operator: m.holo?.operator ?? null, grain: m.holo?.grain ?? null }, basis: m.basis, note: m.note || null });
 
+
+/** Give a placed row its candidates: its own placement is the first, the alternatives in marker-candidates.mjs follow, each with its evidence and a status computed from it. An axis they disagree on is superposed. */
+function withCandidates(r) {
+  const entry = CANDIDATES[r.id], names = Object.keys(AXES);
+  const fixesOf = (axes) => Object.fromEntries(Object.entries(axes).filter(([, v]) => v.state === "marked").map(([a, v]) => [a, v.value]));
+  const cands = [{ id: "original", axes: fixesOf(r.cube.axes), holocube: r.cube.holocube, basis: r.cube.basis, evidence: entry?.original ?? [] },
+    ...(entry?.alternatives ?? []).map((a) => ({ id: a.id, axes: a.axes, holocube: { slot: a.holo?.slot ?? null, operator: null, grain: null }, basis: a.basis, evidence: a.evidence }))]
+    .map((c) => ({ ...c, status: statusOf(c.evidence) }));
+  for (const ax of names) {
+    const vals = [...new Set(cands.map((c) => c.axes[ax] ?? null))].sort((x, y) => (x === null ? 1 : y === null ? -1 : x - y));
+    r.cube.axes[ax] = vals.length > 1 ? { state: "superposed", value: null, from: null, values: vals, candidates: cands.filter((c) => (c.axes[ax] ?? null) !== null).map((c) => c.id) }
+      : vals[0] === null ? { state: "open", value: null, from: null } : { state: "marked", value: vals[0], from: "mark" };
+  }
+  r.cube.candidates = cands; r.cube.status = cands[0].status;
+}
+
 /** build({ ud, unimorph, wals, grambank, tables }) → the table. Each of the four is a folder; `tables` is Panini's own tables folder. */
 export function build({ ud, unimorph, wals, grambank, tables = path.join(ROOT, "tables") }) {
   const U = source("ud-docs", "Universal Dependencies documentation", "https://github.com/UniversalDependencies/docs", ud, "LICENSE.txt");
@@ -136,6 +153,8 @@ export function build({ ud, unimorph, wals, grambank, tables = path.join(ROOT, "
   for (const m of MARKS.filter((x) => x.kind === "role")) rows.push({ id: `PAN:role:${m.value.split(" ")[0]}`, system: "Pāṇini", kind: "role", dimension: "Role (kāraka)", layer: null, value: m.value, name: null, unimorph: null,
     source: { id: "marker-layers", file: "reading/marker-layers.mjs", sha256: sha(fs.readFileSync(path.join(HERE, "marker-layers.mjs"))) }, attested: null, cube: cubeOf(m) });
 
+  for (const r of rows) if (r.cube) withCandidates(r);
+
   // nested verbal paths, from the verbal tables: a path is a tuple of slots, and it nests under the same tuple with its last marked slot cleared
   const byCode = (slot, code) => layerFor.get(`${slot}=${code}`) ?? { fixes: {} };
   const paths = [...tuples.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([tuple, langs]) => {
@@ -151,11 +170,11 @@ export function build({ ud, unimorph, wals, grambank, tables = path.join(ROOT, "
   const typology = (S, dir, id) => { const P_ = csv(S.read(`cldf/parameters.csv`)), C_ = csv(S.read(`cldf/codes.csv`)), L_ = csv(S.read(`cldf/languages.csv`)); return { source: id, features: P_.length, codes: C_.length, languages: L_.length, list: P_.map((p) => ({ id: p.ID, name: p.Name, dimension: null })) }; };
   const wt = typology(W, wals, "wals"), gt = typology(G, grambank, "grambank");
 
-  const hand = ["marker-layers.mjs", "marker-crosswalk.mjs"].map((f) => ({ path: `reading/${f}`, sha256: sha(fs.readFileSync(path.join(HERE, f))) }));
+  const hand = ["marker-layers.mjs", "marker-crosswalk.mjs", "marker-candidates.mjs"].map((f) => ({ path: `reading/${f}`, sha256: sha(fs.readFileSync(path.join(HERE, f))) }));
   const out = {
     schema: "MarkerTranslation@1", exploratory: true,
     note: "A floor, not a total. The attested counts come from 38 languages' verbal tables only; the inventories name more markers than any treebank shows. Every placement on a cube is a typed gap until measured (rules 13 and 14).",
-    states: { marked: "a mark fixed it", inferred: "structure, a paradigm, a default, a word or an omission narrowed it, with the carrier and rule recorded (marker-typing.mjs)", open: "the base: an unmarked slot holds every position at once; marking only narrows it", rule: "a mark beats an inference; an inference never counts as a mark" },
+    states: { superposed: "live candidates disagree on this axis: it narrows nothing, and keeps the candidates for a later measurement to collapse; weights are never typed in", marked: "a mark fixed it", inferred: "structure, a paradigm, a default, a word or an omission narrowed it, with the carrier and rule recorded (marker-typing.mjs)", open: "the base: an unmarked slot holds every position at once; marking only narrows it", rule: "a mark beats an inference; an inference never counts as a mark" },
     cubes: { small: ["Server (+1)", "Operand (−1)", "Pattern (√2)"], middle: AXES, big: { operators: ["NUL", "SIG", "INS", "SEG", "CON", "SYN", "DEF", "EVA", "REC"], grains: ["Ground", "Figure", "Pattern"] } },
     sources: [describe(U, "Apache-2.0"), describe(M, "Apache-2.0"), describe(W, "CC-BY-4.0"), describe(G, "CC-BY-4.0"), describe(P, "CC BY-SA 4.0 (counts only; the treebanks are named in each table)")],
     handLayers: hand,
