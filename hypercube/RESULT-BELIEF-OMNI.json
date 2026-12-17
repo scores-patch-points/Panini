@@ -1,0 +1,3653 @@
+{
+ "split": "held-out (UD test files)",
+ "code_commit": "7c8506c5054c457b43fa8f3f30b17926c24a57b8",
+ "code_dirty": false,
+ "languages": {
+  "eng": {
+   "treebank": "English-EWT",
+   "negatorInserted": "not",
+   "negators": 6,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 2.5,
+      "unsure": 97.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 2.5,
+      "unsure": 97.5,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 97.5,
+      "unsure": 2.5,
+      "named": 96.7
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 99.2,
+      "unsure": 0,
+      "named": 93.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 99.2,
+      "unsure": 0,
+      "named": 93.3
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 15.8,
+      "differs": 2.5,
+      "unsure": 81.7,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 15.8,
+      "differs": 0,
+      "unsure": 84.2,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 94.2,
+      "unsure": 5,
+      "named": 92.5,
+      "rightSentence": 58.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 95,
+      "unsure": 5,
+      "named": 95,
+      "rightSentence": 56.7
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 98.3,
+      "rightSentence": 96.7
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 99.2
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 84.2,
+      "differs": 1.7,
+      "unsure": 14.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 42.5,
+      "differs": 0.8,
+      "unsure": 56.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 97.5,
+      "unsure": 2.5,
+      "named": 96.7
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 54
+  },
+  "arb": {
+   "treebank": "Arabic-PADT",
+   "negatorInserted": null,
+   "negators": 1,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 13.3,
+      "unsure": 86.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 13.3,
+      "unsure": 86.7,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 0,
+      "unsure": 99.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 99.2,
+      "unsure": 0,
+      "named": 99.2
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 75,
+      "same": 13.3,
+      "differs": 6.7,
+      "unsure": 80,
+      "named": 6.7
+     },
+     "general": {
+      "n": 75,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 76,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 76,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 21.7,
+      "differs": 3.3,
+      "unsure": 75,
+      "named": 0,
+      "rightSentence": 1.7
+     },
+     "general": {
+      "n": 120,
+      "same": 21.7,
+      "differs": 0,
+      "unsure": 78.3,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 2.5,
+      "unsure": 97.5,
+      "named": 0,
+      "rightSentence": 0.8
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2,
+      "rightSentence": 98.3
+     }
+    }
+   },
+   "seconds": 17
+  },
+  "auv": {
+   "treebank": "Occitan-TTB",
+   "negatorInserted": null,
+   "negators": 0,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 95.8,
+      "unsure": 3.3,
+      "named": 95.8
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 95.8,
+      "unsure": 3.3,
+      "named": 95.8
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 75,
+      "same": 0,
+      "differs": 98.7,
+      "unsure": 1.3,
+      "named": 98.7
+     },
+     "general": {
+      "n": 75,
+      "same": 0,
+      "differs": 98.7,
+      "unsure": 1.3,
+      "named": 98.7
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 26,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 92.3
+     },
+     "general": {
+      "n": 26,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 92.3
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 10,
+      "differs": 0,
+      "unsure": 90,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 9.2,
+      "differs": 0,
+      "unsure": 90.8,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 96.7,
+      "rightSentence": 95.8
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 97.5,
+      "unsure": 2.5,
+      "named": 95.8,
+      "rightSentence": 95
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 85.8,
+      "differs": 0,
+      "unsure": 14.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 14.2,
+      "differs": 0,
+      "unsure": 85.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 97.5,
+      "unsure": 1.7,
+      "named": 97.5
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 97.5,
+      "unsure": 1.7,
+      "named": 97.5
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 75,
+      "same": 0,
+      "differs": 97.3,
+      "unsure": 2.7,
+      "named": 97.3
+     },
+     "general": {
+      "n": 75,
+      "same": 0,
+      "differs": 97.3,
+      "unsure": 2.7,
+      "named": 97.3
+     }
+    }
+   },
+   "seconds": 15
+  },
+  "bul": {
+   "treebank": "Bulgarian-BTB",
+   "negatorInserted": "не",
+   "negators": 2,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 97.5
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 73.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 73.3
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 83.3,
+      "differs": 0,
+      "unsure": 16.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 0,
+      "unsure": 99.2,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 1.7,
+      "differs": 0,
+      "unsure": 98.3,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 3.3,
+      "differs": 0,
+      "unsure": 96.7,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 95,
+      "unsure": 5,
+      "named": 95,
+      "rightSentence": 45
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3,
+      "rightSentence": 97.5
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 73.3,
+      "differs": 0,
+      "unsure": 26.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 13.3,
+      "differs": 0,
+      "unsure": 86.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 85,
+      "differs": 0,
+      "unsure": 15,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 42
+  },
+  "est": {
+   "treebank": "Estonian-EDT",
+   "negatorInserted": "mitte",
+   "negators": 11,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 99.2,
+      "differs": 0,
+      "unsure": 0.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 5,
+      "unsure": 95,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 5,
+      "unsure": 95,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 92.5
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 92.5
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 62.5,
+      "differs": 0,
+      "unsure": 37.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0.8,
+      "unsure": 95,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0.8,
+      "unsure": 95,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 0.8,
+      "unsure": 98.3,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 95.8,
+      "unsure": 4.2,
+      "named": 95.8,
+      "rightSentence": 55
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 97.5,
+      "rightSentence": 96.7
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 69.2,
+      "differs": 0,
+      "unsure": 30.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 1.7,
+      "unsure": 98.3,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 97.5,
+      "unsure": 2.5,
+      "named": 96.7
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 67.5,
+      "differs": 0,
+      "unsure": 32.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 67
+  },
+  "eus": {
+   "treebank": "Basque-BDT",
+   "negatorInserted": "ez",
+   "negators": 1,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 4.2,
+      "unsure": 95.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 4.2,
+      "unsure": 95.8,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 95.8,
+      "unsure": 4.2,
+      "named": 95.8
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 98.3
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 74.2,
+      "differs": 0,
+      "unsure": 25.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 0.8,
+      "unsure": 98.3,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 1.7,
+      "differs": 0.8,
+      "unsure": 97.5,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 92.5,
+      "unsure": 7.5,
+      "named": 92.5,
+      "rightSentence": 45.8
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 97.5,
+      "rightSentence": 97.5
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 95,
+      "unsure": 5,
+      "named": 93.3,
+      "rightSentence": 93.3
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 62.5,
+      "differs": 0,
+      "unsure": 37.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 9.2,
+      "differs": 0,
+      "unsure": 90.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 97.5,
+      "unsure": 2.5,
+      "named": 97.5
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 69.2,
+      "differs": 0,
+      "unsure": 30.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 66
+  },
+  "glg": {
+   "treebank": "Galician-CTG",
+   "negatorInserted": "non",
+   "negators": 1,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 3.3,
+      "unsure": 96.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 3.3,
+      "unsure": 96.7,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 77,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 96.1
+     },
+     "general": {
+      "n": 77,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 96.1
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 75.8,
+      "differs": 0,
+      "unsure": 24.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0,
+      "unsure": 95.8,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 3.3,
+      "differs": 0,
+      "unsure": 96.7,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0,
+      "unsure": 95.8,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 85.8,
+      "unsure": 14.2,
+      "named": 85.8,
+      "rightSentence": 31.7
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3,
+      "rightSentence": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 97.5,
+      "rightSentence": 97.5
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 93.3,
+      "differs": 0,
+      "unsure": 6.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 52.5,
+      "differs": 0.8,
+      "unsure": 46.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 68.3,
+      "differs": 0,
+      "unsure": 31.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 123
+  },
+  "grc": {
+   "treebank": "Ancient_Greek-PROIEL",
+   "negatorInserted": "οὐκ",
+   "negators": 19,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 25.8,
+      "differs": 0,
+      "unsure": 74.2,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 25.8,
+      "differs": 0,
+      "unsure": 74.2,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0,
+      "unsure": 95.8,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 94.2,
+      "unsure": 5.8,
+      "named": 94.2,
+      "rightSentence": 47.5
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100,
+      "rightSentence": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100,
+      "rightSentence": 100
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 61.7,
+      "differs": 0,
+      "unsure": 38.3,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 1.7,
+      "differs": 15.8,
+      "unsure": 82.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 6.7,
+      "differs": 6.7,
+      "unsure": 86.7,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 75
+  },
+  "heb": {
+   "treebank": "Hebrew-HTB",
+   "negatorInserted": "לא",
+   "negators": 9,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 5.8,
+      "unsure": 94.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 5.8,
+      "unsure": 94.2,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 0,
+      "unsure": 99.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 98.3,
+      "unsure": 0.8,
+      "named": 98.3
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 34,
+      "same": 14.7,
+      "differs": 8.8,
+      "unsure": 76.5,
+      "named": 8.8
+     },
+     "general": {
+      "n": 34,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 77,
+      "same": 15.6,
+      "differs": 70.1,
+      "unsure": 14.3,
+      "named": 70.1
+     },
+     "general": {
+      "n": 77,
+      "same": 15.6,
+      "differs": 84.4,
+      "unsure": 0,
+      "named": 70.1
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 59.2,
+      "differs": 0,
+      "unsure": 40.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 6.7,
+      "unsure": 92.5,
+      "named": 0,
+      "rightSentence": 3.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 1.7,
+      "unsure": 97.5,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 7.5,
+      "unsure": 91.7,
+      "named": 0,
+      "rightSentence": 3.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 90,
+      "unsure": 10,
+      "named": 90,
+      "rightSentence": 35
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 97,
+      "same": 0,
+      "differs": 12.4,
+      "unsure": 87.6,
+      "named": 0,
+      "rightSentence": 5.2
+     },
+     "general": {
+      "n": 97,
+      "same": 0,
+      "differs": 99,
+      "unsure": 1,
+      "named": 95.9,
+      "rightSentence": 95.9
+     }
+    }
+   },
+   "seconds": 21
+  },
+  "hin": {
+   "treebank": "Hindi-HDTB",
+   "negatorInserted": "नहीं",
+   "negators": 3,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 5.8,
+      "unsure": 94.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 5.8,
+      "unsure": 94.2,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 38.3,
+      "differs": 5.8,
+      "unsure": 55.8,
+      "named": 5
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 67.5,
+      "unsure": 32.5,
+      "named": 66.7
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 66.7
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 88.3,
+      "differs": 0,
+      "unsure": 11.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 5,
+      "differs": 0,
+      "unsure": 95,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 5.8,
+      "differs": 0,
+      "unsure": 94.2,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 7.5,
+      "differs": 0,
+      "unsure": 92.5,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 93.3,
+      "unsure": 6.7,
+      "named": 93.3,
+      "rightSentence": 24.2
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 99.2
+     }
+    }
+   },
+   "seconds": 30
+  },
+  "hun": {
+   "treebank": "Hungarian-Szeged",
+   "negatorInserted": null,
+   "negators": 0,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 14.2,
+      "unsure": 85.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 14.2,
+      "unsure": 85.8,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 94.2,
+      "unsure": 5.8,
+      "named": 93.3
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 110,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 81.8
+     },
+     "general": {
+      "n": 110,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 81.8
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 1.7,
+      "differs": 0,
+      "unsure": 98.3,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 5,
+      "differs": 0,
+      "unsure": 95,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 97.5,
+      "rightSentence": 95
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 94.2,
+      "unsure": 5.8,
+      "named": 93.3,
+      "rightSentence": 90.8
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 59.2,
+      "differs": 0.8,
+      "unsure": 40,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 10.8,
+      "unsure": 89.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 98.3,
+      "unsure": 0.8,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 1.7,
+      "differs": 92.5,
+      "unsure": 5.8,
+      "named": 92.5
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 32
+  },
+  "ita": {
+   "treebank": "Italian-ISDT",
+   "negatorInserted": null,
+   "negators": 1,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 4.2,
+      "unsure": 95.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 4.2,
+      "unsure": 95.8,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 1.7,
+      "differs": 97.5,
+      "unsure": 0.8,
+      "named": 97.5
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 66,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 66,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 55,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 98.2
+     },
+     "general": {
+      "n": 55,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 98.2
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 8.3,
+      "differs": 0,
+      "unsure": 91.7,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 12.5,
+      "differs": 0,
+      "unsure": 87.5,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 99.2,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 99.2,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 99.2
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 67.5,
+      "differs": 0,
+      "unsure": 32.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 5,
+      "differs": 0,
+      "unsure": 95,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 66,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 66,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 20
+  },
+  "lat": {
+   "treebank": "Latin-ITTB",
+   "negatorInserted": "non",
+   "negators": 16,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 99.2,
+      "differs": 0,
+      "unsure": 0.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 31,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 31,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 80,
+      "differs": 0,
+      "unsure": 20,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 18.3,
+      "differs": 0,
+      "unsure": 81.7,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 20,
+      "differs": 0,
+      "unsure": 80,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 16.7,
+      "differs": 0,
+      "unsure": 83.3,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 95,
+      "unsure": 5,
+      "named": 95,
+      "rightSentence": 50.8
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 99.2,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0.8,
+      "differs": 98.3,
+      "unsure": 0.8,
+      "named": 98.3,
+      "rightSentence": 98.3
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 98.3,
+      "differs": 0,
+      "unsure": 1.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 86.7,
+      "differs": 0,
+      "unsure": 13.3,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 33
+  },
+  "lij": {
+   "treebank": "Ligurian-GLT",
+   "negatorInserted": null,
+   "negators": 0,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 2.5,
+      "differs": 96.7,
+      "unsure": 0.8,
+      "named": 96.7
+     },
+     "general": {
+      "n": 120,
+      "same": 2.5,
+      "differs": 96.7,
+      "unsure": 0.8,
+      "named": 96.7
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 12,
+      "unreached": true
+     },
+     "general": {
+      "n": 12,
+      "unreached": true
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 4,
+      "unreached": true
+     },
+     "general": {
+      "n": 4,
+      "unreached": true
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 5,
+      "differs": 13.3,
+      "unsure": 81.7,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 6.7,
+      "differs": 0,
+      "unsure": 93.3,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 97.5,
+      "unsure": 2.5,
+      "named": 82.5,
+      "rightSentence": 82.5
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2,
+      "rightSentence": 99.2
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 75.8,
+      "differs": 0,
+      "unsure": 24.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 3.3,
+      "differs": 0,
+      "unsure": 96.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 3.3,
+      "differs": 95.8,
+      "unsure": 0.8,
+      "named": 95.8
+     },
+     "general": {
+      "n": 120,
+      "same": 3.3,
+      "differs": 95.8,
+      "unsure": 0.8,
+      "named": 95.8
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 12,
+      "unreached": true
+     },
+     "general": {
+      "n": 12,
+      "unreached": true
+     }
+    }
+   },
+   "seconds": 9
+  },
+  "pol": {
+   "treebank": "Polish-PDB",
+   "negatorInserted": "nie",
+   "negators": 1,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 2.5,
+      "unsure": 97.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 2.5,
+      "unsure": 97.5,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 120,
+      "same": 15,
+      "differs": 82.5,
+      "unsure": 2.5,
+      "named": 46.7
+     },
+     "general": {
+      "n": 120,
+      "same": 15,
+      "differs": 83.3,
+      "unsure": 1.7,
+      "named": 46.7
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 94.2,
+      "differs": 0,
+      "unsure": 5.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 5,
+      "differs": 0.8,
+      "unsure": 94.2,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 9.2,
+      "differs": 0,
+      "unsure": 90.8,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0.8,
+      "unsure": 95,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3,
+      "rightSentence": 5
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2,
+      "rightSentence": 99.2
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 75.8,
+      "differs": 0,
+      "unsure": 24.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 12.5,
+      "differs": 2.5,
+      "unsure": 85,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 88.3,
+      "differs": 0,
+      "unsure": 11.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 56
+  },
+  "tam": {
+   "treebank": "Tamil-TTB",
+   "negatorInserted": null,
+   "negators": 0,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 115,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 115,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 115,
+      "same": 0,
+      "differs": 11.3,
+      "unsure": 88.7,
+      "named": 0
+     },
+     "general": {
+      "n": 115,
+      "same": 0,
+      "differs": 11.3,
+      "unsure": 88.7,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 105,
+      "same": 0,
+      "differs": 0,
+      "unsure": 100,
+      "named": 0
+     },
+     "general": {
+      "n": 105,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 57,
+      "same": 24.6,
+      "differs": 0,
+      "unsure": 75.4,
+      "named": 0
+     },
+     "general": {
+      "n": 57,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 29,
+      "same": 0,
+      "differs": 89.7,
+      "unsure": 10.3,
+      "named": 89.7
+     },
+     "general": {
+      "n": 29,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 89.7
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 77,
+      "same": 5.2,
+      "differs": 1.3,
+      "unsure": 93.5,
+      "named": 0,
+      "rightSentence": 1.3
+     },
+     "general": {
+      "n": 77,
+      "same": 10.4,
+      "differs": 0,
+      "unsure": 89.6,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 68,
+      "same": 0,
+      "differs": 1.5,
+      "unsure": 98.5,
+      "named": 0,
+      "rightSentence": 1.5
+     },
+     "general": {
+      "n": 68,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100,
+      "rightSentence": 100
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 2,
+      "unreached": true
+     },
+     "general": {
+      "n": 2,
+      "unreached": true
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 2,
+      "unreached": true
+     },
+     "general": {
+      "n": 2,
+      "unreached": true
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 4,
+      "unreached": true
+     },
+     "general": {
+      "n": 4,
+      "unreached": true
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 1,
+      "unreached": true
+     },
+     "general": {
+      "n": 1,
+      "unreached": true
+     }
+    }
+   },
+   "seconds": 4
+  },
+  "ukr": {
+   "treebank": "Ukrainian-IU",
+   "negatorInserted": "не",
+   "negators": 3,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 3.3,
+      "unsure": 96.7,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 3.3,
+      "unsure": 96.7,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 97.5,
+      "unsure": 2.5,
+      "named": 97.5
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 117,
+      "same": 0.9,
+      "differs": 98.3,
+      "unsure": 0.9,
+      "named": 48.7
+     },
+     "general": {
+      "n": 117,
+      "same": 0.9,
+      "differs": 98.3,
+      "unsure": 0.9,
+      "named": 48.7
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 80.8,
+      "differs": 0.8,
+      "unsure": 18.3,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0.8,
+      "unsure": 95,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 4.2,
+      "differs": 0,
+      "unsure": 95.8,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 3.3,
+      "differs": 0.8,
+      "unsure": 95.8,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 95.8,
+      "unsure": 4.2,
+      "named": 95.8,
+      "rightSentence": 50.8
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3,
+      "rightSentence": 96.7
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 98.3,
+      "unsure": 1.7,
+      "named": 98.3,
+      "rightSentence": 97.5
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 120,
+      "same": 75.8,
+      "differs": 0,
+      "unsure": 24.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 120,
+      "same": 12.5,
+      "differs": 0,
+      "unsure": 87.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 98.3
+     }
+    },
+    "who, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 99.2,
+      "unsure": 0.8,
+      "named": 99.2
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 120,
+      "same": 83.3,
+      "differs": 0.8,
+      "unsure": 15.8,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    }
+   },
+   "seconds": 43
+  },
+  "urd": {
+   "treebank": "Urdu-UDTB",
+   "negatorInserted": "نہیں",
+   "negators": 5,
+   "kinds": {
+    "identical": {
+     "as is": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 100,
+      "differs": 0,
+      "unsure": 0,
+      "named": 0
+     }
+    },
+    "unrelated": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 2.5,
+      "unsure": 97.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 2.5,
+      "unsure": 97.5,
+      "named": 0
+     }
+    },
+    "word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 0.8,
+      "unsure": 99.2,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 99.2
+     }
+    },
+    "who": {
+     "as is": {
+      "n": 120,
+      "same": 31.7,
+      "differs": 15,
+      "unsure": 53.3,
+      "named": 15
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "number": {
+     "as is": {
+      "n": 87,
+      "same": 0,
+      "differs": 77,
+      "unsure": 23,
+      "named": 77
+     },
+     "general": {
+      "n": 87,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 77
+     }
+    },
+    "not": {
+     "as is": {
+      "n": 120,
+      "same": 87.5,
+      "differs": 0,
+      "unsure": 12.5,
+      "named": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 100
+     }
+    },
+    "buried, nothing else": {
+     "as is": {
+      "n": 120,
+      "same": 8.3,
+      "differs": 0.8,
+      "unsure": 90.8,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 8.3,
+      "differs": 0.8,
+      "unsure": 90.8,
+      "named": 0,
+      "rightSentence": 0
+     }
+    },
+    "buried not": {
+     "as is": {
+      "n": 120,
+      "same": 5.8,
+      "differs": 0.8,
+      "unsure": 93.3,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 96.7,
+      "unsure": 3.3,
+      "named": 96.7,
+      "rightSentence": 21.7
+     }
+    },
+    "buried word": {
+     "as is": {
+      "n": 120,
+      "same": 0,
+      "differs": 1.7,
+      "unsure": 98.3,
+      "named": 0,
+      "rightSentence": 0
+     },
+     "general": {
+      "n": 120,
+      "same": 0,
+      "differs": 100,
+      "unsure": 0,
+      "named": 98.3,
+      "rightSentence": 98.3
+     }
+    },
+    "capitals: lower": {
+     "as is": {
+      "n": 2,
+      "unreached": true
+     },
+     "general": {
+      "n": 2,
+      "unreached": true
+     }
+    },
+    "capitals: UPPER": {
+     "as is": {
+      "n": 1,
+      "unreached": true
+     },
+     "general": {
+      "n": 1,
+      "unreached": true
+     }
+    },
+    "word, no capitals": {
+     "as is": {
+      "n": 2,
+      "unreached": true
+     },
+     "general": {
+      "n": 2,
+      "unreached": true
+     }
+    },
+    "not, no capitals": {
+     "as is": {
+      "n": 2,
+      "unreached": true
+     },
+     "general": {
+      "n": 2,
+      "unreached": true
+     }
+    }
+   },
+   "seconds": 33
+  }
+ }
+}
