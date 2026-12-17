@@ -1,0 +1,380 @@
+{
+ "split": "all splits of each scored treebank",
+ "code_commit": "1ae24f7d616e5c54ee55ad0adb43dabf712d6219",
+ "code_dirty": false,
+ "bare_vs_counted": {
+  "languages": 24,
+  "mean": 0.56,
+  "interval": [
+   0.543,
+   0.577
+  ],
+  "asPredicted": 23,
+  "asPredictedPct": 95.8
+ },
+ "bare_vs_definite": {
+  "languages": 8,
+  "mean": 0.482,
+  "interval": [
+   0.447,
+   0.518
+  ],
+  "asPredicted": 4,
+  "asPredictedPct": 50.0
+ },
+ "verdict": "they split",
+ "summary": {
+  "H1": true,
+  "H2": true,
+  "H3": false
+ },
+ "languages": {
+  "Ancient_Greek": {
+   "n": {
+    "counted": 75,
+    "bare": 604,
+    "definite": 1284
+   },
+   "bare_vs_counted": 0.571,
+   "bare_vs_definite": 0.451
+  },
+  "Belarusian": {
+   "n": {
+    "counted": 471,
+    "bare": 3073,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.568
+  },
+  "Bulgarian": {
+   "n": {
+    "counted": 122,
+    "bare": 1619,
+    "definite": 27
+   },
+   "bare_vs_counted": 0.56
+  },
+  "Catalan": {
+   "n": {
+    "counted": 374,
+    "bare": 587,
+    "definite": 2594
+   },
+   "bare_vs_counted": 0.556,
+   "bare_vs_definite": 0.542
+  },
+  "Croatian": {
+   "n": {
+    "counted": 241,
+    "bare": 2130,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.597
+  },
+  "Czech": {
+   "n": {
+    "counted": 420,
+    "bare": 4906,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.518
+  },
+  "Egyptian": {
+   "n": {
+    "counted": 1,
+    "bare": 208,
+    "definite": 0
+   }
+  },
+  "Estonian": {
+   "n": {
+    "counted": 36,
+    "bare": 4822,
+    "definite": 1
+   },
+   "bare_vs_counted": 0.573
+  },
+  "Finnish": {
+   "n": {
+    "counted": 10,
+    "bare": 2249,
+    "definite": 0
+   }
+  },
+  "French": {
+   "n": {
+    "counted": 273,
+    "bare": 86,
+    "definite": 3283
+   },
+   "bare_vs_counted": 0.516,
+   "bare_vs_definite": 0.425
+  },
+  "Georgian": {
+   "n": {
+    "counted": 9,
+    "bare": 579,
+    "definite": 0
+   }
+  },
+  "Hebrew": {
+   "n": {
+    "counted": 135,
+    "bare": 844,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.55
+  },
+  "Hungarian": {
+   "n": {
+    "counted": 0,
+    "bare": 175,
+    "definite": 261
+   },
+   "bare_vs_definite": 0.506
+  },
+  "Irish": {
+   "n": {
+    "counted": 7,
+    "bare": 333,
+    "definite": 221
+   },
+   "bare_vs_definite": 0.517
+  },
+  "Italian": {
+   "n": {
+    "counted": 123,
+    "bare": 301,
+    "definite": 1972
+   },
+   "bare_vs_counted": 0.602,
+   "bare_vs_definite": 0.549
+  },
+  "Kabyle": {
+   "n": {
+    "counted": 2,
+    "bare": 84,
+    "definite": 0
+   }
+  },
+  "Kazakh": {
+   "n": {
+    "counted": 1,
+    "bare": 93,
+    "definite": 0
+   }
+  },
+  "Kyrgyz": {
+   "n": {
+    "counted": 0,
+    "bare": 353,
+    "definite": 0
+   }
+  },
+  "Latin": {
+   "n": {
+    "counted": 77,
+    "bare": 2462,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.502
+  },
+  "Latvian": {
+   "n": {
+    "counted": 315,
+    "bare": 4014,
+    "definite": 2
+   },
+   "bare_vs_counted": 0.569
+  },
+  "Ligurian": {
+   "n": {
+    "counted": 0,
+    "bare": 1,
+    "definite": 28
+   }
+  },
+  "Lithuanian": {
+   "n": {
+    "counted": 60,
+    "bare": 705,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.592
+  },
+  "Manx": {
+   "n": {
+    "counted": 0,
+    "bare": 0,
+    "definite": 0
+   }
+  },
+  "Marathi": {
+   "n": {
+    "counted": 139,
+    "bare": 863,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.537
+  },
+  "Moksha": {
+   "n": {
+    "counted": 5,
+    "bare": 64,
+    "definite": 0
+   }
+  },
+  "North_Sami": {
+   "n": {
+    "counted": 5,
+    "bare": 534,
+    "definite": 0
+   }
+  },
+  "Old_Church_Slavonic": {
+   "n": {
+    "counted": 7,
+    "bare": 1222,
+    "definite": 0
+   }
+  },
+  "Old_East_Slavic": {
+   "n": {
+    "counted": 32,
+    "bare": 1950,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.561
+  },
+  "Old_Georgian": {
+   "n": {
+    "counted": 2,
+    "bare": 125,
+    "definite": 0
+   }
+  },
+  "Persian": {
+   "n": {
+    "counted": 2,
+    "bare": 1184,
+    "definite": 0
+   }
+  },
+  "Polish": {
+   "n": {
+    "counted": 605,
+    "bare": 2955,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.648
+  },
+  "Portuguese": {
+   "n": {
+    "counted": 331,
+    "bare": 1118,
+    "definite": 3715
+   },
+   "bare_vs_counted": 0.536,
+   "bare_vs_definite": 0.398
+  },
+  "Russian": {
+   "n": {
+    "counted": 689,
+    "bare": 16152,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.538
+  },
+  "Sanskrit": {
+   "n": {
+    "counted": 108,
+    "bare": 1840,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.662
+  },
+  "Scottish_Gaelic": {
+   "n": {
+    "counted": 23,
+    "bare": 202,
+    "definite": 200
+   },
+   "bare_vs_definite": 0.466
+  },
+  "Serbian": {
+   "n": {
+    "counted": 116,
+    "bare": 1080,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.608
+  },
+  "Slovak": {
+   "n": {
+    "counted": 31,
+    "bare": 789,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.505
+  },
+  "Slovenian": {
+   "n": {
+    "counted": 189,
+    "bare": 2331,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.557
+  },
+  "Tamil": {
+   "n": {
+    "counted": 34,
+    "bare": 127,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.449
+  },
+  "Turkish": {
+   "n": {
+    "counted": 5,
+    "bare": 1354,
+    "definite": 0
+   }
+  },
+  "Turkmen": {
+   "n": {
+    "counted": 0,
+    "bare": 480,
+    "definite": 0
+   }
+  },
+  "Ukrainian": {
+   "n": {
+    "counted": 93,
+    "bare": 960,
+    "definite": 0
+   },
+   "bare_vs_counted": 0.559
+  },
+  "Uyghur": {
+   "n": {
+    "counted": 2,
+    "bare": 299,
+    "definite": 0
+   }
+  },
+  "Welsh": {
+   "n": {
+    "counted": 3,
+    "bare": 176,
+    "definite": 0
+   }
+  },
+  "Wolof": {
+   "n": {
+    "counted": 2,
+    "bare": 23,
+    "definite": 10
+   }
+  }
+ }
+}
