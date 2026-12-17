@@ -1,0 +1,211 @@
+{
+ "split": "held-out",
+ "code_commit": "65358da84d9a84317905bd1c2673a5c450fa38a7",
+ "code_dirty": false,
+ "signatureFrom": 54,
+ "guesses": {
+  "want to leave": {
+   "n": [
+    617,
+    285
+   ],
+   "full": {
+    "auc": 0.577,
+    "shuffledMax": 0.569,
+    "found": true
+   },
+   "withoutStructure": {
+    "auc": 0.554,
+    "shuffledMax": 0.566,
+    "found": false
+   }
+  },
+  "unless it rains": {
+   "n": [
+    49,
+    445
+   ],
+   "full": {
+    "auc": 0.658,
+    "shuffledMax": 0.64,
+    "found": true
+   },
+   "withoutStructure": {
+    "auc": 0.644,
+    "shuffledMax": 0.595,
+    "found": true
+   }
+  },
+  "to win the vote": {
+   "n": [
+    1565,
+    177
+   ],
+   "full": {
+    "auc": 0.417,
+    "shuffledMax": 0.55,
+    "found": false
+   },
+   "withoutStructure": {
+    "auc": 0.632,
+    "shuffledMax": 0.551,
+    "found": true
+   }
+  },
+  "she said he would go": {
+   "n": [
+    105,
+    338
+   ],
+   "full": {
+    "auc": 0.556,
+    "shuffledMax": 0.575,
+    "found": false
+   },
+   "withoutStructure": {
+    "auc": 0.602,
+    "shuffledMax": 0.584,
+    "found": true
+   }
+  }
+ },
+ "known": {
+  "possible": {
+   "Mood=Sub": 0.701,
+   "Mood=Imp": 0.513
+  },
+  "actual": {
+   "Aspect=Perf": 0.489,
+   "Aspect=Prog": 0.368
+  }
+ },
+ "census": [
+  {
+   "value": "VerbForm=Conv",
+   "languages": 13,
+   "meanAuc": 0.824,
+   "above": 13
+  },
+  {
+   "value": "Mood=Sub",
+   "languages": 11,
+   "meanAuc": 0.701,
+   "above": 11
+  },
+  {
+   "value": "VerbForm=Ger",
+   "languages": 7,
+   "meanAuc": 0.69,
+   "above": 7
+  },
+  {
+   "value": "VerbForm=Inf",
+   "languages": 32,
+   "meanAuc": 0.638,
+   "above": 29
+  },
+  {
+   "value": "Mood=Cnd",
+   "languages": 18,
+   "meanAuc": 0.636,
+   "above": 16
+  },
+  {
+   "value": "VerbForm=Vnoun",
+   "languages": 6,
+   "meanAuc": 0.598,
+   "above": 5
+  },
+  {
+   "value": "Polarity=Neg",
+   "languages": 19,
+   "meanAuc": 0.56,
+   "above": 18
+  },
+  {
+   "value": "Mood=Imp",
+   "languages": 26,
+   "meanAuc": 0.513,
+   "above": 15
+  },
+  {
+   "value": "VerbForm=Part",
+   "languages": 35,
+   "meanAuc": 0.498,
+   "above": 15
+  },
+  {
+   "value": "Voice=Act",
+   "languages": 20,
+   "meanAuc": 0.489,
+   "above": 10
+  },
+  {
+   "value": "Aspect=Perf",
+   "languages": 23,
+   "meanAuc": 0.489,
+   "above": 14
+  },
+  {
+   "value": "Aspect=Imp",
+   "languages": 18,
+   "meanAuc": 0.483,
+   "above": 6
+  },
+  {
+   "value": "Voice=Mid",
+   "languages": 4,
+   "meanAuc": 0.474,
+   "above": 1
+  },
+  {
+   "value": "Voice=Pass",
+   "languages": 21,
+   "meanAuc": 0.458,
+   "above": 3
+  },
+  {
+   "value": "Aspect=Hab",
+   "languages": 4,
+   "meanAuc": 0.425,
+   "above": 1
+  },
+  {
+   "value": "VerbForm=Fin",
+   "languages": 39,
+   "meanAuc": 0.4,
+   "above": 6
+  },
+  {
+   "value": "Polarity=Pos",
+   "languages": 8,
+   "meanAuc": 0.4,
+   "above": 1
+  },
+  {
+   "value": "Mood=Ind",
+   "languages": 42,
+   "meanAuc": 0.376,
+   "above": 4
+  },
+  {
+   "value": "Aspect=Prog",
+   "languages": 3,
+   "meanAuc": 0.368,
+   "above": 0
+  },
+  {
+   "value": "Evident=Fh",
+   "languages": 4,
+   "meanAuc": 0.319,
+   "above": 0
+  }
+ ],
+ "summary": {
+  "found": 2,
+  "foundWithoutStructure": 3,
+  "H1": false,
+  "H2": true,
+  "H3": true
+ }
+}
