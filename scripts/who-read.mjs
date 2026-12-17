@@ -78,10 +78,10 @@ function pronounsOf({ doc, ms, L, pointer, ent, conceded }) {
   const step = (e) => { const x = pointer instanceof Map ? pointer.get(e) : pointer[e]; return x && typeof x === "object" ? x.to ?? x.entry ?? null : x ?? null; };
   const sing = new Set(); for (const m of ms) if (m.written && m.upos === "PROPN" && ent.has(m.entry) && m.number === "Sing") sing.add(ent.get(m.entry)); // the gold being has a name the reader marks singular, as the parser marked it (before any concession)
   for (const m of ms) {
-    if (!m.written || m.upos !== "PRON" || m.number !== "Plur" || !ent.has(m.entry) || !/^(they|them|their|theirs)$/i.test(m.form)) continue; // regex-ok: the pronoun forms the measure counts
+    if (!m.written || m.upos !== "PRON" || m.person === "1" || m.person === "2" || !ent.has(m.entry) || !/^(they|them|their|theirs|he|him|his|she|her|hers|it|its)$/i.test(m.form)) continue; // regex-ok: the third-person pronoun forms the measure counts
     const g = ent.get(m.entry); let x = step(m.entry), k = 0, right = false;
     while (x && k++ < 400) { if (ent.get(x) === g) { right = true; break; } x = step(x); }
-    out.push({ doc, order: m.order, entry: m.entry, form: m.form, gold: g, target: sing.has(g), right });
+    out.push({ doc, order: m.order, entry: m.entry, form: m.form, plural: m.number === "Plur" && /^(they|them|their|theirs)$/i.test(m.form), gold: g, target: sing.has(g), right }); // regex-ok: pronoun forms
   }
   out.push({ doc, conceded: [...conceded].map(([name, c]) => ({ name, def: c.def.order, rec: c.rec.order, gold: [...new Set(ms.filter((x) => x.word === name && ent.has(x.entry)).map((x) => ent.get(x.entry)))], pluralInGold: ms.some((x) => x.written && x.upos === "PRON" && x.number === "Plur" && ent.has(x.entry) && ms.some((y) => y.word === name && ent.get(y.entry) === ent.get(x.entry))) })) });
   return out;
