@@ -1,0 +1,115 @@
+{
+ "code_commit": "5e9354c5dbda3f7cdc7a2cc0887c24316512c460",
+ "model": "bge-m3",
+ "items": 24,
+ "languages": {
+  "Indonesian": {
+   "pooled": {
+    "readPct": 100.0,
+    "interval": [
+     100.0,
+     100.0
+    ]
+   },
+   "words": {
+    "jika": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    },
+    "karena": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    },
+    "meskipun": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    }
+   }
+  },
+  "Persian": {
+   "pooled": {
+    "readPct": 100.0,
+    "interval": [
+     100.0,
+     100.0
+    ]
+   },
+   "words": {
+    "اگر": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    },
+    "چون": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    },
+    "اگرچه": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    }
+   }
+  },
+  "Turkish": {
+   "pooled": {
+    "readPct": 100.0,
+    "interval": [
+     100.0,
+     100.0
+    ]
+   },
+   "words": {
+    "eğer": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    },
+    "madem": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    },
+    "gerçi": {
+     "readPct": 100.0,
+     "interval": [
+      100.0,
+      100.0
+     ]
+    }
+   }
+  }
+ },
+ "eğer with -sA (grammatical)": {
+  "readPct": 100.0,
+  "interval": [
+   100.0,
+   100.0
+  ]
+ },
+ "summary": {
+  "R1": true,
+  "R2": true,
+  "R3": false
+ }
+}
