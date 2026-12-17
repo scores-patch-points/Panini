@@ -1,0 +1,241 @@
+{
+ "split": "test (verses: REUSED text, translator pair new to the comparison; planted: fresh, UD English-PUD)",
+ "code_commit": "a04a3d528b8acd4171e7b3caf678d55f7bd3f307",
+ "code_dirty": false,
+ "seconds": 104,
+ "smellLine": 0.7717758084059207,
+ "summary": {
+  "same meaning": {
+   "I": {
+    "n": 600,
+    "same": 0.8,
+    "probablySame": 0,
+    "differs": 0.3,
+    "unsure": 98.8,
+    "saidBecause": {
+     "modal": 1,
+     "not": 1
+    }
+   },
+   "R": {
+    "n": 600,
+    "same": 0.8,
+    "probablySame": 61.5,
+    "differs": 1.3,
+    "unsure": 36.3,
+    "saidBecause": {
+     "not": 3,
+     "word": 5
+    }
+   }
+  },
+  "unrelated": {
+   "I": {
+    "n": 300,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 0,
+    "unsure": 100,
+    "saidBecause": {}
+   },
+   "R": {
+    "n": 300,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 0,
+    "unsure": 100,
+    "saidBecause": {}
+   }
+  },
+  "not": {
+   "I": {
+    "n": 104,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "not": 104
+    }
+   },
+   "R": {
+    "n": 104,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "not": 104
+    }
+   }
+  },
+  "who": {
+   "I": {
+    "n": 150,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "who": 150
+    }
+   },
+   "R": {
+    "n": 150,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "who": 150
+    }
+   }
+  },
+  "number": {
+   "I": {
+    "n": 66,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 66
+    }
+   },
+   "R": {
+    "n": 66,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 66
+    }
+   }
+  },
+  "modal": {
+   "I": {
+    "n": 54,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "modal": 54
+    }
+   },
+   "R": {
+    "n": 54,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "modal": 54
+    }
+   }
+  },
+  "one word changed": {
+   "I": {
+    "n": 300,
+    "same": 0.3,
+    "probablySame": 0,
+    "differs": 0,
+    "unsure": 99.7,
+    "saidBecause": {}
+   },
+   "R": {
+    "n": 300,
+    "same": 0.3,
+    "probablySame": 0.3,
+    "differs": 99.3,
+    "unsure": 0,
+    "saidBecause": {
+     "word": 298
+    }
+   }
+  },
+  "buried, nothing changed": {
+   "I": {
+    "n": 200,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 0.5,
+    "unsure": 99.5,
+    "saidBecause": {
+     "modal": 1
+    }
+   },
+   "R": {
+    "n": 200,
+    "same": 0,
+    "probablySame": 71.5,
+    "differs": 0.5,
+    "unsure": 28,
+    "saidBecause": {
+     "not": 1
+    }
+   }
+  },
+  "buried not": {
+   "I": {
+    "n": 144,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 18.1,
+    "unsure": 81.9,
+    "caughtInRightSentence": 0,
+    "saidBecause": {
+     "not": 25,
+     "number": 1
+    }
+   },
+   "R": {
+    "n": 144,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 98.6,
+    "unsure": 1.4,
+    "caughtInRightSentence": 76.4,
+    "saidBecause": {
+     "not": 140,
+     "word": 1,
+     "number": 1
+    }
+   }
+  },
+  "buried word": {
+   "I": {
+    "n": 200,
+    "same": 0,
+    "probablySame": 0,
+    "differs": 0.5,
+    "unsure": 99.5,
+    "caughtInRightSentence": 0,
+    "saidBecause": {
+     "modal": 1
+    }
+   },
+   "R": {
+    "n": 200,
+    "same": 0,
+    "probablySame": 1.5,
+    "differs": 97,
+    "unsure": 1.5,
+    "caughtInRightSentence": 90.5,
+    "saidBecause": {
+     "word": 193,
+     "not": 1
+    }
+   }
+  }
+ }
+}
