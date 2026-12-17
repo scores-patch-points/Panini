@@ -125,7 +125,8 @@ export function actFromPrior(prior) {
 
 // eotOf(rows, fillers, actOf) — the same voids in EOT: operator(target, operand), clauses joined by +SYN. ▢x is a hole and takes no type mark; a named referent is marked + (Figure); ▢? is a subject the
 // sentence has not settled. The operator is whatever actOf(lemma) says; where it says nothing the lemma stands in the operator's place, unresolved. Nothing here chooses an operator.
-export function eotOf(rows, fillers = [], actOf = () => null) {
+// `outside` is who a personal-pronoun subject is when the sentence itself does not say: the caller's, from earlier messages. without it the subject prints ▢?.
+export function eotOf(rows, fillers = [], actOf = () => null, { outside = null } = {}) {
   const { voids } = voidsOf(rows, fillers);
   if (!voids.length) return "";
   const by = (id) => rows.find((r) => r.id === id), kids = (id) => rows.filter((r) => r.head === id);
@@ -146,7 +147,7 @@ export function eotOf(rows, fillers = [], actOf = () => null) {
     for (const h of v.clauses) {
       const args = kids(h).filter((k) => ["nsubj", "obj", "obl", "csubj"].includes(base(k.deprel)));
       const subj = args.find((k) => ["nsubj", "csubj"].includes(base(k.deprel)));
-      const operand = subj ? (subj.id === v.asking ? val(i) : subj.upos === "PRON" && is(subj, "PronType", "Prs") ? bound ?? "▢?" : term(subj)) : h !== v.head ? val(i) : bound;
+      const operand = subj ? (subj.id === v.asking ? val(i) : subj.upos === "PRON" && is(subj, "PronType", "Prs") ? bound ?? (outside ? `${outside}+` : "▢?") : term(subj)) : h !== v.head ? val(i) : bound;
       const [target, ...more] = args.filter((k) => k !== subj).map((k) => (k.id === v.asking ? val(i) : term(k)));
       const slots = [target, operand, ...more, by(v.asking).upos === "ADV" && h === v.head ? val(i) : null].filter(Boolean);
       clauses.push(`${op(by(h))}(${slots.join(", ")})`);
