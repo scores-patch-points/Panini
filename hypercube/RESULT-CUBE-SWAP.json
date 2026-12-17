@@ -1,0 +1,80 @@
+{
+ "code_commit": "ef0c4a82fdf37c1d47f922094ff5f4fb80c47754",
+ "code_dirty": false,
+ "model": "bge-m3",
+ "pairsFound": 294,
+ "pairsUsed": 294,
+ "tests": {
+  "H1 and-so": {
+   "mean": -0.0113,
+   "interval": [
+    -0.0209,
+    -0.0012
+   ],
+   "pairsInPredictedDirectionPct": 43.9,
+   "outcome": "reversed"
+  },
+  "H2 and-subordinators": {
+   "mean": -0.0059,
+   "interval": [
+    -0.0201,
+    0.0083
+   ],
+   "pairsInPredictedDirectionPct": 48.6,
+   "outcome": "not shown"
+  },
+  "H3 beyond the and-but swap": {
+   "mean": 0.0199,
+   "interval": [
+    0.0018,
+    0.0371
+   ],
+   "pairsInPredictedDirectionPct": 59.9,
+   "outcome": "held"
+  },
+  "H4 weight on A": {
+   "mean": 0.0305,
+   "interval": [
+    0.0257,
+    0.0353
+   ],
+   "pairsInPredictedDirectionPct": 78.9,
+   "outcome": "held"
+  }
+ },
+ "byConnector": {
+  "and": {
+   "balance": 0.579,
+   "weightOnFirstClause": 0.532
+  },
+  "but": {
+   "balance": 0.605,
+   "weightOnFirstClause": 0.507
+  },
+  "so": {
+   "balance": 0.591,
+   "weightOnFirstClause": 0.525
+  },
+  "because": {
+   "balance": 0.602,
+   "weightOnFirstClause": 0.557
+  },
+  "although": {
+   "balance": 0.586,
+   "weightOnFirstClause": 0.563
+  },
+  "when": {
+   "balance": 0.579,
+   "weightOnFirstClause": 0.561
+  },
+  "if": {
+   "balance": 0.574,
+   "weightOnFirstClause": 0.571
+  },
+  "(nothing)": {
+   "balance": 0.584,
+   "weightOnFirstClause": 0.522
+  }
+ },
+ "verdict": "the guess is dead"
+}
