@@ -310,3 +310,13 @@ test("a relative where inside a clause under the question opens nothing of its o
     5 he he PRON 6 nsubj PronType=Prs
     6 lived live VERB 3 advcl _
     7 ? ? PUNCT 3 punct _`)).voids.length, 0));
+
+// a personal pronoun whose person was named in an earlier message: the caller says who, and the printer puts them where the pronoun stands. nobody given: it stays open.
+const cold = rows(`
+    1 When when ADV 4 advmod PronType=Int
+    2 did do AUX 4 aux _
+    3 he he PRON 4 nsubj Gender=Masc|Number=Sing|Person=3|PronType=Prs
+    4 die die VERB 0 root _
+    5 ? ? PUNCT 4 punct _`);
+test("eot: a pronoun nobody has settled prints open", () => assert.equal(eotOf(cold, [], acts), "NUL∥EVA∥SEG∥SYN(▢?, ▢t)"));
+test("eot: a pronoun settled from outside the sentence prints as that person", () => assert.equal(eotOf(cold, [], acts, { outside: "Fleming" }), "NUL∥EVA∥SEG∥SYN(Fleming+, ▢t)"));
