@@ -42,3 +42,37 @@ test("a word that only points at the slot does not fill it: 'the island where Fl
     { id: 3, form: "died", lemma: "die", upos: "VERB", head: 0, deprel: "root", feats: "_", karaka: null },
   ], { ...ask, karaka: "adhikaraṇa" }), [], feats);
 });
+const where = { ...ask, karaka: "adhikaraṇa" };
+test("a phrase stops at a bracket: a caption's credit line is not part of the place", () => assert.deepEqual(occupants(rows(`
+  1 Fleming Fleming PROPN 2 nsubj -
+  2 died die VERB 0 root -
+  3 on on ADP 12 case -
+  4 St St PROPN 12 nsubj:pass -
+  5 Helena Helena PROPN 4 flat -
+  6 ] ] PUNCT 4 punct -
+  7 , , PUNCT 8 punct -
+  8 attributed attribute VERB 4 acl -
+  9 ( ( PUNCT 12 punct -
+  10 after after ADP 12 case -
+  11 a a DET 12 det -
+  12 drawing drawing VERB 2 obl adhikaraṇa
+  13 by by ADP 14 case -
+  14 Marchand Marchand PROPN 12 obl:agent -
+  15 ) ) PUNCT 12 punct -`), where), ["St Helena"]));
+test("a preposition inside the phrase stays; the one that attaches the phrase to the verb goes", () => assert.deepEqual(occupants(rows(`
+  1 Fleming Fleming PROPN 2 nsubj -
+  2 died die VERB 0 root -
+  3 on on ADP 5 case -
+  4 the the DET 5 det -
+  5 island island NOUN 2 obl adhikaraṇa
+  6 of of ADP 8 case -
+  7 Saint Saint PROPN 8 compound -
+  8 Helena Helena PROPN 5 nmod -`), where), ["the island of Saint Helena"]));
+test("one date in another order, with a suffix and a weekday, is not a rival", () => {
+  const got = agree([{ said: "April 19 , 1882", page: "a" }, { said: "April 19 , 1882", page: "b" }, { said: "the afternoon Wednesday 19th April 1882", page: "c" }, { said: "1882", page: "d" }]);
+  assert.equal(got.best.said, "April 19 , 1882"); assert.equal(got.best.pages, 4); assert.deepEqual(got.rivals, []);
+});
+test("a different day in the same month is still a rival", () => {
+  const got = agree([{ said: "April 19 , 1882", page: "a" }, { said: "April 19 , 1882", page: "b" }, { said: "20th April 1882", page: "c" }]);
+  assert.deepEqual(got.rivals.map((r) => r.said), ["20th April 1882"]);
+});
