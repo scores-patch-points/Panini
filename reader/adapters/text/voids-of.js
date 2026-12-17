@@ -16,7 +16,7 @@
 // The rule, on UD relations and features only, no word of any language:
 //   - candidates are the root and the root's conjuncts;
 //   - a candidate opens a void if an asking word (PronType=Int) stands in its own material, not counting adnominal clauses or the other conjuncts. A pronoun tagged PronType=Rel counts in a sentence that
-//     ends as a question, because a relative pronoun outside any relative clause is not one (some codecs tag a sentence-initial interrogative pronoun Rel);
+//     ends as a question, because a relative pronoun outside any relative clause is not one (some codecs tag a sentence-initial interrogative pronoun Rel); so does an adverb tagged Rel that stands directly under the candidate (where, gdzie);
 //   - a candidate with no asking word of its own is another CONDITION on the void before it;
 //   - a clause underneath is WITHIN its void and opens nothing;
 //   - a later void with no subject of its own takes it from agreement (Gender and Number). An asking word agrees as a form, not as whoever will answer it, so it is never agreed WITH: while the hole is open
@@ -40,7 +40,7 @@ export function voidsOf(rows, fillers = []) {
   const taken = new Set(candidates.map((c) => c.id));
   const asksSentence = rows.some((r) => r.upos === "PUNCT" && (r.form === "?" || feat(r, "PunctType") === "Qest"));
   const material = (c) => { const out = []; const walk = (r) => { out.push(r); for (const k of children(r)) if (base(k.deprel) !== "acl" && !taken.has(k.id)) walk(k); }; walk(c); return out; };
-  const askingIn = (c) => material(c).find((r) => feat(r, "PronType")?.split(",").includes("Int") || (asksSentence && r.upos === "PRON" && feat(r, "PronType") === "Rel")) ?? null;
+  const askingIn = (c) => material(c).find((r) => feat(r, "PronType")?.split(",").includes("Int") || (asksSentence && feat(r, "PronType") === "Rel" && (r.upos === "PRON" || (r.upos === "ADV" && r.head === c.id && base(r.deprel) === "advmod")))) ?? null;
   const subjectOf = (c) => children(c).find((r) => ["nsubj", "csubj"].includes(base(r.deprel))) ?? null;
   const agreementOf = (c) => {
     for (const r of [c, ...children(c).filter((k) => ["aux", "cop"].includes(base(k.deprel)))]) if (feat(r, "Gender")) return { gender: feat(r, "Gender"), number: feat(r, "Number") };
