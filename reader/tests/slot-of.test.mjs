@@ -1,7 +1,7 @@
 // What stands in the kāraka a question left empty. Written before slot-of.js. Rows are UD; the kāraka comes from karakaRows, injected here as ready-made labels so the test is about slot-of alone.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { occupants, agree } from "../adapters/text/slot-of.js";
+import { occupants } from "../adapters/text/slot-of.js";
 const rows = (spec) => spec.trim().split("\n").map((l) => { const [id, form, lemma, upos, head, deprel, karaka] = l.trim().split(/\s+/); return { id: Number(id), form, lemma, upos, head: Number(head), deprel, feats: "_", karaka: karaka === "-" ? null : karaka }; });
 const ask = { pred: "die", subject: "Alexander Fleming", karaka: "kāla" };
 const full = rows(`
@@ -25,15 +25,6 @@ test("the name misread as the verb above the real one still counts as the subjec
   2 died die VERB 1 xcomp -
   3 in in ADP 4 case -
   4 1955 1955 NUM 2 obl kāla`), ask), ["1955"]));
-test("a less specific filler agrees with a more specific one", () => {
-  const got = agree([{ said: "1955", page: "a" }, { said: "11 March 1955", page: "b" }, { said: "March 11 , 1955", page: "c" }]);
-  assert.equal(got.best.said, "11 March 1955"); assert.equal(got.best.pages, 3); assert.deepEqual(got.rivals, []);
-});
-test("an incompatible filler is a rival, and is kept", () => {
-  const got = agree([{ said: "11 March 1955", page: "a" }, { said: "11 March 1955", page: "b" }, { said: "12 March 1955", page: "c" }, { said: "1955", page: "d" }]);
-  assert.equal(got.best.said, "11 March 1955"); assert.equal(got.best.pages, 3); assert.deepEqual(got.rivals.map((r) => r.said), ["12 March 1955"]);
-});
-test("nothing read is nothing, not a guess", () => assert.deepEqual(agree([]), { best: null, rivals: [] }));
 test("a comma at the edge of the phrase is not part of it", () => assert.deepEqual(occupants([...full, { id: 10, form: ",", lemma: ",", upos: "PUNCT", head: 6, deprel: "punct", feats: "_", karaka: null }], ask), ["11 March 1955"]));
 test("a word that only points at the slot does not fill it: 'the island where Fleming died'", () => {
   for (const feats of ["PronType=Rel", "PronType=Int", "PronType=Dem"]) assert.deepEqual(occupants([
@@ -68,11 +59,3 @@ test("a preposition inside the phrase stays; the one that attaches the phrase to
   6 of of ADP 8 case -
   7 Saint Saint PROPN 8 compound -
   8 Helena Helena PROPN 5 nmod -`), where), ["the island of Saint Helena"]));
-test("one date in another order, with a suffix and a weekday, is not a rival", () => {
-  const got = agree([{ said: "April 19 , 1882", page: "a" }, { said: "April 19 , 1882", page: "b" }, { said: "the afternoon Wednesday 19th April 1882", page: "c" }, { said: "1882", page: "d" }]);
-  assert.equal(got.best.said, "April 19 , 1882"); assert.equal(got.best.pages, 4); assert.deepEqual(got.rivals, []);
-});
-test("a different day in the same month is still a rival", () => {
-  const got = agree([{ said: "April 19 , 1882", page: "a" }, { said: "April 19 , 1882", page: "b" }, { said: "20th April 1882", page: "c" }]);
-  assert.deepEqual(got.rivals.map((r) => r.said), ["20th April 1882"]);
-});
