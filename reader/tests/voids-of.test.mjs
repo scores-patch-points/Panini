@@ -183,3 +183,11 @@ for (const [name, [spec, want]] of Object.entries(CASES)) {
     });
   });
 }
+
+import { notationOf } from "../adapters/text/voids-of.js";
+test("notation: prefix, no brackets, and a filler reaches the void that waited on it", () => {
+  const r = rows(CASES["pl pro-drop second question, masculine: waits on who"][0]);
+  assert.equal(notationOf(r), "?x ?t ∧ odkryć x penicylina umrzeć x t");
+  assert.equal(notationOf(r, ["Fleming"]), "?t ∧ odkryć Fleming penicylina umrzeć Fleming t");
+  assert.equal(notationOf(rows(CASES["pl a relative clause under the question: one question"][0])), "?x napisać x ιu ∧ książka u opowiadać u wieloryb");
+});
