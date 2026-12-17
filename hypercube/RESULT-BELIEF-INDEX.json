@@ -1,0 +1,104 @@
+{
+ "split": "held-out",
+ "code_commit": "a4f129ea246d23b68bbe89359717862756f5b3b4",
+ "code_dirty": false,
+ "indexSize": 894,
+ "calibrationAlreadyHeld": 0,
+ "lines": {
+  "claim": 0.6379805564501517,
+  "spell": 0.642849799881178,
+  "emb": 0.9742089807952169
+ },
+ "medianMsWithoutEmbedding": 12,
+ "summary": {
+  "asis": {
+   "n": 120,
+   "originalFound": 100,
+   "embedderAloneFound": 100,
+   "calledSameClaim": 100,
+   "caught": 0,
+   "caughtAndNamed": 0,
+   "answeredBy": {
+    "claim": 120,
+    "spelling": 0,
+    "embedder": 0,
+    "nothing": 0
+   }
+  },
+  "typo": {
+   "n": 120,
+   "originalFound": 86,
+   "embedderAloneFound": 18,
+   "calledSameClaim": 10,
+   "caught": 28,
+   "caughtAndNamed": 0,
+   "answeredBy": {
+    "claim": 45,
+    "spelling": 58,
+    "embedder": 0,
+    "nothing": 17
+   }
+  },
+  "not": {
+   "n": 120,
+   "originalFound": 100,
+   "embedderAloneFound": 35,
+   "calledSameClaim": 9,
+   "caught": 91,
+   "caughtAndNamed": 91,
+   "answeredBy": {
+    "claim": 120,
+    "spelling": 0,
+    "embedder": 0,
+    "nothing": 0
+   }
+  },
+  "who": {
+   "n": 120,
+   "originalFound": 100,
+   "embedderAloneFound": 69,
+   "calledSameClaim": 5,
+   "caught": 94,
+   "caughtAndNamed": 94,
+   "answeredBy": {
+    "claim": 119,
+    "spelling": 1,
+    "embedder": 0,
+    "nothing": 0
+   }
+  },
+  "number": {
+   "n": 62,
+   "originalFound": 100,
+   "embedderAloneFound": 53,
+   "calledSameClaim": 0,
+   "caught": 92,
+   "caughtAndNamed": 92,
+   "answeredBy": {
+    "claim": 57,
+    "spelling": 5,
+    "embedder": 0,
+    "nothing": 0
+   }
+  },
+  "modal": {
+   "n": 93,
+   "originalFound": 100,
+   "embedderAloneFound": 87,
+   "calledSameClaim": 2,
+   "caught": 98,
+   "caughtAndNamed": 97,
+   "answeredBy": {
+    "claim": 93,
+    "spelling": 0,
+    "embedder": 0,
+    "nothing": 0
+   }
+  },
+  "unseen": {
+   "n": 120,
+   "falselyFound": 3,
+   "embedderAloneFalselyFound": 2
+  }
+ }
+}
