@@ -1,0 +1,523 @@
+{
+ "code_commit": "ac17ddb5ee0f4f04f6d8876c8a998126d78df640",
+ "source": "kaikki.org English Wiktionary extract, translation tables",
+ "verdict": "supported",
+ "tests": {
+  "PLACE": {
+   "languages": 34,
+   "likenessToSuch": 0.463,
+   "likenessToX": 0.292,
+   "difference": 0.172,
+   "interval": [
+    0.028,
+    0.31
+   ],
+   "closerToSuch": 18,
+   "closerToX": 10,
+   "tied": 6,
+   "outcome": "held"
+  },
+  "TIME": {
+   "languages": 34,
+   "likenessToSuch": 0.463,
+   "likenessToX": 0.156,
+   "difference": 0.307,
+   "interval": [
+    0.169,
+    0.448
+   ],
+   "closerToSuch": 21,
+   "closerToX": 7,
+   "tied": 6,
+   "outcome": "held"
+  },
+  "REASON": {
+   "languages": 31,
+   "likenessToSuch": 0.496,
+   "likenessToX": 0.187,
+   "difference": 0.309,
+   "interval": [
+    0.141,
+    0.471
+   ],
+   "closerToSuch": 20,
+   "closerToX": 3,
+   "tied": 8,
+   "outcome": "held"
+  },
+  "THING": {
+   "languages": 33,
+   "likenessToSuch": 0.447,
+   "likenessToX": 0.29,
+   "difference": 0.157,
+   "interval": [
+    0.016,
+    0.298
+   ],
+   "closerToSuch": 18,
+   "closerToX": 11,
+   "tied": 4,
+   "outcome": "held"
+  }
+ },
+ "languagesNotInTheHowRun": {
+  "PLACE": {
+   "languages": 16,
+   "likenessToSuch": 0.4,
+   "likenessToX": 0.229,
+   "difference": 0.171,
+   "interval": [
+    -0.02,
+    0.364
+   ],
+   "closerToSuch": 9,
+   "closerToX": 4,
+   "tied": 3,
+   "outcome": "not shown"
+  },
+  "TIME": {
+   "languages": 16,
+   "likenessToSuch": 0.4,
+   "likenessToX": 0.148,
+   "difference": 0.252,
+   "interval": [
+    0.051,
+    0.472
+   ],
+   "closerToSuch": 9,
+   "closerToX": 3,
+   "tied": 4,
+   "outcome": "held"
+  },
+  "REASON": {
+   "languages": 13,
+   "likenessToSuch": 0.463,
+   "likenessToX": 0.071,
+   "difference": 0.393,
+   "interval": [
+    0.196,
+    0.596
+   ],
+   "closerToSuch": 9,
+   "closerToX": 0,
+   "tied": 4,
+   "outcome": "held"
+  },
+  "THING": {
+   "languages": 15,
+   "likenessToSuch": 0.36,
+   "likenessToX": 0.307,
+   "difference": 0.053,
+   "interval": [
+    -0.172,
+    0.268
+   ],
+   "closerToSuch": 7,
+   "closerToX": 5,
+   "tied": 3,
+   "outcome": "not shown"
+  }
+ },
+ "languagesWithBoth": [
+  {
+   "language": "Pashto",
+   "thus": [
+    "داسې"
+   ],
+   "such": [
+    "داسې"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Hindi",
+   "thus": [
+    "ऐसा",
+    "यथा"
+   ],
+   "such": [
+    "ऐसा"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Danish",
+   "thus": [
+    "dennelunde",
+    "dermed",
+    "sådan"
+   ],
+   "such": [
+    "sådan"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Arabic",
+   "thus": [
+    "كَذَا",
+    "هَكَذَا"
+   ],
+   "such": [
+    "مِثْل",
+    "هَكَذَا"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Portuguese",
+   "thus": [
+    "assim",
+    "da mesma forma",
+    "dessa forma"
+   ],
+   "such": [
+    "assim",
+    "tal"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Azerbaijani",
+   "thus": [
+    "belə",
+    "bu cür",
+    "bu yolla"
+   ],
+   "such": [
+    "belə",
+    "elə"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Turkish",
+   "thus": [
+    "böyle",
+    "böylece",
+    "öyle"
+   ],
+   "such": [
+    "böyle"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Romanian",
+   "thus": [
+    "astfel",
+    "așa",
+    "așa cum"
+   ],
+   "such": [
+    "astfel",
+    "așa"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Spanish",
+   "thus": [
+    "así",
+    "talmente"
+   ],
+   "such": [
+    "así",
+    "semejante",
+    "tal"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Japanese",
+   "thus": [
+    "こう",
+    "こうして",
+    "このように"
+   ],
+   "such": [
+    "このような",
+    "こんな",
+    "そのような"
+   ],
+   "likeness": 0.8
+  },
+  {
+   "language": "Slovene",
+   "thus": [
+    "tako"
+   ],
+   "such": [
+    "tak",
+    "takšen"
+   ],
+   "likeness": 0.75
+  },
+  {
+   "language": "Georgian",
+   "thus": [
+    "ასე"
+   ],
+   "such": [
+    "ამგვარი",
+    "ამისთანა",
+    "ამნაირი"
+   ],
+   "likeness": 0.6
+  },
+  {
+   "language": "Russian",
+   "thus": [
+    "так",
+    "таки́м о́бразом"
+   ],
+   "such": [
+    "тако́в",
+    "тако́й",
+    "э́такий"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Dutch",
+   "thus": [
+    "aldus",
+    "alzo",
+    "waardoor"
+   ],
+   "such": [
+    "zo'n",
+    "zulk"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Ukrainian",
+   "thus": [
+    "так",
+    "таки́м чи́ном"
+   ],
+   "such": [
+    "таки́й"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Czech",
+   "thus": [
+    "tak",
+    "takto"
+   ],
+   "such": [
+    "takový"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "German",
+   "thus": [
+    "so"
+   ],
+   "such": [
+    "derartig",
+    "so ein",
+    "solch"
+   ],
+   "likeness": 0.4
+  },
+  {
+   "language": "Swedish",
+   "thus": [
+    "på detta vis",
+    "så",
+    "såhär"
+   ],
+   "such": [
+    "sådan"
+   ],
+   "likeness": 0.4
+  },
+  {
+   "language": "Latvian",
+   "thus": [
+    "tādejādi",
+    "šādi"
+   ],
+   "such": [
+    "tāds"
+   ],
+   "likeness": 0.38
+  },
+  {
+   "language": "Korean",
+   "thus": [
+    "그렇게",
+    "이와 같이",
+    "이처럼"
+   ],
+   "such": [
+    "그런"
+   ],
+   "likeness": 0.33
+  },
+  {
+   "language": "Hungarian",
+   "thus": [
+    "ekképp",
+    "ekképpen",
+    "ily módon"
+   ],
+   "such": [
+    "ilyen",
+    "olyan"
+   ],
+   "likeness": 0.33
+  },
+  {
+   "language": "Chinese Mandarin",
+   "thus": [
+    "如此",
+    "这样",
+    "這樣 /这样"
+   ],
+   "such": [
+    "此類的 /此类的",
+    "這樣的 /这样的"
+   ],
+   "likeness": 0.25
+  },
+  {
+   "language": "Ancient Greek",
+   "thus": [
+    "οὕτως",
+    "ταύτῃ",
+    "ὧδε"
+   ],
+   "such": [
+    "οἷος",
+    "τοιοῦτος"
+   ],
+   "likeness": 0.2
+  },
+  {
+   "language": "Thai",
+   "thus": [
+    "เพื่อให้"
+   ],
+   "such": [
+    "เช่นนี้"
+   ],
+   "likeness": 0.12
+  },
+  {
+   "language": "Finnish",
+   "thus": [
+    "niin",
+    "näin",
+    "siten"
+   ],
+   "such": [
+    "moinen",
+    "sellainen"
+   ],
+   "likeness": 0.11
+  },
+  {
+   "language": "Irish",
+   "thus": [
+    "amhlaidh"
+   ],
+   "such": [
+    "a leithéid de"
+   ],
+   "likeness": 0.08
+  },
+  {
+   "language": "Lithuanian",
+   "thus": [
+    "šitaip",
+    "štai taip"
+   ],
+   "such": [
+    "toks"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Icelandic",
+   "thus": [
+    "svona"
+   ],
+   "such": [
+    "þvílíkur"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Latin",
+   "thus": [
+    "ita",
+    "sic"
+   ],
+   "such": [
+    "talis"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Catalan",
+   "thus": [
+    "així"
+   ],
+   "such": [
+    "tal"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Italian",
+   "thus": [
+    "così"
+   ],
+   "such": [
+    "tale"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "French",
+   "thus": [
+    "ainsi",
+    "comme ça"
+   ],
+   "such": [
+    "tel"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Persian",
+   "thus": [
+    "ایدون"
+   ],
+   "such": [
+    "چنین"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Ingrian",
+   "thus": [
+    "niin",
+    "noin",
+    "näin"
+   ],
+   "such": [
+    "mokoma",
+    "sellain",
+    "semmoin"
+   ],
+   "likeness": 0.0
+  }
+ ]
+}
