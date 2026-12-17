@@ -17,3 +17,6 @@ files changed since the last record: reader/the-fold/prior-source.mjs, reader/th
 
 ## 2026-12-17: karakaRows adds one field, asks, to a question adverb whose sort was measured (place, time: Ground; reason: within; manner over a verb: Pattern of the predicate). Compared with origin/main on 95,115 gold-annotated sentences (1,624,450 words) in the 38 languages with a question-word table: no other field of any word changed; 909 words gained asks. Scores not re-measured: no label changed.
 files changed since the last record: reader/adapters/text/karaka-total.mjs
+
+## 2026-12-17: English how asks: a word whose glosses name a manner and a degree and nothing else keeps both in its question-word table (build-whslots), and karakaRows settles it by what the word stands on. ud-whslots-eng rebuilt with the builder from the kaikki English Wiktionary extract: how added, the six other entries unchanged. Compared with main on 108,737 sentences (1,841,016 words) in 38 languages: nothing changed outside English how, no panini label changed; of 318 how, 163 now ask the Pattern of the predicate, 114 are read as degree, 41 are left open. Scores not re-measured.
+files changed since the last record: reader/adapters/text/karaka-total.mjs
