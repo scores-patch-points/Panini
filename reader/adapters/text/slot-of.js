@@ -27,6 +27,8 @@ export function occupants(rows, { pred, subject, karaka }) {
     if (subj ? subj.upos === "PRON" || !names(subj) : !(above && p.deprel === "xcomp" && above.id < p.id && words(above.form).includes(last))) continue;
     for (const k of ks) {
       if (k.karaka !== karaka) continue;
+      // a pronoun or a pronominal adverb (where, which, there) points at whatever fills the slot; it is not the filler
+      if (k.upos === "PRON" || String(k.feats ?? "").split("|").some((kv) => kv.startsWith("PronType="))) continue;
       const span = [], walk = (r) => { span.push(r); for (const c of kids(r.id)) if (!["case", "punct", "acl", "cc", "conj"].includes(base(c.deprel)) || (base(c.deprel) === "punct" && c.form === ",")) walk(c); };
       walk(k);
       span.sort((a, b) => a.id - b.id);

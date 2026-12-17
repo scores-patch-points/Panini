@@ -35,3 +35,10 @@ test("an incompatible filler is a rival, and is kept", () => {
 });
 test("nothing read is nothing, not a guess", () => assert.deepEqual(agree([]), { best: null, rivals: [] }));
 test("a comma at the edge of the phrase is not part of it", () => assert.deepEqual(occupants([...full, { id: 10, form: ",", lemma: ",", upos: "PUNCT", head: 6, deprel: "punct", feats: "_", karaka: null }], ask), ["11 March 1955"]));
+test("a word that only points at the slot does not fill it: 'the island where Fleming died'", () => {
+  for (const feats of ["PronType=Rel", "PronType=Int", "PronType=Dem"]) assert.deepEqual(occupants([
+    { id: 1, form: "where", lemma: "where", upos: "ADV", head: 3, deprel: "advmod", feats, karaka: "adhikaraṇa" },
+    { id: 2, form: "Fleming", lemma: "Fleming", upos: "PROPN", head: 3, deprel: "nsubj", feats: "_", karaka: null },
+    { id: 3, form: "died", lemma: "die", upos: "VERB", head: 0, deprel: "root", feats: "_", karaka: null },
+  ], { ...ask, karaka: "adhikaraṇa" }), [], feats);
+});
