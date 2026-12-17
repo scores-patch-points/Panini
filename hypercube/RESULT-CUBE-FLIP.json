@@ -1,0 +1,44 @@
+{
+ "code_commit": "c06b47e487962d3df6ad322f8fd728046946ec83",
+ "model": "bge-m3",
+ "pairs": 294,
+ "tests": {
+  "H1 word on second clause, moved to front": {
+   "mean": 0.0327,
+   "interval": [
+    0.0285,
+    0.0369
+   ],
+   "pairsInPredictedDirectionPct": 79.9,
+   "outcome": "held"
+  },
+  "H2 word on first clause": {
+   "mean": -0.0235,
+   "interval": [
+    -0.0272,
+    -0.0197
+   ],
+   "pairsInPredictedDirectionPct": 74.8,
+   "outcome": "held"
+  }
+ },
+ "weightOnA": {
+  "conn b, a": {
+   "and": 0.507,
+   "but": 0.503,
+   "because": 0.525,
+   "although": 0.559,
+   "when": 0.527,
+   "if": 0.549
+  },
+  "conn a, b": {
+   "and": 0.506,
+   "but": 0.506,
+   "because": 0.494,
+   "although": 0.467,
+   "when": 0.492,
+   "if": 0.476
+  }
+ },
+ "verdict": "it follows the word"
+}
