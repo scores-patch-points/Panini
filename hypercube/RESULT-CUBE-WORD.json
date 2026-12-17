@@ -1,0 +1,572 @@
+{
+ "code_commit": "7b2ec82ca75665c360e42a4432ea960cc4dc70e0",
+ "summaries": {
+  "all": {
+   "treebanks": 28,
+   "mean": 0.627,
+   "interval": [
+    0.554,
+    0.694
+   ],
+   "randomMax": 0.628,
+   "above": 22,
+   "abovePct": 78.6
+  },
+  "redup": {
+   "treebanks": 15,
+   "mean": 0.702,
+   "interval": [
+    0.594,
+    0.793
+   ],
+   "randomMax": 0.707,
+   "above": 13,
+   "abovePct": 86.7
+  },
+  "svc": {
+   "treebanks": 18,
+   "mean": 0.591,
+   "interval": [
+    0.483,
+    0.698
+   ],
+   "randomMax": 0.683,
+   "above": 13,
+   "abovePct": 72.2
+  }
+ },
+ "endings": {
+  "correlation": -0.01815755230378198,
+  "shuffledMax": 0.5462331729755691
+ },
+ "verdict": "partial",
+ "summary": {
+  "H1": true,
+  "H2": false,
+  "H3": false,
+  "H4": false
+ },
+ "treebanks": {
+  "UD_Amharic-ATT": {
+   "both_marked": 0.63,
+   "all": {
+    "n": [
+     35,
+     46
+    ],
+    "auc": 0.827
+   },
+   "svc": {
+    "n": [
+     35,
+     46
+    ],
+    "auc": 0.827
+   }
+  },
+  "UD_Armenian-ArmTDP": {
+   "both_marked": 0.746,
+   "all": {
+    "n": [
+     141,
+     1401
+    ],
+    "auc": 0.901
+   },
+   "redup": {
+    "n": [
+     93,
+     1401
+    ],
+    "auc": 0.882
+   },
+   "svc": {
+    "n": [
+     48,
+     1401
+    ],
+    "auc": 0.938
+   }
+  },
+  "UD_Assamese-AiW": {
+   "both_marked": 0.85,
+   "all": {
+    "n": [
+     34,
+     46
+    ],
+    "auc": 0.646
+   },
+   "svc": {
+    "n": [
+     25,
+     46
+    ],
+    "auc": 0.607
+   }
+  },
+  "UD_Classical_Armenian-CAVaL": {
+   "both_marked": 0.608,
+   "all": {
+    "n": [
+     54,
+     20
+    ],
+    "auc": 0.369
+   },
+   "redup": {
+    "n": [
+     54,
+     20
+    ],
+    "auc": 0.369
+   }
+  },
+  "UD_Classical_Chinese-Kyoto": {
+   "both_marked": 0.329,
+   "all": {
+    "n": [
+     634,
+     1500
+    ],
+    "auc": 0.709
+   },
+   "redup": {
+    "n": [
+     634,
+     1500
+    ],
+    "auc": 0.709
+   }
+  },
+  "UD_Haitian_Creole-Adolphe": {
+   "both_marked": 0.0,
+   "all": {
+    "n": [
+     603,
+     252
+    ],
+    "auc": 0.547
+   },
+   "svc": {
+    "n": [
+     603,
+     252
+    ],
+    "auc": 0.547
+   }
+  },
+  "UD_Kyrgyz-KTMU": {
+   "both_marked": 0.916,
+   "all": {
+    "n": [
+     70,
+     851
+    ],
+    "auc": 0.133
+   },
+   "svc": {
+    "n": [
+     70,
+     851
+    ],
+    "auc": 0.133
+   }
+  },
+  "UD_Malayalam-UFAL": {
+   "both_marked": 0.934,
+   "all": {
+    "n": [
+     32,
+     59
+    ],
+    "auc": 0.473
+   },
+   "svc": {
+    "n": [
+     32,
+     59
+    ],
+    "auc": 0.473
+   }
+  },
+  "UD_Mbya_Guarani-Dooley": {
+   "both_marked": 0.924,
+   "all": {
+    "n": [
+     259,
+     32
+    ],
+    "auc": 0.643
+   },
+   "svc": {
+    "n": [
+     259,
+     32
+    ],
+    "auc": 0.643
+   }
+  },
+  "UD_Naga-Suansu": {
+   "both_marked": 0.943,
+   "all": {
+    "n": [
+     18,
+     35
+    ],
+    "auc": 0.475
+   },
+   "svc": {
+    "n": [
+     18,
+     35
+    ],
+    "auc": 0.475
+   }
+  },
+  "UD_Naija-NSC": {
+   "both_marked": 0.022,
+   "all": {
+    "n": [
+     1500,
+     1152
+    ],
+    "auc": 0.741
+   },
+   "redup": {
+    "n": [
+     573,
+     1152
+    ],
+    "auc": 0.98
+   },
+   "svc": {
+    "n": [
+     1277,
+     1152
+    ],
+    "auc": 0.631
+   }
+  },
+  "UD_Old_Japanese-LMJ": {
+   "both_marked": 0.02,
+   "all": {
+    "n": [
+     162,
+     93
+    ],
+    "auc": 0.707
+   },
+   "svc": {
+    "n": [
+     162,
+     93
+    ],
+    "auc": 0.707
+   }
+  },
+  "UD_Ottoman_Turkish-DUDU": {
+   "both_marked": 0.789,
+   "all": {
+    "n": [
+     43,
+     1383
+    ],
+    "auc": 0.728
+   },
+   "redup": {
+    "n": [
+     43,
+     1383
+    ],
+    "auc": 0.728
+   }
+  },
+  "UD_Pesh-ChibErgIS": {
+   "both_marked": 0.013,
+   "all": {
+    "n": [
+     81,
+     75
+    ],
+    "auc": 0.541
+   },
+   "svc": {
+    "n": [
+     81,
+     75
+    ],
+    "auc": 0.541
+   }
+  },
+  "UD_Punjabi-DYZ": {
+   "both_marked": 0.758,
+   "all": {
+    "n": [
+     103,
+     104
+    ],
+    "auc": 0.383
+   },
+   "svc": {
+    "n": [
+     99,
+     104
+    ],
+    "auc": 0.36
+   }
+  },
+  "UD_Sanskrit-Vedic": {
+   "both_marked": 0.995,
+   "all": {
+    "n": [
+     1500,
+     157
+    ],
+    "auc": 0.463
+   }
+  },
+  "UD_Sindhi-Isra": {
+   "both_marked": 0.975,
+   "all": {
+    "n": [
+     33,
+     1500
+    ],
+    "auc": 0.718
+   },
+   "redup": {
+    "n": [
+     33,
+     1500
+    ],
+    "auc": 0.718
+   }
+  },
+  "UD_Spanish_Sign_Language-LSE": {
+   "both_marked": 0.0,
+   "all": {
+    "n": [
+     79,
+     17
+    ],
+    "auc": 0.079
+   },
+   "redup": {
+    "n": [
+     18,
+     17
+    ],
+    "auc": 0.16
+   },
+   "svc": {
+    "n": [
+     61,
+     17
+    ],
+    "auc": 0.055
+   }
+  },
+  "UD_Swedish_Sign_Language-SSLC": {
+   "both_marked": 0.0,
+   "all": {
+    "n": [
+     61,
+     33
+    ],
+    "auc": 0.715
+   },
+   "svc": {
+    "n": [
+     61,
+     33
+    ],
+    "auc": 0.715
+   }
+  },
+  "UD_Telugu-MTG": {
+   "both_marked": 0.005,
+   "all": {
+    "n": [
+     90,
+     107
+    ],
+    "auc": 0.613
+   },
+   "redup": {
+    "n": [
+     17,
+     107
+    ],
+    "auc": 0.894
+   },
+   "svc": {
+    "n": [
+     73,
+     107
+    ],
+    "auc": 0.547
+   }
+  },
+  "UD_Turkish-BOUN": {
+   "both_marked": 0.838,
+   "all": {
+    "n": [
+     479,
+     1500
+    ],
+    "auc": 0.599
+   },
+   "redup": {
+    "n": [
+     479,
+     1500
+    ],
+    "auc": 0.599
+   }
+  },
+  "UD_Turkish_German-SAGT": {
+   "both_marked": 0.649,
+   "all": {
+    "n": [
+     49,
+     318
+    ],
+    "auc": 0.629
+   },
+   "redup": {
+    "n": [
+     49,
+     318
+    ],
+    "auc": 0.629
+   }
+  },
+  "UD_Turkmen-TUD": {
+   "both_marked": 0.849,
+   "all": {
+    "n": [
+     19,
+     1125
+    ],
+    "auc": 0.822
+   },
+   "redup": {
+    "n": [
+     15,
+     1125
+    ],
+    "auc": 0.789
+   }
+  },
+  "UD_Uyghur-UDT": {
+   "both_marked": 0.355,
+   "all": {
+    "n": [
+     254,
+     1500
+    ],
+    "auc": 0.742
+   },
+   "redup": {
+    "n": [
+     254,
+     1500
+    ],
+    "auc": 0.742
+   }
+  },
+  "UD_Uzbek-UzUDT": {
+   "both_marked": 0.411,
+   "all": {
+    "n": [
+     64,
+     286
+    ],
+    "auc": 0.744
+   },
+   "redup": {
+    "n": [
+     56,
+     286
+    ],
+    "auc": 0.749
+   }
+  },
+  "UD_Western_Armenian-ArmTDP": {
+   "both_marked": 0.764,
+   "all": {
+    "n": [
+     196,
+     1226
+    ],
+    "auc": 0.855
+   },
+   "redup": {
+    "n": [
+     156,
+     1226
+    ],
+    "auc": 0.828
+   },
+   "svc": {
+    "n": [
+     40,
+     1226
+    ],
+    "auc": 0.962
+   }
+  },
+  "UD_Wolof-WTB": {
+   "both_marked": 0.304,
+   "all": {
+    "n": [
+     75,
+     290
+    ],
+    "auc": 0.869
+   },
+   "svc": {
+    "n": [
+     75,
+     290
+    ],
+    "auc": 0.869
+   }
+  },
+  "UD_Yoruba-YTB": {
+   "both_marked": 0.0,
+   "all": {
+    "n": [
+     220,
+     94
+    ],
+    "auc": 0.601
+   },
+   "svc": {
+    "n": [
+     220,
+     94
+    ],
+    "auc": 0.601
+   }
+  },
+  "UD_Zaar-Autogramm": {
+   "both_marked": 0.075,
+   "all": {
+    "n": [
+     50,
+     1012
+    ],
+    "auc": 0.758
+   },
+   "redup": {
+    "n": [
+     50,
+     1012
+    ],
+    "auc": 0.758
+   }
+  }
+ }
+}

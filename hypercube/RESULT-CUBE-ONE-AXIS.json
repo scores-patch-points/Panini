@@ -1,0 +1,68 @@
+{
+ "split": "UD test + SaCTI train",
+ "code_commit": "ba33f04c3120374f3c4764fb909d409b7dfffe58",
+ "code_dirty": false,
+ "model": "bge-m3",
+ "sizes": {
+  "sentences": {
+   "languages": 8,
+   "mean": 0.484,
+   "interval": [
+    0.46,
+    0.523
+   ],
+   "shuffledMax": 0.544,
+   "lengthAlone": 0.614,
+   "above": 1,
+   "perLanguage": {
+    "Korean-Kaist": 0.607,
+    "Indonesian-GSD": 0.486,
+    "Turkish-BOUN": 0.476,
+    "Finnish-TDT": 0.473,
+    "Hindi-HDTB": 0.468,
+    "German-GSD": 0.457,
+    "Persian-Seraji": 0.453,
+    "English-EWT": 0.451
+   },
+   "pass": false
+  },
+  "phrases": {
+   "languages": 9,
+   "mean": 0.594,
+   "interval": [
+    0.56,
+    0.626
+   ],
+   "shuffledMax": 0.539,
+   "lengthAlone": 0.561,
+   "above": 8,
+   "perLanguage": {
+    "Hindi-HDTB": 0.661,
+    "Chinese-GSD": 0.653,
+    "English-EWT": 0.61,
+    "German-GSD": 0.607,
+    "Korean-Kaist": 0.606,
+    "Persian-Seraji": 0.594,
+    "Finnish-TDT": 0.59,
+    "Turkish-BOUN": 0.531,
+    "Indonesian-GSD": 0.494
+   },
+   "pass": true
+  },
+  "words": {
+   "n": [
+    600,
+    1200
+   ],
+   "mean": 0.574,
+   "interval": [
+    0.544,
+    0.603
+   ],
+   "shuffledMax": 0.551,
+   "lengthAlone": 0.54,
+   "pass": true
+  }
+ },
+ "verdict": "holds for: phrases, words"
+}
