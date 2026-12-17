@@ -34,3 +34,4 @@ test("an incompatible filler is a rival, and is kept", () => {
   assert.equal(got.best.said, "11 March 1955"); assert.equal(got.best.pages, 3); assert.deepEqual(got.rivals.map((r) => r.said), ["12 March 1955"]);
 });
 test("nothing read is nothing, not a guess", () => assert.deepEqual(agree([]), { best: null, rivals: [] }));
+test("a comma at the edge of the phrase is not part of it", () => assert.deepEqual(occupants([...full, { id: 10, form: ",", lemma: ",", upos: "PUNCT", head: 6, deprel: "punct", feats: "_", karaka: null }], ask), ["11 March 1955"]));

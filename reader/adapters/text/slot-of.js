@@ -29,7 +29,10 @@ export function occupants(rows, { pred, subject, karaka }) {
       if (k.karaka !== karaka) continue;
       const span = [], walk = (r) => { span.push(r); for (const c of kids(r.id)) if (!["case", "punct", "acl", "cc", "conj"].includes(base(c.deprel)) || (base(c.deprel) === "punct" && c.form === ",")) walk(c); };
       walk(k);
-      out.push(span.sort((a, b) => a.id - b.id).map((r) => r.form).join(" "));
+      span.sort((a, b) => a.id - b.id);
+      while (span.length && base(span.at(-1).deprel) === "punct") span.pop();
+      while (span.length && base(span[0].deprel) === "punct") span.shift();
+      if (span.length) out.push(span.map((r) => r.form).join(" "));
     }
   }
   return out;
