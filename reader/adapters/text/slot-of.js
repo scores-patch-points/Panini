@@ -1,12 +1,11 @@
 // adapters/text/slot-of.js — WHAT STANDS IN THE KĀRAKA A QUESTION LEFT EMPTY.  (2026-12-17)
 //
 // "When did Fleming die?" leaves the kāla of dying empty; "where" leaves the adhikaraṇa. Which kāraka a question word asks for is karaka-total.mjs's to say (from ud-whslots), and which kāraka a phrase
-// fills is karakaRows'. This only reads: given labelled rows of a sentence, the phrases standing in that kāraka of the same predicate with the same subject; and, over many sentences, which of them agree.
+// fills is karakaRows'. This only reads: given labelled rows of a sentence, the phrases standing in that kāraka of the same predicate with the same subject. Which of them to believe is not grammar and is the caller's.
 // No date detector and no place list: when, where, and any other slot with a kāraka are the same code.
 //
 //   occupants(rows, { pred, subject, karaka }) → [phrase]     rows: UD rows each carrying .karaka (from karakaRows)
-//   agree([{ said, page, ...}]) → { best: { said, pages, proof } | null, rivals: [{ said, pages, proof }] }
-// TYPED GAPS: a pronoun subject is not counted (nothing here resolves it); agreement is by the phrase's words, so "1955" agrees with "11 March 1955" and "London" does not agree with "Paddington".
+// TYPED GAPS: a pronoun subject is not counted (nothing here resolves it).
 const base = (d) => String(d ?? "").split(":")[0];
 const low = (s) => String(s ?? "").toLowerCase();
 const digit = (c) => c >= "0" && c <= "9";
@@ -48,25 +47,4 @@ export function occupants(rows, { pred, subject, karaka }) {
     }
   }
   return out;
-}
-
-export function agree(found) {
-  const vals = new Map();
-  for (const f of found) {
-    const set = new Set(words(f.said)); if (!set.size) continue;
-    const key = [...set].sort().join(" ");
-    const v = vals.get(key) ?? { said: f.said, set, at: new Set(), proof: f };
-    v.at.add(f.page); vals.set(key, v);
-  }
-  const all = [...vals.values()], inside = (a, b) => [...a.set].every((w) => b.set.has(w));
-  const maximal = all.filter((v) => !all.some((o) => o !== v && o.set.size > v.set.size && inside(v, o)));
-  const ranked = maximal.map((v) => ({ v, pages: new Set(all.filter((o) => inside(o, v)).flatMap((o) => [...o.at])).size }))
-    .sort((a, b) => b.pages - a.pages || b.v.at.size - a.v.at.size)
-    .map(({ v, pages }) => {
-      // of the ways this value was written, say the shortest that still has all its numbers
-      const nums = [...v.set].filter((w) => digit(w[0]));
-      const plain = nums.length ? all.filter((o) => inside(o, v) && nums.every((n) => o.set.has(n))).sort((a, b) => a.set.size - b.set.size || b.at.size - a.at.size)[0] : v;
-      return { said: plain.said, pages, proof: plain.proof };
-    });
-  return { best: ranked[0] ?? null, rivals: ranked.slice(1) };
 }
