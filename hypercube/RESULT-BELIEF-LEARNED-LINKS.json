@@ -1,0 +1,1307 @@
+{
+ "split": "test (verses: REUSED, paired; planted: fresh)",
+ "code_commit": "cac84446141b50b6125c74bc1a4f8adaf804b6b3",
+ "code_dirty": false,
+ "seconds": 1,
+ "learning": {
+  "verses": 2090,
+  "line": 23.574186605711027,
+  "pairs": 99,
+  "alreadyInHyperlexicon": 30,
+  "droppedAntonyms": [
+   "thou|you"
+  ]
+ },
+ "wordsMatchedPct": {
+  "same meaning": {
+   "F": 57.3,
+   "G": 58.9
+  },
+  "unrelated": {
+   "F": 18.4,
+   "G": 18.7
+  }
+ },
+ "summary": {
+  "same meaning": {
+   "F": {
+    "n": 600,
+    "same": 2.2,
+    "differs": 6.7,
+    "unsure": 91.2,
+    "saidBecause": {
+     "not": 29,
+     "who": 10,
+     "modal": 6,
+     "number": 2
+    }
+   },
+   "G": {
+    "n": 600,
+    "same": 2.3,
+    "differs": 6.7,
+    "unsure": 91,
+    "saidBecause": {
+     "not": 29,
+     "who": 10,
+     "modal": 6,
+     "number": 2
+    }
+   }
+  },
+  "unrelated": {
+   "F": {
+    "n": 300,
+    "same": 0,
+    "differs": 0.7,
+    "unsure": 99.3,
+    "saidBecause": {
+     "not": 1,
+     "number": 1
+    }
+   },
+   "G": {
+    "n": 300,
+    "same": 0,
+    "differs": 0.7,
+    "unsure": 99.3,
+    "saidBecause": {
+     "not": 1,
+     "number": 1
+    }
+   }
+  },
+  "not": {
+   "F": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "not": 150,
+     "who": 1
+    }
+   },
+   "G": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "not": 150,
+     "who": 1
+    }
+   }
+  },
+  "who": {
+   "F": {
+    "n": 150,
+    "same": 0,
+    "differs": 98,
+    "unsure": 2,
+    "namedRight": 98,
+    "saidBecause": {
+     "who": 147,
+     "number": 1
+    }
+   },
+   "G": {
+    "n": 150,
+    "same": 0,
+    "differs": 98,
+    "unsure": 2,
+    "namedRight": 98,
+    "saidBecause": {
+     "who": 147,
+     "number": 1
+    }
+   }
+  },
+  "number": {
+   "F": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 150
+    }
+   },
+   "G": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 150
+    }
+   }
+  },
+  "modal": {
+   "F": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "modal": 150
+    }
+   },
+   "G": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "modal": 150
+    }
+   }
+  },
+  "one word changed": {
+   "F": {
+    "n": 300,
+    "same": 25.3,
+    "differs": 1,
+    "unsure": 73.7,
+    "saidBecause": {
+     "who": 2,
+     "not": 1
+    }
+   },
+   "G": {
+    "n": 300,
+    "same": 25.3,
+    "differs": 1,
+    "unsure": 73.7,
+    "saidBecause": {
+     "who": 2,
+     "not": 1
+    }
+   }
+  }
+ },
+ "learned": [
+  {
+   "pair": "ye|you",
+   "verses": 80,
+   "witnesses": [
+    "2:31",
+    "2:64",
+    "2:72",
+    "2:278",
+    "4:71",
+    "4:86",
+    "6:118",
+    "6:155",
+    "8:69",
+    "10:32",
+    "10:80",
+    "12:2",
+    "12:48",
+    "12:60",
+    "12:71",
+    "12:86",
+    "12:89",
+    "16:7",
+    "16:10",
+    "16:17",
+    "16:19",
+    "16:53",
+    "16:55",
+    "16:56",
+    "16:74",
+    "20:135",
+    "24:56",
+    "26:24",
+    "26:25",
+    "26:28",
+    "26:39",
+    "26:42",
+    "26:43",
+    "26:52",
+    "26:70",
+    "26:75",
+    "26:92",
+    "26:113",
+    "26:130",
+    "26:149",
+    "26:188",
+    "26:216",
+    "28:49",
+    "28:70",
+    "30:11",
+    "32:28",
+    "34:25",
+    "34:29",
+    "36:48",
+    "36:61",
+    "36:62",
+    "36:63",
+    "38:53",
+    "38:88",
+    "44:7",
+    "44:20",
+    "44:36",
+    "44:50",
+    "52:14",
+    "52:15",
+    "52:39",
+    "54:43",
+    "56:59",
+    "56:62",
+    "56:70",
+    "56:76",
+    "56:86",
+    "56:87",
+    "64:4",
+    "64:8",
+    "64:12",
+    "68:37",
+    "68:38",
+    "72:7",
+    "76:30",
+    "78:18",
+    "84:19",
+    "102:5",
+    "102:7",
+    "102:8"
+   ]
+  },
+  {
+   "pair": "thee|you",
+   "verses": 30,
+   "witnesses": [
+    "2:119",
+    "8:62",
+    "10:65",
+    "12:91",
+    "18:13",
+    "20:2",
+    "20:13",
+    "20:23",
+    "20:37",
+    "20:120",
+    "26:215",
+    "26:216",
+    "28:3",
+    "34:44",
+    "36:76",
+    "38:78",
+    "38:85",
+    "42:3",
+    "48:1",
+    "48:3",
+    "48:8",
+    "68:3",
+    "74:27",
+    "76:23",
+    "80:7",
+    "80:8",
+    "82:7",
+    "82:17",
+    "82:18",
+    "88:1"
+   ]
+  },
+  {
+   "pair": "doom|punishment",
+   "verses": 14,
+   "witnesses": [
+    "2:201",
+    "4:138",
+    "4:151",
+    "10:70",
+    "10:97",
+    "16:88",
+    "22:55",
+    "22:57",
+    "26:201",
+    "30:16",
+    "34:38",
+    "44:30",
+    "44:56",
+    "58:15"
+   ]
+  },
+  {
+   "pair": "penalty|punishment",
+   "verses": 13,
+   "witnesses": [
+    "2:86",
+    "2:162",
+    "4:138",
+    "8:13",
+    "26:156",
+    "26:158",
+    "26:201",
+    "40:49",
+    "44:56",
+    "50:26",
+    "54:18",
+    "58:15",
+    "70:1"
+   ]
+  },
+  {
+   "pair": "revelation|sign",
+   "verses": 12,
+   "witnesses": [
+    "2:242",
+    "6:4",
+    "6:21",
+    "6:55",
+    "8:31",
+    "10:95",
+    "22:57",
+    "40:23",
+    "40:63",
+    "40:69",
+    "46:7",
+    "90:19"
+   ]
+  },
+  {
+   "pair": "might|mighty",
+   "verses": 11,
+   "witnesses": [
+    "26:9",
+    "26:68",
+    "26:104",
+    "26:122",
+    "26:140",
+    "26:159",
+    "26:175",
+    "26:191",
+    "26:217",
+    "46:2",
+    "62:3"
+   ]
+  },
+  {
+   "pair": "folk|person",
+   "verses": 10,
+   "witnesses": [
+    "2:50",
+    "10:13",
+    "10:86",
+    "16:107",
+    "26:117",
+    "44:17",
+    "44:28",
+    "44:37",
+    "46:23",
+    "54:9"
+   ]
+  },
+  {
+   "pair": "exalt|mighty",
+   "verses": 10,
+   "witnesses": [
+    "26:9",
+    "26:68",
+    "26:104",
+    "26:122",
+    "26:140",
+    "26:159",
+    "26:175",
+    "26:191",
+    "26:217",
+    "62:3"
+   ]
+  },
+  {
+   "pair": "deed|work",
+   "verses": 9,
+   "witnesses": [
+    "2:82",
+    "18:30",
+    "20:112",
+    "22:50",
+    "22:56",
+    "30:15",
+    "38:28",
+    "84:25",
+    "98:7"
+   ]
+  },
+  {
+   "pair": "revelation|verse",
+   "verses": 9,
+   "witnesses": [
+    "6:39",
+    "6:118",
+    "6:126",
+    "8:31",
+    "26:2",
+    "28:2",
+    "46:7",
+    "68:15",
+    "74:16"
+   ]
+  },
+  {
+   "pair": "might|power",
+   "verses": 8,
+   "witnesses": [
+    "4:158",
+    "14:47",
+    "16:60",
+    "32:6",
+    "40:2",
+    "46:2",
+    "48:7",
+    "86:10"
+   ]
+  },
+  {
+   "pair": "lord|mighty",
+   "verses": 8,
+   "witnesses": [
+    "26:9",
+    "26:68",
+    "26:104",
+    "26:122",
+    "26:140",
+    "26:159",
+    "26:175",
+    "26:191"
+   ]
+  },
+  {
+   "pair": "book|scripture",
+   "verses": 7,
+   "witnesses": [
+    "2:2",
+    "2:176",
+    "4:54",
+    "6:155",
+    "28:49",
+    "40:70",
+    "68:37"
+   ]
+  },
+  {
+   "pair": "revelation|signs",
+   "verses": 7,
+   "witnesses": [
+    "2:39",
+    "10:75",
+    "30:16",
+    "40:23",
+    "68:15",
+    "74:16",
+    "90:19"
+   ]
+  },
+  {
+   "pair": "favor|favour",
+   "verses": 7,
+   "witnesses": [
+    "2:40",
+    "2:47",
+    "2:122",
+    "16:83",
+    "20:37",
+    "26:22",
+    "68:2"
+   ]
+  },
+  {
+   "pair": "believe|believer",
+   "verses": 7,
+   "witnesses": [
+    "26:8",
+    "26:67",
+    "26:121",
+    "26:174",
+    "26:190",
+    "28:52",
+    "44:12"
+   ]
+  },
+  {
+   "pair": "payment|reward",
+   "verses": 7,
+   "witnesses": [
+    "26:109",
+    "26:127",
+    "26:145",
+    "26:164",
+    "26:180",
+    "34:47",
+    "78:36"
+   ]
+  },
+  {
+   "pair": "mankind|person",
+   "verses": 6,
+   "witnesses": [
+    "2:8",
+    "2:224",
+    "22:49",
+    "22:75",
+    "28:43",
+    "46:6"
+   ]
+  },
+  {
+   "pair": "reveal|send",
+   "verses": 6,
+   "witnesses": [
+    "2:176",
+    "12:2",
+    "16:24",
+    "20:2",
+    "22:16",
+    "44:3"
+   ]
+  },
+  {
+   "pair": "lord|merciful",
+   "verses": 6,
+   "witnesses": [
+    "12:98",
+    "26:9",
+    "26:140",
+    "26:159",
+    "26:191",
+    "36:58"
+   ]
+  },
+  {
+   "pair": "herein|sign",
+   "verses": 6,
+   "witnesses": [
+    "26:8",
+    "26:67",
+    "26:103",
+    "26:121",
+    "26:174",
+    "26:190"
+   ]
+  },
+  {
+   "pair": "believer|herein",
+   "verses": 6,
+   "witnesses": [
+    "26:8",
+    "26:67",
+    "26:103",
+    "26:121",
+    "26:174",
+    "26:190"
+   ]
+  },
+  {
+   "pair": "herein|this",
+   "verses": 6,
+   "witnesses": [
+    "26:8",
+    "26:67",
+    "26:121",
+    "26:139",
+    "26:158",
+    "26:174"
+   ]
+  },
+  {
+   "pair": "merciful|might",
+   "verses": 6,
+   "witnesses": [
+    "26:9",
+    "26:140",
+    "26:159",
+    "26:175",
+    "26:191",
+    "32:6"
+   ]
+  },
+  {
+   "pair": "deny|reject",
+   "verses": 6,
+   "witnesses": [
+    "26:117",
+    "26:139",
+    "26:176",
+    "26:189",
+    "54:9",
+    "54:18"
+   ]
+  },
+  {
+   "pair": "it|therefro",
+   "verses": 5,
+   "witnesses": [
+    "4:121",
+    "6:4",
+    "20:100",
+    "28:55",
+    "36:46"
+   ]
+  },
+  {
+   "pair": "magician|sorcerer",
+   "verses": 5,
+   "witnesses": [
+    "10:79",
+    "10:80",
+    "26:38",
+    "26:40",
+    "26:41"
+   ]
+  },
+  {
+   "pair": "deity|god",
+   "verses": 5,
+   "witnesses": [
+    "16:51",
+    "20:8",
+    "28:70",
+    "44:8",
+    "52:43"
+   ]
+  },
+  {
+   "pair": "he|moses",
+   "verses": 5,
+   "witnesses": [
+    "20:52",
+    "20:67",
+    "26:20",
+    "26:26",
+    "26:28"
+   ]
+  },
+  {
+   "pair": "except|save",
+   "verses": 5,
+   "witnesses": [
+    "24:5",
+    "44:39",
+    "44:42",
+    "70:30",
+    "84:25"
+   ]
+  },
+  {
+   "pair": "believe|herein",
+   "verses": 5,
+   "witnesses": [
+    "26:8",
+    "26:67",
+    "26:121",
+    "26:174",
+    "26:190"
+   ]
+  },
+  {
+   "pair": "exalt|merciful",
+   "verses": 5,
+   "witnesses": [
+    "26:9",
+    "26:140",
+    "26:159",
+    "26:175",
+    "26:191"
+   ]
+  },
+  {
+   "pair": "payment|wage",
+   "verses": 5,
+   "witnesses": [
+    "26:109",
+    "26:127",
+    "26:145",
+    "26:164",
+    "26:180"
+   ]
+  },
+  {
+   "pair": "reward|wage",
+   "verses": 5,
+   "witnesses": [
+    "26:109",
+    "26:127",
+    "26:145",
+    "26:164",
+    "26:180"
+   ]
+  },
+  {
+   "pair": "corruption|mischief",
+   "verses": 4,
+   "witnesses": [
+    "2:11",
+    "26:152",
+    "38:28",
+    "40:26"
+   ]
+  },
+  {
+   "pair": "hell|hellfire",
+   "verses": 4,
+   "witnesses": [
+    "2:206",
+    "26:91",
+    "36:63",
+    "82:14"
+   ]
+  },
+  {
+   "pair": "behell|see",
+   "verses": 4,
+   "witnesses": [
+    "4:50",
+    "6:24",
+    "26:201",
+    "102:7"
+   ]
+  },
+  {
+   "pair": "path|way",
+   "verses": 4,
+   "witnesses": [
+    "4:68",
+    "4:175",
+    "6:87",
+    "40:38"
+   ]
+  },
+  {
+   "pair": "servant|slave",
+   "verses": 4,
+   "witnesses": [
+    "6:18",
+    "26:52",
+    "44:18",
+    "54:9"
+   ]
+  },
+  {
+   "pair": "sorcerer|wizard",
+   "verses": 4,
+   "witnesses": [
+    "10:79",
+    "26:34",
+    "26:37",
+    "26:40"
+   ]
+  },
+  {
+   "pair": "deliver|save",
+   "verses": 4,
+   "witnesses": [
+    "10:86",
+    "26:65",
+    "26:170",
+    "44:30"
+   ]
+  },
+  {
+   "pair": "sign|toke",
+   "verses": 4,
+   "witnesses": [
+    "10:97",
+    "26:197",
+    "36:33",
+    "36:37"
+   ]
+  },
+  {
+   "pair": "plain|verse",
+   "verses": 4,
+   "witnesses": [
+    "12:1",
+    "24:18",
+    "26:2",
+    "28:2"
+   ]
+  },
+  {
+   "pair": "see|seest",
+   "verses": 4,
+   "witnesses": [
+    "14:19",
+    "26:225",
+    "96:11",
+    "96:13"
+   ]
+  },
+  {
+   "pair": "naught|nothing",
+   "verses": 4,
+   "witnesses": [
+    "16:20",
+    "68:52",
+    "74:24",
+    "74:25"
+   ]
+  },
+  {
+   "pair": "horn|trumpet",
+   "verses": 4,
+   "witnesses": [
+    "20:102",
+    "36:51",
+    "50:20",
+    "78:18"
+   ]
+  },
+  {
+   "pair": "books|scripture",
+   "verses": 4,
+   "witnesses": [
+    "20:133",
+    "26:196",
+    "34:44",
+    "54:43"
+   ]
+  },
+  {
+   "pair": "fear|ward",
+   "verses": 4,
+   "witnesses": [
+    "26:11",
+    "26:106",
+    "26:124",
+    "26:161"
+   ]
+  },
+  {
+   "pair": "give|grant",
+   "verses": 4,
+   "witnesses": [
+    "26:84",
+    "44:33",
+    "48:1",
+    "68:45"
+   ]
+  },
+  {
+   "pair": "it|wage",
+   "verses": 4,
+   "witnesses": [
+    "26:109",
+    "26:127",
+    "26:145",
+    "26:164"
+   ]
+  },
+  {
+   "pair": "prayer|worship",
+   "verses": 3,
+   "witnesses": [
+    "2:3",
+    "8:3",
+    "20:14"
+   ]
+  },
+  {
+   "pair": "inform|tell",
+   "verses": 3,
+   "witnesses": [
+    "2:31",
+    "18:103",
+    "80:3"
+   ]
+  },
+  {
+   "pair": "guidance|guide",
+   "verses": 3,
+   "witnesses": [
+    "2:157",
+    "20:122",
+    "40:54"
+   ]
+  },
+  {
+   "pair": "presence|us",
+   "verses": 3,
+   "witnesses": [
+    "4:67",
+    "10:76",
+    "44:5"
+   ]
+  },
+  {
+   "pair": "abide|dwell",
+   "verses": 3,
+   "witnesses": [
+    "4:169",
+    "16:29",
+    "40:76"
+   ]
+  },
+  {
+   "pair": "portent|sign",
+   "verses": 3,
+   "witnesses": [
+    "6:37",
+    "12:105",
+    "42:32"
+   ]
+  },
+  {
+   "pair": "child|son",
+   "verses": 3,
+   "witnesses": [
+    "6:101",
+    "26:88",
+    "34:35"
+   ]
+  },
+  {
+   "pair": "suppose|think",
+   "verses": 3,
+   "witnesses": [
+    "8:59",
+    "72:5",
+    "72:7"
+   ]
+  },
+  {
+   "pair": "magician|wizard",
+   "verses": 3,
+   "witnesses": [
+    "10:79",
+    "26:34",
+    "26:40"
+   ]
+  },
+  {
+   "pair": "rod|staff",
+   "verses": 3,
+   "witnesses": [
+    "20:18",
+    "26:32",
+    "26:44"
+   ]
+  },
+  {
+   "pair": "inspiration|inspire",
+   "verses": 3,
+   "witnesses": [
+    "20:38",
+    "26:52",
+    "42:3"
+   ]
+  },
+  {
+   "pair": "clear|plain",
+   "verses": 3,
+   "witnesses": [
+    "24:18",
+    "26:2",
+    "28:2"
+   ]
+  },
+  {
+   "pair": "kill|slay",
+   "verses": 3,
+   "witnesses": [
+    "26:14",
+    "28:33",
+    "40:26"
+   ]
+  },
+  {
+   "pair": "criminal|guilty",
+   "verses": 3,
+   "witnesses": [
+    "30:12",
+    "32:22",
+    "54:47"
+   ]
+  },
+  {
+   "pair": "consider|see",
+   "verses": 3,
+   "witnesses": [
+    "36:31",
+    "36:77",
+    "40:69"
+   ]
+  },
+  {
+   "pair": "raise|resurrect",
+   "verses": 3,
+   "witnesses": [
+    "44:35",
+    "56:47",
+    "80:22"
+   ]
+  },
+  {
+   "pair": "exal|praise",
+   "verses": 3,
+   "witnesses": [
+    "52:49",
+    "56:74",
+    "56:96"
+   ]
+  },
+  {
+   "pair": "companion|hand",
+   "verses": 3,
+   "witnesses": [
+    "56:9",
+    "56:27",
+    "56:41"
+   ]
+  },
+  {
+   "pair": "ishmael|isma'il",
+   "verses": 2,
+   "witnesses": [
+    "2:127",
+    "38:48"
+   ]
+  },
+  {
+   "pair": "submit|surrendere",
+   "verses": 2,
+   "witnesses": [
+    "2:131",
+    "10:84"
+   ]
+  },
+  {
+   "pair": "dissension|schism",
+   "verses": 2,
+   "witnesses": [
+    "2:176",
+    "38:2"
+   ]
+  },
+  {
+   "pair": "guide|show",
+   "verses": 2,
+   "witnesses": [
+    "4:68",
+    "76:3"
+   ]
+  },
+  {
+   "pair": "forgiveness|pardon",
+   "verses": 2,
+   "witnesses": [
+    "8:4",
+    "22:50"
+   ]
+  },
+  {
+   "pair": "drop|sperm-drop",
+   "verses": 2,
+   "witnesses": [
+    "16:4",
+    "80:19"
+   ]
+  },
+  {
+   "pair": "dwell|wretch",
+   "verses": 2,
+   "witnesses": [
+    "16:29",
+    "40:76"
+   ]
+  },
+  {
+   "pair": "anyone|none",
+   "verses": 2,
+   "witnesses": [
+    "18:38",
+    "90:5"
+   ]
+  },
+  {
+   "pair": "differ|matter",
+   "verses": 2,
+   "witnesses": [
+    "22:69",
+    "32:25"
+   ]
+  },
+  {
+   "pair": "predominant|win",
+   "verses": 2,
+   "witnesses": [
+    "26:40",
+    "26:41"
+   ]
+  },
+  {
+   "pair": "fault|sin",
+   "verses": 2,
+   "witnesses": [
+    "26:51",
+    "26:82"
+   ]
+  },
+  {
+   "pair": "cause|causethe",
+   "verses": 2,
+   "witnesses": [
+    "26:81",
+    "80:21"
+   ]
+  },
+  {
+   "pair": "error|manifest",
+   "verses": 2,
+   "witnesses": [
+    "26:97",
+    "36:24"
+   ]
+  },
+  {
+   "pair": "art|magic",
+   "verses": 2,
+   "witnesses": [
+    "26:153",
+    "26:185"
+   ]
+  },
+  {
+   "pair": "family|household",
+   "verses": 2,
+   "witnesses": [
+    "26:169",
+    "26:170"
+   ]
+  },
+  {
+   "pair": "deem|think",
+   "verses": 2,
+   "witnesses": [
+    "26:186",
+    "84:14"
+   ]
+  },
+  {
+   "pair": "fragment|piece",
+   "verses": 2,
+   "witnesses": [
+    "26:187",
+    "52:44"
+   ]
+  },
+  {
+   "pair": "await|wait",
+   "verses": 2,
+   "witnesses": [
+    "32:30",
+    "52:31"
+   ]
+  },
+  {
+   "pair": "ask|question",
+   "verses": 2,
+   "witnesses": [
+    "34:25",
+    "102:8"
+   ]
+  },
+  {
+   "pair": "time|while",
+   "verses": 2,
+   "witnesses": [
+    "36:44",
+    "38:88"
+   ]
+  },
+  {
+   "pair": "couch|throne",
+   "verses": 2,
+   "witnesses": [
+    "36:56",
+    "76:13"
+   ]
+  },
+  {
+   "pair": "door|gate",
+   "verses": 2,
+   "witnesses": [
+    "38:50",
+    "78:19"
+   ]
+  },
+  {
+   "pair": "carcan|yoke",
+   "verses": 2,
+   "witnesses": [
+    "40:71",
+    "76:4"
+   ]
+  },
+  {
+   "pair": "wide|woman",
+   "verses": 2,
+   "witnesses": [
+    "44:54",
+    "56:22"
+   ]
+  },
+  {
+   "pair": "large|wide",
+   "verses": 2,
+   "witnesses": [
+    "44:54",
+    "56:22"
+   ]
+  },
+  {
+   "pair": "any|remembereth",
+   "verses": 2,
+   "witnesses": [
+    "54:15",
+    "54:51"
+   ]
+  },
+  {
+   "pair": "most|praise",
+   "verses": 2,
+   "witnesses": [
+    "56:74",
+    "56:96"
+   ]
+  },
+  {
+   "pair": "great|praise",
+   "verses": 2,
+   "witnesses": [
+    "56:74",
+    "56:96"
+   ]
+  },
+  {
+   "pair": "crowd|multitude",
+   "verses": 2,
+   "witnesses": [
+    "78:18",
+    "110:2"
+   ]
+  },
+  {
+   "pair": "record|whoso",
+   "verses": 2,
+   "witnesses": [
+    "84:7",
+    "84:10"
+   ]
+  },
+  {
+   "pair": "account|record",
+   "verses": 2,
+   "witnesses": [
+    "84:7",
+    "84:10"
+   ]
+  }
+ ]
+}

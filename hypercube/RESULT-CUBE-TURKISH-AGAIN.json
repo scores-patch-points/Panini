@@ -1,0 +1,99 @@
+{
+ "code_commit": "b02403bdc98de7460d6ece93500b4f1772326b9b",
+ "model": "bge-m3",
+ "pairs": 400,
+ "treebanks": [
+  [
+   "Turkish-BOUN",
+   55
+  ],
+  [
+   "Turkish-Kenet",
+   466
+  ],
+  [
+   "Turkish-PUD",
+   5
+  ]
+ ],
+ "verdict": "demotion replicates in Turkish",
+ "tests": {
+  "E1": {
+   "what": "eğer on first clause",
+   "predicted": "down",
+   "mean": -0.0554,
+   "interval": [
+    -0.0598,
+    -0.0511
+   ],
+   "pairsInPredictedDirectionPct": 90.5,
+   "outcome": "held"
+  },
+  "E2": {
+   "what": "eğer on second clause, at front",
+   "predicted": "up",
+   "mean": 0.0514,
+   "interval": [
+    0.0468,
+    0.0556
+   ],
+   "pairsInPredictedDirectionPct": 89.2,
+   "outcome": "held"
+  },
+  "E3": {
+   "what": "eğer on second clause, after",
+   "predicted": "up",
+   "mean": 0.0567,
+   "interval": [
+    0.0521,
+    0.0614
+   ],
+   "pairsInPredictedDirectionPct": 90.5,
+   "outcome": "held"
+  },
+  "G1": {
+   "what": "gerçi...ama on first",
+   "predicted": "down",
+   "mean": -0.0177,
+   "interval": [
+    -0.0204,
+    -0.0149
+   ],
+   "pairsInPredictedDirectionPct": 72.2,
+   "outcome": "held"
+  },
+  "G2": {
+   "what": "gerçi...ama on second, at front",
+   "predicted": "up",
+   "mean": 0.0148,
+   "interval": [
+    0.0122,
+    0.0175
+   ],
+   "pairsInPredictedDirectionPct": 73.2,
+   "outcome": "held"
+  },
+  "S1": {
+   "what": "suffix alone, on first",
+   "predicted": "down",
+   "mean": -0.0489,
+   "interval": [
+    -0.0525,
+    -0.0454
+   ],
+   "pairsInPredictedDirectionPct": 93.5,
+   "outcome": "held"
+  },
+  "S2": {
+   "what": "suffix alone, on second, at front",
+   "predicted": "up",
+   "mean": 0.0427,
+   "interval": [
+    0.0394,
+    0.046
+   ],
+   "pairsInPredictedDirectionPct": 91.8,
+   "outcome": "held"
+  }
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "code_commit": "026f1b9f078b115d47a53ed1da7820b2ddf82adb",
+ "model": "bge-m3",
+ "split": "REUSED pairs",
+ "pairs": 400,
+ "verdict": "it is not just touching the clause",
+ "tests": {
+  "C1 -sA beyond -mIş": {
+   "mean": 0.0249,
+   "interval": [
+    0.0226,
+    0.0271
+   ],
+   "pairsInPredictedDirectionPct": 86.0,
+   "outcome": "held"
+  },
+  "C2 eğer -sA beyond belki -mIş": {
+   "mean": 0.0239,
+   "interval": [
+    0.0213,
+    0.0265
+   ],
+   "pairsInPredictedDirectionPct": 81.0,
+   "outcome": "held"
+  }
+ },
+ "shrinkage": {
+  "-sA (if)": {
+   "points": 4.75,
+   "interval": [
+    4.54,
+    4.96
+   ],
+   "firstClause": 4.8,
+   "secondClause": 4.7
+  },
+  "-mIş (apparently)": {
+   "points": 2.26,
+   "interval": [
+    2.07,
+    2.45
+   ],
+   "firstClause": 2.3,
+   "secondClause": 2.23
+  },
+  "eğer -sA": {
+   "points": 6.85,
+   "interval": [
+    6.57,
+    7.13
+   ],
+   "firstClause": 6.89,
+   "secondClause": 6.81
+  },
+  "belki -mIş": {
+   "points": 4.46,
+   "interval": [
+    4.24,
+    4.68
+   ],
+   "firstClause": 4.26,
+   "secondClause": 4.66
+  },
+  "belki (maybe)": {
+   "points": 2.97,
+   "interval": [
+    2.81,
+    3.14
+   ],
+   "firstClause": 2.75,
+   "secondClause": 3.2
+  },
+  "galiba (probably)": {
+   "points": 2.23,
+   "interval": [
+    2.07,
+    2.4
+   ],
+   "firstClause": 2.08,
+   "secondClause": 2.37
+  },
+  "herhalde (presumably)": {
+   "points": 1.47,
+   "interval": [
+    1.31,
+    1.64
+   ],
+   "firstClause": 1.22,
+   "secondClause": 1.73
+  }
+ }
+}

@@ -1,0 +1,1234 @@
+{
+ "eval": "zenodotus",
+ "code_commit": "baeb7eadd9c7b2efe6c33dba7ef7b1c6919695c6",
+ "code_dirty": false,
+ "model": "bge-m3:latest",
+ "cap": 100,
+ "files": {
+  "unimorph/spa": "7a165d4b44eb078d23964f3eee3813f5140c5df0ffab0143c806c562e67f8771",
+  "UD_Spanish-AnCora/es_ancora-ud-train.conllu": "acb96e0b3d28d8ae0288e0fb0a2d5243bd352c86bcecc0773deef5f40e612f83",
+  "unimorph/por": "af71c94afbb857b3875817d8edb8ea4a1211d902326b74de4d86de85ea348944",
+  "UD_Portuguese-CINTIL/pt_cintil-ud-train.conllu": "e618865e512d3b1a306c0cbfad5726c9838657b5f29571543f6648cec74342c5",
+  "unimorph/deu": "8bc98487e3caf86188e2c072ebf2dc734f2ca35afef016bb399eb5a43e69d7c0",
+  "UD_German-GSD/de_gsd-ud-train.conllu": "6cb1b600029292fb7bf60531a1d6d7824544791d732c0f7abae8102a2ac337bf",
+  "unimorph/rus": "6c13f849fc12844b23f46e70a02a45a2f537e60c62c8ffd8798bdff3991dc880",
+  "UD_Russian-Taiga/ru_taiga-ud-train-a.conllu": "48205ec38c2d6c530415dc27f1277e37db296b8ed37b0acfbed7586ce7d0351f",
+  "UD_Russian-Taiga/ru_taiga-ud-train-b.conllu": "e207b0518bbcb12f6325e99a726a5a46c2c98876c2dc4b0f0cf8d72791e06078",
+  "UD_Russian-Taiga/ru_taiga-ud-train-c.conllu": "3858143d8b5330cca78c1a73031f89cb8e6b9181d521c60d36195f9eee113146",
+  "UD_Russian-Taiga/ru_taiga-ud-train-d.conllu": "24f520ec5e374ff8ef5660ba83c37ee658c35e953c83a825f296225e88bb04a7",
+  "UD_Russian-Taiga/ru_taiga-ud-train-e.conllu": "56f197a7c36f481ade530001d035e498819a628923d2b4a1f594aab274ccb311",
+  "unimorph/lat": "7aed5a2fd17c29474e85e315d42654d1794a3d3efc956b387714ca601a608a2b",
+  "UD_Latin-ITTB/la_ittb-ud-train.conllu": "7a8ed5d4a3391e918213ffa988f0930364e009e97a4ae4c3c820837fb3cfe29a",
+  "unimorph/grc": "09ff9231d90dbe481942bba143f04800ab919a31ab11801c01301488605cadd9",
+  "UD_Ancient_Greek-PROIEL/grc_proiel-ud-train.conllu": "216ad9f521adc8230761ef18cbb75f284adb5757ddfcd050eec9ec01ea913d0f",
+  "unimorph/ara": "01663d08dbc6bb2a4207749cb4c000926c72c7cf9ec3faa8521e4cb5e9d690f1",
+  "UD_Arabic-PUD/ar_pud-ud-test.conllu": "befc6dd18b5b8803644ae8208e2e5f52c0957a36437627c05110914ec42281a3",
+  "unimorph/fas": "58e271562c184ed0bc38d85bf91e0d5427c32e4b5a55f2bf42bbdeb0843ca232",
+  "UD_Persian-Seraji/fa_seraji-ud-train.conllu": "2b16673c1b2ecd87156dacfef336f0988a7f7c74088ccb47ca916553f77d3646"
+ },
+ "joins": [
+  {
+   "lang": "spa",
+   "join": "tense_pres_fut",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    10533,
+    10535
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.9542,
+     "perm_min": 0.3648,
+     "perm_max": 0.6451,
+     "random_max": 0.7406,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.9542,
+      "mood_ind_cnd": 0.866,
+      "mood_ind_sub": 0.5107,
+      "number_verb": 0.2708
+     },
+     "closest_other": "mood_ind_cnd"
+    },
+    "hole": {
+     "auc": 0.5964,
+     "perm_min": 0.3904,
+     "perm_max": 0.5967,
+     "random_max": 0.6438999999999999,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "tense_pres_fut": 0.5964,
+      "mood_ind_cnd": 0.5663,
+      "mood_ind_sub": 0.5918,
+      "number_verb": 0.5488
+     },
+     "closest_other": "mood_ind_sub"
+    },
+    "spelling": {
+     "auc": 0.9722,
+     "perm_min": 0.33315,
+     "perm_max": 0.6307,
+     "random_max": 0.8061,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.9722,
+      "mood_ind_cnd": 0.3177,
+      "mood_ind_sub": 0.2552,
+      "number_verb": 0.7178
+     },
+     "closest_other": "number_verb"
+    }
+   }
+  },
+  {
+   "lang": "spa",
+   "join": "mood_ind_cnd",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    9144,
+    9144
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.9305,
+     "perm_min": 0.3499,
+     "perm_max": 0.6708,
+     "random_max": 0.7336,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.9081,
+      "mood_ind_cnd": 0.9305,
+      "mood_ind_sub": 0.4497,
+      "number_verb": 0.3231
+     },
+     "closest_other": "tense_pres_fut"
+    },
+    "hole": {
+     "auc": 0.5874,
+     "perm_min": 0.3781,
+     "perm_max": 0.6107,
+     "random_max": 0.7035,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "tense_pres_fut": 0.5886,
+      "mood_ind_cnd": 0.5874,
+      "mood_ind_sub": 0.6183,
+      "number_verb": 0.6619
+     },
+     "closest_other": "number_verb"
+    },
+    "spelling": {
+     "auc": 1.0,
+     "perm_min": 0.34995,
+     "perm_max": 0.6159,
+     "random_max": 0.9225,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.8471,
+      "mood_ind_cnd": 1.0,
+      "mood_ind_sub": 0.2253,
+      "number_verb": 0.7551
+     },
+     "closest_other": "tense_pres_fut"
+    }
+   }
+  },
+  {
+   "lang": "spa",
+   "join": "mood_ind_sub",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    8520,
+    8521
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.7455,
+     "perm_min": 0.367,
+     "perm_max": 0.605,
+     "random_max": 0.6885,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.5865,
+      "mood_ind_cnd": 0.5492,
+      "mood_ind_sub": 0.7455,
+      "number_verb": 0.4265
+     },
+     "closest_other": "tense_pres_fut"
+    },
+    "hole": {
+     "auc": 0.6067,
+     "perm_min": 0.429,
+     "perm_max": 0.6005,
+     "random_max": 0.7092,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "tense_pres_fut": 0.6747,
+      "mood_ind_cnd": 0.6637,
+      "mood_ind_sub": 0.6067,
+      "number_verb": 0.4811
+     },
+     "closest_other": "tense_pres_fut"
+    },
+    "spelling": {
+     "auc": 0.39475,
+     "perm_min": 0.3587,
+     "perm_max": 0.64825,
+     "random_max": 0.731,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "tense_pres_fut": 0.60895,
+      "mood_ind_cnd": 0.41485,
+      "mood_ind_sub": 0.39475,
+      "number_verb": 0.7637
+     },
+     "closest_other": "number_verb"
+    }
+   }
+  },
+  {
+   "lang": "spa",
+   "join": "number_verb",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    32977,
+    32979
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.6524,
+     "perm_min": 0.4007,
+     "perm_max": 0.598,
+     "random_max": 0.6169,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.528,
+      "mood_ind_cnd": 0.4787,
+      "mood_ind_sub": 0.5846,
+      "number_verb": 0.6524
+     },
+     "closest_other": "mood_ind_sub"
+    },
+    "hole": {
+     "auc": 0.7258,
+     "perm_min": 0.4051,
+     "perm_max": 0.6726,
+     "random_max": 0.6658,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.5028,
+      "mood_ind_cnd": 0.5793,
+      "mood_ind_sub": 0.5241,
+      "number_verb": 0.7258
+     },
+     "closest_other": "mood_ind_cnd"
+    },
+    "spelling": {
+     "auc": 0.9464,
+     "perm_min": 0.3106,
+     "perm_max": 0.63745,
+     "random_max": 0.6917,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.7813,
+      "mood_ind_cnd": 0.30735,
+      "mood_ind_sub": 0.28245,
+      "number_verb": 0.9464
+     },
+     "closest_other": "tense_pres_fut"
+    }
+   }
+  },
+  {
+   "lang": "por",
+   "join": "tense_pres_fut",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    11079,
+    11079
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.9403,
+     "perm_min": 0.3603,
+     "perm_max": 0.692,
+     "random_max": 0.743,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.9403,
+      "mood_ind_cnd": 0.8684,
+      "mood_ind_sub": 0.2288,
+      "number_verb": 0.5815
+     },
+     "closest_other": "mood_ind_cnd"
+    },
+    "hole": {
+     "auc": 0.6544,
+     "perm_min": 0.4035,
+     "perm_max": 0.5892,
+     "random_max": 0.6456,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.6544,
+      "mood_ind_cnd": 0.5446,
+      "mood_ind_sub": 0.587,
+      "number_verb": 0.6067
+     },
+     "closest_other": "number_verb"
+    },
+    "spelling": {
+     "auc": 0.9801,
+     "perm_min": 0.3483,
+     "perm_max": 0.63795,
+     "random_max": 0.7236,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.9801,
+      "mood_ind_cnd": 0.3181,
+      "mood_ind_sub": 0.2055,
+      "number_verb": 0.6979
+     },
+     "closest_other": "number_verb"
+    }
+   }
+  },
+  {
+   "lang": "por",
+   "join": "mood_ind_cnd",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    9964,
+    9964
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.904,
+     "perm_min": 0.3859,
+     "perm_max": 0.6228,
+     "random_max": 0.6961,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.8534,
+      "mood_ind_cnd": 0.904,
+      "mood_ind_sub": 0.4973,
+      "number_verb": 0.5091
+     },
+     "closest_other": "tense_pres_fut"
+    },
+    "hole": {
+     "auc": 0.6811,
+     "perm_min": 0.4136,
+     "perm_max": 0.6164,
+     "random_max": 0.6809000000000001,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.5932,
+      "mood_ind_cnd": 0.6811,
+      "mood_ind_sub": 0.6754,
+      "number_verb": 0.5295
+     },
+     "closest_other": "mood_ind_sub"
+    },
+    "spelling": {
+     "auc": 1.0,
+     "perm_min": 0.36245,
+     "perm_max": 0.63685,
+     "random_max": 0.8514,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.726,
+      "mood_ind_cnd": 1.0,
+      "mood_ind_sub": 0.2621,
+      "number_verb": 0.7274
+     },
+     "closest_other": "number_verb"
+    }
+   }
+  },
+  {
+   "lang": "por",
+   "join": "mood_ind_sub",
+   "n_ud": 100,
+   "n_unimorph": 7,
+   "dictionary_agree": [
+    9699,
+    9699
+   ],
+   "readings": {
+    "ablation": {
+     "verdict": "unreached"
+    },
+    "hole": {
+     "verdict": "unreached"
+    },
+    "spelling": {
+     "verdict": "unreached"
+    }
+   }
+  },
+  {
+   "lang": "por",
+   "join": "number_verb",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    30206,
+    30213
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.6349,
+     "perm_min": 0.414,
+     "perm_max": 0.6099,
+     "random_max": 0.6345,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.4513,
+      "mood_ind_cnd": 0.4134,
+      "mood_ind_sub": 0.5043,
+      "number_verb": 0.6349
+     },
+     "closest_other": "mood_ind_sub"
+    },
+    "hole": {
+     "auc": 0.7132,
+     "perm_min": 0.3714,
+     "perm_max": 0.6018,
+     "random_max": 0.6561,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.4804,
+      "mood_ind_cnd": 0.566,
+      "mood_ind_sub": 0.4801,
+      "number_verb": 0.7132
+     },
+     "closest_other": "mood_ind_cnd"
+    },
+    "spelling": {
+     "auc": 0.9872,
+     "perm_min": 0.3549,
+     "perm_max": 0.6678,
+     "random_max": 0.8535,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "tense_pres_fut": 0.8541,
+      "mood_ind_cnd": 0.3868,
+      "mood_ind_sub": 0.3185,
+      "number_verb": 0.9872
+     },
+     "closest_other": "tense_pres_fut"
+    }
+   }
+  },
+  {
+   "lang": "deu",
+   "join": "number_noun",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    21117,
+    21528
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.6327,
+     "perm_min": 0.4171,
+     "perm_max": 0.5693,
+     "random_max": 0.6149,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.6327,
+      "number_verb": 0.5282,
+      "tense_past_pres": 0.474
+     },
+     "closest_other": "number_verb"
+    },
+    "hole": {
+     "auc": 0.6573,
+     "perm_min": 0.3327,
+     "perm_max": 0.5978,
+     "random_max": 0.6051,
+     "pass": true,
+     "opposite": false,
+     "verdict": "smells of something else",
+     "scores": {
+      "number_noun": 0.6573,
+      "number_verb": 0.6592,
+      "tense_past_pres": 0.5172
+     },
+     "closest_other": "number_verb"
+    },
+    "spelling": {
+     "auc": 0.9715,
+     "perm_min": 0.35515,
+     "perm_max": 0.6367,
+     "random_max": 0.7118,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.9715,
+      "number_verb": 0.85985,
+      "tense_past_pres": 0.53215
+     },
+     "closest_other": "number_verb"
+    }
+   }
+  },
+  {
+   "lang": "deu",
+   "join": "number_verb",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    9571,
+    9581
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.6448,
+     "perm_min": 0.3814,
+     "perm_max": 0.6372,
+     "random_max": 0.6482,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.4101,
+      "number_verb": 0.6448,
+      "tense_past_pres": 0.5814
+     },
+     "closest_other": "tense_past_pres"
+    },
+    "hole": {
+     "auc": 0.743,
+     "perm_min": 0.3894,
+     "perm_max": 0.6176,
+     "random_max": 0.6877,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.7325,
+      "number_verb": 0.743,
+      "tense_past_pres": 0.5234
+     },
+     "closest_other": "number_noun"
+    },
+    "spelling": {
+     "auc": 0.9922,
+     "perm_min": 0.3738,
+     "perm_max": 0.62895,
+     "random_max": 0.8724,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.96425,
+      "number_verb": 0.9922,
+      "tense_past_pres": 0.37755
+     },
+     "closest_other": "number_noun"
+    }
+   }
+  },
+  {
+   "lang": "deu",
+   "join": "tense_past_pres",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    9295,
+    9309
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.8184,
+     "perm_min": 0.364,
+     "perm_max": 0.633,
+     "random_max": 0.7336,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.4923,
+      "number_verb": 0.7188,
+      "tense_past_pres": 0.8184
+     },
+     "closest_other": "number_verb"
+    },
+    "hole": {
+     "auc": 0.7859,
+     "perm_min": 0.3842,
+     "perm_max": 0.6252,
+     "random_max": 0.7121,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.5356,
+      "number_verb": 0.484,
+      "tense_past_pres": 0.7859
+     },
+     "closest_other": "number_noun"
+    },
+    "spelling": {
+     "auc": 0.8908,
+     "perm_min": 0.3537,
+     "perm_max": 0.6223,
+     "random_max": 0.6886,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.7102,
+      "number_verb": 0.61025,
+      "tense_past_pres": 0.8908
+     },
+     "closest_other": "number_noun"
+    }
+   }
+  },
+  {
+   "lang": "rus",
+   "join": "number_noun",
+   "n_ud": 100,
+   "n_unimorph": 13,
+   "dictionary_agree": [
+    189141,
+    191104
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.6390532544378699,
+     "perm_min": 0.2485207100591716,
+     "perm_max": 0.7514792899408284,
+     "random_max": 0.7988165680473372,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.6390532544378699,
+      "case_nom_acc": 0.47928994082840237,
+      "case_nom_gen": 0.6035502958579881
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "hole": {
+     "auc": 0.5443786982248521,
+     "perm_min": 0.20710059171597633,
+     "perm_max": 0.7869822485207101,
+     "random_max": 0.7810650887573964,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.5443786982248521,
+      "case_nom_acc": 0.46153846153846156,
+      "case_nom_gen": 0.47928994082840237
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "spelling": {
+     "auc": 0.9349112426035503,
+     "perm_min": 0.1893491124260355,
+     "perm_max": 0.8994082840236687,
+     "random_max": 0.6804733727810651,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.9349112426035503,
+      "case_nom_acc": 0.606508875739645,
+      "case_nom_gen": 0.26627218934911245
+     },
+     "closest_other": "case_nom_acc"
+    }
+   }
+  },
+  {
+   "lang": "rus",
+   "join": "case_nom_acc",
+   "n_ud": 100,
+   "n_unimorph": 7,
+   "dictionary_agree": [
+    42399,
+    44764
+   ],
+   "readings": {
+    "ablation": {
+     "verdict": "unreached"
+    },
+    "hole": {
+     "verdict": "unreached"
+    },
+    "spelling": {
+     "verdict": "unreached"
+    }
+   }
+  },
+  {
+   "lang": "rus",
+   "join": "case_nom_gen",
+   "n_ud": 100,
+   "n_unimorph": 3,
+   "dictionary_agree": [
+    58574,
+    59502
+   ],
+   "readings": {
+    "ablation": {
+     "verdict": "unreached"
+    },
+    "hole": {
+     "verdict": "unreached"
+    },
+    "spelling": {
+     "verdict": "unreached"
+    }
+   }
+  },
+  {
+   "lang": "lat",
+   "join": "number_noun",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    41702,
+    41725
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.7101,
+     "perm_min": 0.4024,
+     "perm_max": 0.583,
+     "random_max": 0.6027,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.7101,
+      "case_nom_acc": 0.568,
+      "case_nom_gen": 0.4726
+     },
+     "closest_other": "case_nom_acc"
+    },
+    "hole": {
+     "auc": 0.6378,
+     "perm_min": 0.3717,
+     "perm_max": 0.603,
+     "random_max": 0.6273,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.6378,
+      "case_nom_acc": 0.508,
+      "case_nom_gen": 0.5072
+     },
+     "closest_other": "case_nom_acc"
+    },
+    "spelling": {
+     "auc": 0.90765,
+     "perm_min": 0.3591,
+     "perm_max": 0.64215,
+     "random_max": 0.6485,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.90765,
+      "case_nom_acc": 0.6809,
+      "case_nom_gen": 0.60725
+     },
+     "closest_other": "case_nom_acc"
+    }
+   }
+  },
+  {
+   "lang": "lat",
+   "join": "case_nom_acc",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    10381,
+    10381
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.7181,
+     "perm_min": 0.384,
+     "perm_max": 0.57915,
+     "random_max": 0.6408,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.4287,
+      "case_nom_acc": 0.7181,
+      "case_nom_gen": 0.619
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "hole": {
+     "auc": 0.4836,
+     "perm_min": 0.3962,
+     "perm_max": 0.62445,
+     "random_max": 0.6272,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.4001,
+      "case_nom_acc": 0.4836,
+      "case_nom_gen": 0.4802
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "spelling": {
+     "auc": 1.0,
+     "perm_min": 0.36755,
+     "perm_max": 0.66585,
+     "random_max": 0.8675,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.6454,
+      "case_nom_acc": 1.0,
+      "case_nom_gen": 0.9956
+     },
+     "closest_other": "case_nom_gen"
+    }
+   }
+  },
+  {
+   "lang": "lat",
+   "join": "case_nom_gen",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    6145,
+    6148
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.715,
+     "perm_min": 0.4101,
+     "perm_max": 0.629,
+     "random_max": 0.6904,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.3192,
+      "case_nom_acc": 0.6056,
+      "case_nom_gen": 0.715
+     },
+     "closest_other": "case_nom_acc"
+    },
+    "hole": {
+     "auc": 0.6199,
+     "perm_min": 0.3718,
+     "perm_max": 0.628,
+     "random_max": 0.6658,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.4229,
+      "case_nom_acc": 0.4894,
+      "case_nom_gen": 0.6199
+     },
+     "closest_other": "case_nom_acc"
+    },
+    "spelling": {
+     "auc": 1.0,
+     "perm_min": 0.30005,
+     "perm_max": 0.64615,
+     "random_max": 0.9646,
+     "pass": true,
+     "opposite": false,
+     "verdict": "smells of something else",
+     "scores": {
+      "number_noun": 0.0314,
+      "case_nom_acc": 1.0,
+      "case_nom_gen": 1.0
+     },
+     "closest_other": "case_nom_acc"
+    }
+   }
+  },
+  {
+   "lang": "grc",
+   "join": "number_noun",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    13104,
+    13186
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.5894,
+     "perm_min": 0.4027,
+     "perm_max": 0.5909,
+     "random_max": 0.6263000000000001,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.5894,
+      "case_nom_acc": 0.5156,
+      "case_nom_gen": 0.5334
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "hole": {
+     "auc": 0.6551,
+     "perm_min": 0.3663,
+     "perm_max": 0.6295,
+     "random_max": 0.6102,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.6551,
+      "case_nom_acc": 0.5199,
+      "case_nom_gen": 0.5345
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "spelling": {
+     "auc": 0.9513,
+     "perm_min": 0.36965,
+     "perm_max": 0.6427,
+     "random_max": 0.6625,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.9513,
+      "case_nom_acc": 0.6009,
+      "case_nom_gen": 0.4566
+     },
+     "closest_other": "case_nom_acc"
+    }
+   }
+  },
+  {
+   "lang": "grc",
+   "join": "case_nom_acc",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    4975,
+    5043
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.6061,
+     "perm_min": 0.3935,
+     "perm_max": 0.5887,
+     "random_max": 0.6387,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.5327,
+      "case_nom_acc": 0.6061,
+      "case_nom_gen": 0.5412
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "hole": {
+     "auc": 0.6498,
+     "perm_min": 0.3886,
+     "perm_max": 0.625,
+     "random_max": 0.6185,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.4469,
+      "case_nom_acc": 0.6498,
+      "case_nom_gen": 0.5413
+     },
+     "closest_other": "case_nom_gen"
+    },
+    "spelling": {
+     "auc": 0.9838,
+     "perm_min": 0.3306,
+     "perm_max": 0.6508,
+     "random_max": 0.7649,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.5061,
+      "case_nom_acc": 0.9838,
+      "case_nom_gen": 0.7457
+     },
+     "closest_other": "case_nom_gen"
+    }
+   }
+  },
+  {
+   "lang": "grc",
+   "join": "case_nom_gen",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    4706,
+    4733
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.6546,
+     "perm_min": 0.4123,
+     "perm_max": 0.6054,
+     "random_max": 0.6529,
+     "pass": true,
+     "opposite": false,
+     "verdict": "smells of something else",
+     "scores": {
+      "number_noun": 0.4702,
+      "case_nom_acc": 0.6817,
+      "case_nom_gen": 0.6546
+     },
+     "closest_other": "case_nom_acc"
+    },
+    "hole": {
+     "auc": 0.5156,
+     "perm_min": 0.3975,
+     "perm_max": 0.6129,
+     "random_max": 0.5871,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.5155,
+      "case_nom_acc": 0.5605,
+      "case_nom_gen": 0.5156
+     },
+     "closest_other": "case_nom_acc"
+    },
+    "spelling": {
+     "auc": 0.9032,
+     "perm_min": 0.37,
+     "perm_max": 0.65205,
+     "random_max": 0.7512,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.32365,
+      "case_nom_acc": 0.8905,
+      "case_nom_gen": 0.9032
+     },
+     "closest_other": "case_nom_acc"
+    }
+   }
+  },
+  {
+   "lang": "ara",
+   "join": "number_noun",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    1546,
+    1622
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.8048,
+     "perm_min": 0.395,
+     "perm_max": 0.61895,
+     "random_max": 0.6973,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.8048,
+      "definite_def_ind": 0.4731
+     },
+     "closest_other": "definite_def_ind"
+    },
+    "hole": {
+     "auc": 0.556,
+     "perm_min": 0.406,
+     "perm_max": 0.5949,
+     "random_max": 0.6456,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.556,
+      "definite_def_ind": 0.5077
+     },
+     "closest_other": "definite_def_ind"
+    },
+    "spelling": {
+     "auc": 0.7125,
+     "perm_min": 0.4014,
+     "perm_max": 0.60025,
+     "random_max": 0.6582,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.7125,
+      "definite_def_ind": 0.5446
+     },
+     "closest_other": "definite_def_ind"
+    }
+   }
+  },
+  {
+   "lang": "ara",
+   "join": "definite_def_ind",
+   "n_ud": 100,
+   "n_unimorph": 100,
+   "dictionary_agree": [
+    840,
+    840
+   ],
+   "readings": {
+    "ablation": {
+     "auc": 0.7002,
+     "perm_min": 0.3963,
+     "perm_max": 0.6029,
+     "random_max": 0.6759,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.5104,
+      "definite_def_ind": 0.7002
+     },
+     "closest_other": "number_noun"
+    },
+    "hole": {
+     "auc": 0.4676,
+     "perm_min": 0.3895,
+     "perm_max": 0.605,
+     "random_max": 0.6491,
+     "pass": false,
+     "opposite": false,
+     "verdict": "no smell",
+     "scores": {
+      "number_noun": 0.5519,
+      "definite_def_ind": 0.4676
+     },
+     "closest_other": "number_noun"
+    },
+    "spelling": {
+     "auc": 0.9956,
+     "perm_min": 0.36315,
+     "perm_max": 0.6471,
+     "random_max": 0.8123,
+     "pass": true,
+     "opposite": false,
+     "verdict": "holds",
+     "scores": {
+      "number_noun": 0.4857,
+      "definite_def_ind": 0.9956
+     },
+     "closest_other": "number_noun"
+    }
+   }
+  },
+  {
+   "lang": "fas",
+   "join": "number_verb",
+   "n_ud": 100,
+   "n_unimorph": 2,
+   "dictionary_agree": [
+    854,
+    856
+   ],
+   "readings": {
+    "ablation": {
+     "verdict": "unreached"
+    },
+    "hole": {
+     "verdict": "unreached"
+    },
+    "spelling": {
+     "verdict": "unreached"
+    }
+   }
+  },
+  {
+   "lang": "fas",
+   "join": "person_3_1",
+   "n_ud": 100,
+   "n_unimorph": 6,
+   "dictionary_agree": [
+    786,
+    786
+   ],
+   "readings": {
+    "ablation": {
+     "verdict": "unreached"
+    },
+    "hole": {
+     "verdict": "unreached"
+    },
+    "spelling": {
+     "verdict": "unreached"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,243 @@
+{
+ "code_commit": "424701c469ab894b2f149f08cf2c5d1ae6f86376",
+ "code_dirty": false,
+ "model": "bge-m3",
+ "languages": {
+  "Indonesian": {
+   "pairs": 320,
+   "treebanks": [
+    [
+     "Indonesian-GSD",
+     254
+    ],
+    [
+     "Indonesian-PUD",
+     66
+    ]
+   ],
+   "verdict": "replicates",
+   "tests": {
+    "H1 second clause wears it": {
+     "predicted": "up",
+     "mean": 0.0145,
+     "interval": [
+      0.0116,
+      0.0176
+     ],
+     "pairsInPredictedDirectionPct": 69.4,
+     "outcome": "held"
+    },
+    "H2 second clause wears it, moved to front": {
+     "predicted": "up",
+     "mean": 0.0255,
+     "interval": [
+      0.0227,
+      0.0283
+     ],
+     "pairsInPredictedDirectionPct": 85.3,
+     "outcome": "held"
+    },
+    "H3 first clause wears it": {
+     "predicted": "down",
+     "mean": -0.0186,
+     "interval": [
+      -0.0214,
+      -0.0158
+     ],
+     "pairsInPredictedDirectionPct": 75.3,
+     "outcome": "held"
+    }
+   },
+   "weightOnA": {
+    "mid:dan": 0.56,
+    "frontB:dan": 0.529,
+    "frontA:dan": 0.53,
+    "mid:karena": 0.571,
+    "frontB:karena": 0.545,
+    "frontA:karena": 0.524,
+    "mid:meskipun": 0.583,
+    "frontB:meskipun": 0.569,
+    "frontA:meskipun": 0.5,
+    "mid:ketika": 0.571,
+    "frontB:ketika": 0.55,
+    "frontA:ketika": 0.515,
+    "mid:jika": 0.573,
+    "frontB:jika": 0.554,
+    "frontA:jika": 0.507
+   }
+  },
+  "Persian": {
+   "pairs": 400,
+   "treebanks": [
+    [
+     "Persian-Seraji",
+     493
+    ]
+   ],
+   "verdict": "replicates",
+   "tests": {
+    "H1 second clause wears it": {
+     "predicted": "up",
+     "mean": 0.0048,
+     "interval": [
+      0.0008,
+      0.0087
+     ],
+     "pairsInPredictedDirectionPct": 57.0,
+     "outcome": "held"
+    },
+    "H2 second clause wears it, moved to front": {
+     "predicted": "up",
+     "mean": 0.0273,
+     "interval": [
+      0.0236,
+      0.0309
+     ],
+     "pairsInPredictedDirectionPct": 76.5,
+     "outcome": "held"
+    },
+    "H3 first clause wears it": {
+     "predicted": "down",
+     "mean": -0.0185,
+     "interval": [
+      -0.0219,
+      -0.0153
+     ],
+     "pairsInPredictedDirectionPct": 71.2,
+     "outcome": "held"
+    }
+   },
+   "weightOnA": {
+    "mid:و": 0.582,
+    "frontB:و": 0.517,
+    "frontA:و": 0.534,
+    "mid:چون": 0.579,
+    "frontB:چون": 0.528,
+    "frontA:چون": 0.525,
+    "mid:اگرچه": 0.596,
+    "frontB:اگرچه": 0.551,
+    "frontA:اگرچه": 0.506,
+    "mid:وقتی": 0.58,
+    "frontB:وقتی": 0.548,
+    "frontA:وقتی": 0.516,
+    "mid:اگر": 0.591,
+    "frontB:اگر": 0.55,
+    "frontA:اگر": 0.513
+   }
+  },
+  "Chinese": {
+   "pairs": 153,
+   "treebanks": [
+    [
+     "Chinese-GSD",
+     152
+    ],
+    [
+     "Chinese-PUD",
+     1
+    ]
+   ],
+   "verdict": "partial",
+   "tests": {
+    "H1 second clause wears it": {
+     "predicted": "up",
+     "mean": 0.0015,
+     "interval": [
+      -0.0023,
+      0.0055
+     ],
+     "pairsInPredictedDirectionPct": 51.0,
+     "outcome": "not shown"
+    },
+    "H2 second clause wears it, moved to front": {
+     "predicted": "up",
+     "mean": 0.0543,
+     "interval": [
+      0.0477,
+      0.0612
+     ],
+     "pairsInPredictedDirectionPct": 88.2,
+     "outcome": "held"
+    },
+    "H3 first clause wears it": {
+     "predicted": "down",
+     "mean": -0.0301,
+     "interval": [
+      -0.0359,
+      -0.0243
+     ],
+     "pairsInPredictedDirectionPct": 80.4,
+     "outcome": "held"
+    },
+    "H4 both marked (secondary)": {
+     "predicted": "down",
+     "mean": -0.0599,
+     "interval": [
+      -0.0647,
+      -0.0551
+     ],
+     "pairsInPredictedDirectionPct": 97.4,
+     "outcome": "held"
+    }
+   },
+   "weightOnA": {
+    "mid:而且": 0.618,
+    "frontB:而且": 0.529,
+    "frontA:而且": 0.556,
+    "mid:因為": 0.613,
+    "frontB:因為": 0.563,
+    "frontA:因為": 0.533,
+    "mid:雖然": 0.633,
+    "frontB:雖然": 0.598,
+    "frontA:雖然": 0.522,
+    "mid:如果": 0.613,
+    "frontB:如果": 0.59,
+    "frontA:如果": 0.521,
+    "both:so": 0.513,
+    "both:and": 0.573
+   }
+  },
+  "Turkish": {
+   "pairs": 400,
+   "treebanks": [
+    [
+     "Turkish-BOUN",
+     127
+    ],
+    [
+     "Turkish-Kenet",
+     402
+    ]
+   ],
+   "verdict": "partial",
+   "tests": {
+    "T1 subordinating suffixes": {
+     "predicted": "down",
+     "mean": -0.0047,
+     "interval": [
+      -0.0081,
+      -0.0015
+     ],
+     "pairsInPredictedDirectionPct": 54.2,
+     "outcome": "held"
+    },
+    "T2 -sA, same length": {
+     "predicted": "down",
+     "mean": -0.0004,
+     "interval": [
+      -0.0045,
+      0.0037
+     ],
+     "pairsInPredictedDirectionPct": 52.8,
+     "outcome": "not shown"
+    }
+   },
+   "weightOnA": {
+    "Ip": 0.437,
+    "IncA": 0.426,
+    "sA": 0.437,
+    "AlI": 0.435
+   }
+  }
+ }
+}

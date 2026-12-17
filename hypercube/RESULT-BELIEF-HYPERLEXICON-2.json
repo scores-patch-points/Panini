@@ -1,0 +1,346 @@
+{
+ "split": "test (planted: fresh; verses: REUSED text, unseen by this comparison)",
+ "code_commit": "3098d34c0a896392f04fed7d532e90ebc0306a78",
+ "code_dirty": false,
+ "seconds": 34,
+ "summary": {
+  "same meaning": {
+   "A": {
+    "n": 600,
+    "same": 1.2,
+    "differs": 98.8,
+    "unsure": 0,
+    "saidBecause": {
+     "who": 590,
+     "modal": 172,
+     "not": 43,
+     "number": 32
+    }
+   },
+   "B": {
+    "n": 600,
+    "same": 1.2,
+    "differs": 34,
+    "unsure": 64.8,
+    "saidBecause": {
+     "who": 147,
+     "modal": 44,
+     "not": 43,
+     "number": 1
+    }
+   },
+   "C": {
+    "n": 600,
+    "same": 1.5,
+    "differs": 38.5,
+    "unsure": 60,
+    "saidBecause": {
+     "who": 175,
+     "modal": 44,
+     "not": 43,
+     "number": 1
+    }
+   },
+   "D": {
+    "n": 600,
+    "same": 1.7,
+    "differs": 32.7,
+    "unsure": 65.7,
+    "saidBecause": {
+     "who": 137,
+     "modal": 44,
+     "not": 43,
+     "number": 1
+    }
+   },
+   "E": {
+    "n": 600,
+    "same": 1.5,
+    "differs": 34,
+    "unsure": 64.5,
+    "saidBecause": {
+     "who": 138,
+     "modal": 44,
+     "not": 57,
+     "number": 1
+    }
+   }
+  },
+  "unrelated": {
+   "A": {
+    "n": 300,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "saidBecause": {
+     "modal": 153,
+     "who": 300,
+     "not": 98,
+     "number": 20
+    }
+   },
+   "B": {
+    "n": 300,
+    "same": 0,
+    "differs": 47,
+    "unsure": 53,
+    "saidBecause": {
+     "not": 98,
+     "modal": 21,
+     "who": 46
+    }
+   },
+   "C": {
+    "n": 300,
+    "same": 0,
+    "differs": 54.3,
+    "unsure": 45.7,
+    "saidBecause": {
+     "who": 86,
+     "not": 98,
+     "modal": 21
+    }
+   },
+   "D": {
+    "n": 300,
+    "same": 0,
+    "differs": 46.7,
+    "unsure": 53.3,
+    "saidBecause": {
+     "not": 98,
+     "modal": 21,
+     "who": 43
+    }
+   },
+   "E": {
+    "n": 300,
+    "same": 0,
+    "differs": 48,
+    "unsure": 52,
+    "saidBecause": {
+     "not": 103,
+     "modal": 21,
+     "who": 43
+    }
+   }
+  },
+  "not": {
+   "A": {
+    "n": 150,
+    "same": 6,
+    "differs": 94,
+    "unsure": 0,
+    "namedRight": 92,
+    "saidBecause": {
+     "not": 138,
+     "who": 29,
+     "modal": 1
+    }
+   },
+   "B": {
+    "n": 150,
+    "same": 6.7,
+    "differs": 92,
+    "unsure": 1.3,
+    "namedRight": 92,
+    "saidBecause": {
+     "not": 138,
+     "who": 7
+    }
+   },
+   "C": {
+    "n": 150,
+    "same": 6.7,
+    "differs": 92,
+    "unsure": 1.3,
+    "namedRight": 92,
+    "saidBecause": {
+     "not": 138,
+     "who": 8
+    }
+   },
+   "D": {
+    "n": 150,
+    "same": 6.7,
+    "differs": 92,
+    "unsure": 1.3,
+    "namedRight": 92,
+    "saidBecause": {
+     "not": 138,
+     "who": 7
+    }
+   },
+   "E": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "not": 150,
+     "who": 11
+    }
+   }
+  },
+  "who": {
+   "A": {
+    "n": 150,
+    "same": 2.7,
+    "differs": 97.3,
+    "unsure": 0,
+    "namedRight": 97.3,
+    "saidBecause": {
+     "who": 146
+    }
+   },
+   "B": {
+    "n": 150,
+    "same": 8.7,
+    "differs": 74,
+    "unsure": 17.3,
+    "namedRight": 74,
+    "saidBecause": {
+     "who": 111
+    }
+   },
+   "C": {
+    "n": 150,
+    "same": 11.3,
+    "differs": 72.7,
+    "unsure": 16,
+    "namedRight": 72.7,
+    "saidBecause": {
+     "who": 109
+    }
+   },
+   "D": {
+    "n": 150,
+    "same": 11.3,
+    "differs": 72,
+    "unsure": 16.7,
+    "namedRight": 72,
+    "saidBecause": {
+     "who": 108
+    }
+   },
+   "E": {
+    "n": 150,
+    "same": 0,
+    "differs": 80.7,
+    "unsure": 19.3,
+    "namedRight": 80.7,
+    "saidBecause": {
+     "who": 121
+    }
+   }
+  },
+  "number": {
+   "A": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 150,
+     "who": 15
+    }
+   },
+   "B": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 150
+    }
+   },
+   "C": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 150
+    }
+   },
+   "D": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 150
+    }
+   },
+   "E": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 100,
+    "saidBecause": {
+     "number": 150
+    }
+   }
+  },
+  "modal": {
+   "A": {
+    "n": 150,
+    "same": 0,
+    "differs": 100,
+    "unsure": 0,
+    "namedRight": 99.3,
+    "saidBecause": {
+     "modal": 149,
+     "who": 7,
+     "number": 2
+    }
+   },
+   "B": {
+    "n": 150,
+    "same": 0,
+    "differs": 99.3,
+    "unsure": 0.7,
+    "namedRight": 99.3,
+    "saidBecause": {
+     "modal": 149
+    }
+   },
+   "C": {
+    "n": 150,
+    "same": 0,
+    "differs": 99.3,
+    "unsure": 0.7,
+    "namedRight": 99.3,
+    "saidBecause": {
+     "modal": 149
+    }
+   },
+   "D": {
+    "n": 150,
+    "same": 0,
+    "differs": 99.3,
+    "unsure": 0.7,
+    "namedRight": 99.3,
+    "saidBecause": {
+     "modal": 149
+    }
+   },
+   "E": {
+    "n": 150,
+    "same": 0,
+    "differs": 99.3,
+    "unsure": 0.7,
+    "namedRight": 99.3,
+    "saidBecause": {
+     "modal": 149,
+     "who": 1
+    }
+   }
+  }
+ }
+}

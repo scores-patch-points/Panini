@@ -1,0 +1,86 @@
+{
+ "split": "held-out",
+ "code_commit": "19e12f2f61e49d6b251bb2af590c832c3eb823ad",
+ "code_dirty": false,
+ "files": {
+  "sahih": "a1778a1a56695d9b59ae910809ec46d9f4a55f05961de51cd56e6ebcf9040883",
+  "pickthall": "4aabbfa9d96796f5a6b0217d2c39dce1a3084f772bf6f2650e37082a774e3cc7",
+  "yusufali": "2a8198755e8ae9be39e9bb2d81824d347edcaf23b36d50ce380f6f128c486759"
+ },
+ "indexSize": 1500,
+ "lines": {
+  "claim": 0.43247004465261846,
+  "spell": 0.5568582026682041,
+  "emb": 0.9290182527578406
+ },
+ "summary": {
+  "pickthall": {
+   "n": 300,
+   "alone": {
+    "claim": {
+     "first": 84,
+     "topFive": 94
+    },
+    "spelling": {
+     "first": 80,
+     "topFive": 93
+    },
+    "embedder": {
+     "first": 93,
+     "topFive": 98
+    }
+   },
+   "cascade": {
+    "right": 32,
+    "wrong": 1,
+    "nothing": 67,
+    "answeredBy": {
+     "claim": 48,
+     "spelling": 14,
+     "embedder": 38,
+     "nothing": 200
+    }
+   },
+   "claimRightButSaidDiffers": {
+    "n": 46,
+    "pct": 96
+   }
+  },
+  "yusufali": {
+   "n": 300,
+   "alone": {
+    "claim": {
+     "first": 85,
+     "topFive": 94
+    },
+    "spelling": {
+     "first": 85,
+     "topFive": 92
+    },
+    "embedder": {
+     "first": 94,
+     "topFive": 100
+    }
+   },
+   "cascade": {
+    "right": 26,
+    "wrong": 0,
+    "nothing": 74,
+    "answeredBy": {
+     "claim": 46,
+     "spelling": 5,
+     "embedder": 26,
+     "nothing": 223
+    }
+   },
+   "claimRightButSaidDiffers": {
+    "n": 46,
+    "pct": 93
+   }
+  },
+  "unseen": {
+   "n": 300,
+   "falselyFound": 1
+  }
+ }
+}

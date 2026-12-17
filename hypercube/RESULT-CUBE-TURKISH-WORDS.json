@@ -1,0 +1,71 @@
+{
+ "code_commit": "c2c789032c936ebf94a9e26cf409c29c153f488d",
+ "code_dirty": false,
+ "model": "bge-m3",
+ "languages": {
+  "TurkishWords": {
+   "pairs": 231,
+   "treebanks": [
+    [
+     "Turkish-BOUN",
+     86
+    ],
+    [
+     "Turkish-Kenet",
+     121
+    ],
+    [
+     "Turkish-PUD",
+     24
+    ]
+   ],
+   "verdict": "does not replicate",
+   "tests": {
+    "H1 second clause wears it": {
+     "predicted": "up",
+     "mean": -0.0079,
+     "interval": [
+      -0.0134,
+      -0.0027
+     ],
+     "pairsInPredictedDirectionPct": 43.3,
+     "outcome": "reversed"
+    },
+    "H2 second clause wears it, moved to front": {
+     "predicted": "up",
+     "mean": -0.0011,
+     "interval": [
+      -0.005,
+      0.0027
+     ],
+     "pairsInPredictedDirectionPct": 47.6,
+     "outcome": "not shown"
+    },
+    "H3 first clause wears it": {
+     "predicted": "down",
+     "mean": -0.0008,
+     "interval": [
+      -0.0043,
+      0.003
+     ],
+     "pairsInPredictedDirectionPct": 51.9,
+     "outcome": "not shown"
+    }
+   },
+   "weightOnA": {
+    "mid:ve": 0.549,
+    "frontB:ve": 0.527,
+    "frontA:ve": 0.532,
+    "mid:eğer": 0.554,
+    "frontB:eğer": 0.543,
+    "frontA:eğer": 0.515,
+    "mid:madem": 0.53,
+    "frontB:madem": 0.521,
+    "frontA:madem": 0.535,
+    "mid:gerçi": 0.539,
+    "frontB:gerçi": 0.514,
+    "frontA:gerçi": 0.542
+   }
+  }
+ }
+}
