@@ -1,0 +1,185 @@
+// How many questions is a sentence, and which of them wait on which. Written before voids-of.js. The rows are UD (most are what the shipped codecs print for the sentence, trimmed); nothing here needs a codec.
+// The unit is the VOID, not the clause: a conjunct with its own asking word opens another; a conjunct without one is another condition on the same void; a clause underneath is within it.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { voidsOf } from "../adapters/text/voids-of.js";
+
+const rows = (spec) => spec.trim().split("\n").map((l) => { const [id, form, lemma, upos, head, deprel, feats] = l.trim().split(/\s+/); return { id: Number(id), form, lemma, upos, head: Number(head), deprel, feats }; });
+const M = "Gender=Masc|Number=Sing", F = "Gender=Fem|Number=Sing";
+
+const CASES = {
+  "pl two questions, nothing shared": [`
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 napisał napisać VERB 0 root ${M}
+    3 Hamleta Hamlet PROPN 2 obj ${M}
+    4 i i CCONJ 6 cc _
+    5 kto kto PRON 6 nsubj PronType=Int|${M}
+    6 namalował namalować VERB 2 conj ${M}
+    7 Guernikę Guernica PROPN 6 obj ${F}
+    8 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: null }]],
+  "it two questions, nothing shared": [`
+    1 Chi chi PRON 3 nsubj PronType=Int
+    2 ha avere AUX 3 aux _
+    3 scritto scrivere VERB 0 root ${M}
+    4 Pinocchio Pinocchio PROPN 3 obj _
+    5 e e CCONJ 8 cc _
+    6 chi chi PRON 8 nsubj PronType=Int
+    7 ha avere AUX 8 aux _
+    8 dipinto dipingere VERB 3 conj ${M}
+    9 Guernica Guernica PROPN 8 obj _
+   10 ? ? PUNCT 3 punct _`, [{ waits: null }, { waits: null }]],
+  "en two questions, the parser calls Who relative": [`
+    1 Who who PRON 2 nsubj PronType=Rel
+    2 wrote write VERB 0 root _
+    3 Hamlet Hamlet PROPN 2 obj _
+    4 and and CCONJ 6 cc _
+    5 who who PRON 6 nsubj PronType=Rel
+    6 painted paint VERB 2 conj _
+    7 Guernica Guernica PROPN 6 obj _
+    8 ? ? PUNCT 2 punct _`, [{ waits: null }, { waits: null }]],
+  "pl pro-drop second question, masculine: waits on who": [`
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 odkrył odkryć VERB 0 root ${M}
+    3 penicylinę penicylina NOUN 2 obj ${F}
+    4 i i CCONJ 6 cc _
+    5 kiedy kiedy ADV 6 advmod PronType=Int
+    6 umarł umrzeć VERB 2 conj ${M}
+    7 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: 0 }]],
+  "pl same first half, feminine: about the penicillin, does not wait": [`
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 odkrył odkryć VERB 0 root ${M}
+    3 penicylinę penicylina NOUN 2 obj ${F}
+    4 i i CCONJ 7 cc _
+    5 kiedy kiedy ADV 7 advmod PronType=Int
+    6 została zostać AUX 7 aux ${F}
+    7 zatwierdzona zatwierdzić ADJ 2 conj ${F}|VerbForm=Part
+    8 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: null, about: "penicylina" }]],
+  "pl same first half, its own subject: nothing shared": [`
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 odkrył odkryć VERB 0 root ${M}
+    3 penicylinę penicylina NOUN 2 obj ${F}
+    4 i i CCONJ 6 cc _
+    5 kiedy kiedy ADV 6 advmod PronType=Int
+    6 zaczęła zacząć VERB 2 conj ${F}
+    7 się się PRON 6 expl _
+    8 wojna wojna NOUN 6 nsubj ${F}
+    9 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: null }]],
+  "pro-drop with no agreement to go on: unresolved, never assumed": [`
+    1 Kto kto PRON 2 nsubj PronType=Int
+    2 odkrył odkryć VERB 0 root _
+    3 penicylinę penicylina NOUN 2 obj _
+    4 i i CCONJ 6 cc _
+    5 kiedy kiedy ADV 6 advmod PronType=Int
+    6 umarł umrzeć VERB 2 conj _
+    7 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: null, unresolved: true }]],
+  "en he: waits on who": [`
+    1 Who who PRON 2 nsubj PronType=Rel
+    2 discovered discover VERB 0 root _
+    3 penicillin penicillin NOUN 2 obj Number=Sing
+    4 and and CCONJ 8 cc _
+    5 when when ADV 8 advmod PronType=Int
+    6 did do AUX 8 aux _
+    7 he he PRON 8 nsubj Gender=Masc|Number=Sing|PronType=Prs
+    8 die die VERB 2 conj _
+    9 ? ? PUNCT 2 punct _`, [{ waits: null }, { waits: 0 }]],
+  "en it: about the penicillin": [`
+    1 Who who PRON 2 nsubj PronType=Rel
+    2 discovered discover VERB 0 root _
+    3 penicillin penicillin NOUN 2 obj Number=Sing
+    4 and and CCONJ 8 cc _
+    5 when when ADV 8 advmod PronType=Int
+    6 was be AUX 8 aux:pass _
+    7 it it PRON 8 nsubj:pass Gender=Neut|Number=Sing|PronType=Prs
+    8 approved approve VERB 2 conj _
+    9 ? ? PUNCT 2 punct _`, [{ waits: null }, { waits: null, about: "penicillin" }]],
+  "pl one asking word over two clauses: one question, two conditions": [`
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 namalował namalować VERB 0 root ${M}
+    3 słoneczniki słonecznik NOUN 2 obj _
+    4 i i CCONJ 5 cc _
+    5 odciął odciąć VERB 2 conj ${M}
+    6 sobie siebie PRON 5 expl PronType=Prs|Reflex=Yes
+    7 ucho ucho NOUN 5 obj Gender=Neut|Number=Sing
+    8 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null, clauses: 2 }]],
+  "en one asking word over two clauses": [`
+    1 Who who PRON 2 nsubj PronType=Rel
+    2 painted paint VERB 0 root _
+    3 the the DET 4 det _
+    4 sunflowers sunflower NOUN 2 obj _
+    5 and and CCONJ 6 cc _
+    6 cut cut VERB 2 conj _
+    7 off off ADP 6 compound:prt _
+    8 his his PRON 9 nmod:poss PronType=Prs
+    9 ear ear NOUN 6 obj _
+   10 ? ? PUNCT 2 punct _`, [{ waits: null, clauses: 2 }]],
+  "it one asking word over two clauses": [`
+    1 Chi chi PRON 3 nsubj PronType=Int
+    2 ha avere AUX 3 aux _
+    3 dipinto dipingere VERB 0 root ${M}
+    4 i il DET 5 det _
+    5 girasoli girasole NOUN 3 obj _
+    6 e e CCONJ 9 cc _
+    7 si si PRON 9 expl PronType=Prs|Reflex=Yes
+    8 è essere AUX 9 aux _
+    9 tagliato tagliare VERB 3 conj ${M}
+   10 un uno DET 11 det _
+   11 orecchio orecchio NOUN 9 obj _
+   12 ? ? PUNCT 3 punct _`, [{ waits: null, clauses: 2 }]],
+  "pl a relative clause under the question: one question": [`
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 napisał napisać VERB 0 root ${M}
+    3 książkę książka NOUN 2 obj ${F}
+    4 , , PUNCT 6 punct _
+    5 która który DET 6 nsubj PronType=Rel|${F}
+    6 opowiada opowiadać VERB 3 acl _
+    7 o o ADP 8 case _
+    8 wielorybie wieloryb NOUN 6 obl _
+    9 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null, clauses: 1 }]],
+  "en a relative clause under the question": [`
+    1 Who who PRON 2 nsubj PronType=Rel
+    2 wrote write VERB 0 root _
+    3 the the DET 4 det _
+    4 book book NOUN 2 obj _
+    5 that that PRON 6 nsubj PronType=Rel
+    6 concerns concern VERB 4 acl:relcl _
+    7 whales whale NOUN 6 obj _
+    8 ? ? PUNCT 2 punct _`, [{ waits: null, clauses: 1 }]],
+  "it a relative clause under the question": [`
+    1 Chi chi PRON 3 nsubj PronType=Int
+    2 ha avere AUX 3 aux _
+    3 scritto scrivere VERB 0 root _
+    4 il il DET 5 det _
+    5 libro libro NOUN 3 obj _
+    6 che che PRON 7 nsubj PronType=Rel
+    7 parla parlare VERB 5 acl:relcl _
+    8 di di ADP 9 case _
+    9 balene balena NOUN 7 obl _
+   10 ? ? PUNCT 3 punct _`, [{ waits: null, clauses: 1 }]],
+  "a sentence that asks nothing": [`
+    1 My my PRON 2 nmod:poss PronType=Prs
+    2 socks sock NOUN 4 nsubj _
+    3 are be AUX 4 cop _
+    4 wet wet ADJ 0 root _
+    5 . . PUNCT 4 punct _`, []],
+  "a statement with a relative pronoun is not a question": [`
+    1 She she PRON 2 nsubj PronType=Prs
+    2 wrote write VERB 0 root _
+    3 the the DET 4 det _
+    4 book book NOUN 2 obj _
+    5 that that PRON 6 nsubj PronType=Rel
+    6 won win VERB 4 acl:relcl _
+    7 . . PUNCT 2 punct _`, []],
+};
+
+for (const [name, [spec, want]] of Object.entries(CASES)) {
+  test(name, () => {
+    const got = voidsOf(rows(spec)).voids;
+    assert.equal(got.length, want.length, "how many questions");
+    want.forEach((w, i) => {
+      assert.equal(got[i].waits, w.waits, `what question ${i + 1} waits on`);
+      assert.equal(!!got[i].unresolved, !!w.unresolved, `whether question ${i + 1} has a referent nobody settled`);
+      if (w.about !== undefined) assert.equal(got[i].about, w.about);
+      if (w.clauses !== undefined) assert.equal(got[i].clauses.length, w.clauses);
+    });
+  });
+}
