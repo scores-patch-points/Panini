@@ -27,3 +27,7 @@ Share called *same*, *differs*, *unsure*; and the mean share of the first senten
 - H2. On same-meaning verses, G matches a larger share of words than F, and the gain is larger than G's gain on unrelated pairs.
 - H3. On same-meaning verses, G says *same* more often than F.
 - H4. G calls no more than 2% of one-word-changed verses *same*, and no more than 1% of any planted kind or of unrelated pairs.
+
+## Amendment, same day, before the test half was read
+
+Run on the even (learning) surahs, the line as written came out at 23 verses and left 2 pairs: a few very common lemmas co-occur with everything, and they set the maximum of a raw-count null. The learning statistic is changed to one that accounts for how common each lemma is: a pair's score is the log-likelihood ratio (G squared) of its co-occurrence among the leftover sets, counted only for pairs witnessed by at least two verses and occurring more often than independence predicts, and the line is the largest score any pair reaches in the same 20 shuffled runs. Nothing else is changed.
