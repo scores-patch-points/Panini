@@ -6,6 +6,7 @@
 // 4 passes, L2 1e-4, a fixed shuffle seed.
 import fs from "node:fs"; import path from "node:path";
 import { goldDocs, goldOfMentions } from "./gold-layer.mjs";
+import { classClues } from "./candidate-class.mjs";
 
 const featsOf = (f) => Object.fromEntries(String(f ?? "").split("|").filter((x) => x.includes("=")).map((x) => x.split("=")));
 const bucket = (d) => (d <= 0 ? "0" : d === 1 ? "1" : d <= 3 ? "2-3" : "4+");
@@ -13,7 +14,7 @@ const overlap = (x, y) => String(x).split(",").some((v) => String(y).split(",").
 const add = (m, k) => m.set(k, (m.get(k) ?? 0) + 1);
 
 /** habit({ mentionsOf, differenceOf, beingsOf }) → { trainLayers, describe, learn, reachOf } — the organs of khora and Penelope are handed in */
-export function habit({ mentionsOf, differenceOf, beingsOf, karakaRows, floorsOf, partyOf, accessOf, stem }) {
+export function habit({ mentionsOf, differenceOf, beingsOf, karakaRows, floorsOf, partyOf, accessOf, stem, nounClass = null }) {
   // the kāraka reading of each sentence (the existing reader's labels), once
   const labelled = new WeakMap(), kRows = (s) => labelled.get(s.rows) ?? labelled.set(s.rows, karakaRows(s.rows, { stem })).get(s.rows);
   /** roles: "karaka" names each mention's role by its kāraka label, "ud" by the parser's relation. frames: a predication that takes a clause of
@@ -141,6 +142,7 @@ export function habit({ mentionsOf, differenceOf, beingsOf, karakaRows, floorsOf
     out.push(`d${bucket(d)}`, `d${bucket(d)} ${a.cls}<${b.cls}`, `n${Math.min(nth, 6)}`, b.order === a.order && b.row > a.row ? "after" : "before");
     for (const k of ["number", "gender", "person"]) out.push(`${k}:${!a[k] || !b[k] ? "unmarked" : overlap(a[k], b[k]) ? "same" : "differ"} ${a.cls}`);
     if (differenceOf(a, b, null)) out.push("witnessed difference");
+    out.push(...classClues(a, b, nounClass));
     out.push(`k ${a.role}<${b.role}`, `k ${a.type} ${a.role}<${b.role} d${bucket(d)}`, `k ${a.cas}<${b.cas} d${bucket(d)}`, isDoer(b) ? `doer#${Math.min(subj, 4)}` : "not doer");
     let p;
     if (d !== 0) p = `${a.clauses.slice(0, 2).join(">")}|${b.clauses.slice(0, 2).join(">")}`;
@@ -180,7 +182,7 @@ export function habit({ mentionsOf, differenceOf, beingsOf, karakaRows, floorsOf
   /** learn({ train, reach, offersOf, newChoice, beings }) → score(a, cands) → { logs, none } */
   function learn({ train, reach, offersOf, newChoice, beings, who = "third", speech = false, roles = "karaka", floors = null, minds = false, extra = null }) {
     // extra: another reading's say, as clues: { prepare(L, mentions) → context, clues(context, a, candidate) → [string], fresh(context, a, candidates) → [string] }
-    const o_ = { beings, who, speech, minds };
+    const o_ = { beings, who, speech, minds, classed: !!nounClass };
     const K = { roleOf: new Map(), pairOf: new Map(), headOf: new Map(), pairs: 0 };
     for (const { L } of train) for (const s of L.sentences) for (const r of s.rows) if (r.upos === "NOUN" || r.upos === "PROPN") { const v = s.rows.find((x) => x.id === r.head); if (!v) continue; const rel = r.deprel.split(":")[0]; add(K.roleOf, `${rel} ${v.lemma}`); add(K.headOf, r.lemma); add(K.pairOf, `${r.lemma} ${rel} ${v.lemma}`); K.pairs++; }
     const ids = new Map(), id = (s) => { let i = ids.get(s); if (i === undefined) ids.set(s, (i = ids.size)); return i; };
@@ -232,6 +234,7 @@ export function habit({ mentionsOf, differenceOf, beingsOf, karakaRows, floorsOf
   }
   /** load(saved, extra) → the score, from what score.saved() gave */
   const table = (x) => (Array.isArray(x) ? new Map(x) : x); // saved pairs, or a table looked up on demand (habit-index.mjs)
-  const load = (s, extra = null) => scorer({ ...s, K: { roleOf: table(s.K.roleOf), pairOf: table(s.K.pairOf), headOf: table(s.K.headOf), pairs: s.K.pairs }, weights: table(s.weights) }, extra);
+  const load = (s, extra = null) => { if (!!s.o?.classed !== !!nounClass) throw new Error(`this habit was learned ${s.o?.classed ? "with" : "without"} the candidate-class clue and is read ${nounClass ? "with" : "without"} it: hand the same prior in (a habit is not read under a different clue set)`); return loadHabit(s, extra); };
+  const loadHabit = (s, extra = null) => scorer({ ...s, K: { roleOf: table(s.K.roleOf), pairOf: table(s.K.pairOf), headOf: table(s.K.headOf), pairs: s.K.pairs }, weights: table(s.weights) }, extra);
   return { describe, trainLayers, reachOf, learn, load, opensOf };
 }
