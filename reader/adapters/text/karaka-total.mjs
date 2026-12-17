@@ -277,6 +277,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   const passiveAny = (id) => childrenOf(id).some((c) => /:pass$/.test(String(c.deprel))) || attr(byId.get(id)?.feats, "Voice") === "Pass"; // regex-ok: a UD relation subtype
   const wh = whSlots === undefined ? whSlotsFor(stem) : whSlots;   // the language's question words by the slot they ask for (Panini ud-whslots-<code>); none: the old label stands
 
+  // a sort the table leaves as "manner|degree" is settled by what the word stands on: a verb is asked its manner, an adjective or an adverb its degree, anything else is left open
+  const sortOf = (r, sort) => (sort === "manner|degree" ? ({ VERB: "manner", ADJ: "degree", ADV: "degree" })[byId.get(r.head)?.upos] ?? null : sort ?? null);
+
   // the marker phrases on a row: each case/mark child with its fixed children, in surface order
   const markersOf = (r) => {
     const out = [];
@@ -320,7 +323,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     // 2. voice
     if ((b === "nsubj" || b === "csubj") && passive(r.head)) return { panini: "karman", via: "voice:passive-subject" };
     // 2b. a QUESTION WORD is the slot it asks for ("where" is the locus, "when" the time, "why" the reason): the language's table, built from each word's dictionary gloss (Panini scripts/build-whslots.mjs)
-    if (b === "advmod" && wh && /(^|,)(Int|Rel)(,|$)/.test(attr(r.feats, "PronType") ?? "")) { const hit = wh[`${low(r)}|${r.upos}`]; if (hit) return { panini: hit.slot, via: `wh-gloss:${low(r)}`, sort: hit.sort ?? null }; }
+    if (b === "advmod" && wh && /(^|,)(Int|Rel)(,|$)/.test(attr(r.feats, "PronType") ?? "")) { const hit = wh[`${low(r)}|${r.upos}`]; if (hit) return { panini: hit.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, hit.sort) }; }
     // 3. subtype
     if (UD_SUBTYPES[d]) return { panini: UD_SUBTYPES[d], via: "deprel-subtype" };
     // 4-5. obliques and adverbial clauses: the marker, then bare case
@@ -394,7 +397,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   }
   const asksOf = (r) => {
     if (!wh || baseOf(r.deprel) !== "advmod" || !(attr(r.feats, "PronType") ?? "").split(",").includes("Int")) return null;
-    const sort = wh[`${low(r)}|${r.upos}`]?.sort;
+    const sort = sortOf(r, wh[`${low(r)}|${r.upos}`]?.sort);
     if (sort === "manner" && byId.get(r.head)?.upos !== "VERB") return null;
     return ASKS[sort] ?? null;
   };

@@ -18,3 +18,11 @@ test("it comes off a shipped table, in a language that is not English", () => {
   const rows = karakaRows(q("bagaimana"), { stem: "ind" });
   assert.deepEqual(rows[0].asks, { grain: "Pattern", of: "predicate" });
 });
+
+// A word whose dictionary names both a manner and a degree ("how did you run", "how big is it") keeps both in its table, and what it stands on says which: a verb is asked its manner, an adjective or adverb its degree.
+const both = { "how|ADV": t("kriyāviśeṣaṇa", "manner|degree") };
+const how = (headUpos, table = both) => karakaRows(q("how", "PronType=Int", headUpos), table ? { stem: "eng", whSlots: table } : { stem: "eng" })[0];
+test("manner-or-degree, over a verb: the manner, and it opens the Pattern of the predicate", () => { const r = how("VERB"); assert.equal(r.karakaSort, "manner"); assert.deepEqual(r.asks, { grain: "Pattern", of: "predicate" }); });
+test("manner-or-degree, over an adjective or an adverb: the degree, and no coordinate yet", () => { for (const u of ["ADJ", "ADV"]) { const r = how(u); assert.equal(r.karakaSort, "degree"); assert.equal(r.asks, undefined); } });
+test("manner-or-degree, over anything else: neither is guessed", () => { const r = how("NOUN"); assert.equal(r.karakaSort, undefined); assert.equal(r.asks, undefined); });
+test("English how, off the shipped table", () => { assert.deepEqual(how("VERB", null).asks, { grain: "Pattern", of: "predicate" }); assert.equal(how("ADJ", null).karakaSort, "degree"); });
