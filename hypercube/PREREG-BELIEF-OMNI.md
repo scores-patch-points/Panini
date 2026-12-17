@@ -36,3 +36,15 @@ A kind with under 15 cases in a language is reported as unreached there. Practic
 - H6. General never says *differs* of an identical sentence, and says it of at most 3% of unrelated pairs in every language.
 
 A language that fails is the finding. Nothing is tuned per language after the test run.
+
+## Added the same day, before any test file has been read by the loop
+
+The owner's requirement: it must deal with capitalisation and with its absence. Caseless scripts are covered above. In the languages whose script has case, five kinds are added:
+
+- *capitals: lower* and *capitals: UPPER*: a sentence against itself in all lower case, and in all upper case.
+- *word / who / not, no capitals*: the three changes, with both sentences in all lower case.
+
+The general arm gets two changes for this: two texts whose words are the same ignoring case are *same* before anything is parsed, and a word counts as a noun if the parser calls it one as written **or** in lower case.
+
+- H7. General never says *differs* when only the capitals changed, in any language.
+- H8. With no capitals, general catches at least 90% of *word* and at least 80% of *not* in a majority of the languages where each is reached.
