@@ -191,3 +191,29 @@ test("notation: prefix, no brackets, and a filler reaches the void that waited o
   assert.equal(notationOf(r, ["Fleming"]), "?t ∧ odkryć Fleming penicylina umrzeć Fleming t");
   assert.equal(notationOf(rows(CASES["pl a relative clause under the question: one question"][0])), "?x napisać x ιu ∧ książka u opowiadać u wieloryb");
 });
+
+// a question hung off the second clause instead of the first (what the Polish codec does with three in a row). found by the cube session on a sentence this was not built from.
+const THREE = `
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 napisał napisać VERB 0 root ${M}
+    3 Lalkę Lalka PROPN 2 obj ${F}
+    4 i i CCONJ 6 cc _
+    5 gdzie gdzie ADV 6 advmod PronType=Int
+    6 mieszkał mieszkać VERB 2 conj ${M}
+    7 i i CCONJ 9 cc _
+    8 kiedy kiedy ADV 9 advmod PronType=Int
+    9 umarł umrzeć VERB 6 conj ${M}
+   10 ? ? PUNCT 2 punct PunctType=Qest`;
+test("pl three questions, the third hung off the second", () => {
+  const got = voidsOf(rows(THREE)).voids;
+  assert.deepEqual(got.map((v) => v.head), [2, 6, 9]);
+  assert.deepEqual(got.map((v) => v.waits), [null, 0, 0]);
+});
+test("nothing vanishes: every predicate coordinated with the root, however deep, is a void or a condition on one", () => {
+  for (const depth of [1, 2, 3, 4, 5]) {
+    const lines = ["1 Kto kto PRON 2 nsubj PronType=Int", "2 a a VERB 0 root _"];
+    for (let k = 1; k <= depth; k += 1) lines.push(`${k + 2} v${k} v${k} VERB ${k + 1} conj _`);
+    lines.push(`${depth + 3} ? ? PUNCT 2 punct _`);
+    assert.equal(voidsOf(rows(lines.join("\n"))).voids.flatMap((v) => v.clauses).length, depth + 1, `depth ${depth}`);
+  }
+});
