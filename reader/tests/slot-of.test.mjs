@@ -1,0 +1,36 @@
+// What stands in the kāraka a question left empty. Written before slot-of.js. Rows are UD; the kāraka comes from karakaRows, injected here as ready-made labels so the test is about slot-of alone.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { occupants, agree } from "../adapters/text/slot-of.js";
+const rows = (spec) => spec.trim().split("\n").map((l) => { const [id, form, lemma, upos, head, deprel, karaka] = l.trim().split(/\s+/); return { id: Number(id), form, lemma, upos, head: Number(head), deprel, feats: "_", karaka: karaka === "-" ? null : karaka }; });
+const ask = { pred: "die", subject: "Alexander Fleming", karaka: "kāla" };
+const full = rows(`
+  1 Fleming Fleming PROPN 2 nsubj kartṛ
+  2 died die VERB 0 root -
+  3 in in ADP 4 case -
+  4 London London PROPN 2 obl adhikaraṇa
+  5 on on ADP 6 case -
+  6 11 11 NUM 2 obl kāla
+  7 March March PROPN 6 nmod:unmarked -
+  8 1955 1955 NUM 6 nmod:unmarked -
+  9 . . PUNCT 2 punct -`);
+test("takes the whole occupant of the asked kāraka, without its preposition", () => assert.deepEqual(occupants(full, ask), ["11 March 1955"]));
+test("a different kāraka out of the same sentence", () => assert.deepEqual(occupants(full, { ...ask, karaka: "adhikaraṇa" }), ["London"]));
+test("somebody else dying is not evidence", () => assert.deepEqual(occupants(full.map((r) => (r.id === 1 ? { ...r, form: "Sarah", lemma: "Sarah" } : r)), ask), []));
+test("another verb is not evidence", () => assert.deepEqual(occupants(full.map((r) => (r.id === 2 ? { ...r, lemma: "marry" } : r)), ask), []));
+test("a pronoun subject is not evidence", () => assert.deepEqual(occupants(full.map((r) => (r.id === 1 ? { ...r, form: "He", lemma: "he", upos: "PRON" } : r)), ask), []));
+test("a denied clause is not evidence", () => assert.deepEqual(occupants([...full, { id: 10, form: "not", lemma: "not", upos: "PART", head: 2, deprel: "advmod", feats: "Polarity=Neg" }], ask), []));
+test("the name misread as the verb above the real one still counts as the subject", () => assert.deepEqual(occupants(rows(`
+  1 Fleming flem VERB 0 root -
+  2 died die VERB 1 xcomp -
+  3 in in ADP 4 case -
+  4 1955 1955 NUM 2 obl kāla`), ask), ["1955"]));
+test("a less specific filler agrees with a more specific one", () => {
+  const got = agree([{ said: "1955", page: "a" }, { said: "11 March 1955", page: "b" }, { said: "March 11 , 1955", page: "c" }]);
+  assert.equal(got.best.said, "11 March 1955"); assert.equal(got.best.pages, 3); assert.deepEqual(got.rivals, []);
+});
+test("an incompatible filler is a rival, and is kept", () => {
+  const got = agree([{ said: "11 March 1955", page: "a" }, { said: "11 March 1955", page: "b" }, { said: "12 March 1955", page: "c" }, { said: "1955", page: "d" }]);
+  assert.equal(got.best.said, "11 March 1955"); assert.equal(got.best.pages, 3); assert.deepEqual(got.rivals.map((r) => r.said), ["12 March 1955"]);
+});
+test("nothing read is nothing, not a guess", () => assert.deepEqual(agree([]), { best: null, rivals: [] }));
