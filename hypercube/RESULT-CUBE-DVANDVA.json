@@ -1,0 +1,47 @@
+{
+ "split": "test",
+ "code_commit": "cb70f907dd6f5ede24319c6d7781f3e4131cf112",
+ "code_dirty": false,
+ "data_sha256": "a5b6b686c8390acd7a7cfe6bc252fe48714b13c9c90af99a1c369166283b3743",
+ "model": "bge-m3",
+ "n": {
+  "Dvandva": 316,
+  "Tatpurusha": 1612,
+  "Bahuvrihi": 922,
+  "Avyayibhava": 142
+ },
+ "skipped": {
+  "duplicate": 1,
+  "not two members": 1
+ },
+ "balance": {
+  "stratifiedAUC": 0.571,
+  "interval": [
+   0.534,
+   0.605
+  ],
+  "shuffledMax": 0.555,
+  "unstratifiedAUC": 0.593,
+  "lengthAloneAUC": 0.598
+ },
+ "headMovesMore": {
+  "n": 353,
+  "share": 0.323,
+  "interval": [
+   0.275,
+   0.371
+  ]
+ },
+ "medianBalance": {
+  "Avyayibhava": 0.524,
+  "Bahuvrihi": 0.509,
+  "Dvandva": 0.607,
+  "Tatpurusha": 0.525
+ },
+ "verdict": "visible inside the word by ablation",
+ "summary": {
+  "H1": true,
+  "H2": true,
+  "H3": false
+ }
+}
