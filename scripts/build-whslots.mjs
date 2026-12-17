@@ -5,7 +5,8 @@
 //   place -> adhikaraṇa (P. 1.4.45 ādhāro 'dhikaraṇam)     time -> kāla (the labeller's own label for the locus of time, 2.3.36-37)   source -> apādāna (1.4.24 dhruvam apāye 'pādānam)
 //   cause, reason -> hetu (1.4.55 tatprayojako hetuś ca; 2.3.23)    purpose -> prayojana    means -> karaṇa (1.4.42 sādhakatamaṃ karaṇam)
 //   manner, degree -> kriyāviśeṣaṇa (not a kāraka: it qualifies the action; its sort is kept)
-// A word whose glosses name two slots, or none, gets NO entry (a typed gap, never a guess). Writes tables/ud-whslots-<code>.json.gz { code, treebank, source, giver, words: { "<lemma>|<UPOS>": { slot, sort, gloss } } }.
+// A word whose glosses name two slots, or none, gets NO entry (a typed gap, never a guess), with one exception: a word whose glosses name a manner AND a degree and nothing else (English "how") keeps both as
+// sort "manner|degree". They are one slot, and the sentence says which: karaka-total reads it off the word it stands on. Writes tables/ud-whslots-<code>.json.gz { code, treebank, source, giver, words: { "<lemma>|<UPOS>": { slot, sort, gloss } } }.
 // usage: UD_TREEBANKS=<dir> WIKT_PACK=<slim .pack> WIKT_LOOKUP=<Zenodotus scripts/wiktionary/lookup.mjs> node scripts/build-whslots.mjs [codes]
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -24,7 +25,7 @@ const SLOT = [
   ["kriyāviśeṣaṇa", "degree", /\b(?:what|which)\s+(?:degree|extent|amount|measure)\b|\bhow\s+(?:much|many)\b/i],
   ["kriyāviśeṣaṇa", "manner", /\b(?:what|which)\s+(?:manner|way|fashion)\b|\bhow\b/i],
 ];
-const classify = (glosses) => { const hits = new Map(); for (const g of glosses) { const h = SLOT.find(([, , re]) => re.test(g)); if (h) { const k = `${h[0]}|${h[1]}`; hits.set(k, (hits.get(k) ?? { slot: h[0], sort: h[1], gloss: g, n: 0 })); hits.get(k).n++; } } return hits.size === 1 ? [...hits.values()][0] : null; };
+const classify = (glosses) => { const hits = new Map(); for (const g of glosses) { const h = SLOT.find(([, , re]) => re.test(g)); if (h) { const k = `${h[0]}|${h[1]}`; hits.set(k, (hits.get(k) ?? { slot: h[0], sort: h[1], gloss: g, n: 0 })); hits.get(k).n++; } } if (hits.size === 1) return [...hits.values()][0]; const m = hits.get("kriyāviśeṣaṇa|manner"), d = hits.get("kriyāviśeṣaṇa|degree"); return hits.size === 2 && m && d ? { ...m, sort: "manner|degree" } : null; };
 const only = process.argv[2]?.split(",");
 for (const f of readdirSync(join(B, "tables")).filter((x) => /^ud-featctx-.*\.json\.gz$/.test(x)).sort()) {
   const t = JSON.parse(gunzipSync(readFileSync(join(B, "tables", f)))); if (only && !only.includes(t.code)) continue;
