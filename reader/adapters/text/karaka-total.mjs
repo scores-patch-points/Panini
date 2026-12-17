@@ -248,12 +248,22 @@ const isTimeNoun = (r, stem = "eng") => {
   return nounClassOfLemma(low(r), timeNouns()) === "time";
 };
 
+// WHAT A QUESTION WORD HOLDS OPEN, by the sort its language's table gives it. Only the four that were measured
+// (hypercube/RESULT-CUBE-QUESTIONS.json, RESULT-CUBE-HOW.json, RESULT-CUBE-THUS.json; exploratory): place and time open the Ground,
+// reason opens what the clause is within, and manner opens the Pattern of the predicate: "how did it run" is "what kind of" pointed
+// at the verb, as "thus" is "such". Manner is said only over a verb. Any other sort has no entry: a typed gap, never a guess.
+const ASKS = Object.freeze({
+  place: Object.freeze({ grain: "Ground" }), time: Object.freeze({ grain: "Ground" }), reason: Object.freeze({ axis: "within" }),
+  manner: Object.freeze({ grain: "Pattern", of: "predicate" }),
+});
+
 /**
  * karakaRows(rows, { stem }) — label every row of ONE sentence. Returns new row objects with:
  *   panini          one label of PANINI_LABELS (never null)
  *   karaka          one of the nine KARAKAS, or null (a non-kāraka relation, or a generic participant)
  *   karakaVia       the evidence that decided it ("conj", "voice", "deprel-subtype", "marker:<m>", "case:<C>", "relation:<d>", ...)
  *   karakaContested the other candidates when the evidence was ambiguous (omitted when it was not)
+ *   asks            on a question adverb whose sort was measured: the coordinate it holds open (omitted otherwise)
  */
 export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   if (!Array.isArray(rows)) return rows;
@@ -382,6 +392,12 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
       if (hl) label.set(r.id, { panini: hl.panini, via: "conj", contested: hl.contested ?? null });
     }
   }
+  const asksOf = (r) => {
+    if (!wh || baseOf(r.deprel) !== "advmod" || !(attr(r.feats, "PronType") ?? "").split(",").includes("Int")) return null;
+    const sort = wh[`${low(r)}|${r.upos}`]?.sort;
+    if (sort === "manner" && byId.get(r.head)?.upos !== "VERB") return null;
+    return ASKS[sort] ?? null;
+  };
   return rows.map((r) => {
     const x = label.get(r.id) ?? { panini: "aniścita", via: "conj:unresolved" };
     const out = { ...r, panini: x.panini, karaka: KARAKAS.includes(x.panini) ? x.panini : null, karakaVia: x.via };
@@ -389,6 +405,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     // a predicate said with "be" and a marker the language's table reads as a locus ("is IN Paris") names a place
     if (childrenOf(r.id).some((c) => c.deprel === "cop") && table && markersOf(r).some((m) => (table.case[m.phrase] ?? table.case[m.head])?.[0] === "adhikaraṇa")) out.spatial = true; else delete out.spatial;
     if (x.sort) out.karakaSort = x.sort; else delete out.karakaSort;
+    const asks = asksOf(r);
+    if (asks) out.asks = asks; else delete out.asks;
     if (x.contested && x.contested.length) out.karakaContested = x.contested;
     else delete out.karakaContested;
     return out;
