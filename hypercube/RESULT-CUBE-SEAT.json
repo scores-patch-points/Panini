@@ -1,0 +1,260 @@
+{
+ "split": "train for discovery, test for the voice check",
+ "code_commit": "dc4c20fc2f85b663e17c3f1113025c44baee0145",
+ "code_dirty": false,
+ "languages": 42,
+ "features": 177,
+ "replication": {
+  "matches": [
+   0.982,
+   0.982
+  ],
+  "shuffledMax": 0.244
+ },
+ "eigenvalues": [
+  3.836,
+  3.31,
+  3.166
+ ],
+ "loadings": {
+  "positive": [
+   [
+    "child=conj:VERB",
+    0.336
+   ],
+   [
+    "grand=conj>cc",
+    0.31
+   ],
+   [
+    "grand=conj>obl",
+    0.246
+   ],
+   [
+    "grand=conj>obj",
+    0.225
+   ],
+   [
+    "grand=conj>nsubj",
+    0.216
+   ],
+   [
+    "grand=conj>advmod",
+    0.2
+   ],
+   [
+    "grand=conj>advcl",
+    0.115
+   ],
+   [
+    "grand=conj>xcomp",
+    0.103
+   ],
+   [
+    "headupos=VERB",
+    0.103
+   ],
+   [
+    "child=obj:NOUN",
+    0.084
+   ],
+   [
+    "grand=conj>conj",
+    0.081
+   ],
+   [
+    "grand=conj>ccomp",
+    0.068
+   ],
+   [
+    "child=obl:NOUN",
+    0.066
+   ],
+   [
+    "child=conj:NOUN",
+    0.065
+   ]
+  ],
+  "negative": [
+   [
+    "child=ccomp:VERB",
+    -0.221
+   ],
+   [
+    "child=advcl:VERB",
+    -0.204
+   ],
+   [
+    "grand=ccomp>nsubj",
+    -0.196
+   ],
+   [
+    "grand=ccomp>mark",
+    -0.191
+   ],
+   [
+    "grand=advcl>mark",
+    -0.181
+   ],
+   [
+    "headupos=ROOT",
+    -0.171
+   ],
+   [
+    "rel=root",
+    -0.171
+   ],
+   [
+    "grand=ccomp>obl",
+    -0.167
+   ],
+   [
+    "grand=advcl>nsubj",
+    -0.164
+   ],
+   [
+    "grand=ccomp>obj",
+    -0.148
+   ],
+   [
+    "grand=advcl>obl",
+    -0.147
+   ],
+   [
+    "grand=ccomp>advmod",
+    -0.134
+   ],
+   [
+    "grand=advcl>obj",
+    -0.128
+   ],
+   [
+    "grand=advcl>advmod",
+    -0.12
+   ]
+  ]
+ },
+ "voice": {
+  "summary": {
+   "languages": 15,
+   "mean": 0.484,
+   "interval": [
+    0.458,
+    0.514
+   ],
+   "asPredicted": 7
+  },
+  "languages": {
+   "Ancient_Greek": {
+    "n": [
+     1966,
+     258
+    ],
+    "auc": 0.478
+   },
+   "Belarusian": {
+    "n": [
+     984,
+     188
+    ],
+    "auc": 0.464
+   },
+   "Bulgarian": {
+    "n": [
+     2017,
+     106
+    ],
+    "auc": 0.51
+   },
+   "Egyptian": {
+    "n": [
+     1247,
+     152
+    ],
+    "auc": 0.517
+   },
+   "Estonian": {
+    "n": [
+     5767,
+     475
+    ],
+    "auc": 0.413
+   },
+   "Finnish": {
+    "n": [
+     3498,
+     542
+    ],
+    "auc": 0.426
+   },
+   "Georgian": {
+    "n": [
+     498,
+     101
+    ],
+    "auc": 0.511
+   },
+   "Hebrew": {
+    "n": [
+     581,
+     141
+    ],
+    "auc": 0.506
+   },
+   "Latin": {
+    "n": [
+     2460,
+     1545
+    ],
+    "auc": 0.461
+   },
+   "Latvian": {
+    "n": [
+     4713,
+     809
+    ],
+    "auc": 0.469
+   },
+   "Lithuanian": {
+    "n": [
+     187,
+     357
+    ],
+    "auc": 0.643
+   },
+   "Old_Church_Slavonic": {
+    "n": [
+     4577,
+     262
+    ],
+    "auc": 0.426
+   },
+   "Old_East_Slavic": {
+    "n": [
+     5057,
+     211
+    ],
+    "auc": 0.42
+   },
+   "Old_Georgian": {
+    "n": [
+     1002,
+     485
+    ],
+    "auc": 0.506
+   },
+   "Russian": {
+    "n": [
+     1354,
+     124
+    ],
+    "auc": 0.515
+   }
+  }
+ },
+ "verdict": "something is in the seat and it is not what was guessed",
+ "summary": {
+  "H1": true,
+  "H2": false
+ }
+}
