@@ -54,3 +54,6 @@ Interview (dev, REUSED): about 29/85, NES 8/38. Held-out: small gain on T (a han
 - Re-run: same input, same concessions, nothing written twice.
 - No hand-set number: the file contains no typed count or threshold (checked by grep in the test).
 - Omnilingual: it works over the reader's marks (Number, PronType, Person), not words; a language with no number mark yields no concession and a stated gap.
+
+## ERRATUM 1 (before any held-out scoring; found by the tests, not by held-out data)
+Step 1 above judged each name alone. With two names in reach (a test with "Someone" then "Acme") both were credited for the same "they", so a name could be conceded only because a rival was. Corrected: the singulars of every name in reach are let go together, and the difference is credited only to the name the ranker then chooses; held as before otherwise. Nothing else changes. The dev numbers quoted above were found with the uncorrected form and are re-run with this one before being quoted.
