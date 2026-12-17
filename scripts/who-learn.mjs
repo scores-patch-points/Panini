@@ -30,7 +30,8 @@ const { wideBeings } = handRule(O.beingsOf);
 const hand = (sentences, tag) => wideBeings(sentences).mentions.map((m, k) => ({ entry: `${tag}:${k}`, order: m.order, row: String(m.id), kind: m.kind, person: m.person, number: m.number, gender: m.gender }));
 const ADMIT = { khora: (x) => khora(x.sentences, x.n), hand: (x) => hand(x.sentences, x.n), learned: (x, i) => halves[i % 2].admit(x.sentences, x.n) };
 const H = habit({ ...O.habitOrgans, stem: O.stem });
-for (const [name, admit] of Object.entries(ADMIT)) {
+const ARMS_ONLY = process.env.WHO_LEARN_ARMS?.split(","); // e.g. khora,learned: the hand-rule arm is skipped
+for (const [name, admit] of Object.entries(ADMIT).filter(([n]) => !ARMS_ONLY || ARMS_ONLY.includes(n))) {
   const layersOf = layers.map((x, i) => { const L = { sentences: x.sentences, mentions: admit(x, i) }; return { L, ...goldOfMentions(x.d, L) }; });
   const reach = H.reachOf(layersOf);
   const models = {};
