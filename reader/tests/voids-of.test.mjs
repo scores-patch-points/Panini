@@ -45,7 +45,7 @@ const CASES = {
     5 kiedy kiedy ADV 6 advmod PronType=Int
     6 umarł umrzeć VERB 2 conj ${M}
     7 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: 0 }]],
-  "pl same first half, feminine: about the penicillin, does not wait": [`
+  "pl same first half, feminine: could be the penicillin or a woman, so it waits to see who": [`
     1 Kto kto PRON 2 nsubj PronType=Int|${M}
     2 odkrył odkryć VERB 0 root ${M}
     3 penicylinę penicylina NOUN 2 obj ${F}
@@ -53,7 +53,7 @@ const CASES = {
     5 kiedy kiedy ADV 7 advmod PronType=Int
     6 została zostać AUX 7 aux ${F}
     7 zatwierdzona zatwierdzić ADJ 2 conj ${F}|VerbForm=Part
-    8 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: null, about: "penicylina" }]],
+    8 ? ? PUNCT 2 punct PunctType=Qest`, [{ waits: null }, { waits: 0 }]],
   "pl same first half, its own subject: nothing shared": [`
     1 Kto kto PRON 2 nsubj PronType=Int|${M}
     2 odkrył odkryć VERB 0 root ${M}
@@ -216,4 +216,34 @@ test("nothing vanishes: every predicate coordinated with the root, however deep,
     lines.push(`${depth + 3} ? ? PUNCT 2 punct _`);
     assert.equal(voidsOf(rows(lines.join("\n"))).voids.flatMap((v) => v.clauses).length, depth + 1, `depth ${depth}`);
   }
+});
+
+// an asking word is grammatically masculine whoever the answer turns out to be, so agreement with it says nothing. who "she" is cannot be decided until the hole is filled. found by the cube session.
+const then = (object, lemma, objGender, verb, verbGender) => rows(`
+    1 Kto kto PRON 2 nsubj PronType=Int|${M}
+    2 odkrył odkryć VERB 0 root ${M}
+    3 ${object} ${lemma} NOUN 2 obj ${objGender}
+    4 i i CCONJ 6 cc _
+    5 kiedy kiedy ADV 6 advmod PronType=Int
+    6 ${verb} umrzeć VERB 2 conj ${verbGender}
+    7 ? ? PUNCT 2 punct PunctType=Qest`);
+const man = { name: "Fleming", gender: "Masc", number: "Sing" }, woman = { name: "Skłodowska", gender: "Fem", number: "Sing" };
+const second = (r, fillers = []) => { const v = voidsOf(r, fillers).voids[1]; return { waits: v.waits, about: v.about, unresolved: v.unresolved }; };
+const WAIT = { waits: 0, about: null, unresolved: false }, STUCK = { waits: null, about: null, unresolved: true };
+const BINDINGS = {
+  "feminine verb, feminine object, nobody found yet: not the radioactivity": [then("promieniotwórczość", "promieniotwórczość", F, "umarła", F), [], WAIT],
+  "feminine verb, feminine object, a woman found: both fit, so she says so": [then("promieniotwórczość", "promieniotwórczość", F, "umarła", F), [woman], STUCK],
+  "feminine verb, feminine object, a man found: then it is the object": [then("promieniotwórczość", "promieniotwórczość", F, "umarła", F), [man], { waits: null, about: "promieniotwórczość", unresolved: false }],
+  "feminine verb, masculine object, a woman found: it is her": [then("rad", "rad", M, "umarła", F), [woman], WAIT],
+  "feminine verb, masculine object, a man found: nothing fits": [then("rad", "rad", M, "umarła", F), [man], STUCK],
+  "masculine verb, masculine object, nobody found yet: wait": [then("rad", "rad", M, "umarł", M), [], WAIT],
+  "masculine verb, masculine object, a man found: both fit": [then("rad", "rad", M, "umarł", M), [man], STUCK],
+  "masculine verb, feminine object, a man found: it is him": [then("penicylinę", "penicylina", F, "umarł", M), [man], WAIT],
+  "somebody found whose gender is not known, and an object competes: stuck": [then("promieniotwórczość", "promieniotwórczość", F, "umarła", F), [{ name: "X" }], STUCK],
+  "somebody found whose gender is not known, and nothing competes: them": [then("penicylinę", "penicylina", F, "umarł", M), [{ name: "X" }], WAIT],
+};
+for (const [name, [r, fillers, want]] of Object.entries(BINDINGS)) test(name, () => assert.deepEqual(second(r, fillers), want));
+test("an undecided subject prints as _, never as a guess", () => {
+  assert.equal(notationOf(then("promieniotwórczość", "promieniotwórczość", F, "umarła", F)), "?x ?t ∧ odkryć x promieniotwórczość umrzeć _ t");
+  assert.equal(notationOf(then("rad", "rad", M, "umarła", F), [woman]), "?t ∧ odkryć Skłodowska rad umrzeć Skłodowska t");
 });
