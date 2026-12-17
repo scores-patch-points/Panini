@@ -1,0 +1,835 @@
+{
+ "code_commit": "20a76b1f79616f67a6326b6a6611bdd1c3a05859",
+ "split": "all splits of every treebank with translated questions; first comparison of lemmas with translations",
+ "treebanksUsed": {
+  "UD_Amharic-ATT": 3,
+  "UD_Apurina-UFPA": 11,
+  "UD_Arabic-PUD": 2,
+  "UD_Azerbaijani-TueCL": 5,
+  "UD_Balochi-Kessah": 2,
+  "UD_Beja-Autogramm": 8,
+  "UD_Bengali-BRU": 12,
+  "UD_Bonan-GDUD": 45,
+  "UD_Breton-KEB": 19,
+  "UD_Buryat-BDT": 1,
+  "UD_Cappadocian-TueCL": 1,
+  "UD_Cebuano-GJA": 17,
+  "UD_Chechen-MottDT": 9,
+  "UD_Chintang-CTNTB": 133,
+  "UD_Coptic-Scriptorium": 58,
+  "UD_Czech-PUD": 4,
+  "UD_Daur-GDUD": 17,
+  "UD_Dongxiang-GDUD": 12,
+  "UD_Erzya-JR": 14,
+  "UD_Even-GDUD": 1,
+  "UD_Finnish-PUD": 4,
+  "UD_French-PUD": 5,
+  "UD_French_Sign_Language-STKAutogramm": 5,
+  "UD_Gedeo-GDT": 1,
+  "UD_German-PUD": 4,
+  "UD_Gorani-Hawrami": 1,
+  "UD_Guajajara-TuDeT": 29,
+  "UD_Guarani-OldTuDeT": 3,
+  "UD_Hausa-NorthernAutogramm": 31,
+  "UD_Icelandic-PUD": 5,
+  "UD_Indonesian-GSD": 322,
+  "UD_Indonesian-PUD": 5,
+  "UD_Javanese-CSUI": 17,
+  "UD_Kalmyk-GDUD": 1,
+  "UD_Khoekhoe-KDT": 173,
+  "UD_Kiche-IU": 23,
+  "UD_Korean-PUD": 6,
+  "UD_Livvi-KKPP": 1,
+  "UD_Macedonian-MTB": 2,
+  "UD_Malayalam-UFAL": 3,
+  "UD_Manchu-GDUD": 7,
+  "UD_Megrelian-MLC": 5,
+  "UD_Moksha-JR": 1,
+  "UD_Mongolian-GDUD": 4,
+  "UD_Naga-Suansu": 24,
+  "UD_Naija-NSC": 372,
+  "UD_Neapolitan-RB": 2,
+  "UD_Negidal-GDUD": 3,
+  "UD_Nheengatu-CompLin": 142,
+  "UD_Odia-ODTB": 8,
+  "UD_Oroch-GDUD": 8,
+  "UD_Pashto-Sikaram": 1,
+  "UD_Persian-Seraji": 1,
+  "UD_Polish-PUD": 5,
+  "UD_Portuguese-PUD": 1,
+  "UD_Ruuli-RDT": 66,
+  "UD_Spanish-PUD": 6,
+  "UD_Swedish-LinES": 117,
+  "UD_Swedish-PUD": 4,
+  "UD_Tagabawa-GJA": 16,
+  "UD_Tagalog-TRG": 6,
+  "UD_Tangut-MiCA": 2,
+  "UD_Thai-PUD": 3,
+  "UD_Tigrinya-TiTB": 2,
+  "UD_Tu-GDUD": 12,
+  "UD_Tupinamba-TuDeT": 12,
+  "UD_Turkish-PUD": 4,
+  "UD_Turkish_English-BUTR": 2,
+  "UD_Turkmen-TUD": 5,
+  "UD_Ulch-GDUD": 1,
+  "UD_Vietnamese-TueCL": 5,
+  "UD_Welsh-CCG": 17,
+  "UD_Xavante-XDT": 2,
+  "UD_Xibe-XDT": 16,
+  "UD_Yakut-YKTDT": 36,
+  "UD_Yoruba-YTB": 6,
+  "UD_Zaar-Autogramm": 60,
+  "UD_Zazaki-ZSD": 29
+ },
+ "sentences": 2028,
+ "lemmasTested": 53,
+ "stable": 38,
+ "stablePct": 71.7,
+ "stableWithACoordinatePct": 89.5,
+ "stableByClass": {
+  "THING": 13,
+  "PLACE": 6,
+  "PERSON": 6,
+  "REASON": 6,
+  "MANNER": 4,
+  "QUANTITY": 2,
+  "TIME": 1
+ },
+ "treebanksWithAStableLemma": 13,
+ "treebanksWithAStableMannerLemma": 4,
+ "summary": {
+  "Q1": true,
+  "Q2": false
+ },
+ "lemmas": [
+  {
+   "treebank": "Beja-Autogramm",
+   "lemma": "_",
+   "n": 8,
+   "asks": "THING",
+   "purity": 0.5,
+   "null99": 0.5,
+   "stable": false,
+   "classes": {
+    "PLACE": 2,
+    "QUANTITY": 1,
+    "THING": 4,
+    "SELECTION": 1
+   }
+  },
+  {
+   "treebank": "Bengali-BRU",
+   "lemma": "কি",
+   "n": 9,
+   "asks": "THING",
+   "purity": 1.0,
+   "null99": 0.889,
+   "stable": true,
+   "classes": {
+    "THING": 9
+   }
+  },
+  {
+   "treebank": "Chintang-CTNTB",
+   "lemma": "asuk",
+   "n": 9,
+   "asks": "QUANTITY",
+   "purity": 0.889,
+   "null99": 0.667,
+   "stable": true,
+   "classes": {
+    "QUANTITY": 8,
+    "DEGREE": 1
+   }
+  },
+  {
+   "treebank": "Chintang-CTNTB",
+   "lemma": "aŋ",
+   "n": 8,
+   "asks": "THING",
+   "purity": 0.875,
+   "null99": 0.75,
+   "stable": true,
+   "classes": {
+    "THING": 7,
+    "MANNER": 1
+   }
+  },
+  {
+   "treebank": "Chintang-CTNTB",
+   "lemma": "hok",
+   "n": 29,
+   "asks": "PLACE",
+   "purity": 0.69,
+   "null99": 0.483,
+   "stable": true,
+   "classes": {
+    "PLACE": 20,
+    "SELECTION": 4,
+    "THING": 2,
+    "MANNER": 2,
+    "KIND": 1
+   }
+  },
+  {
+   "treebank": "Chintang-CTNTB",
+   "lemma": "sa",
+   "n": 39,
+   "asks": "PERSON",
+   "purity": 1.0,
+   "null99": 0.436,
+   "stable": true,
+   "classes": {
+    "PERSON": 39
+   }
+  },
+  {
+   "treebank": "Chintang-CTNTB",
+   "lemma": "theke",
+   "n": 13,
+   "asks": "REASON",
+   "purity": 1.0,
+   "null99": 0.615,
+   "stable": true,
+   "classes": {
+    "REASON": 13
+   }
+  },
+  {
+   "treebank": "Chintang-CTNTB",
+   "lemma": "them",
+   "n": 28,
+   "asks": "THING",
+   "purity": 0.893,
+   "null99": 0.5,
+   "stable": true,
+   "classes": {
+    "THING": 25,
+    "REASON": 2,
+    "SELECTION": 1
+   }
+  },
+  {
+   "treebank": "Coptic-Scriptorium",
+   "lemma": "ⲁϣ",
+   "n": 11,
+   "asks": "THING",
+   "purity": 0.455,
+   "null99": 0.727,
+   "stable": false,
+   "classes": {
+    "SELECTION": 1,
+    "MANNER": 3,
+    "PERSON": 1,
+    "THING": 5,
+    "KIND": 1
+   }
+  },
+  {
+   "treebank": "Coptic-Scriptorium",
+   "lemma": "ⲛⲓⲙ",
+   "n": 12,
+   "asks": "PERSON",
+   "purity": 0.833,
+   "null99": 0.75,
+   "stable": true,
+   "classes": {
+    "THING": 1,
+    "PERSON": 10,
+    "PLACE": 1
+   }
+  },
+  {
+   "treebank": "Coptic-Scriptorium",
+   "lemma": "ⲟⲩ",
+   "n": 31,
+   "asks": "THING",
+   "purity": 0.581,
+   "null99": 0.581,
+   "stable": false,
+   "classes": {
+    "REASON": 13,
+    "THING": 18
+   }
+  },
+  {
+   "treebank": "Guajajara-TuDeT",
+   "lemma": "maʔe",
+   "n": 17,
+   "asks": "PLACE",
+   "purity": 0.529,
+   "null99": 0.529,
+   "stable": false,
+   "classes": {
+    "THING": 8,
+    "PLACE": 9
+   }
+  },
+  {
+   "treebank": "Hausa-NorthernAutogramm",
+   "lemma": "ìnaː",
+   "n": 11,
+   "asks": "PLACE",
+   "purity": 0.818,
+   "null99": 0.545,
+   "stable": true,
+   "classes": {
+    "PLACE": 9,
+    "REASON": 2
+   }
+  },
+  {
+   "treebank": "Indonesian-GSD",
+   "lemma": "apa",
+   "n": 116,
+   "asks": "THING",
+   "purity": 0.784,
+   "null99": 0.44,
+   "stable": true,
+   "classes": {
+    "PERSON": 6,
+    "REASON": 2,
+    "THING": 91,
+    "KIND": 2,
+    "MANNER": 6,
+    "SELECTION": 2,
+    "TIME": 4,
+    "POSSESSOR": 1,
+    "PLACE": 2
+   }
+  },
+  {
+   "treebank": "Indonesian-GSD",
+   "lemma": "bagaimana",
+   "n": 74,
+   "asks": "MANNER",
+   "purity": 0.703,
+   "null99": 0.486,
+   "stable": true,
+   "classes": {
+    "THING": 22,
+    "MANNER": 52
+   }
+  },
+  {
+   "treebank": "Indonesian-GSD",
+   "lemma": "kapan",
+   "n": 9,
+   "asks": "TIME",
+   "purity": 0.778,
+   "null99": 0.668,
+   "stable": true,
+   "classes": {
+    "DEGREE": 2,
+    "TIME": 7
+   }
+  },
+  {
+   "treebank": "Indonesian-GSD",
+   "lemma": "kenapa",
+   "n": 13,
+   "asks": "REASON",
+   "purity": 1.0,
+   "null99": 0.616,
+   "stable": true,
+   "classes": {
+    "REASON": 13
+   }
+  },
+  {
+   "treebank": "Indonesian-GSD",
+   "lemma": "mengapa",
+   "n": 46,
+   "asks": "REASON",
+   "purity": 1.0,
+   "null99": 0.522,
+   "stable": true,
+   "classes": {
+    "REASON": 46
+   }
+  },
+  {
+   "treebank": "Indonesian-GSD",
+   "lemma": "siapa",
+   "n": 52,
+   "asks": "PERSON",
+   "purity": 0.904,
+   "null99": 0.5,
+   "stable": true,
+   "classes": {
+    "PERSON": 47,
+    "POSSESSOR": 2,
+    "THING": 2,
+    "SELECTION": 1
+   }
+  },
+  {
+   "treebank": "Javanese-CSUI",
+   "lemma": "kok",
+   "n": 12,
+   "asks": "REASON",
+   "purity": 1.0,
+   "null99": 0.917,
+   "stable": true,
+   "classes": {
+    "REASON": 12
+   }
+  },
+  {
+   "treebank": "Khoekhoe-KDT",
+   "lemma": "mâ",
+   "n": 8,
+   "asks": "THING",
+   "purity": 0.5,
+   "null99": 0.875,
+   "stable": false,
+   "classes": {
+    "SELECTION": 2,
+    "THING": 4,
+    "TIME": 1,
+    "PERSON": 1
+   }
+  },
+  {
+   "treebank": "Khoekhoe-KDT",
+   "lemma": "mâpa",
+   "n": 19,
+   "asks": "PLACE",
+   "purity": 0.947,
+   "null99": 0.684,
+   "stable": true,
+   "classes": {
+    "PLACE": 18,
+    "DEGREE": 1
+   }
+  },
+  {
+   "treebank": "Khoekhoe-KDT",
+   "lemma": "mâti",
+   "n": 34,
+   "asks": "MANNER",
+   "purity": 0.676,
+   "null99": 0.618,
+   "stable": true,
+   "classes": {
+    "MANNER": 23,
+    "THING": 10,
+    "REASON": 1
+   }
+  },
+  {
+   "treebank": "Khoekhoe-KDT",
+   "lemma": "tare",
+   "n": 82,
+   "asks": "THING",
+   "purity": 0.756,
+   "null99": 0.537,
+   "stable": true,
+   "classes": {
+    "REASON": 19,
+    "THING": 62,
+    "KIND": 1
+   }
+  },
+  {
+   "treebank": "Khoekhoe-KDT",
+   "lemma": "tari",
+   "n": 15,
+   "asks": "PERSON",
+   "purity": 1.0,
+   "null99": 0.733,
+   "stable": true,
+   "classes": {
+    "PERSON": 15
+   }
+  },
+  {
+   "treebank": "Kiche-IU",
+   "lemma": "jas",
+   "n": 14,
+   "asks": "THING",
+   "purity": 0.857,
+   "null99": 0.714,
+   "stable": true,
+   "classes": {
+    "THING": 12,
+    "MANNER": 2
+   }
+  },
+  {
+   "treebank": "Naga-Suansu",
+   "lemma": "gare",
+   "n": 10,
+   "asks": "THING",
+   "purity": 0.5,
+   "null99": 0.5,
+   "stable": false,
+   "classes": {
+    "REASON": 1,
+    "MANNER": 4,
+    "THING": 5
+   }
+  },
+  {
+   "treebank": "Naija-NSC",
+   "lemma": "how",
+   "n": 78,
+   "asks": "MANNER",
+   "purity": 0.667,
+   "null99": 0.551,
+   "stable": true,
+   "classes": {
+    "MANNER": 52,
+    "PLACE": 2,
+    "QUANTITY": 15,
+    "DEGREE": 4,
+    "REASON": 2,
+    "THING": 3
+   }
+  },
+  {
+   "treebank": "Naija-NSC",
+   "lemma": "wetin",
+   "n": 134,
+   "asks": "THING",
+   "purity": 0.97,
+   "null99": 0.515,
+   "stable": true,
+   "classes": {
+    "THING": 130,
+    "TIME": 1,
+    "REASON": 3
+   }
+  },
+  {
+   "treebank": "Naija-NSC",
+   "lemma": "what",
+   "n": 11,
+   "asks": "THING",
+   "purity": 1.0,
+   "null99": 0.728,
+   "stable": true,
+   "classes": {
+    "THING": 11
+   }
+  },
+  {
+   "treebank": "Naija-NSC",
+   "lemma": "where",
+   "n": 26,
+   "asks": "PLACE",
+   "purity": 0.846,
+   "null99": 0.654,
+   "stable": true,
+   "classes": {
+    "PLACE": 22,
+    "MANNER": 1,
+    "THING": 2,
+    "PERSON": 1
+   }
+  },
+  {
+   "treebank": "Naija-NSC",
+   "lemma": "which",
+   "n": 40,
+   "asks": "THING",
+   "purity": 0.375,
+   "null99": 0.6,
+   "stable": false,
+   "classes": {
+    "THING": 15,
+    "KIND": 11,
+    "SELECTION": 10,
+    "TIME": 1,
+    "PERSON": 1,
+    "POSSESSOR": 2
+   }
+  },
+  {
+   "treebank": "Naija-NSC",
+   "lemma": "who",
+   "n": 30,
+   "asks": "PERSON",
+   "purity": 1.0,
+   "null99": 0.633,
+   "stable": true,
+   "classes": {
+    "PERSON": 30
+   }
+  },
+  {
+   "treebank": "Naija-NSC",
+   "lemma": "why",
+   "n": 48,
+   "asks": "REASON",
+   "purity": 0.979,
+   "null99": 0.584,
+   "stable": true,
+   "classes": {
+    "REASON": 47,
+    "MANNER": 1
+   }
+  },
+  {
+   "treebank": "Nheengatu-CompLin",
+   "lemma": "awá",
+   "n": 22,
+   "asks": "PERSON",
+   "purity": 0.818,
+   "null99": 0.455,
+   "stable": true,
+   "classes": {
+    "PERSON": 18,
+    "SELECTION": 2,
+    "POSSESSOR": 2
+   }
+  },
+  {
+   "treebank": "Nheengatu-CompLin",
+   "lemma": "makití",
+   "n": 10,
+   "asks": "PLACE",
+   "purity": 1.0,
+   "null99": 0.6,
+   "stable": true,
+   "classes": {
+    "PLACE": 10
+   }
+  },
+  {
+   "treebank": "Nheengatu-CompLin",
+   "lemma": "mamé",
+   "n": 13,
+   "asks": "PLACE",
+   "purity": 1.0,
+   "null99": 0.538,
+   "stable": true,
+   "classes": {
+    "PLACE": 13
+   }
+  },
+  {
+   "treebank": "Nheengatu-CompLin",
+   "lemma": "marama",
+   "n": 8,
+   "asks": "REASON",
+   "purity": 0.625,
+   "null99": 0.625,
+   "stable": false,
+   "classes": {
+    "THING": 3,
+    "REASON": 5
+   }
+  },
+  {
+   "treebank": "Nheengatu-CompLin",
+   "lemma": "mayé",
+   "n": 24,
+   "asks": "MANNER",
+   "purity": 0.625,
+   "null99": 0.417,
+   "stable": true,
+   "classes": {
+    "MANNER": 15,
+    "SELECTION": 4,
+    "THING": 3,
+    "PERSON": 1,
+    "TIME": 1
+   }
+  },
+  {
+   "treebank": "Nheengatu-CompLin",
+   "lemma": "maã",
+   "n": 33,
+   "asks": "THING",
+   "purity": 0.727,
+   "null99": 0.394,
+   "stable": true,
+   "classes": {
+    "THING": 24,
+    "SELECTION": 1,
+    "REASON": 6,
+    "MANNER": 1,
+    "PLACE": 1
+   }
+  },
+  {
+   "treebank": "Nheengatu-CompLin",
+   "lemma": "muíri",
+   "n": 9,
+   "asks": "QUANTITY",
+   "purity": 0.778,
+   "null99": 0.667,
+   "stable": true,
+   "classes": {
+    "DEGREE": 2,
+    "QUANTITY": 7
+   }
+  },
+  {
+   "treebank": "Ruuli-RDT",
+   "lemma": "ki",
+   "n": 18,
+   "asks": "THING",
+   "purity": 0.889,
+   "null99": 0.722,
+   "stable": true,
+   "classes": {
+    "THING": 16,
+    "REASON": 2
+   }
+  },
+  {
+   "treebank": "Ruuli-RDT",
+   "lemma": "kiki",
+   "n": 11,
+   "asks": "THING",
+   "purity": 1.0,
+   "null99": 0.818,
+   "stable": true,
+   "classes": {
+    "THING": 11
+   }
+  },
+  {
+   "treebank": "Ruuli-RDT",
+   "lemma": "tyai",
+   "n": 15,
+   "asks": "MANNER",
+   "purity": 0.733,
+   "null99": 0.733,
+   "stable": false,
+   "classes": {
+    "MANNER": 11,
+    "THING": 4
+   }
+  },
+  {
+   "treebank": "Swedish-LinES",
+   "lemma": "hur",
+   "n": 19,
+   "asks": "MANNER",
+   "purity": 0.526,
+   "null99": 0.789,
+   "stable": false,
+   "classes": {
+    "MANNER": 10,
+    "THING": 6,
+    "DEGREE": 1,
+    "QUANTITY": 2
+   }
+  },
+  {
+   "treebank": "Swedish-LinES",
+   "lemma": "vad",
+   "n": 58,
+   "asks": "THING",
+   "purity": 0.897,
+   "null99": 0.638,
+   "stable": true,
+   "classes": {
+    "THING": 52,
+    "KIND": 1,
+    "PLACE": 1,
+    "MANNER": 2,
+    "REASON": 1,
+    "SELECTION": 1
+   }
+  },
+  {
+   "treebank": "Swedish-LinES",
+   "lemma": "varför",
+   "n": 24,
+   "asks": "REASON",
+   "purity": 1.0,
+   "null99": 0.75,
+   "stable": true,
+   "classes": {
+    "REASON": 24
+   }
+  },
+  {
+   "treebank": "Swedish-LinES",
+   "lemma": "vem",
+   "n": 11,
+   "asks": "PERSON",
+   "purity": 0.818,
+   "null99": 0.818,
+   "stable": false,
+   "classes": {
+    "THING": 1,
+    "PERSON": 9,
+    "SELECTION": 1
+   }
+  },
+  {
+   "treebank": "Tu-GDUD",
+   "lemma": "_",
+   "n": 8,
+   "asks": "PLACE",
+   "purity": 0.5,
+   "null99": 0.5,
+   "stable": false,
+   "classes": {
+    "QUANTITY": 1,
+    "PERSON": 1,
+    "PLACE": 4,
+    "TIME": 1,
+    "DEGREE": 1
+   }
+  },
+  {
+   "treebank": "Welsh-CCG",
+   "lemma": "pwy",
+   "n": 16,
+   "asks": "PERSON",
+   "purity": 1.0,
+   "null99": 1.0,
+   "stable": false,
+   "classes": {
+    "PERSON": 16
+   }
+  },
+  {
+   "treebank": "Yakut-YKTDT",
+   "lemma": "тугу",
+   "n": 15,
+   "asks": "THING",
+   "purity": 1.0,
+   "null99": 0.733,
+   "stable": true,
+   "classes": {
+    "THING": 15
+   }
+  },
+  {
+   "treebank": "Zaar-Autogramm",
+   "lemma": "níː",
+   "n": 16,
+   "asks": "THING",
+   "purity": 0.562,
+   "null99": 0.625,
+   "stable": false,
+   "classes": {
+    "THING": 9,
+    "REASON": 5,
+    "TIME": 1,
+    "SELECTION": 1
+   }
+  },
+  {
+   "treebank": "Zaar-Autogramm",
+   "lemma": "wuriː",
+   "n": 14,
+   "asks": "MANNER",
+   "purity": 0.5,
+   "null99": 0.643,
+   "stable": false,
+   "classes": {
+    "MANNER": 7,
+    "THING": 6,
+    "DEGREE": 1
+   }
+  }
+ ]
+}
