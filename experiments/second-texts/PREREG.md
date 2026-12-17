@@ -22,3 +22,8 @@ Paired, per token, exact McNemar, per text and pooled. Both texts are read ONCE 
 N1: no change on either text (neither has an institution as "they" many times; the held-out GUM result was also neutral); a concession would only fire where a name is taken as "they" twice. C1: a small positive or none, as on GUM (85 -> 88 of 119, p .23); no harm.
 ## Not claimed
 No claim for an institution as "they": neither text is the NES case. The other session's notional-number arm is theirs; it is not run or compared here except by reading their numbers.
+
+## ERRATUM 1 (before any run on FN or QV): the scorer and the head rule are fixed here
+Scorer: the other session's standalone `score_they.py` (copied unchanged to experiments/second-texts/score_they.py, source: their study folder; read in full before use: no side effects, matches an answer's head to a key mention by exact (sentence, character offset), RIGHT iff the entity is the key's or one of its stated alternatives, STRICT iff the primary only; every target counts, a they my reading never admitted is wrong). Answers are in the key's they-order, positions taken from gold.json.
+Head rule, the same for every arm: the nearest written NOUN or PROPN mention along the chain the pointer holds for that they (the mention itself if it is one), at most 80 steps; none = null (wrong). This is `headOf` of the reading harness used on the interview (panini-who.mjs).
+Plumbing is validated on the INTERVIEW (dev, reused) before FN/QV are touched: the other session scored my control ranker there as 26/85 (NES 1/35) against its blind key; the runner must reproduce that, else it is fixed first.
