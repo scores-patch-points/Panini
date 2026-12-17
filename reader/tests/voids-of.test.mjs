@@ -247,3 +247,42 @@ test("an undecided subject prints as _, never as a guess", () => {
   assert.equal(notationOf(then("promieniotwórczość", "promieniotwórczość", F, "umarła", F)), "?x ?t ∧ odkryć x promieniotwórczość umrzeć _ t");
   assert.equal(notationOf(then("rad", "rad", M, "umarła", F), [woman]), "?t ∧ odkryć Skłodowska rad umrzeć Skłodowska t");
 });
+
+// the same voids in EOT (operator(target, operand), experientialontology.org "EO Notation"). the operator comes from whoever calls: here a stub for the act prior.
+import { eotOf, actFromPrior } from "../adapters/text/voids-of.js";
+const acts = actFromPrior({ forms: {
+  discover: { op: "SIG", standing: "unanimous" },
+  die: { standing: "contested", candidates: [{ op: "NUL" }, { op: "EVA" }, { op: "SEG" }, { op: "SYN" }] },
+  approve: { standing: "contested", candidates: [{ op: "EVA" }, { op: "NUL" }] },
+  paint: { op: "INS" }, cut: { op: "SEG" }, write: { op: "INS" }, concern: { op: "CON" },
+} });
+const of = (name) => rows(CASES[name][0]);
+const EOT = {
+  "a question and one that waits on it": [of("en he: waits on who"), [], "+SYN(\n  SIG(penicillin+, ▢x),\n  NUL∥EVA∥SEG∥SYN(▢x, ▢t)\n)"],
+  "the answer reaches the one that waited": [of("en he: waits on who"), ["Fleming"], "+SYN(\n  SIG(penicillin+, Fleming+),\n  NUL∥EVA∥SEG∥SYN(Fleming+, ▢t)\n)"],
+  "about the thing, nothing to wait for": [of("en it: about the penicillin"), [], "+SYN(\n  SIG(penicillin+, ▢x),\n  EVA∥NUL(penicillin+, ▢t)\n)"],
+  "one hole over two clauses": [of("en one asking word over two clauses"), [], "+SYN(\n  INS(sunflower+, ▢x),\n  SEG(ear+, ▢x)\n)"],
+  "two holes": [rows(`
+    1 Who who PRON 2 nsubj PronType=Rel
+    2 wrote write VERB 0 root _
+    3 Hamlet Hamlet PROPN 2 obj _
+    4 and and CCONJ 6 cc _
+    5 who who PRON 6 nsubj PronType=Rel
+    6 painted paint VERB 2 conj _
+    7 Guernica Guernica PROPN 6 obj _
+    8 ? ? PUNCT 2 punct _`), [], "+SYN(\n  INS(Hamlet+, ▢x),\n  INS(Guernica+, ▢y)\n)"],
+  "one clause takes no SYN, and a two-word name stays whole": [rows(`
+    1 Who who PRON 2 nsubj PronType=Rel
+    2 wrote write VERB 0 root _
+    3 Moby Moby PROPN 2 obj _
+    4 Dick Dick PROPN 3 flat _
+    5 ? ? PUNCT 2 punct _`), [], "INS(Moby Dick+, ▢x)"],
+  "a relative clause is inside the target": [of("en a relative clause under the question"), [], "INS(+SYN(book+, CON(whale+, book+)), ▢x)"],
+  "a verb the prior does not know keeps its lemma": [of("pl pro-drop second question, masculine: waits on who"), [], "+SYN(\n  odkryć(penicylina+, ▢x),\n  umrzeć(▢x, ▢t)\n)"],
+  "an open subject is printed as open, never guessed": [then("promieniotwórczość", "promieniotwórczość", F, "umarła", F), [], "+SYN(\n  odkryć(promieniotwórczość+, ▢x),\n  NUL∥EVA∥SEG∥SYN(▢?, ▢t)\n)"],
+  "a subject nobody could settle stays unsettled after the answer": [then("promieniotwórczość", "promieniotwórczość", F, "umarła", F), [woman], "+SYN(\n  odkryć(promieniotwórczość+, Skłodowska+),\n  NUL∥EVA∥SEG∥SYN(▢?, ▢t)\n)"],
+  "nothing asked, nothing printed": [of("a sentence that asks nothing"), [], ""],
+};
+for (const [name, [r, fillers, want]] of Object.entries(EOT)) {
+  test(`eot: ${name}`, () => assert.equal(eotOf(name.includes("open subject") || name.includes("unsettled") ? r.map((t) => (t.id === 6 ? { ...t, lemma: "die" } : t)) : r, fillers, acts), want));
+}
