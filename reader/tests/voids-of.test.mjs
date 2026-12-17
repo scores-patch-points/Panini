@@ -286,3 +286,27 @@ const EOT = {
 for (const [name, [r, fillers, want]] of Object.entries(EOT)) {
   test(`eot: ${name}`, () => assert.equal(eotOf(name.includes("open subject") || name.includes("unsettled") ? r.map((t) => (t.id === 6 ? { ...t, lemma: "die" } : t)) : r, fillers, acts), want));
 }
+
+// some codecs tag a question adverb Rel too ("Where did Napoleon die?", "Gdzie umarł Napoleon?"). standing directly under the predicate of a sentence that asks, it asks.
+test("en where, tagged relative, asks", () => assert.equal(voidsOf(rows(`
+    1 Where where ADV 4 advmod PronType=Rel
+    2 did do AUX 4 aux _
+    3 Napoleon Napoleon PROPN 4 nsubj _
+    4 die die VERB 0 root _
+    5 ? ? PUNCT 4 punct _`)).voids.length, 1));
+test("pl gdzie in the middle of three is its own question", () => assert.deepEqual(voidsOf(rows(THREE.replace("gdzie gdzie ADV 6 advmod PronType=Int", "gdzie gdzie ADV 6 advmod PronType=Rel"))).voids.map((v) => v.head), [2, 6, 9]));
+test("a statement with a relative where asks nothing", () => assert.equal(voidsOf(rows(`
+    1 He he PRON 2 nsubj PronType=Prs
+    2 died die VERB 0 root _
+    3 where where ADV 5 advmod PronType=Rel
+    4 he he PRON 5 nsubj PronType=Prs
+    5 lived live VERB 2 advcl _
+    6 . . PUNCT 2 punct _`)).voids.length, 0));
+test("a relative where inside a clause under the question opens nothing of its own", () => assert.equal(voidsOf(rows(`
+    1 Did do AUX 3 aux _
+    2 he he PRON 3 nsubj PronType=Prs
+    3 die die VERB 0 root _
+    4 where where ADV 6 advmod PronType=Rel
+    5 he he PRON 6 nsubj PronType=Prs
+    6 lived live VERB 3 advcl _
+    7 ? ? PUNCT 3 punct _`)).voids.length, 0));
