@@ -112,3 +112,45 @@ export function notationOf(rows, fillers = []) {
   const open = vars.filter((_, i) => fillers[i] == null).map((x) => "?" + x);
   return [...open, "∧ ".repeat(clauses.length - 1) + clauses.join(" ")].join(" ").trim();
 }
+
+// actFromPrior(prior) → lemma → operator, from an ActPrior@1 the caller loaded: one code where the prior is unanimous, its candidates joined by ∥ where it is contested, null where it has nothing.
+export function actFromPrior(prior) {
+  return (lemma) => {
+    const f = prior?.forms && Object.hasOwn(prior.forms, lemma) ? prior.forms[lemma] : null;
+    if (!f) return null;
+    const ops = [...new Set((f.candidates ?? [f]).map((c) => c.op).filter(Boolean))];
+    return ops.length ? ops.join("∥") : null;
+  };
+}
+
+// eotOf(rows, fillers, actOf) — the same voids in EOT: operator(target, operand), clauses joined by +SYN. ▢x is a hole and takes no type mark; a named referent is marked + (Figure); ▢? is a subject the
+// sentence has not settled. The operator is whatever actOf(lemma) says; where it says nothing the lemma stands in the operator's place, unresolved. Nothing here chooses an operator.
+export function eotOf(rows, fillers = [], actOf = () => null) {
+  const { voids } = voidsOf(rows, fillers);
+  if (!voids.length) return "";
+  const by = (id) => rows.find((r) => r.id === id), kids = (id) => rows.filter((r) => r.head === id);
+  const is = (r, k, x) => feat(r, k) === x, op = (r) => actOf(r.lemma) ?? r.lemma;
+  let n = 0, a = 0;
+  const vars = voids.map((v) => (by(v.asking).upos === "ADV" ? `t${++a > 1 ? a : ""}` : "xyz"[n++] ?? `x${n}`));
+  const val = (i) => (fillers[i] == null ? `▢${vars[i]}` : `${fillers[i].name ?? fillers[i]}+`);
+  const named = (r) => (r.upos === "PROPN" ? [r, ...kids(r.id).filter((k) => base(k.deprel) === "flat")].sort((p, q) => p.id - q.id).map((k) => k.form).join(" ") : r.lemma) + "+";
+  const term = (r) => {
+    const rel = kids(r.id).find((k) => base(k.deprel) === "acl");
+    if (!rel) return named(r);
+    const inner = kids(rel.id).filter((k) => ["obj", "obl", "nsubj"].includes(base(k.deprel)) && !is(k, "PronType", "Rel") && k.upos !== "PRON").map(named);
+    return `+SYN(${named(r)}, ${op(rel)}(${[...inner, named(r)].join(", ")}))`;
+  };
+  const clauses = [];
+  voids.forEach((v, i) => {
+    const bound = v.open || v.unresolved ? "▢?" : v.waits !== null ? val(v.waits) : v.about ? `${v.about}+` : null;
+    for (const h of v.clauses) {
+      const args = kids(h).filter((k) => ["nsubj", "obj", "obl", "csubj"].includes(base(k.deprel)));
+      const subj = args.find((k) => ["nsubj", "csubj"].includes(base(k.deprel)));
+      const operand = subj ? (subj.id === v.asking ? val(i) : subj.upos === "PRON" && is(subj, "PronType", "Prs") ? bound ?? "▢?" : term(subj)) : h !== v.head ? val(i) : bound;
+      const [target, ...more] = args.filter((k) => k !== subj).map((k) => (k.id === v.asking ? val(i) : term(k)));
+      const slots = [target, operand, ...more, by(v.asking).upos === "ADV" && h === v.head ? val(i) : null].filter(Boolean);
+      clauses.push(`${op(by(h))}(${slots.join(", ")})`);
+    }
+  });
+  return clauses.length === 1 ? clauses[0] : `+SYN(\n${clauses.map((c) => `  ${c}`).join(",\n")}\n)`;
+}
