@@ -30,7 +30,10 @@ export function voidsOf(rows) {
   if (!root) return { voids: [] };
   const kids = new Map(); for (const r of rows) { if (!kids.has(r.head)) kids.set(r.head, []); kids.get(r.head).push(r); }
   const children = (r) => kids.get(r.id) ?? [];
-  const candidates = [root, ...children(root).filter((r) => base(r.deprel) === "conj" && PREDICATE.has(r.upos))].sort((a, b) => a.id - b.id);
+  // conj is followed all the way down: a parser may hang the third clause off the second, and a question must not vanish because of where it was hung.
+  const candidates = [root];
+  for (let k = 0; k < candidates.length; k += 1) candidates.push(...children(candidates[k]).filter((r) => base(r.deprel) === "conj" && PREDICATE.has(r.upos) && !candidates.includes(r)));
+  candidates.sort((a, b) => a.id - b.id);
   const taken = new Set(candidates.map((c) => c.id));
   const asksSentence = rows.some((r) => r.upos === "PUNCT" && (r.form === "?" || feat(r, "PunctType") === "Qest"));
   const material = (c) => { const out = []; const walk = (r) => { out.push(r); for (const k of children(r)) if (base(k.deprel) !== "acl" && !taken.has(k.id)) walk(k); }; walk(c); return out; };
@@ -47,10 +50,12 @@ export function voidsOf(rows) {
     const asking = askingIn(c);
     if (!asking) { if (voids.length) voids.at(-1).clauses.push(c.id); continue; }
     const v = { head: c.id, asking: asking.id, clauses: [c.id], waits: null, about: null, unresolved: false };
-    const before = voids.length ? voids.at(-1) : null;
+    // a dropped subject is carried from the nearest earlier void that has one; a void that dropped its own is not an antecedent.
+    let waitFor = voids.length - 1; while (waitFor > 0 && !subjectOf(rows.find((r) => r.id === voids[waitFor].head))) waitFor -= 1;
+    const before = voids[waitFor] ?? null;
     if (before) {
       const earlier = rows.find((r) => r.id === before.head), hole = rows.find((r) => r.id === before.asking);
-      const holeIsSubject = subjectOf(earlier)?.id === hole.id, args = argumentsOf(earlier), subject = subjectOf(c), waitFor = voids.length - 1;
+      const holeIsSubject = subjectOf(earlier)?.id === hole.id, args = argumentsOf(earlier), subject = subjectOf(c);
       if (!subject) {
         const want = agreementOf(c);
         const fits = (r) => want && feat(r, "Gender") === want.gender && (!want.number || !feat(r, "Number") || feat(r, "Number") === want.number);
