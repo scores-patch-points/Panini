@@ -1,0 +1,893 @@
+{
+ "split": "test files",
+ "code_commit": "f6751caa21f243c19b6df8517634774c101e23fc",
+ "code_dirty": false,
+ "comparison": {
+  "markers": 22,
+  "correlationOriginal": 0.838,
+  "correlationSubjectFixed": 0.824,
+  "subjectFixedInterval": [
+   0.409,
+   0.945
+  ],
+  "drop": 0.013,
+  "dropInterval": [
+   -0.151,
+   0.43
+  ],
+  "verdict": "the diagonal survives; reading 1 or 3"
+ },
+ "calibration": {
+  "possible_actual": {
+   "tests": 35,
+   "meanAuc": 0.587,
+   "randomMax": 0.533,
+   "pass": true
+  },
+  "one_many": {
+   "tests": 73,
+   "meanAuc": 0.58,
+   "randomMax": 0.515,
+   "pass": true
+  },
+  "inside_outside": {
+   "tests": 20,
+   "meanAuc": 0.869,
+   "randomMax": 0.574,
+   "pass": true
+  }
+ },
+ "known": [
+  {
+   "marker": "Mood=Sub",
+   "axis": "possible_actual",
+   "table": "possible",
+   "mean": 0.766,
+   "right": true
+  },
+  {
+   "marker": "Aspect=Perf",
+   "axis": "possible_actual",
+   "table": "actual",
+   "mean": 0.486,
+   "right": true
+  },
+  {
+   "marker": "Aspect=Prog",
+   "axis": "possible_actual",
+   "table": "actual",
+   "mean": 0.441,
+   "right": true
+  },
+  {
+   "marker": "Aspect=Hab",
+   "axis": "one_many",
+   "table": "many",
+   "mean": 0.447,
+   "right": false
+  },
+  {
+   "marker": "Evident=Fh",
+   "axis": "inside_outside",
+   "table": "inside",
+   "mean": 0.485,
+   "right": true
+  }
+ ],
+ "lets": {
+  "marker": "Person=1|Number=Plur|Mood=Imp",
+  "reached": false
+ },
+ "corners": {
+  "inside \u00b7 possible \u00b7 one": [
+   "Person=1",
+   "Person=1|Number=Sing|Mood=Ind"
+  ],
+  "outside \u00b7 actual \u00b7 one": [
+   "Number=Sing",
+   "Person=3|Number=Sing|Mood=Ind"
+  ],
+  "inside \u00b7 possible \u00b7 many": [
+   "Number=Plur",
+   "VerbForm=Inf",
+   "Mood=Cnd",
+   "Person=3|Number=Sing|Mood=Cnd",
+   "Polarity=Neg"
+  ]
+ },
+ "summary": {
+  "H1": {
+   "possible_actual": true,
+   "one_many": true,
+   "inside_outside": true
+  },
+  "H2": false,
+  "H3": {
+   "occupied": 3,
+   "pass": true
+  },
+  "verdict": "the diagonal survives; reading 1 or 3"
+ },
+ "markers": [
+  {
+   "marker": "Aspect=Hab",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.461,
+     "lo": 0.43,
+     "hi": 0.491,
+     "languages": 4,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.447,
+     "lo": 0.393,
+     "hi": 0.5,
+     "languages": 4,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.491,
+     "lo": 0.463,
+     "hi": 0.522,
+     "languages": 4,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Aspect=Imp",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.513,
+     "lo": 0.482,
+     "hi": 0.547,
+     "languages": 17,
+     "settled": "open"
+    },
+    "one_many": {
+     "mean": 0.518,
+     "lo": 0.5,
+     "hi": 0.54,
+     "languages": 17,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.493,
+     "lo": 0.465,
+     "hi": 0.518,
+     "languages": 17,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Aspect=Perf",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.486,
+     "lo": 0.454,
+     "hi": 0.52,
+     "languages": 23,
+     "settled": "open"
+    },
+    "one_many": {
+     "mean": 0.481,
+     "lo": 0.454,
+     "hi": 0.511,
+     "languages": 23,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.508,
+     "lo": 0.484,
+     "hi": 0.533,
+     "languages": 23,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Aspect=Prog",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.441,
+     "lo": 0.394,
+     "hi": 0.494,
+     "languages": 3,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.404,
+     "lo": 0.354,
+     "hi": 0.493,
+     "languages": 3,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.453,
+     "lo": 0.41,
+     "hi": 0.5,
+     "languages": 3,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Evident=Fh",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.381,
+     "lo": 0.29,
+     "hi": 0.447,
+     "languages": 3,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.427,
+     "lo": 0.326,
+     "hi": 0.517,
+     "languages": 3,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.485,
+     "lo": 0.448,
+     "hi": 0.529,
+     "languages": 3,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Mood=Cnd",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.651,
+     "lo": 0.612,
+     "hi": 0.694,
+     "languages": 13,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.563,
+     "lo": 0.529,
+     "hi": 0.601,
+     "languages": 13,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.457,
+     "lo": 0.434,
+     "hi": 0.481,
+     "languages": 13,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Mood=Ind",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.427,
+     "lo": 0.393,
+     "hi": 0.46,
+     "languages": 37,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.472,
+     "lo": 0.447,
+     "hi": 0.499,
+     "languages": 37,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.512,
+     "lo": 0.488,
+     "hi": 0.536,
+     "languages": 37,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Mood=Sub",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.766,
+     "lo": 0.702,
+     "hi": 0.825,
+     "languages": 8,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.588,
+     "lo": 0.551,
+     "hi": 0.624,
+     "languages": 8,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.466,
+     "lo": 0.422,
+     "hi": 0.511,
+     "languages": 8,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Number=Plur",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.53,
+     "lo": 0.506,
+     "hi": 0.553,
+     "languages": 36,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.564,
+     "lo": 0.543,
+     "hi": 0.583,
+     "languages": 36,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.443,
+     "lo": 0.412,
+     "hi": 0.474,
+     "languages": 36,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Number=Sing",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.43,
+     "lo": 0.41,
+     "hi": 0.449,
+     "languages": 40,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.43,
+     "lo": 0.41,
+     "hi": 0.451,
+     "languages": 40,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.564,
+     "lo": 0.539,
+     "hi": 0.59,
+     "languages": 40,
+     "settled": "+"
+    }
+   }
+  },
+  {
+   "marker": "Person=1",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.602,
+     "lo": 0.556,
+     "hi": 0.637,
+     "languages": 17,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.437,
+     "lo": 0.401,
+     "hi": 0.473,
+     "languages": 17,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.146,
+     "lo": 0.104,
+     "hi": 0.216,
+     "languages": 17,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Person=1|Number=Plur|Mood=Ind",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.591,
+     "lo": 0.538,
+     "hi": 0.629,
+     "languages": 3,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.447,
+     "lo": 0.323,
+     "hi": 0.585,
+     "languages": 3,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.086,
+     "lo": 0.072,
+     "hi": 0.104,
+     "languages": 3,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Person=1|Number=Sing|Mood=Ind",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.597,
+     "lo": 0.572,
+     "hi": 0.624,
+     "languages": 7,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.394,
+     "lo": 0.354,
+     "hi": 0.431,
+     "languages": 7,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.123,
+     "lo": 0.1,
+     "hi": 0.144,
+     "languages": 7,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Person=2",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.652,
+     "lo": 0.589,
+     "hi": 0.71,
+     "languages": 8,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.48,
+     "lo": 0.453,
+     "hi": 0.507,
+     "languages": 8,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.206,
+     "lo": 0.17,
+     "hi": 0.243,
+     "languages": 8,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Person=2|Number=Sing|Mood=Ind",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.674,
+     "lo": 0.554,
+     "hi": 0.739,
+     "languages": 3,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.494,
+     "lo": 0.446,
+     "hi": 0.533,
+     "languages": 3,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.168,
+     "lo": 0.138,
+     "hi": 0.222,
+     "languages": 3,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Person=3",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.423,
+     "lo": 0.392,
+     "hi": 0.449,
+     "languages": 37,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.481,
+     "lo": 0.46,
+     "hi": 0.501,
+     "languages": 37,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.579,
+     "lo": 0.548,
+     "hi": 0.611,
+     "languages": 37,
+     "settled": "+"
+    }
+   }
+  },
+  {
+   "marker": "Person=3|Number=Plur|Mood=Ind",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.502,
+     "lo": 0.476,
+     "hi": 0.526,
+     "languages": 29,
+     "settled": "open"
+    },
+    "one_many": {
+     "mean": 0.576,
+     "lo": 0.554,
+     "hi": 0.597,
+     "languages": 29,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.487,
+     "lo": 0.463,
+     "hi": 0.515,
+     "languages": 29,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Person=3|Number=Plur|Mood=Sub",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.824,
+     "lo": 0.751,
+     "hi": 0.879,
+     "languages": 3,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.689,
+     "lo": 0.6,
+     "hi": 0.74,
+     "languages": 3,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.494,
+     "lo": 0.474,
+     "hi": 0.525,
+     "languages": 3,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Person=3|Number=Sing|Mood=Cnd",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.619,
+     "lo": 0.563,
+     "hi": 0.67,
+     "languages": 6,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.527,
+     "lo": 0.501,
+     "hi": 0.551,
+     "languages": 6,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.46,
+     "lo": 0.43,
+     "hi": 0.49,
+     "languages": 6,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Person=3|Number=Sing|Mood=Ind",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.416,
+     "lo": 0.389,
+     "hi": 0.441,
+     "languages": 32,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.442,
+     "lo": 0.422,
+     "hi": 0.462,
+     "languages": 32,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.582,
+     "lo": 0.557,
+     "hi": 0.61,
+     "languages": 32,
+     "settled": "+"
+    }
+   }
+  },
+  {
+   "marker": "Person=3|Number=Sing|Mood=Sub",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.779,
+     "lo": 0.72,
+     "hi": 0.827,
+     "languages": 5,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.581,
+     "lo": 0.562,
+     "hi": 0.603,
+     "languages": 5,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.498,
+     "lo": 0.45,
+     "hi": 0.55,
+     "languages": 5,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Polarity=Neg",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.587,
+     "lo": 0.564,
+     "hi": 0.611,
+     "languages": 15,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.542,
+     "lo": 0.51,
+     "hi": 0.574,
+     "languages": 15,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.434,
+     "lo": 0.403,
+     "hi": 0.471,
+     "languages": 15,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Polarity=Pos",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.417,
+     "lo": 0.36,
+     "hi": 0.471,
+     "languages": 8,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.461,
+     "lo": 0.409,
+     "hi": 0.508,
+     "languages": 8,
+     "settled": "open"
+    },
+    "inside_outside": {
+     "mean": 0.58,
+     "lo": 0.541,
+     "hi": 0.618,
+     "languages": 8,
+     "settled": "+"
+    }
+   }
+  },
+  {
+   "marker": "VerbForm=Conv",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.887,
+     "lo": 0.86,
+     "hi": 0.905,
+     "languages": 3,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.841,
+     "lo": 0.789,
+     "hi": 0.904,
+     "languages": 3,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.499,
+     "lo": 0.454,
+     "hi": 0.53,
+     "languages": 3,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "VerbForm=Fin",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.452,
+     "lo": 0.415,
+     "hi": 0.487,
+     "languages": 37,
+     "settled": "-"
+    },
+    "one_many": {
+     "mean": 0.467,
+     "lo": 0.438,
+     "hi": 0.494,
+     "languages": 37,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.507,
+     "lo": 0.481,
+     "hi": 0.533,
+     "languages": 37,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "VerbForm=Inf",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.621,
+     "lo": 0.579,
+     "hi": 0.672,
+     "languages": 15,
+     "settled": "+"
+    },
+    "one_many": {
+     "mean": 0.55,
+     "lo": 0.518,
+     "hi": 0.583,
+     "languages": 15,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.444,
+     "lo": 0.413,
+     "hi": 0.471,
+     "languages": 15,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "VerbForm=Part",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.514,
+     "lo": 0.482,
+     "hi": 0.546,
+     "languages": 31,
+     "settled": "open"
+    },
+    "one_many": {
+     "mean": 0.523,
+     "lo": 0.501,
+     "hi": 0.548,
+     "languages": 31,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.529,
+     "lo": 0.498,
+     "hi": 0.561,
+     "languages": 31,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Voice=Act",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.466,
+     "lo": 0.424,
+     "hi": 0.501,
+     "languages": 18,
+     "settled": "open"
+    },
+    "one_many": {
+     "mean": 0.456,
+     "lo": 0.44,
+     "hi": 0.472,
+     "languages": 18,
+     "settled": "-"
+    },
+    "inside_outside": {
+     "mean": 0.467,
+     "lo": 0.436,
+     "hi": 0.497,
+     "languages": 18,
+     "settled": "-"
+    }
+   }
+  },
+  {
+   "marker": "Voice=Mid",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.512,
+     "lo": 0.487,
+     "hi": 0.538,
+     "languages": 4,
+     "settled": "open"
+    },
+    "one_many": {
+     "mean": 0.524,
+     "lo": 0.509,
+     "hi": 0.536,
+     "languages": 4,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.521,
+     "lo": 0.468,
+     "hi": 0.575,
+     "languages": 4,
+     "settled": "open"
+    }
+   }
+  },
+  {
+   "marker": "Voice=Pass",
+   "axes": {
+    "possible_actual": {
+     "mean": 0.485,
+     "lo": 0.462,
+     "hi": 0.508,
+     "languages": 20,
+     "settled": "open"
+    },
+    "one_many": {
+     "mean": 0.523,
+     "lo": 0.506,
+     "hi": 0.54,
+     "languages": 20,
+     "settled": "+"
+    },
+    "inside_outside": {
+     "mean": 0.583,
+     "lo": 0.54,
+     "hi": 0.623,
+     "languages": 20,
+     "settled": "+"
+    }
+   }
+  }
+ ]
+}
