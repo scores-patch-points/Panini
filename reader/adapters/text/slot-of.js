@@ -1,7 +1,7 @@
 // adapters/text/slot-of.js — WHAT STANDS IN THE KĀRAKA A QUESTION LEFT EMPTY.  (2026-12-17)
 //
 // "When did Fleming die?" leaves the kāla of dying empty; "where" leaves the adhikaraṇa. Which kāraka a question word asks for is karaka-total.mjs's to say (from ud-whslots), and which kāraka a phrase
-// fills is karakaRows'. This only reads: given labelled rows of a sentence, the phrases standing in that kāraka of the same predicate with the same subject. Which of several readings to believe is not grammar and is not here.
+// fills is karakaRows'. This only reads: given labelled rows of a sentence, the phrases standing in that kāraka of the same predicate with the same subject. Which of them to believe is not grammar and is the caller's.
 // No date detector and no place list: when, where, and any other slot with a kāraka are the same code.
 //
 //   occupants(rows, { pred, subject, karaka }) → [phrase]     rows: UD rows each carrying .karaka (from karakaRows)
