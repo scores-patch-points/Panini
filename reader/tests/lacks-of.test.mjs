@@ -34,3 +34,10 @@ test("I want tea and she needs a lawyer: two holes", () => {
 });
 test("with no verbs for the language there is nothing: a typed gap, never English by default", () => assert.equal(lacksOf(tea(), new Set()).length, 0));
 test("it prints as a hole", () => { const s = showLack(lacksOf(tea(), W)[0]); assert.match(s, /▢/); assert.match(s, /tea/); assert.match(s, /not asked/); });
+// some treebanks file a modal want as an auxiliary of what is wanted (Italian: voglio imparare). the lack is the same.
+const polish = (auxFeats = "Person=1|Tense=Pres", extra = []) => [row(1, "Voglio", "volere", "AUX", 2, "aux", auxFeats), row(2, "imparare", "imparare", "VERB", 0, "root", "VerbForm=Inf"), row(3, "il", "il", "DET", 4, "det"), row(4, "polacco", "polacco", "NOUN", 2, "obj"), ...extra];
+test("want as an auxiliary: voglio imparare il polacco", () => {
+  const [l] = lacksOf(polish(), W); assert.equal(l.verb, "volere"); assert.equal(l.person, "1"); assert.equal(l.what, "imparare il polacco"); assert.equal(l.who, null);
+});
+test("want as an auxiliary, past: no hole", () => assert.equal(n(polish("Person=1|Tense=Imp")), 0));
+test("want as an auxiliary, negated: no hole", () => assert.equal(n(polish(undefined, [row(5, "non", "non", "ADV", 2, "advmod", "Polarity=Neg")])), 0));

@@ -1,0 +1,79 @@
+{
+ "source": "Universal Dependencies PUD treebanks (parallel)",
+ "verbs": {
+  "ar": {
+   "أَرَاد": "UD_Arabic-PUD: in 5 of the 7 sentences whose English has want (G2 55); e.g. n01080042, n01102006, n01147087, w01148068, w02007061"
+  },
+  "cs": {
+   "chtít": "UD_Czech-PUD: in 6 of the 7 sentences whose English has want (G2 52); e.g. n01062035, n01080042, n01144023, n01147087, w01148068",
+   "potřebovat": "UD_Czech-PUD: in 3 of the 10 sentences whose English has need (G2 22); e.g. n01039018, n01051004, w05005084"
+  },
+  "de": {
+   "wollen": "UD_German-PUD: in 6 of the 7 sentences whose English has want (G2 52); e.g. n01062035, n01080042, n01144023, n01147087, w01148068",
+   "brauchen": "UD_German-PUD: in 3 of the 10 sentences whose English has need (G2 29); e.g. n01039018, n01050019, w05005084"
+  },
+  "en": {
+   "want": "given: want",
+   "need": "given: need"
+  },
+  "es": {
+   "querer": "UD_Spanish-PUD: in 7 of the 7 sentences whose English has want (G2 77); e.g. n01062035, n01080042, n01102006, n01144023, n01147087",
+   "necesitar": "UD_Spanish-PUD: in 4 of the 10 sentences whose English has need (G2 34); e.g. n01039018, n01050019, n01051004, w05005084"
+  },
+  "fi": {
+   "haluta": "UD_Finnish-PUD: in 7 of the 7 sentences whose English has want (G2 63); e.g. n01062035, n01080042, n01102006, n01144023, n01147087",
+   "tarvita": "UD_Finnish-PUD: in 5 of the 10 sentences whose English has need (G2 41); e.g. n01022002, n01022005, n01050019, n01051004, w05005084"
+  },
+  "fr": {
+   "vouloir": "UD_French-PUD: in 7 of the 7 sentences whose English has want (G2 71); e.g. n01062035, n01080042, n01102006, n01144023, n01147087"
+  },
+  "gl": {
+   "querer": "UD_Galician-PUD: in 7 of the 7 sentences whose English has want (G2 74); e.g. n01062035, n01080042, n01102006, n01144023, n01147087",
+   "precisar": "UD_Galician-PUD: in 3 of the 10 sentences whose English has need (G2 29); e.g. n01039018, n01050019, n01051004"
+  },
+  "hi": {
+   "चाहना": "UD_Hindi-PUD: in 7 of the 7 sentences whose English has want (G2 69); e.g. n01062035, n01080042, n01102006, n01144023, n01147087"
+  },
+  "id": {
+   "ingin": "UD_Indonesian-PUD: in 6 of the 7 sentences whose English has want (G2 51); e.g. n01062035, n01080042, n01102006, n01144023, n01147087",
+   "perlu": "UD_Indonesian-PUD: in 5 of the 10 sentences whose English has need (G2 39); e.g. n01022005, n01050019, n01060069, n01096006, n03003036"
+  },
+  "is": {
+   "vilja": "UD_Icelandic-PUD: in 6 of the 7 sentences whose English has want (G2 42); e.g. n01062035, n01080042, n01144023, n01147087, w01148068",
+   "þurfa": "UD_Icelandic-PUD: in 7 of the 10 sentences whose English has need (G2 43); e.g. n01036002, n01039018, n01051004, n01060069, n01096006"
+  },
+  "it": {
+   "volere": "UD_Italian-PUD: in 7 of the 7 sentences whose English has want (G2 67); e.g. n01062035, n01080042, n01102006, n01144023, n01147087"
+  },
+  "ja": {
+   "たい": "UD_Japanese-PUD: in 5 of the 7 sentences whose English has want (G2 38); e.g. n01062035, n01080042, n01102006, n01144023, n01147087"
+  },
+  "ko": {
+   "싶": "UD_Korean-PUD: in 4 of the 7 sentences whose English has want (G2 43); e.g. n01062035, n01080042, n01102006, n01147087"
+  },
+  "pl": {
+   "chcieć": "UD_Polish-PUD: in 7 of the 7 sentences whose English has want (G2 69); e.g. n01062035, n01080042, n01102006, n01144023, n01147087"
+  },
+  "pt": {
+   "querer": "UD_Portuguese-PUD: in 3 of the 7 sentences whose English has want (G2 27); e.g. n01062035, n01102006, n01147087",
+   "precisar": "UD_Portuguese-PUD: in 3 of the 10 sentences whose English has need (G2 29); e.g. n01036002, n01039018, n01060069"
+  },
+  "ru": {
+   "хотеть": "UD_Russian-PUD: in 6 of the 7 sentences whose English has want (G2 56); e.g. n01062035, n01102006, n01144023, n01147087, w01148068"
+  },
+  "sv": {
+   "vilja": "UD_Swedish-PUD: in 7 of the 7 sentences whose English has want (G2 65); e.g. n01062035, n01080042, n01102006, n01144023, n01147087",
+   "behöva": "UD_Swedish-PUD: in 7 of the 10 sentences whose English has need (G2 55); e.g. n01022002, n01022005, n01039018, n01050019, n01051004"
+  },
+  "th": {
+   "อยาก": "UD_Thai-PUD: in 3 of the 7 sentences whose English has want (G2 27); e.g. n01080042, n01144023, w01148068"
+  },
+  "tr": {
+   "iste": "UD_Turkish-PUD: in 3 of the 7 sentences whose English has want (G2 19); e.g. n01080042, n01144023, w02007061"
+  },
+  "zh": {
+   "想": "UD_Chinese-PUD: in 5 of the 7 sentences whose English has want (G2 38); e.g. n01062035, n01080042, n01144023, n01147087, w02007061",
+   "需要": "UD_Chinese-PUD: in 9 of the 10 sentences whose English has need (G2 74); e.g. n01022002, n01022005, n01036002, n01039018, n01050019"
+  }
+ }
+}
