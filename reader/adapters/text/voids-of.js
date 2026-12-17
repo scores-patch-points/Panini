@@ -1,0 +1,71 @@
+// adapters/text/voids-of.js — HOW MANY QUESTIONS A SENTENCE IS, from a dependency parse.  (2026-12-17)
+//
+// Clauses are not questions. "Who painted the sunflowers and cut off his ear?" is two clauses and one question; "Who discovered penicillin and when did he die?" is two questions, and the second
+// cannot be asked until the first is answered. The unit is the VOID: an open slot. nested-clauses.js gives the clause tree; this says where the holes in it are.
+//
+//   voidsOf(rows) → { voids: [{ head, asking, clauses, waits, about, unresolved }] }
+//     rows        UD rows of ONE sentence: { id, form, lemma, upos, head, deprel, feats }
+//     head        the predicate that opens the void;  asking: the id of its asking word
+//     clauses     the predicate heads that are conditions on this void (the opener first)
+//     waits       index of an earlier void whose filler this one needs before it can be asked, or null
+//     about       lemma of an earlier clause's argument this void is about (shared, nothing to wait for), or null
+//     unresolved  true where the sentence does not settle who or what the void is about. It is never assumed.
+//
+// The rule, on UD relations and features only, no word of any language:
+//   - candidates are the root and the root's conjuncts;
+//   - a candidate opens a void if an asking word (PronType=Int) stands in its own material, not counting adnominal clauses or the other conjuncts. A pronoun tagged PronType=Rel counts in a sentence that
+//     ends as a question, because a relative pronoun outside any relative clause is not one (some codecs tag a sentence-initial interrogative pronoun Rel);
+//   - a candidate with no asking word of its own is another CONDITION on the void before it;
+//   - a clause underneath is WITHIN its void and opens nothing;
+//   - a later void with no subject of its own takes it from agreement (Gender and Number) against the earlier void's asking word and nominal arguments: the asking word, and it waits; an argument, and it is
+//     about that; neither or both, and it is unresolved. A personal-pronoun subject binds by its gender: Masc or Fem to an asking subject, Neut to the one non-asking argument there is.
+//
+// This SIGNALS a void. It does not define one: nothing here says what could fill it.
+const feat = (r, k) => { for (const kv of String(r?.feats ?? "").split("|")) { const i = kv.indexOf("="); if (i > 0 && kv.slice(0, i) === k) return kv.slice(i + 1); } return null; };
+const base = (d) => String(d ?? "").split(":")[0];
+const PREDICATE = new Set(["VERB", "AUX", "ADJ", "NOUN", "PROPN"]);
+
+export function voidsOf(rows) {
+  const root = rows.find((r) => r.head === 0);
+  if (!root) return { voids: [] };
+  const kids = new Map(); for (const r of rows) { if (!kids.has(r.head)) kids.set(r.head, []); kids.get(r.head).push(r); }
+  const children = (r) => kids.get(r.id) ?? [];
+  const candidates = [root, ...children(root).filter((r) => base(r.deprel) === "conj" && PREDICATE.has(r.upos))].sort((a, b) => a.id - b.id);
+  const taken = new Set(candidates.map((c) => c.id));
+  const asksSentence = rows.some((r) => r.upos === "PUNCT" && (r.form === "?" || feat(r, "PunctType") === "Qest"));
+  const material = (c) => { const out = []; const walk = (r) => { out.push(r); for (const k of children(r)) if (base(k.deprel) !== "acl" && !taken.has(k.id)) walk(k); }; walk(c); return out; };
+  const askingIn = (c) => material(c).find((r) => feat(r, "PronType")?.split(",").includes("Int") || (asksSentence && r.upos === "PRON" && feat(r, "PronType") === "Rel")) ?? null;
+  const subjectOf = (c) => children(c).find((r) => ["nsubj", "csubj"].includes(base(r.deprel))) ?? null;
+  const agreementOf = (c) => {
+    for (const r of [c, ...children(c).filter((k) => ["aux", "cop"].includes(base(k.deprel)))]) if (feat(r, "Gender")) return { gender: feat(r, "Gender"), number: feat(r, "Number") };
+    return null;
+  };
+  const argumentsOf = (c) => children(c).filter((r) => ["nsubj", "obj", "iobj", "obl"].includes(base(r.deprel)) && ["NOUN", "PROPN"].includes(r.upos));
+
+  const voids = [];
+  for (const c of candidates) {
+    const asking = askingIn(c);
+    if (!asking) { if (voids.length) voids.at(-1).clauses.push(c.id); continue; }
+    const v = { head: c.id, asking: asking.id, clauses: [c.id], waits: null, about: null, unresolved: false };
+    const before = voids.length ? voids.at(-1) : null;
+    if (before) {
+      const earlier = rows.find((r) => r.id === before.head), hole = rows.find((r) => r.id === before.asking);
+      const holeIsSubject = subjectOf(earlier)?.id === hole.id, args = argumentsOf(earlier), subject = subjectOf(c), waitFor = voids.length - 1;
+      if (!subject) {
+        const want = agreementOf(c);
+        const fits = (r) => want && feat(r, "Gender") === want.gender && (!want.number || !feat(r, "Number") || feat(r, "Number") === want.number);
+        const hits = [...(holeIsSubject && fits(hole) ? [hole] : []), ...args.filter(fits)];
+        if (hits.length === 1 && hits[0].id === hole.id) v.waits = waitFor;
+        else if (hits.length === 1) v.about = hits[0].lemma;
+        else v.unresolved = true;
+      } else if (subject.id !== asking.id && subject.upos === "PRON" && feat(subject, "PronType") === "Prs") {
+        const g = feat(subject, "Gender");
+        if ((g === "Masc" || g === "Fem") && holeIsSubject) v.waits = waitFor;
+        else if (g === "Neut" && args.length === 1) v.about = args[0].lemma;
+        else v.unresolved = true;
+      }
+    }
+    voids.push(v);
+  }
+  return { voids };
+}
