@@ -1,0 +1,395 @@
+{
+ "code_commit": "d40b0aca920f7736ed838bf98fb9f56809fb72b7",
+ "source": "kaikki.org English Wiktionary extract, translation tables",
+ "verdict": "partial: holds against PERSON",
+ "tests": {
+  "PERSON": {
+   "languages": 25,
+   "likenessToWhatKind": 0.298,
+   "likenessToX": 0.15,
+   "difference": 0.148,
+   "interval": [
+    0.023,
+    0.283
+   ],
+   "closerToWhatKind": 10,
+   "closerToX": 5,
+   "tied": 10,
+   "outcome": "held"
+  },
+  "PLACE": {
+   "languages": 25,
+   "likenessToWhatKind": 0.296,
+   "likenessToX": 0.221,
+   "difference": 0.075,
+   "interval": [
+    -0.065,
+    0.226
+   ],
+   "closerToWhatKind": 8,
+   "closerToX": 11,
+   "tied": 6,
+   "outcome": "not shown"
+  },
+  "TIME": {
+   "languages": 26,
+   "likenessToWhatKind": 0.292,
+   "likenessToX": 0.18,
+   "difference": 0.112,
+   "interval": [
+    -0.006,
+    0.242
+   ],
+   "closerToWhatKind": 11,
+   "closerToX": 8,
+   "tied": 7,
+   "outcome": "not shown"
+  },
+  "REASON": {
+   "languages": 25,
+   "likenessToWhatKind": 0.298,
+   "likenessToX": 0.175,
+   "difference": 0.123,
+   "interval": [
+    -0.009,
+    0.265
+   ],
+   "closerToWhatKind": 10,
+   "closerToX": 8,
+   "tied": 7,
+   "outcome": "not shown"
+  }
+ },
+ "againstThing": {
+  "languages": 26,
+  "likenessToWhatKind": 0.292,
+  "likenessToX": 0.155,
+  "difference": 0.137,
+  "interval": [
+   0.014,
+   0.267
+  ],
+  "closerToWhatKind": 10,
+  "closerToX": 7,
+  "tied": 9,
+  "outcome": "held"
+ },
+ "identicalWord": {
+  "KIND": {
+   "same": 1,
+   "of": 26
+  },
+  "THING": {
+   "same": 2,
+   "of": 124
+  },
+  "PERSON": {
+   "same": 0,
+   "of": 119
+  },
+  "PLACE": {
+   "same": 1,
+   "of": 106
+  },
+  "TIME": {
+   "same": 0,
+   "of": 108
+  },
+  "REASON": {
+   "same": 3,
+   "of": 107
+  }
+ },
+ "languagesWithBoth": [
+  {
+   "language": "Welsh",
+   "how": [
+    "fel",
+    "ffordd",
+    "sut"
+   ],
+   "what kind of": [
+    "pa fath (o)",
+    "sut",
+    "sut fath (o)"
+   ],
+   "likeness": 1.0
+  },
+  {
+   "language": "Georgian",
+   "how": [
+    "როგორ"
+   ],
+   "what kind of": [
+    "როგორი"
+   ],
+   "likeness": 0.83
+  },
+  {
+   "language": "Polish",
+   "how": [
+    "jak"
+   ],
+   "what kind of": [
+    "jaki"
+   ],
+   "likeness": 0.75
+  },
+  {
+   "language": "Irish",
+   "how": [
+    "cad é mar",
+    "conas",
+    "cén chaoi"
+   ],
+   "what kind of": [
+    "cén cineál",
+    "cén saghas",
+    "cén sórt"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Russian",
+   "how": [
+    "как",
+    "каки́м о́бразом"
+   ],
+   "what kind of": [
+    "како́й",
+    "что за"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Latin",
+   "how": [
+    "qualiter",
+    "quemadmodum",
+    "quārē"
+   ],
+   "what kind of": [
+    "quālis"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Esperanto",
+   "how": [
+    "kiel"
+   ],
+   "what kind of": [
+    "kia"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Belarusian",
+   "how": [
+    "як"
+   ],
+   "what kind of": [
+    "які́"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Korean",
+   "how": [
+    "어떻게",
+    "어찌"
+   ],
+   "what kind of": [
+    "무슨",
+    "어떤"
+   ],
+   "likeness": 0.5
+  },
+  {
+   "language": "Ukrainian",
+   "how": [
+    "як",
+    "як са́ме"
+   ],
+   "what kind of": [
+    "яки́й"
+   ],
+   "likeness": 0.4
+  },
+  {
+   "language": "Finnish",
+   "how": [
+    "kuinka",
+    "millä tavalla",
+    "millä tavoin"
+   ],
+   "what kind of": [
+    "millainen",
+    "minkälainen"
+   ],
+   "likeness": 0.33
+  },
+  {
+   "language": "Japanese",
+   "how": [
+    "どう",
+    "どうやって",
+    "どのように"
+   ],
+   "what kind of": [
+    "どんな"
+   ],
+   "likeness": 0.33
+  },
+  {
+   "language": "Ancient Greek",
+   "how": [
+    "πῶς"
+   ],
+   "what kind of": [
+    "ποῖος"
+   ],
+   "likeness": 0.2
+  },
+  {
+   "language": "Manchu",
+   "how": [
+    "ᠠᡩᠠᡵᠠᠮᡝ"
+   ],
+   "what kind of": [
+    "ᠠᡳᠴᡳ"
+   ],
+   "likeness": 0.14
+  },
+  {
+   "language": "Turkish",
+   "how": [
+    "nasıl"
+   ],
+   "what kind of": [
+    "ne mene",
+    "ne türlü"
+   ],
+   "likeness": 0.14
+  },
+  {
+   "language": "German",
+   "how": [
+    "wie"
+   ],
+   "what kind of": [
+    "was für",
+    "welcher"
+   ],
+   "likeness": 0.14
+  },
+  {
+   "language": "Romanian",
+   "how": [
+    "cum"
+   ],
+   "what kind of": [
+    "ce fel de"
+   ],
+   "likeness": 0.11
+  },
+  {
+   "language": "Yiddish",
+   "how": [
+    "ווי"
+   ],
+   "what kind of": [
+    "וואָס פֿאַר אַ מין"
+   ],
+   "likeness": 0.11
+  },
+  {
+   "language": "Hindi",
+   "how": [
+    "कैसा",
+    "कैसे"
+   ],
+   "what kind of": [
+    "किस ढंग का",
+    "किस तरह का",
+    "किस प्रकार का"
+   ],
+   "likeness": 0.1
+  },
+  {
+   "language": "Hungarian",
+   "how": [
+    "hogy",
+    "hogyan"
+   ],
+   "what kind of": [
+    "milyen"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Spanish",
+   "how": [
+    "cómo",
+    "de qué manera/modo/forma"
+   ],
+   "what kind of": [
+    "que tipo de"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Kapampangan",
+   "how": [
+    "katnamu",
+    "makananu"
+   ],
+   "what kind of": [
+    "agyang",
+    "agyang nanu"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "French",
+   "how": [
+    "comment"
+   ],
+   "what kind of": [
+    "quel"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Portuguese",
+   "how": [
+    "como"
+   ],
+   "what kind of": [
+    "que tipo de"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Dutch",
+   "how": [
+    "hoe"
+   ],
+   "what kind of": [
+    "wat voor",
+    "wat voor soort"
+   ],
+   "likeness": 0.0
+  },
+  {
+   "language": "Greek",
+   "how": [
+    "πώς"
+   ],
+   "what kind of": [
+    "τι είδος"
+   ],
+   "likeness": 0.0
+  }
+ ]
+}
