@@ -1,0 +1,403 @@
+{
+ "split": "held-out (UD test)",
+ "code_commit": "73b5f1f272b8473e99c2831cb5a303676ca73afb",
+ "code_dirty": false,
+ "model": "bge-m3:latest",
+ "files": {
+  "UD_Catalan-AnCora/ca_ancora-ud-train.conllu": "35d804f56173c1a4609282d5f9ebc278203c43480aa624fd71fe50b69dec3255",
+  "UD_Catalan-AnCora/ca_ancora-ud-test.conllu": "5f8d0ad5053cc855c658710cefc003d583f63e40f9c712a48c90f8be1d57dc2c",
+  "UD_Italian-ISDT/it_isdt-ud-train.conllu": "7c3e32d7f296c877387a0c805c3ae8c471e2b5e8df97f5e3da810834b50566ab",
+  "UD_Italian-ISDT/it_isdt-ud-test.conllu": "cea8ca0e8d1ddf7ce509f10afff426d00e058982f49473e0744cd0ee477129e3",
+  "UD_Czech-CAC/cs_cac-ud-train.conllu": "1610d3a21dfd7f031812615ffc55e76130865199a601207a85fc67fd329d66fd",
+  "UD_Czech-CAC/cs_cac-ud-test.conllu": "2f4c2c2cf793b2cbe6fb5710ec5072953de0ccb53a4e7fdf599caf4517d479ff",
+  "UD_Russian-Taiga/ru_taiga-ud-train-a.conllu": "48205ec38c2d6c530415dc27f1277e37db296b8ed37b0acfbed7586ce7d0351f",
+  "UD_Russian-Taiga/ru_taiga-ud-train-b.conllu": "e207b0518bbcb12f6325e99a726a5a46c2c98876c2dc4b0f0cf8d72791e06078",
+  "UD_Russian-Taiga/ru_taiga-ud-train-c.conllu": "3858143d8b5330cca78c1a73031f89cb8e6b9181d521c60d36195f9eee113146",
+  "UD_Russian-Taiga/ru_taiga-ud-train-d.conllu": "24f520ec5e374ff8ef5660ba83c37ee658c35e953c83a825f296225e88bb04a7",
+  "UD_Russian-Taiga/ru_taiga-ud-train-e.conllu": "56f197a7c36f481ade530001d035e498819a628923d2b4a1f594aab274ccb311",
+  "UD_Russian-Taiga/ru_taiga-ud-test.conllu": "1f31210b17369074d526d1ccae6d41c0f1c34ddb4868dba4c52b74bb153bd48e",
+  "UD_Latvian-LVTB/lv_lvtb-ud-train.conllu": "48c10fa181011aa41b9656390f123b305dfbdbca2f3deab5642d826cbb55cd4a",
+  "UD_Latvian-LVTB/lv_lvtb-ud-test.conllu": "538d7b4d975f50513c1d31249debb3eb8072a75a215d240d2cf46e4c91afacfd"
+ },
+ "n": {
+  "cat:tense:fit": 100,
+  "cat:mood:fit": 100,
+  "cat:number:fit": 100,
+  "cat:person:fit": 100,
+  "cat:tense:eval": 100,
+  "cat:mood:eval": 63,
+  "cat:number:eval": 100,
+  "cat:person:eval": 95,
+  "ita:tense:fit": 100,
+  "ita:mood:fit": 100,
+  "ita:number:fit": 100,
+  "ita:person:fit": 100,
+  "ita:tense:eval": 12,
+  "ita:mood:eval": 12,
+  "ita:number:eval": 100,
+  "ita:person:eval": 21,
+  "ces:tense:fit": 100,
+  "ces:mood:fit": 100,
+  "ces:number:fit": 100,
+  "ces:person:fit": 100,
+  "ces:tense:eval": 21,
+  "ces:mood:eval": 56,
+  "ces:number:eval": 100,
+  "ces:person:eval": 42,
+  "rus:tense:fit": 100,
+  "rus:mood:fit": 0,
+  "rus:number:fit": 100,
+  "rus:person:fit": 100,
+  "rus:tense:eval": 48,
+  "rus:mood:eval": 0,
+  "rus:number:eval": 100,
+  "rus:person:eval": 41,
+  "lav:tense:fit": 100,
+  "lav:mood:fit": 100,
+  "lav:number:fit": 100,
+  "lav:person:fit": 100,
+  "lav:tense:eval": 100,
+  "lav:mood:eval": 100,
+  "lav:number:eval": 100,
+  "lav:person:eval": 100
+ },
+ "cells": [
+  {
+   "from": "cat:tense",
+   "to": "ita:mood",
+   "auc": 0.5208333333333334,
+   "controls": {
+    "number": 0.5763888888888888,
+    "person": 0.8819444444444444
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "cat:tense",
+   "to": "ces:mood",
+   "auc": 0.9116709183673469,
+   "controls": {
+    "number": 0.9033801020408163,
+    "person": 0.2713647959183674
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "cat:tense",
+   "to": "lav:mood",
+   "auc": 0.4323,
+   "controls": {
+    "number": 0.4448,
+    "person": 0.7471
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ita:tense",
+   "to": "cat:mood",
+   "auc": 0.508944318468128,
+   "controls": {
+    "number": 0.6238347190728143,
+    "person": 0.7578735197782817
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ita:tense",
+   "to": "ces:mood",
+   "auc": 0.8893494897959183,
+   "controls": {
+    "number": 0.09853316326530612,
+    "person": 0.475765306122449
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ita:tense",
+   "to": "lav:mood",
+   "auc": 0.3229,
+   "controls": {
+    "number": 0.4903,
+    "person": 0.5774
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ces:tense",
+   "to": "cat:mood",
+   "auc": 0.36785084404132024,
+   "controls": {
+    "number": 0.6953892668178382,
+    "person": 0.5542957923910304
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ces:tense",
+   "to": "ita:mood",
+   "auc": 0.3611111111111111,
+   "controls": {
+    "number": 0.7152777777777778,
+    "person": 0.6388888888888888
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ces:tense",
+   "to": "lav:mood",
+   "auc": 0.2527,
+   "controls": {
+    "number": 0.6903,
+    "person": 0.5831
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "rus:tense",
+   "to": "cat:mood",
+   "auc": 0.4018644494834971,
+   "controls": {
+    "number": 0.7961703199798438,
+    "person": 0.5976316452506929
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "rus:tense",
+   "to": "ita:mood",
+   "auc": 0.4791666666666667,
+   "controls": {
+    "number": 0.6944444444444444,
+    "person": 0.7013888888888888
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "rus:tense",
+   "to": "ces:mood",
+   "auc": 0.9505739795918368,
+   "controls": {
+    "number": 0.5695153061224489,
+    "person": 0.6151147959183674
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "rus:tense",
+   "to": "lav:mood",
+   "auc": 0.3473,
+   "controls": {
+    "number": 0.6337,
+    "person": 0.6438
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "lav:tense",
+   "to": "cat:mood",
+   "auc": 0.4464600655076846,
+   "controls": {
+    "number": 0.5129755605946082,
+    "person": 0.6689342403628118
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "lav:tense",
+   "to": "ita:mood",
+   "auc": 0.4791666666666667,
+   "controls": {
+    "number": 0.4305555555555556,
+    "person": 0.7013888888888888
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "lav:tense",
+   "to": "ces:mood",
+   "auc": 0.9375,
+   "controls": {
+    "number": 0.43973214285714285,
+    "person": 0.6039540816326531
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "cat:mood",
+   "to": "ita:tense",
+   "auc": 0.5277777777777778,
+   "controls": {
+    "number": 0.9166666666666666,
+    "person": 0.2222222222222222
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "cat:mood",
+   "to": "ces:tense",
+   "auc": 0.48072562358276644,
+   "controls": {
+    "number": 0.9024943310657596,
+    "person": 0.13151927437641722
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "cat:mood",
+   "to": "rus:tense",
+   "auc": 0.5112847222222222,
+   "controls": {
+    "number": 0.8576388888888888,
+    "person": 0.2725694444444444
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "cat:mood",
+   "to": "lav:tense",
+   "auc": 0.503,
+   "controls": {
+    "number": 0.8699,
+    "person": 0.2225
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ita:mood",
+   "to": "cat:tense",
+   "auc": 0.7593,
+   "controls": {
+    "number": 0.3129,
+    "person": 0.5581
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "ita:mood",
+   "to": "ces:tense",
+   "auc": 0.5124716553287982,
+   "controls": {
+    "number": 0.15873015873015872,
+    "person": 0.34467120181405897
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ita:mood",
+   "to": "rus:tense",
+   "auc": 0.5503472222222222,
+   "controls": {
+    "number": 0.2743055555555556,
+    "person": 0.4587673611111111
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ita:mood",
+   "to": "lav:tense",
+   "auc": 0.4557,
+   "controls": {
+    "number": 0.2757,
+    "person": 0.4955
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "ces:mood",
+   "to": "cat:tense",
+   "auc": 0.9316,
+   "controls": {
+    "number": 0.486,
+    "person": 0.4034
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "ces:mood",
+   "to": "ita:tense",
+   "auc": 0.8055555555555556,
+   "controls": {
+    "number": 0.4722222222222222,
+    "person": 0.3819444444444444
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "ces:mood",
+   "to": "rus:tense",
+   "auc": 0.9010416666666666,
+   "controls": {
+    "number": 0.4375,
+    "person": 0.3880208333333333
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "ces:mood",
+   "to": "lav:tense",
+   "auc": 0.8633,
+   "controls": {
+    "number": 0.4472,
+    "person": 0.4478
+   },
+   "beatsControls": true
+  },
+  {
+   "from": "lav:mood",
+   "to": "cat:tense",
+   "auc": 0.5508,
+   "controls": {
+    "number": 0.6431,
+    "person": 0.3711
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "lav:mood",
+   "to": "ita:tense",
+   "auc": 0.2569444444444444,
+   "controls": {
+    "number": 0.8958333333333334,
+    "person": 0.3402777777777778
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "lav:mood",
+   "to": "ces:tense",
+   "auc": 0.2834467120181406,
+   "controls": {
+    "number": 0.7687074829931972,
+    "person": 0.2789115646258503
+   },
+   "beatsControls": false
+  },
+  {
+   "from": "lav:mood",
+   "to": "rus:tense",
+   "auc": 0.3697916666666667,
+   "controls": {
+    "number": 0.4605034722222222,
+    "person": 0.2725694444444444
+   },
+   "beatsControls": false
+  }
+ ],
+ "summary": {
+  "cells": 32,
+  "signRight": 17,
+  "signRightPct": 53.1,
+  "meanOrientedAuc": 0.5585243402974616,
+  "randomMax": 0.5998009943271291,
+  "meanByDirection": {
+   "tense->mood": 0.5381057401895943,
+   "mood->tense": 0.5789429404053288
+  },
+  "controlMeanAbs": 0.735639169678288,
+  "beatsBothControls": 8,
+  "beatsBothPct": 25.0,
+  "H1": false,
+  "H2": false,
+  "H3": false
+ }
+}
