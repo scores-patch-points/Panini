@@ -1,0 +1,181 @@
+{
+ "code_commit": "faf859de262e730f0341890357728c3fc5d4c681",
+ "model": "bge-m3",
+ "split": "REUSED pairs",
+ "languages": {
+  "English": {
+   "pairs": 294,
+   "verdict": "two separate things",
+   "tests": {
+    "F1 inside, claim kept": {
+     "points": 4.92,
+     "interval": [
+      4.62,
+      5.22
+     ],
+     "pairsInPredictedDirectionPct": 99.3,
+     "outcome": "held"
+    },
+    "F2 claim dropped, not inside": {
+     "points": 1.86,
+     "interval": [
+      1.72,
+      2.01
+     ],
+     "pairsInPredictedDirectionPct": 92.5,
+     "outcome": "held"
+    }
+   },
+   "cells": {
+    "own, asserted": {
+     "shrinks": 0.01,
+     "words": {
+      "actually": 0.04,
+      "in fact": 0.6,
+      "indeed": -0.61
+     }
+    },
+    "own, not asserted": {
+     "shrinks": 1.87,
+     "words": {
+      "maybe": 1.96,
+      "perhaps": 2.25,
+      "possibly": 1.4
+     }
+    },
+    "inside, asserted": {
+     "shrinks": 4.93,
+     "words": {
+      "because": 3.42,
+      "although": 6.54,
+      "since": 4.81
+     }
+    },
+    "inside, not asserted": {
+     "shrinks": 7.4,
+     "words": {
+      "if": 5.53,
+      "unless": 11.21,
+      "supposing": 5.47
+     }
+    }
+   }
+  },
+  "Indonesian": {
+   "pairs": 320,
+   "verdict": "two separate things",
+   "tests": {
+    "F1 inside, claim kept": {
+     "points": 2.48,
+     "interval": [
+      2.36,
+      2.61
+     ],
+     "pairsInPredictedDirectionPct": 99.4,
+     "outcome": "held"
+    },
+    "F2 claim dropped, not inside": {
+     "points": 1.02,
+     "interval": [
+      0.94,
+      1.1
+     ],
+     "pairsInPredictedDirectionPct": 92.2,
+     "outcome": "held"
+    }
+   },
+   "cells": {
+    "own, asserted": {
+     "shrinks": 0.45,
+     "words": {
+      "sebenarnya": 0.42,
+      "memang": 0.59,
+      "sungguh": 0.34
+     }
+    },
+    "own, not asserted": {
+     "shrinks": 1.47,
+     "words": {
+      "mungkin": 1.69,
+      "barangkali": 1.81,
+      "agaknya": 0.92
+     }
+    },
+    "inside, asserted": {
+     "shrinks": 2.93,
+     "words": {
+      "karena": 2.52,
+      "meskipun": 4.91,
+      "sebab": 1.38
+     }
+    },
+    "inside, not asserted": {
+     "shrinks": 3.76,
+     "words": {
+      "jika": 3.83,
+      "kalau": 3.54,
+      "seandainya": 3.93
+     }
+    }
+   }
+  },
+  "Persian": {
+   "pairs": 400,
+   "verdict": "two separate things",
+   "tests": {
+    "F1 inside, claim kept": {
+     "points": 2.89,
+     "interval": [
+      2.72,
+      3.08
+     ],
+     "pairsInPredictedDirectionPct": 98.5,
+     "outcome": "held"
+    },
+    "F2 claim dropped, not inside": {
+     "points": 1.5,
+     "interval": [
+      1.4,
+      1.6
+     ],
+     "pairsInPredictedDirectionPct": 94.5,
+     "outcome": "held"
+    }
+   },
+   "cells": {
+    "own, asserted": {
+     "shrinks": 0.48,
+     "words": {
+      "در واقع": 0.78,
+      "واقعاً": 0.24,
+      "حقیقتاً": 0.43
+     }
+    },
+    "own, not asserted": {
+     "shrinks": 1.98,
+     "words": {
+      "شاید": 2.51,
+      "احتمالاً": 1.58,
+      "گویا": 1.84
+     }
+    },
+    "inside, asserted": {
+     "shrinks": 3.38,
+     "words": {
+      "چون": 3.12,
+      "اگرچه": 5.19,
+      "زیرا": 1.82
+     }
+    },
+    "inside, not asserted": {
+     "shrinks": 4.41,
+     "words": {
+      "اگر": 4.81,
+      "چنانچه": 4.49,
+      "مگر اینکه": 3.92
+     }
+    }
+   }
+  }
+ }
+}
