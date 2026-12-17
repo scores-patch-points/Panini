@@ -30,7 +30,8 @@ const R = reports({ describe: H.describe, karakaRows: O.habitOrgans.karakaRows, 
 const admit = admission(O.beingsOf).load(S.load("admission").value);
 const verbs = new Set(S.load("reporting").value.verbs), kinds = S.load("kinds").value, known = { types: new Map(kinds.types), genders: new Map(kinds.genders) };
 const names = O.english ? apertiumNames(O.need("APERTIUM_ENG_DIX")) : new Map();
-const rankers = Object.fromEntries(["khora", "hand", "learned"].map((a) => { const v = S.load(`ranker-${a}`).value; return [a, { reach: v.reach, models: Object.fromEntries(O.WHO.map((w) => [w, H.load({ ...v.models[w], K: v.K })])) }]; }));
+const learnedArms = ["khora", "hand", "learned"].filter((a) => S.manifest().some((e) => e.habit === `ranker-${a}`)); // an arm that was not learned is not read (WHO_LEARN_ARMS)
+const rankers = Object.fromEntries(learnedArms.map((a) => { const v = S.load(`ranker-${a}`).value; return [a, { reach: v.reach, models: Object.fromEntries(O.WHO.map((w) => [w, H.load({ ...v.models[w], K: v.K })])) }]; }));
 const plain = (list, tag, sentences) => { const rows = new Map(sentences.map((s) => [s.order, new Map(s.rows.map((r) => [r.id, r]))])); return list.map((m, k) => { const r = rows.get(m.order).get(m.id); return { entry: `${tag}:${k}`, order: m.order, row: String(m.id), kind: m.kind, person: m.person, number: m.number, gender: m.gender, ...(r?.end != null ? { start: r.start, end: r.end } : {}) }; }); };
 const { wideBeings } = handRule(O.beingsOf);
 const ADMIT = { khora: (s, tag) => plain(O.beingsOf(s).mentions, tag, s), hand: (s, tag) => plain(wideBeings(s).mentions, tag, s), learned: (s, tag) => admit.admit(s, tag) };
@@ -88,7 +89,7 @@ function pronounsOf({ doc, ms, L, pointer, ent, conceded }) {
 }
 for (const [set, gold, docs] of SETS.filter(([set]) => !ONLY || set === ONLY)) {
   console.log(`${path.basename(DIR)} ${set}: ${docs.length} documents, ${docs.reduce((s, x) => s + x.sentences.length, 0)} sentences`);
-  for (const [arm, name, safe, fromLog, rec] of ARMS) {
+  for (const [arm, name, safe, fromLog, rec] of ARMS.filter((x) => learnedArms.includes(x[1]))) {
     if (fromLog && !docs[0].logged) continue;
     const lines = [], written = []; let found = 0, made = 0, marked = 0;
     docs.forEach(({ gdoc, sentences, logged }, index) => {
