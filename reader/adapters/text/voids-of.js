@@ -69,3 +69,32 @@ export function voidsOf(rows) {
   }
   return { voids };
 }
+
+// notationOf(rows, fillers) — the same sentence in Polish (prefix) notation: ?x opens a hole, ∧ takes the next two, ιu is "the u such that". No brackets: every operator has a fixed arity.
+// fillers[i] is what void i has been filled with; a filled hole loses its ? and its filler stands wherever its variable stood, including in a void that waited on it.
+export function notationOf(rows, fillers = []) {
+  const { voids } = voidsOf(rows);
+  const by = (id) => rows.find((r) => r.id === id), kids = (id) => rows.filter((r) => r.head === id);
+  const is = (r, k, x) => feat(r, k) === x;
+  let n = 0;
+  const vars = voids.map((v) => (by(v.asking).upos === "ADV" ? "t" : "xyz"[n++] ?? `x${n}`));
+  const val = (i) => fillers[i] ?? vars[i];
+  const term = (r) => {
+    const rel = kids(r.id).find((k) => base(k.deprel) === "acl");
+    return rel ? ["ιu ∧", r.lemma, "u", rel.lemma, "u", ...kids(rel.id).filter((k) => ["obj", "obl", "nsubj"].includes(base(k.deprel)) && !is(k, "PronType", "Rel") && k.upos !== "PRON").map((k) => k.lemma)].join(" ") : r.lemma;
+  };
+  const clauses = [];
+  voids.forEach((v, i) => {
+    const bound = v.waits !== null ? val(v.waits) : v.about ?? (v.unresolved ? "_" : "");
+    for (const h of v.clauses) {
+      const args = kids(h).filter((k) => ["nsubj", "obj", "obl", "csubj"].includes(base(k.deprel)));
+      const subj = args.find((k) => ["nsubj", "csubj"].includes(base(k.deprel)));
+      const s = subj ? (subj.id === v.asking ? val(i) : subj.upos === "PRON" && is(subj, "PronType", "Prs") ? bound || "_" : term(subj)) : h !== v.head ? val(i) : bound;
+      const rest = args.filter((k) => k !== subj).map((k) => (k.id === v.asking ? val(i) : term(k)));
+      clauses.push([by(h).lemma, s, ...rest, by(v.asking).upos === "ADV" && h === v.head ? val(i) : ""].filter(Boolean).join(" "));
+    }
+  });
+  if (!clauses.length) return "";
+  const open = vars.filter((_, i) => fillers[i] == null).map((x) => "?" + x);
+  return [...open, "∧ ".repeat(clauses.length - 1) + clauses.join(" ")].join(" ").trim();
+}
