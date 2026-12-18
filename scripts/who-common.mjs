@@ -18,7 +18,7 @@ export async function organs(dir) {
   const english = !dir.includes("Greek"); // regex-ok: a corpus folder name
   // WHO_CANDIDATE_CLASS=1: the ranker is also given the kind of thing each candidate is (candidate-class.mjs), from the WordNet prior the reader ships; a missing prior is a refusal
   let nounClass = null;
-  if (process.env.WHO_CANDIDATE_CLASS) { const { paniniPriors, nounClassOfLemma } = await import("../reader/adapters/text/panini-roles.mjs"), pr = paniniPriors(); if (pr.gap) throw new Error(`WHO_CANDIDATE_CLASS needs the noun-class prior: ${pr.detail}`); nounClass = (w) => nounClassOfLemma(w, pr.nouns); }
+  if (process.env.WHO_CANDIDATE_CLASS) { const { priorJson } = await import("../reader/the-fold/prior-source.mjs"), { nounClassOfLemma } = await import("../reader/adapters/text/panini-roles.mjs"), nouns = priorJson("noun-class-en.json")?.classes; if (!nouns) throw new Error("WHO_CANDIDATE_CLASS needs the noun-class prior (reader/priors-shipped/noun-class-en.json; build it with scripts/build-panini-priors.py)"); nounClass = (w) => nounClassOfLemma(w, nouns); }
   return { need, load, holdBeings, beingsOf, linksOf, offersOf, english, stem: english ? "eng" : "grc", WHO: ["third", "speech", "noun"], RANK: { noun: 0, speech: 1, third: 2 },
     habitOrgans: { mentionsOf, differenceOf, beingsOf, karakaRows, floorsOf, partyOf, accessOf, nounClass } };
 }
