@@ -32,7 +32,7 @@ export function readings(rows, shape) {
       // the thing acted on: the verb's karman, or the noun the verb describes ("Guernica, painted by Picasso")
       const object = of("karman") ?? (role(m) === "viśeṣaṇa" ? rows.find((r) => r.id === v.head) : null);
       const agent = named(of("kartṛ"));
-      if (agent && about(object)) out.push({ name: nameAt(rows, agent), group: String(agent.feats).includes("Number=Plur"), level: "clause", denies: rows.some((r) => r.head === v.id && (String(r.feats).includes("Polarity=Neg") || String(r.feats).includes("PronType=Neg"))) });
+      if (agent && about(object)) out.push({ name: nameAt(rows, agent), group: String(agent.feats).includes("Number=Plur"), level: inHeading(rows, agent) ? "near" : "clause", denies: rows.some((r) => r.head === v.id && (String(r.feats).includes("Polarity=Neg") || String(r.feats).includes("PronType=Neg"))) });
     }
     // "Picasso's Guernica", "Guernica by Picasso": the two are put together, but no one is said to have done anything
     for (const t of rows.filter((r) => plain(r.form) === shape.words.at(-1))) for (const d of rows.filter((r) => r.head === t.id || (r.head === t.head && t.deprel === "compound"))) if ((d.deprel === "nmod:poss" || d.deprel.startsWith("nmod")) && propn(d) && !out.length) out.push({ name: nameAt(rows, d), level: "by-phrase" });
@@ -62,7 +62,38 @@ export function reasons(rows, verb) {
   }
   return Math.max(score, rows.some((r) => CUE_WORD.includes(low(r.lemma))) ? 2 : 0);
 }
-/** "before" set against the named one -> true. `last` is the name's last word, accents off */
-export const putsBefore = (rows, last) => rows.some((r) => low(r.form) === "before" && rows.some((h) => (h.id === r.head || h.head === r.head) && plain(h.form) === last));
-/** the deed `verb` is denied in this sentence */
-export const deniesDeed = (rows, verb) => rows.some((r) => low(r.lemma) === verb && rows.some((c) => c.head === r.id && (String(c.feats).includes("Polarity=Neg") || String(c.feats).includes("PronType=Neg"))));
+/** is row `r` inside a heading: the stretch around it (bounded by any mark but a comma) has three or more words of four letters or more, every one capitalised. A heading names things; it does not say who did them.
+ *  TYPED GAP: "three" and "four letters" are typed; a sentence written All In Capitals is taken for a heading. */
+export function inHeading(rows, r) {
+  const edge = (x) => (x.upos === "PUNCT" || x.upos === "SYM") && x.form !== ",";
+  const all = [...rows].sort((a, b) => a.id - b.id), at = all.findIndex((x) => x.id === r.id); let from = at, to = at;
+  while (from > 0 && !edge(all[from - 1])) from -= 1;
+  while (to < all.length - 1 && !edge(all[to + 1])) to += 1;
+  const long = all.slice(from, to + 1).filter((x) => [...x.form].length >= 4 && x.form.toLowerCase() !== x.form.toUpperCase());
+  return long.length >= 3 && long.every((x) => [...x.form][0] !== [...x.form][0].toLowerCase());
+}
+const base = (d) => String(d ?? "").split(":")[0];
+/** "before X" set against the named one -> true, only when what happens before them is done to or at the asked thing. `last` is the name's last word, accents off; `thing` the asked thing's head word */
+export const putsBefore = (rows, last, thing = null) => rows.some((r) => {
+  if (low(r.form) !== "before") return false;
+  const named = rows.find((h) => (h.id === r.head || h.head === r.head) && plain(h.form) === last);
+  if (!named) return false;
+  if (!thing) return true;
+  const phrase = rows.find((h) => h.id === r.head), governor = phrase && rows.find((h) => h.id === phrase.head);
+  if (!governor) return false;
+  // the thing is what was acted on or where: the word the phrase hangs from, or reached from the verb by object, place or passive subject; never through a doer, never as part of something else's name
+  const reached = (h, seen = 0) => plain(h.form) === thing || (seen < 2 && rows.some((c) => c.head === h.id && c.id !== phrase.id && (["obj", "obl", "advmod"].includes(base(c.deprel)) || c.deprel === "nsubj:pass") && reached(c, seen + 1)));
+  return reached(governor);
+});
+/** the deed `verb` is denied in this sentence, and it is the deed to the asked thing: what is denied is done to it (or the object is a pronoun or unsaid and the named one is the doer) */
+export const deniesDeed = (rows, verb, thing = null, last = null) => rows.some((r) => {
+  if (low(r.lemma) !== verb) return false;
+  const kids = rows.filter((c) => c.head === r.id);
+  if (!kids.some((c) => String(c.feats).includes("Polarity=Neg") || String(c.feats).includes("PronType=Neg"))) return false;
+  if (!thing) return true;
+  const done = kids.find((c) => base(c.deprel) === "obj" || c.deprel === "nsubj:pass");
+  if (done && done.upos !== "PRON") return plain(done.form) === thing || rows.some((c) => c.head === done.id && base(c.deprel) === "flat" && plain(c.form) === thing);
+  const doers = kids.filter((c) => base(c.deprel) === "nsubj" || c.deprel === "obl:agent").flatMap((d) => [d, ...rows.filter((c) => c.head === d.id)]);
+  const up = rows.find((h) => h.id === r.head);
+  return !!last && (doers.some((d) => plain(d.form) === last) || (!doers.length && !!up && plain(up.form) === last));
+});
