@@ -1,0 +1,12 @@
+{
+  "name": "Panini",
+  "ground": [],
+  "figure": [],
+  "pattern": [],
+  "out": [],
+  "door": "reader/reading.js#readDocument",
+  "needs": [
+    { "name": "the English priors", "env": "KHORA_PRIORS_DIR", "paths": [], "contains": ["pos-eng.json"], "how": "set KHORA_PRIORS_DIR to a folder of reader priors; there is no default" }
+  ],
+  "rules": "cb3522964cc3f4cd7fa72dea3e1a76a2f843d66eb8ae8ee7a874c3dd8bbfd949"
+}
