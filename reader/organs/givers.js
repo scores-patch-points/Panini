@@ -17,7 +17,7 @@ const person = (r) => (String(r.feats ?? "").split("|").find((f) => f.startsWith
 export const rungOfRow = (r) => (!r ? 1 : r.upos === "PROPN" ? 4 : r.upos === "PRON" ? 2 : ["NOUN", "NUM"].includes(r.upos) ? 3 : 1);
 
 /** one sentence's rows -> its frames: each verb (or predicate) that holds a clause as a complement or beside it, with who it gives the floor to and whom to */
-export function framesOfRows(rows, { sentence = 0, offset = 0 } = {}) {
+export function framesOfRows(rows, { sentence = 0, offset = 0, saying = null } = {}) {
   const kids = (id) => rows.filter((r) => r.head === id), frames = [];
   for (const v of rows) {
     // a clause held by this verb: the two relations that say so, and also a second predication with its own subject that the parser hung some other way
@@ -28,6 +28,8 @@ export function framesOfRows(rows, { sentence = 0, offset = 0 } = {}) {
     // "X, he said": the saying can hang under what was said, as parataxis, so the frame is then the lower verb and its content the head
     const hung = base(v.deprel) === "parataxis" && subj && ["VERB", "AUX"].includes(v.upos) ? rows.find((r) => r.id === v.head) : null;
     if (!held.length && !hung) continue;
+    // a true complement (ccomp) is a clause the verb takes. anything hung more loosely gives the floor only when the verb is one the library shows people saying things with
+    if (saying && !held.some((r) => base(r.deprel) === "ccomp") && !saying.has(String(v.lemma ?? v.form).toLowerCase())) continue;
     const to = kids(v.id).find((r) => base(r.deprel) === "iobj") ?? null, content = hung ? [hung.id] : held.map((r) => r.id);
     frames.push({ n: offset + frames.length, sentence, verb: String(v.lemma ?? v.form), row: v, subj: subj ?? null, to, content, unsaid: subj ? null : dropped(rows, v) });
   }
@@ -46,8 +48,8 @@ const isSelf = (r, mine) => !!r && (person(r) === "1" || (!!mine && (mine.has(St
 const mention = (row, order) => (row ? { entry: `${order}.${row.id}`, order, row, person: person(row) ?? "3", form: row.form, rung: rungOfRow(row) } : null);
 
 /** the ladder for the token `id` of one sentence (default: its root): [{ rung, who, basis }] from the text upward. A verb that reports with no subject still adds rung 1. */
-export function ladderOf(rows, id = null, { text = "the text", attributors = null, mine = null } = {}) {
-  const frames = framesOfRows(rows), at = id ?? rows.find((r) => r.head === 0)?.id, chain = [{ rung: 0, who: text, basis: "it is written here" }];
+export function ladderOf(rows, id = null, { text = "the text", attributors = null, mine = null, saying = null } = {}) {
+  const frames = framesOfRows(rows, { saying }), at = id ?? rows.find((r) => r.head === 0)?.id, chain = [{ rung: 0, who: text, basis: "it is written here" }];
   // the root of a reporting sentence is the saying itself; what it gives is asked of what it holds
   const own = frames.find((f) => f.row.id === at), probe = own ? own.content[0] : at;
   for (const f of inside(rows, frames, probe)) {
@@ -110,11 +112,17 @@ export function firstPersonFor(stem) {
   self ??= JSON.parse(gunzipSync(readFileSync(new URL("../../tables/ud-first-person.json.gz", import.meta.url))).toString("utf8")).words;
   const w = self[DICTIONARY[stem] ?? stem]; return w ? new Set(w) : null;
 }
+let said = null;
+/** the verbs of saying learned from the library (tekne learn-saying), handed in by whoever runs: env PANINI_SAYING, no default. null is a typed gap: every loose clause is then taken as held */
+export function sayingVerbs() {
+  const f = process.env.PANINI_SAYING; if (!f) return null;
+  said ??= new Set(JSON.parse(readFileSync(f, "utf8")).verbs); return said;
+}
 /** every sentence of a read (its EOT records' CoNLL-U lines) -> its giver ladder. Nothing is decided for a sentence with no rows. */
 export function givenBy(records, stem) {
-  const attributors = attributorsFor(stem), mine = firstPersonFor(stem);
+  const attributors = attributorsFor(stem), mine = firstPersonFor(stem), saying = sayingVerbs();
   return (records ?? []).map((r) => {
     const rows = (r.surface?.lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
-    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors, mine }) : [{ rung: 0, who: "the text", basis: "it is written here" }] };
+    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors, mine, saying }) : [{ rung: 0, who: "the text", basis: "it is written here" }] };
   });
 }
