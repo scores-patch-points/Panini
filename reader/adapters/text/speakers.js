@@ -16,8 +16,9 @@ const SENT_END = /[.!?]/;
 export function speakerReferents(text, entry, { carry = false, turns = false, addressed = null } = {}) {
   const mentions = (entry?.cast ?? []).flatMap((c) => (c.mentionSpans ?? []).map(([a, b]) => ({ a, b, ref: c.ref }))).sort((x, y) => x.a - y.a); const qs = quotesOf(text); const out = []; const gaps = [];
   // the speaker of a quotation: the cast mention in the tag after the closing quote (up to the next quote or sentence end), else the one in the tag before the opening quote (back to the previous quote or sentence end)
-  const speakerOf = (q, i) => { const nextOpen = qs[i + 1]?.open ?? text.length; let end = q.close + 1; while (end < nextOpen && !SENT_END.test(text[end])) end++; const after = mentions.find((m) => m.a > q.close && m.a < end);   // a cast span can carry the sentence's own period ("said Pierre."), so the test is where the mention STARTS, not where it ends
-    if (after) return { ref: after.ref, via: "tag after" }; const prevClose = i > 0 ? qs[i - 1].close : -1; let start = q.open - 1; while (start > prevClose && !SENT_END.test(text[start])) start--; const before = [...mentions].reverse().find((m) => m.b <= q.open && m.a >= start); return before ? { ref: before.ref, via: "tag before" } : null; };
+  const blank = (a, b) => /\n\s*\n/.test(text.slice(a, b)); // regex-ok: a blank line
+  const speakerOf = (q, i) => { const nextOpen = qs[i + 1]?.open ?? text.length; let end = q.close + 1; while (end < nextOpen && !SENT_END.test(text[end])) end++; const after = mentions.find((m) => m.a > q.close && m.a < end && !blank(q.close, m.a));   // a cast span can carry the sentence's own period ("said Pierre."), so the test is where the mention STARTS, not where it ends
+    if (after) return { ref: after.ref, via: "tag after" }; const prevClose = i > 0 ? qs[i - 1].close : -1; let start = q.open - 1; while (start > prevClose && !SENT_END.test(text[start])) start--; const before = [...mentions].reverse().find((m) => m.b <= q.open && m.a >= start && !blank(m.b, q.open)); return before ? { ref: before.ref, via: "tag before" } : null; };
   const spk = qs.map((q, i) => { const s = speakerOf(q, i); return s ? { ...s, id: s.ref } : { ref: null, via: "anonymous", id: `anon:q${i}` }; });
   // addressed: the parser, handed in (rowsOf). A name it marks as addressed is who the quotation is TO, so not who says it. Two people in a run of
   // quoted paragraphs take turns; what is tagged or addressed votes for who holds which turn. A tie, or only one name, says nothing.
@@ -39,8 +40,10 @@ export function speakerReferents(text, entry, { carry = false, turns = false, ad
     }
   }
   if (carry || turns) { const recent = []; const para = (i, j) => !/\n\s*\n/.test(text.slice(qs[i].close + 1, qs[j].open)); // regex-ok: a blank line
+    // a quotation after a full stop is a new turn, not the same speaker going on ("A," said X, "B." continues; "A." X nodded. "B." does not)
+    const sameSentence = (i, j) => !/[.!?]/.test(text.slice(qs[i].close + 1, qs[j].open)); // regex-ok: sentence-final marks between two quotations // regex-ok: a blank line
     spk.forEach((s, i) => {
-      if (!s.ref && carry && i > 0 && spk[i - 1].ref && para(i - 1, i)) spk[i] = { ref: spk[i - 1].ref, id: spk[i - 1].ref, via: "continued in the paragraph" };
+      if (!s.ref && carry && i > 0 && spk[i - 1].ref && para(i - 1, i) && sameSentence(i - 1, i)) spk[i] = { ref: spk[i - 1].ref, id: spk[i - 1].ref, via: "continued in the paragraph" };
       else if (!s.ref && turns && recent.length === 2 && i > 0 && !para(i - 1, i)) spk[i] = { ref: recent[1], id: recent[1], via: "turn" };
       const r = spk[i].ref; if (r && r !== recent[0]) { const other = recent.find((x) => x !== r); recent.splice(0, recent.length, r, ...(other ? [other] : [])); }
     });

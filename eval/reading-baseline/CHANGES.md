@@ -50,3 +50,6 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-20: carry-givers on the branch merged with main (experiment branch, not for main)
 files changed since the last record: reader/reading.js
+
+## 2026-12-20: speakers: a tag must be in the quotation's own paragraph; a quotation continues the previous speaker only within one sentence (experiment branch feat/carry-givers, TAGWINDOW-PREREG.md)
+files changed since the last record: reader/adapters/text/speakers.js

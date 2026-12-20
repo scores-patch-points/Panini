@@ -37,7 +37,7 @@
   "reader/adapters/text/language-gate.mjs": "81bcdfb9be7f7699d7e07f253dc308c0e4d7e1ea15ed83c673c7422f2140b738",
   "reader/adapters/text/gender-chain.js": "dc79e633371374f79890ebf9db60588592d8312ca678799822607fc76d973a42",
   "reader/adapters/text/gender-of-words.js": "f4762bab2a0736a57127b65810ff55cead6ab3f0a92f3671e8e4b1f4b8837b37",
-  "reader/adapters/text/speakers.js": "755181cdfc6f5a604424e8cb5ed50651a829adb3f969048e31688d2a84998ac0",
+  "reader/adapters/text/speakers.js": "6c54b901aeba08e38acacf41125a5fcdb952fc7665e9383600a721ad1761e438",
   "reader/adapters/text/panini-doc.mjs": "97ad3740c5ad1e99b0a3500da4880f01936feadf378d0cdf86dccf4076b9ff09",
   "reader/adapters/text/panini-wikt.mjs": "489ffb71ff6239ebc3b39cb926cc795a36194a1f3d9b4475b5b136007772e77e"
  },
