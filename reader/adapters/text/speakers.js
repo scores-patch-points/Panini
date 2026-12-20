@@ -5,6 +5,8 @@
 const FIRST = /\b(?:I|me|my|mine|myself)\b|\bI(?=['’](?:m|ll|ve|d)\b)/g; const SECOND = /\b(?:you|your|yours|yourself|yourselves|thou|thee|thy)\b/gi;
 export function quotesOf(text) {
   const out = []; let open = -1; for (let i = 0; i < text.length; i++) { const c = text[i];
+    // a quotation carried into a new paragraph opens again there, and is not closed at the end of the one before: an unclosed mark ends with its paragraph
+    if (open >= 0 && c === "\n") { let j = i + 1; while (text[j] === " " || text[j] === "\t" || text[j] === "\r") j += 1; if (text[j] === "\n") { open = -1; continue; } }
     if (c === '"' || c === "“" || c === "”") { const opens = c === "“" || (c === '"' && open < 0); if (opens && open < 0) open = i; else if (open >= 0) { out.push({ open, close: i, inner: [open + 1, i] }); open = -1; } } }
   return out;
 }
