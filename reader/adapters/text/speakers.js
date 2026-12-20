@@ -17,7 +17,18 @@ export function speakerReferents(text, entry, { carry = false, turns = false, ad
   const mentions = (entry?.cast ?? []).flatMap((c) => (c.mentionSpans ?? []).map(([a, b]) => ({ a, b, ref: c.ref }))).sort((x, y) => x.a - y.a); const qs = quotesOf(text); const out = []; const gaps = [];
   // the speaker of a quotation: the cast mention in the tag after the closing quote (up to the next quote or sentence end), else the one in the tag before the opening quote (back to the previous quote or sentence end)
   const blank = (a, b) => /\n\s*\n/.test(text.slice(a, b)); // regex-ok: a blank line
-  const speakerOf = (q, i) => { const nextOpen = qs[i + 1]?.open ?? text.length; let end = q.close + 1; while (end < nextOpen && !SENT_END.test(text[end])) end++; const after = mentions.find((m) => m.a > q.close && m.a < end && !blank(q.close, m.a));   // a cast span can carry the sentence's own period ("said Pierre."), so the test is where the mention STARTS, not where it ends
+  // the speaker is the subject of the saying verb in the tag ("she asked", "said Beth"), named by the cast or by the reader's own pronoun binding; a subject that cannot be named leaves the quotation unnamed
+  // (undefined: no such subject, the old rule applies). Needs the parser handed in (addressed), as who-was-addressed does. (VERBSUBJECT-PREREG.md)
+  const bound = [...(entry?.pronounsPresence ?? []), ...(entry?.pronounsGuess ?? [])];
+  const subjectTag = (q, end) => {
+    if (!addressed) return undefined;
+    const from = q.close + 1, t = text.slice(from, end + 1), rows = addressed(t); if (!rows?.length) return undefined;
+    const pos = new Map(); let at = 0; for (const r of rows) { const k = t.indexOf(r.form, at); if (k >= 0) { pos.set(r.id, from + k); at = k + r.form.length; } }
+    const s = rows.slice(0, 6).find((r) => String(r.deprel ?? "").startsWith("nsubj") && rows.find((h) => h.id === r.head)?.upos === "VERB"); if (!s || !pos.has(s.id)) return undefined;
+    const p = pos.get(s.id), m = mentions.find((x) => x.a <= p && p < x.b); if (m) return { ref: m.ref, via: "tag after (saying verb's subject)" };
+    const b = bound.find((x) => Array.isArray(x.at) && x.at[0] <= p && p < x.at[1] && x.ref); return b ? { ref: b.ref, via: "tag after (pronoun bound to the saying verb's subject)" } : null;
+  };
+  const speakerOf = (q, i) => { const nextOpen = qs[i + 1]?.open ?? text.length; let end = q.close + 1; while (end < nextOpen && !SENT_END.test(text[end])) end++; const sub = subjectTag(q, end); if (sub !== undefined) return sub; const after = mentions.find((m) => m.a > q.close && m.a < end && !blank(q.close, m.a));   // a cast span can carry the sentence's own period ("said Pierre."), so the test is where the mention STARTS, not where it ends
     if (after) return { ref: after.ref, via: "tag after" }; const prevClose = i > 0 ? qs[i - 1].close : -1; let start = q.open - 1; while (start > prevClose && !SENT_END.test(text[start])) start--; const before = [...mentions].reverse().find((m) => m.b <= q.open && m.a >= start && !blank(m.b, q.open)); return before ? { ref: before.ref, via: "tag before" } : null; };
   const spk = qs.map((q, i) => { const s = speakerOf(q, i); return s ? { ...s, id: s.ref } : { ref: null, via: "anonymous", id: `anon:q${i}` }; });
   // addressed: the parser, handed in (rowsOf). A name it marks as addressed is who the quotation is TO, so not who says it. Two people in a run of
