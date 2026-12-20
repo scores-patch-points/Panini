@@ -119,11 +119,14 @@ export function sayingVerbs() {
   const f = process.env.PANINI_SAYING; if (!f) return null;
   said ??= new Set(JSON.parse(readFileSync(f, "utf8")).verbs); return said;
 }
-/** every sentence of a read (its EOT records' CoNLL-U lines) -> its giver ladder. Nothing is decided for a sentence with no rows. */
+/** CoNLL-U lines -> the rows the ladder reads. Nothing is decided for a sentence with no rows. */
+export const rowsOfLines = (lines) => (lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
+/** every sentence of a read (its EOT records' CoNLL-U lines) -> its giver ladder, and the second reading's beside it when the record carries one (a guess, never in the first's place). */
 export function givenBy(records, stem) {
   const attributors = attributorsFor(stem), mine = firstPersonFor(stem), saying = sayingVerbs();
   return (records ?? []).map((r) => {
-    const rows = (r.surface?.lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
-    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors, mine, saying }) : [{ rung: 0, who: "the text", basis: "it is written here" }] };
+    const rows = rowsOfLines(r.surface?.lines), second = rowsOfLines(r.second?.lines);
+    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors, mine, saying }) : [{ rung: 0, who: "the text", basis: "it is written here" }],
+      ...(second.length ? { second: { guess: true, forWhom: r.second.forWhom, ladder: ladderOf(second, null, { attributors, mine, saying }) } } : {}) };
   });
 }

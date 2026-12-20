@@ -7,7 +7,7 @@
 // the concordance of every use; no giver's pack is read directly. Where no door answers, the entry says so (a typed gap), and the cut
 // still has the priors' read-ahead dotted words (janus priors/dotted-<stem>.json, whose giver is the same hyperlexicon).
 //
-//   readDocument(text, { language, lexicon, address, category, quality }) → Promise<WeftEntry@4>
+//   readDocument(text, { language, lexicon, address, category, quality, forWhom }) → Promise<WeftEntry@4>
 //   readForDoor(text, { name, language, category, maxCharacters, lexicon }) → Promise<EORead@1> (POST /v1/read's body)
 //   lexiconFor(language) → the hyperlexicon for a language, through its door (cached)
 //
@@ -244,7 +244,7 @@ export async function readerFor(text, { thread = null, known = null } = {}) {
 
 /** THE MASTER PIPELINE under Node: read-core.mjs::readDocument asking the hyperlexicon through its door (lexicon: "hyperlexicon", the
  *  default), or a caller's own lexicon organ, or false to read without one. `rows: true` adds the universal parse (entry.parse). */
-export async function readDocument(text, { language = null, lexicon = "hyperlexicon", rows = false, paniniRoles = true, ...opts } = {}) {
+export async function readDocument(text, { language = null, lexicon = "hyperlexicon", rows = false, paniniRoles = true, forWhom = null, ...opts } = {}) {
   assertPharos(); // khora works only through pharos: its rules are held there (pharos-gate.mjs)
   const stem = (language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
   const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
@@ -268,7 +268,8 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   // THE ONE DOOR (2026-11-18): this front door reads with the SAME canonical options as read-process.mjs::readToWeft (pronoun presence, name ruling, case-marked clauses, declension), so a caller who
   // enters here gets the canonical read, not a weaker one. A caller's own readerOptions win; `readerOptions: { pronounPresence: null }` turns the rung off. native/tests/one-door.test.mjs holds the two doors equal.
   // bare rows are not a parse: the entry's `parse` holds parsed sentences only, so a gap parser's rows are not handed in
-  const w = await readCore(text, { declension: canonicalDeclension, ...(eotCodec?.rowsOf && !eotCodec.gap ? { eotRowsOf: eotCodec.rowsOf } : {}), ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf && !parser.gap ? { rowsOf: parser.rowsOf } : {}) });
+  const core = { declension: canonicalDeclension, ...(eotCodec?.rowsOf && !eotCodec.gap ? { eotRowsOf: eotCodec.rowsOf } : {}), ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf && !parser.gap ? { rowsOf: parser.rowsOf } : {}) };
+  const w = await readCore(text, core);
   assertPrimed(w, { allowDegraded: opts.allowDegraded === true });
   if (!w.aliasReport?.nonPersonal) noteMissingRuling(w, opts.readerOptions ?? {});
   if (parser?.gap) (w.gaps ??= []).push({ gap: "no_parser", stem, detail: parser.gap });
@@ -277,6 +278,36 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   if (parser?.paniniGap) (w.gaps ??= []).push({ gap: parser.paniniGap.gap, stem, detail: parser.paniniGap.detail });
   if (parser?.by && w.parse) w.parseBy = parser.by;
   if (!lex) w.aliasReport = { giver: null, rows: [], gap: lexicon === false ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}` };
+  // A SECOND READING, carried beside the first and never in its place (owner, 2026-12-20: slang and typos). Only when the caller says whose
+  // reading it is: every word the reader's own list does not know is offered another form (the dictionary's form-of; a typo one edit from a
+  // known word, a tie refused), the text is read again with those forms, and each sentence keeps the second read as a guess beside the first.
+  if (forWhom && w.eot?.length) {
+    try {
+      const { secondReading } = await import("./organs/second-reading.js");
+      const vocab = new Set(Object.keys(priorsFor(stem)?.posPrior?.forms ?? {}).map((x) => x.toLowerCase()));
+      const recs = Object.keys(w.eot).sort((a, b) => a - b).map((key) => ({ key, rec: w.eot[key] }));
+      const at = [];
+      for (const { key, rec } of recs) for (const l of rec.surface?.lines ?? []) { const c = l.split("\t"); if (c.length >= 8 && /^\d+$/.test(c[0])) at.push({ form: c[1], key }); } // regex-ok: a CoNLL-U id, not language
+      const near = new Set([...vocab, ...at.map((x) => x.form.toLowerCase())]);
+      const known = (x) => vocab.has(x) || Array.isArray(lex?.get(x));
+      if (lex) await lex.want([...new Set(at.filter((x) => !known(x.form.toLowerCase())).map((x) => x.form))]);
+      const second = await secondReading(at.map((x) => x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom });
+      if (second) {
+        // the text with only the nominated forms changed, each found in order; a token not found where it should be is left as typed
+        const changed = new Map(second.changes.map((c) => [c.at, c]));
+        let cursor = 0, fixed = "";
+        at.forEach((x, i) => { const j = text.indexOf(x.form, cursor); if (j < 0) return; const c = changed.get(i); fixed += text.slice(cursor, j) + (c ? c.to : x.form); cursor = j + x.form.length; });
+        fixed += text.slice(cursor);
+        const again = await readCore(fixed, core);
+        for (const { key, rec } of recs) {
+          const mine = second.changes.filter((c) => at[c.at].key === key); if (!mine.length) continue;
+          const r2 = again.eot?.[key];
+          rec.second = { guess: true, forWhom, by: "the reader's second reading", changes: mine, ...(r2 ? { text: r2.surface?.text ?? null, lines: r2.surface?.lines ?? [] } : { gap: "the second read has no sentence here" }) };
+        }
+        w.secondReading = { guess: true, forWhom, by: "the reader's second reading", changes: second.changes.length, sentences: recs.filter(({ rec }) => rec.second).length };
+      }
+    } catch (e) { (w.gaps ??= []).push({ gap: "second_reading_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); }
+  }
   // every read says who gives each sentence, at the highest rung known (organs/givers.js): nothing read is ownerless
   if (w.eot?.length) { try { const { givenBy } = await import("./organs/givers.js"); w.givers = givenBy(w.eot, stem); const { carryGivers } = await import("./organs/carry-givers.js"); w.givers = carryGivers(text, w, { rowsOf: eotCodec?.rowsOf && !eotCodec.gap ? eotCodec.rowsOf : parser?.rowsOf }); } catch (e) { (w.gaps ??= []).push({ gap: "givers_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
   return recordRead(w, text, { door: "native/reading.js#readDocument", allowDegraded: opts.allowDegraded === true }); // written into pharos, or refused (pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
