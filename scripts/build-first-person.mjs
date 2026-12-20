@@ -10,7 +10,7 @@ for (const c of d.manifest.chunks) {
     if (!/first[- ]person|\bI\b|\bme\b|\bwe\b|\bus\b|\bmy\b|\bour\b/i.test(line)) continue; // regex-ok: a cheap sieve before parsing the entry
     const row = JSON.parse(line);
     for (const e of row.e) { if (!LANGS.has(e.c)) continue; const g = e.s?.[0]?.g?.[0] ?? (typeof e.s?.[0] === "string" ? e.s[0] : null); const first = g ?? JSON.stringify(e.s?.[0] ?? "");
-      if (!SELF.test(first)) continue; const pron = /^(pron|det|adnom)/i.test(String(e.p ?? "")); if (!pron && !/first[- ]person/i.test(first)) continue; // regex-ok: dictionary labels
+      if (!SELF.test(first)) continue; if (!/^(pron|det|adnom)/i.test(String(e.p ?? ""))) continue; // regex-ok: dictionary labels. a game called first-person, or "bingo", is not the speaker
       (found[e.c] ??= new Set()).add(row.w.toLowerCase()); }
   }
   d.chunkCache.clear();
