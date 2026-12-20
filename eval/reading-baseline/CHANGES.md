@@ -59,3 +59,6 @@ files changed since the last record: reader/adapters/text/speakers.js
 
 ## 2026-12-20: carry-givers: plain turn-taking leaves a quotation unnamed (experiment branch)
 files changed since the last record: (none)
+
+## 2026-12-20: carry-givers: the carried name is a possibility carrying the measured record of its cue (env PANINI_BASIS_RECORD)
+files changed since the last record: (none)
