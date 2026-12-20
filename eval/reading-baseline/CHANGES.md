@@ -32,3 +32,6 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-20: givers: first-person words from the dictionary (tables/ud-first-person) so a speaker's own view stays theirs; fresh set: own 66->68 of 80, reported 52->51
 files changed since the last record: (none)
+
+## 2026-12-20: givers: an I holds the floor where no one else does; fresh library extract right kind of giver 52->64 of 110; filed givers score unchanged
+files changed since the last record: (none)
