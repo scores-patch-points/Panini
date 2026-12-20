@@ -35,3 +35,6 @@ files changed since the last record: (none)
 
 ## 2026-12-20: givers: an I holds the floor where no one else does; fresh library extract right kind of giver 52->64 of 110; filed givers score unchanged
 files changed since the last record: (none)
+
+## 2026-12-20: givers: 'is', 'will' and others in the first-person list counted as I; list is now pronouns only and a verb reading is never the speaker. filed score unchanged; library extracts 58->61, 64->65 (reused)
+files changed since the last record: (none)
