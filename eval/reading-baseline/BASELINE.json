@@ -37,11 +37,11 @@
   "reader/adapters/text/language-gate.mjs": "81bcdfb9be7f7699d7e07f253dc308c0e4d7e1ea15ed83c673c7422f2140b738",
   "reader/adapters/text/gender-chain.js": "dc79e633371374f79890ebf9db60588592d8312ca678799822607fc76d973a42",
   "reader/adapters/text/gender-of-words.js": "f4762bab2a0736a57127b65810ff55cead6ab3f0a92f3671e8e4b1f4b8837b37",
-  "reader/adapters/text/speakers.js": "c1dbe7ef2562deabea22e0a341ab3e13ec7126622953bf42c37ccaeb145e5aed",
+  "reader/adapters/text/speakers.js": "d1bde05bfb1ca17ea7142d535d1de7d4c2ec400487a384c5c51cad19fde8a91a",
   "reader/adapters/text/panini-doc.mjs": "97ad3740c5ad1e99b0a3500da4880f01936feadf378d0cdf86dccf4076b9ff09",
   "reader/adapters/text/panini-wikt.mjs": "489ffb71ff6239ebc3b39cb926cc795a36194a1f3d9b4475b5b136007772e77e"
  },
- "recorded": "2026-12-17",
+ "recorded": "2026-12-20",
  "metrics": {
   "english_pronoun_binding": {
    "evidence": "identity/novels/NOVELS-RESULTS-ROUND10.md; native/docs/PRONOUN-BINDING-STATUS.md; GUM master sha256 4672bc446b6f516877b023384d2e33952bb012aca052506b197c92ddba67b78e",
