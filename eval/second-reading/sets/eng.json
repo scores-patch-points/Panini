@@ -1,0 +1,135 @@
+[
+ {
+  "clean": "Maria says the new cafe on Elm Street is overpriced.",
+  "messy": "aMria says the new cafe on Elm Street is overpriced.",
+  "giver": "Maria",
+  "from": "Maria",
+  "to": "aMria"
+ },
+ {
+  "clean": "The forecast says the rain will stop by the afternoon, so we can walk to the lake.",
+  "messy": "The forecayst says the rain will stop by the afternoon, so we can walk to the lake.",
+  "giver": "forecast",
+  "from": "forecast",
+  "to": "forecayst"
+ },
+ {
+  "clean": "They say the bridge is safe to cross today.",
+  "messy": "Tshey say the bridge is safe to cross today.",
+  "giver": "They",
+  "from": "They",
+  "to": "Tshey"
+ },
+ {
+  "clean": "Reviewers claim the film was better than the book, or so I'm told.",
+  "messy": "Revieewrs claim the film was better than the book, or so I'm told.",
+  "giver": "Reviewers",
+  "from": "Reviewers",
+  "to": "Revieewrs"
+ },
+ {
+  "clean": "They say the new bridge over the river is much too narrow for buses.",
+  "messy": "Tkey say the new bridge over the river is much too narrow for buses.",
+  "giver": "They",
+  "from": "They",
+  "to": "Tkey"
+ },
+ {
+  "clean": "The announcer said the train to Leeds is delayed again.",
+  "messy": "The annuoncer said the train to Leeds is delayed again.",
+  "giver": "announcer",
+  "from": "announcer",
+  "to": "annuoncer"
+ },
+ {
+  "clean": "The fisherman told me the boat left the harbor at dusk.",
+  "messy": "The fisehrman told me the boat left the harbor at dusk.",
+  "giver": "fisherman",
+  "from": "fisherman",
+  "to": "fisehrman"
+ },
+ {
+  "clean": "The neighbour mentioned that the library closes early on Sundays in winter.",
+  "messy": "The neigfhbour mentioned that the library closes early on Sundays in winter.",
+  "giver": "neighbour",
+  "from": "neighbour",
+  "to": "neigfhbour"
+ },
+ {
+  "clean": "The notice says the library opens late on Thursdays, after the lunch break.",
+  "messy": "The nytice says the library opens late on Thursdays, after the lunch break.",
+  "giver": "notice",
+  "from": "notice",
+  "to": "nytice"
+ },
+ {
+  "clean": "The landlord's letter says the rent will go up in March.",
+  "messy": "The landlord's lettler says the rent will go up in March.",
+  "giver": "letter",
+  "from": "letter",
+  "to": "lettler"
+ },
+ {
+  "clean": "My neighbor says the cat slept on the porch this morning.",
+  "messy": "My neighoor says the cat slept on the porch this morning.",
+  "giver": "neighbor",
+  "from": "neighbor",
+  "to": "neighoor"
+ },
+ {
+  "clean": "Maria said the bus leaves from the station at seven, not eight.",
+  "messy": "Maia said the bus leaves from the station at seven, not eight.",
+  "giver": "Maria",
+  "from": "Maria",
+  "to": "Maia"
+ },
+ {
+  "clean": "The critic says the painting looks unfinished.",
+  "messy": "The cfitic says the painting looks unfinished.",
+  "giver": "critic",
+  "from": "critic",
+  "to": "cfitic"
+ },
+ {
+  "clean": "My sister reckons the kids are too tired for a long trip.",
+  "messy": "My sisuter reckons the kids are too tired for a long trip.",
+  "giver": "sister",
+  "from": "sister",
+  "to": "sisuter"
+ },
+ {
+  "clean": "Our driver mentioned that the train from the airport is faster than a taxi at this hour.",
+  "messy": "Our driiver mentioned that the train from the airport is faster than a taxi at this hour.",
+  "giver": "driver",
+  "from": "driver",
+  "to": "driiver"
+ },
+ {
+  "clean": "They say the river is much higher than last week.",
+  "messy": "Tfey say the river is much higher than last week.",
+  "giver": "They",
+  "from": "They",
+  "to": "Tfey"
+ },
+ {
+  "clean": "The engineer believes the plan will work on the third try.",
+  "messy": "The engioeer believes the plan will work on the third try.",
+  "giver": "engineer",
+  "from": "engineer",
+  "to": "engioeer"
+ },
+ {
+  "clean": "The cook says the soup needs more salt.",
+  "messy": "The cwook says the soup needs more salt.",
+  "giver": "cook",
+  "from": "cook",
+  "to": "cwook"
+ },
+ {
+  "clean": "The guide says we should leave the house before noon to avoid the traffic.",
+  "messy": "The guie says we should leave the house before noon to avoid the traffic.",
+  "giver": "guide",
+  "from": "guide",
+  "to": "guie"
+ }
+]
