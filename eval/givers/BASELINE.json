@@ -1,0 +1,52 @@
+{
+ "arb": {
+  "reported": 17,
+  "own": 21,
+  "of": 24
+ },
+ "cmn": {
+  "reported": 14,
+  "own": 23,
+  "of": 24
+ },
+ "eng": {
+  "reported": 14,
+  "own": 28,
+  "of": 28
+ },
+ "fin": {
+  "reported": 15,
+  "own": 22,
+  "of": 24
+ },
+ "heb": {
+  "reported": 6,
+  "own": 24,
+  "of": 24
+ },
+ "hin": {
+  "reported": 15,
+  "own": 23,
+  "of": 24
+ },
+ "jpn": {
+  "reported": 8,
+  "own": 15,
+  "of": 24
+ },
+ "rus": {
+  "reported": 12,
+  "own": 19,
+  "of": 24
+ },
+ "spa": {
+  "reported": 18,
+  "own": 22,
+  "of": 24
+ },
+ "tur": {
+  "reported": 21,
+  "own": 20,
+  "of": 24
+ }
+}
