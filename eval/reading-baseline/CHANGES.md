@@ -23,3 +23,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2026-12-20: speakers.js: optional continuation/turn/addressed stages (off by default); an unclosed quotation now ends with its paragraph
 files changed since the last record: reader/adapters/text/speakers.js
+
+## 2026-12-20: speakers.js: speechVerbs export (verbs of saying learned from a text); no existing behaviour changed
+files changed since the last record: reader/adapters/text/speakers.js

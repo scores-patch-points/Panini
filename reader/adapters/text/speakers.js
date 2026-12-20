@@ -55,3 +55,11 @@ export function speakerReferents(text, entry, { carry = false, turns = false, ad
   const inQ = (p) => qs.some((q) => p > q.open && p < q.close); const narr = [...text.matchAll(FIRST)].filter((m) => !inQ(m.index)).map((m) => ({ a: m.index, b: m.index + m[0].length, cl: "narrator", kind: "narrator", via: "first person outside quotations" })); if (narr.length >= 2) out.push(...narr);
   return { mentions: out, gaps, quotations: qs.length, said: qs.map((q, i) => ({ text: text.slice(q.open + 1, q.close), ref: spk[i].ref, via: spk[i].via })) };
 }
+
+// THE VERBS OF SAYING, LEARNED FROM THE TEXT, never listed (after eoreader3 engine.js ff10779): the first verb in the words right after a closing quotation mark, met twice.
+// { rowsOf } is the reader's parser. TYPED GAP: a verb that only once tags a quotation is not learned.
+export function speechVerbs(text, { rowsOf }) {
+  const met = new Map(), qs = quotesOf(text);
+  for (const q of qs) { const after = text.slice(q.close + 1, q.close + 80).split("\n").join(" ").trim(); if (!after) continue; const v = rowsOf(after).slice(0, 4).find((r) => r.upos === "VERB"); if (v) met.set(String(v.lemma).toLowerCase(), (met.get(String(v.lemma).toLowerCase()) ?? 0) + 1); }
+  return new Set([...met].filter(([, n]) => n >= 2).map(([v]) => v));
+}
