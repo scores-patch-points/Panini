@@ -26,3 +26,6 @@ files changed since the last record: reader/adapters/text/speakers.js
 
 ## 2026-12-20: speakers.js: speechVerbs export (verbs of saying learned from a text); no existing behaviour changed
 files changed since the last record: reader/adapters/text/speakers.js
+
+## 2026-12-20: every read now carries each sentence's giver ladder (organs/givers.js); attributing words from first dictionary senses; ratchet in eval/givers
+files changed since the last record: reader/reading.js
