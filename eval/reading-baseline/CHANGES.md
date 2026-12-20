@@ -20,3 +20,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2026-12-17: English how asks: a word whose glosses name a manner and a degree and nothing else keeps both in its question-word table (build-whslots), and karakaRows settles it by what the word stands on. ud-whslots-eng rebuilt with the builder from the kaikki English Wiktionary extract: how added, the six other entries unchanged. Compared with main on 108,737 sentences (1,841,016 words) in 38 languages: nothing changed outside English how, no panini label changed; of 318 how, 163 now ask the Pattern of the predicate, 114 are read as degree, 41 are left open. Scores not re-measured.
 files changed since the last record: reader/adapters/text/karaka-total.mjs
+
+## 2026-12-20: speakers.js: optional continuation/turn/addressed stages (off by default); an unclosed quotation now ends with its paragraph
+files changed since the last record: reader/adapters/text/speakers.js
