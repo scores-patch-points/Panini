@@ -41,3 +41,12 @@ files changed since the last record: (none)
 
 ## 2026-12-20: givers: a loosely hung clause gives the floor only with a verb of saying learned from the library (env PANINI_SAYING, else unchanged); fresh extract right kind of giver 54->71 of 103
 files changed since the last record: (none)
+
+## 2026-12-20: reading.js: an opt-in second reading (a for-whom must be handed in) carried beside the first, never in its place: slang by the dictionary's form-of, typos by nearness to a known word (a tie refused); the first read, its records and the baseline metrics are unchanged
+files changed since the last record: reader/reading.js
+
+## 2026-12-20: reading.js: the second reading's known list is the reader's own vocabulary and the dictionary, never the text's own forms (a typo repeated in the text is still a typo)
+files changed since the last record: reader/reading.js
+
+## 2026-12-20: carry-givers on the branch merged with main (experiment branch, not for main)
+files changed since the last record: reader/reading.js

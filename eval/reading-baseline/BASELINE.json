@@ -12,7 +12,7 @@
   "reader/priors-shipped/truecase-eng.json": "5c5ded4aaeae23222924a222cdda510233f547b17e9fb86db6fddf49ccfd4b7e",
   "reader/adapters/text/panini-roles.mjs": "216e1f081cf086adb78e891516ab7a085e160c5f89c44ff4440dd879058fcba1",
   "reader/priors-shipped/noun-class-en.json": "a356da32991fd1e745082d197629d103330baf45874363d51aedde0d25390c15",
-  "reader/reading.js": "88528c0c2fdbb55f34e244008819aefa605c4946afba91cd0b91a450d81ad824",
+  "reader/reading.js": "a5c2bfdb75335897c15c9283c4c1d07b492fa6bb04afeb30df9b92831ee8aaf5",
   "reader/the-fold/pharos-gate.mjs": "2c62556065bdf54ab4da892b4e01c3c43dbc523021e84fec84156f4ab9a062b5",
   "reader/the-fold/fold-door.mjs": "630b45c5b966d315b2ae1079ba5d6b6f6d6cf8c47c308af2eeaa246460c6c23d",
   "reader/the-fold/pharos-fold.mjs": "d7b607208de4f4e7bf45558569005bff8b851880c3a2f3f86e5d5879f8453d69",
