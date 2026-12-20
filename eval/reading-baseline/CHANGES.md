@@ -53,3 +53,6 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-20: speakers: a tag must be in the quotation's own paragraph; a quotation continues the previous speaker only within one sentence (experiment branch feat/carry-givers, TAGWINDOW-PREREG.md)
 files changed since the last record: reader/adapters/text/speakers.js
+
+## 2026-12-20: speakers: the speaker is the saying verb's subject, named by the cast or the reader's pronoun binding (experiment branch feat/carry-givers, VERBSUBJECT-PREREG.md)
+files changed since the last record: reader/adapters/text/speakers.js
