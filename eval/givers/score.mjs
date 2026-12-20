@@ -9,9 +9,9 @@ export async function score() {
   const out = {};
   for (const lang of fs.readdirSync(path.join(HERE, "sets", "pairs-a")).map((f) => f.split(".")[0]).sort()) {
     const file = fs.readdirSync(codecs).find((x) => x.startsWith(`ud-parser-${lang}-`)); if (!file) throw new Error(`REFUSED: no parser for ${lang} in UD_CODECS`);
-    const model = await P.loadModelFile(path.join(codecs, file)), cut = UNSPACED[lang] ? await U.bareReader(UNSPACED[lang]) : null, attributors = G.attributorsFor(lang);
+    const model = await P.loadModelFile(path.join(codecs, file)), cut = UNSPACED[lang] ? await U.bareReader(UNSPACED[lang]) : null, attributors = G.attributorsFor(lang), mine = G.firstPersonFor(lang);
     const rows = (t) => P.analyse(model, cut && !cut.gap ? cut.rowsOf(t).map((r) => r.form) : P.tokenize(t).map((x) => (typeof x === "string" ? x : x.form ?? x.text)));
-    const other = (t) => { const c = G.ladderOf(rows(t), null, { attributors }); return c.some((x) => x.rung > 0) && c.at(-1).person !== "1"; };
+    const other = (t) => { const c = G.ladderOf(rows(t), null, { attributors, mine }); return c.some((x) => x.rung > 0) && c.at(-1).person !== "1"; };
     let reported = 0, own = 0, n = 0;
     for (const set of fs.readdirSync(path.join(HERE, "sets")).sort()) for (const s of JSON.parse(fs.readFileSync(path.join(HERE, "sets", set, `${lang}.json`), "utf8"))) { n += 1; reported += other(s.reported); own += !other(s.own); }
     out[lang] = { reported, own, of: n };

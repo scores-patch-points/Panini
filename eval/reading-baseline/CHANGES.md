@@ -29,3 +29,6 @@ files changed since the last record: reader/adapters/text/speakers.js
 
 ## 2026-12-20: every read now carries each sentence's giver ladder (organs/givers.js); attributing words from first dictionary senses; ratchet in eval/givers
 files changed since the last record: reader/reading.js
+
+## 2026-12-20: givers: first-person words from the dictionary (tables/ud-first-person) so a speaker's own view stays theirs; fresh set: own 66->68 of 80, reported 52->51
+files changed since the last record: (none)

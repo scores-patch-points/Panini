@@ -42,20 +42,23 @@ function inside(rows, frames, id) {
 
 /** a doer the language leaves out is still marked on the verb or its auxiliary: "noté que…" is the speaker's own */
 const dropped = (rows, v) => [v, ...rows.filter((k) => k.head === v.id && ["aux", "cop"].includes(base(k.deprel)))].map(person).find(Boolean) ?? null;
+const isSelf = (r, mine) => !!r && (person(r) === "1" || (!!mine && (mine.has(String(r.form).toLowerCase()) || mine.has(String(r.lemma ?? "").toLowerCase()))));
 const mention = (row, order) => (row ? { entry: `${order}.${row.id}`, order, row, person: person(row) ?? "3", form: row.form, rung: rungOfRow(row) } : null);
 
 /** the ladder for the token `id` of one sentence (default: its root): [{ rung, who, basis }] from the text upward. A verb that reports with no subject still adds rung 1. */
-export function ladderOf(rows, id = null, { text = "the text", attributors = null } = {}) {
+export function ladderOf(rows, id = null, { text = "the text", attributors = null, mine = null } = {}) {
   const frames = framesOfRows(rows), at = id ?? rows.find((r) => r.head === 0)?.id, chain = [{ rung: 0, who: text, basis: "it is written here" }];
   // the root of a reporting sentence is the saying itself; what it gives is asked of what it holds
   const own = frames.find((f) => f.row.id === at), probe = own ? own.content[0] : at;
   for (const f of inside(rows, frames, probe)) {
     chain.push({ rung: 1, who: null, basis: `something is held under “${f.verb}”` });
-    if (f.subj) chain.push({ rung: rungOfRow(f.subj), who: f.subj.form, basis: `the doer of “${f.verb}”`, person: person(f.subj) });
+    if (f.subj) chain.push({ rung: rungOfRow(f.subj), who: f.subj.form, basis: `the doer of “${f.verb}”`, person: isSelf(f.subj, mine) ? "1" : person(f.subj) });
     else if (f.unsaid) chain.push({ rung: 2, who: null, basis: `the doer of “${f.verb}” is left unsaid and marked on the verb`, person: f.unsaid });
+    // no doer named, but the saying's own words are the speaker's (a listed form, or a first-person word hung on the verb: "мне кажется")
+    else if (mine && [f.row, ...rows.filter((k) => k.head === f.row.id)].some((k) => isSelf(k, mine))) chain.push({ rung: 2, who: null, basis: `“${f.verb}” is said with the speaker's own word`, person: "1" });
   }
   // an attributing word (listed from the dictionary's own glosses, scripts/build-attributors.mjs): the being it marks, else someone
-  if (attributors) for (const a of attributed(rows, attributors)) chain.push(a);
+  if (attributors) for (const a of attributed(rows, attributors, mine)) chain.push(a);
   // a mark that the speaker did not see it for themself gives an unnamed someone, with or without a clause
   if (rows.some((r) => String(r.feats ?? "").split("|").some((x) => x === "Evident=Nfh" || x === "Mood=Qot")) && !chain.some((c) => c.rung > 0)) chain.push({ rung: 1, who: null, basis: "marked as not witnessed, or quoted" });
   return chain;
@@ -63,7 +66,7 @@ export function ladderOf(rows, id = null, { text = "the text", attributors = nul
 
 const low = (s) => String(s ?? "").toLowerCase();
 /** where a listed word or phrase stands, and whom it marks: "según Ana" gives Ana; "по словам Ани" gives Аня; "kuulemma" gives someone */
-export function attributed(rows, list) {
+export function attributed(rows, list, mine = null) {
   const out = [], by = (id) => rows.find((r) => r.id === id), kids = (id) => rows.filter((r) => r.head === id);
   for (const r of rows) {
     const fixed = [r, ...kids(r.id).filter((k) => base(k.deprel) === "fixed")].sort((a, b) => a.id - b.id), head = base(r.deprel) === "case" || base(r.deprel) === "mark" ? by(r.head) : null;
@@ -71,7 +74,9 @@ export function attributed(rows, list) {
     const hit = forms.find((f) => list.has(f)); if (!hit) continue;
     // whom: the nominal it sits on, or that nominal's own dependent when the listed phrase includes it
     let who = head ?? null; if (who && hit.includes(low(who.form))) who = kids(who.id).find((k) => ["nmod", "appos"].includes(base(k.deprel))) ?? null;
-    out.push({ rung: who ? rungOfRow(who) : 1, who: who?.form ?? null, basis: `“${hit}” attributes`, person: who ? person(who) : null });
+    // a listed word beside a first-person word is the speaker's own ("мне кажется", "according to me")
+    const own = isSelf(who, mine) || (!!mine && [...kids(r.id), ...(r.head ? kids(r.head).filter((k) => k.upos === "PRON") : [])].some((k) => isSelf(k, mine)));
+    out.push({ rung: who ? rungOfRow(who) : 1, who: who?.form ?? null, basis: `“${hit}” attributes`, person: own ? "1" : who ? person(who) : null });
   }
   return out.sort((a, b) => a.rung - b.rung);
 }
@@ -97,11 +102,17 @@ export function attributorsFor(stem) {
   listed ??= JSON.parse(gunzipSync(readFileSync(new URL("../../tables/ud-attributors.json.gz", import.meta.url))).toString("utf8")).words;
   const w = listed[DICTIONARY[stem] ?? stem]; return w ? new Set(w) : null;
 }
+let self = null;
+/** the words that are the speaker (scripts/build-first-person.mjs), or null when none are filed for the language */
+export function firstPersonFor(stem) {
+  self ??= JSON.parse(gunzipSync(readFileSync(new URL("../../tables/ud-first-person.json.gz", import.meta.url))).toString("utf8")).words;
+  const w = self[DICTIONARY[stem] ?? stem]; return w ? new Set(w) : null;
+}
 /** every sentence of a read (its EOT records' CoNLL-U lines) -> its giver ladder. Nothing is decided for a sentence with no rows. */
 export function givenBy(records, stem) {
-  const attributors = attributorsFor(stem);
+  const attributors = attributorsFor(stem), mine = firstPersonFor(stem);
   return (records ?? []).map((r) => {
     const rows = (r.surface?.lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
-    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors }) : [{ rung: 0, who: "the text", basis: "it is written here" }] };
+    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors, mine }) : [{ rung: 0, who: "the text", basis: "it is written here" }] };
   });
 }
