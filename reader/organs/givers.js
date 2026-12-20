@@ -61,6 +61,8 @@ export function ladderOf(rows, id = null, { text = "the text", attributors = nul
   if (attributors) for (const a of attributed(rows, attributors, mine)) chain.push(a);
   // a mark that the speaker did not see it for themself gives an unnamed someone, with or without a clause
   if (rows.some((r) => String(r.feats ?? "").split("|").some((x) => x === "Evident=Nfh" || x === "Mood=Qot")) && !chain.some((c) => c.rung > 0)) chain.push({ rung: 1, who: null, basis: "marked as not witnessed, or quoted" });
+  // nothing else holds the floor and the sentence says I: the one telling is the holder ("an I that nothing re-defines stays the same"), not the bare text
+  if (chain.length === 1 && rows.some((r) => isSelf(r, mine))) chain.push({ rung: 2, who: null, basis: "the speaker's own word stands here, and no one else holds the floor", person: "1" });
   return chain;
 }
 
