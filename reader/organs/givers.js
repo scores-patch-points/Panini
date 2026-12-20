@@ -42,7 +42,7 @@ const dropped = (rows, v) => [v, ...rows.filter((k) => k.head === v.id && ["aux"
 const mention = (row, order) => (row ? { entry: `${order}.${row.id}`, order, row, person: person(row) ?? "3", form: row.form, rung: rungOfRow(row) } : null);
 
 /** the ladder for the token `id` of one sentence (default: its root): [{ rung, who, basis }] from the text upward. A verb that reports with no subject still adds rung 1. */
-export function ladderOf(rows, id = null, { text = "the text" } = {}) {
+export function ladderOf(rows, id = null, { text = "the text", attributors = null } = {}) {
   const frames = framesOfRows(rows), at = id ?? rows.find((r) => r.head === 0)?.id, chain = [{ rung: 0, who: text, basis: "it is written here" }];
   // the root of a reporting sentence is the saying itself; what it gives is asked of what it holds
   const own = frames.find((f) => f.row.id === at), probe = own ? own.content[0] : at;
@@ -51,9 +51,26 @@ export function ladderOf(rows, id = null, { text = "the text" } = {}) {
     if (f.subj) chain.push({ rung: rungOfRow(f.subj), who: f.subj.form, basis: `the doer of “${f.verb}”`, person: person(f.subj) });
     else if (f.unsaid) chain.push({ rung: 2, who: null, basis: `the doer of “${f.verb}” is left unsaid and marked on the verb`, person: f.unsaid });
   }
+  // an attributing word (listed from the dictionary's own glosses, scripts/build-attributors.mjs): the being it marks, else someone
+  if (attributors) for (const a of attributed(rows, attributors)) chain.push(a);
   // a mark that the speaker did not see it for themself gives an unnamed someone, with or without a clause
   if (rows.some((r) => String(r.feats ?? "").split("|").some((x) => x === "Evident=Nfh" || x === "Mood=Qot")) && !chain.some((c) => c.rung > 0)) chain.push({ rung: 1, who: null, basis: "marked as not witnessed, or quoted" });
   return chain;
+}
+
+const low = (s) => String(s ?? "").toLowerCase();
+/** where a listed word or phrase stands, and whom it marks: "según Ana" gives Ana; "по словам Ани" gives Аня; "kuulemma" gives someone */
+export function attributed(rows, list) {
+  const out = [], by = (id) => rows.find((r) => r.id === id), kids = (id) => rows.filter((r) => r.head === id);
+  for (const r of rows) {
+    const fixed = [r, ...kids(r.id).filter((k) => base(k.deprel) === "fixed")].sort((a, b) => a.id - b.id), head = base(r.deprel) === "case" || base(r.deprel) === "mark" ? by(r.head) : null;
+    const forms = [fixed.map((x) => low(x.form)).join(" "), low(r.form), low(r.lemma), ...(head ? [`${low(r.form)} ${low(head.form)}`] : [])];
+    const hit = forms.find((f) => list.has(f)); if (!hit) continue;
+    // whom: the nominal it sits on, or that nominal's own dependent when the listed phrase includes it
+    let who = head ?? null; if (who && hit.includes(low(who.form))) who = kids(who.id).find((k) => ["nmod", "appos"].includes(base(k.deprel))) ?? null;
+    out.push({ rung: who ? rungOfRow(who) : 1, who: who?.form ?? null, basis: `“${hit}” attributes`, person: who ? person(who) : null });
+  }
+  return out.sort((a, b) => a.rung - b.rung);
 }
 
 /** the rows of a text's sentences, in reading order -> what Penelope organs/floors.mjs floorsOf takes: { mentions, frames } */
