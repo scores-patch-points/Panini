@@ -47,3 +47,18 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-20: reading.js: the second reading's known list is the reader's own vocabulary and the dictionary, never the text's own forms (a typo repeated in the text is still a typo)
 files changed since the last record: reader/reading.js
+
+## 2026-12-20: carry-givers on the branch merged with main (experiment branch, not for main)
+files changed since the last record: reader/reading.js
+
+## 2026-12-20: speakers: a tag must be in the quotation's own paragraph; a quotation continues the previous speaker only within one sentence (experiment branch feat/carry-givers, TAGWINDOW-PREREG.md)
+files changed since the last record: reader/adapters/text/speakers.js
+
+## 2026-12-20: speakers: the speaker is the saying verb's subject, named by the cast or the reader's pronoun binding (experiment branch feat/carry-givers, VERBSUBJECT-PREREG.md)
+files changed since the last record: reader/adapters/text/speakers.js
+
+## 2026-12-20: carry-givers: plain turn-taking leaves a quotation unnamed (experiment branch)
+files changed since the last record: (none)
+
+## 2026-12-20: carry-givers: the carried name is a possibility carrying the measured record of its cue (env PANINI_BASIS_RECORD)
+files changed since the last record: (none)
