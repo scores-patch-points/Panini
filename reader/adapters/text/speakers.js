@@ -11,12 +11,31 @@ export function quotesOf(text) {
 const SENT_END = /[.!?]/;
 // continue: a later quotation in the same paragraph with no tag is the same speaker; turns: a paragraph with no tag goes back to the other of the last two speakers.
 // Both are OFF unless asked (the canonical read is unchanged), both are guesses that say so in `via` (after eoreader3 engine.js ff10779; alternation is the literature's convention).
-export function speakerReferents(text, entry, { carry = false, turns = false } = {}) {
+export function speakerReferents(text, entry, { carry = false, turns = false, addressed = null } = {}) {
   const mentions = (entry?.cast ?? []).flatMap((c) => (c.mentionSpans ?? []).map(([a, b]) => ({ a, b, ref: c.ref }))).sort((x, y) => x.a - y.a); const qs = quotesOf(text); const out = []; const gaps = [];
   // the speaker of a quotation: the cast mention in the tag after the closing quote (up to the next quote or sentence end), else the one in the tag before the opening quote (back to the previous quote or sentence end)
   const speakerOf = (q, i) => { const nextOpen = qs[i + 1]?.open ?? text.length; let end = q.close + 1; while (end < nextOpen && !SENT_END.test(text[end])) end++; const after = mentions.find((m) => m.a > q.close && m.a < end);   // a cast span can carry the sentence's own period ("said Pierre."), so the test is where the mention STARTS, not where it ends
     if (after) return { ref: after.ref, via: "tag after" }; const prevClose = i > 0 ? qs[i - 1].close : -1; let start = q.open - 1; while (start > prevClose && !SENT_END.test(text[start])) start--; const before = [...mentions].reverse().find((m) => m.b <= q.open && m.a >= start); return before ? { ref: before.ref, via: "tag before" } : null; };
   const spk = qs.map((q, i) => { const s = speakerOf(q, i); return s ? { ...s, id: s.ref } : { ref: null, via: "anonymous", id: `anon:q${i}` }; });
+  // addressed: the parser, handed in (rowsOf). A name it marks as addressed is who the quotation is TO, so not who says it. Two people in a run of
+  // quoted paragraphs take turns; what is tagged or addressed votes for who holds which turn. A tie, or only one name, says nothing.
+  if (addressed) {
+    const refAt = (a) => mentions.find((m) => m.a <= a && a < m.b)?.ref ?? null;
+    const toOf = qs.map((q) => { const inner = text.slice(q.inner[0], q.inner[1]); let at = 0; for (const r of addressed(inner)) { const i = inner.indexOf(r.form, at); if (i >= 0) at = i + r.form.length; if (r.deprel === "vocative" && i >= 0) { const ref = refAt(q.inner[0] + i); if (ref) return ref; } } return null; });
+    // paragraphs, and runs of consecutive paragraphs that hold a quotation
+    const blank = /\n\s*\n/g, starts = [0]; for (const m of text.matchAll(blank)) starts.push(m.index + m[0].length); // regex-ok: a blank line
+    const paraOf = (p) => { let k = 0; while (k + 1 < starts.length && starts[k + 1] <= p) k += 1; return k; }, par = qs.map((q) => paraOf(q.open));
+    const runs = []; par.forEach((p, i) => { const last = runs.at(-1); if (last && p - par[last.at(-1)] <= 1) last.push(i); else runs.push([i]); });
+    for (const run of runs) {
+      const count = new Map(); for (const i of run) for (const r of [toOf[i], spk[i].ref]) if (r) count.set(r, (count.get(r) ?? 0) + 1);
+      const two = [...count].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([r]) => r); if (two.length < 2) continue;
+      let vote = 0; for (const i of run) { const even = (par[i] - par[run[0]]) % 2 === 0;
+        const who = spk[i].ref && two.includes(spk[i].ref) ? spk[i].ref : two.includes(toOf[i]) ? two.find((r) => r !== toOf[i]) : null;
+        if (who) vote += (who === two[0]) === even ? 1 : -1; }
+      if (!vote) continue;
+      for (const i of run) if (!spk[i].ref) { const even = (par[i] - par[run[0]]) % 2 === 0, ref = (vote > 0) === even ? two[0] : two[1]; spk[i] = { ref, id: ref, via: "turn from who was addressed" }; }
+    }
+  }
   if (carry || turns) { const recent = []; const para = (i, j) => !/\n\s*\n/.test(text.slice(qs[i].close + 1, qs[j].open)); // regex-ok: a blank line
     spk.forEach((s, i) => {
       if (!s.ref && carry && i > 0 && spk[i - 1].ref && para(i - 1, i)) spk[i] = { ref: spk[i - 1].ref, id: spk[i - 1].ref, via: "continued in the paragraph" };
