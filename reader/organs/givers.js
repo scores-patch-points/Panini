@@ -17,13 +17,16 @@ export const rungOfRow = (r) => (!r ? 1 : r.upos === "PROPN" ? 4 : r.upos === "P
 export function framesOfRows(rows, { sentence = 0, offset = 0 } = {}) {
   const kids = (id) => rows.filter((r) => r.head === id), frames = [];
   for (const v of rows) {
-    const held = kids(v.id).filter((r) => ["ccomp", "parataxis"].includes(base(r.deprel)) && kids(r.id).length + 1 > 1);
+    // a clause held by this verb: the two relations that say so, and also a second predication with its own subject that the parser hung some other way
+    // (dep, obj, csubj, a clause hung on the object). adverbial, coordinated and relative clauses are not reports.
+    const own_ = (r) => kids(r.id).some((k) => ["nsubj", "csubj", "cop"].includes(base(k.deprel)));
+    const held = kids(v.id).flatMap((r) => (["ccomp", "parataxis"].includes(base(r.deprel)) ? [r] : ["dep", "obj", "csubj", "xcomp", "nsubj"].includes(base(r.deprel)) && own_(r) ? [r] : base(r.deprel) === "obj" ? kids(r.id).filter((k) => base(k.deprel) === "acl" && !String(k.deprel).includes("relcl") && own_(k)) : []));
     const subj = kids(v.id).find((r) => ["nsubj", "csubj"].includes(base(r.deprel)));
     // "X, he said": the saying can hang under what was said, as parataxis, so the frame is then the lower verb and its content the head
     const hung = base(v.deprel) === "parataxis" && subj && ["VERB", "AUX"].includes(v.upos) ? rows.find((r) => r.id === v.head) : null;
     if (!held.length && !hung) continue;
     const to = kids(v.id).find((r) => base(r.deprel) === "iobj") ?? null, content = hung ? [hung.id] : held.map((r) => r.id);
-    frames.push({ n: offset + frames.length, sentence, verb: String(v.lemma ?? v.form), row: v, subj: subj ?? null, to, content });
+    frames.push({ n: offset + frames.length, sentence, verb: String(v.lemma ?? v.form), row: v, subj: subj ?? null, to, content, unsaid: subj ? null : dropped(rows, v) });
   }
   return frames;
 }
@@ -34,6 +37,8 @@ function inside(rows, frames, id) {
   return frames.filter((f) => f.content.some((c) => up.includes(c) && !up.slice(0, up.indexOf(c)).includes(f.row.id))).sort((a, b) => up.indexOf(b.content.find((c) => up.includes(c))) - up.indexOf(a.content.find((c) => up.includes(c))));
 }
 
+/** a doer the language leaves out is still marked on the verb or its auxiliary: "noté que…" is the speaker's own */
+const dropped = (rows, v) => [v, ...rows.filter((k) => k.head === v.id && ["aux", "cop"].includes(base(k.deprel)))].map(person).find(Boolean) ?? null;
 const mention = (row, order) => (row ? { entry: `${order}.${row.id}`, order, row, person: person(row) ?? "3", form: row.form, rung: rungOfRow(row) } : null);
 
 /** the ladder for the token `id` of one sentence (default: its root): [{ rung, who, basis }] from the text upward. A verb that reports with no subject still adds rung 1. */
@@ -44,6 +49,7 @@ export function ladderOf(rows, id = null, { text = "the text" } = {}) {
   for (const f of inside(rows, frames, probe)) {
     chain.push({ rung: 1, who: null, basis: `something is held under “${f.verb}”` });
     if (f.subj) chain.push({ rung: rungOfRow(f.subj), who: f.subj.form, basis: `the doer of “${f.verb}”`, person: person(f.subj) });
+    else if (f.unsaid) chain.push({ rung: 2, who: null, basis: `the doer of “${f.verb}” is left unsaid and marked on the verb`, person: f.unsaid });
   }
   // a mark that the speaker did not see it for themself gives an unnamed someone, with or without a clause
   if (rows.some((r) => String(r.feats ?? "").split("|").some((x) => x === "Evident=Nfh" || x === "Mood=Qot")) && !chain.some((c) => c.rung > 0)) chain.push({ rung: 1, who: null, basis: "marked as not witnessed, or quoted" });
