@@ -38,3 +38,6 @@ files changed since the last record: (none)
 
 ## 2026-12-20: givers: 'is', 'will' and others in the first-person list counted as I; list is now pronouns only and a verb reading is never the speaker. filed score unchanged; library extracts 58->61, 64->65 (reused)
 files changed since the last record: (none)
+
+## 2026-12-20: givers: a loosely hung clause gives the floor only with a verb of saying learned from the library (env PANINI_SAYING, else unchanged); fresh extract right kind of giver 54->71 of 103
+files changed since the last record: (none)
