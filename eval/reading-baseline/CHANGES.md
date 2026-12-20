@@ -56,3 +56,6 @@ files changed since the last record: reader/adapters/text/speakers.js
 
 ## 2026-12-20: speakers: the speaker is the saying verb's subject, named by the cast or the reader's pronoun binding (experiment branch feat/carry-givers, VERBSUBJECT-PREREG.md)
 files changed since the last record: reader/adapters/text/speakers.js
+
+## 2026-12-20: carry-givers: plain turn-taking leaves a quotation unnamed (experiment branch)
+files changed since the last record: (none)

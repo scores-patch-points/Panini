@@ -13,7 +13,8 @@ export function carryGivers(text, w, { rowsOf = null } = {}) {
     const from = w.eot[i].offset;
     // only a sentence that STARTS inside a quotation is the speaker's; narration that merely holds one is not
     const k = qs.findIndex((q) => q.open <= from && from <= q.close), said = k >= 0 ? sp.said[k] : null;
-    if (!said?.ref) return g;
+    // plain turn-taking (the other of the last two) was right 0 of 7 over two fresh draws: left unnamed (NOTURN-PREREG.md); turns from who was addressed stay
+    if (!said?.ref || said.via === "turn") return g;
     return { ...g, ladder: [...g.ladder, { rung: 4, who: nameOf(said.ref), basis: `says the quotation here (${said.via}): a carried guess`, person: null, carried: true }] };
   });
 }
