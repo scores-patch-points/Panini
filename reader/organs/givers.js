@@ -9,6 +9,9 @@
 // From UD marks only, so it reads every language a parser exists for: no word lists. The nesting of who has the floor is Penelope's (organs/floors.mjs floorsOf); this
 // hands her its input shape. TYPED GAPS: a giver named outside a clause frame ("according to X", a reporting particle) is not seen; saying, thinking and knowing are not
 // told apart; a clause with no frame is the text's, so free indirect speech is the text's too.
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+
 const base = (d) => String(d ?? "").split(":")[0];
 const person = (r) => (String(r.feats ?? "").split("|").find((f) => f.startsWith("Person=")) ?? "").slice(7) || null;
 export const rungOfRow = (r) => (!r ? 1 : r.upos === "PROPN" ? 4 : r.upos === "PRON" ? 2 : ["NOUN", "NUM"].includes(r.upos) ? 3 : 1);
@@ -84,4 +87,21 @@ export function floorInput(sentences) {
     }
   });
   return { mentions, frames };
+}
+
+// the dictionary's code for each parser stem (tables/ud-attributors.json.gz is keyed by the dictionary's)
+const DICTIONARY = { eng: "en", spa: "es", rus: "ru", fin: "fi", tur: "tr", jpn: "ja", cmn: "zh", hin: "hi", heb: "he", arb: "ar" };
+let listed = null;
+/** the attributing words filed for a language (scripts/build-attributors.mjs), or null when none are: a typed gap, never another language's */
+export function attributorsFor(stem) {
+  listed ??= JSON.parse(gunzipSync(readFileSync(new URL("../../tables/ud-attributors.json.gz", import.meta.url))).toString("utf8")).words;
+  const w = listed[DICTIONARY[stem] ?? stem]; return w ? new Set(w) : null;
+}
+/** every sentence of a read (its EOT records' CoNLL-U lines) -> its giver ladder. Nothing is decided for a sentence with no rows. */
+export function givenBy(records, stem) {
+  const attributors = attributorsFor(stem);
+  return (records ?? []).map((r) => {
+    const rows = (r.surface?.lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
+    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors }) : [{ rung: 0, who: "the text", basis: "it is written here" }] };
+  });
 }
