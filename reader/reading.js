@@ -278,7 +278,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   if (parser?.by && w.parse) w.parseBy = parser.by;
   if (!lex) w.aliasReport = { giver: null, rows: [], gap: lexicon === false ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}` };
   // every read says who gives each sentence, at the highest rung known (organs/givers.js): nothing read is ownerless
-  if (w.eot?.length) { try { const { givenBy } = await import("./organs/givers.js"); w.givers = givenBy(w.eot, stem); } catch (e) { (w.gaps ??= []).push({ gap: "givers_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
+  if (w.eot?.length) { try { const { givenBy } = await import("./organs/givers.js"); w.givers = givenBy(w.eot, stem); const { carryGivers } = await import("./organs/carry-givers.js"); w.givers = carryGivers(text, w, { rowsOf: eotCodec?.rowsOf && !eotCodec.gap ? eotCodec.rowsOf : parser?.rowsOf }); } catch (e) { (w.gaps ??= []).push({ gap: "givers_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
   return recordRead(w, text, { door: "native/reading.js#readDocument", allowDegraded: opts.allowDegraded === true }); // written into pharos, or refused (pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
 }
 
