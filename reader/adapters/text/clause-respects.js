@@ -31,14 +31,20 @@ function quoted(rows) {
 }
 
 /** withNegators(rows, lang) -> the rows, an adverb the pack lists as a negator carrying Polarity=Neg where the parser left it off (Stanza's GUM marks "not", never
- *  "never": the clause was then held as affirmed). Features the parser did give are not touched. */
+ *  "never": the clause was then held as affirmed). A word
+ *  that says none of a range ("None of the players") carries PronType=Neg the same way. A negation the parser did give is not touched. */
 export function withNegators(rows, lang) {
-  const neg = PACKS[PACK_OF[lang] ?? lang]?.neg; if (!neg) return rows;
-  return rows.map((r) => (["ADV", "PART"].includes(r.upos) && dep(r) === "advmod" && !/Polarity=|PronType=Neg/.test(r.feats ?? "") && neg.has(String(r.lemma).toLowerCase())
-    ? { ...r, feats: [...String(r.feats ?? "").split("|").filter((f) => f && f !== "_"), "Polarity=Neg"].sort().join("|") } : r));
+  const L = PACKS[PACK_OF[lang] ?? lang], neg = L?.neg; if (!neg) return rows;
+  const put = (r, f) => ({ ...r, feats: [...String(r.feats ?? "").split("|").filter((x) => x && x !== "_" && !x.startsWith("PronType=")), f].sort().join("|") });
+  return rows.map((r) => {
+    if (/Polarity=|PronType=Neg/.test(r.feats ?? "")) return r;
+    const w = String(r.lemma).toLowerCase();
+    return ["ADV", "PART"].includes(r.upos) && dep(r) === "advmod" && neg.has(w) ? put(r, "Polarity=Neg") : ["NOUN", "PRON", "DET"].includes(r.upos) && dep(r) !== "discourse" && L.empty?.has(w) ? put(r, "PronType=Neg") : r;
+  });
 }
 
-/** clauseRespects(clause, record) -> { force, frame, many, carriers } | null. carriers: nodes that say who said it ("X, Omar said"), the frame and no part of X. null: the clause hangs under a relative, an adverbial or an infinitive, and is not offered. */
+/** clauseRespects(clause, record) -> { force, frame, many, carriers, ranges } | null. ranges: { role: { none, of } } where the word in a role names no being but a range:
+ *  none = the denial's own word ("no one", "no doctor", "none of the players"), of = "person", "thing", or the noun ranged over; null when the words do not say. carriers: nodes that say who said it ("X, Omar said"), the frame and no part of X. null: the clause hangs under a relative, an adverbial or an infinitive, and is not offered. */
 export function clauseRespects(clause, record) {
   const rows = rowsOfRecord(record), byId = new Map(rows.map((r) => [r.id, r])), byKey = new Map(rows.map((r) => [r.key, r]));
   const pred = clause.meaning.arcs.find((a) => !a.from)?.to, f = byKey.get(pred);
@@ -55,15 +61,22 @@ export function clauseRespects(clause, record) {
     : said.some((w) => UNREAL.has(val(w, "Mood")) || val(w, "Tense") === "Fut" || (w.upos === "AUX" && val(w, "VerbForm") === "Fin" && !val(w, "Mood"))) ? "unrealised"
     : said.some((w) => val(w, "Mood") === "Ind") ? "stated" : null;
 
-  const report = PACKS[PACK_OF[record.language] ?? record.language]?.report;
-  const beside = kids(top).filter((k) => dep(k) === "parataxis" && report?.has(String(k.lemma).toLowerCase()));
+  const L = PACKS[PACK_OF[record.language] ?? record.language], report = L?.report;
+  // hung on the clause, or on a noun inside it ("Smoked salt, the chef thinks, improves the soup")
+  const hangsOn = (k) => { let h = byId.get(k.head); while (h && h !== top && NOMINAL.has(h.upos) && h.head) h = byId.get(h.head); return h === top; };
+  const beside = rows.filter((k) => dep(k) === "parataxis" && report?.has(String(k.lemma).toLowerCase()) && hangsOn(k));
   const frame = dep(top) === "ccomp" || inside.has(f.id) || beside.length ? "framed" : "open";
 
-  const many = {};
+  const many = {}, ranges = {};
+  const negative = (r) => val(r, "PronType") === "Neg", low = (r) => String(r.lemma).toLowerCase(), rangeOf = (r) => Object.keys(L?.range ?? {}).find((k) => L.range[k].has(low(r))) ?? null;
   for (const a of clause.meaning.arcs.filter((x) => x.from === pred && ["kartṛ", "karman"].includes(x.panini))) {
-    const r = byKey.get(a.to); if (!r || !NOMINAL.has(r.upos)) continue;   // a clause in the role ("said that ...") has no number to compare
+    const r = byKey.get(a.to); if (!r || !(NOMINAL.has(r.upos) || negative(r))) continue;   // a clause in the role ("said that ...") has no number to compare
+    const det = kids(r).some((k) => dep(k) === "det" && negative(k)), whole = kids(r).find((k) => dep(k) === "nmod" && NOMINAL.has(k.upos));
+    if (negative(r) || (det && rangeOf(r)) || L?.empty?.has(low(r))) { ranges[a.panini] = { none: true, of: whole ? low(whole) : rangeOf(r) }; continue; }   // none has no number to compare
+    if (det) { ranges[a.panini] = { none: true, of: low(r) }; continue; }
+    if (r.upos === "PRON" && ["Ind", "Tot"].includes(val(r, "PronType")) && rangeOf(r)) ranges[a.panini] = { none: false, of: rangeOf(r) };
     const n = val(r, "Number");
     many[a.panini] = kids(r).some((k) => dep(k) === "conj") || MANY.has(n) ? "many" : n === "Sing" ? "one" : null;
   }
-  return { force, frame, many, carriers: beside.map((k) => k.key) };
+  return { force, frame, many, carriers: beside.map((k) => k.key), ranges };
 }
