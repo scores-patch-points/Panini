@@ -6,8 +6,11 @@ import { readFileSync } from "node:fs";
 import { quotesOf, speakerReferents } from "../adapters/text/speakers.js";
 
 let table = null;
-/** the measured track record of each cue for naming a speaker (tekne basis-record.json), handed in by env PANINI_BASIS_RECORD, no default. null is a typed gap: the name is still offered, with no record. */
-export function basisRecords() { const f = process.env.PANINI_BASIS_RECORD; if (!f) return null; table ??= JSON.parse(readFileSync(f, "utf8")); return table; }
+/** the measured track record of each cue for naming a speaker (tables/cue-record.json, measured in tekne). env PANINI_BASIS_RECORD names another file, or "off" for none (a typed gap: the name is offered with no record). */
+export function basisRecords() {
+  const f = process.env.PANINI_BASIS_RECORD; if (f === "off") return null;
+  table ??= JSON.parse(readFileSync(f || new URL("../../tables/cue-record.json", import.meta.url), "utf8")); return table;
+}
 const nameOf = (ref) => String(ref).split(":").pop().split("_").join(" ");
 /** w: a readDocument result (eot, cast, givers). Returns w.givers with the quotation's speaker added where one is named. rowsOf is the parser, handed in, for who was addressed. */
 export function carryGivers(text, w, { rowsOf = null } = {}) {
