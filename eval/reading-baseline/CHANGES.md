@@ -68,3 +68,6 @@ files changed since the last record: (none)
 
 ## 2026-12-21: universal-grammar.js joins the reading-critical files: eot-rich.js reads its table on every read, and a placement change (Person=0 to NUL·Figure) was not caught by the baseline
 files changed since the last record: reader/kernel/universal-grammar.js
+
+## 2026-12-21: eight more files that change the read's marks join the reading-critical list: cube.js, eot-rich.js, givers.js, carry-givers.js, second-reading.js, grammar-packs.js, ud-first-person, ud-attributors
+files changed since the last record: reader/kernel/cube.js, reader/kernel/eot-rich.js, reader/organs/givers.js, reader/organs/carry-givers.js, reader/organs/second-reading.js, reader/adapters/text/grammar-packs.js, tables/ud-first-person.json.gz, tables/ud-attributors.json.gz
