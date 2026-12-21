@@ -18,6 +18,14 @@ export const READING_FILES = [
   "reader/priors-shipped/noun-class-en.json",
   "reader/reading.js",
   "reader/kernel/universal-grammar.js", // the table that places every UD mark on a cube cell; eot-rich.js reads it on every read (a placement change is a reading change)
+  "reader/kernel/cube.js", // CELL_OF_GRAMMAR: the measured placements universal-grammar.js starts from
+  "reader/kernel/eot-rich.js", // puts every row into EOT with its cube address
+  "reader/organs/givers.js", // who gives a claim: the ladder written on every read (w.givers)
+  "reader/organs/carry-givers.js", // the quotation's speaker as a possibility, added to that ladder
+  "reader/organs/second-reading.js", // a second reading kept beside the first
+  "reader/adapters/text/grammar-packs.js", // each language's closed classes
+  "tables/ud-first-person.json.gz", // the words that are the speaker, per language
+  "tables/ud-attributors.json.gz", // the words that mark a claim as reported, per language
   "reader/the-fold/pharos-gate.mjs",
   "reader/the-fold/fold-door.mjs",
   "reader/the-fold/pharos-fold.mjs",
