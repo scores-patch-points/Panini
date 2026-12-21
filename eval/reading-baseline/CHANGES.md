@@ -62,3 +62,6 @@ files changed since the last record: (none)
 
 ## 2026-12-20: carry-givers: the carried name is a possibility carrying the measured record of its cue (env PANINI_BASIS_RECORD)
 files changed since the last record: (none)
+
+## 2026-12-21: Person=0 placed at NUL·Figure (absence at the argument), declared, from the structural absence test (tekne ABSENCE-RESULT.md)
+files changed since the last record: (none)
