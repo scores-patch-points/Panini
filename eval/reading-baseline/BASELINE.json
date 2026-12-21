@@ -20,7 +20,7 @@
   "reader/organs/carry-givers.js": "c928f53b04e1d376d1614ace417348d9519be607015011f94758ed5932d98e1d",
   "reader/organs/givers-summary.js": "35d57fb148906ed87653ca534e4b3913d92cac05993a1abf219071bd9fe5f176",
   "reader/organs/second-reading.js": "58bf19e757b6dcfcd0b04ed445e922d75c1ad018f90a78e3555a9988eddd0277",
-  "reader/adapters/text/grammar-packs.js": "1e85269271206295020955afd2cb6aab65020110882a66cea5f94896e9723f58",
+  "reader/adapters/text/grammar-packs.js": "67d7ba672a2a2e53e27eedd8b319860dbeca4e7acc550de241880c32d27cf914",
   "tables/ud-first-person.json.gz": "227f712e2be638525d4916d245b8f207acad6df2cf4d85a2dcbaf9be7de51173",
   "tables/ud-saying-verbs.json": "41c34be82686e60f8e2457ce2e4452414e965bd5a82f93934c74c7b4d8c8b50c",
   "tables/cue-record.json": "fec31921d61d72fa9908cbbf6abdd8b288e8baad4863026a3cee47f99af7b60e",

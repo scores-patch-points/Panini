@@ -91,3 +91,6 @@ files changed since the last record: reader/organs/givers.js
 
 ## 2026-12-21: grammar-packs.js: two new English keys, empty and range, read only by clause-respects.js; every other pack value is identical (compared key by key), so no reading metric was re-measured
 files changed since the last record: reader/adapters/text/grammar-packs.js
+
+## 2026-12-21: grammar-packs.js: one new English key, helped, read only by the story chain's denyingRows; the two keys of the entry before are gone. No reading metric re-measured: nothing else reads it
+files changed since the last record: reader/adapters/text/grammar-packs.js
