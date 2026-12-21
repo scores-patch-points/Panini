@@ -45,7 +45,7 @@ function inside(rows, frames, id) {
 /** a doer the language leaves out is still marked on the verb or its auxiliary: "noté que…" is the speaker's own */
 const dropped = (rows, v) => [v, ...rows.filter((k) => k.head === v.id && ["aux", "cop"].includes(base(k.deprel)))].map(person).find(Boolean) ?? null;
 // a listed form is not the speaker where the reader reads it as a verb there: the list holds "is" (a northern "us") and "will" (first-person future)
-const isSelf = (r, mine) => !!r && (person(r) === "1" || (!!mine && !["VERB", "AUX"].includes(r.upos) && (mine.has(String(r.form).toLowerCase()) || mine.has(String(r.lemma ?? "").toLowerCase()))));
+const isSelf = (r, mine) => !!r && (person(r) === "1" || (!!mine && !["VERB", "AUX", "PART"].includes(r.upos) && (mine.has(String(r.form).toLowerCase()) || mine.has(String(r.lemma ?? "").toLowerCase()))));
 const mention = (row, order) => (row ? { entry: `${order}.${row.id}`, order, row, person: person(row) ?? "3", form: row.form, rung: rungOfRow(row) } : null);
 
 /** the ladder for the token `id` of one sentence (default: its root): [{ rung, who, basis }] from the text upward. A verb that reports with no subject still adds rung 1. */
