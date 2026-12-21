@@ -25,7 +25,9 @@ export const READING_FILES = [
   "reader/organs/givers-summary.js", // what the log holds of the giver ladder // the quotation's speaker as a possibility, added to that ladder
   "reader/organs/second-reading.js", // a second reading kept beside the first
   "reader/adapters/text/grammar-packs.js", // each language's closed classes
-  "tables/ud-first-person.json.gz", // the words that are the speaker, per language
+  "tables/ud-first-person.json.gz",
+  "tables/ud-saying-verbs.json", // the verbs a loosely hung clause needs to count as someone's words (English)
+  "tables/cue-record.json", // the measured record of each cue for naming a speaker // the words that are the speaker, per language
   "tables/ud-attributors.json.gz", // the words that mark a claim as reported, per language
   "reader/the-fold/pharos-gate.mjs",
   "reader/the-fold/fold-door.mjs",

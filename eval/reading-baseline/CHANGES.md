@@ -74,3 +74,9 @@ files changed since the last record: reader/kernel/cube.js, reader/kernel/eot-ri
 
 ## 2026-12-21: the read's log entry carries the giver ladder summary (givers-summary.js, pharos-gate.mjs); the ladder was computed and thrown away before
 files changed since the last record: reader/organs/givers-summary.js, reader/the-fold/pharos-gate.mjs
+
+## 2026-12-21: the saying verbs and the cue record move into Panini tables (ud-saying-verbs.json, cue-record.json) and load by default: all NL mechanics in Panini (owner 2026-12-20); the filter applies to English only
+files changed since the last record: reader/organs/givers.js, reader/organs/carry-givers.js, tables/ud-saying-verbs.json, tables/cue-record.json
+
+## 2026-12-21: restore rowsOfLines (my edit had cut it); the saying verbs and the cue record load from Panini tables by default
+files changed since the last record: reader/organs/givers.js
