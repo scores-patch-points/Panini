@@ -17,6 +17,7 @@ export const READING_FILES = [
   "reader/adapters/text/panini-roles.mjs",
   "reader/priors-shipped/noun-class-en.json",
   "reader/reading.js",
+  "reader/kernel/universal-grammar.js", // the table that places every UD mark on a cube cell; eot-rich.js reads it on every read (a placement change is a reading change)
   "reader/the-fold/pharos-gate.mjs",
   "reader/the-fold/fold-door.mjs",
   "reader/the-fold/pharos-fold.mjs",
