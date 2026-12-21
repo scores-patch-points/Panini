@@ -1,0 +1,78 @@
+{
+ "_about": "measured track record of each cue for naming a speaker, by the condition it was measured in. Handed to Panini by env PANINI_BASIS_RECORD (no default). A basis with no entry carries no record: a typed gap.",
+ "turn from who was addressed": [
+  {
+   "cond": "tag removed",
+   "right": 58,
+   "of": 109,
+   "split": "fresh",
+   "source": "ORACLE-RESULT.md, Panini a36b433"
+  },
+  {
+   "cond": "tag present, model-labelled",
+   "right": 4,
+   "of": 7,
+   "split": "fresh",
+   "source": "NOTURN-RESULT.md"
+  },
+  {
+   "cond": "tag removed",
+   "right": 48,
+   "of": 109,
+   "split": "fresh",
+   "source": "PARTIES-RESULT.md (new key, seed 97, audit 30/30)"
+  }
+ ],
+ "tag after (saying verb's subject)": [
+  {
+   "cond": "tag present, model-labelled",
+   "right": 3,
+   "of": 4,
+   "split": "fresh",
+   "source": "NOTURN-RESULT.md"
+  },
+  {
+   "cond": "tag present, model-labelled",
+   "right": 6,
+   "of": 8,
+   "split": "fresh",
+   "source": "VERBSUBJECT-RESULT.md (same rule, pooled by hand)"
+  }
+ ],
+ "tag after (pronoun bound to the saying verb's subject)": [
+  {
+   "cond": "tag present, model-labelled",
+   "right": 0,
+   "of": 4,
+   "split": "fresh",
+   "source": "NOTURN-RESULT.md"
+  },
+  {
+   "cond": "tag present, model-labelled",
+   "right": 5,
+   "of": 8,
+   "split": "fresh",
+   "source": "VERBSUBJECT-RESULT.md"
+  }
+ ],
+ "tag after": [
+  {
+   "cond": "tag present, model-labelled",
+   "right": 3,
+   "of": 4,
+   "split": "fresh",
+   "source": "NOTURN-RESULT.md"
+  }
+ ],
+ "continued in the paragraph": [
+  {
+   "cond": "tag present, model-labelled",
+   "right": 2,
+   "of": 2,
+   "split": "fresh",
+   "source": "CARRY-RESULT.md (earlier code)"
+  }
+ ],
+ "schema": "PaniniCueRecord@1",
+ "_source": "measured in tekne (ORACLE-RESULT, PARTIES-RESULT, NOTURN-RESULT, VERBSUBJECT-RESULT); re-measure there and copy here; a test pins the shape"
+}

@@ -15,7 +15,7 @@ test("a quotation's speaker is added as a possibility, with the measured record 
 test("with no record handed in, the name is still offered as a possibility and its record is a stated gap (null)", () => {
   const code = `import { carryGivers } from ${JSON.stringify(new URL("../organs/carry-givers.js", import.meta.url).href)};
     const text = ${JSON.stringify(text)}, w = ${JSON.stringify(w)}; const t = carryGivers(text, w)[0].ladder.at(-1); console.log(JSON.stringify({ who: t.who, possible: t.possible, record: t.record }));`;
-  const env = { ...process.env }; delete env.PANINI_BASIS_RECORD;
+  const env = { ...process.env }; env.PANINI_BASIS_RECORD = "off";
   const out = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", code], { env, encoding: "utf8" }));
   assert.deepEqual(out, { who: "tom", possible: true, record: null });
 });
