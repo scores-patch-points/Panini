@@ -79,6 +79,7 @@ const weigher = async (admission, offersOf) => {
 if (stage === "perceive") {
   const [source, file] = rest;
   const { readDocument } = await import("../reader/reading.js"), { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
+  const { withNegators } = await import("../reader/adapters/text/clause-respects.js");
   const { admitterFor } = await load("KHORA_HOME", "spine/admit.mjs"), { perceive } = await load("KHORA_HOME", "spine/perceive.mjs");
   // the codec the who-is-who habits were learned over, handed to the one reader and named on the record
   const G = await loadGrammar(LANG, { priors: process.env.ENG_PRIORS ?? join(process.env.FOLD_UD_CODECS ?? join(homedir(), ".fold/ud-codecs"), "eng-gum") }); if (!G) throw new Error("no codec for " + LANG);
@@ -100,7 +101,7 @@ if (stage === "perceive") {
     parser = stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work, memory });
     parser.prefetch(splitSentences(text).map((x) => x.text));
   }
-  const codec = parser.name, rowsOf = (t) => karakaRows(parser.parse(t), { stem: LANG }); // every word with its kāraka label, so the roles travel on the EOT arcs
+  const codec = parser.name, rowsOf = (t) => karakaRows(withNegators(parser.parse(t), LANG), { stem: LANG }); // every word with its kāraka label, so the roles travel on the EOT arcs
   const admitter = await admitterFor(LANG);
   const out = await perceive({ dir, text, source, language: LANG, codec, admitter, read: (text, language) => readDocument(text, { language, eotRowsOf: rowsOf }) });
   const h = open("panini"), head = (k) => { try { return execFileSync("git", ["-C", process.env[k], "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(); } catch { return null; } };

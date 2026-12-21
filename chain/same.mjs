@@ -2,7 +2,7 @@
 // words goes into the same log; the asker is folded from it; the verdict is proposed, tested and landed in it. Nothing is wiped.
 //   node chain/same.mjs <rundir> read <a.txt> <b.txt>                    both passages through the story chain (a fresh rundir)
 //   node chain/same.mjs <rundir> hear <person> <textfile>                 a person's own sentences, read the same way
-//   node chain/same.mjs <rundir> say <person> <key> [affirm|deny]         meaning:<word>:<giver>:<other> | stance:takes-dictionary | trusts:<name> | asks:which-one
+//   node chain/same.mjs <rundir> say <person> <key> [affirm|deny]         meaning:<word>:<giver>:<other> | stance:takes-dictionary | trusts:<name> | asks:which-one | counts:<slot>
 //   node chain/same.mjs <rundir> judge <person>                           the verdict for them, with the tie ids they may accept or refuse
 // env: as story.mjs, and PENELOPE_HOME, JANUS_HOME, WORDNET_ZIP (WordNet 3.0), WIKTIONARY_READER, ENG_PRIORS (folder of the GUM codec; the dictionary's
 // definitions are parsed with it: a second parser beside the reader's, a declared gap).
@@ -11,6 +11,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { penelopeKit } from "./penelope-kit.mjs";
 
 const SELF = fileURLToPath(import.meta.url), STORY = join(dirname(SELF), "story.mjs");
 const NEED = ["ZENODOTUS", "JANUS_HOME", "PENELOPE_HOME", "PHAROS_REPO"];
@@ -20,6 +21,8 @@ const usage = () => { console.error("usage: node chain/same.mjs <rundir> read <a
 if (!dirArg || !verb) usage();
 const run = resolve(dirArg), dir = join(run, "log");
 const story = (...a) => execFileSync(process.execPath, [...process.execArgv, STORY, run, ...a], { stdio: ["ignore", "ignore", "inherit"], env: process.env });
+// penelope stands alone: what words a clause, and the kit, are handed to her (as story.mjs does for its own stages)
+process.env.JANUS_ALIASES ??= pathToFileURL(join(process.env.JANUS_HOME, "native/organs/aliases.mjs")).href; penelopeKit();
 const load = (k, f) => import(pathToFileURL(join(process.env[k], f)).href);
 
 if (verb === "read") {
@@ -36,9 +39,10 @@ if (verb === "say") { const [who, key, polarity = "affirm"] = rest; if (!who || 
 if (verb !== "judge" || !rest[0]) usage();
 
 const { claimsOf, makeSameness, record } = await load("PENELOPE_HOME", "organs/sameness.mjs");
+const { clauseRespects } = await import("../reader/adapters/text/clause-respects.js");
 const { makeWordTies, wordnetTies } = await load("JANUS_HOME", "native/organs/word-ties.mjs");
 const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { localLexicon } = await import("../reader/adapters/text/wiktionary-pack.js"), { makeRelationDefs } = await load("ZENODOTUS", "native/organs/relation-defs.js");
-const h = book(), A = claimsOf(P.entries(h), "source-a"), B = claimsOf(P.entries(h), "source-b");
+const h = book(), A = claimsOf(P.entries(h), "source-a", { respects: clauseRespects }), B = claimsOf(P.entries(h), "source-b", { respects: clauseRespects });
 const claims = [...A, ...B], uniq = (x) => [...new Set(x)];
 const nouns = uniq(claims.flatMap((c) => [...c.roles.values()].map((r) => r.word))), verbs = uniq(claims.map((c) => c.pred));
 const pairs = [["noun", nouns], ["verb", verbs]].flatMap(([pos, list]) => list.flatMap((a) => list.filter((b) => a < b).map((b) => [pos, a, b])));
@@ -59,6 +63,7 @@ const entries = P.entries(h), asker = personOf(entries, rest[0]), verdict = S.ju
 const from = entries.filter((e) => ["meaning_choice", "clause", "word_ties"].includes(e.kind) && (!e.body.source || asker.trusted.includes(e.body.source) || ["source-a", "source-b"].includes(e.body.source))).map((e) => e.id);
 record(P, h, { id: "a~b", asker, verdict, from, upTo: entries.length });
 console.log(`for ${asker.who}: ${verdict.v}${verdict.conditions.length ? " (if)" : ""}\n  ${verdict.why}`);
+if (verdict.respects) console.log(`  differs in: ${verdict.respects.join(", ")}`);
 for (const n of verdict.notes) console.log(`  ${n}`);
 for (const c of verdict.conditions) console.log(`  if ${c}`);
 if (verdict.offered.length) console.log(`  ties they may accept or refuse:\n    ${verdict.offered.join("\n    ")}`);
