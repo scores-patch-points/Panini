@@ -65,3 +65,6 @@ files changed since the last record: (none)
 
 ## 2026-12-21: Person=0 placed at NUL·Figure (absence at the argument), declared, from the structural absence test (tekne ABSENCE-RESULT.md)
 files changed since the last record: (none)
+
+## 2026-12-21: universal-grammar.js joins the reading-critical files: eot-rich.js reads its table on every read, and a placement change (Person=0 to NUL·Figure) was not caught by the baseline
+files changed since the last record: reader/kernel/universal-grammar.js
