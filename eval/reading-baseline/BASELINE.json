@@ -51,7 +51,12 @@
   "reader/adapters/text/gender-of-words.js": "f4762bab2a0736a57127b65810ff55cead6ab3f0a92f3671e8e4b1f4b8837b37",
   "reader/adapters/text/speakers.js": "ce31e01c9e9dd7c21bf26aa01a04f94d779347d13e045b137a4543b25b3fc017",
   "reader/adapters/text/panini-doc.mjs": "97ad3740c5ad1e99b0a3500da4880f01936feadf378d0cdf86dccf4076b9ff09",
-  "reader/adapters/text/panini-wikt.mjs": "489ffb71ff6239ebc3b39cb926cc795a36194a1f3d9b4475b5b136007772e77e"
+  "reader/adapters/text/panini-wikt.mjs": "489ffb71ff6239ebc3b39cb926cc795a36194a1f3d9b4475b5b136007772e77e",
+  "reader/organs/source.js": "79c35100b9da85b2d0a1088c3224d1b0fd807d579ded07a2f409b32f0eb23c84",
+  "reader/organs/cast.js": "37d213237c9edd204a82be933b6b395791a2931d2b5cedf3b8a51db9cd7a420d",
+  "reader/organs/asserted.js": "978ce9606d30e16cb5d86b2cf6e6ce5c478114d06691ed5ee38c9099ab2c6a3f",
+  "reader/adapters/text/heard-nominals.js": "c2a014cba78e14df60594c8cef9c188f31e63a83f5f7d1686071e5c6b86ac79d",
+  "reader/adapters/text/wikidata-name-giver.js": "cb6db35dd0acbb8a1388b0eb5ee99f8eb3cb567a5b30678cef584d28f51b1fbe"
  },
  "recorded": "2026-12-21",
  "metrics": {
