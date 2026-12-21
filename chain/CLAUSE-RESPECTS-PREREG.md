@@ -32,3 +32,12 @@ A failed mark is reported as failed. The set is synthetic and English only: pass
 
 ## Erratum 1 (2026-12-21, before the code ran and before any fresh pair was seen)
 `frame` as first written needs a verb from the pack's `report` list (ten English verbs; no "tell", no "announce"). Changed: any clause that is a clausal complement (UD `ccomp`) is framed, whatever the verb. The list is used only for a reporting verb hung on the clause in parataxis ("X, Omar said"). A clause under any other subordinator (relative, adverbial, infinitive) is not offered for comparison, as before.
+
+## Erratum 2 (2026-12-21, after the fresh read; that set is now REUSED)
+Fresh read, once (`clause-respects-fresh-run.txt`): R1 force 16/16, frame 14/16, many 15/16 pass; R5 2/96 pass; **R2 fails** (2 of 16 paraphrases "not same"; the same asker without the respects says so too), **R3 fails** (95/96: the speech-tag fix reached an asker who counts none), **R4 fails** (denial named 11/16).
+Cause of most R4 misses: "No one locked the door" is stored as lock: deny, but the judge compares the doer first, takes "no one" for a being called "one", and never reaches the denial. "None of the players attended" was stored as AFFIRMED (the parser marks no negation on "none").
+Changed, before any new pair is seen:
+- reader: "none" and its like carry PronType=Neg where the parser left it off; a negative or indefinite word in a role is read as a RANGE (person, thing, or the noun it ranges over), not as a being; a reporting verb hung on a noun inside the clause frames the clause too.
+- judge, only for an asker who counts a respect: a denial over a range meets whatever is in the range (same word, a tie they take, or a narrower kind); two claims that deny, one over a range and one of a single being, are implied one way and are not "same". The speech tag is again a role for an asker who counts none.
+A SECOND FRESH SET, 40 pairs by a blind writer: 24 where b denies a through a negative word in the place of the doer or thing, 16 controls that hold a negative word but do not deny a. Marks: N1 the denial named, alone, on at least 75% of the 24. N2 at most 1 of the 16 controls called "not same" with the denial named. N3 (first set, REUSED) the asker who counts none is unchanged on 96/96.
+Known, not attempted: "failed to", "it is not true that", "at no time did" (the parser takes "did" for the verb).
