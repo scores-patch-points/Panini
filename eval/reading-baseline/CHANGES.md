@@ -85,3 +85,6 @@ files changed since the last record: reader/organs/givers.js
 files changed since the last record: reader/organs/source.js, reader/organs/cast.js, reader/organs/asserted.js, reader/adapters/text/heard-nominals.js, reader/adapters/text/wikidata-name-giver.js
 ## 2026-12-21: givers.js: one options function for the ladder's lists (giverOptionsFor) and giverOfRows for a caller that reads a line at a time; the filed givers score is unchanged (247 / 352)
 files changed since the last record: reader/organs/givers.js
+
+## 2026-12-21: givers.js: a listed first-person word does not count where the parser marks it a possessive particle (PART): "Lydia's eloping" was read as the speaker's own word. Variant C of FIRSTPERSON-PREREG.md (variants A and B failed mark 1, recorded there). Givers ratchet unchanged on all ten languages (reported 247 of 404, own 352 of 404).
+files changed since the last record: reader/organs/givers.js
