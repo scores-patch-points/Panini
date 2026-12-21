@@ -31,6 +31,7 @@ test("a negative or indefinite word in a role is a range, not a being", () => {
   assert.deepEqual(one([`Someone someone PRON Number=Sing|PronType=Ind 2 nsubj`, `ate eat VERB ${IND} 0 root`], 2, 1), { none: false, of: "person" });
   assert.deepEqual(one([`No no DET PronType=Neg 2 det`, `one one PRON Number=Sing|PronType=Neg 3 nsubj`, `ate eat VERB ${IND} 0 root`], 3, 2), { none: true, of: "person" });
   assert.deepEqual(one([`No no DET PronType=Neg 2 det`, `doctor doctor NOUN Number=Sing 3 nsubj`, `ate eat VERB ${IND} 0 root`], 3, 2), { none: true, of: "doctor" });
+  assert.deepEqual(one([`Someone someone PRON PronType=Ind 4 nsubj`, `inside inside ADP _ 3 case`, `wreck wreck NOUN Number=Sing 1 nmod`, `ate eat VERB ${IND} 0 root`], 4, 1), { none: false, of: "person" }, "not one of the wreck");
   assert.equal(one([`None none NOUN PronType=Neg 2 nsubj`, `ate eat VERB ${IND} 0 root`], 2, 1).of, null, "of what is not said");
 });
 test("which words deny comes from the codec, then the dictionary; where it lands comes from the grammar", () => {

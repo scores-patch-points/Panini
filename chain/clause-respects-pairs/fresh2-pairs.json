@@ -1,0 +1,242 @@
+[
+ {
+  "id": "q01",
+  "kind": "denies",
+  "a": "Three of the students solved the final puzzle.",
+  "b": "None of the students solved the final puzzle."
+ },
+ {
+  "id": "q02",
+  "kind": "control",
+  "a": "The farmer painted the barn last autumn.",
+  "b": "No tourist painted the barn last autumn."
+ },
+ {
+  "id": "q03",
+  "kind": "control",
+  "a": "The librarian shelved the heavy atlases.",
+  "b": "No volunteer shelved the heavy atlases."
+ },
+ {
+  "id": "q04",
+  "kind": "denies",
+  "a": "A truck blocked the narrow lane this morning.",
+  "b": "Nothing blocked the narrow lane this morning."
+ },
+ {
+  "id": "q05",
+  "kind": "denies",
+  "a": "Someone fed the horses before sunrise.",
+  "b": "No one fed the horses before sunrise."
+ },
+ {
+  "id": "q06",
+  "kind": "denies",
+  "a": "Two climbers reached the summit before the blizzard.",
+  "b": "No climbers reached the summit before the blizzard."
+ },
+ {
+  "id": "q07",
+  "kind": "control",
+  "a": "A visitor photographed the statue.",
+  "b": "No visitor photographed the fountain."
+ },
+ {
+  "id": "q08",
+  "kind": "control",
+  "a": "The hikers carried water up the steep trail.",
+  "b": "The hikers carried no tents up the steep trail."
+ },
+ {
+  "id": "q09",
+  "kind": "denies",
+  "a": "Several of the passengers complained about the delay.",
+  "b": "None of the passengers complained about the delay."
+ },
+ {
+  "id": "q10",
+  "kind": "denies",
+  "a": "The plumber repaired the leaking tap on Monday.",
+  "b": "No one repaired the leaking tap on Monday."
+ },
+ {
+  "id": "q11",
+  "kind": "control",
+  "a": "The pilot did not sign the logbook.",
+  "b": "Nobody signed the logbook."
+ },
+ {
+  "id": "q12",
+  "kind": "denies",
+  "a": "The baker burned both of the loaves.",
+  "b": "The baker burned neither of the loaves."
+ },
+ {
+  "id": "q13",
+  "kind": "control",
+  "a": "Something cracked the windshield overnight.",
+  "b": "No one cracked the windshield overnight."
+ },
+ {
+  "id": "q14",
+  "kind": "control",
+  "a": "The mechanic ordered a new filter for the van.",
+  "b": "The mechanic ordered no tires for the van."
+ },
+ {
+  "id": "q15",
+  "kind": "denies",
+  "a": "Something woke the baby during the night.",
+  "b": "Nothing woke the baby during the night."
+ },
+ {
+  "id": "q16",
+  "kind": "denies",
+  "a": "Both of the twins swam across the lake.",
+  "b": "Neither of the twins swam across the lake."
+ },
+ {
+  "id": "q17",
+  "kind": "control",
+  "a": "The little girl drew a castle on the wall.",
+  "b": "The little girl drew nothing on the door."
+ },
+ {
+  "id": "q18",
+  "kind": "control",
+  "a": "The wind scattered the leaflets across the yard.",
+  "b": "No child scattered the leaflets across the yard."
+ },
+ {
+  "id": "q19",
+  "kind": "control",
+  "a": "Someone parked a motorbike outside the bank.",
+  "b": "No one parked a motorbike outside the school."
+ },
+ {
+  "id": "q20",
+  "kind": "denies",
+  "a": "The gardener watered the roses yesterday evening.",
+  "b": "Nobody watered the roses yesterday evening."
+ },
+ {
+  "id": "q21",
+  "kind": "control",
+  "a": "The tailor mended the jacket on Friday.",
+  "b": "Nobody mended the curtains on Friday."
+ },
+ {
+  "id": "q22",
+  "kind": "denies",
+  "a": "The coach thanked somebody after the match.",
+  "b": "The coach thanked nobody after the match."
+ },
+ {
+  "id": "q23",
+  "kind": "denies",
+  "a": "The museum sold several of the paintings last year.",
+  "b": "The museum sold none of the paintings last year."
+ },
+ {
+  "id": "q24",
+  "kind": "denies",
+  "a": "Some of the candles melted in the afternoon heat.",
+  "b": "None of the candles melted in the afternoon heat."
+ },
+ {
+  "id": "q25",
+  "kind": "denies",
+  "a": "The clerk stamped the passport at the counter.",
+  "b": "The clerk stamped nothing at the counter."
+ },
+ {
+  "id": "q26",
+  "kind": "denies",
+  "a": "The storm damaged the old bridge.",
+  "b": "Nothing damaged the old bridge."
+ },
+ {
+  "id": "q27",
+  "kind": "denies",
+  "a": "The pianist performed at the charity dinner.",
+  "b": "No one performed at the charity dinner."
+ },
+ {
+  "id": "q28",
+  "kind": "control",
+  "a": "The older courier did not deliver the parcel.",
+  "b": "Neither of the couriers delivered the parcel."
+ },
+ {
+  "id": "q29",
+  "kind": "control",
+  "a": "The senator did not mention the scandal during the interview.",
+  "b": "The senator mentioned nothing during the interview."
+ },
+ {
+  "id": "q30",
+  "kind": "denies",
+  "a": "A customer praised the new menu.",
+  "b": "No customer praised the new menu."
+ },
+ {
+  "id": "q31",
+  "kind": "control",
+  "a": "The dog buried the bone behind the garage.",
+  "b": "None of the cats buried the bone behind the garage."
+ },
+ {
+  "id": "q32",
+  "kind": "denies",
+  "a": "Somebody borrowed the ladder from the shed.",
+  "b": "Nobody borrowed the ladder from the shed."
+ },
+ {
+  "id": "q33",
+  "kind": "denies",
+  "a": "A guard patrolled the north gate last night.",
+  "b": "No guard patrolled the north gate last night."
+ },
+ {
+  "id": "q34",
+  "kind": "denies",
+  "a": "She hired two cooks for the summer season.",
+  "b": "She hired nobody for the summer season."
+ },
+ {
+  "id": "q35",
+  "kind": "denies",
+  "a": "One of the brothers attended the wedding.",
+  "b": "Neither of the brothers attended the wedding."
+ },
+ {
+  "id": "q36",
+  "kind": "denies",
+  "a": "The detective questioned the neighbours after the robbery.",
+  "b": "The detective questioned no one after the robbery."
+ },
+ {
+  "id": "q37",
+  "kind": "denies",
+  "a": "The committee approved a budget at the spring meeting.",
+  "b": "The committee approved no budget at the spring meeting."
+ },
+ {
+  "id": "q38",
+  "kind": "denies",
+  "a": "My uncle caught something in the river on Sunday.",
+  "b": "My uncle caught nothing in the river on Sunday."
+ },
+ {
+  "id": "q39",
+  "kind": "control",
+  "a": "The teacher did not erase the board.",
+  "b": "No one erased the board."
+ },
+ {
+  "id": "q40",
+  "kind": "control",
+  "a": "The host did not taste the soup.",
+  "b": "None of the guests tasted the soup."
+ }
+]
