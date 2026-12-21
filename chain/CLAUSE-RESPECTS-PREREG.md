@@ -29,3 +29,6 @@ A failed mark is reported as failed. The set is synthetic and English only: pass
 
 ## Known gaps, declared now
 "According to Omar", "probably", "plans to approve" have no mark here. May, will and must are one value. "It is" supporting "it may be" is not built. Bateson's marks table puts hearsay outside; here a reported clause is framed, whichever side that is called.
+
+## Erratum 1 (2026-12-21, before the code ran and before any fresh pair was seen)
+`frame` as first written needs a verb from the pack's `report` list (ten English verbs; no "tell", no "announce"). Changed: any clause that is a clausal complement (UD `ccomp`) is framed, whatever the verb. The list is used only for a reporting verb hung on the clause in parataxis ("X, Omar said"). A clause under any other subordinator (relative, adverbial, infinitive) is not offered for comparison, as before.
