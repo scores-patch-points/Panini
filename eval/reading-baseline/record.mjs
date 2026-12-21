@@ -55,7 +55,12 @@ export const READING_FILES = [
   "reader/adapters/text/gender-of-words.js",
   "reader/adapters/text/speakers.js",
   "reader/adapters/text/panini-doc.mjs",
-  "reader/adapters/text/panini-wikt.mjs"
+  "reader/adapters/text/panini-wikt.mjs",
+  "reader/organs/source.js", // ran on a quoted-speech read (V8 coverage, 2026-12-21); added so a change cannot land silently
+  "reader/organs/cast.js", // same
+  "reader/organs/asserted.js", // same
+  "reader/adapters/text/heard-nominals.js", // same
+  "reader/adapters/text/wikidata-name-giver.js" // same
 ];
 export const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, f))).digest("hex");
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {

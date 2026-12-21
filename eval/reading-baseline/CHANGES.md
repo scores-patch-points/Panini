@@ -80,3 +80,6 @@ files changed since the last record: reader/organs/givers.js, reader/organs/carr
 
 ## 2026-12-21: restore rowsOfLines (my edit had cut it); the saying verbs and the cue record load from Panini tables by default
 files changed since the last record: reader/organs/givers.js
+
+## 2026-12-21: five speaker-side files that run on a quoted-speech read (source, cast, asserted, heard-nominals, wikidata-name-giver) added to the list; no reading behaviour changed, only what is watched
+files changed since the last record: reader/organs/source.js, reader/organs/cast.js, reader/organs/asserted.js, reader/adapters/text/heard-nominals.js, reader/adapters/text/wikidata-name-giver.js
