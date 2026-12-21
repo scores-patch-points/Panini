@@ -114,16 +114,16 @@ export function firstPersonFor(stem) {
   const w = self[DICTIONARY[stem] ?? stem]; return w ? new Set(w) : null;
 }
 let said = null;
-/** the verbs of saying learned from the library (tekne learn-saying), handed in by whoever runs: env PANINI_SAYING, no default. null is a typed gap: every loose clause is then taken as held */
+/** the verbs of saying learned from the library (tables/ud-saying-verbs.json, built by scripts/learn-saying.py): a loosely hung clause counts as someone's words only with one of them. env PANINI_SAYING names another list, or "off" for none (a typed gap: every loose clause is then taken as held). */
 export function sayingVerbs() {
-  const f = process.env.PANINI_SAYING; if (!f) return null;
-  said ??= new Set(JSON.parse(readFileSync(f, "utf8")).verbs); return said;
+  const f = process.env.PANINI_SAYING; if (f === "off") return null;
+  said ??= new Set(JSON.parse(readFileSync(f || new URL("../../tables/ud-saying-verbs.json", import.meta.url), "utf8")).verbs); return said;
 }
 /** CoNLL-U lines -> the rows the ladder reads. Nothing is decided for a sentence with no rows. */
 export const rowsOfLines = (lines) => (lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
 /** every sentence of a read (its EOT records' CoNLL-U lines) -> its giver ladder, and the second reading's beside it when the record carries one (a guess, never in the first's place). */
 export function givenBy(records, stem) {
-  const attributors = attributorsFor(stem), mine = firstPersonFor(stem), saying = sayingVerbs();
+  const attributors = attributorsFor(stem), mine = firstPersonFor(stem), saying = stem === "eng" ? sayingVerbs() : null; // the list was learned and tested for English only: another language keeps every loose clause (a typed gap)
   return (records ?? []).map((r) => {
     const rows = rowsOfLines(r.surface?.lines), second = rowsOfLines(r.second?.lines);
     return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors, mine, saying }) : [{ rung: 0, who: "the text", basis: "it is written here" }],
