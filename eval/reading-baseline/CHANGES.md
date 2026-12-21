@@ -71,3 +71,6 @@ files changed since the last record: reader/kernel/universal-grammar.js
 
 ## 2026-12-21: eight more files that change the read's marks join the reading-critical list: cube.js, eot-rich.js, givers.js, carry-givers.js, second-reading.js, grammar-packs.js, ud-first-person, ud-attributors
 files changed since the last record: reader/kernel/cube.js, reader/kernel/eot-rich.js, reader/organs/givers.js, reader/organs/carry-givers.js, reader/organs/second-reading.js, reader/adapters/text/grammar-packs.js, tables/ud-first-person.json.gz, tables/ud-attributors.json.gz
+
+## 2026-12-21: the read's log entry carries the giver ladder summary (givers-summary.js, pharos-gate.mjs); the ladder was computed and thrown away before
+files changed since the last record: reader/organs/givers-summary.js, reader/the-fold/pharos-gate.mjs
