@@ -83,3 +83,5 @@ files changed since the last record: reader/organs/givers.js
 
 ## 2026-12-21: five speaker-side files that run on a quoted-speech read (source, cast, asserted, heard-nominals, wikidata-name-giver) added to the list; no reading behaviour changed, only what is watched
 files changed since the last record: reader/organs/source.js, reader/organs/cast.js, reader/organs/asserted.js, reader/adapters/text/heard-nominals.js, reader/adapters/text/wikidata-name-giver.js
+## 2026-12-21: givers.js: one options function for the ladder's lists (giverOptionsFor) and giverOfRows for a caller that reads a line at a time; the filed givers score is unchanged (247 / 352)
+files changed since the last record: reader/organs/givers.js
