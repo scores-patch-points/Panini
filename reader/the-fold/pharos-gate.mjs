@@ -4,6 +4,7 @@
 //   Where pharos is: PHAROS_HOME, handed in with no default.
 //   Off (for a test or a one-off run that knows what it is doing): KHORA_NO_PHAROS_GATE=1. A page has no pharos and no gate: it is not a door.
 import { IS_NODE, onNeedRefused, homesReport, libraryFile } from "./prior-source.mjs";
+import { giversSummary } from "../organs/givers-summary.js";
 import { loadNamePrior } from "../adapters/text/name-prior.js";
 import { genderPriorChainFor } from "../adapters/text/gender-chain.js";
 import { nestFromRead, containmentFromKarakas } from "../adapters/text/nest-from-read.js";
@@ -201,7 +202,7 @@ export function recordRead(w, text, { door, allowDegraded = false } = {}) {
   GATE.record(ROOT, {
     door, addr: sha, degraded: allowDegraded, pharosDir, chatterDir, writer: "khora",
     capacities: capacitiesOf(w),
-    body: { chars: str.length, language: c?.stem ?? w?.language?.stem ?? null, tier: c?.tier ?? null, skipped: w?.skipped ?? null, homes: compactHomes(), gaps: [...new Set((w?.gaps ?? []).map((g) => g?.gap ?? g))].slice(0, 20), pronounsBound: Array.isArray(w?.pronounsPresence) ? w.pronounsPresence.length : null },
+    body: { chars: str.length, language: c?.stem ?? w?.language?.stem ?? null, tier: c?.tier ?? null, skipped: w?.skipped ?? null, homes: compactHomes(), gaps: [...new Set((w?.gaps ?? []).map((g) => g?.gap ?? g))].slice(0, 20), pronounsBound: Array.isArray(w?.pronounsPresence) ? w.pronounsPresence.length : null, ...(Array.isArray(w?.givers) ? { givers: giversSummary(w) } : {}) },
   });
   leaveExpectation(heard, sha, { door, pharosDir, chatterDir });
   weaveFullRead(w, str, { door, pharosDir });

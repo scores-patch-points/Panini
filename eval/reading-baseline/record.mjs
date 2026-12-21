@@ -21,7 +21,8 @@ export const READING_FILES = [
   "reader/kernel/cube.js", // CELL_OF_GRAMMAR: the measured placements universal-grammar.js starts from
   "reader/kernel/eot-rich.js", // puts every row into EOT with its cube address
   "reader/organs/givers.js", // who gives a claim: the ladder written on every read (w.givers)
-  "reader/organs/carry-givers.js", // the quotation's speaker as a possibility, added to that ladder
+  "reader/organs/carry-givers.js",
+  "reader/organs/givers-summary.js", // what the log holds of the giver ladder // the quotation's speaker as a possibility, added to that ladder
   "reader/organs/second-reading.js", // a second reading kept beside the first
   "reader/adapters/text/grammar-packs.js", // each language's closed classes
   "tables/ud-first-person.json.gz", // the words that are the speaker, per language
