@@ -80,3 +80,6 @@ files changed since the last record: reader/organs/givers.js, reader/organs/carr
 
 ## 2026-12-21: restore rowsOfLines (my edit had cut it); the saying verbs and the cue record load from Panini tables by default
 files changed since the last record: reader/organs/givers.js
+
+## 2026-12-21: givers.js: one options function for the ladder's lists (giverOptionsFor) and giverOfRows for a caller that reads a line at a time; the filed givers score is unchanged (247 / 352)
+files changed since the last record: reader/organs/givers.js
