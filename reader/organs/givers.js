@@ -121,12 +121,19 @@ export function sayingVerbs() {
 }
 /** CoNLL-U lines -> the rows the ladder reads. Nothing is decided for a sentence with no rows. */
 export const rowsOfLines = (lines) => (lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
+/** the lists a language's ladder reads: its attributing words, its first-person words, and (English only: where the list was learned and tested) the verbs a loose clause needs. Another language keeps every loose clause: a typed gap. */
+export function giverOptionsFor(stem) { return { attributors: attributorsFor(stem), mine: firstPersonFor(stem), saying: stem === "eng" ? sayingVerbs() : null }; }
+/** ONE SENTENCE'S ROWS -> its giver at the lowest known rung, compact, for a caller that reads a line at a time (Bateson cuts a page into lines and has each line's rows). Same lists as a whole read; `lists` says which the language had, so a missing list is said, not hidden. */
+export function giverOfRows(rows, stem) {
+  const o = giverOptionsFor(stem), c = ladderOf(rows, null, o), t = c.at(-1);
+  return { rung: t.rung, who: t.who ?? null, person: t.person ?? null, basis: t.basis, lists: { attributors: !!o.attributors, firstPerson: !!o.mine, saying: !!o.saying } };
+}
 /** every sentence of a read (its EOT records' CoNLL-U lines) -> its giver ladder, and the second reading's beside it when the record carries one (a guess, never in the first's place). */
 export function givenBy(records, stem) {
-  const attributors = attributorsFor(stem), mine = firstPersonFor(stem), saying = stem === "eng" ? sayingVerbs() : null; // the list was learned and tested for English only: another language keeps every loose clause (a typed gap)
+  const opts = giverOptionsFor(stem);
   return (records ?? []).map((r) => {
     const rows = rowsOfLines(r.surface?.lines), second = rowsOfLines(r.second?.lines);
-    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, { attributors, mine, saying }) : [{ rung: 0, who: "the text", basis: "it is written here" }],
-      ...(second.length ? { second: { guess: true, forWhom: r.second.forWhom, ladder: ladderOf(second, null, { attributors, mine, saying }) } } : {}) };
+    return { sentence: r.sentId, ladder: rows.length ? ladderOf(rows, null, opts) : [{ rung: 0, who: "the text", basis: "it is written here" }],
+      ...(second.length ? { second: { guess: true, forWhom: r.second.forWhom, ladder: ladderOf(second, null, opts) } } : {}) };
   });
 }
