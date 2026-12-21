@@ -152,7 +152,9 @@ const DECLARED_VALUES = Object.freeze({
     Gdv: [["DEF", "Pattern"], "a verbal adjective of obligation, as Ger is"],
     Vnoun: [["DEF", "Pattern"], "a verbal noun, as Ger is"],
   },
-  Person: { "0": [["INS", "Figure"], "an impersonal third"], "4": [["INS", "Figure"], "an obviative third"] },
+  // Person=0 is the impersonal: no one stands where the argument would. Moved from INS·Figure to NUL·Figure (absence at the argument) on the structural test ABSENCE-RESULT.md (tekne): in the UD test files every
+  // language with enough Person=0 verbs (3) has them subjectless 100% of the time, against 23-41% for the language's other finite verbs; the train files, exploratory, 6 of 6. Declared and revisable, supported on a small sample.
+  Person: { "0": [["NUL", "Figure"], "an impersonal: the argument is absent (ABSENCE-RESULT.md: subjectless in 3 of 3 test languages, 6 of 6 train)"], "4": [["INS", "Figure"], "an obviative third"] },
 });
 
 // Language-specific dimensions attested in our treebanks. Each is placed by
