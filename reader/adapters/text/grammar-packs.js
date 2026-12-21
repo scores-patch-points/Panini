@@ -20,6 +20,8 @@ export const PACKS = {
   // Moved from the retired grammar-en.js on 2026-11-30, as data. The fields below the numbers are READING CONVENTIONS English asks of the
   // generic reader that the other filed packs do not (each says what it does in grammar-ud.js); a pack without one reads as it did.
   en: {
+    // words that say NONE of a range where a doer or thing would stand, and what a word that names no one in particular ranges over (read only where the parse, or `empty`, marks them so)
+    empty: set("none nobody nothing neither"), range: { person: set("one nobody someone somebody anyone anybody everyone everybody"), thing: set("nothing something anything everything") },
     neg: set("not n't never no"), agent: set("by"), than: set("than"), more: set("more"), less: set("less"), with: set("with"),
     have: set("have"), pronouns: set("he she it they"), we: set("we us our ours ourselves"), possessive: set("his her its their"), relatives: set("which who whom that"),
     naming: set("call name dub term nickname rename"), namingAs: set("know refer designate"), as: set("as"),

@@ -44,7 +44,7 @@ const { makeWordTies, wordnetTies } = await load("JANUS_HOME", "native/organs/wo
 const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { localLexicon } = await import("../reader/adapters/text/wiktionary-pack.js"), { makeRelationDefs } = await load("ZENODOTUS", "native/organs/relation-defs.js");
 const h = book(), A = claimsOf(P.entries(h), "source-a", { respects: clauseRespects }), B = claimsOf(P.entries(h), "source-b", { respects: clauseRespects });
 const claims = [...A, ...B], uniq = (x) => [...new Set(x)];
-const nouns = uniq(claims.flatMap((c) => [...c.roles.values()].map((r) => r.word))), verbs = uniq(claims.map((c) => c.pred));
+const nouns = uniq(claims.flatMap((c) => [...c.roles.values()].flatMap((r) => [r.word, r.range?.of ?? r.word]))), verbs = uniq(claims.map((c) => c.pred));
 const pairs = [["noun", nouns], ["verb", verbs]].flatMap(([pos, list]) => list.flatMap((a) => list.filter((b) => a < b).map((b) => [pos, a, b])));
 // WordNet's answers for these words are kept in the log, so a verdict can be traced to them and is not looked up twice
 const addr = "ties:wordnet-3.0", known = Object.assign({}, ...P.entries(h).filter((e) => e.kind === "word_ties").map((e) => e.body.ties));
