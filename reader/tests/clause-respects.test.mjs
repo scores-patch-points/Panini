@@ -1,7 +1,8 @@
 // clause-respects.test.mjs — what a clause commits to, from rows as the log keeps them (Stanza GUM parses, trimmed to what is read)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clauseRespects, withNegators } from "../adapters/text/clause-respects.js";
+import { clauseRespects, rowsOfRecord } from "../adapters/text/clause-respects.js";
+import { closedWords, denies, denyingRows } from "../adapters/text/negators.mjs";
 const rec = (rows) => ({ language: "eng", surface: { lines: rows.map((r, i) => { const [form, lemma, upos, feats, head, rel] = r.split(" "); return [i + 1, form, lemma, upos, "_", feats, head, rel, "_", "_"].join("\t"); }), keyOfId: Object.fromEntries(rows.map((_, i) => [i + 1, `n${i + 1}`])) } });
 const read = (rows, pred, roles = {}) => clauseRespects({ meaning: { arcs: [{ from: null, to: `n${pred}` }, ...Object.entries(roles).map(([p, id]) => ({ from: `n${pred}`, to: `n${id}`, panini: p }))] } }, rec(rows));
 const IND = "Mood=Ind|VerbForm=Fin", R = { "kartṛ": 1, karman: 3 };
@@ -19,17 +20,30 @@ test("framed: under any verb as a clausal complement, in quotation marks, or wit
   assert.equal(read([`" " PUNCT _ 3 punct`, `Omar Omar PROPN Number=Sing 3 nsubj`, `ate eat VERB ${IND} 0 root`, `" " PUNCT _ 3 punct`], 3).frame, "framed");
   const beside = read([`Omar Omar PROPN Number=Sing 4 nsubj`, `Ada Ada PROPN Number=Sing 3 nsubj`, `said say VERB ${IND} 4 parataxis`, `ate eat VERB ${IND} 0 root`], 4); assert.equal(beside.frame, "framed"); assert.deepEqual(beside.carriers, ["n3"]);
 });
+// a small dictionary and codec in the shape of the real ones (Wiktionary's own definitions)
+const GLOSS = { none: ["pron", "Not any of a given number or group."], "no one": ["pron", "not one person; nobody."], one: ["pron", "One thing (among a group of others)."], someone: ["pron", "One or some person of unspecified or indefinite identity."], "no longer": ["adv", "no more."], some: ["det", "An unspecified quantity of."] };
+const lexicon = { want() {}, get: (w) => (GLOSS[w] ? [{ w, pos: GLOSS[w][0], senses: [{ gloss: GLOSS[w][1] }] }] : []) }, codec = { negatorMark: (f, u) => ({ "not|PART": "Polarity=Neg", "no|DET": "PronType=Neg", "never|ADV": "PronType=Neg", "no|ADV": "PronType=Neg" })[`${String(f).toLowerCase()}|${u}`] ?? null };
+const words = closedWords({ codec, lexicon }), rowsOf = (rows) => rowsOfRecord(rec(rows)), marked = (rows) => denyingRows(rowsOf(rows), { codec, words, helped: true }).filter(denies).map((r) => r.form);
 test("a negative or indefinite word in a role is a range, not a being", () => {
-  const one = (form, lemma, upos, feats, more = []) => read([`${form} ${lemma} ${upos} ${feats} 2 nsubj`, `ate eat VERB ${IND} 0 root`, ...more], 2, { "kartṛ": 1 });
-  assert.deepEqual(one("None", "none", "NOUN", "PronType=Neg", ["players player NOUN Number=Plur 1 nmod"]).ranges["kartṛ"], { none: true, of: "player" });
-  assert.deepEqual(one("Someone", "someone", "PRON", "Number=Sing|PronType=Ind").ranges["kartṛ"], { none: false, of: "person" });
-  assert.deepEqual(one("one", "one", "PRON", "Number=Sing|PronType=Neg", ["No no DET PronType=Neg 1 det"]).ranges["kartṛ"], { none: true, of: "person" });
-  const doctor = one("doctor", "doctor", "NOUN", "Number=Sing", ["No no DET PronType=Neg 1 det"]); assert.deepEqual(doctor.ranges["kartṛ"], { none: true, of: "doctor" }); assert.deepEqual(doctor.many, {});
-  assert.equal(one("None", "none", "NOUN", "PronType=Neg").ranges["kartṛ"].of, null, "of what is not said");
-  assert.equal(withNegators([{ upos: "NOUN", deprel: "nsubj", lemma: "none", feats: "Number=Sing" }], "eng")[0].feats, "Number=Sing|PronType=Neg");
+  const one = (rows, pred, role) => clauseRespects({ meaning: { arcs: [{ from: null, to: `n${pred}` }, { from: `n${pred}`, to: `n${role}`, panini: "kartṛ" }] } }, rec(rows), words).ranges["kartṛ"];
+  assert.deepEqual(one([`None none NOUN PronType=Neg 4 nsubj`, `of of ADP _ 3 case`, `players player NOUN Number=Plur 1 nmod`, `ate eat VERB ${IND} 0 root`], 4, 1), { none: true, of: "player" });
+  assert.deepEqual(one([`Three three NUM _ 4 nsubj`, `of of ADP _ 3 case`, `players player NOUN Number=Plur 1 nmod`, `ate eat VERB ${IND} 0 root`], 4, 1), { none: false, of: "player" });
+  assert.deepEqual(one([`Someone someone PRON Number=Sing|PronType=Ind 2 nsubj`, `ate eat VERB ${IND} 0 root`], 2, 1), { none: false, of: "person" });
+  assert.deepEqual(one([`No no DET PronType=Neg 2 det`, `one one PRON Number=Sing|PronType=Neg 3 nsubj`, `ate eat VERB ${IND} 0 root`], 3, 2), { none: true, of: "person" });
+  assert.deepEqual(one([`No no DET PronType=Neg 2 det`, `doctor doctor NOUN Number=Sing 3 nsubj`, `ate eat VERB ${IND} 0 root`], 3, 2), { none: true, of: "doctor" });
+  assert.equal(one([`None none NOUN PronType=Neg 2 nsubj`, `ate eat VERB ${IND} 0 root`], 2, 1).of, null, "of what is not said");
+});
+test("which words deny comes from the codec, then the dictionary; where it lands comes from the grammar", () => {
+  assert.deepEqual(marked([`Omar Omar PROPN _ 3 nsubj`, `never never ADV _ 3 advmod`, `ate eat VERB ${IND} 0 root`]), ["never"]);
+  assert.deepEqual(marked([`None none NOUN Number=Sing 4 nsubj`, `of of ADP _ 3 case`, `them they PRON _ 1 nmod`, `ate eat VERB ${IND} 0 root`]), ["None"]);
+  assert.deepEqual(marked([`Omar Omar PROPN _ 4 nsubj`, `not not PART Polarity=Neg 4 advmod`, `only only ADV _ 4 advmod`, `ate eat VERB ${IND} 0 root`]), [], "not only ate");
+  assert.deepEqual(marked([`Not not PART Polarity=Neg 4 advmod`, `one one NUM _ 3 nummod`, `man man NOUN Number=Sing 4 nsubj`, `ate eat VERB ${IND} 0 root`]), ["Not"], "not one man ate: hung on the verb, before its subject");
+  assert.deepEqual(marked([`Omar Omar PROPN _ 4 nsubj`, `did do AUX ${IND} 4 aux`, `not not PART Polarity=Neg 4 advmod`, `eat eat VERB VerbForm=Inf 0 root`]), ["not"]);
+  assert.deepEqual(marked([`Nobody nobody PRON PronType=Neg 4 nsubj`, `but but CCONJ _ 4 cc`, `Omar Omar PROPN _ 4 nsubj`, `ate eat VERB ${IND} 0 root`]), [], "an exception");
+  assert.deepEqual(marked([`Nobody nobody PRON PronType=Neg 4 nsubj`, `and and CCONJ _ 3 cc`, `nothing nothing PRON PronType=Neg 1 conj`, `moved move VERB ${IND} 0 root`]), ["Nobody", "nothing"]);
+  assert.ok(marked([`Omar Omar PROPN _ 4 nsubj`, `no no ADV _ 3 advmod`, `longer longer ADV _ 4 advmod`, `eats eat VERB ${IND} 0 root`]).includes("longer"));
+  const fronted = (a, b) => [`At at ADP _ 3 case`, `no no DET PronType=Neg 3 det`, `time time NOUN Number=Sing 6 obl`, a, b, `eat eat VERB VerbForm=Inf 0 root`];
+  assert.ok(marked(fronted(`did do AUX ${IND} 6 aux`, `Omar Omar PROPN _ 6 nsubj`)).includes("time")); assert.ok(!marked(fronted(`Omar Omar PROPN _ 6 nsubj`, `did do AUX ${IND} 6 aux`)).includes("time"), "no turning round, no denial");
+  assert.ok(marked([`Not not PART Polarity=Neg 2 advmod`, `one one NUM _ 3 nummod`, `man man NOUN Number=Sing 4 nsubj`, `ate eat VERB ${IND} 0 root`]).includes("man"));
 });
 test("a relative clause is not offered", () => { assert.equal(read([`man man NOUN Number=Sing 0 root`, `who who PRON PronType=Rel 3 nsubj`, `ate eat VERB ${IND} 1 acl:relcl`], 3), null); });
-test("never denies, where the parser left its polarity off; a feature the parser gave is not touched", () => {
-  const rows = [{ upos: "ADV", deprel: "advmod", lemma: "never", feats: "_" }, { upos: "ADV", deprel: "advmod", lemma: "often", feats: "_" }, { upos: "PART", deprel: "advmod", lemma: "not", feats: "Polarity=Neg" }];
-  assert.deepEqual(withNegators(rows, "eng").map((r) => r.feats), ["Polarity=Neg", "_", "Polarity=Neg"]); assert.deepEqual(withNegators(rows, "xxx"), rows);
-});

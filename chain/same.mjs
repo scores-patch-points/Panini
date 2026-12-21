@@ -39,10 +39,12 @@ if (verb === "say") { const [who, key, polarity = "affirm"] = rest; if (!who || 
 if (verb !== "judge" || !rest[0]) usage();
 
 const { claimsOf, makeSameness, record } = await load("PENELOPE_HOME", "organs/sameness.mjs");
-const { clauseRespects } = await import("../reader/adapters/text/clause-respects.js");
+const { clauseRespects, rowsOfRecord } = await import("../reader/adapters/text/clause-respects.js"), { closedWords } = await import("../reader/adapters/text/negators.mjs");
 const { makeWordTies, wordnetTies } = await load("JANUS_HOME", "native/organs/word-ties.mjs");
 const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { localLexicon } = await import("../reader/adapters/text/wiktionary-pack.js"), { makeRelationDefs } = await load("ZENODOTUS", "native/organs/relation-defs.js");
-const h = book(), A = claimsOf(P.entries(h), "source-a", { respects: clauseRespects }), B = claimsOf(P.entries(h), "source-b", { respects: clauseRespects });
+const h = book(), words = closedWords({ lexicon: localLexicon("en") }), respects = (c, r) => clauseRespects(c, r, words);
+await words.want(P.entries(h).filter((e) => e.kind === "observation").flatMap((e) => (e.body.records ?? []).flatMap(rowsOfRecord)));
+const A = claimsOf(P.entries(h), "source-a", { respects }), B = claimsOf(P.entries(h), "source-b", { respects });
 const claims = [...A, ...B], uniq = (x) => [...new Set(x)];
 const nouns = uniq(claims.flatMap((c) => [...c.roles.values()].flatMap((r) => [r.word, r.range?.of ?? r.word]))), verbs = uniq(claims.map((c) => c.pred));
 const pairs = [["noun", nouns], ["verb", verbs]].flatMap(([pos, list]) => list.flatMap((a) => list.filter((b) => a < b).map((b) => [pos, a, b])));
