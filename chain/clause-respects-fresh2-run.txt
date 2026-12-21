@@ -1,0 +1,18 @@
+N1 denial named alone: 17/24 FAIL   [OLD "not same": 4]
+N2 controls called denied: 1/16 PASS   [controls: same 0, not same 1, cannot tell 15]
+q01 denies: Three of the students solved the final puzzle. | None of the students solved the final puzzle.
+     cannot tell  kartṛ: three is not known to be among "none" (student)  {solve:deny}
+q09 denies: Several of the passengers complained about the delay. | None of the passengers complained about the delay.
+     cannot tell  kartṛ: several is not known to be among "none" (passenger)  {complain:deny}
+q12 denies: The baker burned both of the loaves. | The baker burned neither of the loaves.
+     cannot tell  karman: both is not known to be among "neither" (loaf)  {burn:deny}
+q16 denies: Both of the twins swam across the lake. | Neither of the twins swam across the lake.
+     cannot tell  kartṛ: both is not known to be among "neither" (twin)  {swim:deny}
+q23 denies: The museum sold several of the paintings last year. | The museum sold none of the paintings last year.
+     cannot tell  karman: several is not known to be among "none" (painting)  {sell:deny}
+q24 denies: Some of the candles melted in the afternoon heat. | None of the candles melted in the afternoon heat.
+     cannot tell  kartṛ: some is not known to be among "none" (candle)  {melt:deny}
+q35 denies: One of the brothers attended the wedding. | Neither of the brothers attended the wedding.
+     cannot tell  kartṛ: one is not known to be among "neither" (brother)  {attend:deny}
+q17 control: The little girl drew a castle on the wall. | The little girl drew nothing on the door.
+     not same denied every counted slot meets and one side denies it  {draw:deny}
