@@ -58,7 +58,8 @@ export function clauseRespects(clause, record, { rangeOf = () => null } = {}) {
   const many = {}, ranges = {};
   const negative = (r) => val(r, "PronType") === "Neg", low = (r) => String(r.lemma).toLowerCase();
   for (const a of clause.meaning.arcs.filter((x) => x.from === pred && ["kartṛ", "karman"].includes(x.panini))) {
-    const r = byKey.get(a.to); if (!r) continue; const all = whole(rows, r); if (!(NOMINAL.has(r.upos) || negative(r) || all)) continue;   // a clause in the role ("said that ...") has no number to compare
+    const r = byKey.get(a.to); if (!r) continue; const all = rangeOf(r) ? null : whole(rows, r);   // "something inside the wreck" is a thing, not some of the wreck
+    if (!(NOMINAL.has(r.upos) || negative(r) || all)) continue;   // a clause in the role ("said that ...") has no number to compare
     const det = kids(r).some((k) => dep(k) === "det" && negative(k));
     if (negative(r) || (det && r.upos === "PRON")) { ranges[a.panini] = { none: true, of: all ? low(all) : kids(r).some((k) => dep(k) === "nummod") ? low(r) : rangeOf(r, kids(r).find((k) => dep(k) === "det" && k.id === r.id - 1)) }; continue; }   // none has no number to compare
     if (all) { ranges[a.panini] = { none: false, of: low(all) }; continue; }   // "three of the students": how many is not compared here
