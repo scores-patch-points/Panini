@@ -112,3 +112,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs, read
 
 ## 2026-12-22: reading.js, read-process.mjs: a read that left the hyperlexicon out (lexicon: false, none filed, or asked and not answered) names it on its gaps (hyperlexicon_not_asked, no_hyperlexicon_for_language, hyperlexicon_unanswered). Gaps only: no row, role or binding code changes, so no reading metric was re-measured
 files changed since the last record: reader/reading.js, reader/the-fold/read-process.mjs
+
+## 2026-12-22: no language is assumed: codecs are composed from the text, every reading of a sentence is logged with this read's guess marked. Measured: cast, pronoun presence, clauses and edges identical to main on 6 English texts (one War and Peace excerpt, five Gutenberg excerpts; two composed eng+fra). NOT measured: the GUM pronoun-binding metrics (not re-run), parse accuracy of the guess, any non-English text against gold.
+files changed since the last record: reader/reading.js, reader/the-fold/pharos-gate.mjs, reader/the-fold/read-core.mjs
