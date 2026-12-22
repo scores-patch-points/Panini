@@ -138,3 +138,9 @@ files changed since the last record: (none)
 
 ## 2026-12-23: readWith gains an opt-in castNameParts option (organs/cast-name-parts.js): a proper-noun part the parse attaches to a being's head as compound or flat, touching the mention, joins the mention. Off by default. Frozen reader outputs (79 fixtures, 408 outputs) compared with unmodified main in one environment: every reading field identical; the only differences were the text of one gap's detail, which prints the checkout's own folder
 files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-22: castNameParts review fixes (organs/cast-name-parts.js, read-core.mjs): the join works in raw offsets through toRaw, refuses a part another being owns, a join that would start mid-word, and a mention that crosses a sentence; the entry carries castNameParts.joined; a typed gap when castIdentity also ran. Opt-in, off by default: the frozen reader outputs are identical to main in every reading field (373 of 408 outputs byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder)
+files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-23: castNameParts review fixes (organs/cast-name-parts.js, read-core.mjs): the join works in raw offsets through toRaw, refuses a part another being owns, a join that would start mid-word, and a mention that crosses a sentence; the entry carries castNameParts.joined; a typed gap when castIdentity also ran. Opt-in, off by default: the frozen reader outputs are identical to main in every reading field (373 of 408 outputs byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder)
+files changed since the last record: reader/the-fold/read-core.mjs
