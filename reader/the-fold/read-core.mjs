@@ -443,6 +443,7 @@ export function readWith(text, { address = null, category = null, language = nul
   // `mentionsOf` bounds a mention by \p{L} on both sides, so in a script written without spaces (a zh probe) every row gets zero spans and the cast
   // is empty. Not fixed here: it changes the cast's output for every language and needs its own registration. Suggested fix: take the mention
   // boundaries from the language's tokenizer adapter (Intl.Segmenter), not the regex.
+  let castNamePartsReport = null;
   let cast = [], heardRows = [], formUsageReport = null, identity = null, nameConventionReport = null;
   const identityRows = [];
   try {
@@ -506,7 +507,11 @@ export function readWith(text, { address = null, category = null, language = nul
     // A NAME'S PARTS THE PARSE ATTACHES TO IT (opt-in `castNameParts: true`; organs/cast-name-parts.js): the capital tier skips a sentence's first word, so "Mara" of "Mara Quillfeather" is outside the being; the parse's own compound/flat marks put it back.
     if (castNameParts) {
       if (!parsed) gaps.push({ gap: "cast_name_parts_no_parse", detail: "castNameParts reads the parse's rows and this read was handed no parser" });
-      else { const r = extendByParse({ cast, parsed, text: str, bytes }); cast = r.cast; }
+      else {
+        const r = extendByParse({ cast, parsed, text: str, bytes, toRaw: (order, rel) => raw(cuts[order].offset + rel) }); cast = r.cast;
+        castNamePartsReport = { by: "the parse's compound/flat marks (organs/cast-name-parts.js)", joined: r.joined };
+        if (identity && r.joined.length) gaps.push({ gap: "cast_name_parts_after_identity", detail: `castNameParts joined ${r.joined.length} name part(s) after castIdentity ran: the identity record (identity.named) and the edges keep the old spans` });
+      }
     }
   } catch (e) { if (!err) err = `cast_failed: ${String(e?.message ?? e)}`; }
   // THE PRONOUNS — each binding the reader made, addressed in the document, naming the cast row it binds
@@ -673,6 +678,7 @@ export function readWith(text, { address = null, category = null, language = nul
     ...(features.figures ? { figures: stem === "eng" ? figuresOf(str, { sentences, timePrior: priorJson("time-prior.json") }) : { figures: [], gaps: [{ gap: "figures_english_only", detail: `the period binder reads English; this read is ${stem}` }] } } : {}),
     eot: eotOf(sentences, parsed),
     ...(parsed ? { parse: parsed } : {}),
+    ...(castNamePartsReport ? { castNameParts: castNamePartsReport } : {}),
     // the pro-forms the GRAMMAR binds to each name in its own clause (reflexives, possessives), read off the rows' FEATS
     // (gender-from-corpus.js, the rows half): capacity `proform-agreement`, woven per being as kind `proform`
     ...(parsed ? { proforms: proformsOfParse(parsed) } : {}),
