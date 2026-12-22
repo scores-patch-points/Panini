@@ -18,7 +18,7 @@ DEF is the asker's counted slots, EVA the judge (Penelope `organs/sameness.mjs`)
 Before, on the first set's fresh read, the judge called 8 of 16 questions or modals and 15 of 16 one/many changes "same".
 
 ## Found on the way
-- The story chain bypassed `negators.mjs`, so "never" and "none" clauses entered the belief log as AFFIRMED. Fixed in the chain. `reader/reading.js` applies the codec's marks but not the dictionary's or the scope rules, so "none of the X" is not repaired there: not changed, not measured.
+- The story chain bypassed `negators.mjs`, so "never" and "none" clauses entered the belief log as AFFIRMED. Fixed in the chain. CORRECTED the same day: this said "none of the X" is not repaired in `reader/reading.js`. Probed on six sentences, `rowsOfFor("eng")` there marks "never", "None of the X" and "No one"; it does not mark "no longer", and it marks "not only signed" and "Nobody but X" as plain negatives. The new rules are not wired there.
 - `chain/same.mjs` did not run against Penelope 4e47ab5 (nothing handed her JANUS_ALIASES). Fixed.
 - "No one" was compared as a being named "one". It is what the denial ranges over; under a denial narrowing runs the other way (no person did, so no nurse did).
 
