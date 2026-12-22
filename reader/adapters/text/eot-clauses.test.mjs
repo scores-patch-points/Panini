@@ -1,0 +1,59 @@
+// eot-clauses.test.mjs — a question as the same thing with a hole in it, filled from a text, on rows built by hand (the reader's own marks, no parser needed).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { eot } from "./eot-clauses.js";
+
+// mk("Where is it based ?", [[form, upos, head, deprel, { feats, karaka, lemma }], ...]) -> rows with ids 1.. and character offsets
+function mk(sentence, specs) {
+  let at = 0;
+  return specs.map(([form, upos, head, deprel, o = {}], i) => { const start = sentence.indexOf(form, at); at = start + form.length; return { id: i + 1, form, lemma: o.lemma ?? form.toLowerCase(), upos, feats: o.feats ?? "_", head, deprel, karaka: o.karaka ?? null, start, end: at }; });
+}
+const reading = (table) => (text) => { const hit = table.get(text.trim()); if (!hit) throw new Error(`no rows for ${text}`); return [{ sentence: text.trim(), rows: hit }]; };
+const E = (pairs) => eot(reading(new Map(pairs)));
+const PART = "VerbForm=Part|Voice=Pass";
+
+const qBased = ["Where is Westlake Devices based ?", mk("Where is Westlake Devices based ?", [["Where", "ADV", 5, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["is", "AUX", 5, "cop"], ["Westlake", "PROPN", 4, "flat"], ["Devices", "PROPN", 5, "nsubj"], ["based", "VERB", 0, "root", { feats: PART, lemma: "base" }], ["?", "PUNCT", 5, "punct"]])];
+const sBased = ["Westlake Devices is based in Portland .", mk("Westlake Devices is based in Portland .", [["Westlake", "PROPN", 2, "flat"], ["Devices", "PROPN", 4, "nsubj:pass"], ["is", "AUX", 4, "aux:pass"], ["based", "VERB", 0, "root", { feats: PART, lemma: "base" }], ["in", "ADP", 6, "case"], ["Portland", "PROPN", 4, "obl", { karaka: "adhikaraṇa" }], [".", "PUNCT", 4, "punct"]])];
+
+test("a where-question about a named thing is filled from the clause that says where it is", () => {
+  const e = E([qBased, sBased]); const v = e.voidOf(qBased[0]);
+  assert.equal(v.hole, "adhikaraṇa");
+  assert.deepEqual(e.fill(v, sBased[0]).map((x) => x.filler.said), ["Portland"]);
+});
+
+test("a question that lost its subject to the parser names nothing to ask it of: a gap, never an answer from any clause with that verb", () => {
+  const q = ["Where is Westlake based ?", mk("Where is Westlake based ?", [["Where", "ADV", 4, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["is", "AUX", 4, "cop"], ["Westlake", "PROPN", 4, "compound"], ["based", "VERB", 0, "root", { feats: PART, lemma: "base" }], ["?", "PUNCT", 4, "punct"]])];
+  const v = E([q, sBased]).voidOf(q[0]);
+  assert.ok(v.gap, "voidOf must refuse it");
+});
+
+test("two participants with one role in a clause are ambiguous: nothing is returned for that role", () => {
+  const q = ["Where was Mara born ?", mk("Where was Mara born ?", [["Where", "ADV", 4, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["was", "AUX", 4, "cop"], ["Mara", "PROPN", 4, "nsubj"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["?", "PUNCT", 4, "punct"]])];
+  const s = ["Mara was born in Inverness in 1931 .", mk("Mara was born in Inverness in 1931 .", [["Mara", "PROPN", 3, "nsubj:pass"], ["was", "AUX", 3, "aux:pass"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["in", "ADP", 5, "case"], ["Inverness", "PROPN", 3, "obl", { karaka: "adhikaraṇa" }], ["in", "ADP", 7, "case"], ["1931", "NUM", 3, "obl", { karaka: "adhikaraṇa" }], [".", "PUNCT", 3, "punct"]])];
+  const e = E([q, s]); assert.deepEqual(e.fill(e.voidOf(q[0]), s[0]), []);
+});
+
+test("a time is said as its whole phrase, and a clause is no reason", () => {
+  const q = ["When did Mara teach ?", mk("When did Mara teach ?", [["When", "ADV", 4, "advmod", { feats: "PronType=Int", karaka: "kāla" }], ["did", "AUX", 4, "aux"], ["Mara", "PROPN", 4, "nsubj"], ["teach", "VERB", 0, "root"], ["?", "PUNCT", 4, "punct"]])];
+  const s = ["Mara taught for thirty years .", mk("Mara taught for thirty years .", [["Mara", "PROPN", 2, "nsubj"], ["taught", "VERB", 0, "root", { lemma: "teach" }], ["for", "ADP", 5, "case"], ["thirty", "NUM", 5, "nummod"], ["years", "NOUN", 2, "obl", { karaka: "kāla" }], [".", "PUNCT", 2, "punct"]])];
+  const e = E([q, s]); assert.deepEqual(e.fill(e.voidOf(q[0]), s[0]).map((x) => x.filler.said), ["thirty years"]);
+  const why = ["Why did Mara leave ?", mk("Why did Mara leave ?", [["Why", "ADV", 4, "advmod", { feats: "PronType=Int", karaka: "hetu" }], ["did", "AUX", 4, "aux"], ["Mara", "PROPN", 4, "nsubj"], ["leave", "VERB", 0, "root"], ["?", "PUNCT", 4, "punct"]])];
+  const because = ["Mara left because it rained .", mk("Mara left because it rained .", [["Mara", "PROPN", 2, "nsubj"], ["left", "VERB", 0, "root", { lemma: "leave" }], ["because", "SCONJ", 5, "mark"], ["it", "PRON", 5, "nsubj"], ["rained", "VERB", 2, "advcl", { karaka: "hetu", lemma: "rain" }], [".", "PUNCT", 2, "punct"]])];
+  const e2 = E([why, because]); assert.deepEqual(e2.fill(e2.voidOf(why[0]), because[0]), []);
+});
+
+test("a relative adverb inside a question asks nothing; a who-question still fills, active and passive", () => {
+  const rel = ["Is the town where she lives nice ?", mk("Is the town where she lives nice ?", [["Is", "AUX", 6, "cop"], ["the", "DET", 3, "det"], ["town", "NOUN", 6, "nsubj"], ["where", "ADV", 5, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["she", "PRON", 5, "nsubj"], ["lives", "VERB", 3, "acl:relcl", { lemma: "live" }], ["nice", "ADJ", 0, "root"], ["?", "PUNCT", 7, "punct"]])];
+  assert.ok(E([rel]).voidOf(rel[0]).gap);
+  const q = ["Who founded the garden ?", mk("Who founded the garden ?", [["Who", "PRON", 2, "nsubj", { feats: "PronType=Int" }], ["founded", "VERB", 0, "root", { lemma: "found" }], ["the", "DET", 4, "det"], ["garden", "NOUN", 2, "obj"], ["?", "PUNCT", 2, "punct"]])];
+  const a = ["Mara founded the garden .", mk("Mara founded the garden .", [["Mara", "PROPN", 2, "nsubj"], ["founded", "VERB", 0, "root", { lemma: "found" }], ["the", "DET", 4, "det"], ["garden", "NOUN", 2, "obj"], [".", "PUNCT", 2, "punct"]])];
+  const p = ["The garden was founded by Mara .", mk("The garden was founded by Mara .", [["The", "DET", 2, "det"], ["garden", "NOUN", 4, "nsubj:pass"], ["was", "AUX", 4, "aux:pass"], ["founded", "VERB", 0, "root", { lemma: "found", feats: PART }], ["by", "ADP", 6, "case"], ["Mara", "PROPN", 4, "obl:agent"], [".", "PUNCT", 4, "punct"]])];
+  const e = E([q, a, p]); const v = e.voidOf(q[0]);
+  assert.deepEqual(e.fill(v, a[0]).map((x) => x.filler.said), ["Mara"]);
+  assert.deepEqual(e.fill(v, p[0]).map((x) => x.filler.said), ["Mara"]);
+});
+
+test("a participle that only modifies a noun is not read as a passive clause", () => {
+  const s = ["The tree planted by Mara grew .", mk("The tree planted by Mara grew .", [["The", "DET", 2, "det"], ["tree", "NOUN", 6, "nsubj"], ["planted", "VERB", 2, "acl", { feats: PART, lemma: "plant" }], ["by", "ADP", 5, "case"], ["Mara", "PROPN", 3, "obl:agent"], ["grew", "VERB", 0, "root", { lemma: "grow" }], [".", "PUNCT", 6, "punct"]])];
+  assert.deepEqual(E([s]).clauses(s[0]).map((c) => c.pred), ["grow"]);
+});

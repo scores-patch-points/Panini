@@ -13,14 +13,23 @@
 // TYPED GAPS: referents are compared by the head of the phrase and its name parts, so two books with one title are one; one clause's roles only; a language with no codec is unreadable, never guessed.
 const low = (s) => String(s ?? "").toLowerCase();
 const has = (r, kv) => String(r.feats ?? "").split("|").includes(kv);
-const NONCORE = new Set(["kāla", "adhikaraṇa", "hetu", "prayojana", "karaṇa", "apādāna", "sampradāna"]);
+const NONCORE = new Set(["kāla", "adhikaraṇa", "hetu", "prayojana", "karaṇa", "apādāna", "sampradāna"]);   // the reader's own role marks (karaka-total.mjs) for a clause's adjuncts
+const NOMINAL = new Set(["NOUN", "PROPN", "NUM", "PRON"]);   // a participant is a nominal: a clause ("because it rained") is not a thing that fills a time, place or reason
 const kidsOf = (rows, id) => rows.filter((r) => r.head === id);
 const nameOf = (rows, r) => [r, ...kidsOf(rows, r.id).filter((k) => k.deprel === "flat" || k.deprel === "compound" || k.deprel.startsWith("flat:"))].sort((a, b) => a.id - b.id);
-const asks = (rows, r) => has(r, "PronType=Int") || (["PRON", "ADV"].includes(r.upos) && has(r, "PronType=Rel") && rows.some((p) => p.upos === "PUNCT" && p.form === "?"));
+// a relative adverb asks only when it OPENS the sentence ("Where was she born?"); inside one ("Is the town where she lives nice?") it relates, it does not ask
+const asks = (rows, r) => has(r, "PronType=Int") || (has(r, "PronType=Rel") && rows.some((p) => p.upos === "PUNCT" && p.form === "?") && (r.upos === "PRON" || (r.upos === "ADV" && r.id === rows[0]?.id)));
+// the phrase a participant is said in: the word, its dependents, without the case marker and punctuation that stand beside it ("thirty years", not "years")
+const phraseOf = (rows, r, sentence) => {
+  const keep = [r], todo = [r];
+  while (todo.length) for (const k of kidsOf(rows, todo.shift().id)) if (!["case", "mark", "punct"].includes(k.deprel)) { keep.push(k); todo.push(k); }
+  const at = keep.filter((x) => Number.isFinite(x.start) && Number.isFinite(x.end));
+  return at.length === keep.length ? sentence.slice(Math.min(...at.map((x) => x.start)), Math.max(...at.map((x) => x.end))) : nameOf(rows, r).map((x) => x.form).join(" ");
+};
 
 function frameAt(rows, h, sentence) {
   const kids = kidsOf(rows, h.id), by = (...rels) => kids.find((k) => rels.includes(k.deprel)) ?? null;
-  const passive = !!by("aux:pass", "nsubj:pass") || (has(h, "VerbForm=Part") && has(h, "Voice=Pass")), cop = by("cop");   // a participle the parser marks Voice=Pass under a copula ("Where is it based?") is a passive too
+  const cop = by("cop"), passive = !!by("aux:pass", "nsubj:pass") || (!!cop && has(h, "VerbForm=Part") && has(h, "Voice=Pass"));   // a participle the parser marks Voice=Pass under a copula ("Where is it based?") is a passive too; a modifier participle is not read as a clause
   const marked = (k) => kidsOf(rows, k.id).find((c) => c.deprel === "case") ?? null;
   const roles = {}; let pred, hole = null;
   const put = (role, r) => { if (!r || roles[role]) return; if (asks(rows, r)) { hole = role; roles[role] = null; } else roles[role] = { key: nameOf(rows, r).map((x) => low(x.lemma)).join(" "), said: nameOf(rows, r).map((x) => x.form).join(" ") }; };
@@ -30,7 +39,11 @@ function frameAt(rows, h, sentence) {
     else { put("agent", by("nsubj")); put("patient", by("obj")); }
     // a question word asks for the slot the reader's own role mark gives it (When = kāla, Where = adhikaraṇa, Why = hetu); one with no mark is named by its word. The clause's other non-core participants carry their reader marks as roles.
     for (const k of kids) if (k.deprel === "advmod" && asks(rows, k)) { hole = k.karaka && NONCORE.has(k.karaka) ? k.karaka : low(k.lemma); roles[hole] = null; }
-    for (const k of kids) if (NONCORE.has(k.karaka) && !asks(rows, k)) put(k.karaka, k);
+    // two participants with the same role in one clause ("born in Inverness in 1931", both marked place) are AMBIGUOUS: the role is kept as ambiguous and fills nothing, never the first one said
+    for (const k of kids) if (NONCORE.has(k.karaka) && NOMINAL.has(k.upos) && !has(k, "PronType=Int") && !has(k, "PronType=Rel")) {
+      if (k.karaka in roles) { if (roles[k.karaka] !== null) roles[k.karaka] = { key: null, said: null, ambiguous: true }; }
+      else roles[k.karaka] = { key: nameOf(rows, k).map((x) => low(x.lemma)).join(" "), said: phraseOf(rows, k, sentence) };
+    }
   } else if (cop && marked(h) && by("nsubj")) {
     pred = low(marked(h).lemma); put("patient", by("nsubj")); put("agent", h);
   } else return null;
@@ -47,6 +60,8 @@ export function eot(read) {
   const voidOf = (text) => {
     if (!read) return { gap: "unreadable: no codec for this language" };
     const cs = clauses(text), open = cs.find((c) => c.hole && !c.held);
+    if (open && NONCORE.has(open.hole) && !Object.entries(open.roles).some(([role, x]) => role !== open.hole && x && !x.ambiguous))
+      return { gap: `it asks for a ${open.hole} of something, and names nothing to ask it of (the parse may have dropped its subject): not read, so no answer is invented` };
     if (open) return { pred: open.pred, hole: open.hole, roles: open.roles };
     return { gap: cs.length ? "nothing in it is being asked for" : "unreadable: no clause with roles came out of the parse" };
   };
@@ -54,7 +69,7 @@ export function eot(read) {
   const sameVoid = (a, b, links = []) => !a.gap && !b.gap && predOf(a.pred, links) === predOf(b.pred, links) && a.hole === b.hole
     && bound(a).length === bound(b).length && bound(a).every(([role, x]) => x?.key === b.roles[role]?.key);
   const fill = (v, text, links = []) => clauses(text).filter((c) => !c.hole && !c.denied && !c.held && !read(c.text).some((s) => s.rows.some((r) => r.upos === "PUNCT" && r.form === "?"))
-    && predOf(c.pred, links) === predOf(v.pred, links) && c.roles[v.hole] && bound(v).every(([role, x]) => c.roles[role]?.key === x?.key))
+    && predOf(c.pred, links) === predOf(v.pred, links) && c.roles[v.hole] && !c.roles[v.hole].ambiguous && bound(v).every(([role, x]) => c.roles[role]?.key === x?.key))
     .map((c) => ({ filler: c.roles[v.hole], text: c.text }));
   const show = (v) => (v.gap ? v.gap : [v.pred, ...Object.entries(v.roles).map(([role, x], i, all) => `${i === all.length - 1 ? "  └─" : "  ├─"} ${role.padEnd(8)} ${role === v.hole ? "▢" : x.said}`)].join("\n"));
   const alias = (v) => (v.gap ? v.gap : `something that fills "${v.hole}" in: ${v.pred} (${bound(v).map(([role, x]) => `${role}: ${x.said}`).join(", ")})`);
