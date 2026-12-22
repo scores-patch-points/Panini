@@ -115,3 +115,6 @@ files changed since the last record: reader/reading.js, reader/the-fold/read-pro
 
 ## 2026-12-22: no language is assumed: codecs are composed from the text, every reading of a sentence is logged with this read's guess marked. Measured: cast, pronoun presence, clauses and edges identical to main on 6 English texts (one War and Peace excerpt, five Gutenberg excerpts; two composed eng+fra). NOT measured: the GUM pronoun-binding metrics (not re-run), parse accuracy of the guess, any non-English text against gold.
 files changed since the last record: reader/reading.js, reader/the-fold/pharos-gate.mjs, reader/the-fold/read-core.mjs
+
+## 2026-12-22: rival reading entries moved from SIG·Figure to INS·Figure (SIG is left out of a log merge), and cube cells declared in the codec modules. No reading output changes; no metric re-measured.
+files changed since the last record: reader/the-fold/pharos-gate.mjs

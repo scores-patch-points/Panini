@@ -224,13 +224,13 @@ export function weaveFullRead(w, text, { door, pharosDir } = {}) {
   // entry by entry grew with the log (measured: 2 documents in 10 minutes on a growing shard). The entries are the same; their `seen` is empty (unchained).
   const batch = [];
   const doc = N.crypto.createHash("sha256").update(String(text ?? "")).digest("hex").slice(0, 16);   // the read's text, as weaveReferents addresses it
-  const KINDS = [["being", "INS·Figure"], ["gender", "DEF·Figure"], ["proform", "DEF·Figure"], ["part_of", "SYN·Pattern"], ["reading", "SIG·Figure"]];
+  const KINDS = [["being", "INS·Figure"], ["gender", "DEF·Figure"], ["proform", "DEF·Figure"], ["part_of", "SYN·Pattern"], ["reading", "INS·Figure"]];
   const missing = typeof P.missingKinds === "function" ? new Set(P.missingKinds(h, KINDS.map(([k]) => k))) : null;   // the schema by a raw scan, not the whole view per kind
   for (const [kind, cell] of KINDS) {
     if (missing ? missing.has(kind) : !P.entries(h).some((e) => e.kind === "kind" && e.addr === `kind:${kind}`)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
   }
   // rival readings of a sentence (composed-codec.mjs): ONE OF THESE, never two witnesses. `of` names the sentence they are rivals for; `guess` is this read's, and decides nothing.
-  for (const rec of w.eot ?? []) for (const x of rec.readings ?? []) batch.push({ cell: "SIG·Figure", kind: "reading", addr: `reading:${doc}:${rec.order}:${x.codec}`, body: { of: `${doc}:${rec.order}`, codec: x.codec, weight: x.weight, own: x.own, guess: x.guess, text: rec.surface?.text ?? "", arcs: x.arcs } });
+  for (const rec of w.eot ?? []) for (const x of rec.readings ?? []) batch.push({ cell: "INS·Figure", kind: "reading", addr: `reading:${doc}:${rec.order}:${x.codec}`, body: { of: `${doc}:${rec.order}`, codec: x.codec, weight: x.weight, own: x.own, guess: x.guess, text: rec.surface?.text ?? "", arcs: x.arcs } });
   // beings: each cast referent is one node of the fold
   for (const c of w.cast ?? []) batch.push({ cell: "INS·Figure", kind: "being", addr: String(c.ref), body: { surface: c.surface, surfaces: c.allSurfaces ?? [], spans: c.mentionSpans ?? [] } });
   // the speaker/addressee referents (I/you) — beings too, one per document

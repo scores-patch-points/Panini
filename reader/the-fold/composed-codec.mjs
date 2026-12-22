@@ -30,3 +30,6 @@ export async function composeCodec(text, { load, codes = null } = {}) {
   };
   return { schema: COMPOSED_SCHEMA, roots: r.roots, primary, mixture: r.mixture, regions: r.regions, rowsOf, sentences: heard, gaps };
 }
+
+// WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived; reader/tests/cube-cells.test.mjs holds it.
+export const CELLS = Object.freeze({ composeCodec: "SYN·Figure" });
