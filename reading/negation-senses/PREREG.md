@@ -66,3 +66,9 @@ DEV: FRESH-SMELL and FRESH-GLOOM, now REUSED. Then FRESH-CARRIED.json (written b
 - X1: smell and dictionary together accept at least 50% of the 24, and X2: at most 1 of the 24 that happened.
 - X3: the dictionary alone accepts more of the events than the two together; otherwise smell adds nothing and is left out.
 All three, or it is not wired.
+
+## Erratum 5 (2026-12-21): the rule as it is wired is narrower than the one measured, so it is measured again
+Wired: the asked verb must hang (xcomp) under the denying verb or adjective. On the first try "declined to" was refused (its sense "to choose not to" is the sixth) and "make" was accepted ("out of nothing").
+Earlier, "declined to release" had been accepted through "release", by luck. New rule: every sense, and only the definition's "not" (a denying word the codec marks as a particle).
+FRESH-OVER.json (written before scoring; the asked verb is given): 20 denied over, 24 not denied (agreed, tried, wanted, managed...), longer sentences as pages have them.
+- Y1: both together accept at least 60% of the 20. Y2: at most 1 of the 24. Otherwise it is not wired.
