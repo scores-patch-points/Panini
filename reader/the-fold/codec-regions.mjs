@@ -15,6 +15,7 @@
 // composing a PARSER for the mixture (this says where each root applies; reading each region under its root is the caller's next step); calibration of p against gold.
 import fs from "node:fs";
 import { loadVocab, PRIORS, ESCAPE, UNIVERSE, NOMINAL_VOCAB } from "./codec-fold.mjs";
+import { soundModel } from "./sound-model.mjs";
 export const REGIONS_SCHEMA = "CodecRegions@1", DERIVATION_SCHEMA = "CodecDerivation@1";
 const LETTER = /[\p{L}\p{M}]/u;   // regex-ok: a Unicode property, not a reading of any language
 /** word tokens with their offsets: letter runs, an inner apostrophe or hyphen kept (the same cut codec-fold scores) */
@@ -28,9 +29,18 @@ const knows = (v, w) => v.forms.has(w) || (w.includes("'") && v.forms.has(w.spli
 /** all held root codecs (the grammars on disk): the candidates are NOT taken from codec-fold's whole-text alphabet pass, which assumes one language and drops English the moment a text also holds Swedish or Turkish letters (measured 2026-11-28) */
 function heldRoots() { return fs.readdirSync(PRIORS).filter((f) => f.startsWith("ud-grammar-") && f.endsWith(".json.gz")).map((f) => f.slice(11, -8)).sort(); }
 
+const SOUNDS = new Map(); const soundOf = (c) => { if (!SOUNDS.has(c)) SOUNDS.set(c, soundModel(loadVocab(c).forms)); return SOUNDS.get(c); };
+/** A WORD NO TABLE HOLDS IS STILL SPELLED SOMEHOW (2026-12-22): it costs each codec the escape price plus how much worse that codec's letters spell it than
+ *  the best candidate's do. Priced alike everywhere, a Russian word the treebank never met stayed with the French around it (10 of 464 words on the opening
+ *  of War and Peace). -> a matrix [root][word] of extra bits, 0 where the word is known or only one root stands. */
+function spellingExtra(roots, K, low) {
+  const raw = roots.map((c) => low.map((w, i) => (roots.length > 1 && roots.some((o) => !K[o][i]) ? -Math.log2(soundOf(c)(w) || Number.MIN_VALUE) : 0)));
+  const best = low.map((_, i) => Math.min(...roots.map((_, s) => raw[s][i])));
+  return raw.map((row) => row.map((b, i) => b - best[i]));
+}
 /** the chain over a set of roots, fitted to the text: { stay, bits (the text's description length under it, in bits), post, lab } */
-function chain(roots, K, n) {
-  const S = roots.length, bK = Math.log2(NOMINAL_VOCAB / (1 - ESCAPE)), bU = Math.log2(UNIVERSE / ESCAPE), em = roots.map((c) => { const k = K[c], row = new Array(n); for (let i = 0; i < n; i++) row[i] = k[i] ? 1 : 2 ** -(bU - bK); return row; });   // emission likelihoods scaled by the known price (added back in `bits`)
+function chain(roots, K, n, low) {
+  const S = roots.length, bK = Math.log2(NOMINAL_VOCAB / (1 - ESCAPE)), bU = Math.log2(UNIVERSE / ESCAPE), extra = spellingExtra(roots, K, low), em = roots.map((c, s) => { const k = K[c], row = new Array(n); for (let i = 0; i < n; i++) row[i] = k[i] ? 1 : 2 ** -(bU - bK + extra[s][i]); return row; });   // emission likelihoods scaled by the known price (added back in `bits`)
   if (S === 1) { let unk = 0; for (let i = 0; i < n; i++) if (!K[roots[0]][i]) unk++; return { stay: 1, bits: n * bK + unk * (bU - bK), post: Array.from({ length: n }, () => [1]), lab: new Array(n).fill(0) }; }
   let stay = 0.9, post = null, bits = Infinity;
   for (let it = 0; it < 12; it++) {   // Baum-Welch on the one parameter: P(stay)
@@ -47,6 +57,8 @@ function chain(roots, K, n) {
   return { stay, bits, post, lab };
 }
 
+/** which of these roots hold this word */
+export const holdersOf = (word, roots) => roots.filter((c) => knows(loadVocab(c), String(word).toLowerCase()));
 /** regionCodecs(text, { codes }) -> CodecRegions@1 { roots, tokens: [{ form, at, end, codec, p, known }], regions: [{ at, end, codec, tokens, p }], mixture, stay, bits, derivation, ms } | { gap } */
 export async function regionCodecs(text, { codes = null } = {}) {
   const t0 = Date.now(), held = codes ?? heldRoots(), cand = held.filter((c) => loadVocab(c).spaced), unspaced = held.filter((c) => !cand.includes(c));
@@ -57,7 +69,7 @@ export async function regionCodecs(text, { codes = null } = {}) {
   //    describes the text in fewer bits than without it by more than log2(H) bits, the cost of NAMING one more root out of the H held. Nothing typed: the bar is the size of the choice.
   const nameCost = Math.log2(Math.max(2, cand.length)), roots = [], covered = low.map(() => false); let cur = null;
   for (;;) { let best = null, gain = 0; for (const c of cand) { if (roots.includes(c)) continue; let g = 0; const k = K[c]; for (let i = 0; i < n; i++) if (!covered[i] && k[i]) g++; if (g > gain) { gain = g; best = c; } }
-    if (!best) break; const trial = chain([...roots, best], K, n);
+    if (!best) break; const trial = chain([...roots, best], K, n, low);
     if (roots.length && !(cur.bits - trial.bits > nameCost)) break; roots.push(best); cur = trial; for (let i = 0; i < n; i++) if (K[best][i]) covered[i] = true; }
   if (!roots.length) return { schema: REGIONS_SCHEMA, gap: { gap: "no_root_holds_any_token", why: "no held spaced root codec holds a single token of this text" }, roots: [], tokens: [], regions: [], ms: Date.now() - t0 };
   const S = roots.length, { stay, post, lab, bits } = cur;
@@ -69,3 +81,6 @@ export async function regionCodecs(text, { codes = null } = {}) {
   return { schema: REGIONS_SCHEMA, roots, tokens, regions, mixture, stay: +stay.toFixed(4), bits: +bits.toFixed(1), mixed: S > 1, ms: Date.now() - t0,
     derivation: { schema: DERIVATION_SCHEMA, material: "text", context: { mixture, regions: regions.length, stay: +stay.toFixed(4) }, sources: roots.map((c) => ({ id: `ud-grammar-${c}`, standing: "root", weight: mixture[c] })), composed: "regions over root codecs (the-fold/codec-regions.mjs)", gaps } };
 }
+
+// WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived; reader/tests/cube-cells.test.mjs holds it.
+export const CELLS = Object.freeze({ tokensWithOffsets: "SEG·Figure", holdersOf: "SIG·Figure", regionCodecs: "SEG·Figure" });
