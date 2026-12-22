@@ -380,7 +380,7 @@ export function readWith(text, { address = null, category = null, language = nul
         const lines = rows.map((r) => [r.id, r.form, r.lemma, r.upos, "_", r.feats || "_", r.head ?? 0, r.deprel, "_", "_"].join("\t"));
         const sentId = `${address ?? "read"}.${order}`, record = { ...toEot({ tokens: rows, sentId, text: s.text, lines }, { language: rows.language ?? stem, source: address }), order, offset: s.offset, ...(rows.language ? { codec: rows.language } : {}) };
         // the rival readings ride beside the guess, off the wire; pharos-gate writes them all to the log
-        if (rows.readings) Object.defineProperty(record, "readings", { enumerable: false, value: rows.readings.map((x) => ({ codec: x.codec, weight: x.weight, own: x.own, guess: x.guess,
+        if (rows.readings) Object.defineProperty(record, "readings", { enumerable: false, value: rows.readings.map((x) => ({ codec: x.codec, weight: x.weight, own: x.own, ownWords: x.ownWords, guess: x.guess,
           arcs: x.rows.map((r) => ({ form: r.form, upos: r.upos, head: r.head ?? 0, deprel: r.deprel, karaka: r.karaka ?? null })) })) });
         out.push(record);
       } catch (e) { none(`sentence ${order}: ${String(e?.message ?? e).slice(0, 80)}`); }
