@@ -63,10 +63,13 @@ export function makeVerbEquivalence({ embed, reference = [] } = {}) {
 }
 
 /** DEFINED BY: the embedder only nominates (“live” stands as near to “die” as “perish” does). The dictionary decides: a nominated verb is the asked one said more narrowly when one of its own definitions
- *  opens with the asked verb (“murder: to kill violently”, “discover: to find …”). `read` is the reader, so the first verb of a definition is the parse's, and no definition is followed further.
+ *  opens with the asked verb (“murder: to kill violently”, “discover: to find …”). `read` is the reader, so the first verb of a definition is the parse's, and a definition is followed one step further and no more.
  *  definedBy({ lexicon, read }) -> (verb, asked) -> the definition, or null */
 export function definedBy({ lexicon, read }) {
-  return (verb, asked) => { for (const e of (lexicon?.get(verb) ?? []).filter((x) => x.pos === "verb")) for (const s of e.senses ?? []) { if (!s.gloss) continue; const first = (read(s.gloss) ?? []).find((r) => r.upos === "VERB"); if (first && String(first.lemma).toLowerCase() === asked) return `${verb}: ${s.gloss}`; } return null; };
+  const verbOf = (gloss) => { const first = (read(gloss) ?? []).find((r) => r.upos === "VERB"); return first ? String(first.lemma).toLowerCase() : null; };
+  // one step further, and no more: “assassinate: to murder …”, “murder: to kill …”
+  const step = (verb, asked, left) => { for (const e of (lexicon?.get(verb) ?? []).filter((x) => x.pos === "verb")) for (const s of e.senses ?? []) { if (!s.gloss) continue; const w = verbOf(s.gloss); if (w === asked) return `${verb}: ${s.gloss}`; if (left && w && w !== verb && e.senses.indexOf(s) === 0) { const more = step(w, asked, left - 1); if (more) return `${verb}: ${s.gloss}; ${more}`; } } return null; };
+  return (verb, asked) => step(verb, asked, 1);
 }
 /** nominated by the embedder and licensed by the dictionary: the `equivalents` huntVoid takes */
 export function licensedEquivalents({ equivalence, defined }) {
