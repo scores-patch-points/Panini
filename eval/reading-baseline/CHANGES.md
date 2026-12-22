@@ -115,3 +115,17 @@ files changed since the last record: (none)
 
 ## 2026-12-22: pharos-fold.mjs: foldReferents takes two opt-in options, names and settle; absent, its output is what it was (22 pages compared, 0 differ)
 files changed since the last record: reader/the-fold/pharos-fold.mjs
+## 2026-12-22: reading.js, read-process.mjs: a read that left the hyperlexicon out (lexicon: false, none filed, or asked and not answered) names it on its gaps (hyperlexicon_not_asked, no_hyperlexicon_for_language, hyperlexicon_unanswered). Gaps only: no row, role or binding code changes, so no reading metric was re-measured
+files changed since the last record: reader/reading.js, reader/the-fold/read-process.mjs
+
+## 2026-12-22: no language is assumed: codecs are composed from the text, every reading of a sentence is logged with this read's guess marked. Measured: cast, pronoun presence, clauses and edges identical to main on 6 English texts (one War and Peace excerpt, five Gutenberg excerpts; two composed eng+fra). NOT measured: the GUM pronoun-binding metrics (not re-run), parse accuracy of the guess, any non-English text against gold.
+files changed since the last record: reader/reading.js, reader/the-fold/pharos-gate.mjs, reader/the-fold/read-core.mjs
+
+## 2026-12-22: rival reading entries moved from SIG·Figure to INS·Figure (SIG is left out of a log merge), and cube cells declared in the codec modules. No reading output changes; no metric re-measured.
+files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-22: the reading entry also carries the words only that codec holds (ownWords). No reading output changes; no metric re-measured.
+files changed since the last record: reader/the-fold/pharos-gate.mjs, reader/the-fold/read-core.mjs
+
+## 2026-12-22: merge of feat/where-referents with main at 349af1a: both sides' files, no further change
+files changed since the last record: (none)
