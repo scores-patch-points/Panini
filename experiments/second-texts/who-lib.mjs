@@ -38,7 +38,8 @@ const model = await P.loadModelFile(parserFile);
 //   groups  the same for nouns WordNet files as a group (council, board).
 //   kinds   "they" is only offered candidates that can be one: names, and nouns WordNet files as a person or a group. A shutoff cannot hold a meeting.
 const FIX = new Set((process.env.COREF_FIX ?? "names,groups,kinds").split(",").filter(Boolean));
-const AG = JSON.parse(fs.readFileSync("~/Downloads/workspace/panini-they-dev/fingerprints/noun-agents.json")).kinds;
+const NOUN_AGENTS = process.env.NOUN_AGENTS; if (!NOUN_AGENTS) throw new Error("set NOUN_AGENTS to noun-agents.json (the WordNet noun kinds; not held in this repo)");
+const AG = JSON.parse(fs.readFileSync(NOUN_AGENTS)).kinds;
 const isName = (r) => r.upos === "PROPN" || /^[A-Z]{2,}$/.test(r.form);
 function loosen(rows) {
   for (const r of rows) {
