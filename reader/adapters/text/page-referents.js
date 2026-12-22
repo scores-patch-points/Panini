@@ -57,6 +57,14 @@ export function joinDeclaredNames(B, items) {
   return { ...B, beings: B.beings.filter((b) => !to.has(b.ref)).map((b) => by.get(b.ref)), mentions: B.mentions.map((m) => (to.has(m.being) ? { ...m, being: root(m.being) } : m)), counts: { ...B.counts, declared: to.size } };
 }
 
+/** WHERE ON THE PAGE TO LOOK: the lines that hold a word of the asked name, two lines either side (what "she" there can reach), and the page's first three. It chooses what is READ, never what is true: who a line is about is still
+ *  settled by the reading. A page is read whole when `names` is absent. -> [[from, to]] */
+export function linesNear(text, names) {
+  const w = names.map(foldToken).filter((x) => x.length > 2), L = String(text).split("\n"), hit = L.map((l) => { const f = foldToken(l); return w.some((x) => f.includes(x)); }), out = []; let at = 0;
+  L.forEach((l, i) => { if (i < 3 || hit[i] || hit[i - 1] || hit[i - 2] || hit[i + 1] || hit[i + 2]) { const last = out.at(-1); if (last && last[1] === at) last[1] = at + l.length + 1; else out.push([at, at + l.length + 1]); } at += l.length + 1; });
+  return out;
+}
+
 /** the page's sentences and their rows, addressed in the page. Pure given rowsOf; this is the slow part and may be kept. */
 export function rowsOfPage(text, rowsOf) {
   const t = blanked(text), items = []; let from = 0;
