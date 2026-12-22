@@ -33,10 +33,11 @@ export function scopeRefs(body, scope) {
   return { ...body, scope, referents: body.referents.map((r) => ({ ...r, ref: R(r.ref) })), held: (body.held ?? []).map((h) => ({ ...h, cands: h.cands.map(([r, a]) => [R(r), a]), bound: h.bound == null ? h.bound : R(h.bound) })), faces: Object.fromEntries(Object.entries(body.faces ?? {}).map(([k, v]) => [R(k), v])),
     guess: (body.guess ?? []).map((g) => ({ ...g, ref: R(g.ref) })), ...(body.neuter ? { neuter: body.neuter.map((n) => ({ ...n, ref: R(n.ref) })) } : {}), ...(body.relative ? { relative: body.relative.map((n) => ({ ...n, ref: R(n.ref) })) } : {}), ...(body.same ? { same: body.same.map(([a, b]) => [R(a), R(b)]) } : {}) };
 }
-export function foldReferents({ text, rows, cuts, language = "eng", kinds = null, scope = null, blocks = null }) { const r = foldReferentsLocal({ text, rows, cuts, language, kinds, blocks }); return r.body ? { body: scopeRefs(r.body, scope) } : r; }
-function foldReferentsLocal({ text, rows, cuts, language = "eng", kinds = null, blocks = null }) {
+// `names` and `settle` (opt-in): how the names are joined (beingsFromRows' own option) and a last join over them, BEFORE the pronouns are bound, so one being does not compete with itself for a "he". Absent, the body is what it was.
+export function foldReferents({ text, rows, cuts, language = "eng", kinds = null, scope = null, blocks = null, names = undefined, settle = null }) { const r = foldReferentsLocal({ text, rows, cuts, language, kinds, blocks, names, settle }); return r.body ? { body: scopeRefs(r.body, scope) } : r; }
+function foldReferentsLocal({ text, rows, cuts, language = "eng", kinds = null, blocks = null, names = undefined, settle = null }) {
   if (typeof text !== "string" || !Array.isArray(rows) || !rows.length) return { gap: "no_rows", why: "the log holds no text-reading rows for this text" };
-  const B = beingsFromRows(rows), O = canonicalReaderOptions(), pp = O.pronounPresence(language);
+  const B0 = beingsFromRows(rows, names), B = settle ? settle(B0) : B0, O = canonicalReaderOptions(), pp = O.pronounPresence(language);
   const cast = B.beings.map((b) => { const longest = [...b.spans].sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]) || x[0] - y[0])[0]; return { ref: b.ref, surface: text.slice(longest[0], longest[1]), mentionSpans: b.spans }; });
   const out = { referents: cast.map((c) => ({ ref: c.ref, face: c.surface, spans: c.mentionSpans, pronouns: [] })), held: [], faces: Object.fromEntries(cast.map((c) => [c.ref, c.surface])), guess: [],
     fold: { beings: "the-fold/fold-coref.mjs#beingsFromRows over the text-reading rows", pronouns: "adapters/text/pronouns.js#resolvePronounsByPresence with read-process.mjs#canonicalReaderOptions", names_held_open: B.counts.ambiguous, gaps: [] } };
