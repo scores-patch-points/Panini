@@ -44,3 +44,14 @@ Smells: nomic-embed-text and bge-m3 (local, frozen), and the mean of the words' 
 - V2 the asymptote: the same pair inside k shared sentences (0, 1, 2, 4, 8, 16) of a library book. The denial's distance at 16 is under a tenth of its distance at 0, in at least 2 of 3.
 - V3 no whiff of its own: from one sentence alone, is it denied? A direction learned on the other pairs, every pair with the same denying word left out. "Smellable" = AUC at least 0.75 in 2 of 3. PREDICTION (the owner's): not.
 - V4 what sees it: the reader's rows (front door, own parser). In at least 80% of the 68 one side has a denying word and the other none, at every k; and in at most 5% of the 32 others.
+
+## Erratum 2 (2026-12-21, after DEV, before HELD and before the blind languages)
+DEV (36 languages): the best single proposal is right by the treebank in 18, but the treebank key is itself short: it leaves Dutch "niemand", Russian "никто" and Italian "nessun" unmarked. Some proposals are truly wrong: the Declaration's own phrase ("no one MAY be...") brings its verb along (German "darf").
+So a proposal only nominates, and the dictionary accepts or refuses (veto.mjs): a word is accepted when a part of one of its first two senses opens with an English word the English codec marks as denying. Names and nouns are passed over.
+The dictionary is now part of the method, so it is no key for it. E6 becomes F1 on the blind languages. E1 and E2 are still read on HELD as written.
+- F1: of the languages whose dictionary knows at least 20 of the edition's words, at least 70% get an accepted word. HELD and the 27 blind languages, each read once.
+- F2: at least 60% of the words accepted on HELD are marked by the treebank too. The rest are listed.
+- F3: with the paragraphs shuffled, a word is accepted in at most 5% of languages.
+Smell, exploratory so far: it calls "Nobody but Priya solved it" denied. A fresh set tests what it smells, the word or the denial (FRESH-SMELL.json, committed before it is scored):
+- W1: on true denials with no denying word ("failed to", "refused"), smell calls at least 70% denied. W2: on traps (a denying word, nothing denied), it wrongly calls at least 50% denied. W3: on plain sentences, at most 10%.
+  W1 without W2 would mean it smells denial; W2 without W1, only the word; both, a nominator that needs a veto.
