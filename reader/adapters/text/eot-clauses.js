@@ -1,6 +1,6 @@
 // adapters/text/eot-clauses.js — a sentence as who-did-what-to-what, and a question as the same thing with a hole in it. Reasoning happens on these. English is read in by Panini and aliased back out at the end. EXPLORATORY.
 //
-//   const E = eot(read)                  read(text) -> [{ sentence, rows }]
+//   const E = eot(read, { refOf })       read(text) -> [{ sentence, rows, refOf? }]; refOf(row, nameRows, { sentence, order }) -> a referent id or null (an item's own refOf wins). With an id on both sides two participants are the same when the ids are; where either has none, when the lemmas of their words are. No refOf anywhere: the output is as it was.
 //   E.clauses(text)                      -> [{ pred, roles: { agent, patient, ... }, denied, held, hole, text }]
 //   E.voidOf(text)                       -> { pred, hole, slot, roles } | { gap }   a question's void, or a typed reason there is none. `hole` is what callers show and compare (the question word: "where"; "agent" for who); `slot` is the reader's own role mark for it (adhikaraṇa) and the key fill reads
 //   E.fill(v, text, links)               -> [{ filler, text }]                   what this text puts in that hole, asserted, in the open
@@ -20,19 +20,25 @@ const nameOf = (rows, r) => [r, ...kidsOf(rows, r.id).filter((k) => k.deprel ===
 // a relative adverb asks only when it OPENS the sentence ("Where was she born?"); inside one ("Is the town where she lives nice?") it relates, it does not ask
 const asks = (rows, r) => has(r, "PronType=Int") || (has(r, "PronType=Rel") && rows.some((p) => p.upos === "PUNCT" && p.form === "?") && (r.upos === "PRON" || (r.upos === "ADV" && r.id === rows[0]?.id)));
 // the phrase a participant is said in: the word, its dependents, without the case marker and punctuation that stand beside it ("thirty years", not "years")
-const phraseOf = (rows, r, sentence) => {
-  const keep = [r], todo = [r];
-  while (todo.length) for (const k of kidsOf(rows, todo.shift().id)) if (!["case", "mark", "punct"].includes(k.deprel)) { keep.push(k); todo.push(k); }
-  const at = keep.filter((x) => Number.isFinite(x.start) && Number.isFinite(x.end));
-  return at.length === keep.length ? sentence.slice(Math.min(...at.map((x) => x.start)), Math.max(...at.map((x) => x.end))) : nameOf(rows, r).map((x) => x.form).join(" ");
+const spanOfRows = (keep) => { const at = keep.filter((x) => Number.isFinite(x.start) && Number.isFinite(x.end)); return at.length === keep.length && at.length ? [Math.min(...at.map((x) => x.start)), Math.max(...at.map((x) => x.end))] : null; };
+const phraseRows = (rows, r) => { const keep = [r], todo = [r]; while (todo.length) for (const k of kidsOf(rows, todo.shift().id)) if (!["case", "mark", "punct"].includes(k.deprel)) { keep.push(k); todo.push(k); } return keep; };
+const phraseOf = (rows, r, sentence) => { const sp = spanOfRows(phraseRows(rows, r)); return sp ? sentence.slice(sp[0], sp[1]) : nameOf(rows, r).map((x) => x.form).join(" "); };
+// what a participant is. `ref`: the REFERENT it is (a being of the read's cast, or a pronoun the read bound to one), found by the caller's `refOf(row, nameRows, { sentence, order })` and null when it is none;
+// two participants are the same participant when they are the same referent (both have one); where either has none they are compared by the lemmas of their words (`key`), a typed fallback. `said`: how it was said. `at`: its character
+// span in the sentence the parse read (an address, not an identity). `pron`: a pronoun nothing bound.
+const agrees = (x, y) => (!x && !y) || (!!x && !!y && (x.ref && y.ref ? x.ref === y.ref : x.key === y.key));
+const entityOf = (rows, r, sentence, phrase = false, refOf = null) => {
+  const ref = refOf ? refOf(r, nameOf(rows, r)) ?? null : null;
+  return { key: nameOf(rows, r).map((x) => low(x.lemma)).join(" "), ref, said: phrase ? phraseOf(rows, r, sentence) : nameOf(rows, r).map((x) => x.form).join(" "),
+    at: spanOfRows(phrase ? phraseRows(rows, r) : nameOf(rows, r)), pron: r.upos === "PRON" && !ref };
 };
 
-function frameAt(rows, h, sentence) {
+function frameAt(rows, h, sentence, order = 0, refOf = null) {
   const kids = kidsOf(rows, h.id), by = (...rels) => kids.find((k) => rels.includes(k.deprel)) ?? null;
   const cop = by("cop"), passive = !!by("aux:pass", "nsubj:pass") || (!!cop && has(h, "VerbForm=Part") && has(h, "Voice=Pass"));   // a participle the parser marks Voice=Pass under a copula ("Where is it based?") is a passive too; a modifier participle is not read as a clause
   const marked = (k) => kidsOf(rows, k.id).find((c) => c.deprel === "case") ?? null;
   const roles = {}; let pred, hole = null, word = null;   // hole = the slot's key in `roles`; word = what callers call it (the question word, or the role for who/what)
-  const put = (role, r) => { if (!r || roles[role]) return; if (asks(rows, r)) { hole = role; word = role; roles[role] = null; } else roles[role] = { key: nameOf(rows, r).map((x) => low(x.lemma)).join(" "), said: nameOf(rows, r).map((x) => x.form).join(" ") }; };
+  const put = (role, r) => { if (!r || roles[role]) return; if (asks(rows, r)) { hole = role; word = role; roles[role] = null; } else roles[role] = entityOf(rows, r, sentence, false, refOf); };
   if (h.upos === "VERB") {
     pred = low(h.lemma);
     if (passive) { put("patient", by("nsubj:pass", "nsubj")); put("agent", by("obl:agent") ?? kids.find((k) => k.deprel === "obl" && low(marked(k)?.lemma) === "by")); }
@@ -50,7 +56,7 @@ function frameAt(rows, h, sentence) {
     for (const [name, list] of claims) {
       if (name in roles) continue;                                                     // the question's own slot stays the hole
       const use = list.some((x) => x.rule) ? list.filter((x) => x.rule) : list;
-      roles[name] = use.length === 1 ? { key: nameOf(rows, use[0].k).map((x) => low(x.lemma)).join(" "), said: phraseOf(rows, use[0].k, sentence) } : { key: null, said: null, ambiguous: true };
+      roles[name] = use.length === 1 ? entityOf(rows, use[0].k, sentence, true, refOf) : { key: null, ref: null, said: null, at: null, pron: false, ambiguous: true, candidates: use.map((x) => entityOf(rows, x.k, sentence, true, refOf)) };
     }
   } else if (cop && marked(h) && by("nsubj")) {
     pred = low(marked(h).lemma); put("patient", by("nsubj")); put("agent", h);
@@ -59,11 +65,13 @@ function frameAt(rows, h, sentence) {
   const denied = kids.some((k) => k.deprel === "advmod" && (has(k, "Polarity=Neg") || has(k, "PronType=Neg")));
   let held = null;
   if (h.deprel === "ccomp" || h.deprel === "parataxis") { const up = rows.find((r) => r.id === h.head), who = up && kidsOf(rows, up.id).find((k) => k.deprel === "nsubj"); if (up && who) held = `${low(who.lemma)} ${low(up.lemma)}`; }
-  return { pred, roles, denied, held, hole: word, slot: hole, text: sentence };
+  return { pred, roles, denied, held, hole: word, slot: hole, text: sentence, order };
 }
 
-export function eot(read) {
-  const clauses = (text) => read(text).flatMap(({ sentence, rows }) => rows.map((h) => frameAt(rows, h, sentence)).filter(Boolean));
+export function eot(read, { refOf = null } = {}) {
+  const clauses = (text) => read(text).flatMap((item, order) => { const f = item.refOf ?? refOf; const ctx = { sentence: item.sentence, order }; return item.rows.map((h) => frameAt(item.rows, h, item.sentence, order, f ? (row, names) => f(row, names, ctx) : null)).filter(Boolean); });
+  const asked = (c) => read(c.text).some((s) => s.rows.some((r) => r.upos === "PUNCT" && r.form === "?"));   // a clause of a question is not the page's own claim
+  const sameKeys = (v, c) => bound(v).every(([role, x]) => agrees(c.roles[role], x));
   const predOf = (p, links) => links.find((l) => l.from === p)?.to ?? p;
   const voidOf = (text) => {
     if (!read) return { gap: "unreadable: no codec for this language" };
@@ -75,10 +83,37 @@ export function eot(read) {
   };
   const bound = (v) => Object.entries(v.roles).filter(([role]) => role !== (v.slot ?? v.hole));
   const sameVoid = (a, b, links = []) => !a.gap && !b.gap && predOf(a.pred, links) === predOf(b.pred, links) && a.hole === b.hole && (a.slot ?? a.hole) === (b.slot ?? b.hole)
-    && bound(a).length === bound(b).length && bound(a).every(([role, x]) => x?.key === b.roles[role]?.key);
-  const fill = (v, text, links = []) => clauses(text).filter((c) => !c.hole && !c.denied && !c.held && !read(c.text).some((s) => s.rows.some((r) => r.upos === "PUNCT" && r.form === "?"))
-    && predOf(c.pred, links) === predOf(v.pred, links) && c.roles[v.slot ?? v.hole] && !c.roles[v.slot ?? v.hole].ambiguous && bound(v).every(([role, x]) => c.roles[role]?.key === x?.key))
-    .map((c) => ({ filler: c.roles[v.slot ?? v.hole], text: c.text }));
+    && bound(a).length === bound(b).length && bound(a).every(([role, x]) => agrees(x, b.roles[role]));
+  const fill = (v, text, links = []) => clauses(text).filter((c) => !c.hole && !c.denied && !c.held && !asked(c)
+    && predOf(c.pred, links) === predOf(v.pred, links) && c.roles[v.slot ?? v.hole] && !c.roles[v.slot ?? v.hole].ambiguous && sameKeys(v, c))
+    .map((c) => ({ filler: c.roles[v.slot ?? v.hole], text: c.text, order: c.order }));
+  const fillAll = (v, text, links = []) => clauses(text).filter((c) => !c.hole && !c.denied && !c.held && !asked(c) && predOf(c.pred, links) === predOf(v.pred, links) && c.roles[v.slot ?? v.hole] && sameKeys(v, c))
+    .map((c) => { const x = c.roles[v.slot ?? v.hole]; return { ambiguous: !!x.ambiguous, candidates: x.ambiguous ? x.candidates : [x], text: c.text, order: c.order }; });
+  // A YES/NO QUESTION: the same thing with no hole ("Did Mara marry?"). It is answered by the polarity of the clause that says it: affirmed = yes, denied = no. No such clause is NO ANSWER, never "no".
+  const askedOf = (text) => {
+    if (!read) return { gap: "unreadable: no codec for this language" };
+    const qs = read(text);
+    if (!qs.some((s) => s.rows.some((r) => r.upos === "PUNCT" && r.form === "?"))) return { gap: "it is not a question" };
+    const c = clauses(text).find((x) => !x.hole && !x.held && Object.values(x.roles).some((y) => y && !y.ambiguous));
+    return c ? { pred: c.pred, roles: c.roles, yesno: true, denied: c.denied } : { gap: "no clause with a named participant came out of the parse" };
+  };
+  const check = (v, text, links = []) => {
+    const mine = clauses(text).filter((c) => !c.hole && !asked(c) && predOf(c.pred, links) === predOf(v.pred, links) && sameKeys(v, c));
+    return { yes: mine.filter((c) => !c.denied && !c.held), no: mine.filter((c) => c.denied && !c.held), held: mine.filter((c) => c.held) };
+  };
+  // WHY AN ANSWER IS EMPTY, in one typed word: the clause is not there, it is there under a pronoun nobody has bound, it is denied or only reported, or its role is ambiguous.
+  const why = (v, text, links = []) => {
+    const same = clauses(text).filter((c) => !c.hole && !asked(c) && predOf(c.pred, links) === predOf(v.pred, links));
+    if (!same.length) return "no_clause";
+    const named = same.filter((c) => sameKeys(v, c));
+    if (named.length) {
+      if (named.every((c) => c.held)) return "held";
+      if (named.every((c) => c.denied)) return "denied";
+      if (named.some((c) => c.roles[v.slot ?? v.hole]?.ambiguous)) return "ambiguous";
+      return "no_clause";
+    }
+    return same.some((c) => bound(v).some(([role, x]) => x && c.roles[role]?.pron && !agrees(c.roles[role], x))) ? "unresolved_pronoun" : "no_clause";
+  };
   const show = (v) => (v.gap ? v.gap : [v.pred, ...Object.entries(v.roles).map(([role, x], i, all) => `${i === all.length - 1 ? "  └─" : "  ├─"} ${role.padEnd(8)} ${role === (v.slot ?? v.hole) ? "▢" : x.said}`)].join("\n"));
   const alias = (v) => (v.gap ? v.gap : `something that fills "${v.hole}" in: ${v.pred} (${bound(v).map(([role, x]) => `${role}: ${x.said}`).join(", ")})`);
   const questions = (text) => read(text).flatMap(({ rows }) => {
@@ -90,5 +125,5 @@ export function eot(read) {
     });
     return pieces.filter((p) => p.length).map((p) => `${p.join(" ")}?`).map((t) => ({ text: t, void: voidOf(t) })).filter((q) => !q.void.gap);
   });
-  return { clauses, voidOf, questions, sameVoid, fill, show, alias };
+  return { clauses, voidOf, questions, sameVoid, fill, fillAll, askedOf, check, why, show, alias };
 }

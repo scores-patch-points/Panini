@@ -91,3 +91,33 @@ test("rows without Pāṇini labels keep karaka-total's mark (the old behaviour)
   const q = qDie("Where", "adhikaraṇa"); const e = E([q, plain]);
   assert.deepEqual(e.fill(e.voidOf(q[0]), plain[0]).map((x) => x.filler.said), ["Amherst"]);
 });
+
+// ---- referents: participants are the same when their referent ids are; words only where an id is missing
+const ref = (table) => (row) => table[row.form] ?? null;
+test("referent ids decide when both sides have one: same words, different referents are different; different words, one referent are the same", () => {
+  const q = ["Who founded Kew ?", mk("Who founded Kew ?", [["Who", "PRON", 2, "nsubj", { feats: "PronType=Int" }], ["founded", "VERB", 0, "root", { lemma: "found" }], ["Kew", "PROPN", 2, "obj"], ["?", "PUNCT", 2, "punct"]])];
+  const s = ["Mara founded Kew .", mk("Mara founded Kew .", [["Mara", "PROPN", 2, "nsubj"], ["founded", "VERB", 0, "root", { lemma: "found" }], ["Kew", "PROPN", 2, "obj"], [".", "PUNCT", 2, "punct"]])];
+  const same = eot(reading(new Map([q, s])), { refOf: ref({ Kew: "r:kew" }) }), other = eot(reading(new Map([q, s])), { refOf: (row, n, ctx) => (row.form === "Kew" ? (ctx.sentence.startsWith("Who") ? "r:kew" : "r:another-kew") : null) });
+  assert.deepEqual(same.fill(same.voidOf(q[0]), s[0]).map((x) => x.filler.said), ["Mara"]);
+  assert.deepEqual(other.fill(other.voidOf(q[0]), s[0]), []);   // the same word "Kew", two referents
+  const one = eot(reading(new Map([q, s])), { refOf: (row, n, ctx) => (row.form === "Kew" ? "r:kew" : null) });
+  assert.deepEqual(one.fill(one.voidOf(q[0]), s[0]).map((x) => x.filler.said), ["Mara"]);
+});
+
+test("where either side has no referent the words decide, as before; no refOf at all is the old behaviour", () => {
+  const q = ["Who founded Kew ?", mk("Who founded Kew ?", [["Who", "PRON", 2, "nsubj", { feats: "PronType=Int" }], ["founded", "VERB", 0, "root", { lemma: "found" }], ["Kew", "PROPN", 2, "obj"], ["?", "PUNCT", 2, "punct"]])];
+  const s = ["Mara founded Kew .", mk("Mara founded Kew .", [["Mara", "PROPN", 2, "nsubj"], ["founded", "VERB", 0, "root", { lemma: "found" }], ["Kew", "PROPN", 2, "obj"], [".", "PUNCT", 2, "punct"]])];
+  const half = eot(reading(new Map([q, s])), { refOf: (row, n, ctx) => (row.form === "Kew" && !ctx.sentence.startsWith("Who") ? "r:kew" : null) });
+  assert.deepEqual(half.fill(half.voidOf(q[0]), s[0]).map((x) => x.filler.said), ["Mara"]);
+  const none = eot(reading(new Map([q, s]))); assert.deepEqual(none.fill(none.voidOf(q[0]), s[0]).map((x) => x.filler.said), ["Mara"]);
+  assert.equal(none.clauses(s[0])[0].roles.patient.ref, null);
+});
+
+test("two places in one clause stay ambiguous for fill, and fillAll hands back every candidate, flagged, for a caller that holds containment", () => {
+  const q = qDie("Where", "adhikaraṇa");
+  const s = ["Emily Dickinson died in Amherst in Massachusetts .", mk("Emily Dickinson died in Amherst in Massachusetts .", [["Emily", "PROPN", 2, "flat"], ["Dickinson", "PROPN", 3, "nsubj"], ["died", "VERB", 0, "root", { lemma: "die" }], ["in", "ADP", 5, "case"], ["Amherst", "PROPN", 3, "obl", { pr: PLACE_RULE }], ["in", "ADP", 7, "case"], ["Massachusetts", "PROPN", 3, "obl", { pr: PLACE_RULE }], [".", "PUNCT", 3, "punct"]])];
+  const e = eot(reading(new Map([q, s])), { refOf: ref({ Amherst: "r:amherst", Massachusetts: "r:ma" }) }); const v = e.voidOf(q[0]);
+  assert.deepEqual(e.fill(v, s[0]), []);
+  const all = e.fillAll(v, s[0]); assert.equal(all.length, 1); assert.equal(all[0].ambiguous, true);
+  assert.deepEqual(all[0].candidates.map((c) => [c.said, c.ref]), [["Amherst", "r:amherst"], ["Massachusetts", "r:ma"]]);
+});
