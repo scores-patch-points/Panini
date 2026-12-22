@@ -9,3 +9,63 @@ export function denying(row, codec) {
   const mark = codec?.negatorMark?.(row.form, row.upos);
   return mark ? { ...row, feats: feats === "_" || !feats ? mark : `${feats}|${mark}` } : row;
 }
+
+// ── WHERE A DENIAL LANDS. The mark says a word denies; the grammar says whether it is the CLAUSE that is denied. Older read-off, same rules of evidence: Zenodotus
+// native/adapters/text/negation-read.js (no word of a language typed; a scope that cannot be placed is not guessed).
+const has = (r, f) => String(r?.feats ?? "").split("|").includes(f), dep = (r) => String(r?.deprel ?? "").split(":")[0];
+export const denies = (r) => has(r, "Polarity=Neg") || has(r, "PronType=Neg");
+const drop = (r) => ({ ...r, feats: String(r.feats).split("|").filter((f) => f !== "Polarity=Neg" && f !== "PronType=Neg").join("|") || "_" });
+const add = (r, f) => ({ ...r, feats: [...String(r.feats ?? "").split("|").filter((x) => x && x !== "_" && !x.startsWith("PronType=")), f].sort().join("|") });
+const NOMINAL = new Set(["NOUN", "PROPN", "PRON"]), CLOSED = new Set(["PRON", "DET", "ADV", "NUM"]), POS = { PRON: ["pron"], DET: ["det", "pron"], ADV: ["adv"], NOUN: ["pron", "det"], NUM: ["num", "pron"], ADJ: ["det", "adj"] };
+
+/** the dictionary on closed-class words: whether one denies, and what it ranges over ("none": "Not any of a given number"; "nobody": "Not any person"). A giver beside the codec.
+ *  codec: { negatorMark }, lexicon: { want, get } (wiktionary-pack.js). Nothing is looked up that `want` was not asked for first. */
+export function closedWords({ codec = null, lexicon = null } = {}) {
+  const gloss = (word, upos, hop = 0) => {
+    const e = (lexicon?.get?.(String(word).toLowerCase()) ?? []).find((x) => (POS[upos] ?? []).includes(x.pos)); const s = e?.senses?.find((x) => x.gloss || x.of);
+    return s?.gloss ?? (s?.of && hop < 2 ? gloss(s.of, upos, hop + 1) : null);
+  };
+  const words = (g) => String(g ?? "").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+  const pairs = (rows) => rows.flatMap((r, i) => { const n = rows[i + 1]; return n?.id === r.id + 1 && ((r.upos === "ADV" && n.upos === "ADV") || (r.upos === "DET" && n.upos === "PRON")) ? [`${r.form} ${n.form}`.toLowerCase()] : []; });
+  const opens = (w) => !!w && ["PART", "DET"].some((p) => codec?.negatorMark?.(w, p));   // the definition's own first word, judged by the codec
+  return {
+    want: (rows) => lexicon?.want?.([...new Set([...pairs(rows), ...rows.filter((r) => CLOSED.has(r.upos) || (r.upos === "NOUN" && !has(r, "Number=Plur"))).map((r) => String(r.lemma).toLowerCase())])]),
+    // two adverbs that are one word of their own ("no longer": the dictionary has it, and says it denies)
+    together: (a, b) => opens(words(gloss(`${a.form} ${b.form}`, "ADV"))[0]),
+    // a noun is asked only about its use as a pronoun, and only where nothing determines it ("None of the players", never "a none")
+    denies: (r, rows) => (["PRON", "DET"].includes(r.upos) || (r.upos === "NOUN" && !rows.some((k) => k.head === r.id && dep(k) === "det"))) && opens(words(gloss(r.lemma, r.upos))[0]),
+    // person | thing: the two kinds a pronoun's definition names; anything else is not said
+    // "no one" is an entry of its own
+    rangeOf: (r, before = null) => { const w = words((before && gloss(`${before.form} ${r.form}`, r.upos)) || gloss(r.lemma, r.upos)); return w.some((x) => x === "person" || x === "people") ? "person" : w.includes("thing") ? "thing" : null; },
+  };
+}
+
+/** whole(rows, r) -> the noun a counting word ranges over ("three of the students", "none of the files"), or null */
+export function whole(rows, r) {
+  if (NOMINAL.has(r.upos) && !denies(r) && r.upos !== "PRON") return null;
+  return rows.find((k) => k.head === r.id && k.id > r.id && ["nmod", "obl"].includes(dep(k)) && NOMINAL.has(k.upos) && rows.some((c) => c.head === k.id && dep(c) === "case")) ?? null;
+}
+
+/** denyingRows(rows, { codec, words, helped }) -> the rows with every negator marked, and the mark only where it denies its clause.
+ *  helped: this language denies a finite verb only through a helper ("did not sign"), so "not" straight before one denies a word, not the clause ("not only signed"). */
+export function denyingRows(rows, { codec = null, words = null, helped = false } = {}) {
+  const out = rows.map((r) => { const d = denying(r, codec); return denies(d) || dep(r) === "discourse" || !words?.denies(r, rows) ? d : add(d, "PronType=Neg"); });
+  const at = new Map(out.map((r, i) => [r.id, i])), of = (id) => out[at.get(id)], kids = (r) => out.filter((k) => k.head === r.id), set = (r, v) => { out[at.get(r.id)] = v; };
+  for (const r of [...out].filter(denies)) {
+    const h = of(r.head); if (!h) continue;
+    if (helped && r.upos === "PART" && dep(r) === "advmod" && r.id < h.id && h.upos === "VERB" && has(h, "VerbForm=Fin") && !kids(h).some((k) => ["aux", "cop"].includes(dep(k)) || (dep(k) === "nsubj" && k.id > r.id && k.id < h.id))) { set(r, drop(r)); continue; }
+    // "Nobody but Lincoln": a bare negative joined to one that is not. "Nobody and nothing" denies still
+    if (["nsubj", "obj"].includes(dep(r)) && !["DET"].includes(r.upos)) {
+      const other = kids(r).find((k) => dep(k) === "conj" && kids(k).concat(kids(r)).some((c) => dep(c) === "cc")) ?? (kids(h).some((c) => dep(c) === "cc" && c.id > r.id && c.id < h.id) ? kids(h).find((k) => k.id !== r.id && dep(k) === dep(r)) : null);
+      if (other && !denies(other) && !kids(other).some(denies)) { set(r, drop(r)); for (const d of kids(r).filter((k) => dep(k) === "det" && denies(k))) set(d, drop(d)); continue; }
+    }
+    // "Not one senator opposed it": not on the one of a single thing taking part denies it of any
+    const n = h.upos === "NUM" && dep(h) === "nummod" && r.id === h.id - 1 ? of(h.head) : null;
+    if (n && has(n, "Number=Sing") && ["nsubj", "obj", "iobj"].includes(dep(n))) { set(n, add(n, "PronType=Neg")); continue; }
+    if (r.upos === "ADV" && h.upos === "ADV" && r.id === h.id - 1 && words?.together(r, h)) { set(h, add(h, "Polarity=Neg")); continue; }
+    // "At no time did the guard stamp it": a negative phrase, then the helper before its subject. "With no fuss he signed" does not turn round, and does not deny
+    const v = dep(r) === "det" && dep(h) === "obl" ? of(h.head) : null;
+    if (v) { const aux = kids(v).find((k) => ["aux", "cop"].includes(dep(k))), s = kids(v).find((k) => dep(k) === "nsubj"); if (aux && s && h.id < aux.id && aux.id < s.id && !rows.some((x) => x.form.includes("?"))) set(h, add(h, "PronType=Neg")); }
+  }
+  return out;
+}

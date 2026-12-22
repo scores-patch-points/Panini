@@ -1,0 +1,578 @@
+[
+ {
+  "id": "p01",
+  "kind": "many",
+  "a": "My cousin and her husband opened a bakery in the station.",
+  "b": "My cousin opened a bakery in the station."
+ },
+ {
+  "id": "p02",
+  "kind": "content",
+  "a": "The panel praised the young architect's design.",
+  "b": "The panel rejected the young architect's design."
+ },
+ {
+  "id": "p03",
+  "kind": "content",
+  "a": "Beth washed the lettuce for the salad.",
+  "b": "Beth chopped the lettuce for the salad."
+ },
+ {
+  "id": "p04",
+  "kind": "denial",
+  "a": "Harriet visited her father in hospital.",
+  "b": "Harriet never visited her father in hospital."
+ },
+ {
+  "id": "p05",
+  "kind": "frame",
+  "a": "The bus hit a parked van.",
+  "b": "A passing cyclist told the police that the bus hit a parked van."
+ },
+ {
+  "id": "p06",
+  "kind": "force",
+  "a": "Elena passed her driving test on Tuesday.",
+  "b": "Did Elena pass her driving test on Tuesday?"
+ },
+ {
+  "id": "p07",
+  "kind": "denial",
+  "a": "The widow recognised the man in the photograph.",
+  "b": "The widow did not recognise the man in the photograph."
+ },
+ {
+  "id": "p08",
+  "kind": "force",
+  "a": "The ferry reached the island before noon.",
+  "b": "Did the ferry reach the island before noon?"
+ },
+ {
+  "id": "p09",
+  "kind": "frame",
+  "a": "The team trained hard all winter.",
+  "b": "\"The team trained hard all winter,\" the captain insisted."
+ },
+ {
+  "id": "p10",
+  "kind": "denial",
+  "a": "This curry sauce contains peanuts.",
+  "b": "This curry sauce contains no peanuts."
+ },
+ {
+  "id": "p11",
+  "kind": "frame",
+  "a": "The new cook burned the rice.",
+  "b": "\"The new cook burned the rice,\" said Priya."
+ },
+ {
+  "id": "p12",
+  "kind": "force",
+  "a": "The river flooded the lower fields.",
+  "b": "The river could flood the lower fields."
+ },
+ {
+  "id": "p13",
+  "kind": "denial",
+  "a": "Someone locked the back door last night.",
+  "b": "No one locked the back door last night."
+ },
+ {
+  "id": "p14",
+  "kind": "denial",
+  "a": "The wolves attacked the sheep on the ridge.",
+  "b": "The wolves did not attack the sheep on the ridge."
+ },
+ {
+  "id": "p15",
+  "kind": "frame",
+  "a": "Smoked salt improves the lentil soup.",
+  "b": "Smoked salt, the head chef thinks, improves the lentil soup."
+ },
+ {
+  "id": "p16",
+  "kind": "many",
+  "a": "A gull snatched the sandwich from our table.",
+  "b": "Some gulls snatched the sandwich from our table."
+ },
+ {
+  "id": "p17",
+  "kind": "frame",
+  "a": "The accountant deleted the payroll files.",
+  "b": "A former clerk testified that the accountant deleted the payroll files."
+ },
+ {
+  "id": "p18",
+  "kind": "frame",
+  "a": "The bridge carries forty trains a day.",
+  "b": "According to the chief engineer, the bridge carries forty trains a day."
+ },
+ {
+  "id": "p19",
+  "kind": "paraphrase",
+  "a": "Judge Okafor started the hearing at nine sharp.",
+  "b": "Judge Okafor began the hearing at nine sharp."
+ },
+ {
+  "id": "p20",
+  "kind": "force",
+  "a": "Someone has eaten the last slice of pie.",
+  "b": "Has someone eaten the last slice of pie?"
+ },
+ {
+  "id": "p21",
+  "kind": "many",
+  "a": "Ahmed carried the piano up the stairs.",
+  "b": "Ahmed and Josh carried the piano up the stairs."
+ },
+ {
+  "id": "p22",
+  "kind": "force",
+  "a": "The landlord raised the rent in April.",
+  "b": "The landlord might raise the rent in April."
+ },
+ {
+  "id": "p23",
+  "kind": "paraphrase",
+  "a": "The gardener pruned the roses in March.",
+  "b": "In March the gardener pruned the roses."
+ },
+ {
+  "id": "p24",
+  "kind": "many",
+  "a": "The pilots refused the extra flight.",
+  "b": "The pilot refused the extra flight."
+ },
+ {
+  "id": "p25",
+  "kind": "denial",
+  "a": "Victor has paid the electricity bill.",
+  "b": "Victor hasn't paid the electricity bill."
+ },
+ {
+  "id": "p26",
+  "kind": "content",
+  "a": "The pony kicked the stable boy.",
+  "b": "The pony licked the stable boy."
+ },
+ {
+  "id": "p27",
+  "kind": "many",
+  "a": "The curator framed five charcoal sketches for the exhibition.",
+  "b": "The curator framed a charcoal sketch for the exhibition."
+ },
+ {
+  "id": "p28",
+  "kind": "paraphrase",
+  "a": "The lawyer drafted a short contract for the band.",
+  "b": "The attorney drafted a short contract for the band."
+ },
+ {
+  "id": "p29",
+  "kind": "paraphrase",
+  "a": "My uncle repaired the garden gate on Sunday.",
+  "b": "My uncle fixed the garden gate on Sunday."
+ },
+ {
+  "id": "p30",
+  "kind": "force",
+  "a": "The late frost killed the tomato seedlings.",
+  "b": "The late frost could kill the tomato seedlings."
+ },
+ {
+  "id": "p31",
+  "kind": "content",
+  "a": "Grandfather planted a pear tree by the well.",
+  "b": "Grandfather planted a walnut tree by the well."
+ },
+ {
+  "id": "p32",
+  "kind": "denial",
+  "a": "The players attended the awards dinner.",
+  "b": "None of the players attended the awards dinner."
+ },
+ {
+  "id": "p33",
+  "kind": "paraphrase",
+  "a": "The company purchased a warehouse near the docks.",
+  "b": "The company bought a warehouse near the docks."
+ },
+ {
+  "id": "p34",
+  "kind": "denial",
+  "a": "The mechanic replaced the worn brake pads.",
+  "b": "The mechanic didn't replace the worn brake pads."
+ },
+ {
+  "id": "p35",
+  "kind": "content",
+  "a": "The children collected shells along the beach.",
+  "b": "The children collected driftwood along the beach."
+ },
+ {
+  "id": "p36",
+  "kind": "many",
+  "a": "Rosa baked a lemon cake for the village fair.",
+  "b": "Rosa baked a lemon cake and an apple tart for the village fair."
+ },
+ {
+  "id": "p37",
+  "kind": "frame",
+  "a": "The neighbours moved the wooden fence.",
+  "b": "My grandmother suspects that the neighbours moved the wooden fence."
+ },
+ {
+  "id": "p38",
+  "kind": "content",
+  "a": "Portugal joined the trade pact in the spring.",
+  "b": "Norway joined the trade pact in the spring."
+ },
+ {
+  "id": "p39",
+  "kind": "many",
+  "a": "The detective interviewed the witness twice.",
+  "b": "The detective interviewed the witnesses twice."
+ },
+ {
+  "id": "p40",
+  "kind": "force",
+  "a": "The chemist heated the mixture to ninety degrees.",
+  "b": "Did the chemist heat the mixture to ninety degrees?"
+ },
+ {
+  "id": "p41",
+  "kind": "paraphrase",
+  "a": "The Normans built this castle in 1089.",
+  "b": "This castle was built by the Normans in 1089."
+ },
+ {
+  "id": "p42",
+  "kind": "many",
+  "a": "The queen pardoned a rebel after the siege.",
+  "b": "The queen pardoned dozens of rebels after the siege."
+ },
+ {
+  "id": "p43",
+  "kind": "many",
+  "a": "The carpenter sanded the oak chair by hand.",
+  "b": "The carpenter sanded the oak chairs by hand."
+ },
+ {
+  "id": "p44",
+  "kind": "force",
+  "a": "The tenants painted the kitchen yellow.",
+  "b": "Did the tenants paint the kitchen yellow?"
+ },
+ {
+  "id": "p45",
+  "kind": "denial",
+  "a": "A scientist confirmed the surprising result.",
+  "b": "No scientist confirmed the surprising result."
+ },
+ {
+  "id": "p46",
+  "kind": "content",
+  "a": "The editor rewrote the article's headline.",
+  "b": "The editor rewrote the article's conclusion."
+ },
+ {
+  "id": "p47",
+  "kind": "denial",
+  "a": "The court upheld the ban on night fishing.",
+  "b": "The court did not uphold the ban on night fishing."
+ },
+ {
+  "id": "p48",
+  "kind": "content",
+  "a": "The violinist played the opening solo.",
+  "b": "The cellist played the opening solo."
+ },
+ {
+  "id": "p49",
+  "kind": "denial",
+  "a": "The cat scratched the new sofa.",
+  "b": "The cat never scratched the new sofa."
+ },
+ {
+  "id": "p50",
+  "kind": "frame",
+  "a": "Owls hunt mice in the old barn.",
+  "b": "The farmer believes that owls hunt mice in the old barn."
+ },
+ {
+  "id": "p51",
+  "kind": "content",
+  "a": "Nadia translated the novel into Welsh.",
+  "b": "Owen translated the novel into Welsh."
+ },
+ {
+  "id": "p52",
+  "kind": "frame",
+  "a": "Daniel broke the blue vase.",
+  "b": "Daniel broke the blue vase, his sister claimed."
+ },
+ {
+  "id": "p53",
+  "kind": "paraphrase",
+  "a": "Thieves stole a costly necklace from the hotel safe.",
+  "b": "Thieves stole an expensive necklace from the hotel safe."
+ },
+ {
+  "id": "p54",
+  "kind": "force",
+  "a": "The baker salted the dough before the second rise.",
+  "b": "The baker should salt the dough before the second rise."
+ },
+ {
+  "id": "p55",
+  "kind": "force",
+  "a": "The young striker scored a goal from the corner.",
+  "b": "The young striker might score a goal from the corner."
+ },
+ {
+  "id": "p56",
+  "kind": "paraphrase",
+  "a": "The museum lent the school a bronze helmet.",
+  "b": "The museum lent a bronze helmet to the school."
+ },
+ {
+  "id": "p57",
+  "kind": "paraphrase",
+  "a": "The twins hid the spare key beneath the doormat.",
+  "b": "The twins hid the spare key under the doormat."
+ },
+ {
+  "id": "p58",
+  "kind": "many",
+  "a": "The medic changed the bandages after breakfast.",
+  "b": "The medic changed the bandage after breakfast."
+ },
+ {
+  "id": "p59",
+  "kind": "frame",
+  "a": "The factory dumped waste into the canal.",
+  "b": "The safety inspector alleged that the factory dumped waste into the canal."
+ },
+ {
+  "id": "p60",
+  "kind": "denial",
+  "a": "The gallery charges adults an entry fee.",
+  "b": "The gallery doesn't charge adults an entry fee."
+ },
+ {
+  "id": "p61",
+  "kind": "many",
+  "a": "The astronomers discovered a faint planet.",
+  "b": "The astronomer discovered a faint planet."
+ },
+ {
+  "id": "p62",
+  "kind": "paraphrase",
+  "a": "Marta handed the referee her captain's armband.",
+  "b": "Marta handed her captain's armband to the referee."
+ },
+ {
+  "id": "p63",
+  "kind": "content",
+  "a": "The apprentice welded the broken railing.",
+  "b": "The foreman welded the broken railing."
+ },
+ {
+  "id": "p64",
+  "kind": "content",
+  "a": "A badger dug a hole under the hedge.",
+  "b": "A rabbit dug a hole under the hedge."
+ },
+ {
+  "id": "p65",
+  "kind": "force",
+  "a": "The council approved the new cycle path.",
+  "b": "The council may approve the new cycle path."
+ },
+ {
+  "id": "p66",
+  "kind": "many",
+  "a": "The swimmer won four medals in Lisbon.",
+  "b": "The swimmer won a medal in Lisbon."
+ },
+ {
+  "id": "p67",
+  "kind": "frame",
+  "a": "Our town hosted the first national chess fair.",
+  "b": "The tour guide announced, \"Our town hosted the first national chess fair.\""
+ },
+ {
+  "id": "p68",
+  "kind": "paraphrase",
+  "a": "The physician examined the patient's swollen ankle.",
+  "b": "The doctor examined the patient's swollen ankle."
+ },
+ {
+  "id": "p69",
+  "kind": "force",
+  "a": "The jury acquitted the former bank manager.",
+  "b": "Did the jury acquit the former bank manager?"
+ },
+ {
+  "id": "p70",
+  "kind": "content",
+  "a": "The laboratory ordered a new microscope.",
+  "b": "The laboratory ordered a new freezer."
+ },
+ {
+  "id": "p71",
+  "kind": "many",
+  "a": "A dog chased the postman down the lane.",
+  "b": "Two dogs chased the postman down the lane."
+ },
+ {
+  "id": "p72",
+  "kind": "paraphrase",
+  "a": "The plumber turned off the water before lunch.",
+  "b": "The plumber turned the water off before lunch."
+ },
+ {
+  "id": "p73",
+  "kind": "paraphrase",
+  "a": "The hikers spotted a huge bear across the valley.",
+  "b": "The hikers spotted an enormous bear across the valley."
+ },
+ {
+  "id": "p74",
+  "kind": "paraphrase",
+  "a": "Two foxes slept under the shed last night.",
+  "b": "Last night two foxes slept under the shed."
+ },
+ {
+  "id": "p75",
+  "kind": "denial",
+  "a": "The archaeologists found coins beneath the temple floor.",
+  "b": "The archaeologists found no coins beneath the temple floor."
+ },
+ {
+  "id": "p76",
+  "kind": "frame",
+  "a": "The mayor accepted a gift from the developer.",
+  "b": "A local journalist reported that the mayor accepted a gift from the developer."
+ },
+ {
+  "id": "p77",
+  "kind": "content",
+  "a": "The shopkeeper counted the coins in the till.",
+  "b": "The shopkeeper polished the coins in the till."
+ },
+ {
+  "id": "p78",
+  "kind": "frame",
+  "a": "The vaccine protects most infants against measles.",
+  "b": "Dr. Lindqvist explained that the vaccine protects most infants against measles."
+ },
+ {
+  "id": "p79",
+  "kind": "denial",
+  "a": "The guard stamped Olga's passport at the border.",
+  "b": "At no time did the guard stamp Olga's passport at the border."
+ },
+ {
+  "id": "p80",
+  "kind": "force",
+  "a": "Every visitor signs the register at the front desk.",
+  "b": "Every visitor must sign the register at the front desk."
+ },
+ {
+  "id": "p81",
+  "kind": "many",
+  "a": "The senator opposed the fuel tax.",
+  "b": "The senators opposed the fuel tax."
+ },
+ {
+  "id": "p82",
+  "kind": "paraphrase",
+  "a": "Lightning split the old oak behind the church.",
+  "b": "The old oak behind the church was split by lightning."
+ },
+ {
+  "id": "p83",
+  "kind": "force",
+  "a": "The rangers were tracking a wounded elephant.",
+  "b": "Were the rangers tracking a wounded elephant?"
+ },
+ {
+  "id": "p84",
+  "kind": "paraphrase",
+  "a": "A retired nurse adopted the stray greyhound.",
+  "b": "The stray greyhound was adopted by a retired nurse."
+ },
+ {
+  "id": "p85",
+  "kind": "content",
+  "a": "The skier wore a borrowed helmet.",
+  "b": "The skier wore a borrowed jacket."
+ },
+ {
+  "id": "p86",
+  "kind": "content",
+  "a": "The prisoner answered the letter from his wife.",
+  "b": "The prisoner shredded the letter from his wife."
+ },
+ {
+  "id": "p87",
+  "kind": "frame",
+  "a": "The whales returned to the bay in October.",
+  "b": "An old fisherman swore that the whales returned to the bay in October."
+ },
+ {
+  "id": "p88",
+  "kind": "denial",
+  "a": "The treaty ended the war in the north.",
+  "b": "The treaty failed to end the war in the north."
+ },
+ {
+  "id": "p89",
+  "kind": "frame",
+  "a": "The king poisoned his own brother.",
+  "b": "A monk from the abbey wrote that the king poisoned his own brother."
+ },
+ {
+  "id": "p90",
+  "kind": "content",
+  "a": "The storm damaged the lighthouse on the point.",
+  "b": "The storm damaged the chapel on the point."
+ },
+ {
+  "id": "p91",
+  "kind": "denial",
+  "a": "The volcano buried the harbour town.",
+  "b": "It is not true that the volcano buried the harbour town."
+ },
+ {
+  "id": "p92",
+  "kind": "many",
+  "a": "The farmer sold a cow at the spring market.",
+  "b": "The farmer sold several cows at the spring market."
+ },
+ {
+  "id": "p93",
+  "kind": "force",
+  "a": "The inquiry published its findings on Friday.",
+  "b": "The inquiry will publish its findings on Friday."
+ },
+ {
+  "id": "p94",
+  "kind": "force",
+  "a": "Hannibal's army crossed the river at night.",
+  "b": "Did Hannibal's army cross the river at night?"
+ },
+ {
+  "id": "p95",
+  "kind": "frame",
+  "a": "The glacier lost ten metres of ice last year.",
+  "b": "Professor Adeyemi estimates that the glacier lost ten metres of ice last year."
+ },
+ {
+  "id": "p96",
+  "kind": "many",
+  "a": "A student solved the final equation.",
+  "b": "Three students solved the final equation."
+ }
+]
