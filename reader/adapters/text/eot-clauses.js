@@ -13,13 +13,14 @@
 // TYPED GAPS: referents are compared by the head of the phrase and its name parts, so two books with one title are one; one clause's roles only; a language with no codec is unreadable, never guessed.
 const low = (s) => String(s ?? "").toLowerCase();
 const has = (r, kv) => String(r.feats ?? "").split("|").includes(kv);
+const NONCORE = new Set(["kāla", "adhikaraṇa", "hetu", "prayojana", "karaṇa", "apādāna", "sampradāna"]);
 const kidsOf = (rows, id) => rows.filter((r) => r.head === id);
 const nameOf = (rows, r) => [r, ...kidsOf(rows, r.id).filter((k) => k.deprel === "flat" || k.deprel === "compound" || k.deprel.startsWith("flat:"))].sort((a, b) => a.id - b.id);
-const asks = (rows, r) => has(r, "PronType=Int") || (r.upos === "PRON" && has(r, "PronType=Rel") && rows.some((p) => p.upos === "PUNCT" && p.form === "?"));
+const asks = (rows, r) => has(r, "PronType=Int") || (["PRON", "ADV"].includes(r.upos) && has(r, "PronType=Rel") && rows.some((p) => p.upos === "PUNCT" && p.form === "?"));
 
 function frameAt(rows, h, sentence) {
   const kids = kidsOf(rows, h.id), by = (...rels) => kids.find((k) => rels.includes(k.deprel)) ?? null;
-  const passive = !!by("aux:pass", "nsubj:pass"), cop = by("cop");
+  const passive = !!by("aux:pass", "nsubj:pass") || (has(h, "VerbForm=Part") && has(h, "Voice=Pass")), cop = by("cop");   // a participle the parser marks Voice=Pass under a copula ("Where is it based?") is a passive too
   const marked = (k) => kidsOf(rows, k.id).find((c) => c.deprel === "case") ?? null;
   const roles = {}; let pred, hole = null;
   const put = (role, r) => { if (!r || roles[role]) return; if (asks(rows, r)) { hole = role; roles[role] = null; } else roles[role] = { key: nameOf(rows, r).map((x) => low(x.lemma)).join(" "), said: nameOf(rows, r).map((x) => x.form).join(" ") }; };
@@ -27,7 +28,9 @@ function frameAt(rows, h, sentence) {
     pred = low(h.lemma);
     if (passive) { put("patient", by("nsubj:pass", "nsubj")); put("agent", by("obl:agent") ?? kids.find((k) => k.deprel === "obl" && low(marked(k)?.lemma) === "by")); }
     else { put("agent", by("nsubj")); put("patient", by("obj")); }
-    for (const k of kids) if (k.deprel === "advmod" && asks(rows, k)) { hole = low(k.lemma); roles[hole] = null; }
+    // a question word asks for the slot the reader's own role mark gives it (When = kāla, Where = adhikaraṇa, Why = hetu); one with no mark is named by its word. The clause's other non-core participants carry their reader marks as roles.
+    for (const k of kids) if (k.deprel === "advmod" && asks(rows, k)) { hole = k.karaka && NONCORE.has(k.karaka) ? k.karaka : low(k.lemma); roles[hole] = null; }
+    for (const k of kids) if (NONCORE.has(k.karaka) && !asks(rows, k)) put(k.karaka, k);
   } else if (cop && marked(h) && by("nsubj")) {
     pred = low(marked(h).lemma); put("patient", by("nsubj")); put("agent", h);
   } else return null;
