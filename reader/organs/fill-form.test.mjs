@@ -42,6 +42,7 @@ test("a value that is a being is that REFERENT, found through the participants' 
   const x = by(run([f("founded", "What did Mara Quillfeather found ?", "string")]), "founded");
   assert.equal(x.status, "filled"); assert.equal(x.value, "Kew"); assert.equal(x.referent, "r:kew");
   assert.deepEqual(x.about.map((a) => [a.role, a.referent, a.by]), [["agent", "r:mara", "referent"]]);
+  const [sa, sb] = x.evidence.sentenceAt.at; assert.equal(text.slice(sa, sb), S[0], "the sentence is found at its address");
 });
 
 test("a pronoun the read bound is its referent: 'She died in Edinburgh' answers 'Where did Mara Quillfeather die?'; unbound it is a typed gap", () => {
