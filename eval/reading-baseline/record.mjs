@@ -60,7 +60,12 @@ export const READING_FILES = [
   "reader/organs/cast.js", // same
   "reader/organs/asserted.js", // same
   "reader/adapters/text/heard-nominals.js", // same
-  "reader/adapters/text/wikidata-name-giver.js" // same
+  "reader/adapters/text/wikidata-name-giver.js", // same
+  "reader/adapters/text/negators.mjs", // which words deny, and where a denial lands: settled in the front door for every parser
+  "reader/adapters/text/verb-forms.mjs", // a past form filed under another verb
+  "reader/adapters/text/wiktionary-pack.js", // the dictionary the denials are asked of
+  "scripts/rows-from.mjs", // Stanza, as the front door calls it
+  "reader/spoke.mjs" // what Panini writes to an instance's hub
 ];
 export const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, f))).digest("hex");
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {

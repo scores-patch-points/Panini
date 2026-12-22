@@ -12,7 +12,7 @@
   "reader/priors-shipped/truecase-eng.json": "5c5ded4aaeae23222924a222cdda510233f547b17e9fb86db6fddf49ccfd4b7e",
   "reader/adapters/text/panini-roles.mjs": "216e1f081cf086adb78e891516ab7a085e160c5f89c44ff4440dd879058fcba1",
   "reader/priors-shipped/noun-class-en.json": "a356da32991fd1e745082d197629d103330baf45874363d51aedde0d25390c15",
-  "reader/reading.js": "a5c2bfdb75335897c15c9283c4c1d07b492fa6bb04afeb30df9b92831ee8aaf5",
+  "reader/reading.js": "af9c2686312408f5ba91db5419193624f290e0cc84baa123530c997ed5540fb2",
   "reader/kernel/universal-grammar.js": "bde9d8b0c2c8796a4df62d21bca29bd86bcae4056c0225aa854eac33af0c636b",
   "reader/kernel/cube.js": "6cd6d10254eb697382f498a17ac6a75bd470521192fc0f87435d036333c06480",
   "reader/kernel/eot-rich.js": "9a930b49a644c71ba3cf3d9b1af4218f3a1a0e0e1763ce04b482641edad71889",
@@ -20,7 +20,7 @@
   "reader/organs/carry-givers.js": "c928f53b04e1d376d1614ace417348d9519be607015011f94758ed5932d98e1d",
   "reader/organs/givers-summary.js": "35d57fb148906ed87653ca534e4b3913d92cac05993a1abf219071bd9fe5f176",
   "reader/organs/second-reading.js": "58bf19e757b6dcfcd0b04ed445e922d75c1ad018f90a78e3555a9988eddd0277",
-  "reader/adapters/text/grammar-packs.js": "f6a3ab8f2d1655c155992e666041b4d151fe3cba19eb82c17ac4a8af87d1a4fd",
+  "reader/adapters/text/grammar-packs.js": "67d7ba672a2a2e53e27eedd8b319860dbeca4e7acc550de241880c32d27cf914",
   "tables/ud-first-person.json.gz": "227f712e2be638525d4916d245b8f207acad6df2cf4d85a2dcbaf9be7de51173",
   "tables/ud-saying-verbs.json": "41c34be82686e60f8e2457ce2e4452414e965bd5a82f93934c74c7b4d8c8b50c",
   "tables/cue-record.json": "fec31921d61d72fa9908cbbf6abdd8b288e8baad4863026a3cee47f99af7b60e",
@@ -56,9 +56,14 @@
   "reader/organs/cast.js": "37d213237c9edd204a82be933b6b395791a2931d2b5cedf3b8a51db9cd7a420d",
   "reader/organs/asserted.js": "978ce9606d30e16cb5d86b2cf6e6ce5c478114d06691ed5ee38c9099ab2c6a3f",
   "reader/adapters/text/heard-nominals.js": "c2a014cba78e14df60594c8cef9c188f31e63a83f5f7d1686071e5c6b86ac79d",
-  "reader/adapters/text/wikidata-name-giver.js": "cb6db35dd0acbb8a1388b0eb5ee99f8eb3cb567a5b30678cef584d28f51b1fbe"
+  "reader/adapters/text/wikidata-name-giver.js": "cb6db35dd0acbb8a1388b0eb5ee99f8eb3cb567a5b30678cef584d28f51b1fbe",
+  "reader/adapters/text/negators.mjs": "8cb11a86cf7af1b61b4370471e01eb8750ddadd0fe16ef85899f9748a28ad8f9",
+  "reader/adapters/text/verb-forms.mjs": "747d2aec1d4b6c1d7c4fb598e41d7c4f2d60275ff5769f94151aa48f79f62f88",
+  "reader/adapters/text/wiktionary-pack.js": "852468dd0400f2db2ff16af44f64e20a764727f30bccddbde7e375d3ad1ddcfd",
+  "scripts/rows-from.mjs": "3b64895529e306c1b1c15ec3eae552bec79970dede69f1dbf39a74a51047b67b",
+  "reader/spoke.mjs": "808671388fe1eb2d7accae10ed60876e6f82074873e9806b0541be4c1bb57e5a"
  },
- "recorded": "2026-12-21",
+ "recorded": "2026-12-22",
  "metrics": {
   "english_pronoun_binding": {
    "evidence": "identity/novels/NOVELS-RESULTS-ROUND10.md; native/docs/PRONOUN-BINDING-STATUS.md; GUM master sha256 4672bc446b6f516877b023384d2e33952bb012aca052506b197c92ddba67b78e",
