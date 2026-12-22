@@ -65,6 +65,8 @@ export const READING_FILES = [
   "reader/adapters/text/verb-forms.mjs", // a past form filed under another verb
   "reader/adapters/text/wiktionary-pack.js", // the dictionary the denials are asked of
   "scripts/rows-from.mjs", // Stanza, as the front door calls it
+  "reader/adapters/text/carried-denial.mjs", // a denial with no denying word, proposed
+  "tables/denial-direction.json", // the direction smell uses for it
   "reader/spoke.mjs" // what Panini writes to an instance's hub
 ];
 export const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, f))).digest("hex");
