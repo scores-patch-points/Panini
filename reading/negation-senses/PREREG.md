@@ -59,3 +59,10 @@ Smell, exploratory so far: it calls "Nobody but Priya solved it" denied. A fresh
 ## Erratum 3 (2026-12-21, after W1 to W3, before this set was scored)
 The denials carried by meaning are mostly bad news, and the plain sentences were not. FRESH-GLOOM.json: 20 bad things that did happen, and 12 denials that are good news.
 - W4: smell (nomic) calls at most 25% of the bad things that happened denied, and at least 70% of the good-news denials. Otherwise what it smells may be gloom.
+
+## Erratum 4 (2026-12-21): smell nominates, the dictionary decides (carried.mjs). Written before the code
+A sentence with no denying word that smell (nomic, one sentence at a time) calls denied is a nominee. The dictionary is asked about its main verb, and the verb over it or under it by xcomp: a definition denies if it holds a word the codec marks as denying, or opens with a verb whose own definition does (two steps).
+DEV: FRESH-SMELL and FRESH-GLOOM, now REUSED. Then FRESH-CARRIED.json (written by a model, committed before scoring): 24 denials carried by meaning, 24 events that happened, half of them unhappy.
+- X1: smell and dictionary together accept at least 50% of the 24, and X2: at most 1 of the 24 that happened.
+- X3: the dictionary alone accepts more of the events than the two together; otherwise smell adds nothing and is left out.
+All three, or it is not wired.
