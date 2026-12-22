@@ -56,7 +56,9 @@ export function fillForm({ form, text, parse, cast = [], pronouns = [], rowsOfQu
     const a = parse[order].offset + at[0], b = parse[order].offset + at[1];
     return { order, at: [a, b], bytes: bytesAt(text, a, b) };
   };
-  const evidence = (c, fill, v) => ({ sentence: c.order, clause: c.text, pred: c.pred, slot: v?.slot ?? null, ...(fill?.filler?.at ? { address: where(c.order, fill.filler.at) } : {}) });
+  // where the clause is: the sentence's own address (character and byte span), so the text is found at its address and never copied into the log; `clause` (the sentence's words) rides the RESULT for the caller only
+  const sentenceAddress = (order) => { if (!Number.isFinite(order) || crlf || !parse?.[order]) return null; const a = parse[order].offset, b = a + parse[order].text.length; return { order, at: [a, b], bytes: bytesAt(text, a, b) }; };
+  const evidence = (c, fill, v) => ({ sentence: c.order, sentenceAt: sentenceAddress(c.order), clause: c.text, pred: c.pred, slot: v?.slot ?? null, ...(fill?.filler?.at ? { address: where(c.order, fill.filler.at) } : {}) });
 
   const fields = (form.fields ?? []).map((f) => {
     if (crlf && f.type !== "boolean") { /* still readable by word; referents are not found by position */ }

@@ -147,3 +147,9 @@ files changed since the last record: reader/the-fold/read-core.mjs
 
 ## 2026-12-23: readFull gains an opt-in fill stage (organs/fill-form.js) and the gate gains weaveFills (pharos-gate.mjs, the one hashed file changed): a form's questions are answered by the read's own parse, cast and pronoun bindings, referent by referent; one entry per field (kind fill, cell provisional INS·Figure) and one work record go to the instance's pharos log. Off by default. Frozen reader outputs: identical to unmodified main in every reading field (373 of 408 byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder; none English)
 files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-22: weaveFills no longer writes the document's sentence into the log: a fill entry carries the sentence's address (order, character and byte span) and the field's value, never the clause text (the gate's rule: by address and hash, never the text). Opt-in stage, off by default; no default read changes
+files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-23: weaveFills no longer writes the document's sentence into the log: a fill entry carries the sentence's address (order, character and byte span) and the field's value, never the clause text (the gate's rule: by address and hash, never the text). Opt-in stage, off by default; no default read changes
+files changed since the last record: reader/the-fold/pharos-gate.mjs

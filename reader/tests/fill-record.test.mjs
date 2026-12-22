@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 const have = !!process.env.PHAROS_HOME;
 const fills = (tag) => ({ form: `f-${tag}`, summary: { fields: 3, filled: 2, gaps: { unresolved_pronoun: 1 } }, fields: [
-  { id: "where", question: "Where is X based ?", type: "string", status: "filled", value: "Portland", referent: "ref:auto:portland", said: "Portland", about: [{ role: "patient", referent: "ref:auto:x", said: "X", by: "referent" }], evidence: { sentence: 0, clause: "X is based in Portland.", pred: "base", slot: "adhikaraṇa" } },
+  { id: "where", question: "Where is X based ?", type: "string", status: "filled", value: "Portland", referent: "ref:auto:portland", said: "Portland", about: [{ role: "patient", referent: "ref:auto:x", said: "X", by: "referent" }], evidence: { sentence: 0, clause: "X is based in Portland.", sentenceAt: { order: 0, at: [0, 23], bytes: [0, 23] }, pred: "base", slot: "adhikaraṇa" } },
   { id: "year", question: "When was X founded ?", type: "integer", status: "filled", value: 1958, referent: null, said: "1958", about: [], evidence: { sentence: 1, address: { at: [40, 44], bytes: [40, 44] } } },
   { id: "born", question: "Where was she born ?", type: "string", status: "gap", reason: "unresolved_pronoun", about: [] },
 ] });
@@ -24,6 +24,8 @@ test("weaveFills writes one entry per field, with the referent and the typed rea
   assert.deepEqual(mine.map((e) => e.body.field).sort(), ["born", "where", "year"]);
   assert.equal(mine.find((e) => e.body.field === "where").body.referent, "ref:auto:portland");
   assert.equal(mine.find((e) => e.body.field === "born").body.reason, "unresolved_pronoun");
+  assert.ok(!JSON.stringify(mine.map((e) => e.body)).includes("X is based in Portland"), "the document's sentence is not written to the log");
+  assert.deepEqual(mine.find((e) => e.body.field === "where").body.evidence.sentenceAt.at, [0, 23], "its address is");
   assert.ok(all.some((e) => e.kind === "kind" && e.addr === "kind:fill"), "the kind is declared in the log");
   assert.ok(all.some((e) => e.kind === "work" && e.body?.what === "form.fill" && e.body.form === `f-${tag}` && e.body.filled === 2));
 });
