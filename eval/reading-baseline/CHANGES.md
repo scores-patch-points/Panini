@@ -118,3 +118,6 @@ files changed since the last record: reader/reading.js, reader/the-fold/pharos-g
 
 ## 2026-12-22: rival reading entries moved from SIG·Figure to INS·Figure (SIG is left out of a log merge), and cube cells declared in the codec modules. No reading output changes; no metric re-measured.
 files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-22: the reading entry also carries the words only that codec holds (ownWords). No reading output changes; no metric re-measured.
+files changed since the last record: reader/the-fold/pharos-gate.mjs, reader/the-fold/read-core.mjs
