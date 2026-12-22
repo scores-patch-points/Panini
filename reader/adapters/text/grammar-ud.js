@@ -409,6 +409,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
+  g.model = model;   // for a measurement that scores the parser itself on gold tokens (eval/closed-class/score.mjs)
   g.setFeatPlace = (table) => { model.featPlace = table; };   // for experiments that compare tables (Panini hypercube/transfer.mjs): null reads without one
   // WHICH WORDS DENY, by this codec's own treebank: the negative feature its lexicon files a form under, per word class, or null. For rows another parser
   // made without the mark (the neural English reader leaves "never" and "nowhere" unmarked). A giver's annotation, never a word list.
