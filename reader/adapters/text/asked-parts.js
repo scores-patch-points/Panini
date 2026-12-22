@@ -2,6 +2,7 @@
 //   askedParts(text, { rowsOf, last, titled }) -> { parts: [shape] } | { ask: "person"|"thing"|null, options, part } (what is pointed at is not settled: no one, nothing, or one of `options`) | null (a plain single question)
 //   rowsOf(sentence) -> UD rows. last: [{ kind, verb, past, aux, thing, words, head, answer }] from the turn before. titled(phrase): is this whole phrase the name of one thing?
 // Nothing is worded here. TYPED GAPS: English; "that painting", "the other one" and other noun phrases that point back are not resolved; "there", "then" likewise; more than four parts are dropped.
+import { questionRows } from "../../organs/void-hunt.js";
 import { LIFE } from "../../organs/void-hunt.js";
 const low = (s) => String(s ?? "").toLowerCase();
 const plain = (s) => low(s).normalize("NFKD").replace(/\p{M}/gu, ""); // regex-ok: unicode accent marks on a name's letters, not language
@@ -32,7 +33,7 @@ export async function askedParts(text, { rowsOf, last = [], titled = async () =>
   const sentences = [...seg.segment(text)].map((s) => s.segment.trim()).filter(Boolean);
   const parts = [], here = []; let changed = sentences.length > 1;
   for (const sentence of sentences) {
-    const rows = rowsOf(sentence), root = rows.find((r) => r.head === 0);
+    const rows = questionRows(sentence, rowsOf), root = rows.find((r) => r.head === 0);
     if (!root) continue;
     const wh = (r) => WH.includes(low(r.lemma));
     const asked = rows.find(wh);

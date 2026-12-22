@@ -1,0 +1,13 @@
+// score.mjs — plain tags against closed classes held to the treebank (PREREG.md).  node score.mjs <iso3> <file.conllu> [max sentences]
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), P = await import(path.join(HERE, "../../reader/adapters/text/ud-parser.js")), { seeded } = await import(path.join(HERE, "../../reader/adapters/text/english-parser.js"));
+const [stem, file, max = "1e9"] = process.argv.slice(2);
+const { loadGrammar } = await import(path.join(HERE, "../../reader/adapters/text/grammar-ud.js")), g = await loadGrammar(stem); if (!g?.model) { console.log(stem, "no model"); process.exit(0); }
+const sents = fs.readFileSync(file, "utf8").split("\n\n").map((b) => b.split("\n").filter((l) => l && l[0] !== "#").map((l) => l.split("\t")).filter((c) => !c[0].includes("-") && !c[0].includes("."))).filter((s) => s.length).slice(0, Number(max));
+const base = (d) => String(d).split(":")[0], M = g.model, arms = { plain: null, closed: M.lexicon }, S = {}, moved = new Map(); let n = 0;
+for (const k of Object.keys(arms)) S[k] = [];
+for (const s of sents) { const F = s.map((c) => c[1]); n += F.length; const T = {}; for (const [k, lx] of Object.entries(arms)) { const tags = P.tagWith(M.tagger, F, M.lex, M.clusters, lx), r = k === "closed" && tags.join() === T.plain?.join() ? T.rows : P.analyse(M, F, tags); T[k] = tags; if (k === "plain") T.rows = r; S[k].push([s.filter((c, i) => tags[i] === c[3]).length, s.filter((c, i) => r[i].head === Number(c[6]) && base(r[i].deprel) === base(c[7])).length]); }
+  s.forEach((c, i) => { if (T.plain[i] !== T.closed[i]) { const e = T.closed[i] === c[3] ? "now right" : T.plain[i] === c[3] ? "now wrong" : "still wrong"; moved.set(e, (moved.get(e) ?? 0) + 1); } }); }
+const rnd = seeded("closed-class"), sum = (k, j) => S[k].reduce((a, x) => a + x[j], 0), test = (j) => { const d = S.closed.map((x, i) => x[j] - S.plain[i][j]).filter(Boolean), o = d.reduce((a, b) => a + b, 0); let hi = 0, lo = 0; for (let q = 0; q < 999; q++) { let t = 0; for (const x of d) t += rnd() < 0.5 ? x : -x; if (t >= o) hi++; if (t <= o) lo++; } return `${o >= 0 ? "+" : ""}${o} words in ${d.length} sentences, p(gain) ${((hi + 1) / 1000).toFixed(3)}, p(loss) ${((lo + 1) / 1000).toFixed(3)}`; };
+const pc = (x) => (100 * x / n).toFixed(2);
+console.log(`${stem} ${path.basename(file)} sentences ${sents.length} words ${n} (trained on ${M.meta?.trainedOn})\n  UPOS ${pc(sum("plain", 0))} -> ${pc(sum("closed", 0))}  ${test(0)}\n  LAS  ${pc(sum("plain", 1))} -> ${pc(sum("closed", 1))}  ${test(1)}\n  tags moved: ${[...moved].map((x) => x.join(" ")).join(", ")}`);
