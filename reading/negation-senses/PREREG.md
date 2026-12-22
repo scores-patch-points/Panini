@@ -28,3 +28,19 @@ Right: a word that is a marked form; a piece or run whose places in the denying 
 - E5 SMELL, the sentence: every denying form taken out; can the words left say whether one was there? Trained on one half of the text, scored on the other, denied and not denied matched for length. "Smellable" = AUC at least 0.75 in 4 of 6. PREDICTION: above chance, below 0.75.
 - E6 the 27 blind languages: where a proposal is made and the dictionary has the word, it is denying by the dictionary in at least 60%.
 Then, and only if E1 and E6 pass: words the two agree on are offered to the reader for the languages whose treebank marks none, as candidates with both givers named.
+
+## Erratum 1 (2026-12-21, before any held-out language was read and before any smell was measured)
+The owner: "Don't be so literal think about how were using smell", and "an asymptote is about seeing, when the difference between two things is invisible".
+The senses above were taken literally (letters, spaces). As the suite uses them:
+- SMELL is nearness: the first, cheap "these belong together", from a frozen embedding or the averaged company of words. It nominates and never decides (name-smell, pos-smell, static-smell).
+- SEEING is telling two things apart. Its limit is an asymptote: the difference is still there and gets too small to see. That is also what "same" means here: a difference smaller than one that makes a difference, for someone.
+- HEARING is taking something as said by someone: a denial is heard as a cut from its source, apart from the link it denies (Zenodotus native/READING-SPEC.md S69).
+So the question is whether the difference a denial makes vanishes to smell, and what still sees it. E4 and E5 are withdrawn, not run. E2 stays as a number about unspaced letters and is no longer called hearing.
+The first DEV run is void: a bug gave every paragraph the whole Declaration, so all of them "denied". Fixed; no mark moved.
+
+### New marks. English pairs already used for the respects tests (REUSED, model-written): 68 denials, 16 rewordings, 16 with another thing in one role
+Smells: nomic-embed-text and bge-m3 (local, frozen), and the mean of the words' own nomic vectors. Distance = 1 - cosine.
+- V1 invisible at close range: a denial is no farther from its affirmation than a rewording is from its original. AUC (denial farther than rewording) at most 0.60 in at least 2 of the 3 smells.
+- V2 the asymptote: the same pair inside k shared sentences (0, 1, 2, 4, 8, 16) of a library book. The denial's distance at 16 is under a tenth of its distance at 0, in at least 2 of 3.
+- V3 no whiff of its own: from one sentence alone, is it denied? A direction learned on the other pairs, every pair with the same denying word left out. "Smellable" = AUC at least 0.75 in 2 of 3. PREDICTION (the owner's): not.
+- V4 what sees it: the reader's rows (front door, own parser). In at least 80% of the 68 one side has a denying word and the other none, at every k; and in at most 5% of the 32 others.
