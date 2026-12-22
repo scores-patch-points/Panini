@@ -84,5 +84,6 @@ export function readToWeft(text, { address, category = null, language = null, qu
   const w = readWith(text, { declension, address, category, language, quality, aliases, abbreviations, priors, aliasReport, rowsOf, admitNominals, speakers, ...(minCharacters !== undefined ? { minCharacters } : {}), readerOptions: { ...canonicalReaderOptions(), ...readerOptions } });
   assertPrimed(w, { allowDegraded });
   noteMissingRuling(w, readerOptions);
+  if (aliasReport?.leftOut) (w.gaps ??= []).push(aliasReport.leftOut); // filed by the door that asked the hyperlexicon (reading.js#readForDoor), before the read is written
   return recordRead(w, text, { door: "native/the-fold/read-process.mjs#readToWeft", allowDegraded }); // written into pharos, or refused (a capacity left out; pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
 }
