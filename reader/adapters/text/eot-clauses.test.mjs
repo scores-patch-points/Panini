@@ -6,7 +6,7 @@ import { eot } from "./eot-clauses.js";
 // mk("Where is it based ?", [[form, upos, head, deprel, { feats, karaka, lemma }], ...]) -> rows with ids 1.. and character offsets
 function mk(sentence, specs) {
   let at = 0;
-  return specs.map(([form, upos, head, deprel, o = {}], i) => { const start = sentence.indexOf(form, at); at = start + form.length; return { id: i + 1, form, lemma: o.lemma ?? form.toLowerCase(), upos, feats: o.feats ?? "_", head, deprel, karaka: o.karaka ?? null, start, end: at }; });
+  return specs.map(([form, upos, head, deprel, o = {}], i) => { const start = sentence.indexOf(form, at); at = start + form.length; return { id: i + 1, form, lemma: o.lemma ?? form.toLowerCase(), upos, feats: o.feats ?? "_", head, deprel, karaka: o.karaka ?? null, ...(o.pr ? { paniniRoles: o.pr } : {}), start, end: at }; });
 }
 const reading = (table) => (text) => { const hit = table.get(text.trim()); if (!hit) throw new Error(`no rows for ${text}`); return [{ sentence: text.trim(), rows: hit }]; };
 const E = (pairs) => eot(reading(new Map(pairs)));
@@ -57,4 +57,37 @@ test("a relative adverb inside a question asks nothing; a who-question still fil
 test("a participle that only modifies a noun is not read as a passive clause", () => {
   const s = ["The tree planted by Mara grew .", mk("The tree planted by Mara grew .", [["The", "DET", 2, "det"], ["tree", "NOUN", 6, "nsubj"], ["planted", "VERB", 2, "acl", { feats: PART, lemma: "plant" }], ["by", "ADP", 5, "case"], ["Mara", "PROPN", 3, "obl:agent"], ["grew", "VERB", 0, "root", { lemma: "grow" }], [".", "PUNCT", 6, "punct"]])];
   assert.deepEqual(E([s]).clauses(s[0]).map((c) => c.pred), ["grow"]);
+});
+
+// ---- reading the level-aware Pāṇini labels (rows from rowsOfWithPaniniRoles carry `paniniRoles`)
+const PLACE_RULE = [{ name: "adhikaraṇa", level: 1, sutra: "1.4.45", status: "rule" }];
+const YEAR = [{ name: "adhikaraṇa", level: 1, sutra: "1.4.45", status: "interpretive" }, { name: "kāla", level: 2, sutra: "2.3.36", status: "interpretive" }];
+const qDie = (word, karaka) => [`${word} did Emily Dickinson die ?`, mk(`${word} did Emily Dickinson die ?`, [[word, "ADV", 5, "advmod", { feats: "PronType=Int", karaka }], ["did", "AUX", 5, "aux"], ["Emily", "PROPN", 4, "flat"], ["Dickinson", "PROPN", 5, "nsubj"], ["die", "VERB", 0, "root"], ["?", "PUNCT", 5, "punct"]])];
+const sDie = ["Emily Dickinson died in Amherst in 1886 .", mk("Emily Dickinson died in Amherst in 1886 .", [["Emily", "PROPN", 2, "flat"], ["Dickinson", "PROPN", 3, "nsubj"], ["died", "VERB", 0, "root", { lemma: "die" }], ["in", "ADP", 5, "case"], ["Amherst", "PROPN", 3, "obl", { karaka: "kāla", pr: PLACE_RULE }], ["in", "ADP", 7, "case"], ["1886", "NUM", 3, "obl", { karaka: "kāla", pr: YEAR }], [".", "PUNCT", 3, "punct"]])];
+
+test("with the Pāṇini labels, the place is the place and the year is the time (karaka-total marked both time)", () => {
+  const qWhen = qDie("When", "kāla"), qWhere = qDie("Where", "adhikaraṇa"); const e = E([qWhen, qWhere, sDie]);
+  assert.deepEqual(e.fill(e.voidOf(qWhen[0]), sDie[0]).map((x) => x.filler.said), ["1886"]);
+  assert.deepEqual(e.fill(e.voidOf(qWhere[0]), sDie[0]).map((x) => x.filler.said), ["Amherst"]);
+});
+
+test("a year never beats a place for 'where': an interpretive label loses to a rule for the same role", () => {
+  const q = ["Where was Mara born ?", mk("Where was Mara born ?", [["Where", "ADV", 4, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["was", "AUX", 4, "cop"], ["Mara", "PROPN", 4, "nsubj"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["?", "PUNCT", 4, "punct"]])];
+  const w = ["When was Mara born ?", mk("When was Mara born ?", [["When", "ADV", 4, "advmod", { feats: "PronType=Int", karaka: "kāla" }], ["was", "AUX", 4, "cop"], ["Mara", "PROPN", 4, "nsubj"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["?", "PUNCT", 4, "punct"]])];
+  const s = ["Mara was born in 1931 in Inverness .", mk("Mara was born in 1931 in Inverness .", [["Mara", "PROPN", 3, "nsubj:pass"], ["was", "AUX", 3, "aux:pass"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["in", "ADP", 5, "case"], ["1931", "NUM", 3, "obl", { karaka: "adhikaraṇa", pr: YEAR }], ["in", "ADP", 7, "case"], ["Inverness", "PROPN", 3, "obl", { karaka: "adhikaraṇa", pr: PLACE_RULE }], [".", "PUNCT", 3, "punct"]])];
+  const e = E([q, w, s]);
+  assert.deepEqual(e.fill(e.voidOf(q[0]), s[0]).map((x) => x.filler.said), ["Inverness"]);
+  assert.deepEqual(e.fill(e.voidOf(w[0]), s[0]).map((x) => x.filler.said), ["1931"]);
+});
+
+test("two participants that are both a rule for the same role stay ambiguous", () => {
+  const q = qDie("Where", "adhikaraṇa");
+  const s = ["Emily Dickinson died in Amherst in Boston .", mk("Emily Dickinson died in Amherst in Boston .", [["Emily", "PROPN", 2, "flat"], ["Dickinson", "PROPN", 3, "nsubj"], ["died", "VERB", 0, "root", { lemma: "die" }], ["in", "ADP", 5, "case"], ["Amherst", "PROPN", 3, "obl", { pr: PLACE_RULE }], ["in", "ADP", 7, "case"], ["Boston", "PROPN", 3, "obl", { pr: PLACE_RULE }], [".", "PUNCT", 3, "punct"]])];
+  const e = E([q, s]); assert.deepEqual(e.fill(e.voidOf(q[0]), s[0]), []);
+});
+
+test("rows without Pāṇini labels keep karaka-total's mark (the old behaviour)", () => {
+  const plain = ["Emily Dickinson died in Amherst .", mk("Emily Dickinson died in Amherst .", [["Emily", "PROPN", 2, "flat"], ["Dickinson", "PROPN", 3, "nsubj"], ["died", "VERB", 0, "root", { lemma: "die" }], ["in", "ADP", 5, "case"], ["Amherst", "PROPN", 3, "obl", { karaka: "adhikaraṇa" }], [".", "PUNCT", 3, "punct"]])];
+  const q = qDie("Where", "adhikaraṇa"); const e = E([q, plain]);
+  assert.deepEqual(e.fill(e.voidOf(q[0]), plain[0]).map((x) => x.filler.said), ["Amherst"]);
 });

@@ -39,10 +39,18 @@ function frameAt(rows, h, sentence) {
     else { put("agent", by("nsubj")); put("patient", by("obj")); }
     // a question word asks for the slot the reader's own role mark gives it (When = kāla, Where = adhikaraṇa, Why = hetu); one with no mark is named by its word. The clause's other non-core participants carry their reader marks as roles.
     for (const k of kids) if (k.deprel === "advmod" && asks(rows, k)) { hole = k.karaka && NONCORE.has(k.karaka) ? k.karaka : low(k.lemma); word = low(k.lemma); roles[hole] = null; }
-    // two participants with the same role in one clause ("born in Inverness in 1931", both marked place) are AMBIGUOUS: the role is kept as ambiguous and fills nothing, never the first one said
-    for (const k of kids) if (NONCORE.has(k.karaka) && NOMINAL.has(k.upos) && !has(k, "PronType=Int") && !has(k, "PronType=Rel")) {
-      if (k.karaka in roles) { if (roles[k.karaka] !== null) roles[k.karaka] = { key: null, said: null, ambiguous: true }; }
-      else roles[k.karaka] = { key: nameOf(rows, k).map((x) => low(x.lemma)).join(" "), said: phraseOf(rows, k, sentence) };
+    // The clause's other participants and the roles they carry. When the reader's rows carry the Pāṇini-faithful labels (`paniniRoles`, adapters/text/panini-roles.mjs: each label has a level, a status
+    // "rule" or "interpretive", and a sūtra), those are the roles ("in 1886" is adhikaraṇa at level 1 and kāla at level 2; "in Amherst" is adhikaraṇa, a rule) and karaka-total's one mark is not read: its
+    // mark for the same phrase is the weaker one. Rows without them keep karaka-total's mark. For one role: participants whose label is a "rule" are the ones that count; with none, the "interpretive"
+    // ones. Exactly one is the participant; two or more are AMBIGUOUS and fill nothing ("born in Inverness in 1931": both are place at level 1, only Inverness is a rule), never the first one said.
+    const labelled = rows.some((r) => r.paniniRoles);
+    const rolesOf = (k) => (labelled ? (k.paniniRoles ?? []).filter((x) => NONCORE.has(x.name)).map((x) => ({ name: x.name, rule: x.status === "rule" })) : (NONCORE.has(k.karaka) ? [{ name: k.karaka, rule: true }] : []));
+    const claims = new Map();
+    for (const k of kids) if (NOMINAL.has(k.upos) && !has(k, "PronType=Int") && !has(k, "PronType=Rel")) for (const l of rolesOf(k)) (claims.get(l.name) ?? claims.set(l.name, []).get(l.name)).push({ k, rule: l.rule });
+    for (const [name, list] of claims) {
+      if (name in roles) continue;                                                     // the question's own slot stays the hole
+      const use = list.some((x) => x.rule) ? list.filter((x) => x.rule) : list;
+      roles[name] = use.length === 1 ? { key: nameOf(rows, use[0].k).map((x) => low(x.lemma)).join(" "), said: phraseOf(rows, use[0].k, sentence) } : { key: null, said: null, ambiguous: true };
     }
   } else if (cop && marked(h) && by("nsubj")) {
     pred = low(marked(h).lemma); put("patient", by("nsubj")); put("agent", h);
