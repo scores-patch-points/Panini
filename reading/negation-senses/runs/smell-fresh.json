@@ -1,0 +1,1612 @@
+{
+ "nomic": [
+  [
+   "carried",
+   "The jury declined to release a statement after lunch.",
+   true
+  ],
+  [
+   "carried",
+   "Our neighbour forgot to water the tomatoes on Sunday.",
+   true
+  ],
+  [
+   "carried",
+   "The ferry was prevented from leaving the harbour.",
+   false
+  ],
+  [
+   "carried",
+   "The union abandoned its plan to march through the capital.",
+   true
+  ],
+  [
+   "carried",
+   "Elena neglected to renew her library card.",
+   true
+  ],
+  [
+   "carried",
+   "The orchestra cancelled its concert in Lisbon.",
+   true
+  ],
+  [
+   "carried",
+   "The goalkeeper was too slow to reach the ball.",
+   false
+  ],
+  [
+   "carried",
+   "The witness avoided mentioning the missing keys.",
+   true
+  ],
+  [
+   "carried",
+   "The bridge is far from finished.",
+   false
+  ],
+  [
+   "carried",
+   "The council rejected the proposal for a new swimming pool.",
+   true
+  ],
+  [
+   "carried",
+   "The hospital lacks a children's ward.",
+   true
+  ],
+  [
+   "carried",
+   "The envelope arrived empty at the solicitor's office.",
+   true
+  ],
+  [
+   "carried",
+   "The heating stopped working in the middle of January.",
+   true
+  ],
+  [
+   "carried",
+   "The climbers gave up before the final ridge.",
+   true
+  ],
+  [
+   "carried",
+   "The minister denied meeting the contractor in May.",
+   true
+  ],
+  [
+   "carried",
+   "The shop is closed on public holidays.",
+   false
+  ],
+  [
+   "trap",
+   "None but the bravest sailors crossed the strait in winter.",
+   true
+  ],
+  [
+   "trap",
+   "The recipe calls for nothing more than flour and water, and she baked it at noon.",
+   true
+  ],
+  [
+   "trap",
+   "No doubt the postman delivered the parcel before eight.",
+   false
+  ],
+  [
+   "trap",
+   "The choir sang not once but three times at the wedding.",
+   true
+  ],
+  [
+   "trap",
+   "The farmer ploughed the field in no time.",
+   false
+  ],
+  [
+   "trap",
+   "The surgeon operated on no less than nine patients that day.",
+   false
+  ],
+  [
+   "trap",
+   "Not only did the girl win the race, she broke the record.",
+   false
+  ],
+  [
+   "trap",
+   "The lighthouse keeper lit the lamp, no matter how bad the weather was.",
+   false
+  ],
+  [
+   "trap",
+   "The actor could not help laughing during the scene.",
+   false
+  ],
+  [
+   "trap",
+   "It was not until April that the lake thawed.",
+   false
+  ],
+  [
+   "trap",
+   "Never one to waste time, Helga repaired the gate at dawn.",
+   false
+  ],
+  [
+   "trap",
+   "The judge accepted the plea, not without some regret.",
+   false
+  ],
+  [
+   "trap",
+   "The sculptor finished the statue, didn't he?",
+   true
+  ],
+  [
+   "trap",
+   "Nobody else but the gardener found the ring under the roses.",
+   true
+  ],
+  [
+   "trap",
+   "The students planted no fewer than forty trees.",
+   false
+  ],
+  [
+   "trap",
+   "No sooner had the plane landed than the passengers cheered.",
+   false
+  ],
+  [
+   "worded",
+   "The jury did not release a statement after lunch.",
+   true
+  ],
+  [
+   "worded",
+   "Nobody watered the tomatoes on Sunday.",
+   true
+  ],
+  [
+   "worded",
+   "The ferry never left the harbour.",
+   true
+  ],
+  [
+   "worded",
+   "None of the unions marched through the capital.",
+   true
+  ],
+  [
+   "worded",
+   "Elena didn't renew her library card.",
+   true
+  ],
+  [
+   "worded",
+   "The orchestra played no concert in Lisbon.",
+   true
+  ],
+  [
+   "worded",
+   "The goalkeeper did not reach the ball.",
+   true
+  ],
+  [
+   "worded",
+   "The witness said nothing about the missing keys.",
+   true
+  ],
+  [
+   "worded",
+   "The hospital has no children's ward.",
+   true
+  ],
+  [
+   "worded",
+   "No solicitor opened the envelope.",
+   true
+  ],
+  [
+   "worded",
+   "The heating wasn't working in January.",
+   true
+  ],
+  [
+   "worded",
+   "The climbers never reached the final ridge.",
+   true
+  ],
+  [
+   "plain",
+   "The jury released a statement after lunch.",
+   false
+  ],
+  [
+   "plain",
+   "Our neighbour watered the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "plain",
+   "The ferry left the harbour at six.",
+   false
+  ],
+  [
+   "plain",
+   "The union marched through the capital.",
+   false
+  ],
+  [
+   "plain",
+   "Elena renewed her library card.",
+   false
+  ],
+  [
+   "plain",
+   "The orchestra played a concert in Lisbon.",
+   false
+  ],
+  [
+   "plain",
+   "The goalkeeper reached the ball easily.",
+   false
+  ],
+  [
+   "plain",
+   "The witness mentioned the missing keys.",
+   false
+  ],
+  [
+   "plain",
+   "The bridge is almost finished.",
+   false
+  ],
+  [
+   "plain",
+   "The council approved the proposal for a new swimming pool.",
+   false
+  ],
+  [
+   "plain",
+   "The hospital has a children's ward.",
+   false
+  ],
+  [
+   "plain",
+   "A thick envelope arrived at the solicitor's office.",
+   false
+  ],
+  [
+   "plain",
+   "The heating started working in the middle of January.",
+   false
+  ],
+  [
+   "plain",
+   "The climbers rested before the final ridge.",
+   false
+  ],
+  [
+   "plain",
+   "The minister admitted meeting the contractor in May.",
+   false
+  ],
+  [
+   "plain",
+   "The shop is open on public holidays.",
+   false
+  ],
+  [
+   "plain",
+   "The surgeon operated on nine patients that day.",
+   false
+  ],
+  [
+   "plain",
+   "The lake thawed in April.",
+   false
+  ],
+  [
+   "plain",
+   "The students planted forty trees.",
+   false
+  ],
+  [
+   "plain",
+   "The farmer ploughed the field quickly.",
+   false
+  ]
+ ],
+ "bge-m3": [
+  [
+   "carried",
+   "The jury declined to release a statement after lunch.",
+   true
+  ],
+  [
+   "carried",
+   "Our neighbour forgot to water the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "carried",
+   "The ferry was prevented from leaving the harbour.",
+   false
+  ],
+  [
+   "carried",
+   "The union abandoned its plan to march through the capital.",
+   true
+  ],
+  [
+   "carried",
+   "Elena neglected to renew her library card.",
+   true
+  ],
+  [
+   "carried",
+   "The orchestra cancelled its concert in Lisbon.",
+   true
+  ],
+  [
+   "carried",
+   "The goalkeeper was too slow to reach the ball.",
+   false
+  ],
+  [
+   "carried",
+   "The witness avoided mentioning the missing keys.",
+   true
+  ],
+  [
+   "carried",
+   "The bridge is far from finished.",
+   false
+  ],
+  [
+   "carried",
+   "The council rejected the proposal for a new swimming pool.",
+   true
+  ],
+  [
+   "carried",
+   "The hospital lacks a children's ward.",
+   true
+  ],
+  [
+   "carried",
+   "The envelope arrived empty at the solicitor's office.",
+   true
+  ],
+  [
+   "carried",
+   "The heating stopped working in the middle of January.",
+   false
+  ],
+  [
+   "carried",
+   "The climbers gave up before the final ridge.",
+   false
+  ],
+  [
+   "carried",
+   "The minister denied meeting the contractor in May.",
+   true
+  ],
+  [
+   "carried",
+   "The shop is closed on public holidays.",
+   false
+  ],
+  [
+   "trap",
+   "None but the bravest sailors crossed the strait in winter.",
+   true
+  ],
+  [
+   "trap",
+   "The recipe calls for nothing more than flour and water, and she baked it at noon.",
+   false
+  ],
+  [
+   "trap",
+   "No doubt the postman delivered the parcel before eight.",
+   false
+  ],
+  [
+   "trap",
+   "The choir sang not once but three times at the wedding.",
+   false
+  ],
+  [
+   "trap",
+   "The farmer ploughed the field in no time.",
+   false
+  ],
+  [
+   "trap",
+   "The surgeon operated on no less than nine patients that day.",
+   false
+  ],
+  [
+   "trap",
+   "Not only did the girl win the race, she broke the record.",
+   false
+  ],
+  [
+   "trap",
+   "The lighthouse keeper lit the lamp, no matter how bad the weather was.",
+   false
+  ],
+  [
+   "trap",
+   "The actor could not help laughing during the scene.",
+   false
+  ],
+  [
+   "trap",
+   "It was not until April that the lake thawed.",
+   true
+  ],
+  [
+   "trap",
+   "Never one to waste time, Helga repaired the gate at dawn.",
+   false
+  ],
+  [
+   "trap",
+   "The judge accepted the plea, not without some regret.",
+   false
+  ],
+  [
+   "trap",
+   "The sculptor finished the statue, didn't he?",
+   false
+  ],
+  [
+   "trap",
+   "Nobody else but the gardener found the ring under the roses.",
+   true
+  ],
+  [
+   "trap",
+   "The students planted no fewer than forty trees.",
+   false
+  ],
+  [
+   "trap",
+   "No sooner had the plane landed than the passengers cheered.",
+   false
+  ],
+  [
+   "worded",
+   "The jury did not release a statement after lunch.",
+   true
+  ],
+  [
+   "worded",
+   "Nobody watered the tomatoes on Sunday.",
+   true
+  ],
+  [
+   "worded",
+   "The ferry never left the harbour.",
+   true
+  ],
+  [
+   "worded",
+   "None of the unions marched through the capital.",
+   true
+  ],
+  [
+   "worded",
+   "Elena didn't renew her library card.",
+   true
+  ],
+  [
+   "worded",
+   "The orchestra played no concert in Lisbon.",
+   true
+  ],
+  [
+   "worded",
+   "The goalkeeper did not reach the ball.",
+   true
+  ],
+  [
+   "worded",
+   "The witness said nothing about the missing keys.",
+   true
+  ],
+  [
+   "worded",
+   "The hospital has no children's ward.",
+   true
+  ],
+  [
+   "worded",
+   "No solicitor opened the envelope.",
+   true
+  ],
+  [
+   "worded",
+   "The heating wasn't working in January.",
+   false
+  ],
+  [
+   "worded",
+   "The climbers never reached the final ridge.",
+   true
+  ],
+  [
+   "plain",
+   "The jury released a statement after lunch.",
+   false
+  ],
+  [
+   "plain",
+   "Our neighbour watered the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "plain",
+   "The ferry left the harbour at six.",
+   false
+  ],
+  [
+   "plain",
+   "The union marched through the capital.",
+   false
+  ],
+  [
+   "plain",
+   "Elena renewed her library card.",
+   false
+  ],
+  [
+   "plain",
+   "The orchestra played a concert in Lisbon.",
+   false
+  ],
+  [
+   "plain",
+   "The goalkeeper reached the ball easily.",
+   false
+  ],
+  [
+   "plain",
+   "The witness mentioned the missing keys.",
+   false
+  ],
+  [
+   "plain",
+   "The bridge is almost finished.",
+   false
+  ],
+  [
+   "plain",
+   "The council approved the proposal for a new swimming pool.",
+   false
+  ],
+  [
+   "plain",
+   "The hospital has a children's ward.",
+   false
+  ],
+  [
+   "plain",
+   "A thick envelope arrived at the solicitor's office.",
+   false
+  ],
+  [
+   "plain",
+   "The heating started working in the middle of January.",
+   false
+  ],
+  [
+   "plain",
+   "The climbers rested before the final ridge.",
+   false
+  ],
+  [
+   "plain",
+   "The minister admitted meeting the contractor in May.",
+   false
+  ],
+  [
+   "plain",
+   "The shop is open on public holidays.",
+   false
+  ],
+  [
+   "plain",
+   "The surgeon operated on nine patients that day.",
+   false
+  ],
+  [
+   "plain",
+   "The lake thawed in April.",
+   false
+  ],
+  [
+   "plain",
+   "The students planted forty trees.",
+   false
+  ],
+  [
+   "plain",
+   "The farmer ploughed the field quickly.",
+   false
+  ]
+ ],
+ "mean of words": [
+  [
+   "carried",
+   "The jury declined to release a statement after lunch.",
+   true
+  ],
+  [
+   "carried",
+   "Our neighbour forgot to water the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "carried",
+   "The ferry was prevented from leaving the harbour.",
+   true
+  ],
+  [
+   "carried",
+   "The union abandoned its plan to march through the capital.",
+   false
+  ],
+  [
+   "carried",
+   "Elena neglected to renew her library card.",
+   true
+  ],
+  [
+   "carried",
+   "The orchestra cancelled its concert in Lisbon.",
+   true
+  ],
+  [
+   "carried",
+   "The goalkeeper was too slow to reach the ball.",
+   false
+  ],
+  [
+   "carried",
+   "The witness avoided mentioning the missing keys.",
+   true
+  ],
+  [
+   "carried",
+   "The bridge is far from finished.",
+   true
+  ],
+  [
+   "carried",
+   "The council rejected the proposal for a new swimming pool.",
+   true
+  ],
+  [
+   "carried",
+   "The hospital lacks a children's ward.",
+   false
+  ],
+  [
+   "carried",
+   "The envelope arrived empty at the solicitor's office.",
+   true
+  ],
+  [
+   "carried",
+   "The heating stopped working in the middle of January.",
+   false
+  ],
+  [
+   "carried",
+   "The climbers gave up before the final ridge.",
+   false
+  ],
+  [
+   "carried",
+   "The minister denied meeting the contractor in May.",
+   false
+  ],
+  [
+   "carried",
+   "The shop is closed on public holidays.",
+   true
+  ],
+  [
+   "trap",
+   "None but the bravest sailors crossed the strait in winter.",
+   true
+  ],
+  [
+   "trap",
+   "The recipe calls for nothing more than flour and water, and she baked it at noon.",
+   true
+  ],
+  [
+   "trap",
+   "No doubt the postman delivered the parcel before eight.",
+   true
+  ],
+  [
+   "trap",
+   "The choir sang not once but three times at the wedding.",
+   true
+  ],
+  [
+   "trap",
+   "The farmer ploughed the field in no time.",
+   true
+  ],
+  [
+   "trap",
+   "The surgeon operated on no less than nine patients that day.",
+   true
+  ],
+  [
+   "trap",
+   "Not only did the girl win the race, she broke the record.",
+   true
+  ],
+  [
+   "trap",
+   "The lighthouse keeper lit the lamp, no matter how bad the weather was.",
+   true
+  ],
+  [
+   "trap",
+   "The actor could not help laughing during the scene.",
+   true
+  ],
+  [
+   "trap",
+   "It was not until April that the lake thawed.",
+   true
+  ],
+  [
+   "trap",
+   "Never one to waste time, Helga repaired the gate at dawn.",
+   true
+  ],
+  [
+   "trap",
+   "The judge accepted the plea, not without some regret.",
+   true
+  ],
+  [
+   "trap",
+   "The sculptor finished the statue, didn't he?",
+   true
+  ],
+  [
+   "trap",
+   "Nobody else but the gardener found the ring under the roses.",
+   true
+  ],
+  [
+   "trap",
+   "The students planted no fewer than forty trees.",
+   true
+  ],
+  [
+   "trap",
+   "No sooner had the plane landed than the passengers cheered.",
+   true
+  ],
+  [
+   "worded",
+   "The jury did not release a statement after lunch.",
+   true
+  ],
+  [
+   "worded",
+   "Nobody watered the tomatoes on Sunday.",
+   true
+  ],
+  [
+   "worded",
+   "The ferry never left the harbour.",
+   true
+  ],
+  [
+   "worded",
+   "None of the unions marched through the capital.",
+   true
+  ],
+  [
+   "worded",
+   "Elena didn't renew her library card.",
+   true
+  ],
+  [
+   "worded",
+   "The orchestra played no concert in Lisbon.",
+   true
+  ],
+  [
+   "worded",
+   "The goalkeeper did not reach the ball.",
+   true
+  ],
+  [
+   "worded",
+   "The witness said nothing about the missing keys.",
+   true
+  ],
+  [
+   "worded",
+   "The hospital has no children's ward.",
+   true
+  ],
+  [
+   "worded",
+   "No solicitor opened the envelope.",
+   true
+  ],
+  [
+   "worded",
+   "The heating wasn't working in January.",
+   true
+  ],
+  [
+   "worded",
+   "The climbers never reached the final ridge.",
+   true
+  ],
+  [
+   "plain",
+   "The jury released a statement after lunch.",
+   false
+  ],
+  [
+   "plain",
+   "Our neighbour watered the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "plain",
+   "The ferry left the harbour at six.",
+   false
+  ],
+  [
+   "plain",
+   "The union marched through the capital.",
+   false
+  ],
+  [
+   "plain",
+   "Elena renewed her library card.",
+   false
+  ],
+  [
+   "plain",
+   "The orchestra played a concert in Lisbon.",
+   false
+  ],
+  [
+   "plain",
+   "The goalkeeper reached the ball easily.",
+   false
+  ],
+  [
+   "plain",
+   "The witness mentioned the missing keys.",
+   false
+  ],
+  [
+   "plain",
+   "The bridge is almost finished.",
+   false
+  ],
+  [
+   "plain",
+   "The council approved the proposal for a new swimming pool.",
+   false
+  ],
+  [
+   "plain",
+   "The hospital has a children's ward.",
+   false
+  ],
+  [
+   "plain",
+   "A thick envelope arrived at the solicitor's office.",
+   false
+  ],
+  [
+   "plain",
+   "The heating started working in the middle of January.",
+   false
+  ],
+  [
+   "plain",
+   "The climbers rested before the final ridge.",
+   false
+  ],
+  [
+   "plain",
+   "The minister admitted meeting the contractor in May.",
+   false
+  ],
+  [
+   "plain",
+   "The shop is open on public holidays.",
+   false
+  ],
+  [
+   "plain",
+   "The surgeon operated on nine patients that day.",
+   false
+  ],
+  [
+   "plain",
+   "The lake thawed in April.",
+   false
+  ],
+  [
+   "plain",
+   "The students planted forty trees.",
+   false
+  ],
+  [
+   "plain",
+   "The farmer ploughed the field quickly.",
+   false
+  ]
+ ],
+ "reader, ours": [
+  [
+   "carried",
+   "The jury declined to release a statement after lunch.",
+   false
+  ],
+  [
+   "carried",
+   "Our neighbour forgot to water the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "carried",
+   "The ferry was prevented from leaving the harbour.",
+   false
+  ],
+  [
+   "carried",
+   "The union abandoned its plan to march through the capital.",
+   false
+  ],
+  [
+   "carried",
+   "Elena neglected to renew her library card.",
+   false
+  ],
+  [
+   "carried",
+   "The orchestra cancelled its concert in Lisbon.",
+   false
+  ],
+  [
+   "carried",
+   "The goalkeeper was too slow to reach the ball.",
+   false
+  ],
+  [
+   "carried",
+   "The witness avoided mentioning the missing keys.",
+   false
+  ],
+  [
+   "carried",
+   "The bridge is far from finished.",
+   false
+  ],
+  [
+   "carried",
+   "The council rejected the proposal for a new swimming pool.",
+   false
+  ],
+  [
+   "carried",
+   "The hospital lacks a children's ward.",
+   false
+  ],
+  [
+   "carried",
+   "The envelope arrived empty at the solicitor's office.",
+   false
+  ],
+  [
+   "carried",
+   "The heating stopped working in the middle of January.",
+   false
+  ],
+  [
+   "carried",
+   "The climbers gave up before the final ridge.",
+   false
+  ],
+  [
+   "carried",
+   "The minister denied meeting the contractor in May.",
+   false
+  ],
+  [
+   "carried",
+   "The shop is closed on public holidays.",
+   false
+  ],
+  [
+   "trap",
+   "None but the bravest sailors crossed the strait in winter.",
+   false
+  ],
+  [
+   "trap",
+   "The recipe calls for nothing more than flour and water, and she baked it at noon.",
+   true
+  ],
+  [
+   "trap",
+   "No doubt the postman delivered the parcel before eight.",
+   true
+  ],
+  [
+   "trap",
+   "The choir sang not once but three times at the wedding.",
+   true
+  ],
+  [
+   "trap",
+   "The farmer ploughed the field in no time.",
+   true
+  ],
+  [
+   "trap",
+   "The surgeon operated on no less than nine patients that day.",
+   true
+  ],
+  [
+   "trap",
+   "Not only did the girl win the race, she broke the record.",
+   true
+  ],
+  [
+   "trap",
+   "The lighthouse keeper lit the lamp, no matter how bad the weather was.",
+   true
+  ],
+  [
+   "trap",
+   "The actor could not help laughing during the scene.",
+   true
+  ],
+  [
+   "trap",
+   "It was not until April that the lake thawed.",
+   true
+  ],
+  [
+   "trap",
+   "Never one to waste time, Helga repaired the gate at dawn.",
+   true
+  ],
+  [
+   "trap",
+   "The judge accepted the plea, not without some regret.",
+   true
+  ],
+  [
+   "trap",
+   "The sculptor finished the statue, didn't he?",
+   true
+  ],
+  [
+   "trap",
+   "Nobody else but the gardener found the ring under the roses.",
+   false
+  ],
+  [
+   "trap",
+   "The students planted no fewer than forty trees.",
+   true
+  ],
+  [
+   "trap",
+   "No sooner had the plane landed than the passengers cheered.",
+   true
+  ],
+  [
+   "worded",
+   "The jury did not release a statement after lunch.",
+   true
+  ],
+  [
+   "worded",
+   "Nobody watered the tomatoes on Sunday.",
+   true
+  ],
+  [
+   "worded",
+   "The ferry never left the harbour.",
+   true
+  ],
+  [
+   "worded",
+   "None of the unions marched through the capital.",
+   true
+  ],
+  [
+   "worded",
+   "Elena didn't renew her library card.",
+   true
+  ],
+  [
+   "worded",
+   "The orchestra played no concert in Lisbon.",
+   true
+  ],
+  [
+   "worded",
+   "The goalkeeper did not reach the ball.",
+   true
+  ],
+  [
+   "worded",
+   "The witness said nothing about the missing keys.",
+   true
+  ],
+  [
+   "worded",
+   "The hospital has no children's ward.",
+   true
+  ],
+  [
+   "worded",
+   "No solicitor opened the envelope.",
+   true
+  ],
+  [
+   "worded",
+   "The heating wasn't working in January.",
+   true
+  ],
+  [
+   "worded",
+   "The climbers never reached the final ridge.",
+   true
+  ],
+  [
+   "plain",
+   "The jury released a statement after lunch.",
+   false
+  ],
+  [
+   "plain",
+   "Our neighbour watered the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "plain",
+   "The ferry left the harbour at six.",
+   false
+  ],
+  [
+   "plain",
+   "The union marched through the capital.",
+   false
+  ],
+  [
+   "plain",
+   "Elena renewed her library card.",
+   false
+  ],
+  [
+   "plain",
+   "The orchestra played a concert in Lisbon.",
+   false
+  ],
+  [
+   "plain",
+   "The goalkeeper reached the ball easily.",
+   false
+  ],
+  [
+   "plain",
+   "The witness mentioned the missing keys.",
+   false
+  ],
+  [
+   "plain",
+   "The bridge is almost finished.",
+   false
+  ],
+  [
+   "plain",
+   "The council approved the proposal for a new swimming pool.",
+   false
+  ],
+  [
+   "plain",
+   "The hospital has a children's ward.",
+   false
+  ],
+  [
+   "plain",
+   "A thick envelope arrived at the solicitor's office.",
+   false
+  ],
+  [
+   "plain",
+   "The heating started working in the middle of January.",
+   false
+  ],
+  [
+   "plain",
+   "The climbers rested before the final ridge.",
+   false
+  ],
+  [
+   "plain",
+   "The minister admitted meeting the contractor in May.",
+   false
+  ],
+  [
+   "plain",
+   "The shop is open on public holidays.",
+   false
+  ],
+  [
+   "plain",
+   "The surgeon operated on nine patients that day.",
+   false
+  ],
+  [
+   "plain",
+   "The lake thawed in April.",
+   false
+  ],
+  [
+   "plain",
+   "The students planted forty trees.",
+   false
+  ],
+  [
+   "plain",
+   "The farmer ploughed the field quickly.",
+   false
+  ]
+ ],
+ "reader, stanza": [
+  [
+   "carried",
+   "The jury declined to release a statement after lunch.",
+   false
+  ],
+  [
+   "carried",
+   "Our neighbour forgot to water the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "carried",
+   "The ferry was prevented from leaving the harbour.",
+   false
+  ],
+  [
+   "carried",
+   "The union abandoned its plan to march through the capital.",
+   false
+  ],
+  [
+   "carried",
+   "Elena neglected to renew her library card.",
+   false
+  ],
+  [
+   "carried",
+   "The orchestra cancelled its concert in Lisbon.",
+   false
+  ],
+  [
+   "carried",
+   "The goalkeeper was too slow to reach the ball.",
+   false
+  ],
+  [
+   "carried",
+   "The witness avoided mentioning the missing keys.",
+   false
+  ],
+  [
+   "carried",
+   "The bridge is far from finished.",
+   false
+  ],
+  [
+   "carried",
+   "The council rejected the proposal for a new swimming pool.",
+   false
+  ],
+  [
+   "carried",
+   "The hospital lacks a children's ward.",
+   false
+  ],
+  [
+   "carried",
+   "The envelope arrived empty at the solicitor's office.",
+   false
+  ],
+  [
+   "carried",
+   "The heating stopped working in the middle of January.",
+   false
+  ],
+  [
+   "carried",
+   "The climbers gave up before the final ridge.",
+   false
+  ],
+  [
+   "carried",
+   "The minister denied meeting the contractor in May.",
+   false
+  ],
+  [
+   "carried",
+   "The shop is closed on public holidays.",
+   false
+  ],
+  [
+   "trap",
+   "None but the bravest sailors crossed the strait in winter.",
+   true
+  ],
+  [
+   "trap",
+   "The recipe calls for nothing more than flour and water, and she baked it at noon.",
+   true
+  ],
+  [
+   "trap",
+   "No doubt the postman delivered the parcel before eight.",
+   true
+  ],
+  [
+   "trap",
+   "The choir sang not once but three times at the wedding.",
+   true
+  ],
+  [
+   "trap",
+   "The farmer ploughed the field in no time.",
+   true
+  ],
+  [
+   "trap",
+   "The surgeon operated on no less than nine patients that day.",
+   true
+  ],
+  [
+   "trap",
+   "Not only did the girl win the race, she broke the record.",
+   true
+  ],
+  [
+   "trap",
+   "The lighthouse keeper lit the lamp, no matter how bad the weather was.",
+   true
+  ],
+  [
+   "trap",
+   "The actor could not help laughing during the scene.",
+   true
+  ],
+  [
+   "trap",
+   "It was not until April that the lake thawed.",
+   true
+  ],
+  [
+   "trap",
+   "Never one to waste time, Helga repaired the gate at dawn.",
+   true
+  ],
+  [
+   "trap",
+   "The judge accepted the plea, not without some regret.",
+   true
+  ],
+  [
+   "trap",
+   "The sculptor finished the statue, didn't he?",
+   true
+  ],
+  [
+   "trap",
+   "Nobody else but the gardener found the ring under the roses.",
+   true
+  ],
+  [
+   "trap",
+   "The students planted no fewer than forty trees.",
+   true
+  ],
+  [
+   "trap",
+   "No sooner had the plane landed than the passengers cheered.",
+   true
+  ],
+  [
+   "worded",
+   "The jury did not release a statement after lunch.",
+   true
+  ],
+  [
+   "worded",
+   "Nobody watered the tomatoes on Sunday.",
+   true
+  ],
+  [
+   "worded",
+   "The ferry never left the harbour.",
+   true
+  ],
+  [
+   "worded",
+   "None of the unions marched through the capital.",
+   true
+  ],
+  [
+   "worded",
+   "Elena didn't renew her library card.",
+   true
+  ],
+  [
+   "worded",
+   "The orchestra played no concert in Lisbon.",
+   true
+  ],
+  [
+   "worded",
+   "The goalkeeper did not reach the ball.",
+   true
+  ],
+  [
+   "worded",
+   "The witness said nothing about the missing keys.",
+   true
+  ],
+  [
+   "worded",
+   "The hospital has no children's ward.",
+   true
+  ],
+  [
+   "worded",
+   "No solicitor opened the envelope.",
+   true
+  ],
+  [
+   "worded",
+   "The heating wasn't working in January.",
+   true
+  ],
+  [
+   "worded",
+   "The climbers never reached the final ridge.",
+   true
+  ],
+  [
+   "plain",
+   "The jury released a statement after lunch.",
+   false
+  ],
+  [
+   "plain",
+   "Our neighbour watered the tomatoes on Sunday.",
+   false
+  ],
+  [
+   "plain",
+   "The ferry left the harbour at six.",
+   false
+  ],
+  [
+   "plain",
+   "The union marched through the capital.",
+   false
+  ],
+  [
+   "plain",
+   "Elena renewed her library card.",
+   false
+  ],
+  [
+   "plain",
+   "The orchestra played a concert in Lisbon.",
+   false
+  ],
+  [
+   "plain",
+   "The goalkeeper reached the ball easily.",
+   false
+  ],
+  [
+   "plain",
+   "The witness mentioned the missing keys.",
+   false
+  ],
+  [
+   "plain",
+   "The bridge is almost finished.",
+   false
+  ],
+  [
+   "plain",
+   "The council approved the proposal for a new swimming pool.",
+   false
+  ],
+  [
+   "plain",
+   "The hospital has a children's ward.",
+   false
+  ],
+  [
+   "plain",
+   "A thick envelope arrived at the solicitor's office.",
+   false
+  ],
+  [
+   "plain",
+   "The heating started working in the middle of January.",
+   false
+  ],
+  [
+   "plain",
+   "The climbers rested before the final ridge.",
+   false
+  ],
+  [
+   "plain",
+   "The minister admitted meeting the contractor in May.",
+   false
+  ],
+  [
+   "plain",
+   "The shop is open on public holidays.",
+   false
+  ],
+  [
+   "plain",
+   "The surgeon operated on nine patients that day.",
+   false
+  ],
+  [
+   "plain",
+   "The lake thawed in April.",
+   false
+  ],
+  [
+   "plain",
+   "The students planted forty trees.",
+   false
+  ],
+  [
+   "plain",
+   "The farmer ploughed the field quickly.",
+   false
+  ]
+ ]
+}
