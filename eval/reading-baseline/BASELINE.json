@@ -25,7 +25,7 @@
   "tables/ud-saying-verbs.json": "41c34be82686e60f8e2457ce2e4452414e965bd5a82f93934c74c7b4d8c8b50c",
   "tables/cue-record.json": "fec31921d61d72fa9908cbbf6abdd8b288e8baad4863026a3cee47f99af7b60e",
   "tables/ud-attributors.json.gz": "579d7c86a4e783bcec3c694e87126249bff63ae8692b23d42e49dbec8e6f1162",
-  "reader/the-fold/pharos-gate.mjs": "3605bcce8afa637fb735924b2fc671fedc36b8af29c5811f7c1a7f7bd2b8ad45",
+  "reader/the-fold/pharos-gate.mjs": "1199da04157903e0cb6c7a2372648a65cc290dc436ac602aaca2ac0a0980e78c",
   "reader/the-fold/fold-door.mjs": "630b45c5b966d315b2ae1079ba5d6b6f6d6cf8c47c308af2eeaa246460c6c23d",
   "reader/the-fold/pharos-fold.mjs": "d0ed401f39b7199e2eb7989866e92d0556735393060461de071f59d230e9e704",
   "reader/the-fold/fold-coref.mjs": "686c79aafc4bba83050a4a72d83981281d9202c6b96a4b68181d8f4059b2f17b",
