@@ -144,3 +144,6 @@ files changed since the last record: reader/the-fold/read-core.mjs
 
 ## 2026-12-23: castNameParts review fixes (organs/cast-name-parts.js, read-core.mjs): the join works in raw offsets through toRaw, refuses a part another being owns, a join that would start mid-word, and a mention that crosses a sentence; the entry carries castNameParts.joined; a typed gap when castIdentity also ran. Opt-in, off by default: the frozen reader outputs are identical to main in every reading field (373 of 408 outputs byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder)
 files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-23: readFull gains an opt-in fill stage (organs/fill-form.js) and the gate gains weaveFills (pharos-gate.mjs, the one hashed file changed): a form's questions are answered by the read's own parse, cast and pronoun bindings, referent by referent; one entry per field (kind fill, cell provisional INS·Figure) and one work record go to the instance's pharos log. Off by default. Frozen reader outputs: identical to unmodified main in every reading field (373 of 408 byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder; none English)
+files changed since the last record: reader/the-fold/pharos-gate.mjs

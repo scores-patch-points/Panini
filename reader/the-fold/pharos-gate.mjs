@@ -152,6 +152,24 @@ export function weaveReferents({ text, referents, edges = [] }) {
   return batch.length + nLinks;
 }
 
+// THE FILLS OF A FORM, WOVEN (kind `fill`; opt-in stage readFull(text, { fill }), organs/fill-form.js): one entry per field, by the text's hash, the form and the field, in ONE bulk write after the read's own
+// record, and one record of the work done (`form.fill`). A fill is a link from a question to what the read says: its `referent` is the id of a being the read already wove (kind `being`, addr = the ref), so a later
+// surface finds the answer by the being, not by words or a span; a literal (a year, a number) carries its address (character and byte span) as what finds it. An empty field is written too, with its typed reason:
+// no silent empties. The cell is PROVISIONAL (INS·Figure, as a referent's): the owner or pharos chooses the fill's cell. Returns how many entries were woven.
+const FILL_CELL = "INS·Figure";
+export function weaveFills({ text, fills }) {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P || !fills?.fields?.length) return 0;
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
+  if (!P.entries(h).some((e) => e.kind === "kind" && e.addr === "kind:fill")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:fill", body: { name: "fill", cell: FILL_CELL } });
+  const doc = N.crypto.createHash("sha256").update(String(text ?? "")).digest("hex").slice(0, 16);
+  const batch = fills.fields.map((f) => ({ cell: FILL_CELL, kind: "fill", addr: `${doc}:${fills.form ?? "form"}:${f.id}`, body: {
+    form: fills.form ?? null, field: f.id, question: f.question, type: f.type, status: f.status, value: f.value ?? null, referent: f.referent ?? null, said: f.said ?? null,
+    reason: f.reason ?? null, detail: f.detail ?? null, about: f.about ?? [], evidence: f.evidence ?? null, source: "fill-form.js (eot-clauses.js over the read's own parse)" } }));
+  if (typeof P.weaveMany === "function") P.weaveMany(h, batch); else for (const x of batch) P.weave(h, x);
+  recordWork({ writer: "khora", what: "form.fill", body: { doc, form: fills.form ?? null, fields: fills.summary?.fields ?? batch.length, filled: fills.summary?.filled ?? null, gaps: fills.summary?.gaps ?? {} } });
+  return batch.length;
+}
+
 // THE LANGUAGE LOOP OF EVERY READ (2026-12-03, owner "Yes, wire it"; the-fold/language-loop.mjs). GROUND: the expectation the last read left in the log (kind `activation`, the channel Panini
 // reading/codec-activation.mjs declared, at the cell it declared). FIGURE and PATTERN: each word's surprisal and how far it moved the expectation. The read carries it as `languageLoop` (off
 // the wire), a sentence heard as another language than the one it was read as is the typed gap `language_not_as_read`, and the moved expectation is left for the next read. It switches no codec.
