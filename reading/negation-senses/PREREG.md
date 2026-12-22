@@ -55,3 +55,7 @@ The dictionary is now part of the method, so it is no key for it. E6 becomes F1 
 Smell, exploratory so far: it calls "Nobody but Priya solved it" denied. A fresh set tests what it smells, the word or the denial (FRESH-SMELL.json, committed before it is scored):
 - W1: on true denials with no denying word ("failed to", "refused"), smell calls at least 70% denied. W2: on traps (a denying word, nothing denied), it wrongly calls at least 50% denied. W3: on plain sentences, at most 10%.
   W1 without W2 would mean it smells denial; W2 without W1, only the word; both, a nominator that needs a veto.
+
+## Erratum 3 (2026-12-21, after W1 to W3, before this set was scored)
+The denials carried by meaning are mostly bad news, and the plain sentences were not. FRESH-GLOOM.json: 20 bad things that did happen, and 12 denials that are good news.
+- W4: smell (nomic) calls at most 25% of the bad things that happened denied, and at least 70% of the good-news denials. Otherwise what it smells may be gloom.
