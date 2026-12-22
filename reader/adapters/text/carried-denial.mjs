@@ -1,8 +1,8 @@
 // carried-denial.mjs — A DENIAL WITH NO DENYING WORD: "Smith declined to paint the mural". The reader marks nothing there, because no word of it is a negative one.
-// Smell nominates: one sentence, embedded by a frozen local model, on the denying side of a direction learned from pairs (tables/denial-direction.json). It decides nothing.
+// Smell nominates: the clause of the denying word alone (clauseOf), embedded by a frozen local model, on the denying side of a direction learned from pairs (tables/denial-direction.json). It decides nothing.
 // The dictionary decides: the verb over the one asked about has a definition that says "not" (a particle the codec marks as denying: never "out of nothing"). Which words deny is the codec's.
-// Measured (reading/negation-senses/RESULT.md, FRESH, 20 and 24 model-written English sentences): both together accept 11 denials and 0 events that happened. Smell alone 20 and 1; the dictionary alone 11 and 2.
-// TYPED GAPS: English only; one sentence at a time (in a passage the difference fades to nothing); "refused at first, and later did" is not told apart, so this only withholds support, never disputes.
+// Measured (reading/negation-senses/RESULT.md, FRESH-REAL, 220 labelled places the dictionary offers in real library text): it accepts 55 of 61 denials and 5 of 159 others. Given the whole sentence instead, 36 and 12.
+// TYPED GAPS: English only; denials the dictionary never offers are not counted above; "refused at first, and later did" is not told apart, so this only withholds support, never disputes.
 import fs from "node:fs"; import { pathToFileURL } from "node:url";
 const TABLE = new URL("../../../tables/denial-direction.json", import.meta.url), URL_ = () => (process.env.OLLAMA_URL ?? "http://127.0.0.1:11434").replace(/\/$/, "");
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
@@ -20,10 +20,18 @@ export function definesDenial({ lexicon, denies }) {
     for (const e of (lexicon?.get(l) ?? []).filter((x) => x.pos === pos)) for (const s of e.senses) if (String(s.gloss ?? "").toLowerCase().split(/[^\p{L}'’]+/u).some((w) => w && denies(w))) return `${l}: ${s.gloss}`; // regex-ok: the words of a definition
     return null; };
 }
+const APART = new Set(["advcl", "conj", "cc", "parataxis", "acl", "ccomp", "csubj", "appos", "discourse", "vocative", "punct", "list", "dislocated"]);
+/** clauseOf(text, rows, id) -> the words of the clause that word heads, in order, as a sentence of its own: other clauses, joined clauses and asides are left out */
+export function clauseOf(text, rows, id) {
+  const kept = new Set([id]); for (let more = true; more;) { more = false; for (const r of rows) if (!kept.has(r.id) && kept.has(r.head) && !APART.has(String(r.deprel).split(":")[0]) && !(r.deprel === "mark" && r.head === id)) { kept.add(r.id); more = true; } }
+  const w = rows.filter((r) => kept.has(r.id)).map((r) => (text.slice(r.start, r.end) === r.form ? { s: text.slice(r.start, r.end), a: r.start, b: r.end } : { s: r.form, a: -1, b: -2 })), said = w.map((x, i) => (i && !(x.a >= 0 && x.a === w[i - 1].b) ? " " : "") + x.s).join("");
+  return `${said.charAt(0).toUpperCase()}${said.slice(1)}.`;
+}
 /** carriedOver(rows, verb, defines) -> [{ over, subject, because }]: each place `verb` hangs (xcomp) under a word that denies it by definition, and whose deed is denied. A place with a denying word of its own is left to the reader */
 export function carriedOver(rows, verb, defines) {
   const neg = (id) => rows.some((r) => r.head === id && (String(r.feats).includes("Polarity=Neg") || String(r.feats).includes("PronType=Neg"))), out = [];
-  for (const r of rows) { if (String(r.lemma).toLowerCase() !== String(verb).toLowerCase() || r.deprel !== "xcomp") continue; const over = rows.find((x) => x.id === r.head); if (!over || neg(over.id) || neg(r.id)) continue;
-    const because = defines(over.lemma, over.upos), subject = rows.find((x) => x.head === over.id && x.deprel === "nsubj"); if (because && subject) out.push({ over: over.form, subject: subject.id, name: subject.form, because }); }
+  for (const r of rows) { if (String(r.lemma).toLowerCase() !== String(verb).toLowerCase() || r.deprel !== "xcomp" || r.upos !== "VERB") continue; // what is denied is a deed
+    const over = rows.find((x) => x.id === r.head); if (!over || neg(over.id) || neg(r.id)) continue;
+    const because = defines(over.lemma, over.upos), subject = rows.find((x) => x.head === over.id && x.deprel === "nsubj"); if (because && subject) out.push({ over: over.form, at: over.id, subject: subject.id, name: subject.form, because }); }
   return out;
 }

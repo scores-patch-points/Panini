@@ -23,7 +23,9 @@ export function framesOfRows(rows, { sentence = 0, offset = 0, saying = null } =
     // a clause held by this verb: the two relations that say so, and also a second predication with its own subject that the parser hung some other way
     // (dep, obj, csubj, a clause hung on the object). adverbial, coordinated and relative clauses are not reports.
     const own_ = (r) => kids(r.id).some((k) => ["nsubj", "csubj", "cop"].includes(base(k.deprel)));
-    const held = kids(v.id).flatMap((r) => (["ccomp", "parataxis"].includes(base(r.deprel)) ? [r] : ["dep", "obj", "csubj", "xcomp", "nsubj"].includes(base(r.deprel)) && own_(r) ? [r] : base(r.deprel) === "obj" ? kids(r.id).filter((k) => base(k.deprel) === "acl" && !String(k.deprel).includes("relcl") && own_(k)) : []));
+    const hung_ = kids(v.id).flatMap((r) => (["ccomp", "parataxis"].includes(base(r.deprel)) ? [r] : ["dep", "obj", "csubj", "xcomp", "nsubj"].includes(base(r.deprel)) && own_(r) ? [r] : base(r.deprel) === "obj" ? kids(r.id).filter((k) => base(k.deprel) === "acl" && !String(k.deprel).includes("relcl") && own_(k)) : []));
+    // a bare number or symbol with no subject is not a clause: a footnote mark "[2]" is hung as a complement (FLOOROBJ-ERRATUM.md)
+    const held = hung_.filter((r) => !(["NUM", "SYM", "PUNCT", "X"].includes(r.upos) && !own_(r)));
     const subj = kids(v.id).find((r) => ["nsubj", "csubj"].includes(base(r.deprel)));
     // "X, he said": the saying can hang under what was said, as parataxis, so the frame is then the lower verb and its content the head
     const hung = base(v.deprel) === "parataxis" && subj && ["VERB", "AUX"].includes(v.upos) ? rows.find((r) => r.id === v.head) : null;
