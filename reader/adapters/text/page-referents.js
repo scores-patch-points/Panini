@@ -26,9 +26,10 @@ const folded = (n) => n.map(foldToken);
 /** A SHORT NAME THAT FITS SEVERAL BEINGS ("Joyce" on a page with James, Nora and Lucia Joyce) is held open by the fold. A page uses the bare name for the one it is about: the being named most often by a longer name, and only
  *  if no other is named as often. A tie stays open. */
 export function settleOpenNames(B) {
-  const own = new Map(B.beings.map((b) => [b.ref, b])), to = new Map();
+  const own = new Map(B.beings.map((b) => [b.ref, b])), to = new Map(), F = new Map(B.beings.map((b) => [b, b.names.map(folded)])), byWord = new Map();
+  for (const b of B.beings) for (const w of new Set(F.get(b).flat())) (byWord.get(w) ?? byWord.set(w, []).get(w)).push(b);
   for (const b of B.beings) {
-    const holders = B.beings.filter((x) => x !== b && b.names.every((n) => x.names.some((m) => inside(folded(n), folded(m))))).sort((x, y) => y.spans.length - x.spans.length);
+    const mine = F.get(b), holders = (byWord.get(mine[0]?.[0]) ?? []).filter((x) => x !== b && mine.every((n) => F.get(x).some((m) => inside(n, m)))).sort((x, y) => y.spans.length - x.spans.length);
     if (holders.length > 1 && holders[0].spans.length > holders[1].spans.length) to.set(b.ref, holders[0].ref);
   }
   const root = (r) => { const seen = new Set(); while (to.has(r) && !seen.has(r)) { seen.add(r); r = to.get(r); } return r; };
@@ -80,12 +81,12 @@ export function readPage(text, { rowsOf, items = null } = {}) {
   return { ...r, beings, body: f.body ?? null, gap: f.gap ?? null, refAt };
 }
 
-/** who on this page goes by the asked name: the being with that very name; else the one most named whose longer name holds it; else the beings whose shorter names are parts of it, when nothing here has the whole */
+/** who on this page goes by the asked name: the being with that very name; else those whose longer names hold a whole name, or the one most named that holds a single word; else the beings whose shorter names are parts of it, when nothing here has the whole */
 export function askedOn(page, words, also = null) {
   if (also) return page.beings.filter((b) => b.names.some((n) => also.some((m) => same(folded(n), m)))).map((b) => b.ref);
   const q = folded(words), has = (p) => page.beings.filter((b) => b.names.some((n) => p(folded(n)))).sort((a, b) => b.spans.length - a.spans.length);
   const whole = has((n) => same(n, q)); if (whole.length) return [whole[0].ref];
-  const longer = has((n) => inside(q, n)); if (longer.length) return longer.length === 1 || longer[0].spans.length > longer[1].spans.length ? [longer[0].ref] : [];
+  const longer = has((n) => inside(q, n)); if (longer.length) return q.length > 1 ? longer.map((b) => b.ref) : longer.length === 1 || longer[0].spans.length > longer[1].spans.length ? [longer[0].ref] : [];
   return has((n) => inside(n, q)).map((b) => b.ref);
 }
 /** the whole names (two words or more) a page DECLARED to be the asked one's: never a name joined only because it is longer or shorter */
