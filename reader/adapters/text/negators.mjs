@@ -33,7 +33,8 @@ export function closedWords({ codec = null, lexicon = null } = {}) {
     // two adverbs that are one word of their own ("no longer": the dictionary has it, and says it denies)
     together: (a, b) => opens(words(gloss(`${a.form} ${b.form}`, "ADV"))[0]),
     // a noun is asked only about its use as a pronoun, and only where nothing determines it ("None of the players", never "a none")
-    denies: (r, rows) => (["PRON", "DET"].includes(r.upos) || (r.upos === "NOUN" && !rows.some((k) => k.head === r.id && dep(k) === "det"))) && opens(words(gloss(r.lemma, r.upos))[0]),
+    // a word with no pronoun or determiner entry has no such definition: not looked up
+    denies: (r, rows) => !(lexicon?.closed && !lexicon.closed.has(String(r.lemma).toLowerCase())) && (["PRON", "DET"].includes(r.upos) || (r.upos === "NOUN" && !rows.some((k) => k.head === r.id && dep(k) === "det"))) && opens(words(gloss(r.lemma, r.upos))[0]),
     // person | thing: the two kinds a pronoun's definition names; anything else is not said
     // "no one" is an entry of its own
     rangeOf: (r, before = null) => { const w = words((before && gloss(`${before.form} ${r.form}`, r.upos)) || gloss(r.lemma, r.upos)); return w.some((x) => x === "person" || x === "people") ? "person" : w.includes("thing") ? "thing" : null; },

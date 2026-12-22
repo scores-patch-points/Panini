@@ -80,3 +80,13 @@ FRESH-OWN.json (written before scoring): 20 denied over, 24 not, other verbs and
 - Z1: both together accept at least 50% of the 20 (lower than Y1: the rule is stricter). Z2: at most 1 of the 24.
 - Z3: the dictionary alone is wrong on at most 25% of the 24. Otherwise it is no veto, whatever the two do together.
 All three, or it is not wired.
+
+## Erratum 7 (2026-12-21): smell the clause, not the sentence; and on real sentences
+On Elinor's kept pages the rule of erratum 6 was right in 5 of the 13 places it accepted: smell judged long sentences by a denial elsewhere in them.
+New: smell is given only the clause of the denying word (`clauseOf`: its subtree without other clauses, joined clauses and asides), and the asked word must be a verb.
+DEV (those pages; 116 places the dictionary offers, labelled without seeing smell's verdict by the model that wrote the rule: 12 denied, 102 not, 2 unclear): sentence 5 of 12 and 8 of 102; clause 11 of 12 and 7 of 102.
+FRESH-REAL.json: places the dictionary offers in library text, drawn by a seeded shuffle, 150 from Wikipedia and 80 from first-person books, labelled before smell is run and committed before scoring. "Denied" = the text says the asked deed was not done, or could or would not be. Unclear ones are marked null and left out. Read once.
+- R1: of the places accepted by the clause, at least 70% are denied. R2: at least 60% of the denied are accepted.
+- R3: the clause is right more often than the whole sentence among accepted, and accepts no fewer of the denied.
+R1 and R3 must pass, or the clause is not wired. If R1 fails for both, the owner is told the lesson does not hold on real text.
+It does not measure denials the dictionary never offers.
