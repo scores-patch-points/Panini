@@ -131,8 +131,9 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
       p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows ?? (settle ? settle(g.rowsOf(t)) : undefined)), model: g.parser?.file ?? null };
       p.denials = { gap: `where a denial lands is settled for English only; the rows of ${stem} are as its parser left them` };
       if (stem === "eng") {
-        const { denyingRows, closedWords } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), { PACKS } = await import("./adapters/text/grammar-packs.js");
+        const { denyingRows, closedWords } = await import("./adapters/text/negators.mjs"), { definesDenial } = await import("./adapters/text/carried-denial.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), { PACKS } = await import("./adapters/text/grammar-packs.js");
         const lexicon = await readyLexicon("en"), words = closedWords({ codec: g, lexicon });
+        p.definesDenial = definesDenial({ lexicon, denies: (w) => !!g.negatorMark?.(w, "PART") && !g.negatorMark(w, "DET") });
         settle = (rows) => denyingRows(rows, { codec: g, words, helped: PACKS.en.helped });
         p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon?.giver ?? { gap: lexiconGap() ?? "no dictionary on this machine" } };
       }

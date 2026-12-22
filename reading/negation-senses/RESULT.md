@@ -44,3 +44,18 @@ Not measured. In the suite a denial is heard as a cut from the source that says 
 
 ## Found on the way
 The GUM codec reads "hasn't" and "mustn't" as one unknown word, and the denial is lost (14 of 16 contractions; the main English codec 16 of 16). Elinor had been given that codec on her branch; she has the main one now. Her behaviour check held at 97 of 97 with the fault in place, so it does not cover this; a test now does.
+
+## Wired: smell nominates, the dictionary decides (errata 4 to 6)
+"Smith declined to paint the mural" has no denying word, so the reader took it as a line about Smith painting. English only, model-written sentences, each set FRESH when first read.
+
+| set | rule for the dictionary | smell alone | dictionary alone | both |
+|---|---|---|---|---|
+| FRESH-CARRIED, 24 and 24 | the first, two steps | 18 and 0 | 16 and 9 | 14 and 0 |
+| FRESH-OVER, 20 and 24 | every sense, words followed | 20 and 0 | 17 and 17 | 17 and 0 |
+| the same, REUSED | the word's own definition | 20 and 0 | 13 and 4 | 13 and 0 |
+| FRESH-OWN, 20 and 24 | the word's own definition | 20 and 1 | 11 and 2 | 11 and 0 |
+
+(First number: denials accepted. Second: events that happened, wrongly accepted.)
+Erratum 5 passed its marks only because smell carried it: that dictionary rule said "denies" of agree, begin and try. Under erratum 6 each stops what the other lets through: smell lets "dared to climb" by, the dictionary "rushed to operate" and "stopped to photograph". Z1 to Z3 pass.
+It misses 9 of 20: neglected, hesitated, unwilling, powerless, gave up, omitted and others, whose definitions deny without the word "not".
+It is wired as a proposal (`spoke.carried`, `panini.denial_proposed`). It withholds support and disputes nothing: "refused at first, and later painted it" is not told apart. No sentence from a real page has been scored.
