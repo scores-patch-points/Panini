@@ -76,3 +76,5 @@ Places the dictionary offers in real text, labelled before smell was run by the 
 R1 (55 of 60 accepted are denials, 92%), R2 (55 of 61, 90%) and R3 pass. 10 unclear places were left out ("difficult to", "reluctant to", "unlikely to"). The clause is what is wired.
 Still wrong: "stood opposed to", "almost failed to", "only briefly able to". Found on the way: after a letter with a separate accent the word positions slip ("refu ed"); the words themselves are used then (changed after scoring).
 Not measured: denials the dictionary never offers (neglected, unwilling and others), so this is not the share of all denials caught.
+
+FRESH-REAL.json and runs/real.txt are kept local because they hold library text; draw-real.mjs redraws the sentences.
