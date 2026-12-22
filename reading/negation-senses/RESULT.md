@@ -58,4 +58,9 @@ The GUM codec reads "hasn't" and "mustn't" as one unknown word, and the denial i
 (First number: denials accepted. Second: events that happened, wrongly accepted.)
 Erratum 5 passed its marks only because smell carried it: that dictionary rule said "denies" of agree, begin and try. Under erratum 6 each stops what the other lets through: smell lets "dared to climb" by, the dictionary "rushed to operate" and "stopped to photograph". Z1 to Z3 pass.
 It misses 9 of 20: neglected, hesitated, unwilling, powerless, gave up, omitted and others, whose definitions deny without the word "not".
-It is wired as a proposal (`spoke.carried`, `panini.denial_proposed`). It withholds support and disputes nothing: "refused at first, and later painted it" is not told apart. No sentence from a real page has been scored.
+It is wired as a proposal (`spoke.carried`, `panini.denial_proposed`). It withholds support and disputes nothing: "refused at first, and later painted it" is not told apart. 
+
+### On real pages it is much weaker (EXPLORATORY, no mark set beforehand, judged by the model that wrote the rule)
+Every sentence of the web pages Elinor had kept (11,131), every verb hanging under another: the dictionary offers 116 places, smell keeps 13, and 5 of the 13 are denials (failed to, 3; unable to, 2).
+The 8 wrong: wanted or want to (3), "Skip to main content" (2), able to, allowed to be, keep informed. Two causes: smell judges the whole sentence, and a long one can hold a denial of something else; and the dictionary finds a "not" in some sense of want, able and keep.
+So the 0 of 24 above is a number about short, single-minded sentences. What a mistake costs: one weak mention is not counted, and the log says so. Next: smell the clause and not the sentence, with real sentences as the fresh set.
