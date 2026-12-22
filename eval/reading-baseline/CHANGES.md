@@ -109,3 +109,6 @@ files changed since the last record: reader/organs/givers.js
 
 ## 2026-12-22: wiktionary-pack.js, negators.mjs: the closed-forms table says which words can be a denying word at all, so the dictionary is opened 12 times and not 125 on 70 sentences; karaka-total.mjs exports isTimeNoun, no change in it. No row changes: 135 sentences incl. 14 denials byte-identical to 052c528 (sha 90364d6bae2bd50b). The hunt (organs/void-hunt.js) reads rows and writes none.
 files changed since the last record: reader/adapters/text/karaka-total.mjs, reader/adapters/text/negators.mjs, reader/adapters/text/wiktionary-pack.js
+
+## 2026-12-22: english-parser.js: a word that is also the name of an object's own property (constructor) no longer crashes the parser; rows of 135 sentences unchanged
+files changed since the last record: (none)
