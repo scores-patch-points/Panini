@@ -11,7 +11,7 @@
 // The tagger and lemma lexicon are english-parser.js's own (its tagger features carry no language-specific rule).
 // Declared, not measured: the exploration probability 0.9 after the first iteration and the 4 jackknife folds (Goldberg & Nivre's values).
 import { applyPlace, misread } from "./feature-place.js";
-import { Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
+import { CLOSED_UPOS, Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
 
 export const UD_PARSER_SCHEMA = "UDParser@1";
 export { tokenize };
@@ -407,15 +407,19 @@ export function tagWithMargins(tagger, forms, lex = null, cl = null, allowed = n
   }
   return { tags, margins, runnerUp };
 }
-export function tagWith(tagger, forms, lex = null, cl = null) {
+/** tagWith(tagger, forms, lex, cl, attested) — `attested` is the model's own lemma lexicon. With it, a closed-class tag (english-parser.js CLOSED_UPOS: UD's own list) is given only to a form the treebank has with that
+ *  tag, and the best class that is allowed is taken instead: “Alexander” was a preposition and “Luther” a conjunction. eval/closed-class/ has the measure. Without it, the tagger alone. */
+export function tagWith(tagger, forms, lex = null, cl = null, attested = null) {
+  const closed = attested ? CLOSED_UPOS.map((c) => tagger.classes.indexOf(c)).filter((c) => c >= 0) : [], barred = (b, form) => closed.includes(b) && !Object.hasOwn(attested.form, `${form.toLowerCase()}|${tagger.classes[b]}`);
+  const open = (form) => { const v = new Array(tagger.n).fill(true); for (const c of closed) if (barred(c, form)) v[c] = false; return v; };
   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
   let prev = "<s>", prev2 = "<s2>"; const out = [];
   // a loaded tagger reads its feature index (featureIndex above): the same entries, sums and argmax as tagger.best
   const ix = tagger.fx ?? null, hits = [], sink = ix ? indexSink(ix, hits) : null;
   for (let i = 0; i < forms.length; i++) {
     let b;
-    if (ix) { hits.length = 0; tagFeats(i, forms, L, prev, prev2, lex, cl, sink); b = bestOf(ix, hits, null); }
-    else b = tagger.best(tagFeats(i, forms, L, prev, prev2, lex, cl));
+    if (ix) { hits.length = 0; tagFeats(i, forms, L, prev, prev2, lex, cl, sink); b = bestOf(ix, hits, null); if (barred(b, forms[i])) b = bestOf(ix, hits, open(forms[i])); }
+    else { const f = tagFeats(i, forms, L, prev, prev2, lex, cl); b = tagger.best(f); if (barred(b, forms[i])) b = tagger.best(f, open(forms[i])); }
     const t = tagger.classes[b]; out.push(t); prev2 = prev; prev = t;
   }
   return out;
