@@ -351,11 +351,13 @@ export function readWith(text, { address = null, category = null, language = nul
   const str = String(text ?? "");
   const bytes = utf8Length(str);
   const gaps = [];
-  const heard = language ? null : languageContextFor(str, {});
+  const composed = language ? null : arguments[1]?.composed ?? null;
+  const heard = language ? null : composed ? { language: composed.primary } : languageContextFor(str, {});
   const stem = (language ? stemOf(language) : null) ?? (heard?.language ? stemOf(heard.language) ?? heard.language : null) ?? "eng";
   // `declension` may be a function of the language stem (the canonical read passes one: adapters/text/declension-shipped.js); null/false for a stem it has no prior for, and then nothing below changes
   if (typeof declension === "function") declension = declension(stem) ?? null;
   const languageRead = { declared: language ?? null, stem, autonym: autonymOf(stem), source: language ? (stemOf(language) ? "declared" : "declared-unknown") : heard?.language ? "heard" : "default" };
+  if (composed) { languageRead.composed = { roots: composed.roots, mixture: composed.mixture }; if (composed.roots.length > 1) gaps.push({ gap: "one_stem_for_names", detail: `sentences are parsed by ${composed.roots.join(" + ")}; names, pronouns and the cast are read with ${stem} only` }); }
   if (language && !stemOf(language)) gaps.push({ gap: "unknown_language", detail: `no prior stem is filed for ${language}: read with the ${stem} priors` });
   if (!language && !heard?.language) gaps.push({ gap: "language_default", detail: "no language was declared or heard: read as English, the repo's default" });
   const pr = priors ?? priorsFor(stem);
@@ -376,7 +378,11 @@ export function readWith(text, { address = null, category = null, language = nul
         const rows = (parsedRows && codec === rowsOf ? parsedRows[order]?.rows : null) ?? codec(s.text);
         if (!Array.isArray(rows) || !rows.length || rows.every((r) => r.deprel === "_")) { none(`sentence ${order}: no parse`); return; }
         const lines = rows.map((r) => [r.id, r.form, r.lemma, r.upos, "_", r.feats || "_", r.head ?? 0, r.deprel, "_", "_"].join("\t"));
-        out.push({ ...toEot({ tokens: rows, sentId: `${address ?? "read"}.${order}`, text: s.text, lines }, { language: stem, source: address }), order, offset: s.offset });
+        const sentId = `${address ?? "read"}.${order}`, record = { ...toEot({ tokens: rows, sentId, text: s.text, lines }, { language: rows.language ?? stem, source: address }), order, offset: s.offset, ...(rows.language ? { codec: rows.language } : {}) };
+        // the rival readings ride beside the guess, off the wire; pharos-gate writes them all to the log
+        if (rows.readings) Object.defineProperty(record, "readings", { enumerable: false, value: rows.readings.map((x) => ({ codec: x.codec, weight: x.weight, own: x.own, guess: x.guess,
+          arcs: x.rows.map((r) => ({ form: r.form, upos: r.upos, head: r.head ?? 0, deprel: r.deprel, karaka: r.karaka ?? null })) })) });
+        out.push(record);
       } catch (e) { none(`sentence ${order}: ${String(e?.message ?? e).slice(0, 80)}`); }
     });
     return out;
