@@ -1,0 +1,5 @@
+// over.mjs <set.json> : the wired rule, through the organ itself (PREREG.md erratum 5)
+import fs from "node:fs"; import { rowsOfFor } from "../../reader/reading.js"; import { carriedOver, denialSmell } from "../../reader/adapters/text/carried-denial.mjs";
+const F = JSON.parse(fs.readFileSync(process.argv[2], "utf8")).items, p = await rowsOfFor("eng", { reader: "ours" }), S = await denialSmell(), smelt = await S.of(F.map((f) => f[1])), over = F.map((f) => carriedOver(p.rowsOf(f[1]), f[2], p.definesDenial));
+for (const k of new Set(F.map((f) => f[0]))) { const i = F.map((_, j) => j).filter((j) => F[j][0] === k); console.log(`${k} of ${i.length}: smelt ${i.filter((j) => smelt[j]).length}, dictionary ${i.filter((j) => over[j].length).length}, both ${i.filter((j) => smelt[j] && over[j].length).length}`); }
+F.forEach((f, j) => { if (f[0] === "not" ? smelt[j] || over[j].length : !(smelt[j] && over[j].length)) console.log(` ${f[0]} ${smelt[j] ? "S" : "-"}${over[j].length ? "D" : "-"} ${f[1].slice(0, 95)} ${over[j][0]?.because.slice(0, 80) ?? ""}`); }); process.exit(0);

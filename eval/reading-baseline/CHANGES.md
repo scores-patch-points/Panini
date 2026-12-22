@@ -97,3 +97,6 @@ files changed since the last record: reader/adapters/text/grammar-packs.js
 
 ## 2026-12-22: reading.js: which words deny and where a denial lands is settled in rowsOfFor for English, for every parser; the story chain reads through it; spoke.mjs writes readings to an instance's hub. Negation gold (80, REUSED) through the front door: Stanza 66 to 73, own 65 to 69, none lost. Other languages' rows unchanged. The filed givers score is unchanged (247 reported, 352 own, of 404 each). Five files added to the guard
 files changed since the last record: reader/reading.js, reader/adapters/text/negators.mjs, reader/adapters/text/verb-forms.mjs, reader/adapters/text/wiktionary-pack.js, scripts/rows-from.mjs, reader/spoke.mjs
+
+## 2026-12-22: a denial with no denying word is proposed on the hub (carried-denial.mjs, spoke.mjs carried): smell nominates, the dictionary's own definition decides (FRESH-OWN 11 of 20 and 0 of 24). reading.js only hands out the dictionary's judge; no row changes
+files changed since the last record: reader/reading.js, reader/adapters/text/carried-denial.mjs, tables/denial-direction.json, reader/spoke.mjs
