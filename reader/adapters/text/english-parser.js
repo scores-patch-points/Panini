@@ -471,7 +471,7 @@ export function priorLemma(model, form, upos) {
   const forms = model?.morphology?.forms; if (!forms) return null;
   const lf = String(form).toLowerCase();
   if (model.lexicon.form[`${lf}|${upos}`]) return null;
-  return (forms[lf] ?? []).find((l) => l !== lf && model.lexicon.form[`${l}|${upos}`]) ?? null;
+  return ((Object.hasOwn(forms, lf) ? forms[lf] : null) ?? []).find((l) => l !== lf && model.lexicon.form[`${l}|${upos}`]) ?? null;
 }
 export function irregularVerbLemma(model, form) {
   const forms = model?.morphology?.forms;
@@ -481,7 +481,7 @@ export function irregularVerbLemma(model, form) {
   // The lemma must be attested as a VERB and NOT as ADJ/ADV, so "closest" (UniMorph: close, which EWT also attests as ADJ and ADV)
   // stays an adjective, while "sink" (VERB, NOUN) takes "sank". The lexicon is attestation, not counts, so this is a presence test.
   const verbal = (l) => model.lexicon.form[`${l}|VERB`] && !model.lexicon.form[`${l}|ADJ`] && !model.lexicon.form[`${l}|ADV`];
-  return (forms[lf] ?? []).find((l) => l !== lf && verbal(l)) ?? null;
+  return ((Object.hasOwn(forms, lf) ? forms[lf] : null) ?? []).find((l) => l !== lf && verbal(l)) ?? null;
 }
 export function tagSentenceAttested(tagger, words, lexicon, { closed = CLOSED_UPOS, irregular = null } = {}) {
   const context = ["-START-", "-START2-", ...words.map(normalize), "-END-", "-END2-"];

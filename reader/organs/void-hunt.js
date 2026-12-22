@@ -43,24 +43,49 @@ const OPEN_ROLES = Object.freeze({ person: ["kartṛ", "karman", "sampradāna", 
 // grammatical function with the voice taken out: who does and who is done to, however the sentence is built (“A directed B” and “B was directed by A”)
 const featOf = (r, k) => String(r?.feats ?? "").split("|").map((x) => x.split("=")).find((p) => p[0] === k)?.[1] ?? null;
 const verbAbove = (rows, node) => { const byId = new Map(rows.map((r) => [r.id, r])); let c = byId.get(node.head), n = 0; while (c && n++ < 40) { if (c.upos === "VERB") return c; c = byId.get(c.head); } return null; };
-const passiveVerb = (rows, vb) => rows.some((r) => r.deprel === "aux:pass" && r.head === vb.id) || (featOf(vb, "VerbForm") === "Part" && rows.some((r) => ["cop", "aux", "aux:pass"].includes(r.deprel) && lem(r) === "be" && (r.head === vb.id || r.head === vb.head)));   // “Where was X born?” hangs its “was” on the adverb
+const passiveVerb = (rows, vb) => rows.some((r) => r.deprel === "aux:pass" && r.head === vb.id) || ((featOf(vb, "VerbForm") === "Part" || featOf(vb, "Tense") === "Past") && rows.some((r) => ["cop", "aux", "aux:pass"].includes(r.deprel) && lem(r) === "be" && (r.head === vb.id || r.head === vb.head)));   // “Where was X born?” hangs its “was” on the adverb; and “was … killed” is passive whether the reader called “killed” a participle or a past tense: English has no “be” before a plain past
 export const functionOf = (rows, r) => { const vb = verbAbove(rows, r); if (!vb) return null; if (r.deprel === "obl:agent") return "agent"; if (r.deprel === "obj") return "patient"; if (r.deprel === "iobj") return "recipient"; if (r.deprel === "nsubj" || r.deprel === "nsubj:pass") return r.deprel === "nsubj:pass" || passiveVerb(rows, vb) ? "patient" : "agent"; return null; };
 /** lower-case particles inside a name (“Leonardo da Vinci”), from name-spans.js */
 export const NAME_PARTICLES = Object.freeze([...PARTICLES]);
 const bridge = (rows, r) => NAME_PARTICLES.includes(low(r.form)) && r.upos !== "PROPN" && rows.find((x) => x.id === r.id - 1)?.upos === "PROPN" && rows.find((x) => x.id === r.id + 1)?.upos === "PROPN";
 /** nouns that say what kind of place a name is (“the city of Stagira”, “the village of Röcken”): a closed class of the English grammar of places */
 export const SETTLEMENT_NOUNS = Object.freeze(["city", "town", "village", "hamlet", "port", "island", "region", "province", "county", "district", "borough", "capital", "state", "kingdom"]);
-export const PLACE_CASE = Object.freeze(["in", "at", "near", "on", "from", "outside", "inside", "into", "around", "within"]);
-const runsOf = (rows, ok) => { const out = []; let cur = []; for (const r of rows) { if ((ok(r) || (cur.length && ok(cur.at(-1)) && bridge(rows, r))) && (!cur.length || r.id === cur.at(-1).id + 1)) cur.push(r); else { if (cur.length) out.push(cur); cur = ok(r) ? [r] : []; } } if (cur.length) out.push(cur); return out; };
+export const PLACE_CASE = Object.freeze(["in", "at", "near", "on", "from", "outside", "inside", "into", "around", "within", "off"]);
+/** of those, the ones that say a thing is NOT in the place but by it: “born near Vinh” is not born in Vinh */
+export const BESIDE_CASE = Object.freeze(["near", "outside", "around", "off"]);
+/** “the Valley of the Kings”, “the Palace of Westminster”: a capitalised noun inside a sentence, “of” (and “the”), and a capitalised word are one name -> the ids of its words. Not “the Kingdom of Prussia” or “the city of Delft”: there the noun says what kind of place the name is (SETTLEMENT_NOUNS); nor “the Dakahlia Governorate of Egypt”, a name already, and in Egypt; nor “the Ides of March” */
+const ofNames = (rows, isTime = null) => { const ids = new Set(), cap = (r) => !!r && ["PROPN", "NOUN"].includes(r.upos) && isUpper([...String(r.form)][0]); rows.forEach((h, i) => { if (i === 0 || !cap(h) || SETTLEMENT_NOUNS.includes(lem(h)) || low(rows[i + 1]?.form) !== "of" || cap(rows[i - 1])) return; let k = i + 2; if (rows[k]?.form === "the") k++; if (!cap(rows[k]) || isTime?.(rows[k])) return; for (let j = i; j <= k; j++) ids.add(rows[j].id); }); return ids; };
+const runsOf = (rows, ok, { of = true } = {}) => { const out = []; let cur = []; for (const r of rows) { if ((ok(r) || (cur.length && ok(cur.at(-1)) && bridge(rows, r) && (of || low(r.form) !== "of"))) && (!cur.length || r.id === cur.at(-1).id + 1)) cur.push(r); else { if (cur.length) out.push(cur); cur = ok(r) ? [r] : []; } } if (cur.length) out.push(cur); return out; };
 // the extraction runs a link's display text into its target (“Dante AlighieriDante”): a word whose tail, from a capital after a lower-case letter, repeats an earlier word of the same name is that repeat and nothing else (“DiCaprio” has no such earlier word)
 const defused = (w, before) => { const c = [...w]; for (let i = 1; i < c.length; i++) if (c[i - 1] !== c[i - 1].toUpperCase() && c[i] !== c[i].toLowerCase() && before.includes(c.slice(i).join(""))) return c.slice(0, i).join(""); return w; };
 const defusedName = (t) => String(t).split(" ").map((w, i, all) => defused(w, all.slice(0, i))).join(" ");
-const textOf = (run) => run.map((r) => r.form).join(" ");
+const textOf = (run) => run.map((r) => r.form).join(" ").split(" 's ").join("'s ").split(" ’s ").join("’s ");
+
+/** readNamed(text, name, read) -> rows. A name of several words can break the reading of what stands round it (“Where did Sitting Bull die?”, “Peter the Great”): the same reader reads the line with one plain surname in its place, and the name's own words are put back as one name. Nothing is read twice in two ways: this IS the reading */
+const STAND_IN = "Smith";
+export function readNamed(text, name, read) {
+  const t = String(text), letter = (c) => !!c && c.toLowerCase() !== c.toUpperCase(); if (!name.includes(" ") || t.includes(STAND_IN)) return read(t);
+  let at = 0, out = "", hit = false; for (;;) { const i = t.indexOf(name, at); if (i < 0) break; const whole = !letter(t[i - 1]) && !letter(t[i + name.length]); out += t.slice(at, i) + (whole ? STAND_IN : name); hit ||= whole; at = i + name.length; } if (!hit) return read(t);
+  const rows = read(out + t.slice(at)), words = name.split(" "); if (!rows?.length) return rows; const idOf = new Map(); let n = 0; for (const r of rows) { idOf.set(r.id, n + 1); n += r.form === STAND_IN ? words.length : 1; }
+  return rows.flatMap((r) => { const id = idOf.get(r.id), head = r.head ? idOf.get(r.head) ?? r.head : r.head; return r.form !== STAND_IN ? [{ ...r, id, head }] : words.map((w, k) => ({ ...r, id: id + k, form: w, lemma: w, upos: "PROPN", ...(k ? { head: id, deprel: "flat" } : { head }) })); });
+}
+/** questionRows(text, read) -> the rows of a “where” question, its one name read as one name, and its last word as the verb it is in “Smith was …” (“shot” is a noun to the reader in “Where was Smith shot?”). Any other question as the reader reads it */
+export function questionRows(text, read) {
+  const words = String(text).trim().split("?").join("").split(" ").filter(Boolean), up = (w) => !!w && isUpper([...w][0]); if (low(words[0]) !== "where" || words.length < 4) return read(text);
+  const i = words.findIndex((w, k) => k > 1 && up(w)); if (i < 0) return read(text); let j = i; for (let k = i + 1; k < words.length - 1; k++) { if (up(words[k])) j = k; else if (!(words[k] === "the" || NAME_PARTICLES.includes(words[k]))) break; }
+  const own = words.slice(i, j + 1), name = own.join(" "); if (own.some((w) => w.endsWith("'s") || w.endsWith("’s")) || low(words[i - 1]) === "the") return read(text);
+  const rows = readNamed(text, name, read), last = words.at(-1), row = rows.findLast((r) => r.form === last), did = low(words[1]) === "did"; if (!row || row.upos === "VERB" || up(last)) return rows;
+  const said = (read(did ? `${STAND_IN} did not ${last}.` : `${STAND_IN} was ${last}.`) ?? []).find((r) => r.form === last); if (said?.upos !== "VERB") return rows;
+  const first = rows.find((r) => r.form === own[0]); return rows.map((r) => (r === row ? { ...r, upos: "VERB", lemma: said.lemma, feats: said.feats, head: 0, deprel: "root" } : r === first ? { ...r, head: row.id, deprel: did ? "nsubj" : "nsubj:pass" } : r.head === 0 || (r.head && rows.find((x) => x.id === r.head)?.head === 0 && r.upos === "AUX") ? { ...r, head: row.id, ...(r.head === 0 && r !== first ? { deprel: "advmod" } : {}) } : r));
+}
 
 /** voidOfQuestion(rows) -> { admits, relation: { lemma, kind }, anchors: [{ text, tokens }], taken: [roles], ok, gap? } */
 export function voidOfQuestion(asked) {
   // “Where did Vincent van Gogh die?” comes back with “van” as the verb: a name particle in lower case with a name on each side of it is part of the name
   const rows = asked.map((r, i) => (r.upos !== "PROPN" && r.form === low(r.form) && NAME_PARTICLES.includes(r.form) && asked[i - 1]?.upos === "PROPN" && asked[i + 1]?.upos === "PROPN" ? { ...r, upos: "PROPN", deprel: "flat" } : r));
+  // “Alexander the Great”, “Martin Luther King”: the reader takes “Alexander” for a preposition and “Luther” for a conjunction. In a question typed with small letters, a capital after the first word is a name's, and NAME + “the” + a capital is one name
+  if (rows.some((r, i) => i > 0 && r.upos !== "PUNCT" && r.form === low(r.form))) { const capital = (r) => !!r && r.id > 1 && isUpper([...String(r.form)][0]); rows.forEach((r, i) => { if (capital(r) && ["ADP", "SCONJ", "CCONJ", "ADV", "PART", "INTJ", "X"].includes(r.upos)) rows[i] = { ...r, upos: "PROPN", lemma: r.form, deprel: "nsubj" }; });
+    rows.forEach((r, i) => { if (r.form === "the" && rows[i - 1]?.upos === "PROPN" && capital(rows[i + 1]) && ["ADJ", "NOUN", "PROPN"].includes(rows[i + 1].upos)) { rows[i] = { ...r, upos: "PROPN", deprel: "flat" }; rows[i + 1] = { ...rows[i + 1], upos: "PROPN" }; } }); }
   const wh = rows.find((r) => INTERROGATIVE_ADMITS[lem(r)]);
   if (!wh) return { ok: false, gap: { kind: "no_wh_word", detail: "the question does not declare what is missing" } };
   const admits = INTERROGATIVE_ADMITS[lem(wh)], root = rows.find((r) => r.head === 0 && r.upos !== "PUNCT");
@@ -86,7 +111,7 @@ export function voidOfQuestion(asked) {
   const joinable = []; for (let i = 0; i + 1 < joined.length; i++) { const a = joined[i], b = joined[i + 1], mid = rows.filter((r) => r.id > a.at(-1).id && r.id < b[0].id); if (mid.length === 1 && mid[0].upos === "CCONJ") joinable.push({ i, text: `${textOf(a)} ${mid[0].form} ${textOf(b)}`, tokens: [...a.map((r) => low(r.form)), low(mid[0].form), ...b.map((r) => low(r.form))], forms: [...a.map((r) => r.form), mid[0].form, ...b.map((r) => r.form)] }); }
   const taken = [...new Set(anchors.flatMap((a) => a.roles))], takenFns = [...new Set(anchors.map((a) => a.fn).filter(Boolean))];
   if (!OPEN_ROLES[admits]) return { ok: false, admits, anchors, relation, gap: { kind: "kind_not_huntable", detail: `a gap of kind “${admits}” is not one the hunt can recognise in a sentence yet` } };
-  return { ok: true, admits, relation, anchors, joinable, taken, takenFns, openRoles: OPEN_ROLES[admits].filter((x) => !taken.includes(x)), wh: lem(wh), karaka: ADMITS_KARAKA[admits] };
+  return { ok: true, admits, origin: rows.some((r) => lem(r) === "from"), relation, anchors, joinable, taken, takenFns, openRoles: OPEN_ROLES[admits].filter((x) => !taken.includes(x)), wh: lem(wh), karaka: ADMITS_KARAKA[admits] };
 }
 
 // ---------------------------------------------------------------------------------------------------------------- reading one sentence against the void
@@ -98,7 +123,7 @@ const spanOf = (rows, tokens, { surnameOk = false, fn = null, forms = null, titl
   // unless the whole run is the name this page is titled with (“Johann Wolfgang von Goethe”); a title the parser marks nmod:desc (“Professor Van Helsing”) is not a name part
   // (punctuation, such as a nickname in quotes in “Edward Baker “Eddie” Lincoln”, is looked through)
   const beforeOk = (i, n) => { let k = i - 1; const run = []; while (k >= 0 && (rows[k].upos === "PUNCT" || NAME_PARTICLES.includes(low(rows[k].form)) || (rows[k].upos === "PROPN" && rows[k].deprel !== "nmod:desc"))) { if (rows[k].upos !== "PUNCT") run.unshift(rows[k].form); k--; } if (!run.length) return true; return !!surnameOk && !!title && low(title).includes(low([...run, ...rows.slice(i, i + n).map((r) => r.form)].join(" "))); };
-  for (let i = 0; i + tokens.length <= f.length; i++) if (tokens.every((t, k) => f[i + k] === t && (!isUpper(forms?.[k]?.[0]) || isUpper(String(rows[i + k].form)[0]))) && beforeOk(i, tokens.length) && rows[i + tokens.length]?.upos !== "PROPN") return rows.slice(i, i + tokens.length);
+  for (let i = 0; i + tokens.length <= f.length; i++) if (tokens.every((t, k) => f[i + k] === t && (!isUpper(forms?.[k]?.[0]) || isUpper(String(rows[i + k].form)[0]))) && beforeOk(i, tokens.length) && (rows[i + tokens.length]?.upos !== "PROPN" || (tokens.length > 1 && ["jr", "jr."].includes(low(rows[i + tokens.length].form))))) return rows.slice(i, i + tokens.length + (tokens.length > 1 && ["jr", "jr."].includes(low(rows[i + tokens.length]?.form)) ? 1 : 0));   // “Martin Luther King Jr.” is who is meant by the name without it: “Sr.” is what is added to tell the elder apart, and is someone else
   for (const long of surnameOk ? longer : []) for (let i = 0; i + long.length <= f.length; i++) if (long.every((t, k) => f[i + k] === t) && beforeOk(i, 0) && rows[i + long.length]?.upos !== "PROPN") return rows.slice(i, i + long.length);   // “Wangari Muta Maathai”, as this page names its subject
   if (surnameOk && tokens.length > 1) {   // on a page named for the person, the person is also “Lincoln” or “Leonardo”: of the bare first or last name in the sentence, the one that stands as the anchor does in the question (“Leonardo was born in Vinci”)
     const bare = rows.filter((r, i) => (f[i] === tokens[0] || f[i] === tokens.at(-1)) && beforeOk(i, 1) && rows[i + 1]?.upos !== "PROPN");   // “John Quincy Adams” is not John Adams; “Edward Baker “Eddie” Lincoln” is not Lincoln
@@ -168,6 +193,10 @@ export function matchSentence(v, rows, title = "", { aliases = new Set(), collec
   // every anchor must be carried by the sentence or be the document's own subject
   const found = v.anchors.map((a) => { const bare = titleLow.split(" (")[0], isTitle = !!titleLow && namedFor(titleLow, a); return { a, span: spanOf(rows, a.tokens, { surnameOk: isTitle, fn: a.fn, forms: a.forms, title, longer }), isTitle }; });
   if (found.some((f) => !f.span && !f.isTitle)) return out;
+  // “Alexander the Great died in Babylon”: the reader hangs each word of the name from the verb as something else and finds no subject. The question says these words are one name; right before a verb that has no subject, that name is its subject
+  for (const f of found) if (f.span?.length > 1) { const ids = new Set(f.span.map((r) => r.id)), out_ = new Set(f.span.filter((r) => !ids.has(r.head)).map((r) => r.head)), vb = out_.size === 1 ? rows.find((r) => out_.has(r.id) && r.upos === "VERB" && r.id > f.span.at(-1).id) : null;
+    if (!vb || rows.some((r) => r.id > f.span.at(-1).id && r.id < vb.id && !["AUX", "ADV", "PART"].includes(r.upos)) || rows.some((r) => r.head === vb.id && ["nsubj", "nsubj:pass"].includes(r.deprel) && !ids.has(r.id)) || f.span.some((r) => ["nsubj", "nsubj:pass"].includes(r.deprel) && r.upos === "PROPN")) continue;
+    const first = f.span[0].id; rows = rows.map((r) => (!ids.has(r.id) ? r : r.id === first ? { ...r, upos: "PROPN", deprel: passiveVerb(rows, vb) ? "nsubj:pass" : "nsubj", head: vb.id } : { ...r, upos: "PROPN", deprel: "flat", head: first })); f.span = rows.filter((r) => ids.has(r.id)); }
   collect?.(rows);   // the sentence carries every anchor: what verbs it has is what the relation may be said as (the relation stand-in in huntVoid)
   const inAnchor = new Set(found.flatMap((f) => (f.span ?? []).map((r) => r.id)));
   // “Kant's Critique of Pure Reason”, “Shakespeare's Hamlet”: for a verb of making, the name that possesses the work is the one who made it (the possessor hangs from the work as nmod:poss on the reader's rows)
@@ -176,11 +205,18 @@ export function matchSentence(v, rows, title = "", { aliases = new Set(), collec
   }
   if (v.admits === "time" && LIFE.includes(v.relation?.lemma) && v.anchors.length === 1 && found[0].span) { const ls = lifespanOf(rows, found[0].span); if (ls) { const d = v.relation.lemma === "bear" ? ls.born : ls.died; out.push({ answer: d, peers: [], tier: "lifespan", why: `the lead gives the lifespan “( ${ls.born} – ${ls.died} )” after the name: the date before the dash is the birth, after it the death` }); return out; } }
   if (!v.relation && v.admits === "person" && v.anchors.length === 1 && found[0].span) { for (const d of identityOf(rows, found[0])) out.push({ answer: d.text, peers: [], tier: "identity", why: d.why }); return out; }   // “Who is X?”: names beside X are not what is asked; what X is, is
+  // “signed in August”, “on the 14th of March, in London”: a time word is not a place, nor a place that holds one (the class is injected: karaka-total.mjs isTimeNoun)
   // “New Orleans”, “Upper Silesia”: an adjective written with a capital right before the name it hangs from is part of that name (“Orleans” is another town)
   const partOfPlaceName = (r) => { const i = rows.indexOf(r), n = rows[i + 1]; return i > 0 && r.upos === "ADJ" && isUpper([...String(r.form)][0]) && n?.upos === "PROPN" && r.head === n.id; };
+  const whole = v.admits === "place" ? ofNames(rows, isTime) : new Set(), marks = (c) => PLACE_CASE.includes(c) && (c !== "from" || v.origin !== false);   // “died from Lupus”: “from” marks a place only where the question asks for an origin (“Where did X come from?”)
+  // “in Holy Trinity Church”, “at Ford's Theatre”: capitals in a row right after a place's preposition (and “the”) are one name, whatever each was tagged, and so is NAME's NAME
+  if (v.admits === "place") rows.forEach((c, i) => { if (!marks(low(c.form))) return; let k = i + 1; if (rows[k]?.form === "the") k++; const cap = (r) => !!r && isUpper([...String(r.form)][0]) && ["PROPN", "NOUN", "ADJ"].includes(r.upos) && !inAnchor.has(r.id) && !isTime?.(r); const from = k; while (cap(rows[k])) k++;
+    if (k === from + 1 && ["'s", "’s"].includes(rows[k]?.form) && cap(rows[k + 1])) { k += 2; for (let j = from; j < k; j++) whole.add(rows[j].id); } else if (k - from > 1 && rows.slice(from, k).some((r) => r.upos !== "PROPN") && rows[k - 1].upos !== "ADJ") for (let j = from; j < k; j++) whole.add(rows[j].id); });
+  // “Tamay al-Zahayra”: a word whose small first part is tied by a hyphen to a capital goes with the name before it
+  if (v.admits === "place") rows.forEach((x, i) => { const [a, b] = String(x.form).split("-"), p = rows[i - 1]; if (b && a === low(a) && isUpper([...b][0]) && p?.upos === "PROPN" && !inAnchor.has(p.id)) { whole.add(p.id); whole.add(x.id); } });
   const kinds = KIND_OK[v.admits] ?? [], fillers = v.admits === "time"
     ? rows.filter((r) => rows.find((h) => h.id === r.head)?.upos === "VERB" && !inAnchor.has(r.id) && r.upos !== "PUNCT" && r.deprel !== "case" && !["nsubj", "nsubj:pass", "obj", "iobj", "csubj", "xcomp", "ccomp", "parataxis", "conj"].includes(r.deprel) && rows.some((c) => c.upos === "NUM" && under(rows, c, r))).map((r) => [r])   // the phrase under the verb that holds the date
-    : runsOf(rows, (r) => (kinds.includes(r.upos) || (v.admits === "place" && partOfPlaceName(r))) && !inAnchor.has(r.id) && !(v.relation?.kind === "noun" && lem(r) === v.relation.lemma) && !(r.upos === "PROPN" && rows.find((h) => h.id === r.head)?.upos === "NUM"));   // a name hanging from a number is part of a date (“7 November”), not a person or a place
+    : runsOf(rows, (r) => whole.has(r.id) && !inAnchor.has(r.id) || (kinds.includes(r.upos) || (v.admits === "place" && partOfPlaceName(r))) && !(v.admits === "place" && (isTime?.(r) || (r.form === low(r.form) && r.form !== r.form.toUpperCase()))) && !inAnchor.has(r.id) && !(v.relation?.kind === "noun" && lem(r) === v.relation.lemma) && !(r.upos === "PROPN" && rows.find((h) => h.id === r.head)?.upos === "NUM"), { of: v.admits !== "place" });   // a name hanging from a number is part of a date (“7 November”), not a person or a place
   if (!fillers.length) return out;
   const firstWord = rows.find((r) => r.upos !== "PUNCT" && r.upos !== "NUM")?.id ?? 0, titleWord = (r) => isUpper(String(r.form)[0]) && r.id > firstWord;   // a capital in mid-sentence is a name or a title word, whatever the tagger made of it
   const verbs = v.relation?.kind === "verb" ? rows.filter((r) => r.upos === "VERB" && lem(r) === v.relation.lemma && !titleWord(r)) : [];
@@ -215,10 +251,11 @@ export function matchSentence(v, rows, title = "", { aliases = new Set(), collec
   const nextTo = (run, upos) => rows.some((r) => r.upos === upos && (r.id === run[0].id - 1 || r.id === run.at(-1).id + 1));
   const caseOf = (run) => rows.filter((c) => c.deprel === "case" && run.some((r) => r.id === c.head)).map((c) => low(c.form));
   // “born in the city of Stagira”: the locative is on the noun the name is of (a place-kind noun, a closed class of the English grammar of places), not on the name
-  const placeHead = (run) => { const n = rows.find((x) => x.id === run[0].head); return !!n && n.upos === "NOUN" && SETTLEMENT_NOUNS.includes(lem(n)) && caseOf([n]).some((c) => PLACE_CASE.includes(c)); };
+  const placeHead = (run) => { const n = rows.find((x) => x.id === run[0].head); return !!n && n.upos === "NOUN" && SETTLEMENT_NOUNS.includes(lem(n)) && caseOf([n]).some(marks); };
   // a name hanging in front of a common noun that has its own name after it (“the Dutch town of Delft”, “the Vienna suburb of Hernals”)
   const describesPlace = (run) => { const n = rows.find((x) => x.id === run.at(-1).head); return !!n && n.upos === "NOUN" && run.at(-1).id < n.id && ["compound", "amod", "nmod"].includes(run.at(-1).deprel) && rows.some((r) => r.head === n.id && r.id > n.id && ["nmod", "appos", "flat"].includes(r.deprel) && nameLike(r) && rows.some((c) => c.head === r.id && c.deprel === "case" && lem(c) === "of")); };
-  const placed = (run) => caseOf(run).some((c) => PLACE_CASE.includes(c)) || PLACE_CASE.includes(low(rows.find((x) => x.id === run[0].id - 1)?.form)) || placeHead(run);   // marked as a place: a locative preposition on it, or right before it whatever the parser tagged it
+  const beside = (run) => { const c = low(rows.find((x) => x.id === run[0].id - 1)?.form); return BESIDE_CASE.includes(c) ? c : null; };
+  const placed = (run) => caseOf(run).some(marks) || marks(low(rows.find((x) => x.id === run[0].id - 1)?.form)) || placeHead(run);   // marked as a place: a locative preposition on it, or right before it whatever the parser tagged it
   const unfused = (t) => { const c = [...t]; for (let i = 1; i + 1 < c.length; i++) if (c[i] === "." && c[i - 1] !== c[i - 1].toUpperCase() && c[i + 1] === c[i + 1].toUpperCase() && c[i + 1] !== c[i + 1].toLowerCase()) return c.slice(0, i).join(""); return t; };   // a lower-case letter, a full stop, a capital with no space: two sentences run together by the extraction
   // a day and a month with no year, in a sentence that gave the year before it (“in mid-August 1900, he suffered a stroke and died at noon on 25 August”), is said with that year: the nearest one before it in the same sentence
   const allDigits = (t, n) => String(t).length >= 1 && String(t).length <= n && [...String(t)].every((ch) => ch >= "0" && ch <= "9"), nameLike = (r) => !!r && isUpper([...String(r.form)][0]);
@@ -231,11 +268,10 @@ export function matchSentence(v, rows, title = "", { aliases = new Set(), collec
   for (const run of fillers) {
     if (v.admits === "time" && !hasYear(answerText(run))) continue;
     if (v.admits === "place" && run.length > 1 && run.some((r) => v.anchors.some((an) => an.tokens.includes(low(r.form)) && low(r.form).length > 3))) continue;   // “Villa Wittgenstein”, “Goethe House”: named for the person, not where he was born   // “two”, “age”, “ten years old”, “14” are not dates
-    if (v.admits === "place" && isTime && run.every((r) => isTime(r))) continue;   // “signed in August”: a time word is not a place (the class is injected: karaka-total.mjs isTimeNoun)
     if (v.admits === "place" && describesPlace(run)) continue;   // “the Dutch town of Delft”: what the town is called comes after it; the name in front only says what kind of town
     if (isAnchorName(run) && v.admits !== "time") continue;                                  // what the question names is never its own answer, in whatever sentence it recurs
     if (v.admits !== "time" && nextTo(run, "NUM")) continue;                                  // “18 June”: a month is a date part, not a person or a place
-    if (v.admits === "place" && caseOf(run).length && !caseOf(run).some((c) => PLACE_CASE.includes(c)) && !placeHead(run)) continue;   // “born to Caterina” is a person, “born in Vinci” a place
+    if (v.admits === "place" && caseOf(run).length && !caseOf(run).some(marks) && !placeHead(run)) continue;   // “born to Caterina” is a person, “born in Vinci” a place
     if (v.admits !== "time" && elaborates(run)) continue;   // its context, not a candidate
     // A person fills the role the anchors left open (who did it, who it was done to). A place or a time is an adjunct: the parser's labels for those vary too much to trust (“born in Ulm” gives Ulm the object's label), so what counts is that it hangs from the relation verb, and the nearest to the verb wins.
     const fnOfRun = run.map((r) => functionOf(rows, r)).find(Boolean), adjunct = v.admits === "place" || v.admits === "time";
@@ -251,7 +287,10 @@ export function matchSentence(v, rows, title = "", { aliases = new Set(), collec
       const subjectIsAnchor = pred && (found.every((f) => f.span ? rows.some((k) => k.head === pred.id && k.deprel === "nsubj" && (f.span.some((s) => s.id === k.id) || under(rows, k, rows.find((z) => z.id === f.span.at(-1).id) ?? k))) : (f.isTitle && rows.some((k) => k.head === pred.id && k.deprel === "nsubj" && (k.upos === "PRON" || aliases.has(lem(k)))))));   // on a page named for the anchor, only “it” or the page's own word for its subject (“the novel”) stands for it: “the libretto” or “a musical adaptation” is another thing
       if (subjectIsAnchor && !isAnchorName(run)) { out.push({ answer: answerText(run), peers: peersOf(run), tier: "byline", why: `“${textOf(run)}” is credited as the maker in “${pred.form} by …”, said of the anchor, and the question's “${v.relation.lemma}” is a verb of making` }); continue; }
     }
-    if (verb && role && present && holdsAnchorsUnder(verb) && (v.admits !== "place" || placed(run))) { out.push({ _d: depthTo(run, verb), _row: inRow(run, verb), _in: holders(run), _pos: run[0].id, answer: answerText(run), peers: peersOf(run), tier: "role", why: `${run.map((r) => r.form).join(" ")} is the ${role} of “${lem(verb)}”, with every anchor in the sentence` }); continue; }
+    // “suffered a stroke at Tsarskoye Selo and died”, “when he died, … a researcher at The University of Adelaide told …”: another verb that is said of someone stands between the deed and the place, so the line does not say the deed was done there
+    const between = v.admits === "place" && verb && (() => { const own = run.some((r) => verbAbove(rows, r) === verb), [a, b] = verb.id < run[0].id ? [verb.id, run[0].id] : [run.at(-1).id, verb.id]; if (own && verb.id > run[0].id) return false; return rows.some((r) => r.id > a && r.id < b && r.upos === "VERB" && (!own || featOf(r, "VerbForm") === "Fin")) || (!own && rows.some((r) => r.id === verbAbove(rows, run[0])?.id && r !== verb)); })();
+    if (between) { out.push({ answer: answerText(run), tier: "comention", why: "another verb stands between the deed and the place" }); continue; }
+    if (verb && role && present && holdsAnchorsUnder(verb) && (v.admits !== "place" || placed(run))) { out.push({ ...(v.admits === "place" && beside(run) ? { beside: beside(run) } : {}), _d: v.admits === "place" && inRow(run, verb) ? 1 : depthTo(run, verb), _row: inRow(run, verb), _in: holders(run), _pos: run[0].id, answer: answerText(run), peers: peersOf(run), tier: "role", why: `${run.map((r) => r.form).join(" ")} is the ${role} of “${lem(verb)}”, with every anchor in the sentence` }); continue; }
     const noun = nouns.find((n) => anchorHeads.some((h) => under(rows, h, n) && h !== n) || (found.some((f) => f.isTitle) && rows.some((c) => c.head === n.id && c.deprel === "nmod:poss" && (c.upos === "PRON" || aliases.has(lem(c))))));
     if (noun) {
       const cop = rows.some((r) => r.deprel === "cop" && r.head === noun.id), subj = rows.find((r) => r.head === noun.id && r.deprel === "nsubj"), onNoun = under(rows, run[0], noun) && run[0].id !== noun.id && !run.some((r) => r.deprel === "nsubj" && r.head === noun.id) && !anchorHeads.some((h) => under(rows, run[0], h));
@@ -267,6 +306,8 @@ export function matchSentence(v, rows, title = "", { aliases = new Set(), collec
     const peer = partOfAnchor || run.some((r) => r.deprel === "conj" && found.some((f) => f.span?.some((a) => a.id === r.head))) || found.some((f) => f.span?.some((a) => a.deprel === "conj" && run.some((r) => r.id === a.head)));
     if (!peer && v.relation?.kind !== "noun" && run.every((r) => r.upos === "PROPN" || v.admits === "time") && anchorHeads.length) { const near = Math.min(...anchorHeads.map((h) => hops(rows, h, run[0]))); if (near <= 2) out.push({ answer: answerText(run), tier: "comention", why: `${run.map((r) => r.form).join(" ")} stands ${near} step${near === 1 ? "" : "s"} from the anchor, and the sentence names no relation` }); }
   }
+  // “born near Vinh (more specifically in the village of Kim Lien)”: where a sentence says both, what it is in answers and what it is near does not
+  if (out.some((o) => o.tier === "role" && !o.beside)) for (let i = out.length - 1; i >= 0; i--) if (out[i].beside) out.splice(i, 1);
   // among the fillers that hang from the same verb, the ones directly on it answer; the ones nested under them (“in Ulm … in the German Empire”) are their context
   const direct = Math.min(...out.filter((o) => o.tier === "role").map((o) => o._d), Infinity);
   // … when nothing but places stands between them and the verb: in “born in British-ruled India into a family in Erode” Erode is the family's, and says nothing about containing India
@@ -291,6 +332,16 @@ function longerName(v, doc, split, read) {
   }
   return [];
 }
+/** WHICH PLACE HOLDS WHICH, read off one sentence: “in Ihithe, Nyeri District, Kenya”, “in the village of Mvezo in Umtata”. Names in a row after a place's preposition, with only a comma or “in” between, each held by the next.
+ *  A pair is one vote; what the pages say most often stands (as in adapters/text/nest-from-read.js, which needs a whole read and its cast; this has only rows). No list of places. */
+export function heldIn(rows, isTime = null) {
+  const whole = ofNames(rows, isTime), names = runsOf(rows, (r) => whole.has(r.id) || (r.upos === "PROPN" || (r.upos === "ADJ" && isUpper([...String(r.form)][0]) && rows.find((x) => x.id === r.id + 1)?.upos === "PROPN" && r.head === r.id + 1)) && !isTime?.(r)), out = [];
+  const after = (run) => rows.find((r) => r.id === run.at(-1).id + 1), before = (run) => low(rows.find((r) => r.id === run[0].id - 1)?.form);
+  let chain = false;
+  names.forEach((a, i) => { const b = names[i + 1], sep = after(a), next = !!b && b[0].id === a.at(-1).id + 2, of = before(a) === "of" && SETTLEMENT_NOUNS.includes(lem(rows.find((r) => r.id === a[0].id - 2)));
+    const isPlace = chain || PLACE_CASE.includes(before(a)) || of; chain = isPlace && next && (sep?.form === "," || low(sep?.form) === "in"); if (chain) out.push([textOf(a), textOf(b)]); });
+  return out;
+}
 /** the key an answer is counted under: “Coyoacán” and “Coyoacan” are one place in two spellings */
 const keyOf = foldToken;
 
@@ -300,10 +351,10 @@ const keyOf = foldToken;
  *   read     (sentence) -> rows       the reader, one sentence
  *   split    (text) -> [sentence]     the reader's own splitter
  */
-async function huntCore0(v, { sources = [], read, split, maxSentences = 600, budgetMs = 60000, now = () => Date.now(), isTime = null, _state = null } = {}) {
+async function huntCore0(v, { sources = [], read, split, maxSentences = 600, budgetMs = 60000, now = () => Date.now(), isTime = null, placeOf = null, _state = null } = {}) {
   if (!v?.ok) return { void: v, trail: [], candidates: [], answer: null, unique: false, gap: v?.gap ?? { kind: "no_void", detail: "no void to hunt" } };
   if (typeof read !== "function" || typeof split !== "function") throw new TypeError("huntVoid: read and split must be supplied");
-  const trail = [], found = new Map(), deadline = now() + budgetMs;
+  const trail = [], found = new Map(), votes = new Map(), deadline = now() + budgetMs;
   // a title the source knows by its full name is one anchor: “War and Peace” is a page, “War” and “Peace” are two other pages
   for (const j of v.joinable ?? []) {
     for (const src of sources) { let ok = false; try { ok = typeof src.exists === "function" && await src.exists(j.text, { deadline }); } catch { ok = false; }
@@ -333,14 +384,16 @@ async function huntCore0(v, { sources = [], read, split, maxSentences = 600, bud
           if (read_ >= maxSentences) break;
           const s = String(sent).trim(); if (!s) continue;
           read_++;
-          const rows = read(s); if (!rows?.length) continue;
+          const named = v.admits === "place" ? v.anchors.map((a) => a.text).find((x) => x.includes(" ") && s.includes(x)) : null, plainly = read(s), broke = named && plainly?.some((r) => named.split(" ").includes(r.form) && r.upos !== "PROPN"), rows = broke ? readNamed(s, named, read) : plainly; if (!rows?.length) continue;   // only where the name was not read as a name: a line the reader read well is left as it is
+          if (v.admits === "place") for (const [a, b] of heldIn(rows, isTime)) { const k = `${keyOf(a)}|${keyOf(b)}`; if (!votes.has(k)) votes.set(k, new Set()); votes.get(k).add(`${src.name}:${doc.title}`); }
           // a piece that cannot stand as a sentence (no verb, or it begins in lower case: the splitter cut “… crying "Wrong! Wrong!" | when two brass bands …”) is the rest of the sentence before it, not a sentence: it neither ages nor clears what that sentence made the subject
           const firstAlpha = [...String(s)].find((ch) => ch !== ch.toUpperCase() || ch !== ch.toLowerCase()), fragment = !rows.some((r) => r.upos === "VERB" || r.upos === "AUX") || (!!firstAlpha && !isUpper(firstAlpha) && firstAlpha !== firstAlpha.toUpperCase());
           if (!fragment) sentenceNo++; const recentOther = lastOther && sentenceNo - lastOther.at === (fragment ? 0 : 1) ? lastOther.text : null;
           if (!fragment) { const subj = rows.find((r) => r.upos === "PROPN" && ["nsubj", "nsubj:pass"].includes(r.deprel)); lastOther = subj && !v.anchors.some((an) => an.tokens.some((t) => low(subj.form) === t || low(subj.lemma ?? "") === t)) ? { at: sentenceNo, text: subj.form } : null; }
           for (const m of matchSentence(v, rows, doc.title, { aliases, subjectGender, recentOther, longer, isTime, collect: _state ? (rws) => { for (const r of rws) if (r.upos === "VERB") _state.verbs.add(lem(r)); } : null })) {
             matched++;
-            const key = keyOf(m.answer), cur = found.get(key) ?? { answer: m.answer, tier: m.tier, support: [], docs: new Set(), sources: new Set(), peers: new Set(), contexts: new Set() };
+            const key = keyOf(m.answer), cur = found.get(key) ?? { answer: m.answer, tier: m.tier, support: [], docs: new Set(), sources: new Set(), peers: new Set(), contexts: new Set(), beside: m.beside ?? null };
+            if (!m.beside) cur.beside = null;   // one line that says “in” it is enough
             for (const q of m.peers ?? []) cur.peers.add(q);
             for (const q of m.contexts ?? []) cur.contexts.add(keyOf(q));
             if (TIERS.indexOf(m.tier) < TIERS.indexOf(cur.tier)) { cur.tier = m.tier; cur.why = m.why; }
@@ -352,19 +405,36 @@ async function huntCore0(v, { sources = [], read, split, maxSentences = 600, bud
       trail.push({ source: src.name, title: doc.title, url: doc.url ?? null, sentencesRead: read_, matched });
     }
   }
-  // “Shakespeare” and “William Shakespeare” are one candidate: the shorter is folded into the longer that contains it, with its support (names only: the year “1951” is not the family name of “25 April 1951”, which another sentence says of another event)
+  // “Shakespeare” and “William Shakespeare” are one candidate: the shorter is folded into the longer that contains it, with its support (names only: the year “1951” is not the family name of “25 April 1951”, which another sentence says of another event; and Leipzig is not Bach-Archiv Leipzig, nor York New York)
   const all = [...found.values()].sort((a, b) => b.answer.split(" ").length - a.answer.split(" ").length);
-  for (const c of v.admits === "time" ? [] : all) { const longer = all.filter((d) => d !== c && c.answer.split(" ").length === 1 && d.answer.split(" ").length > 1 && keyOf(d.answer).split(" ").at(-1) === keyOf(c.answer) && found.has(keyOf(d.answer))), big = longer.length === 1 ? longer[0] : null; if (big && found.has(keyOf(c.answer))) { big.support.push(...c.support); c.docs.forEach((x) => big.docs.add(x)); c.sources.forEach((x) => big.sources.add(x)); if (TIERS.indexOf(c.tier) < TIERS.indexOf(big.tier)) { big.tier = c.tier; big.why = c.why; } found.delete(keyOf(c.answer)); } }
-  const candidates = [...found.values()].map((c) => ({ answer: c.answer, tier: c.tier, why: c.why, support: c.support.length, sentences: new Set(c.support.map((x) => x.sentence)).size, documents: c.docs.size, sources: [...c.sources], evidence: [...c.support].sort((x, y) => TIERS.indexOf(x.tier) - TIERS.indexOf(y.tier) || Number(!v.anchors.some((an) => namedFor(x.title, an))) - Number(!v.anchors.some((an) => namedFor(y.title, an)))).slice(0, 4), inOwnPage: c.support.some((x) => v.anchors.some((an) => namedFor(x.title, an))), corroborated: c.docs.size > 1 }))
+  for (const c of ["time", "place"].includes(v.admits) ? [] : all) { const longer = all.filter((d) => d !== c && c.answer.split(" ").length === 1 && d.answer.split(" ").length > 1 && keyOf(d.answer).split(" ").at(-1) === keyOf(c.answer) && found.has(keyOf(d.answer))), big = longer.length === 1 ? longer[0] : null; if (big && found.has(keyOf(c.answer))) { big.support.push(...c.support); c.docs.forEach((x) => big.docs.add(x)); c.sources.forEach((x) => big.sources.add(x)); if (TIERS.indexOf(c.tier) < TIERS.indexOf(big.tier)) { big.tier = c.tier; big.why = c.why; } found.delete(keyOf(c.answer)); } }
+  // IS IT A PLACE? The reading nominates and the giver ratifies (placeOf, injected; adapters/text/place-giver.js). “no” (things of that name, none a place) takes a name out; a name nobody could settle stays, unsettled. Only the names that lead are asked about
+  if (v.admits === "place" && typeof placeOf === "function") { const rank = (c) => TIERS.indexOf(c.tier), lead = [...found.values()].filter((c) => c.tier !== "comention").sort((x, y) => rank(x) - rank(y) || y.docs.size - x.docs.size).slice(0, 6), told = []; for (const c of lead) told.push(await Promise.resolve(placeOf(c.answer)).catch(() => null));
+    lead.forEach((c, i) => { c.place = told[i]; if (told[i] === "no") found.delete(keyOf(c.answer)); }); trail.push({ step: "is_it_a_place", told: lead.map((c, i) => [c.answer, told[i]]) }); }
+  const candidates = [...found.values()].map((c) => ({ answer: c.answer, place: c.place ?? null, ...(c.beside ? { beside: c.beside } : {}), tier: c.tier, why: c.why, support: c.support.length, sentences: new Set(c.support.map((x) => x.sentence)).size, documents: c.docs.size, sources: [...c.sources], evidence: [...c.support].sort((x, y) => TIERS.indexOf(x.tier) - TIERS.indexOf(y.tier) || Number(!v.anchors.some((an) => namedFor(x.title, an))) - Number(!v.anchors.some((an) => namedFor(y.title, an)))).slice(0, 4), inOwnPage: c.support.some((x) => v.anchors.some((an) => namedFor(x.title, an))), corroborated: c.docs.size > 1 }))
     .sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || Number(b.tier === "identity" && b.sentences >= IDENTITY_MIN_SUPPORT) - Number(a.tier === "identity" && a.sentences >= IDENTITY_MIN_SUPPORT) || b.documents - a.documents || b.support - a.support);
   const peerKey = (c) => new Set([keyOf(c.answer), ...[...(found.get(keyOf(c.answer))?.peers ?? [])].map(keyOf)]);
-  const sameTier = candidates.filter((c) => c.tier === candidates[0]?.tier), best = sameTier.some((c) => c.inOwnPage) && sameTier.some((c) => !c.inOwnPage) ? sameTier.filter((c) => c.inOwnPage) : sameTier;   // what the page named for the subject says about the subject outranks what another document says in the same tier
-  const containersEarly = new Set([...found.values()].flatMap((c) => [...c.contexts])), top = best.find((c) => !containersEarly.has(keyOf(c.answer))) ?? best[0];
+  const inTier = candidates.filter((c) => c.tier === candidates[0]?.tier), sameTier = inTier.some((c) => !c.beside) ? inTier.filter((c) => !c.beside) : inTier, best = sameTier.some((c) => c.inOwnPage) && sameTier.some((c) => !c.inOwnPage) ? sameTier.filter((c) => c.inOwnPage) : sameTier;   // what the page named for the subject says about the subject outranks what another document says in the same tier
+  const containersEarly = new Set([...found.values()].flatMap((c) => [...c.contexts]));
   // names that were said together in a sentence (“founded by Bill Gates and Paul Allen”) answer together: they are one set, not rivals
   // a place that another candidate sits inside (“Ulm … in the German Empire”) is that candidate's container: the more specific answer leads
   const containers = new Set([...found.values()].flatMap((c) => [...c.contexts]));
   const specific = best.filter((c) => !containers.has(keyOf(c.answer)));
-  const raced = specific.length ? specific : best;
+  // PLACES OF DIFFERENT SIZES ARE NOT RIVALS: of two candidates where the pages say one holds the other, the held one answers, and the holder is said with it
+  const says = (x, y) => (votes.get(`${x}|${y}`)?.size ?? 0) > (votes.get(`${y}|${x}`)?.size ?? 0), holdersOf = (k) => { const got = new Set(), q = [k]; while (q.length) { const c = q.shift(); for (const p of votes.keys()) { const [x, y] = p.split("|"); if (x === c && y !== k && !got.has(y) && says(x, y)) { got.add(y); q.push(y); } } } return got; };
+  const heldBy = v.admits === "place" ? new Map(candidates.filter((c) => c.tier === candidates[0]?.tier).map((c) => [c, holdersOf(keyOf(c.answer))])) : new Map(), sizes = new Set([...heldBy.values()].flatMap((h) => [...h]));
+  const smallest = (specific.length ? specific : best).filter((c) => !sizes.has(keyOf(c.answer)));
+  let raced = smallest.length ? smallest : specific.length ? specific : best;
+  let top = v.admits === "place" ? raced[0] : best.find((c) => !containersEarly.has(keyOf(c.answer))) ?? best[0];
+  // the page named for the thing asked about decided between places that as many other pages put elsewhere. If the place it gives is one that holds places (“in a village in Vietnam”) and the others are not, its title is no reason to take the wider one: the others race. Otherwise it stands, and the others are said with it
+  const holds = (y) => [...votes.keys()].map((p) => p.split("|")).filter(([x, z]) => z === y && says(x, y)).map(([x]) => x);
+  const othersThan = (t) => sameTier.filter((c) => !best.includes(c) && c.documents >= t.documents && !containers.has(keyOf(c.answer)) && !holdersOf(keyOf(c.answer)).has(keyOf(t.answer)) && !holdersOf(keyOf(t.answer)).has(keyOf(c.answer)));
+  // a smaller name that nobody could settle as a place, on fewer pages than a settled place that holds it (“Schwesterhaus … in Zurich”), is a cut or misread name until more pages say it
+  if (top && v.admits === "place" && top.place === null) { const held = holdersOf(keyOf(top.answer)), big = sameTier.filter((c) => c !== top && c.place === "place" && c.documents > top.documents && held.has(keyOf(c.answer))); if (big.length) { raced = [big[0]]; top = big[0]; } }
+  if (top && v.admits === "place") { const others = othersThan(top), narrow = holds(keyOf(top.answer)).length ? others.filter((c) => !holds(keyOf(c.answer)).length) : []; if (narrow.length) { raced = narrow; top = narrow[0]; } else top.elsewhere = others; }
+  if (top && heldBy.has(top)) { top.within = [...heldBy.keys()].filter((c) => c !== top && heldBy.get(top).has(keyOf(c.answer))).sort((a, b) => Number(heldBy.get(b).has(keyOf(a.answer))) - Number(heldBy.get(a).has(keyOf(b.answer))) || 0).reverse().map((c) => c.answer);
+    // a place that holds places which hold places (“Kenya” holds Nyeri, which holds Ihithe), with nothing smaller said of the anchor: the answer is true and wide, and says so
+    const k = keyOf(top.answer); top.wide = holds(k).some((x) => holds(x).length > 0); }
   const members = top ? raced.filter((c) => c === top || peerKey(top).has(keyOf(c.answer)) || peerKey(c).has(keyOf(top.answer))) : [], rest = raced.filter((c) => !members.includes(c)), second = rest[0];
   if (top && members.length > 1) { top.set = members.map((c) => c.answer); top.documents = Math.max(...members.map((c) => c.documents)); }
   // alone in the best tier, or in strictly more documents than the next: nothing else is a judgement call
