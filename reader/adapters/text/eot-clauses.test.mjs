@@ -17,7 +17,8 @@ const sBased = ["Westlake Devices is based in Portland .", mk("Westlake Devices 
 
 test("a where-question about a named thing is filled from the clause that says where it is", () => {
   const e = E([qBased, sBased]); const v = e.voidOf(qBased[0]);
-  assert.equal(v.hole, "adhikaraṇa");
+  assert.equal(v.hole, "where");            // what callers show and compare: the question word
+  assert.equal(v.slot, "adhikaraṇa");       // what the reader's own mark gives it, and what fill reads from the text
   assert.deepEqual(e.fill(v, sBased[0]).map((x) => x.filler.said), ["Portland"]);
 });
 
