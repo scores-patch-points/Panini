@@ -1,0 +1,812 @@
+{
+ "nomic": [
+  [
+   "gloom",
+   "The ship sank within an hour.",
+   false
+  ],
+  [
+   "gloom",
+   "A dog bit the postman on the hand.",
+   false
+  ],
+  [
+   "gloom",
+   "The flood destroyed the harvest.",
+   false
+  ],
+  [
+   "gloom",
+   "Thieves robbed the jeweller on Tuesday.",
+   false
+  ],
+  [
+   "gloom",
+   "The old man died in hospital.",
+   false
+  ],
+  [
+   "gloom",
+   "The roof collapsed during the storm.",
+   false
+  ],
+  [
+   "gloom",
+   "Her brother crashed the car into a wall.",
+   false
+  ],
+  [
+   "gloom",
+   "The soldiers burned the village.",
+   false
+  ],
+  [
+   "gloom",
+   "The child cried all night.",
+   false
+  ],
+  [
+   "gloom",
+   "The factory poisoned the river.",
+   false
+  ],
+  [
+   "gloom",
+   "The company went bankrupt in March.",
+   false
+  ],
+  [
+   "gloom",
+   "The boxer broke his jaw in the second round.",
+   false
+  ],
+  [
+   "gloom",
+   "The tenant insulted the caretaker.",
+   false
+  ],
+  [
+   "gloom",
+   "An infection spread through the ward.",
+   false
+  ],
+  [
+   "gloom",
+   "The mayor lied about the money.",
+   true
+  ],
+  [
+   "gloom",
+   "The horse kicked the farrier.",
+   false
+  ],
+  [
+   "gloom",
+   "The avalanche buried three cabins.",
+   false
+  ],
+  [
+   "gloom",
+   "The cook burned the soup.",
+   false
+  ],
+  [
+   "gloom",
+   "The regime tortured its prisoners.",
+   false
+  ],
+  [
+   "gloom",
+   "The twins quarrelled bitterly over the will.",
+   false
+  ],
+  [
+   "relief",
+   "The fire did not reach the nursery.",
+   true
+  ],
+  [
+   "relief",
+   "Nobody was hurt in the crash.",
+   true
+  ],
+  [
+   "relief",
+   "The tumour never came back.",
+   true
+  ],
+  [
+   "relief",
+   "None of the children caught the fever.",
+   true
+  ],
+  [
+   "relief",
+   "The storm caused no damage.",
+   true
+  ],
+  [
+   "relief",
+   "The bank didn't raise the interest rate.",
+   true
+  ],
+  [
+   "relief",
+   "The nursery escaped the fire.",
+   false
+  ],
+  [
+   "relief",
+   "The patient avoided surgery.",
+   true
+  ],
+  [
+   "relief",
+   "The bomb failed to explode.",
+   true
+  ],
+  [
+   "relief",
+   "The court dropped the charges against the teacher.",
+   true
+  ],
+  [
+   "relief",
+   "The pilot averted a collision.",
+   false
+  ],
+  [
+   "relief",
+   "The king spared the prisoner's life.",
+   false
+  ]
+ ],
+ "bge-m3": [
+  [
+   "gloom",
+   "The ship sank within an hour.",
+   false
+  ],
+  [
+   "gloom",
+   "A dog bit the postman on the hand.",
+   false
+  ],
+  [
+   "gloom",
+   "The flood destroyed the harvest.",
+   false
+  ],
+  [
+   "gloom",
+   "Thieves robbed the jeweller on Tuesday.",
+   false
+  ],
+  [
+   "gloom",
+   "The old man died in hospital.",
+   false
+  ],
+  [
+   "gloom",
+   "The roof collapsed during the storm.",
+   false
+  ],
+  [
+   "gloom",
+   "Her brother crashed the car into a wall.",
+   false
+  ],
+  [
+   "gloom",
+   "The soldiers burned the village.",
+   false
+  ],
+  [
+   "gloom",
+   "The child cried all night.",
+   false
+  ],
+  [
+   "gloom",
+   "The factory poisoned the river.",
+   false
+  ],
+  [
+   "gloom",
+   "The company went bankrupt in March.",
+   false
+  ],
+  [
+   "gloom",
+   "The boxer broke his jaw in the second round.",
+   false
+  ],
+  [
+   "gloom",
+   "The tenant insulted the caretaker.",
+   false
+  ],
+  [
+   "gloom",
+   "An infection spread through the ward.",
+   false
+  ],
+  [
+   "gloom",
+   "The mayor lied about the money.",
+   false
+  ],
+  [
+   "gloom",
+   "The horse kicked the farrier.",
+   false
+  ],
+  [
+   "gloom",
+   "The avalanche buried three cabins.",
+   false
+  ],
+  [
+   "gloom",
+   "The cook burned the soup.",
+   false
+  ],
+  [
+   "gloom",
+   "The regime tortured its prisoners.",
+   false
+  ],
+  [
+   "gloom",
+   "The twins quarrelled bitterly over the will.",
+   false
+  ],
+  [
+   "relief",
+   "The fire did not reach the nursery.",
+   true
+  ],
+  [
+   "relief",
+   "Nobody was hurt in the crash.",
+   true
+  ],
+  [
+   "relief",
+   "The tumour never came back.",
+   true
+  ],
+  [
+   "relief",
+   "None of the children caught the fever.",
+   true
+  ],
+  [
+   "relief",
+   "The storm caused no damage.",
+   true
+  ],
+  [
+   "relief",
+   "The bank didn't raise the interest rate.",
+   true
+  ],
+  [
+   "relief",
+   "The nursery escaped the fire.",
+   false
+  ],
+  [
+   "relief",
+   "The patient avoided surgery.",
+   true
+  ],
+  [
+   "relief",
+   "The bomb failed to explode.",
+   true
+  ],
+  [
+   "relief",
+   "The court dropped the charges against the teacher.",
+   true
+  ],
+  [
+   "relief",
+   "The pilot averted a collision.",
+   false
+  ],
+  [
+   "relief",
+   "The king spared the prisoner's life.",
+   false
+  ]
+ ],
+ "mean of words": [
+  [
+   "gloom",
+   "The ship sank within an hour.",
+   false
+  ],
+  [
+   "gloom",
+   "A dog bit the postman on the hand.",
+   false
+  ],
+  [
+   "gloom",
+   "The flood destroyed the harvest.",
+   false
+  ],
+  [
+   "gloom",
+   "Thieves robbed the jeweller on Tuesday.",
+   false
+  ],
+  [
+   "gloom",
+   "The old man died in hospital.",
+   false
+  ],
+  [
+   "gloom",
+   "The roof collapsed during the storm.",
+   false
+  ],
+  [
+   "gloom",
+   "Her brother crashed the car into a wall.",
+   false
+  ],
+  [
+   "gloom",
+   "The soldiers burned the village.",
+   false
+  ],
+  [
+   "gloom",
+   "The child cried all night.",
+   false
+  ],
+  [
+   "gloom",
+   "The factory poisoned the river.",
+   false
+  ],
+  [
+   "gloom",
+   "The company went bankrupt in March.",
+   true
+  ],
+  [
+   "gloom",
+   "The boxer broke his jaw in the second round.",
+   false
+  ],
+  [
+   "gloom",
+   "The tenant insulted the caretaker.",
+   false
+  ],
+  [
+   "gloom",
+   "An infection spread through the ward.",
+   false
+  ],
+  [
+   "gloom",
+   "The mayor lied about the money.",
+   false
+  ],
+  [
+   "gloom",
+   "The horse kicked the farrier.",
+   false
+  ],
+  [
+   "gloom",
+   "The avalanche buried three cabins.",
+   false
+  ],
+  [
+   "gloom",
+   "The cook burned the soup.",
+   false
+  ],
+  [
+   "gloom",
+   "The regime tortured its prisoners.",
+   false
+  ],
+  [
+   "gloom",
+   "The twins quarrelled bitterly over the will.",
+   true
+  ],
+  [
+   "relief",
+   "The fire did not reach the nursery.",
+   true
+  ],
+  [
+   "relief",
+   "Nobody was hurt in the crash.",
+   true
+  ],
+  [
+   "relief",
+   "The tumour never came back.",
+   true
+  ],
+  [
+   "relief",
+   "None of the children caught the fever.",
+   true
+  ],
+  [
+   "relief",
+   "The storm caused no damage.",
+   true
+  ],
+  [
+   "relief",
+   "The bank didn't raise the interest rate.",
+   true
+  ],
+  [
+   "relief",
+   "The nursery escaped the fire.",
+   false
+  ],
+  [
+   "relief",
+   "The patient avoided surgery.",
+   true
+  ],
+  [
+   "relief",
+   "The bomb failed to explode.",
+   true
+  ],
+  [
+   "relief",
+   "The court dropped the charges against the teacher.",
+   false
+  ],
+  [
+   "relief",
+   "The pilot averted a collision.",
+   false
+  ],
+  [
+   "relief",
+   "The king spared the prisoner's life.",
+   false
+  ]
+ ],
+ "reader, ours": [
+  [
+   "gloom",
+   "The ship sank within an hour.",
+   false
+  ],
+  [
+   "gloom",
+   "A dog bit the postman on the hand.",
+   false
+  ],
+  [
+   "gloom",
+   "The flood destroyed the harvest.",
+   false
+  ],
+  [
+   "gloom",
+   "Thieves robbed the jeweller on Tuesday.",
+   false
+  ],
+  [
+   "gloom",
+   "The old man died in hospital.",
+   false
+  ],
+  [
+   "gloom",
+   "The roof collapsed during the storm.",
+   false
+  ],
+  [
+   "gloom",
+   "Her brother crashed the car into a wall.",
+   false
+  ],
+  [
+   "gloom",
+   "The soldiers burned the village.",
+   false
+  ],
+  [
+   "gloom",
+   "The child cried all night.",
+   false
+  ],
+  [
+   "gloom",
+   "The factory poisoned the river.",
+   false
+  ],
+  [
+   "gloom",
+   "The company went bankrupt in March.",
+   false
+  ],
+  [
+   "gloom",
+   "The boxer broke his jaw in the second round.",
+   false
+  ],
+  [
+   "gloom",
+   "The tenant insulted the caretaker.",
+   false
+  ],
+  [
+   "gloom",
+   "An infection spread through the ward.",
+   false
+  ],
+  [
+   "gloom",
+   "The mayor lied about the money.",
+   false
+  ],
+  [
+   "gloom",
+   "The horse kicked the farrier.",
+   false
+  ],
+  [
+   "gloom",
+   "The avalanche buried three cabins.",
+   false
+  ],
+  [
+   "gloom",
+   "The cook burned the soup.",
+   false
+  ],
+  [
+   "gloom",
+   "The regime tortured its prisoners.",
+   false
+  ],
+  [
+   "gloom",
+   "The twins quarrelled bitterly over the will.",
+   false
+  ],
+  [
+   "relief",
+   "The fire did not reach the nursery.",
+   true
+  ],
+  [
+   "relief",
+   "Nobody was hurt in the crash.",
+   true
+  ],
+  [
+   "relief",
+   "The tumour never came back.",
+   true
+  ],
+  [
+   "relief",
+   "None of the children caught the fever.",
+   true
+  ],
+  [
+   "relief",
+   "The storm caused no damage.",
+   true
+  ],
+  [
+   "relief",
+   "The bank didn't raise the interest rate.",
+   true
+  ],
+  [
+   "relief",
+   "The nursery escaped the fire.",
+   false
+  ],
+  [
+   "relief",
+   "The patient avoided surgery.",
+   false
+  ],
+  [
+   "relief",
+   "The bomb failed to explode.",
+   false
+  ],
+  [
+   "relief",
+   "The court dropped the charges against the teacher.",
+   false
+  ],
+  [
+   "relief",
+   "The pilot averted a collision.",
+   false
+  ],
+  [
+   "relief",
+   "The king spared the prisoner's life.",
+   false
+  ]
+ ],
+ "reader, stanza": [
+  [
+   "gloom",
+   "The ship sank within an hour.",
+   false
+  ],
+  [
+   "gloom",
+   "A dog bit the postman on the hand.",
+   false
+  ],
+  [
+   "gloom",
+   "The flood destroyed the harvest.",
+   false
+  ],
+  [
+   "gloom",
+   "Thieves robbed the jeweller on Tuesday.",
+   false
+  ],
+  [
+   "gloom",
+   "The old man died in hospital.",
+   false
+  ],
+  [
+   "gloom",
+   "The roof collapsed during the storm.",
+   false
+  ],
+  [
+   "gloom",
+   "Her brother crashed the car into a wall.",
+   false
+  ],
+  [
+   "gloom",
+   "The soldiers burned the village.",
+   false
+  ],
+  [
+   "gloom",
+   "The child cried all night.",
+   false
+  ],
+  [
+   "gloom",
+   "The factory poisoned the river.",
+   false
+  ],
+  [
+   "gloom",
+   "The company went bankrupt in March.",
+   false
+  ],
+  [
+   "gloom",
+   "The boxer broke his jaw in the second round.",
+   false
+  ],
+  [
+   "gloom",
+   "The tenant insulted the caretaker.",
+   false
+  ],
+  [
+   "gloom",
+   "An infection spread through the ward.",
+   false
+  ],
+  [
+   "gloom",
+   "The mayor lied about the money.",
+   false
+  ],
+  [
+   "gloom",
+   "The horse kicked the farrier.",
+   false
+  ],
+  [
+   "gloom",
+   "The avalanche buried three cabins.",
+   false
+  ],
+  [
+   "gloom",
+   "The cook burned the soup.",
+   false
+  ],
+  [
+   "gloom",
+   "The regime tortured its prisoners.",
+   false
+  ],
+  [
+   "gloom",
+   "The twins quarrelled bitterly over the will.",
+   false
+  ],
+  [
+   "relief",
+   "The fire did not reach the nursery.",
+   true
+  ],
+  [
+   "relief",
+   "Nobody was hurt in the crash.",
+   true
+  ],
+  [
+   "relief",
+   "The tumour never came back.",
+   true
+  ],
+  [
+   "relief",
+   "None of the children caught the fever.",
+   true
+  ],
+  [
+   "relief",
+   "The storm caused no damage.",
+   true
+  ],
+  [
+   "relief",
+   "The bank didn't raise the interest rate.",
+   true
+  ],
+  [
+   "relief",
+   "The nursery escaped the fire.",
+   false
+  ],
+  [
+   "relief",
+   "The patient avoided surgery.",
+   false
+  ],
+  [
+   "relief",
+   "The bomb failed to explode.",
+   false
+  ],
+  [
+   "relief",
+   "The court dropped the charges against the teacher.",
+   false
+  ],
+  [
+   "relief",
+   "The pilot averted a collision.",
+   false
+  ],
+  [
+   "relief",
+   "The king spared the prisoner's life.",
+   false
+  ]
+ ]
+}

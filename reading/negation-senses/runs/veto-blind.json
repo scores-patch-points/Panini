@@ -1,0 +1,404 @@
+{
+ "afr": {
+  "stem": "afr",
+  "wikt": "af",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "nie",
+    "a": 12,
+    "of": 12,
+    "marked": false
+   },
+   {
+    "w": "niemand",
+    "a": 8,
+    "of": 8,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "nie",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 98
+ },
+ "aii": {
+  "stem": "aii",
+  "wikt": "aii",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "ܠܐ",
+    "a": 11,
+    "of": 13,
+    "marked": false
+   },
+   {
+    "w": "ܗܟ̰",
+    "a": 7,
+    "of": 10,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "ܠܐ",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 64
+ },
+ "auv": {
+  "stem": "auv",
+  "wikt": "oc",
+  "nominated": 1,
+  "accepted": [],
+  "first": {
+   "w": "v-ou",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 13
+ },
+ "ben": {
+  "stem": "ben",
+  "wikt": "bn",
+  "nominated": 5,
+  "accepted": [
+   {
+    "w": "না",
+    "a": 12,
+    "of": 12,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "না",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 112
+ },
+ "bho": {
+  "stem": "bho",
+  "wikt": "bho",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "जा",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 6
+ },
+ "cym": {
+  "stem": "cym",
+  "wikt": "cy",
+  "nominated": 5,
+  "accepted": [
+   {
+    "w": "ni",
+    "a": 12,
+    "of": 14,
+    "marked": false
+   },
+   {
+    "w": "neb",
+    "a": 8,
+    "of": 10,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "ni",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 215
+ },
+ "dan": {
+  "stem": "dan",
+  "wikt": "da",
+  "nominated": 2,
+  "accepted": [
+   {
+    "w": "ingen",
+    "a": 8,
+    "of": 8,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "må",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 224
+ },
+ "epo": {
+  "stem": "epo",
+  "wikt": "eo",
+  "nominated": 1,
+  "accepted": [
+   {
+    "w": "neniu",
+    "a": 9,
+    "of": 9,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "neniu",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 232
+ },
+ "fao": {
+  "stem": "fao",
+  "wikt": "fo",
+  "nominated": 1,
+  "accepted": [
+   {
+    "w": "eingin",
+    "a": 9,
+    "of": 9,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "eingin",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 140
+ },
+ "guj": {
+  "stem": "guj",
+  "wikt": "gu",
+  "nominated": 5,
+  "accepted": [],
+  "first": {
+   "w": "નહિ",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 59
+ },
+ "isl": {
+  "stem": "isl",
+  "wikt": "is",
+  "nominated": 1,
+  "accepted": [],
+  "first": {
+   "w": "má",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 183
+ },
+ "kor": {
+  "stem": "kor",
+  "wikt": "ko",
+  "nominated": 3,
+  "accepted": [],
+  "first": {
+   "w": "아니한다",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 40
+ },
+ "lij": {
+  "stem": "lij",
+  "wikt": "lij",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "nisciun",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 40
+ },
+ "ltz": {
+  "stem": "ltz",
+  "wikt": "lb",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "duerf",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 149
+ },
+ "mar": {
+  "stem": "mar",
+  "wikt": "mr",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "कामा",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 83
+ },
+ "mlt": {
+  "stem": "mlt",
+  "wikt": "mt",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "ħadd",
+    "a": 8,
+    "of": 8,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "m’għandu",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 110
+ },
+ "pan": {
+  "stem": "pan",
+  "wikt": "pa",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "ਨਹੀਂ",
+    "a": 12,
+    "of": 12,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "ਨਹੀਂ",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 127
+ },
+ "san": {
+  "stem": "san",
+  "wikt": "sa",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "न",
+    "a": 11,
+    "of": 12,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "न",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 28
+ },
+ "tel": {
+  "stem": "tel",
+  "wikt": "te",
+  "nominated": 1,
+  "accepted": [],
+  "first": {
+   "w": "ఏ",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 40
+ },
+ "tha": {
+  "stem": "tha",
+  "wikt": "th",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "บุคคลใด",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 10
+ },
+ "vie": {
+  "stem": "vie",
+  "wikt": "vi",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "không",
+    "a": 11,
+    "of": 17,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "bị",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 415
+ },
+ "wuu": {
+  "stem": "wuu",
+  "wikt": "wuu",
+  "nominated": 0,
+  "accepted": [],
+  "first": null,
+  "dictWords": 0
+ },
+ "ydd": {
+  "stem": "ydd",
+  "wikt": "yi",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "ניט",
+    "a": 12,
+    "of": 20,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "טאָר",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 115
+ },
+ "yor": {
+  "stem": "yor",
+  "wikt": "yo",
+  "nominated": 3,
+  "accepted": [],
+  "first": {
+   "w": "a",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 36
+ },
+ "yrk": {
+  "stem": "yrk",
+  "wikt": "yrk",
+  "nominated": 0,
+  "accepted": [],
+  "first": null,
+  "dictWords": 0
+ },
+ "yue": {
+  "stem": "yue",
+  "wikt": "yue",
+  "nominated": 0,
+  "accepted": [],
+  "first": null,
+  "dictWords": 0
+ }
+}

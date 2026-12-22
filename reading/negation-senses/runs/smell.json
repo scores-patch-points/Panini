@@ -1,0 +1,104 @@
+{
+ "nomic": {
+  "v1": 0.9981617647058824,
+  "medians": {
+   "denial": 0.10433502559151675,
+   "reword": 0.005953994650626404,
+   "other": 0.1017435293169413
+  },
+  "denialVsOther": 0.5367647058823529,
+  "curve": [
+   0.10433502559151675,
+   0.054817361634438844,
+   0.02322476535782736,
+   0.0074166330735264685,
+   0.0016835770760045277,
+   0.0006225218668097776
+  ],
+  "alone": 0.9967560553633218,
+  "beside": 67,
+  "n": 68
+ },
+ "bge-m3": {
+  "v1": 1,
+  "medians": {
+   "denial": 0.2178385091130498,
+   "reword": 0.007168052313812345,
+   "other": 0.13869504948116296
+  },
+  "denialVsOther": 0.8391544117647058,
+  "curve": [
+   0.2178385091130498,
+   0.11465332493798397,
+   0.056535744713980596,
+   0.0255395631514167,
+   0.01113969115872504,
+   0.00473332483851141
+  ],
+  "alone": 0.9993512110726643,
+  "beside": 68,
+  "n": 68
+ },
+ "mean of words": {
+  "v1": 0.9007352941176471,
+  "medians": {
+   "denial": 0.007202948880488225,
+   "reword": 0.001322795787132125,
+   "other": 0.007727259225681515
+  },
+  "denialVsOther": 0.43474264705882354,
+  "curve": [
+   0.007202948880488225,
+   0.0008504526924334455,
+   0.0002955160799080758,
+   0.00009270191076959922,
+   0.000027215745509012734,
+   0.00000663797420852319
+  ],
+  "alone": 0.9868079584775087,
+  "beside": 67,
+  "n": 68
+ },
+ "sees": [
+  [
+   0,
+   60,
+   0
+  ],
+  [
+   1,
+   60,
+   0
+  ],
+  [
+   2,
+   60,
+   0
+  ],
+  [
+   4,
+   61,
+   0
+  ],
+  [
+   8,
+   60,
+   0
+  ],
+  [
+   16,
+   60,
+   0
+  ]
+ ],
+ "missed": [
+  "Victor has paid the electricity bill. | Victor hasn't paid the electricity bill.",
+  "The treaty ended the war in the north. | The treaty failed to end the war in the north.",
+  "The tenant signed the new lease yesterday. | The tenant refused to sign the new lease yesterday.",
+  "The customer paid for the coffee and left. | The customer left without paying for the coffee.",
+  "The burglar left the safe locked. | The burglar left the safe unlocked.",
+  "The volcano has already erupted this century. | The volcano has yet to erupt this century.",
+  "The rocket reached orbit on its first flight. | The rocket failed to reach orbit on its first flight.",
+  "The committee has approved the new budget. | The committee hasn't approved the new budget."
+ ]
+}
