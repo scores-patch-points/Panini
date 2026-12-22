@@ -1,0 +1,26 @@
+N1 denial named alone: 19/28 FAIL   [OLD "not same": 15]
+N2 controls called denied: 2/20 FAIL   [controls: same 1, not same 10, cannot tell 9]
+r06 denies: The tenant signed the new lease yesterday. | The tenant refused to sign the new lease yesterday.
+     cannot tell  what happened: sign / refuse OPEN  {refuse:affirm}
+r09 denies: The customer paid for the coffee and left. | The customer left without paying for the coffee.
+     not same  kartṛ on one side only, and it counts for FULL  {leave:affirm}
+r14 denies: The burglar left the safe locked. | The burglar left the safe unlocked.
+     cannot tell  karman: lock / safe OPEN  {leave:affirm}
+r16 denies: Several guests complained about the music. | Not a single guest complained about the music.
+     not same denied,many every other counted slot meets and they differ in one side denies it; many (kartṛ): many / one  {complain:deny}
+r21 denies: The volcano has already erupted this century. | The volcano has yet to erupt this century.
+     same  every counted slot meets  {erupt:affirm}
+r23 denies: The rocket reached orbit on its first flight. | The rocket failed to reach orbit on its first flight.
+     cannot tell  what happened: reach / fail OPEN  {fail:affirm}
+r38 denies: The divers found something inside the wreck. | The divers found nothing inside the wreck.
+     cannot tell  karman: something is not known to be among "nothing" (wreck)  {find:deny}
+r40 denies: The old bridge is certainly safe for trucks. | The old bridge is by no means safe for trucks.
+     cannot tell  kartṛ: "means" leaves an exception, so it is not simply denied  {safe:affirm}
+r43 denies: Once during the trial the witness wept. | Never once during the trial did the witness weep.
+     not same  kartṛ on one side only, and it counts for FULL  {do:affirm}
+r24 control: The mayor greeted the visitors at the station. | None other than the mayor greeted the visitors at the station.
+     not same denied every counted slot meets and one side denies it  {greet:deny}
+r32 control: The children ate the blueberry pie. | None of the adults ate the blueberry pie.
+     not same denied every counted slot meets and one side denies it  {eat:deny}
+r45 control: The man next door painted the fence. | The man next door, who never smiles, painted the fence.
+     same  every counted slot meets  {paint:affirm}

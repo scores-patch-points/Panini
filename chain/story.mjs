@@ -78,29 +78,19 @@ const weigher = async (admission, offersOf) => {
 
 if (stage === "perceive") {
   const [source, file] = rest;
-  const { readDocument } = await import("../reader/reading.js"), { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
+  const { readDocument, rowsOfFor } = await import("../reader/reading.js"), { splitSentences } = await import("../reader/adapters/text/spans.js");
   const { admitterFor } = await load("KHORA_HOME", "spine/admit.mjs"), { perceive } = await load("KHORA_HOME", "spine/perceive.mjs");
-  // the codec the who-is-who habits were learned over, handed to the one reader and named on the record
-  const G = await loadGrammar(LANG, { priors: process.env.ENG_PRIORS ?? join(process.env.FOLD_UD_CODECS ?? join(homedir(), ".fold/ud-codecs"), "eng-gum") }); if (!G) throw new Error("no codec for " + LANG);
-  // THE ENGLISH PARSER: Stanza's English GUM models where they are named (STANZA_PYTHON, STANZA_MODELS: local files, nothing fetched); otherwise the GUM codec
-  // of our own, said so on the record. PARSER=ours asks for ours. Either way the one reader reads, and the model file's hash is on the log.
-  const text = readFileSync(file, "utf8");
-  let parser = { name: `${G.parser.file.split("/").at(-1)}:${sha(G.parser.file)}`, parse: (t) => G.rowsOf(t) };
+  // THE READER IS PANINI'S OWN FRONT DOOR (reader/reading.js#rowsOfFor): no parser is made here. Stanza's English GUM models where they are named (STANZA_PYTHON, STANZA_MODELS:
+  // local files, nothing fetched); PARSER=ours asks for our own GUM codec, the one the who-is-who habits were learned over. Either way the model is named on the log.
   // Stanza is the English reader by default (measured 2026-12-04, UP English EWT dev, roles right through the parse: ours 64.3%, Stanza 74.9%;
   // Panini REGISTER). Not configured is a refusal that says how, never a silent fall back to the weaker parser.
-  if (process.env.PARSER !== "ours" && !(process.env.STANZA_PYTHON && process.env.STANZA_MODELS))
+  const text = readFileSync(file, "utf8"), ours = process.env.PARSER === "ours";
+  if (!ours && !(process.env.STANZA_PYTHON && process.env.STANZA_MODELS))
     throw new Error("the English reader is Stanza: set STANZA_PYTHON (a Python with stanza installed) and STANZA_MODELS (its English GUM models, local), or PARSER=ours to read with our own GUM codec");
-  if (process.env.PARSER !== "ours") {
-    const { stanzaRows, parseMemory } = await load("PANINI_HOME", "scripts/rows-from.mjs"), { splitSentences } = await import("../reader/adapters/text/spans.js");
-    const memory = await parseMemory({ pharosRepo: env.PHAROS_REPO, dir: process.env.READER_MEMORY ?? dir });
-    // the parser's working files hold the text in the plain: in a sealed log they go to the system's temporary folder and are removed when this stage ends
-    const sealed = await load("PHAROS_REPO", "lib/disk.mjs").then((d) => !!d.sealedRoot(dir), () => false);
-    const work = sealed ? (await import("node:fs")).mkdtempSync(join((await import("node:os")).tmpdir(), "parse-")) : join(run, "parse");
-    if (sealed) { const { rmSync } = await import("node:fs"); process.on("exit", () => rmSync(work, { recursive: true, force: true })); }
-    parser = stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work, memory });
-    parser.prefetch(splitSentences(text).map((x) => x.text));
-  }
-  const codec = parser.name, rowsOf = (t) => karakaRows(parser.parse(t), { stem: LANG }); // every word with its kāraka label, so the roles travel on the EOT arcs
+  const priors = process.env.ENG_PRIORS ?? join(process.env.FOLD_UD_CODECS ?? join(homedir(), ".fold/ud-codecs"), "eng-gum");
+  const reader = await rowsOfFor(LANG, { reader: ours ? "ours" : "stanza", priors, memory: dir }); if (reader.gap) throw new Error(reader.gap);
+  reader.prefetch?.(splitSentences(text).map((x) => x.text));
+  const codec = ours ? `${reader.model.split("/").at(-1)}:${sha(reader.model)}` : reader.by, rowsOf = reader.rowsOf;
   const admitter = await admitterFor(LANG);
   const out = await perceive({ dir, text, source, language: LANG, codec, admitter, read: (text, language) => readDocument(text, { language, eotRowsOf: rowsOf }) });
   const h = open("panini"), head = (k) => { try { return execFileSync("git", ["-C", process.env[k], "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(); } catch { return null; } };

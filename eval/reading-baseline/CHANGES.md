@@ -88,3 +88,12 @@ files changed since the last record: reader/organs/givers.js
 
 ## 2026-12-21: givers.js: a listed first-person word does not count where the parser marks it a possessive particle (PART): "Lydia's eloping" was read as the speaker's own word. Variant C of FIRSTPERSON-PREREG.md (variants A and B failed mark 1, recorded there). Givers ratchet unchanged on all ten languages (reported 247 of 404, own 352 of 404).
 files changed since the last record: reader/organs/givers.js
+
+## 2026-12-21: grammar-packs.js: two new English keys, empty and range, read only by clause-respects.js; every other pack value is identical (compared key by key), so no reading metric was re-measured
+files changed since the last record: reader/adapters/text/grammar-packs.js
+
+## 2026-12-21: grammar-packs.js: one new English key, helped, read only by the story chain's denyingRows; the two keys of the entry before are gone. No reading metric re-measured: nothing else reads it
+files changed since the last record: reader/adapters/text/grammar-packs.js
+
+## 2026-12-22: reading.js: which words deny and where a denial lands is settled in rowsOfFor for English, for every parser; the story chain reads through it; spoke.mjs writes readings to an instance's hub. Negation gold (80, REUSED) through the front door: Stanza 66 to 73, own 65 to 69, none lost. Other languages' rows unchanged. The filed givers score is unchanged (247 reported, 352 own, of 404 each). Five files added to the guard
+files changed since the last record: reader/reading.js, reader/adapters/text/negators.mjs, reader/adapters/text/verb-forms.mjs, reader/adapters/text/wiktionary-pack.js, scripts/rows-from.mjs, reader/spoke.mjs

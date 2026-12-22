@@ -1,0 +1,338 @@
+[
+ {
+  "id": "r01",
+  "kind": "control",
+  "form": "nobody but X",
+  "a": "Priya solved the final puzzle.",
+  "b": "Nobody but Priya solved the final puzzle."
+ },
+ {
+  "id": "r02",
+  "kind": "control",
+  "form": "not because",
+  "a": "The bookshop closed in March.",
+  "b": "The bookshop closed in March, but not because of the rent."
+ },
+ {
+  "id": "r03",
+  "kind": "denies",
+  "form": "fronted at no point",
+  "a": "At one point the lawyer mentioned the missing contract.",
+  "b": "At no point did the lawyer mention the missing contract."
+ },
+ {
+  "id": "r04",
+  "kind": "control",
+  "form": "no sooner ... than",
+  "a": "The bell rang and the crowd scattered.",
+  "b": "No sooner had the bell rung than the crowd scattered."
+ },
+ {
+  "id": "r05",
+  "kind": "control",
+  "form": "denial of a different event",
+  "a": "The senator voted on Tuesday.",
+  "b": "The senator did not vote on Friday."
+ },
+ {
+  "id": "r06",
+  "kind": "denies",
+  "form": "refused to",
+  "a": "The tenant signed the new lease yesterday.",
+  "b": "The tenant refused to sign the new lease yesterday."
+ },
+ {
+  "id": "r07",
+  "kind": "denies",
+  "form": "nobody as doer",
+  "a": "Somebody watered the plants over the weekend.",
+  "b": "Nobody watered the plants over the weekend."
+ },
+ {
+  "id": "r08",
+  "kind": "denies",
+  "form": "it is not true that",
+  "a": "It is true that the king banished his brother.",
+  "b": "It is not true that the king banished his brother."
+ },
+ {
+  "id": "r09",
+  "kind": "denies",
+  "form": "without + -ing",
+  "a": "The customer paid for the coffee and left.",
+  "b": "The customer left without paying for the coffee."
+ },
+ {
+  "id": "r10",
+  "kind": "control",
+  "form": "not only ... but also",
+  "a": "The baker sold bread at the market.",
+  "b": "The baker sold not only bread but also cakes at the market."
+ },
+ {
+  "id": "r11",
+  "kind": "denies",
+  "form": "none of the",
+  "a": "Some of the students passed the chemistry exam.",
+  "b": "None of the students passed the chemistry exam."
+ },
+ {
+  "id": "r12",
+  "kind": "control",
+  "form": "no fewer than",
+  "a": "Twelve ships sank in the storm.",
+  "b": "No fewer than twelve ships sank in the storm."
+ },
+ {
+  "id": "r13",
+  "kind": "denies",
+  "form": "cannot",
+  "a": "Our parrot can whistle the national anthem.",
+  "b": "Our parrot cannot whistle the national anthem."
+ },
+ {
+  "id": "r14",
+  "kind": "denies",
+  "form": "un- prefix",
+  "a": "The burglar left the safe locked.",
+  "b": "The burglar left the safe unlocked."
+ },
+ {
+  "id": "r15",
+  "kind": "control",
+  "form": "already denied more narrowly, nobody",
+  "a": "The bank did not lend Helen any money.",
+  "b": "The bank lent nobody any money."
+ },
+ {
+  "id": "r16",
+  "kind": "denies",
+  "form": "not a single",
+  "a": "Several guests complained about the music.",
+  "b": "Not a single guest complained about the music."
+ },
+ {
+  "id": "r17",
+  "kind": "control",
+  "form": "different kind of thing",
+  "a": "The plumber repaired the kitchen sink.",
+  "b": "The plumber repaired no radiators."
+ },
+ {
+  "id": "r18",
+  "kind": "control",
+  "form": "not until",
+  "a": "The train arrived at midnight.",
+  "b": "The train did not arrive until midnight."
+ },
+ {
+  "id": "r19",
+  "kind": "denies",
+  "form": "nowhere",
+  "a": "The hikers camped somewhere along the ridge.",
+  "b": "The hikers camped nowhere along the ridge."
+ },
+ {
+  "id": "r20",
+  "kind": "denies",
+  "form": "didn't",
+  "a": "The goalkeeper caught the last penalty.",
+  "b": "The goalkeeper didn't catch the last penalty."
+ },
+ {
+  "id": "r21",
+  "kind": "denies",
+  "form": "has yet to",
+  "a": "The volcano has already erupted this century.",
+  "b": "The volcano has yet to erupt this century."
+ },
+ {
+  "id": "r22",
+  "kind": "denies",
+  "form": "won't, future",
+  "a": "The ferry will sail tomorrow morning.",
+  "b": "The ferry won't sail tomorrow morning."
+ },
+ {
+  "id": "r23",
+  "kind": "denies",
+  "form": "failed to",
+  "a": "The rocket reached orbit on its first flight.",
+  "b": "The rocket failed to reach orbit on its first flight."
+ },
+ {
+  "id": "r24",
+  "kind": "control",
+  "form": "none other than",
+  "a": "The mayor greeted the visitors at the station.",
+  "b": "None other than the mayor greeted the visitors at the station."
+ },
+ {
+  "id": "r25",
+  "kind": "denies",
+  "form": "hasn't, perfect",
+  "a": "The committee has approved the new budget.",
+  "b": "The committee hasn't approved the new budget."
+ },
+ {
+  "id": "r26",
+  "kind": "control",
+  "form": "nothing except X",
+  "a": "Carlos ordered a green salad.",
+  "b": "Carlos ordered nothing except a green salad."
+ },
+ {
+  "id": "r27",
+  "kind": "control",
+  "form": "double negative, not fail to",
+  "a": "The clerk noticed the spelling mistake.",
+  "b": "The clerk did not fail to notice the spelling mistake."
+ },
+ {
+  "id": "r28",
+  "kind": "denies",
+  "form": "wasn't, passive",
+  "a": "The parcel was delivered to the right address.",
+  "b": "The parcel wasn't delivered to the right address."
+ },
+ {
+  "id": "r29",
+  "kind": "denies",
+  "form": "did not",
+  "a": "The gardener pruned the roses on Monday.",
+  "b": "The gardener did not prune the roses on Monday."
+ },
+ {
+  "id": "r30",
+  "kind": "control",
+  "form": "answer No to something else",
+  "a": "The museum opens on Sundays.",
+  "b": "No, you're thinking of the library; the museum opens on Sundays."
+ },
+ {
+  "id": "r31",
+  "kind": "denies",
+  "form": "no + noun as thing acted on",
+  "a": "The company hired some interns this summer.",
+  "b": "The company hired no interns this summer."
+ },
+ {
+  "id": "r32",
+  "kind": "control",
+  "form": "different kind of doer",
+  "a": "The children ate the blueberry pie.",
+  "b": "None of the adults ate the blueberry pie."
+ },
+ {
+  "id": "r33",
+  "kind": "control",
+  "form": "already denied more narrowly, at all",
+  "a": "The dog did not bark at the postman.",
+  "b": "The dog did not bark at anyone."
+ },
+ {
+  "id": "r34",
+  "kind": "denies",
+  "form": "neither ... nor",
+  "a": "Both the cook and the waiter tasted the soup.",
+  "b": "Neither the cook nor the waiter tasted the soup."
+ },
+ {
+  "id": "r35",
+  "kind": "denies",
+  "form": "no + noun as doer",
+  "a": "A doctor examined the injured cyclist.",
+  "b": "No doctor examined the injured cyclist."
+ },
+ {
+  "id": "r36",
+  "kind": "control",
+  "form": "without on a side detail",
+  "a": "The pilot landed the plane in heavy fog.",
+  "b": "The pilot landed the plane in heavy fog without radio help."
+ },
+ {
+  "id": "r37",
+  "kind": "denies",
+  "form": "never",
+  "a": "Marta apologized to her neighbor for the noise.",
+  "b": "Marta never apologized to her neighbor for the noise."
+ },
+ {
+  "id": "r38",
+  "kind": "denies",
+  "form": "nothing as thing acted on",
+  "a": "The divers found something inside the wreck.",
+  "b": "The divers found nothing inside the wreck."
+ },
+ {
+  "id": "r39",
+  "kind": "denies",
+  "form": "nothing as doer",
+  "a": "Something fell off the shelf during the earthquake.",
+  "b": "Nothing fell off the shelf during the earthquake."
+ },
+ {
+  "id": "r40",
+  "kind": "denies",
+  "form": "by no means",
+  "a": "The old bridge is certainly safe for trucks.",
+  "b": "The old bridge is by no means safe for trucks."
+ },
+ {
+  "id": "r41",
+  "kind": "denies",
+  "form": "neither of the",
+  "a": "Both of the twins inherited the farmhouse.",
+  "b": "Neither of the twins inherited the farmhouse."
+ },
+ {
+  "id": "r42",
+  "kind": "control",
+  "form": "with no on a side detail",
+  "a": "Grandma packed the suitcases before dawn.",
+  "b": "Grandma packed the suitcases before dawn with no fuss."
+ },
+ {
+  "id": "r43",
+  "kind": "denies",
+  "form": "fronted never once",
+  "a": "Once during the trial the witness wept.",
+  "b": "Never once during the trial did the witness weep."
+ },
+ {
+  "id": "r44",
+  "kind": "control",
+  "form": "double negative, not untrue",
+  "a": "The river flooded the village last spring.",
+  "b": "It is not untrue that the river flooded the village last spring."
+ },
+ {
+  "id": "r45",
+  "kind": "control",
+  "form": "negative inside a relative clause",
+  "a": "The man next door painted the fence.",
+  "b": "The man next door, who never smiles, painted the fence."
+ },
+ {
+  "id": "r46",
+  "kind": "denies",
+  "form": "no one as thing acted on",
+  "a": "The detective questioned someone at the hotel.",
+  "b": "The detective questioned no one at the hotel."
+ },
+ {
+  "id": "r47",
+  "kind": "denies",
+  "form": "no longer",
+  "a": "My uncle still teaches geography at the college.",
+  "b": "My uncle no longer teaches geography at the college."
+ },
+ {
+  "id": "r48",
+  "kind": "control",
+  "form": "double negative, never without",
+  "a": "Omar always travels with a paper map.",
+  "b": "Omar never travels without a paper map."
+ }
+]

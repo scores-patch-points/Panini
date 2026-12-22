@@ -1,0 +1,685 @@
+{
+ "bre": {
+  "stem": "bre",
+  "wikt": "br",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "ne",
+    "a": 11,
+    "of": 15,
+    "marked": true
+   },
+   {
+    "w": "ebet",
+    "a": 8,
+    "of": 10,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "ne",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 74
+ },
+ "bul": {
+  "stem": "bul",
+  "wikt": "bg",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "не",
+    "a": 11,
+    "of": 11,
+    "marked": true
+   },
+   {
+    "w": "никой",
+    "a": 8,
+    "of": 8,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "не",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 137
+ },
+ "cat": {
+  "stem": "cat",
+  "wikt": "ca",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "no",
+    "a": 13,
+    "of": 15,
+    "marked": true
+   },
+   {
+    "w": "ningú",
+    "a": 8,
+    "of": 8,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "no",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 278
+ },
+ "ces": {
+  "stem": "ces",
+  "wikt": "cs",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "nikdo",
+    "a": 8,
+    "of": 8,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "nesmí",
+   "dict": null,
+   "marked": true
+  },
+  "dictWords": 185
+ },
+ "deu": {
+  "stem": "deu_1901",
+  "wikt": "de-1901",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "niemand",
+    "a": 7,
+    "of": 7,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "darf",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 311
+ },
+ "eus": {
+  "stem": "eus",
+  "wikt": "eu",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "inor",
+    "a": 6,
+    "of": 7,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "ezingo",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 74
+ },
+ "gle": {
+  "stem": "gle",
+  "wikt": "ga",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "ní",
+    "a": 12,
+    "of": 14,
+    "marked": true
+   },
+   {
+    "w": "ná",
+    "a": 8,
+    "of": 9,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "ní",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 169
+ },
+ "hat": {
+  "stem": "hat_kreyol",
+  "wikt": "ht",
+  "nominated": 1,
+  "accepted": [
+   {
+    "w": "pap",
+    "a": 5,
+    "of": 5,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "pap",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 115
+ },
+ "hau": {
+  "stem": "hau_3",
+  "wikt": "ha",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "babu",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 26
+ },
+ "heb": {
+  "stem": "heb",
+  "wikt": "he",
+  "nominated": 2,
+  "accepted": [
+   {
+    "w": "לא",
+    "a": 11,
+    "of": 12,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "לא",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 105
+ },
+ "hin": {
+  "stem": "hin",
+  "wikt": "hi",
+  "nominated": 5,
+  "accepted": [
+   {
+    "w": "न",
+    "a": 9,
+    "of": 12,
+    "marked": true
+   },
+   {
+    "w": "नहीं",
+    "a": 4,
+    "of": 4,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "न",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 234
+ },
+ "hrv": {
+  "stem": "hrv",
+  "wikt": "hr",
+  "nominated": 3,
+  "accepted": [],
+  "first": {
+   "w": "ne",
+   "dict": null,
+   "marked": true
+  },
+  "dictWords": 0
+ },
+ "hsb": {
+  "stem": "hsb",
+  "wikt": "hsb",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "njesmě",
+   "dict": null,
+   "marked": true
+  },
+  "dictWords": 19
+ },
+ "ind": {
+  "stem": "ind",
+  "wikt": "id",
+  "nominated": 6,
+  "accepted": [
+   {
+    "w": "tidak",
+    "a": 11,
+    "of": 15,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "pun",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 217
+ },
+ "ita": {
+  "stem": "ita",
+  "wikt": "it",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "nessun",
+    "a": 8,
+    "of": 8,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "nessun",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 352
+ },
+ "jav": {
+  "stem": "jav",
+  "wikt": "jv",
+  "nominated": 5,
+  "accepted": [
+   {
+    "w": "ora",
+    "a": 12,
+    "of": 19,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "kena",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 108
+ },
+ "kat": {
+  "stem": "kat",
+  "wikt": "ka",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "არ",
+    "a": 7,
+    "of": 8,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "შეიძლება",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 157
+ },
+ "kir": {
+  "stem": "kir",
+  "wikt": "ky",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "эмес",
+    "a": 8,
+    "of": 9,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "ким",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 49
+ },
+ "krl": {
+  "stem": "krl",
+  "wikt": "krl",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "ei",
+    "a": 13,
+    "of": 13,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "ei",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 16
+ },
+ "lat": {
+  "stem": "lat",
+  "wikt": "la",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "nemo",
+    "a": 8,
+    "of": 8,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "homo",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 330
+ },
+ "mal": {
+  "stem": "mal",
+  "wikt": "ml",
+  "nominated": 1,
+  "accepted": [],
+  "first": {
+   "w": "പാടുള്ളതല്ല",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 25
+ },
+ "mkd": {
+  "stem": "mkd",
+  "wikt": "mk",
+  "nominated": 5,
+  "accepted": [
+   {
+    "w": "никој",
+    "a": 7,
+    "of": 7,
+    "marked": false
+   },
+   {
+    "w": "не",
+    "a": 7,
+    "of": 8,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "никој",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 191
+ },
+ "nds": {
+  "stem": "nds",
+  "wikt": "nds",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "keeneen",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 61
+ },
+ "nld": {
+  "stem": "nld",
+  "wikt": "nl",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "niemand",
+    "a": 8,
+    "of": 8,
+    "marked": false
+   },
+   {
+    "w": "geen",
+    "a": 5,
+    "of": 5,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "niemand",
+   "dict": true,
+   "marked": false
+  },
+  "dictWords": 306
+ },
+ "pcm": {
+  "stem": "pcm",
+  "wikt": "pcm",
+  "nominated": 0,
+  "accepted": [],
+  "first": null,
+  "dictWords": 33
+ },
+ "ron": {
+  "stem": "ron_1953",
+  "wikt": "ro",
+  "nominated": 4,
+  "accepted": [
+   {
+    "w": "nu",
+    "a": 12,
+    "of": 14,
+    "marked": true
+   },
+   {
+    "w": "nimeni",
+    "a": 8,
+    "of": 8,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "nu",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 190
+ },
+ "rus": {
+  "stem": "rus",
+  "wikt": "ru",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "не",
+    "a": 13,
+    "of": 14,
+    "marked": true
+   },
+   {
+    "w": "никто",
+    "a": 8,
+    "of": 8,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "не",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 194
+ },
+ "sah": {
+  "stem": "sah",
+  "wikt": "sah",
+  "nominated": 5,
+  "accepted": [],
+  "first": {
+   "w": "даҕаны",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 72
+ },
+ "slk": {
+  "stem": "slk",
+  "wikt": "sk",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "nikto",
+    "a": 8,
+    "of": 8,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "nesmie",
+   "dict": null,
+   "marked": true
+  },
+  "dictWords": 78
+ },
+ "slv": {
+  "stem": "slv",
+  "wikt": "sl",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "ne",
+    "a": 10,
+    "of": 12,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "ne",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 62
+ },
+ "spa": {
+  "stem": "spa",
+  "wikt": "es",
+  "nominated": 2,
+  "accepted": [
+   {
+    "w": "nadie",
+    "a": 8,
+    "of": 8,
+    "marked": true
+   },
+   {
+    "w": "ni",
+    "a": 5,
+    "of": 5,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "nadie",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 341
+ },
+ "swe": {
+  "stem": "swe",
+  "wikt": "sv",
+  "nominated": 2,
+  "accepted": [
+   {
+    "w": "ingen",
+    "a": 9,
+    "of": 9,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "må",
+   "dict": false,
+   "marked": false
+  },
+  "dictWords": 285
+ },
+ "tam": {
+  "stem": "tam",
+  "wikt": "ta",
+  "nominated": 2,
+  "accepted": [],
+  "first": {
+   "w": "எவரும்",
+   "dict": null,
+   "marked": false
+  },
+  "dictWords": 49
+ },
+ "tsn": {
+  "stem": "tsn",
+  "wikt": "tn",
+  "nominated": 3,
+  "accepted": [],
+  "first": {
+   "w": "ga",
+   "dict": null,
+   "marked": true
+  },
+  "dictWords": 12
+ },
+ "tur": {
+  "stem": "tur",
+  "wikt": "tr",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "kimse",
+    "a": 8,
+    "of": 8,
+    "marked": true
+   },
+   {
+    "w": "hiç",
+    "a": 8,
+    "of": 9,
+    "marked": false
+   }
+  ],
+  "first": {
+   "w": "kimse",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 161
+ },
+ "urd": {
+  "stem": "urd",
+  "wikt": "ur",
+  "nominated": 3,
+  "accepted": [
+   {
+    "w": "نہیں",
+    "a": 10,
+    "of": 10,
+    "marked": true
+   }
+  ],
+  "first": {
+   "w": "نہیں",
+   "dict": true,
+   "marked": true
+  },
+  "dictWords": 118
+ }
+}

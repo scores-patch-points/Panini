@@ -1,0 +1,39 @@
+labellers agree 96/96; not read by the chain: 0 
+
+AGREED (headline), n=96
+R1 force: 16/16 PASS   [OLD: same 8, not same 0, cannot tell 8]
+R1 frame: 15/16 PASS   [OLD: same 1, not same 2, cannot tell 13]
+R1 many: 15/16 PASS   [OLD: same 15, not same 0, cannot tell 1]
+R4 denial: 13/16 PASS   [OLD: same 0, not same 11, cannot tell 5]
+R2 paraphrase: "not same" 2/16, "same" lost 0/11 FAIL
+R3 OLD unchanged: 96/96 PASS
+R5 for whom: 2/96 PASS
+content (no mark): FULL same 1, not same 0, cannot tell 15; a corner named 0
+
+ALL, n=96
+R1 force: 16/16 PASS   [OLD: same 8, not same 0, cannot tell 8]
+R1 frame: 15/16 PASS   [OLD: same 1, not same 2, cannot tell 13]
+R1 many: 15/16 PASS   [OLD: same 15, not same 0, cannot tell 1]
+R4 denial: 13/16 PASS   [OLD: same 0, not same 11, cannot tell 5]
+R2 paraphrase: "not same" 2/16, "same" lost 0/11 FAIL
+R3 OLD unchanged: 96/96 PASS
+R5 for whom: 2/96 PASS
+content (no mark): FULL same 1, not same 0, cannot tell 15; a corner named 0
+
+misses:
+p18 frame: The bridge carries forty trains a day. | According to the chief engineer, the bridge carries forty trains a day.
+     not same  kāraka on one side only, and it counts for FULL
+p31 content: Grandfather planted a pear tree by the well. | Grandfather planted a walnut tree by the well.
+     same  every counted slot meets
+p42 many: The queen pardoned a rebel after the siege. | The queen pardoned dozens of rebels after the siege.
+     cannot tell  karman: rebel / dozen OPEN
+p56 paraphrase: The museum lent the school a bronze helmet. | The museum lent a bronze helmet to the school.
+     not same  sampradāna on one side only, and it counts for FULL
+p79 denial: The guard stamped Olga's passport at the border. | At no time did the guard stamp Olga's passport at the border.
+     cannot tell  what happened: stamp / do OPEN
+p82 paraphrase: Lightning split the old oak behind the church. | The old oak behind the church was split by lightning.
+     not same  adhikaraṇa on one side only, and it counts for FULL
+p88 denial: The treaty ended the war in the north. | The treaty failed to end the war in the north.
+     cannot tell  what happened: end / fail OPEN
+p91 denial: The volcano buried the harbour town. | It is not true that the volcano buried the harbour town.
+     cannot tell  what happened: bury / true OPEN

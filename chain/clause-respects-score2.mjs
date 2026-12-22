@@ -1,0 +1,7 @@
+// clause-respects-score2.mjs <pairs.json> <new.json>: marks N1 and N2 of CLAUSE-RESPECTS-PREREG.md erratum 2, over verdicts already made
+import { readFileSync } from "node:fs";
+const [pairs, now] = process.argv.slice(2).map((f) => JSON.parse(readFileSync(f, "utf8"))), v = (p, w) => now[p.id]?.[w] ?? { v: "unread" };
+const den = pairs.filter((p) => p.kind === "denies"), con = pairs.filter((p) => p.kind === "control"), named = (p) => v(p, "FULL").v === "not same" && String(v(p, "FULL").respects) === "denied", wrong = (p) => v(p, "FULL").v === "not same" && (v(p, "FULL").respects ?? []).includes("denied");
+console.log(`N1 denial named alone: ${den.filter(named).length}/${den.length} ${den.filter(named).length / den.length >= 0.75 ? "PASS" : "FAIL"}   [OLD "not same": ${den.filter((p) => v(p, "OLD").v === "not same").length}]`);
+console.log(`N2 controls called denied: ${con.filter(wrong).length}/${con.length} ${con.filter(wrong).length <= 1 ? "PASS" : "FAIL"}   [controls: ${["same", "not same", "cannot tell"].map((x) => `${x} ${con.filter((p) => v(p, "FULL").v === x).length}`).join(", ")}]`);
+for (const p of [...den.filter((p) => !named(p)), ...con.filter((p) => wrong(p) || v(p, "FULL").v === "same")]) console.log(`${p.id} ${p.kind}: ${p.a} | ${p.b}\n     ${v(p, "FULL").v} ${v(p, "FULL").respects ?? ""} ${String(v(p, "FULL").why).slice(0, 150)}  {${now[p.id]?.claims[1].map((c) => `${c.pred}:${c.polarity}`)}}`);
