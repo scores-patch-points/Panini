@@ -60,13 +60,13 @@ async function aliasesFor(text, { language, lexicon }) {
 // reads without. The hook is what read-core.mjs::readWith hands each sentence to: one parse, beside the one cut.
 const parsers = new Map();
 /** Panini's warm Stanza parser (scripts/rows-from.mjs), its parses remembered in the log. The parser's working files hold the text in the plain, so they live in a private temporary folder and are removed after each read. */
-async function stanzaReader(codec = null) {
-  const need = ["PANINI_HOME", "STANZA_PYTHON", "STANZA_MODELS", "PHAROS_REPO"].filter((k) => !process.env[k]);
+async function stanzaReader({ memory: at = null } = {}) {
+  const need = ["STANZA_PYTHON", "STANZA_MODELS", "PHAROS_REPO"].filter((k) => !process.env[k]);
   if (need.length) throw new Error(`the English reader is Stanza: set ${need.join(", ")}`);
-  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path"), { pathToFileURL } = await import("node:url");
-  const R = await import(pathToFileURL(path.join(process.env.PANINI_HOME, "scripts", "rows-from.mjs")).href);
-  const { denying } = await import("./adapters/text/negators.mjs"), { byForm } = await import("./adapters/text/verb-forms.mjs");
-  const log = process.env.READER_MEMORY ?? (process.env.CHAT_PHAROS_DIR ? path.join(process.env.CHAT_PHAROS_DIR, "who", "memory") : null);
+  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path");
+  const R = await import("../scripts/rows-from.mjs");
+  const { byForm } = await import("./adapters/text/verb-forms.mjs");
+  const log = process.env.READER_MEMORY ?? at ?? (process.env.CHAT_PHAROS_DIR ? path.join(process.env.CHAT_PHAROS_DIR, "who", "memory") : null);
   const memory = log ? await R.parseMemory({ pharosRepo: process.env.PHAROS_REPO, dir: log }) : null;
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "fold-parse-")); process.on("exit", () => fs.rmSync(work, { recursive: true, force: true }));
   const st = R.stanzaRows({ python: process.env.STANZA_PYTHON, models: process.env.STANZA_MODELS, work, memory }), had = new Map();
@@ -75,18 +75,21 @@ async function stanzaReader(codec = null) {
     if (!had.has(t)) { try { had.set(t, st.parse(t)); } finally { fs.rmSync(work, { recursive: true, force: true }); } }
     // Stanza hangs some first names on the surname as a title (UD nmod:desc: "Sigma Quill"). A proper noun there is part of the name, written as the rest of
     // the chat knows name parts (compound). A common noun there ("king Leopold") stays a title.
-    // and two things it leaves wrong that the chat's reasoning stands on, put right HERE so every reader of the rows sees the same words: a negator left
-    // unmarked (negators.mjs) and a past form filed under another verb (verb-forms.mjs).
-    return had.get(t).map((x) => byForm(denying({ ...x, ...(x.deprel === "nmod:desc" && x.upos === "PROPN" ? { deprel: "compound" } : {}) }, codec)));
+    // and a past form filed under another verb (verb-forms.mjs). What it leaves unmarked of denial is settled in rowsOfFor, for every parser alike.
+    return had.get(t).map((x) => byForm({ ...x, ...(x.deprel === "nmod:desc" && x.upos === "PROPN" ? { deprel: "compound" } : {}) }));
   };
   // a page's sentences are parsed in one go: measured 2026-12-05 on 30 sentences, 5.9 s one at a time against 1.0 s together
   read.prefetch = (texts) => { try { st.prefetch(texts.map((t) => String(t ?? "")).filter((t) => t.trim())); } finally { fs.rmSync(work, { recursive: true, force: true }); } };
   read.recalled = (text) => st.recalled([String(text ?? "")])[0];   // what the pharos remembers of a sentence, nothing parsed (the layered reader asks this first)
   read.reader = st.name; return read;
 }
-export async function rowsOfFor(stem) {
-  if (parsers.has(stem)) return parsers.get(stem);
-  let p;
+/** rowsOfFor(stem, { reader, priors, memory }) -> { rowsOf(text), by, denials, ... } | { gap }. THE ONE PLACE TEXT BECOMES ROWS (tests/one-reading.test.mjs holds it).
+ *  reader: "ours" | "stanza" | "layered" (FOLD_READER where none is given); priors: the folder of the codec to read with; memory: the log its parses are remembered in.
+ *  denials: what settled which words deny, and where. English only so far: any other language's rows are as its parser left them, and `denials` says so. */
+export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "ours", priors = null, memory = null } = {}) {
+  const held = JSON.stringify([stem, stem === "eng" ? reader : "ours", priors, memory]), plain = !priors && !memory && reader === (process.env.FOLD_READER || "ours");
+  if (parsers.has(held)) return parsers.get(held);
+  let p, settle = null;
   try {
     // a pronunciation in brackets ("Mount Rainier ( ray-NEER)") breaks every parser and is no part of the sentence: it is cut out BEFORE the parse, here, with the parser, so the
     // reader's rows are those of the cleaned sentence and no layer above re-cleans (read-atoms.js::cleanText is the one cut; the entry's rows are keyed by it, see weft-atoms.js)
@@ -111,7 +114,7 @@ export async function rowsOfFor(stem) {
     }
     // the language's codec, committed, shipped or vendored on this machine (grammar-ud.js reads all three through the prior door); a pointed-at
     // codec not yet vendored names its source
-    const code = iso1Of(stem) ?? stem, { loadGrammar, codecStatus, bareReader } = await import("./adapters/text/grammar-ud.js"), g = await loadGrammar(code);
+    const code = iso1Of(stem) ?? stem, { loadGrammar, codecStatus, bareReader } = await import("./adapters/text/grammar-ud.js"), g = await loadGrammar(code, priors ? { priors } : {});
     if (!g) {
       // no claimsOf: a claim needs a parse, and a caller asking for claims gets the gap
       const bare = await bareReader(stem);
@@ -125,12 +128,19 @@ export async function rowsOfFor(stem) {
         const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`);
         rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text), c.changes, c.candidates); };
       }
-      p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows) };
+      p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows ?? (settle ? settle(g.rowsOf(t)) : undefined)), model: g.parser?.file ?? null };
+      p.denials = { gap: `where a denial lands is settled for English only; the rows of ${stem} are as its parser left them` };
+      if (stem === "eng") {
+        const { denyingRows, closedWords } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), { PACKS } = await import("./adapters/text/grammar-packs.js");
+        const lexicon = await readyLexicon("en"), words = closedWords({ codec: g, lexicon });
+        settle = (rows) => denyingRows(rows, { codec: g, words, helped: PACKS.en.helped });
+        p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon?.giver ?? { gap: lexiconGap() ?? "no dictionary on this machine" } };
+      }
       // ENGLISH THROUGH STANZA where the process asks for it (FOLD_READER=stanza; the owner, 2026-12-05: "Yes, switch to Stanza"). Ours tagged plain past verbs as passive, so
       // "He regretted it." was never read as stated (measured against gold, another session 2026-12-05: false passive 7% and 15% against 0.4% and 1.2%). Asked for and not
       // had is a refusal: there is no fall back to the weaker reader.
-      if (stem === "eng" && process.env.FOLD_READER === "stanza") {
-        const st = await stanzaReader(g);
+      if (stem === "eng" && reader === "stanza") {
+        const st = await stanzaReader({ memory });
         let rows2 = (t) => st(cleanText(sliceSentence(t)).text);
         if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); rows2 = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(st(c.text), c.changes, c.candidates); }; }
         // the same cleaning (and recasing) as a single read, so what is prefetched is what is asked for
@@ -140,12 +150,12 @@ export async function rowsOfFor(stem) {
       }
       // ENGLISH AS LAYERS (FOLD_READER=layered, or kosa for the same; the owner, 2026-12-06: "lets not assume we will use stanza built in by default"): remembered parses, then our parser, then the neural parser
       // only for a long sentence our parser is likely wrong in, whose parse is kept for next time. No neural parser configured is not a refusal here: layers 0 and 1 are the reader.
-      if (stem === "eng" && ["layered", "kosa"].includes(process.env.FOLD_READER)) {
+      if (stem === "eng" && ["layered", "kosa"].includes(reader)) {
         // the layers are Panini's (the reading pipeline: reading/layered-reader.mjs), found the way the neural parser's script is, through PANINI_HOME; without it this is a refusal that says how to get it
         if (!process.env.PANINI_HOME) throw new Error("the layered reader is Panini's: set PANINI_HOME to a Panini checkout (reading/layered-reader.mjs)");
         const { pathToFileURL } = await import("node:url"), pathMod = await import("node:path");
         const { layeredReader, escalateWordsFrom, ESCALATE_WORDS } = await import(pathToFileURL(pathMod.join(process.env.PANINI_HOME, "reading", "layered-reader.mjs")).href);
-        let st = null; try { st = await stanzaReader(g); } catch { /* none configured */ }
+        let st = null; try { st = await stanzaReader({ memory }); } catch { /* none configured */ }
         let cleaned = (t) => cleanText(sliceSentence(t)).text;
         if (g.recaser) { const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`); cleaned = (t, o = {}) => R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }).text; }
         // the helix closed (loops 2 and 5): the line is re-derived from the outcomes already logged (P.recent by kind), and each new outcome and correction
@@ -170,10 +180,10 @@ export async function rowsOfFor(stem) {
     p.rowsOf = (t, o) => {
       const rows = origRowsOf(t, o);
       if (!Array.isArray(rows)) return rows;
-      return karakaRows(rows, { stem }).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
+      return karakaRows(settle ? settle(rows) : rows, { stem }).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
     };
   }
-  if (!p.gap) { parsers.set(stem, p); registerCodec(stem, p.rowsOf); }   // every read of this language in this process, through any door, can now become EOT
+  if (!p.gap) { parsers.set(held, p); if (plain) registerCodec(stem, p.rowsOf); }   // every read of this language in this process, through any door, can now become EOT
   return p;
 }
 
