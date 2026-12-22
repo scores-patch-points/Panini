@@ -25,3 +25,7 @@ Bypasses found: chain/story.mjs; Bateson say/elinor.mjs and say/omni.mjs (the li
 
 ## Not claimed
 Denials carried by meaning ("failed to", "refused to", "without") are not in this. Which parser is the default is not changed. the-fold and the old copy in Zenodotus are listed, not moved.
+
+## Erratum 1 (after the runs; no mark moved)
+C4 names the givers score as "247 of 352". Those are two counts, not one: 247 reported sentences and 352 own views, each of 404.
+That ratchet reads with a bare parser of its own, so it cannot see the front door. The same sets were also scored through the front door; both are in the result.

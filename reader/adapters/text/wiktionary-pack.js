@@ -89,6 +89,13 @@ export async function wiktionaryAsk(forms, lang = "en") {
 
 export const lexiconGap = () => gap;
 
+/** the same pack for a reader that cannot wait: loaded once here, then asked word by word as the read meets them. null with .gap said by lexiconGap() when there is no pack */
+export async function readyLexicon(lang = "en") {
+  const d = await dictionary(); if (!d) return null;
+  const had = new Map(), giver = giverOf(packPath());
+  return { giver, get: (w) => { if (!had.has(w)) { let r = null; try { r = d.resolve(w, { learn: false }); } catch { r = null; } had.set(w, (r?.found ? r.entries ?? [] : []).filter((e) => e.c === lang).map((e) => ({ w: e.w, pos: e.p ?? null, senses: (e.s || []).map(senseOf) }))); } return had.get(w); } };
+}
+
 /** The hyperlexicon for one language, over the local pack. */
 export function localLexicon(lang = "en") {
   return makeLexicon({ ask: wiktionaryAsk, lang });

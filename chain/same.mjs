@@ -41,7 +41,7 @@ if (verb !== "judge" || !rest[0]) usage();
 const { claimsOf, makeSameness, record } = await load("PENELOPE_HOME", "organs/sameness.mjs");
 const { clauseRespects, rowsOfRecord } = await import("../reader/adapters/text/clause-respects.js"), { closedWords } = await import("../reader/adapters/text/negators.mjs");
 const { makeWordTies, wordnetTies } = await load("JANUS_HOME", "native/organs/word-ties.mjs");
-const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { localLexicon } = await import("../reader/adapters/text/wiktionary-pack.js"), { makeRelationDefs } = await load("ZENODOTUS", "native/organs/relation-defs.js");
+const { rowsOfFor } = await import("../reader/reading.js"), { localLexicon } = await import("../reader/adapters/text/wiktionary-pack.js"), { makeRelationDefs } = await load("ZENODOTUS", "native/organs/relation-defs.js");
 const h = book(), words = closedWords({ lexicon: localLexicon("en") }), respects = (c, r) => clauseRespects(c, r, words);
 await words.want(P.entries(h).filter((e) => e.kind === "observation").flatMap((e) => (e.body.records ?? []).flatMap(rowsOfRecord)));
 const A = claimsOf(P.entries(h), "source-a", { respects }), B = claimsOf(P.entries(h), "source-b", { respects });
@@ -55,7 +55,7 @@ if (fresh.length) {
   if (!P.hasKind(h, "word_ties")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:word_ties", body: { name: "word_ties", cell: "DEF·Figure" } });
   const ties = wordnetTies(fresh); P.weave(h, { cell: "DEF·Figure", kind: "word_ties", addr, body: { giver: "WordNet 3.0 (Princeton)", ties } }); Object.assign(known, ties);
 }
-const grammar = await loadGrammar("eng", { priors: process.env.ENG_PRIORS ?? join(homedir(), ".fold/ud-codecs/eng-gum") }), lexicon = localLexicon("en");
+const grammar = await rowsOfFor("eng", { reader: "ours", priors: process.env.ENG_PRIORS ?? join(homedir(), ".fold/ud-codecs/eng-gum") }), lexicon = localLexicon("en");
 const T = makeWordTies({ grammar, lexicon, wordnet: known });
 await T.want(uniq([...nouns, ...verbs]));
 let more = verbs; for (let d = 0; d < 2; d++) { more = uniq(more.flatMap((v) => T.defines(v, "verb"))); await T.want(more); }   // 2 steps of verb definitions: typed
