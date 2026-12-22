@@ -27,7 +27,7 @@
   "tables/ud-attributors.json.gz": "579d7c86a4e783bcec3c694e87126249bff63ae8692b23d42e49dbec8e6f1162",
   "reader/the-fold/pharos-gate.mjs": "3605bcce8afa637fb735924b2fc671fedc36b8af29c5811f7c1a7f7bd2b8ad45",
   "reader/the-fold/fold-door.mjs": "630b45c5b966d315b2ae1079ba5d6b6f6d6cf8c47c308af2eeaa246460c6c23d",
-  "reader/the-fold/pharos-fold.mjs": "d7b607208de4f4e7bf45558569005bff8b851880c3a2f3f86e5d5879f8453d69",
+  "reader/the-fold/pharos-fold.mjs": "d0ed401f39b7199e2eb7989866e92d0556735393060461de071f59d230e9e704",
   "reader/the-fold/fold-coref.mjs": "686c79aafc4bba83050a4a72d83981281d9202c6b96a4b68181d8f4059b2f17b",
   "reader/the-fold/fold-names.mjs": "c287770c55762c697f95a6e1438e9c768d55afa6aad04823874967734ebbde81",
   "reader/the-fold/pharos-reading.mjs": "80e2a824ba879724268befd745b236ff97096092a44f841117202ce04c8f6668",

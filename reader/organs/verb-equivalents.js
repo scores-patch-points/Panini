@@ -61,3 +61,17 @@ export function makeVerbEquivalence({ embed, reference = [] } = {}) {
   }
   return { equivalents, threshold: async () => { await ready(); return +tau.toFixed(2); }, spread: async () => { await ready(); return { mean: +mean.toFixed(3), sd: +sd.toFixed(3), bar: +tau.toFixed(3), nearMissFloor: +(tau - DIALS.nearMissSigma.value * sd).toFixed(3) }; } };
 }
+
+/** DEFINED BY: the embedder only nominates (“live” stands as near to “die” as “perish” does). The dictionary decides: a nominated verb is the asked one said more narrowly when one of its own definitions
+ *  opens with the asked verb (“murder: to kill violently”, “discover: to find …”). `read` is the reader, so the first verb of a definition is the parse's, and a definition is followed one step further and no more.
+ *  definedBy({ lexicon, read }) -> (verb, asked) -> the definition, or null */
+export function definedBy({ lexicon, read }) {
+  const verbOf = (gloss) => { const first = (read(gloss) ?? []).find((r) => r.upos === "VERB"); return first ? String(first.lemma).toLowerCase() : null; };
+  // one step further, and no more: “assassinate: to murder …”, “murder: to kill …”
+  const step = (verb, asked, left) => { for (const e of (lexicon?.get(verb) ?? []).filter((x) => x.pos === "verb")) for (const s of e.senses ?? []) { if (!s.gloss) continue; const w = verbOf(s.gloss); if (w === asked) return `${verb}: ${s.gloss}`; if (left && w && w !== verb && e.senses.indexOf(s) === 0) { const more = step(w, asked, left - 1); if (more) return `${verb}: ${s.gloss}; ${more}`; } } return null; };
+  return (verb, asked) => step(verb, asked, 1);
+}
+/** nominated by the embedder and licensed by the dictionary: the `equivalents` huntVoid takes */
+export function licensedEquivalents({ equivalence, defined }) {
+  return async (asked, pool) => (await equivalence.equivalents(asked, pool)).map((x) => ({ ...x, because: defined(x.verb, asked) })).filter((x) => x.because);
+}
