@@ -26,6 +26,11 @@ test("denials are settled at the front door, and the reader says by what", async
   assert.match((await rowsOfFor("deu")).denials?.gap ?? "", /English only/); // regex-ok: our own message
 });
 
+test("a denial written onto its helper is read, by the English codec every caller gets", async () => {
+  const { rowsOfFor } = await import("../reading.js"), p = await rowsOfFor("eng", { reader: "ours" });
+  for (const w of ["isn't", "wasn't", "hasn't", "haven't", "doesn't", "didn't", "won't", "can't", "mustn't", "hasn’t"]) assert.ok(p.rowsOf(`They ${w} read the long report.`).some((r) => /Polarity=Neg/.test(r.feats)), w); // regex-ok: UD features
+});
+
 const repo = process.env.PHAROS_REPO;
 test("a reading is written to the hub once, and read from it after (lesion: without it, the parser is asked)", { skip: repo ? false : "set PHAROS_REPO" }, async () => {
   const P = await import(pathToFileURL(path.join(repo, "lib/pharos.mjs")).href), { readingSpoke, readingsIn } = await import("../spoke.mjs");
