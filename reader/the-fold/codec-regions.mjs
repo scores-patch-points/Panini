@@ -81,3 +81,6 @@ export async function regionCodecs(text, { codes = null } = {}) {
   return { schema: REGIONS_SCHEMA, roots, tokens, regions, mixture, stay: +stay.toFixed(4), bits: +bits.toFixed(1), mixed: S > 1, ms: Date.now() - t0,
     derivation: { schema: DERIVATION_SCHEMA, material: "text", context: { mixture, regions: regions.length, stay: +stay.toFixed(4) }, sources: roots.map((c) => ({ id: `ud-grammar-${c}`, standing: "root", weight: mixture[c] })), composed: "regions over root codecs (the-fold/codec-regions.mjs)", gaps } };
 }
+
+// WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived; reader/tests/cube-cells.test.mjs holds it.
+export const CELLS = Object.freeze({ tokensWithOffsets: "SEG·Figure", holdersOf: "SIG·Figure", regionCodecs: "SEG·Figure" });
