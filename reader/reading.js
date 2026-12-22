@@ -45,12 +45,21 @@ export function lexiconFor(language) {
 }
 const isDefault = (lexicon) => lexicon === "hyperlexicon" || lexicon === "local";
 
+// A READ THAT LEFT THE HYPERLEXICON OUT NEVER LOOKS CLEAN (2026-12-22): read without it (lexicon: false, none handed, none filed), or asked and not
+// answered, is a named gap. `from` is where the lexicon's log stood when this read began, so an earlier read's unanswered ask is not this read's.
+export function lexiconLeftOut({ lexicon, lex, stem, from = 0, reported = [] }) {
+  if (!lex) return { gap: lexicon === false || !isDefault(lexicon) ? "hyperlexicon_not_asked" : "no_hyperlexicon_for_language", stem, detail: lexicon === false || !isDefault(lexicon) ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}` };
+  const why = (lex.log ?? []).slice(from).find((x) => x.gap)?.gap ?? reported.find(Boolean);
+  return why ? { gap: "hyperlexicon_unanswered", stem, detail: String(why) } : null;
+}
+
 async function aliasesFor(text, { language, lexicon }) {
   const stem = (language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
   const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
-  if (!lex) return { stem, aliases: [], report: { giver: null, rows: [], gap: lexicon === false ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}` } };
+  if (!lex) return { stem, aliases: [], report: { giver: null, rows: [], gap: lexicon === false ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}`, leftOut: lexiconLeftOut({ lexicon, lex, stem }) } };
+  const from = lex.log?.length ?? 0;
   const c = await consultAliases(text, lex, { priors: priorsFor(stem) });
-  return { stem, aliases: c.aliases, report: { giver: c.giver, rows: c.rows, gap: c.gap, ...(c.settled ? { settled: c.settled } : {}) } };
+  return { stem, aliases: c.aliases, report: { giver: c.giver, rows: c.rows, gap: c.gap, ...(c.settled ? { settled: c.settled } : {}), leftOut: lexiconLeftOut({ lexicon, lex, stem, from, reported: [c.gap] }) } };
 }
 
 // THE UNIVERSAL PARSE for a language (opt-in: `rows: true`). Every language, English among them, reads through grammar-ud's loadGrammar (a UD
@@ -259,6 +268,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   assertPharos(); // khora works only through pharos: its rules are held there (pharos-gate.mjs)
   const stem = (language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
   const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
+  const lexiconFrom = lex?.log?.length ?? 0;
   // a language declared but with no stem filed is read with the default priors (a typed gap on the entry, read-core's own); its sentences are NOT parsed by the
   // English parser on top of that: no parse is a gap, never English applied to it (Greenberg)
   const unknown = !!language && !stemOf(language);
@@ -321,6 +331,9 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   }
   // every read says who gives each sentence, at the highest rung known (organs/givers.js): nothing read is ownerless
   if (w.eot?.length) { try { const { givenBy } = await import("./organs/givers.js"); w.givers = givenBy(w.eot, stem); const { carryGivers } = await import("./organs/carry-givers.js"); w.givers = carryGivers(text, w, { rowsOf: eotCodec?.rowsOf && !eotCodec.gap ? eotCodec.rowsOf : parser?.rowsOf }); } catch (e) { (w.gaps ??= []).push({ gap: "givers_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
+  // last, so every ask this read made of the hyperlexicon is counted, and before the read is written, so its pharos entry names the gap
+  const leftOut = lexiconLeftOut({ lexicon, lex, stem, from: lexiconFrom, reported: [w.aliasReport?.gap] });
+  if (leftOut) (w.gaps ??= []).push(leftOut);
   return recordRead(w, text, { door: "native/reading.js#readDocument", allowDegraded: opts.allowDegraded === true }); // written into pharos, or refused (pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
 }
 
