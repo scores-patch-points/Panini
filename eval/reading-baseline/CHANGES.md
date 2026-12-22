@@ -135,3 +135,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2026-12-23: a bare word before the subject that loses the subject label is nsubj:outer, not a loose modifier. Same 11 test sets: LAS up in 6, down 0.04 in Yoruba, subject F1 unchanged; givers score back to main's on the 40 Chinese pairs (38 own)
 files changed since the last record: (none)
+
+## 2026-12-23: readWith gains an opt-in castNameParts option (organs/cast-name-parts.js): a proper-noun part the parse attaches to a being's head as compound or flat, touching the mention, joins the mention. Off by default. Frozen reader outputs (79 fixtures, 408 outputs) compared with unmodified main in one environment: every reading field identical; the only differences were the text of one gap's detail, which prints the checkout's own folder
+files changed since the last record: reader/the-fold/read-core.mjs
