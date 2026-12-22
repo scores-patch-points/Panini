@@ -20,6 +20,7 @@ export function placesIn(rows, [a, b]) {
     if (of > 0 && !p.slice(0, of).some((r) => r.upos === "PROPN")) q = p.slice(of + 1);                       // "the village of Mvezo", "the chancel of Holy Trinity Church": the name is after the "of"
     const i0 = q.findIndex((r) => r.upos === "PROPN" || (r.upos === "ADJ" && r.form[0] !== low(r.form)[0])); if (i0 < 0) return; q = q.slice(i0);
     const last = q.findLastIndex((r) => r.upos === "PROPN" || (r.upos === "NOUN" && r.form[0] !== low(r.form)[0])); q = q.slice(0, last + 1); if (!q.length || q.every((r) => isTimeNoun(r))) return;
+    if (q.length === 1 && p.some((r) => r.upos === "NUM" && (r.head === q[0].id || q[0].head === r.id))) return;      // "415 CE", "44 BCE": one word tied to a number dates or measures; it is not a place
     out.push({ start: q[0].start, end: q.at(-1).end });
   });
   return out;
