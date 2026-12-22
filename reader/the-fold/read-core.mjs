@@ -71,6 +71,7 @@ import { proformsOfParse } from "../adapters/text/gender-from-corpus.js";
 import { speakerReferents } from "../adapters/text/speakers.js";
 import { splitNominalBeings, makeNominalLinker } from "../adapters/text/nominal-link.js";
 import { castIdentity as castIdentityPass, repairEdges as repairEdgesPass } from "../organs/cast-identity.js";
+import { extendByParse } from "../organs/cast-name-parts.js";
 
 export const READ_CORE = Object.freeze({
   schema: "ReadCore@1",
@@ -343,7 +344,7 @@ export function declensionOrgansFor(option, { stem, pr, discoverReferents: disco
  * synchronous read cannot ask, so an async caller asks first (reading.js::readDocument does) and hands its report in as
  * `aliasReport`, which rides the entry. A short source is a typed skip, a reader failure a typed error — never silent.
  */
-export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 200, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = false, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
+export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 200, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = false, declension = null, card = false, castIdentity = false, castNameParts = false, admitNominals = false, speakers = null } = {}) {
   // `readerOptions.formUsage` is the cast's own, not an organ of the reader, so it is taken out before the reader is assembled: the
   // treebank's measured use of a capitalised form the text never writes lower-case (adapters/text/form-usage.js). A caller's own
   // wins; null turns it off.
@@ -501,6 +502,11 @@ export function readWith(text, { address = null, category = null, language = nul
         return { ref: r.ref, surface: keep, allSurfaces: [...r.surfaces], mentionsAt: spans.map(([a]) => bytes[a]), mentionSpans: spans, standing: "referent" };
       });
       identity.named = identity.rows.map((r, i) => ({ ref: r.ref, surface: cast[i].surface, spans: r.spans }));
+    }
+    // A NAME'S PARTS THE PARSE ATTACHES TO IT (opt-in `castNameParts: true`; organs/cast-name-parts.js): the capital tier skips a sentence's first word, so "Mara" of "Mara Quillfeather" is outside the being; the parse's own compound/flat marks put it back.
+    if (castNameParts) {
+      if (!parsed) gaps.push({ gap: "cast_name_parts_no_parse", detail: "castNameParts reads the parse's rows and this read was handed no parser" });
+      else { const r = extendByParse({ cast, parsed, text: str, bytes }); cast = r.cast; }
     }
   } catch (e) { if (!err) err = `cast_failed: ${String(e?.message ?? e)}`; }
   // THE PRONOUNS — each binding the reader made, addressed in the document, naming the cast row it binds

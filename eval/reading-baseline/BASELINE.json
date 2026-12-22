@@ -33,7 +33,7 @@
   "reader/the-fold/pharos-reading.mjs": "80e2a824ba879724268befd745b236ff97096092a44f841117202ce04c8f6668",
   "reader/the-fold/reading-pack.mjs": "3589944e95ac5f3942d2bd48db6996f625f614c95b08b49f82f91220e2989ec1",
   "reader/the-fold/read-process.mjs": "ca425bcdaa8fe0996d989f200569aae807dbe34ce638657f05f14e7679167918",
-  "reader/the-fold/read-core.mjs": "89c909ab625e13f1641d15a4d0ad082fa037a8a82970f8b55ec39860dec0dd07",
+  "reader/the-fold/read-core.mjs": "45ec7b06dcc3439bcdf95c101e96dcb4d34d5cdcfc5d4f61dc5cbbafd0ced7e4",
   "reader/adapters/text/pronouns.js": "38c575b621b76d353a04c525990161a9dc676a979e65dec018e137985d31bc2e",
   "reader/adapters/text/pronoun-registers.js": "fc97e2cabcb088aece12b4a6507dd6716f04bf4f063cb61507238c87e38dcc55",
   "reader/adapters/text/pronoun-presence-chosen.js": "bcaf349e381f705d30b6b6afa27c1fdcdda3450e45946f61855cd1201d6ce0e9",
