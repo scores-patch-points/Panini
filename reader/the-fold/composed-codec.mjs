@@ -17,11 +17,11 @@ export async function composeCodec(text, { load, codes = null } = {}) {
   const rowsOf = (sentence) => {
     let at = T.indexOf(sentence, from); if (at < 0) at = T.indexOf(sentence);
     if (at >= 0) from = at + sentence.length;
-    const words = tokensWithOffsets(sentence), only = {}, held = {};
-    for (const t of words) { const h = holdersOf(t.form, r.roots); for (const c of h) held[c] = (held[c] ?? 0) + 1; if (h.length === 1) only[h[0]] = (only[h[0]] ?? 0) + 1; }
+    const words = tokensWithOffsets(sentence), only = {}, held = {}, ownWords = {};
+    for (const t of words) { const h = holdersOf(t.form, r.roots); for (const c of h) held[c] = (held[c] ?? 0) + 1; if (h.length === 1) { only[h[0]] = (only[h[0]] ?? 0) + 1; (ownWords[h[0]] ??= []).push(t.form); } }
     const order = [...r.roots].sort((a, b) => (only[b] ?? 0) - (only[a] ?? 0) || (b === primary) - (a === primary));
     const guess = parsers.has(order[0]) ? order[0] : primary;
-    const readings = [...parsers.keys()].map((c) => ({ codec: c, weight: words.length ? +((held[c] ?? 0) / words.length).toFixed(3) : 0, own: only[c] ?? 0, guess: c === guess, rows: parsers.get(c)(sentence) ?? [] }));
+    const readings = [...parsers.keys()].map((c) => ({ codec: c, weight: words.length ? +((held[c] ?? 0) / words.length).toFixed(3) : 0, own: only[c] ?? 0, ownWords: ownWords[c] ?? [], guess: c === guess, rows: parsers.get(c)(sentence) ?? [] }));
     heard.push({ at, code: guess, own: only });
     const rows = readings.find((x) => x.guess)?.rows ?? [];
     rows.language = guess;
@@ -30,3 +30,6 @@ export async function composeCodec(text, { load, codes = null } = {}) {
   };
   return { schema: COMPOSED_SCHEMA, roots: r.roots, primary, mixture: r.mixture, regions: r.regions, rowsOf, sentences: heard, gaps };
 }
+
+// WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived; reader/tests/cube-cells.test.mjs holds it.
+export const CELLS = Object.freeze({ composeCodec: "SYN·Figure" });
