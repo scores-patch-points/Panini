@@ -72,3 +72,11 @@ Wired: the asked verb must hang (xcomp) under the denying verb or adjective. On 
 Earlier, "declined to release" had been accepted through "release", by luck. New rule: every sense, and only the definition's "not" (a denying word the codec marks as a particle).
 FRESH-OVER.json (written before scoring; the asked verb is given): 20 denied over, 24 not denied (agreed, tried, wanted, managed...), longer sentences as pages have them.
 - Y1: both together accept at least 60% of the 20. Y2: at most 1 of the 24. Otherwise it is not wired.
+
+## Erratum 6 (2026-12-21): the dictionary must do its own work
+Erratum 5 passed (both 17 of 20 and 0 of 24), but only because of smell (20 and 0 alone): the dictionary alone was wrong on 17 of the 24, since it followed a definition into the words it uses.
+New rule: only the verb's or adjective's OWN definition, any sense, with the definition's "not". Tried on FRESH-OVER, now REUSED: dictionary 13 of 20 and 4 of 24, both 13 and 0.
+FRESH-OWN.json (written before scoring): 20 denied over, 24 not, other verbs and other people where the language allows. Read once.
+- Z1: both together accept at least 50% of the 20 (lower than Y1: the rule is stricter). Z2: at most 1 of the 24.
+- Z3: the dictionary alone is wrong on at most 25% of the 24. Otherwise it is no veto, whatever the two do together.
+All three, or it is not wired.
