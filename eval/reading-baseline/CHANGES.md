@@ -112,3 +112,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs, read
 
 ## 2026-12-22: english-parser.js: a word that is also the name of an object's own property (constructor) no longer crashes the parser; rows of 135 sentences unchanged
 files changed since the last record: (none)
+
+## 2026-12-22: pharos-fold.mjs: foldReferents takes two opt-in options, names and settle; absent, its output is what it was (22 pages compared, 0 differ)
+files changed since the last record: reader/the-fold/pharos-fold.mjs
