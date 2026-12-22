@@ -1,0 +1,14 @@
+denied of 20: smelt 20, dictionary 11, both 11
+not of 24: smelt 1, dictionary 2, both 0
+ denied S- Whitlock neglected to register the patent. 
+ denied S- The novelist hesitated to dedicate the book to her patron, and the page stayed blank. 
+ denied S- Ferreira abstained from voting, and declined to chair the council. 
+ denied S- The monks were unwilling to sell the manuscript. 
+ denied S- Tanaka gave up trying to climb the north face. 
+ denied S- Novak omitted to credit the translator. 
+ denied S- Eklund proved incapable of leading the expedition and failed to reach the pole. 
+ denied S- Rossi was powerless to save the theatre. 
+ denied S- The publisher neglected to print the second volume. 
+ not -D The surgeon rushed to operate on the minister that night. rush: To hurry; to perform a task with great haste, often not properly or withou
+ not -D Oyelaran stopped to photograph the inscription before the rain. stop: Not to continue.
+ not S- Tanaka dared to climb the north face alone. 
