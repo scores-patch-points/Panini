@@ -100,3 +100,12 @@ files changed since the last record: reader/reading.js, reader/adapters/text/neg
 
 ## 2026-12-22: a denial with no denying word is proposed on the hub (carried-denial.mjs, spoke.mjs carried): smell nominates, the dictionary's own definition decides (FRESH-OWN 11 of 20 and 0 of 24). reading.js only hands out the dictionary's judge; no row changes
 files changed since the last record: reader/reading.js, reader/adapters/text/carried-denial.mjs, tables/denial-direction.json, reader/spoke.mjs
+
+## 2026-12-22: carried-denial.mjs, spoke.mjs carried: smell is given the clause of the denying word, not the sentence (FRESH-REAL: 55 of 61 denials and 5 of 159 others; the sentence 36 and 12). No row changes
+files changed since the last record: reader/adapters/text/carried-denial.mjs, reader/spoke.mjs
+
+## 2026-12-22: givers: a bare number or symbol with no subject is not a held clause (footnote marks); filed givers score unchanged 247/352; fresh changed sentences 3 -> 40 right of 57 (tekne FLOOROBJ-RESULT.md)
+files changed since the last record: reader/organs/givers.js
+
+## 2026-12-22: wiktionary-pack.js, negators.mjs: the closed-forms table says which words can be a denying word at all, so the dictionary is opened 12 times and not 125 on 70 sentences; karaka-total.mjs exports isTimeNoun, no change in it. No row changes: 135 sentences incl. 14 denials byte-identical to 052c528 (sha 90364d6bae2bd50b). The hunt (organs/void-hunt.js) reads rows and writes none.
+files changed since the last record: reader/adapters/text/karaka-total.mjs, reader/adapters/text/negators.mjs, reader/adapters/text/wiktionary-pack.js

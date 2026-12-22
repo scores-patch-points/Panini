@@ -239,7 +239,7 @@ let _timeNouns = null;
 const timeNouns = () => { if (_timeNouns === null) _timeNouns = (priorJson("noun-class-en.json") ?? {}).classes ?? {}; return _timeNouns; };
 // ENGLISH asks its own first-sense class. ANOTHER LANGUAGE asks the nouns filed for it (noun-kinds-<stem>.json, scripts/build-noun-kinds.py); with none filed
 // it is asked as English was, which finds only the words the two happen to share.
-const isTimeNoun = (r, stem = "eng") => {
+export const isTimeNoun = (r, stem = "eng") => {
   const u = r?.upos;
   if (u === "NUM") { const f = String(r.form ?? "").trim(); const n = Number(f); return f.length === 4 && Number.isInteger(n) && String(n) === f && n >= 1000 && n <= 2099; }
   if (u !== "NOUN" && u !== "PROPN") return false;

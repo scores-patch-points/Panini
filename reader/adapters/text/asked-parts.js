@@ -2,10 +2,11 @@
 //   askedParts(text, { rowsOf, last, titled }) -> { parts: [shape] } | { ask: "person"|"thing"|null, options, part } (what is pointed at is not settled: no one, nothing, or one of `options`) | null (a plain single question)
 //   rowsOf(sentence) -> UD rows. last: [{ kind, verb, past, aux, thing, words, head, answer }] from the turn before. titled(phrase): is this whole phrase the name of one thing?
 // Nothing is worded here. TYPED GAPS: English; "that painting", "the other one" and other noun phrases that point back are not resolved; "there", "then" likewise; more than four parts are dropped.
+import { LIFE } from "../../organs/void-hunt.js";
 const low = (s) => String(s ?? "").toLowerCase();
 const plain = (s) => low(s).normalize("NFKD").replace(/\p{M}/gu, ""); // regex-ok: unicode accent marks on a name's letters, not language
 const seg = new Intl.Segmenter("en", { granularity: "sentence" });
-const WH = ["who", "when", "why"]; // TYPED GAP: the three she can answer
+export const WH = ["who", "when", "where", "why"]; // TYPED GAP: the four she can answer
 const kids = (rows, id, rel) => rows.filter((r) => r.head === id && (!rel || rel.includes(r.deprel)));
 function under(rows, id, skip = new Set()) { const u = new Set([id]); for (let more = true; more;) { more = false; for (const r of rows) if (u.has(r.head) && !u.has(r.id) && !skip.has(r.id)) { u.add(r.id); more = true; } } return rows.filter((r) => u.has(r.id)).sort((a, b) => a.id - b.id); }
 const np = (rows, r, skip) => { const t = under(rows, r.id, skip).filter((x) => x.upos !== "PUNCT" && x.upos !== "CCONJ" && !(x.head === r.id && x.deprel === "case")); return { thing: t.map((x) => x.form).join(" "), words: t.filter((x) => x.upos !== "DET").map((x) => plain(x.form)), head: plain(r.form) }; };
@@ -19,7 +20,9 @@ function meant(kind, here, last) {
   const asked = here.filter((x) => x.ref !== undefined).at(-1);
   if (kind === "person" && asked) return { one: { ref: asked.ref, thing: "them", words: [], head: "" } };
   const things = uniq(here.length ? here : last);
-  const people = uniq((here.length ? last.concat(here) : last).filter((x) => x.answer).map((x) => named(x.answer)));
+  const told = here.length ? last.concat(here) : last, answers = uniq(told.filter((x) => x.answer).map((x) => named(x.answer)));
+  // "Where was Louis Armstrong born?" then "Where did he die?": nobody was named as an answer, but what was asked when or where it was born or died is a being, and "he" may be it
+  const people = answers.length ? answers : uniq(told.filter((x) => x.kind !== "who" && LIFE.includes(x.verb)).map((x) => ({ thing: x.thing, words: x.words, head: x.head })));
   if (kind === "person") return people.length === 1 ? { one: people[0] } : { options: people, ask: people.length ? null : "person" };
   if (kind === "they") return things.length > 1 ? { many: things } : { one: things[0] ?? people[0] };
   if (here.length) return { one: here.at(-1) };
@@ -74,7 +77,7 @@ export async function askedParts(text, { rowsOf, last = [], titled = async () =>
       if (v.upos !== "VERB") return null;
       if (mine) asking = low(mine.lemma);
       const role = (x, rels) => kids(rows, x.id, rels).find((r) => !wh(r));
-      const find = (x) => (asking === "who" ? role(x, ["obj"]) : role(x, ["nsubj:pass"]) ?? (asking === "when" ? role(x, ["nsubj"]) : role(x, ["obj"]) ?? role(x, ["nsubj"])));
+      const find = (x) => (asking === "who" ? role(x, ["obj"]) : role(x, ["nsubj:pass"]) ?? (asking === "when" || asking === "where" ? role(x, ["nsubj"]) : role(x, ["obj"]) ?? role(x, ["nsubj"])));
       const target = find(v) ?? verbs.map(find).find(Boolean); // "wrote and directed Jaws": the thing is said once
       if (!target) return null;
       const deed = { kind: asking, verb: low(v.lemma), past: low(v.form), aux: low((kids(rows, v.id, ["aux", "aux:pass"])[0] ?? kids(rows, root.id, ["aux", "aux:pass"])[0])?.form ?? "") || null };

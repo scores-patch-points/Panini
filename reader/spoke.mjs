@@ -6,7 +6,7 @@
 //   panini.reading (INS·Figure)  addr reading:<what read it>:<digest of the text>   body { text, stem, by, denials, rows }
 // `what read it` covers the parser's model and the files that settle its rows, so a changed reader reads again and the older reading stays on the log under its own name.
 import { createHash } from "node:crypto"; import { readFileSync } from "node:fs";
-import { rowsOfFor } from "./reading.js"; import { carriedOver, denialSmell } from "./adapters/text/carried-denial.mjs";
+import { rowsOfFor } from "./reading.js"; import { carriedOver, clauseOf, denialSmell } from "./adapters/text/carried-denial.mjs";
 const PROPOSED = "panini.denial_proposed", KIND = "panini.reading", sha = (x) => createHash("sha256").update(x).digest("hex");
 const SETTLES = ["./reading.js", "./adapters/text/negators.mjs", "./adapters/text/karaka-total.mjs", "./adapters/text/verb-forms.mjs", "./adapters/text/grammar-packs.js", "./adapters/text/grammar-ud.js", "./adapters/text/ud-parser.js"];
 let settled = null;
@@ -39,15 +39,15 @@ export function readingSpoke({ P, h, reader, priors = {}, memory = null, smellFo
     }
     return had.get(addr);
   };
-  // A DENIAL WITH NO DENYING WORD, PROPOSED (carried-denial.mjs): smell nominates the sentence, the dictionary decides on the verb over `verb`. What is accepted is written to the hub with its reason,
+  // A DENIAL WITH NO DENYING WORD, PROPOSED (carried-denial.mjs): smell nominates the clause, the dictionary decides on the verb over `verb`. What is accepted is written to the hub with its reason,
   // standing "proposed": it may keep a sentence from being counted as support, and never makes it a denial the reader read
   let smell = null;
   const carried = async (texts, verb, stem = "eng") => {
     const defines = parsers.get(stem)?.p.definesDenial; if (!defines) return { found: new Map(), gap: `no dictionary of ${stem} verbs is read for this` };
     const may = texts.map((t) => [String(t), carriedOver(rowsOf(t, stem), verb, defines)]).filter(([, c]) => c.length); if (!may.length) return { found: new Map() };
     smell ??= await smellFor(); if (smell.gap) { const g = smell.gap; smell = null; return { found: new Map(), gap: g }; }
-    let hit; try { hit = await smell.of(may.map(([t]) => t)); } catch (e) { return { found: new Map(), gap: String(e.message).slice(0, 120) }; }
-    const found = new Map(may.filter((_, i) => hit[i]));
+    let hit; try { hit = await smell.of(may.flatMap(([t, c]) => c.map((x) => clauseOf(t, rowsOf(t, stem), x.at)))); } catch (e) { return { found: new Map(), gap: String(e.message).slice(0, 120) }; }
+    let k = 0; const found = new Map(may.map(([t, c]) => [t, c.filter(() => hit[k++])]).filter(([, c]) => c.length));
     if (found.size) { if (!P.hasKind(h, PROPOSED)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${PROPOSED}`, body: { name: PROPOSED, cell: "SIG·Figure", fields: ["text", "verb", "places", "smelt", "standing"] } });
       P.weaveMany(h, [...found].map(([text, places]) => ({ cell: "SIG·Figure", kind: PROPOSED, addr: `denial:${stem}:${verb}:${sha(text)}`, body: { text, verb, places, smelt: smell.by ?? null, standing: "proposed" } }))); }
     return { found };

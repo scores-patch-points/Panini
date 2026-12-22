@@ -64,3 +64,15 @@ It is wired as a proposal (`spoke.carried`, `panini.denial_proposed`). It withho
 Every sentence of the web pages Elinor had kept (11,131), every verb hanging under another: the dictionary offers 116 places, smell keeps 13, and 5 of the 13 are denials (failed to, 3; unable to, 2).
 The 8 wrong: wanted or want to (3), "Skip to main content" (2), able to, allowed to be, keep informed. Two causes: smell judges the whole sentence, and a long one can hold a denial of something else; and the dictionary finds a "not" in some sense of want, able and keep.
 So the 0 of 24 above is a number about short, single-minded sentences. What a mistake costs: one weak mention is not counted, and the log says so. Next: smell the clause and not the sentence, with real sentences as the fresh set.
+
+### The clause, and not the sentence (erratum 7)
+Places the dictionary offers in real text, labelled before smell was run by the model that wrote the rule (no second labeller). First number: denials accepted. Second: others wrongly accepted.
+
+| set | whole sentence | clause of the denying word |
+|---|---|---|
+| Elinor's kept pages, DEV (12 and 102) | 5 and 8 | 11 and 7 |
+| FRESH-REAL, library text (61 and 159), read once | 36 and 12 | **55 and 5** |
+
+R1 (55 of 60 accepted are denials, 92%), R2 (55 of 61, 90%) and R3 pass. 10 unclear places were left out ("difficult to", "reluctant to", "unlikely to"). The clause is what is wired.
+Still wrong: "stood opposed to", "almost failed to", "only briefly able to". Found on the way: after a letter with a separate accent the word positions slip ("refu ed"); the words themselves are used then (changed after scoring).
+Not measured: denials the dictionary never offers (neglected, unwilling and others), so this is not the share of all denials caught.
