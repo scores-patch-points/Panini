@@ -11,11 +11,15 @@
 //      token to the next is not typed: it is fitted to this text by expectation-maximisation (Baum-Welch on one parameter). Viterbi gives each token its root; forward-backward its probability.
 //   3. THE DERIVATION travels with the answer (CodecDerivation@1, as the design asks): the roots used, their share of the text as weights, standing "root", and the gaps.
 // A token no root holds (a name, a typo) takes its neighbours' root through the chain, with a low probability of its own: it is marked `known: false`, not guessed into a language.
-// NOT DONE (stated): unspaced scripts (typed gap); a word that is itself mixed (an English stem with Spanish inflection); era and register as context (the roots carry one treebank each);
+//   4. A SCRIPT WITHOUT SPACES (2026-12-22). Its codecs used to be left out of the candidates, so a Japanese novel went to Indonesian and a Chinese one to Korean on a stray word. Each such codec now
+//      cuts the stretch into its own longest words and is priced as above: a word it holds costs a held word, a letter it does not costs an unseen one, so the codec whose words fit pays least. Whole
+//      lines are the unit. Whichever kind of script holds most of the text's letters is the host; the other kind joins only when it saves more than naming it AND saying where each stretch of it stands.
+// NOT DONE (stated): a word that is itself mixed (an English stem with Spanish inflection); era and register as context (the roots carry one treebank each);
 // composing a PARSER for the mixture (this says where each root applies; reading each region under its root is the caller's next step); calibration of p against gold.
 import fs from "node:fs";
 import { loadVocab, PRIORS, ESCAPE, UNIVERSE, NOMINAL_VOCAB } from "./codec-fold.mjs";
 import { soundModel } from "./sound-model.mjs";
+import { unspacedRuns } from "../adapters/text/script-segment.js";
 export const REGIONS_SCHEMA = "CodecRegions@1", DERIVATION_SCHEMA = "CodecDerivation@1";
 const LETTER = /[\p{L}\p{M}]/u;   // regex-ok: a Unicode property, not a reading of any language
 /** word tokens with their offsets: letter runs, an inner apostrophe or hyphen kept (the same cut codec-fold scores) */
@@ -57,27 +61,61 @@ function chain(roots, K, n, low) {
   return { stay, bits, post, lab };
 }
 
+const HELD = Math.log2(NOMINAL_VOCAB / (1 - ESCAPE)), UNSEEN = Math.log2(UNIVERSE / ESCAPE);
+/** a stretch of an unspaced script cut into one codec's longest words -> { words: [{ form, at, end, known }], bits }; a letter the codec does not hold stands alone, unknown */
+function cutUnder(v, form, at0) {
+  const cs = [...form], low = cs.map((c) => c.toLowerCase()), words = []; let bits = 0, at = at0;
+  for (let i = 0; i < cs.length;) { let n = Math.min(v.maxLen, cs.length - i); while (n > 0 && !v.forms.has(low.slice(i, i + n).join(""))) n--; const f = cs.slice(i, i + (n || 1)).join(""); words.push({ form: f, at, end: at + f.length, known: n > 0 }); bits += n ? HELD : UNSEEN; at += f.length; i += n || 1; }
+  return { words, bits };
+}
+/** the unspaced codecs over the runs, line by line: a second one joins only when it saves more than naming it and marking every line. -> { roots, tokens, bits } | null when no codec holds a letter */
+function unspacedChain(T, runs, codes) {
+  const lines = []; let from = 0, line = -1; for (const r of runs) { if (line < 0 || T.slice(from, r.at).includes("\n")) { lines.push([]); line++; } lines[line].push(r); from = r.end; }
+  const cuts = {}, cost = {}; let any = false;
+  for (const c of codes) { const v = loadVocab(c); cuts[c] = lines.map((l) => l.map((r) => cutUnder(v, r.form, r.at))); cost[c] = cuts[c].map((l) => l.reduce((x, y) => x + y.bits, 0)); any ||= cuts[c].some((l) => l.some((r) => r.words.some((w) => w.known))); }
+  if (!any) return null;
+  const name = Math.log2(Math.max(2, codes.length)), under = (set) => lines.reduce((x, _, i) => x + Math.min(...set.map((c) => cost[c][i])), 0) + set.length * name + (set.length > 1 ? lines.length * Math.log2(set.length) : 0);
+  let roots = [], bits = Infinity; for (;;) { let best = null; for (const c of codes) if (!roots.includes(c)) { const b = under([...roots, c]); if (b < bits) { bits = b; best = c; } } if (!best) break; roots = [...roots, best]; }
+  const tokens = []; lines.forEach((_, i) => { const z = Math.min(...roots.map((c) => cost[c][i])), w = roots.map((c) => 2 ** (z - cost[c][i])), c = roots[w.indexOf(1)], p = 1 / w.reduce((x, y) => x + y, 0); for (const r of cuts[c][i]) for (const t of r.words) tokens.push({ form: t.form, at: t.at, end: t.end, codec: c, p: +p.toFixed(3), known: t.known }); });
+  return { roots: roots.filter((c) => tokens.some((t) => t.codec === c)), tokens, bits };
+}
+/** the word tokens with the unspaced stretches taken out of them ("ＡＢＣという" leaves "ＡＢＣ") */
+const spacedPart = (toks, runs) => toks.flatMap((t) => { const mine = runs.filter((r) => r.at < t.end && r.end > t.at); if (!mine.length) return [t]; const out = []; let at = t.at; for (const r of [...mine, { at: t.end, end: t.end }]) { if (r.at > at) out.push({ form: t.form.slice(at - t.at, r.at - t.at), at, end: r.at }); at = Math.max(at, r.end); } return out; });
+const stretches = (guest, host) => { let n = 0, last = null; for (const t of [...guest.map((t) => [t.at, 1]), ...host.map((t) => [t.at, 0])].sort((a, b) => a[0] - b[0])) { if (t[1] && last !== 1) n++; last = t[1]; } return n; };
+
 /** which of these roots hold this word */
 export const holdersOf = (word, roots) => roots.filter((c) => knows(loadVocab(c), String(word).toLowerCase()));
 /** regionCodecs(text, { codes }) -> CodecRegions@1 { roots, tokens: [{ form, at, end, codec, p, known }], regions: [{ at, end, codec, tokens, p }], mixture, stay, bits, derivation, ms } | { gap } */
 export async function regionCodecs(text, { codes = null } = {}) {
   const t0 = Date.now(), held = codes ?? heldRoots(), cand = held.filter((c) => loadVocab(c).spaced), unspaced = held.filter((c) => !cand.includes(c));
-  const toks = tokensWithOffsets(text), low = toks.map((t) => t.form.toLowerCase()), n = low.length;
-  if (!n) return { schema: REGIONS_SCHEMA, gap: { gap: "no_letters" }, roots: [], tokens: [], regions: [] };
-  const K = Object.fromEntries(cand.map((c) => { const v = loadVocab(c); return [c, low.map((w) => knows(v, w))]; }));
+  const T = String(text ?? ""), all = tokensWithOffsets(T), runs = unspaced.length ? unspacedRuns(T) : [], letters = (l) => l.reduce((x, t) => x + t.form.length, 0);
+  if (!all.length) return { schema: REGIONS_SCHEMA, gap: { gap: "no_letters" }, roots: [], tokens: [], regions: [] };
+  const rest = runs.length ? spacedPart(all, runs) : all, un = runs.length ? unspacedChain(T, runs, unspaced) : null, unHosts = !!un && letters(runs) > letters(rest);
   // 1. WHICH roots, by description length: start from the root that explains the most tokens; add the root that explains the most tokens no chosen root explains, and KEEP it only if the fitted chain with it
   //    describes the text in fewer bits than without it by more than log2(H) bits, the cost of NAMING one more root out of the H held. Nothing typed: the bar is the size of the choice.
-  const nameCost = Math.log2(Math.max(2, cand.length)), roots = [], covered = low.map(() => false); let cur = null;
-  for (;;) { let best = null, gain = 0; for (const c of cand) { if (roots.includes(c)) continue; let g = 0; const k = K[c]; for (let i = 0; i < n; i++) if (!covered[i] && k[i]) g++; if (g > gain) { gain = g; best = c; } }
-    if (!best) break; const trial = chain([...roots, best], K, n, low);
-    if (roots.length && !(cur.bits - trial.bits > nameCost)) break; roots.push(best); cur = trial; for (let i = 0; i < n; i++) if (K[best][i]) covered[i] = true; }
-  if (!roots.length) return { schema: REGIONS_SCHEMA, gap: { gap: "no_root_holds_any_token", why: "no held spaced root codec holds a single token of this text" }, roots: [], tokens: [], regions: [], ms: Date.now() - t0 };
-  const S = roots.length, { stay, post, lab, bits } = cur;
-  const tokens = toks.map((t, i) => ({ form: t.form, at: t.at, end: t.end, codec: roots[lab[i]], p: +post[i][lab[i]].toFixed(3), known: K[roots[lab[i]]][i] })), regions = [];
+  const nameCost = Math.log2(Math.max(2, held.length ? cand.length : 2));
+  const fit = (toks) => { const low = toks.map((t) => t.form.toLowerCase()), n = low.length, roots = [], covered = low.map(() => false); let cur = null; if (!n) return { roots, toks, n };
+    const K = Object.fromEntries(cand.map((c) => { const v = loadVocab(c); return [c, low.map((w) => knows(v, w))]; }));
+    for (;;) { let best = null, gain = 0; for (const c of cand) { if (roots.includes(c)) continue; let g = 0; const k = K[c]; for (let i = 0; i < n; i++) if (!covered[i] && k[i]) g++; if (g > gain) { gain = g; best = c; } }
+      if (!best) break; const trial = chain([...roots, best], K, n, low);
+      if (roots.length && !(cur.bits - trial.bits > nameCost)) break; roots.push(best); cur = trial; for (let i = 0; i < n; i++) if (K[best][i]) covered[i] = true; }
+    return { roots, toks, n, K, cur }; };
+  // the guest script pays for its name and for the place of each of its stretches; one that does not is left to the host, unknown or known as the host's own words hold it
+  const where = Math.log2(Math.max(2, all.length + (un?.tokens.length ?? 0))), pays = (saved, guest, host) => saved > nameCost + stretches(guest, host) * where;
+  let sp = fit(un ? rest : all), guests = [];
+  if (un && unHosts) { const own = un.roots.map(loadVocab), plain = rest.reduce((x, t) => x + (own.some((v) => v.forms.has(t.form.toLowerCase())) ? HELD : UNSEEN), 0);
+    if (!sp.roots.length || !pays(plain - sp.cur.bits, rest, un.tokens)) sp = { roots: [], toks: [], n: 0 }; guests = un.tokens;
+    if (!sp.n) { for (const t of rest) { const by = un.tokens.findLast((u) => u.at < t.at) ?? un.tokens[0]; guests = [...guests, { form: t.form, at: t.at, end: t.end, codec: by.codec, p: by.p, known: loadVocab(by.codec).forms.has(t.form.toLowerCase()) }]; } } }
+  else if (un) { const own = sp.roots.map(loadVocab), plain = runs.reduce((x, r) => x + (own.some((v) => v.forms.has(r.form.toLowerCase())) ? HELD : [...r.form].length * UNSEEN), 0);
+    if (pays(plain - un.bits, un.tokens, rest)) guests = un.tokens; else sp = fit(all); }
+  if (!sp.roots.length && !guests.length) return { schema: REGIONS_SCHEMA, gap: { gap: "no_root_holds_any_token", why: "no held root codec holds a single token of this text" }, roots: [], tokens: [], regions: [], ms: Date.now() - t0 };
+  const spacedTokens = sp.roots.length ? sp.toks.map((t, i) => ({ form: t.form, at: t.at, end: t.end, codec: sp.roots[sp.cur.lab[i]], p: +sp.cur.post[i][sp.cur.lab[i]].toFixed(3), known: sp.K[sp.roots[sp.cur.lab[i]]][i] })) : [];
+  const tokens = guests.length ? [...spacedTokens, ...guests].sort((a, b) => a.at - b.at) : spacedTokens, n = tokens.length, roots = [...new Set([...sp.roots, ...guests.map((t) => t.codec)])], regions = [];
+  const S = roots.length, stay = sp.cur?.stay ?? 1, bits = (sp.cur?.bits ?? 0) + (guests.length ? un.bits : 0);
   for (const t of tokens) { const last = regions.at(-1); if (last && last.codec === t.codec) { last.end = t.end; last.tokens++; last.psum += t.p; } else regions.push({ at: t.at, end: t.end, codec: t.codec, tokens: 1, psum: t.p }); }
   for (const g of regions) { g.p = +(g.psum / g.tokens).toFixed(3); delete g.psum; }
   const mixture = Object.fromEntries(roots.map((c) => [c, +(tokens.filter((t) => t.codec === c).length / n).toFixed(3)])), unknown = tokens.filter((t) => !t.known).length;
-  const gaps = [...(unspaced.length ? [`unspaced_roots_not_candidates:${unspaced.join(",")}`] : []), ...(unknown ? [`${unknown}_tokens_no_chosen_root_holds`] : [])];
+  const gaps = [...(unknown ? [`${unknown}_tokens_no_chosen_root_holds`] : [])];
   return { schema: REGIONS_SCHEMA, roots, tokens, regions, mixture, stay: +stay.toFixed(4), bits: +bits.toFixed(1), mixed: S > 1, ms: Date.now() - t0,
     derivation: { schema: DERIVATION_SCHEMA, material: "text", context: { mixture, regions: regions.length, stay: +stay.toFixed(4) }, sources: roots.map((c) => ({ id: `ud-grammar-${c}`, standing: "root", weight: mixture[c] })), composed: "regions over root codecs (the-fold/codec-regions.mjs)", gaps } };
 }
