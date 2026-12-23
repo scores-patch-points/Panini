@@ -157,15 +157,15 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
       const bare = await bareReader(stem);
       p = { gap: codecStatus(stem).why ?? `no UD parser is filed for ${stem}`, by: "bare", cut: bare.cut, rowsOf: (t) => bare.rowsOf(cleanText(sliceSentence(t)).text) };
     } else {
-      let rowsOf = (t) => g.rowsOf(cleanText(sliceSentence(t)).text);
+      let rowsOf = (t, o = {}) => g.rowsOf(cleanText(sliceSentence(t)).text, { mix: o?.mix ?? null });
       // MECHANIC 3 (names without capitals), for a language whose pack declares a recaser: the capitals a message was typed without are restored from givers with provenance BEFORE the
       // parse (recase.mjs: the treebank's own casing and the Wikidata given names). A prior, never a verdict: a word the writer cased is left alone, and each row it changed says what
       // was typed and which giver (row.recased).
       if (g.recaser) {
         const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`);
-        rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text), c.changes, c.candidates); };
+        rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text, { mix: o?.mix ?? null }), c.changes, c.candidates); };
       }
-      p = { rowsOf, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows ?? (settle ? settle(g.rowsOf(t)) : undefined)), model: g.parser?.file ?? null };
+      p = { rowsOf, grammar: g, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows ?? (settle ? settle(g.rowsOf(t)) : undefined)), model: g.parser?.file ?? null };
       p.denials = { gap: `where a denial lands is settled for English only; the rows of ${stem} are as its parser left them` };
       if (stem === "eng") {
         const { denyingRows, closedWords } = await import("./adapters/text/negators.mjs"), { definesDenial } = await import("./adapters/text/carried-denial.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), { PACKS } = await import("./adapters/text/grammar-packs.js");
