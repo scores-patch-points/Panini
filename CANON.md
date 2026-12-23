@@ -3,7 +3,7 @@
 Owner, 2026-12-02: "wire this all together and make the panini repo canonize this and write to the pharos."
 
 ## Rules
-1. **One reading path.** A text is read once, by the canonical reader (Zenodotus `native/reading.js#readDocument`). Panini composes what that read returns; it holds no second reader.
+1. **One reading path.** A text is read once, by the canonical reader (`reader/reading.js#readDocument`; Zenodotus `native/reading.js` only forwards to it). `reading/` composes what that read returns; there is no second reader.
 2. **Everything passes through EOT.** Layers are laid out from the read's EOT records (`EOTRich@1`: the parse lines and the meaning nodes with their cube cells).
 3. **Nothing is done off the record.** The reader writes its read to pharos itself; `reading/read.mjs` also writes a `panini.read.layers` entry (hash, counts, gap names; never the text) or a `panini.read.refused` entry, through `gate.work()`. A missing setting is refused by name.
 4. **What is missing is a named gap**, never filled by a guess.
@@ -27,4 +27,4 @@ That the layers are right, that there are six, or that the cube adds meaning bey
 ```
 ZENODOTUS=<checkout> FOLD_FEATCTX_DIR=<Panini/tables> KHORA_PRIORS_DIR=<priors> PHAROS_REPO=<pharos, branch work-log> PANINI_PHAROS=<shared log dir> node reading/read.mjs <iso639-3> <textfile> [--full out.json]
 ```
-Needs the reader branch `feature-place-tables` (not yet merged) for the verbal-feature tables.
+The verbal-feature tables are read by `reader/adapters/text/feature-place.js`.
