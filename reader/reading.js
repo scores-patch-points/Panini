@@ -27,19 +27,33 @@ import { karakaRows } from "./adapters/text/karaka-total.mjs";
 import { sniffByExemplar } from "./adapters/text/exemplar-pool.mjs";
 import { nearestCellByString } from "./adapters/text/exemplar-pool.mjs";
 import { makeHyperlexicon } from "./organs/lexicon.js";
+import { wordsOf } from "./adapters/text/dictionary-words.js";
 
 export { readToWeft } from "./the-fold/read-process.mjs";
 export { readCanonical } from "./the-fold/read-door-canonical.mjs";
 export { readWith, makeReader, relationsFor, priorsFor, buildPriors, abbreviationsFor, consultAliases } from "./the-fold/read-core.mjs";
 
 const DOOR = () => (process.env.HL_DOOR || "http://127.0.0.1:11450").replace(/\/$/, "");
+// A question to the door only reads, so one that met a dead line is asked again. The reader works for seconds without a pause, the door closes a line left idle for five, and the next question went out on it: ECONNRESET, taken
+// for "no answer", and the read went on without its dictionary (all 15 English books of the 2026-12-22 library). A door that is down refuses every try at once.
 const doorAsk = async (body) => {
-  const r = await fetch(`${DOOR()}/v1/batch`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
-  return r.ok ? r.json() : { gap: `the hyperlexicon's door (${DOOR()}) answered ${r.status}` };
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(`${DOOR()}/v1/batch`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+      return r.ok ? r.json() : { gap: `the hyperlexicon's door (${DOOR()}) answered ${r.status}` };
+    } catch (e) { if (i >= 3 || e?.name === "TimeoutError") throw e; }
+  }
 };
 const lexicons = new Map();
+/** The code the givers file a language under. The reader's own table first; else the standard's own short form of the stem (cat → ca, hun → hu), which no list here has to keep: before 2026-12-22 a language
+ *  missing from that table (Catalan, Esperanto, Hungarian, Afrikaans, Telugu) was read with no dictionary at all while the dictionary held it. */
+export function giverCode(language) {
+  const stem = stemOf(language); if (!stem) return null;
+  const own = iso1Of(stem); if (own) return own;
+  try { return new Intl.Locale(Intl.getCanonicalLocales(stem.split("-")[0])[0]).language; } catch { return stem; }
+}
 export function lexiconFor(language) {
-  const code = iso1Of(language);
+  const code = giverCode(language);
   if (!code) return null;
   if (!lexicons.has(code)) lexicons.set(code, makeHyperlexicon({ ask: doorAsk, lang: code, door: DOOR() }));
   return lexicons.get(code);
@@ -52,6 +66,19 @@ export function lexiconLeftOut({ lexicon, lex, stem, from = 0, reported = [] }) 
   if (!lex) return { gap: lexicon === false || !isDefault(lexicon) ? "hyperlexicon_not_asked" : "no_hyperlexicon_for_language", stem, detail: lexicon === false || !isDefault(lexicon) ? "the caller read without the hyperlexicon" : `no hyperlexicon is filed for ${stem}` };
   const why = (lex.log ?? []).slice(from).find((x) => x.gap)?.gap ?? reported.find(Boolean);
   return why ? { gap: "hyperlexicon_unanswered", stem, detail: String(why) } : null;
+}
+
+// THE DICTIONARY IS INVIOLABLE (owner, 2026-12-22): it answers for every read, or there is no read. Asked before the reading starts, so a silent door costs a moment and not a book. `allowDegraded` (or
+// KHORA_ALLOW_DEGRADED=1, as for missing priors) reads without it on purpose, and the gap is on the read.
+const mayDegrade = (o) => o?.allowDegraded === true || process.env.KHORA_ALLOW_DEGRADED === "1";
+async function assertDictionary(text, { lexicon, lex, stem }) {
+  const refuse = (why) => { throw new Error(`read refused: the dictionary did not answer for ${stem} (${why}). Nothing is read without it; allowDegraded: true reads degraded on purpose.`); };
+  if (!lex) refuse(lexiconLeftOut({ lexicon, lex, stem }).gap);
+  const from = lex.log?.length ?? 0, some = [...wordsOf(String(text ?? "").slice(0, 4000), stem).values()].flatMap((x) => [...x]).slice(0, 200), fresh = some.filter((w) => lex.get(w) === undefined); if (!some.length) return;
+  // words already answered earlier prove the door then, not now: one is asked again past the cache
+  if (fresh.length) await lex.want(fresh); else await lex.context?.([some[0]], { ground: { asked: Date.now() } });
+  const down = (lex.log ?? []).slice(from).find((x) => x.gap); if (down) refuse(`hyperlexicon_unanswered: ${down.gap}`);
+  if (some.length >= 20 && !some.some((w) => lex.get(w))) refuse(`hyperlexicon_holds_none_of_these_words: ${some.length} asked under "${lex.lang}"`);
 }
 
 async function aliasesFor(text, { language, lexicon }) {
@@ -270,6 +297,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   const composed = language || opts.rowsOf || opts.eotRowsOf ? null : await composeCodec(String(text ?? ""), { load: (c) => (paniniRoles ? rowsOfWithPaniniRoles(c) : rowsOfFor(c)) });
   const stem = (language ? stemOf(language) : null) ?? composed?.primary ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
   const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
+  if (!mayDegrade(opts)) await assertDictionary(text, { lexicon, lex, stem });
   const lexiconFrom = lex?.log?.length ?? 0;
   // a language declared but with no stem filed is read with the default priors (a typed gap on the entry, read-core's own); its sentences are NOT parsed by the
   // English parser on top of that: no parse is a gap, never English applied to it (Greenberg)
@@ -343,6 +371,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
 /** POST /v1/read's body, the hyperlexicon asked first. Throws the door's typed refusals (a malformed tag, a bad maxCharacters). */
 export async function readForDoor(text, { language = null, lexicon = "hyperlexicon", ...opts } = {}) {
   await rowsOfWithPaniniRoles((language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng");   // load the codec so this door's read is EOT
+  if (!mayDegrade(opts)) { const stem = (language ? stemOf(language) : null) ?? languageContextFor(String(text ?? ""), {}).language ?? "eng"; await assertDictionary(text, { lexicon, lex: isDefault(lexicon) ? lexiconFor(stem) : lexicon || null, stem }); }
   const { aliases, report } = await aliasesFor(text, { language, lexicon });
   return readCanonical(text, { ...opts, language, aliases, aliasReport: report });
 }

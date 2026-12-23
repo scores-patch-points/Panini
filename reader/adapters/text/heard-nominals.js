@@ -168,7 +168,7 @@ export function createNominalIndex({ posPrior = null, framePrior = null, segment
   // a common noun is not added (`commonNouns: false`). Where it is not
   // (Chinese, Arabic, SMS, lowercased text) every nominal is a candidate.
   const settledCommon = (w) => { const c = posPrior.forms[w]; if (!c) return false; const t = total(c); return t >= 3 && (c.NOUN ?? 0) / t >= 0.7; };
-  const beings = ({ minMentions = 2, nameShare = 0.5, compounds = true } = {}) => {
+  const beings = ({ minMentions = 2, nameShare = 0.5, compounds = true, oneName = null } = {}) => {
     if (!Number.isFinite(minMentions)) throw new Error("heardNominals: minMentions must be declared");
     const out = [];
     const kept = new Map();
@@ -188,6 +188,8 @@ export function createNominalIndex({ posPrior = null, framePrior = null, segment
         if (pr.n < minMentions) continue;
         const [a, b] = key.split(" ");
         if (!kept.has(a) || !kept.has(b) || commonNoun(a) || commonNoun(b)) continue;
+        // two words that recur side by side are one name only if the sentences they stand in say so ("John Thornton", never "Buck whined"): one-name.js. null = the parse does not settle it, and the rule above stands
+        if (oneName && oneName(a, b, pr.sents) === false) continue;
         out.push({ surface: key, mentions: pr.n, sentences: pr.sents.size, namingShare: Math.min(kept.get(a).namingShare, kept.get(b).namingShare), unseen: Math.min(kept.get(a).unseen, kept.get(b).unseen), basis: "compound" });
       }
     }
