@@ -1,3 +1,4 @@
+// The `vote` arm calls composeCodec, which the trail has decided since 19dd364: run the comparison at 7211d78; later, read only the `trail` rows.
 // node run.mjs dev|held : env KHORA_PRIORS_DIR, UD_DIR (folders English/ French/ ... with the test files)
 import fs from "node:fs"; import path from "node:path"; const split = process.argv[2] === "held" ? 1 : 0, arms = (process.argv[3] ?? "vote,trail").split(","), show = process.argv[4] | 0, UD = process.env.UD_DIR;
 const { composeCodec } = await import("../../reader/the-fold/composed-codec.mjs"), { codecTrail, sharesIn } = await import("../../reader/the-fold/codec-trail.mjs"), { tokensWithOffsets } = await import("../../reader/the-fold/codec-regions.mjs");
