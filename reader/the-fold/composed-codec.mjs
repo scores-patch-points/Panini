@@ -2,6 +2,7 @@
 // text the least surprising"). With none declared, the codecs are composed from the text (codec-regions.mjs: a second root joins only when it pays for itself), and each
 // sentence is parsed by the codec most of its own words were heard in. Names, pronouns and the cast are still read with ONE stem, the largest root: said as a gap, not hidden.
 import { regionCodecs, holdersOf, tokensWithOffsets } from "./codec-regions.mjs";
+import { isUnspacedScript } from "../adapters/text/script-segment.js";
 export const COMPOSED_SCHEMA = "ComposedCodec@1";
 /** composeCodec(text, { load }) -> ComposedCodec@1 { roots, primary, mixture, rowsOf(sentence), sentences, gaps } | null when no held codec takes a word.
  *  load(code) -> { rowsOf, gap } is the caller's parser loader (reading.js). */
@@ -19,6 +20,8 @@ export async function composeCodec(text, { load, codes = null } = {}) {
     if (at >= 0) from = at + sentence.length;
     const words = tokensWithOffsets(sentence), only = {}, held = {}, ownWords = {};
     for (const t of words) { const h = holdersOf(t.form, r.roots); for (const c of h) held[c] = (held[c] ?? 0) + 1; if (h.length === 1) { only[h[0]] = (only[h[0]] ?? 0) + 1; (ownWords[h[0]] ??= []).push(t.form); } }
+    // a stretch written without spaces is no one word any table holds: it votes with the words the regions cut it into
+    if (at >= 0 && isUnspacedScript(sentence)) for (const t of r.tokens) if (t.at >= at && t.end <= at + sentence.length && t.known && isUnspacedScript(t.form)) { held[t.codec] = (held[t.codec] ?? 0) + 1; only[t.codec] = (only[t.codec] ?? 0) + 1; }
     const order = [...r.roots].sort((a, b) => (only[b] ?? 0) - (only[a] ?? 0) || (b === primary) - (a === primary));
     const guess = parsers.has(order[0]) ? order[0] : primary;
     const readings = [...parsers.keys()].map((c) => ({ codec: c, weight: words.length ? +((held[c] ?? 0) / words.length).toFixed(3) : 0, own: only[c] ?? 0, ownWords: ownWords[c] ?? [], guess: c === guess, rows: parsers.get(c)(sentence) ?? [] }));
