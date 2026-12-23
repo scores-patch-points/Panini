@@ -1,0 +1,4 @@
+HELD-OUT 805 sentences; 729 heard in more than one language; a word heard in its own language 97.3%, else {"tur":222,"deu":94,"fin":15}
+one    LAS 28.09 UAS 41.69 tags 55.45 ms 1387
+mixed  LAS 35.86 UAS 51.12 tags 70.99 ms 5637
+LAS mixed minus one, 95%: 6.98 to 8.57 | one-language sentences parsed differently by the mixing code: 3 of 76

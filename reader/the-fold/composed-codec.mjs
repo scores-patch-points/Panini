@@ -17,15 +17,27 @@ function walked(T, held) {
   const codes = new Set([primary]); for (const s of splitSentences(T)) { const top = sharesIn(trail, s.offset, s.offset + s.text.length)[0]; if (top) codes.add(top.code); }
   return { trail, primary, codes: [...codes], sum };
 }
+// the languages that lead at least one word here, and each word's shares among them; null when one language leads throughout
+function mixIn(trail, T, at, end, grammars) {
+  const codes = [...grammars.keys()], words = []; for (const t of trail.tokens) { if (t.at < at) continue; if (t.end > end) break; const s = codes.map((c) => t.shares.find(([i]) => trail.codes[i] === c)?.[1] ?? 0); if (s.some((x) => x > 0)) words.push({ form: T.slice(t.at, t.end), shares: s }); }
+  const lead = [...new Set(words.map((w) => w.shares.indexOf(Math.max(...w.shares))))].sort((a, b) => a - b); if (lead.length < 2) return null;
+  for (const w of words) { const s = lead.map((i) => w.shares[i]), z = s.reduce((a, b) => a + b, 0); w.shares = s.map((x) => x / z); }
+  return { codes: lead.map((i) => codes[i]), grammars: lead.map((i) => grammars.get(codes[i])), words };
+}
 async function alongTrail(T, { trail, primary: most, codes, sum }, r, load) {
-  const parsers = new Map(), gaps = [], heard = []; let from = 0;
-  for (const c of codes) { const p = await load(c); if (p?.rowsOf && !p.gap) parsers.set(c, p.rowsOf); else gaps.push({ gap: "no_parser", stem: c, detail: p?.gap ?? "no parser loaded" }); }
+  const parsers = new Map(), grammars = new Map(), gaps = [], heard = []; let from = 0;
+  for (const c of codes) { const p = await load(c); if (p?.rowsOf && !p.gap) { parsers.set(c, p.rowsOf); if (p.grammar?.model) grammars.set(c, p.grammar); } else gaps.push({ gap: "no_parser", stem: c, detail: p?.gap ?? "no parser loaded" }); }
   const primary = parsers.has(most) ? most : [...parsers.keys()][0] ?? most, z = codes.reduce((a, c) => a + (sum.get(c) ?? 0), 0) || 1;
   const rowsOf = (sentence) => {
     let at = T.indexOf(sentence, from); if (at < 0) at = T.indexOf(sentence); if (at >= 0) from = at + sentence.length;
-    const shares = (at >= 0 ? sharesIn(trail, at, at + sentence.length) : []).filter((x) => parsers.has(x.code)), guess = shares[0]?.code ?? primary, words = tokensWithOffsets(sentence), only = {}, ownWords = {};
+    const all = (at >= 0 ? sharesIn(trail, at, at + sentence.length) : []).filter((x) => parsers.has(x.code)), guess = all[0]?.code ?? primary, words = tokensWithOffsets(sentence), only = {}, ownWords = {};
+    // only as needed: a language whose share here does not come to one word has no word to read, so it is not asked to parse the sentence
+    const shares = all.filter((x, i) => !i || x.share * words.length >= 1);
     if (codes.length > 1) for (const t of words) { const h = holdersOf(t.form, codes); if (h.length === 1) { only[h[0]] = (only[h[0]] ?? 0) + 1; (ownWords[h[0]] ??= []).push(t.form); } }
     const readings = (shares.length ? shares : [{ code: primary, share: 0 }]).map((x) => ({ codec: x.code, weight: +x.share.toFixed(3), own: only[x.code] ?? 0, ownWords: ownWords[x.code] ?? [], guess: x.code === guess, rows: parsers.get(x.code)?.(sentence) ?? [] }));
+    // SEVERAL GRAMMARS IN ONE SENTENCE (experiments/codec-trail/PREREG-2.md B): when its words are heard in more than one of them, they parse it together and that reading stands; each one's own reading is kept beside it
+    const mix = at >= 0 && grammars.size > 1 ? mixIn(trail, T, at, at + sentence.length, grammars) : null, together = mix && parsers.get(guess)(sentence, { mix });
+    if (together?.length) { for (const x of readings) x.guess = false; readings.unshift({ codec: mix.codes.join("+"), weight: 1, own: 0, ownWords: [], guess: true, rows: together }); }
     heard.push({ at, code: guess, own: only }); const rows = readings[0].rows; rows.language = guess; if (readings.length > 1) rows.readings = readings; return rows;
   };
   return { schema: COMPOSED_SCHEMA, by: "trail", roots: codes, primary, mixture: Object.fromEntries(codes.map((c) => [c, +((sum.get(c) ?? 0) / z).toFixed(3)])), regions: r.regions, rowsOf, sentences: heard, gaps };

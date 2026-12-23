@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { invertedCondition } from "./inverted-condition.js";
 import { homedir } from "node:os";
 import { stemOf, iso1Of } from "../../the-fold/language-grammar.js";
-import { analyse, analyseK, loadModel, openModelFile, loadLexiconFile, loadClustersFile, readJsonMaybeGz } from "./ud-parser.js";
+import { analyse, analyseMixed, analyseK, loadModel, openModelFile, loadLexiconFile, loadClustersFile, readJsonMaybeGz } from "./ud-parser.js";
 import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
@@ -86,7 +86,19 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
   const hasCase = (rows, r, words) => kidsOf(rows, r.id).some((c) => /^(case|mark|cc|fixed)$/.test(c.deprel) && (words.has(low(c)) || words.has(lem(c))));
 
   const placed = (rows, tk) => rows.map((r, k) => ({ ...r, lemma: r.upos === "NUM" ? low(r) : r.lemma, start: tk[k].start, end: tk[k].end }));
-  function rowsOf(text) {
+  // a sentence heard in several languages (the-fold/composed-codec.mjs): mix = { codes, grammars, words: [{ form, shares }] }, this language's among them. Each stretch is cut into words by the language it is
+  // heard in, and all of them parse it together (ud-parser.js analyseMixed)
+  function rowsOfMixed(text, { grammars, words }) {
+    const lead = (s) => s.indexOf(Math.max(...s)), low = text.toLowerCase(), at = []; let from = 0;
+    for (const w of words) { const j = low.indexOf(w.form.toLowerCase(), from); if (j < 0) continue; at.push({ at: j, shares: w.shares }); from = j + w.form.length; }
+    if (at.length < 1 || low.length !== text.length) return null;
+    const cuts = [{ at: 0, l: lead(at[0].shares) }]; for (const w of at) { const l = lead(w.shares); if (l !== cuts.at(-1).l) cuts.push({ at: w.at, l }); }
+    const tk = cuts.flatMap((c, i) => grammars[c.l].cut(text.slice(c.at, cuts[i + 1]?.at ?? text.length)).map((t) => ({ ...t, start: t.start + c.at, end: t.end + c.at }))); if (!tk.length) return null;
+    let k = 0; const shares = tk.map((t) => { while (k + 1 < at.length && at[k + 1].at < t.end) k++; return at[k].shares; }), rows = analyseMixed(grammars.map((g) => g.model), tk.map((t) => t.form), shares);
+    return rows && placed(rows, tk);
+  }
+  function rowsOf(text, { mix = null } = {}) {
+    if (mix) { const rows = rowsOfMixed(text, mix); if (rows) return rows; }
     const tk = tokenizeWith(tokenizer, text); if (!tk.length) return [];
     return placed(analyse(model, tk.map((t) => t.form)), tk);
   }
