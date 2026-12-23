@@ -44,7 +44,7 @@ test("a time is said as its whole phrase, and a clause is no reason", () => {
 });
 
 test("a relative adverb inside a question asks nothing; a who-question still fills, active and passive", () => {
-  const rel = ["Is the town where she lives nice ?", mk("Is the town where she lives nice ?", [["Is", "AUX", 6, "cop"], ["the", "DET", 3, "det"], ["town", "NOUN", 6, "nsubj"], ["where", "ADV", 5, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["she", "PRON", 5, "nsubj"], ["lives", "VERB", 3, "acl:relcl", { lemma: "live" }], ["nice", "ADJ", 0, "root"], ["?", "PUNCT", 7, "punct"]])];
+  const rel = ["Is the town where she lives nice ?", mk("Is the town where she lives nice ?", [["Is", "AUX", 7, "cop"], ["the", "DET", 3, "det"], ["town", "NOUN", 7, "nsubj"], ["where", "ADV", 6, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["she", "PRON", 6, "nsubj"], ["lives", "VERB", 3, "acl:relcl", { lemma: "live" }], ["nice", "ADJ", 0, "root"], ["?", "PUNCT", 7, "punct"]])];
   assert.ok(E([rel]).voidOf(rel[0]).gap);
   const q = ["Who founded the garden ?", mk("Who founded the garden ?", [["Who", "PRON", 2, "nsubj", { feats: "PronType=Int" }], ["founded", "VERB", 0, "root", { lemma: "found" }], ["the", "DET", 4, "det"], ["garden", "NOUN", 2, "obj"], ["?", "PUNCT", 2, "punct"]])];
   const a = ["Mara founded the garden .", mk("Mara founded the garden .", [["Mara", "PROPN", 2, "nsubj"], ["founded", "VERB", 0, "root", { lemma: "found" }], ["the", "DET", 4, "det"], ["garden", "NOUN", 2, "obj"], [".", "PUNCT", 2, "punct"]])];
@@ -120,4 +120,52 @@ test("two places in one clause stay ambiguous for fill, and fillAll hands back e
   assert.deepEqual(e.fill(v, s[0]), []);
   const all = e.fillAll(v, s[0]); assert.equal(all.length, 1); assert.equal(all[0].ambiguous, true);
   assert.deepEqual(all[0].candidates.map((c) => [c.said, c.ref]), [["Amherst", "r:amherst"], ["Massachusetts", "r:ma"]]);
+});
+
+// ---- wrong values found by an independent review, each pinned
+const Rn = (id, who) => [`${who} ?`, 0];   // (unused helper kept out of the way)
+test("D2: a year is time, not place: 'Where was Elena Rossi born?' is not answered by '1931'; 'When' is", () => {
+  const where = ["Where was Elena Rossi born ?", mk("Where was Elena Rossi born ?", [["Where", "ADV", 5, "advmod", { feats: "PronType=Rel", karaka: "adhikaraṇa" }], ["was", "AUX", 5, "cop"], ["Elena", "PROPN", 4, "flat"], ["Rossi", "PROPN", 5, "nsubj"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["?", "PUNCT", 5, "punct"]])];
+  const when = ["When was Elena Rossi born ?", mk("When was Elena Rossi born ?", [["When", "ADV", 5, "advmod", { feats: "PronType=Int", karaka: "kāla" }], ["was", "AUX", 5, "cop"], ["Elena", "PROPN", 4, "flat"], ["Rossi", "PROPN", 5, "nsubj"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["?", "PUNCT", 5, "punct"]])];
+  const s = ["Elena Rossi was born in 1931 .", mk("Elena Rossi was born in 1931 .", [["Elena", "PROPN", 2, "flat"], ["Rossi", "PROPN", 5, "nsubj:pass"], ["was", "AUX", 5, "aux:pass"], ["in", "ADP", 6, "case"], ["born", "VERB", 0, "root", { feats: PART, lemma: "bear" }], ["1931", "NUM", 5, "obl", { pr: YEAR }], [".", "PUNCT", 5, "punct"]])];
+  const e = E([where, when, s]);
+  assert.deepEqual(e.fill(e.voidOf(where[0]), s[0]), [], "a year (a level-2 time) is not the place");
+  assert.deepEqual(e.fill(e.voidOf(when[0]), s[0]).map((x) => x.filler.said), ["1931"]);
+});
+
+test("D3: a denial that also says where is SCOPED: 'Paolo did not die in Rome' is not a 'no' to 'Did Paolo die?'", () => {
+  const q = ["Did Paolo Bianchi die ?", mk("Did Paolo Bianchi die ?", [["Did", "AUX", 4, "aux"], ["Paolo", "PROPN", 3, "flat"], ["Bianchi", "PROPN", 4, "nsubj"], ["die", "VERB", 0, "root"], ["?", "PUNCT", 4, "punct"]])];
+  const s = ["Paolo Bianchi did not die in Rome .", mk("Paolo Bianchi did not die in Rome .", [["Paolo", "PROPN", 2, "flat"], ["Bianchi", "PROPN", 5, "nsubj"], ["did", "AUX", 5, "aux"], ["not", "PART", 5, "advmod", { feats: "Polarity=Neg" }], ["die", "VERB", 0, "root"], ["in", "ADP", 7, "case"], ["Rome", "PROPN", 5, "obl", { pr: PLACE_RULE }], [".", "PUNCT", 5, "punct"]])];
+  const plain = ["Paolo Bianchi never died .", mk("Paolo Bianchi never died .", [["Paolo", "PROPN", 2, "flat"], ["Bianchi", "PROPN", 4, "nsubj"], ["never", "ADV", 4, "advmod", { feats: "PronType=Neg" }], ["died", "VERB", 0, "root", { lemma: "die" }], [".", "PUNCT", 4, "punct"]])];
+  const e = E([q, s, plain]), v = e.askedOf(q[0]);
+  const c = e.check(v, s[0]); assert.equal(c.no.length, 0); assert.equal(c.scoped.length, 1); assert.equal(c.yes.length, 0);
+  const c2 = e.check(v, plain[0]); assert.equal(c2.no.length, 1, "a plain denial (nothing else said) is still a no");
+});
+
+test("D4: a common noun is compared by its WHOLE phrase: 'Paolo's sister' is not 'Elena's sister'; 'the farmer from Rome' is not 'the farmer from Turin'", () => {
+  const s = ["Elena Rossi's sister sold a horse .", mk("Elena Rossi's sister sold a horse .", [["Elena", "PROPN", 2, "flat"], ["Rossi", "PROPN", 4, "nmod:poss"], ["'s", "PART", 2, "case"], ["sister", "NOUN", 5, "nsubj"], ["sold", "VERB", 0, "root", { lemma: "sell" }], ["a", "DET", 7, "det"], ["horse", "NOUN", 5, "obj"], [".", "PUNCT", 5, "punct"]])];
+  const same = ["Did Elena Rossi's sister sell a horse ?", mk("Did Elena Rossi's sister sell a horse ?", [["Did", "AUX", 6, "aux"], ["Elena", "PROPN", 3, "flat"], ["Rossi", "PROPN", 5, "nmod:poss"], ["'s", "PART", 3, "case"], ["sister", "NOUN", 6, "nsubj"], ["sell", "VERB", 0, "root"], ["a", "DET", 8, "det"], ["horse", "NOUN", 6, "obj"], ["?", "PUNCT", 6, "punct"]])];
+  const other = ["Did Paolo Bianchi's sister sell a horse ?", mk("Did Paolo Bianchi's sister sell a horse ?", [["Did", "AUX", 6, "aux"], ["Paolo", "PROPN", 3, "flat"], ["Bianchi", "PROPN", 5, "nmod:poss"], ["'s", "PART", 3, "case"], ["sister", "NOUN", 6, "nsubj"], ["sell", "VERB", 0, "root"], ["a", "DET", 8, "det"], ["horse", "NOUN", 6, "obj"], ["?", "PUNCT", 6, "punct"]])];
+  const e = E([same, other, s]);
+  assert.equal(e.check(e.askedOf(same[0]), s[0]).yes.length, 1); assert.equal(e.check(e.askedOf(other[0]), s[0]).yes.length, 0, "another person's sister is not this sister");
+});
+
+test("D6: unresolved_pronoun only where the pronoun is the ONLY thing that does not meet the question", () => {
+  const s = ["He married Anna Berg .", mk("He married Anna Berg .", [["He", "PRON", 2, "nsubj"], ["married", "VERB", 0, "root", { lemma: "marry" }], ["Anna", "PROPN", 2, "obj"], ["Berg", "PROPN", 3, "flat"], [".", "PUNCT", 2, "punct"]])];
+  const qRight = ["Did Paolo Bianchi marry Anna Berg ?", mk("Did Paolo Bianchi marry Anna Berg ?", [["Did", "AUX", 4, "aux"], ["Paolo", "PROPN", 3, "flat"], ["Bianchi", "PROPN", 4, "nsubj"], ["marry", "VERB", 0, "root"], ["Anna", "PROPN", 4, "obj"], ["Berg", "PROPN", 5, "flat"], ["?", "PUNCT", 4, "punct"]])];
+  const qWrong = ["Did Paolo Bianchi marry Karl Holm ?", mk("Did Paolo Bianchi marry Karl Holm ?", [["Did", "AUX", 4, "aux"], ["Paolo", "PROPN", 3, "flat"], ["Bianchi", "PROPN", 4, "nsubj"], ["marry", "VERB", 0, "root"], ["Karl", "PROPN", 4, "obj"], ["Holm", "PROPN", 5, "flat"], ["?", "PUNCT", 4, "punct"]])];
+  const e = E([qRight, qWrong, s]);
+  assert.equal(e.why(e.askedOf(qRight[0]), s[0]), "unresolved_pronoun", "the clause marries Anna Berg and only its subject is a pronoun");
+  assert.equal(e.why(e.askedOf(qWrong[0]), s[0]), "no_clause", "the clause marries someone else: the pronoun is not the reason");
+});
+
+test("D7: an adverbial clause under a subordinator ('If Paolo died in Rome, ...') is not the page's own claim", () => {
+  const q = ["Where did Paolo Bianchi die ?", mk("Where did Paolo Bianchi die ?", [["Where", "ADV", 5, "advmod", { feats: "PronType=Int", karaka: "adhikaraṇa" }], ["did", "AUX", 5, "aux"], ["Paolo", "PROPN", 4, "flat"], ["Bianchi", "PROPN", 5, "nsubj"], ["die", "VERB", 0, "root"], ["?", "PUNCT", 5, "punct"]])];
+  const s = ["If Paolo Bianchi died in Rome , Elena would inherit .", mk("If Paolo Bianchi died in Rome , Elena would inherit .", [["If", "SCONJ", 4, "mark"], ["Paolo", "PROPN", 3, "flat"], ["Bianchi", "PROPN", 4, "nsubj"], ["died", "VERB", 10, "advcl", { lemma: "die" }], ["in", "ADP", 6, "case"], ["Rome", "PROPN", 4, "obl", { pr: PLACE_RULE }], [",", "PUNCT", 10, "punct"], ["Elena", "PROPN", 10, "nsubj"], ["would", "AUX", 10, "aux"], ["inherit", "VERB", 0, "root"], [".", "PUNCT", 10, "punct"]])];
+  const e = E([q, s]); assert.deepEqual(e.fill(e.voidOf(q[0]), s[0]), []); assert.equal(e.why(e.voidOf(q[0]), s[0]), "held");
+});
+
+test("a cyclic parse does not hang the module", () => {
+  const s = ["a b .", mk("a b .", [["a", "NOUN", 2, "nsubj"], ["b", "VERB", 1, "root"], [".", "PUNCT", 2, "punct"]])];   // a is b's child and b is a's child
+  assert.doesNotThrow(() => E([s]).clauses(s[0]));
 });
