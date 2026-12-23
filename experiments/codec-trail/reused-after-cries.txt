@@ -1,0 +1,6 @@
+stream  trail  all 392/402 eng 77/86 fra 88/88 deu 61/61 fin 82/83 rus 84/84
+        priced per word 16.5 of 56 | trail cpu 1.5
+novel   trail  all 626/630 eng 596/600 fra 9/9 deu 5/5 fin 7/7 rus 9/9
+        priced per word 15.5 of 56 | trail cpu 0.9
+names   trail  all 200/200 eng 200/200 fra - deu - fin - rus -
+        priced per word 21.4 of 56 | trail cpu 0.5

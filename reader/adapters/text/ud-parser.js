@@ -423,17 +423,18 @@ function tagFeats(i, F, L, prev, prev2, lex, cl = null, sink = null) {
   return f;
 }
 /** tagWithMargins(tagger, forms, lex, cl, allowed) → { tags, margins, runnerUp } — the same greedy tagging, with each word's margin between its best
- *  and second class, and an optional per-position restriction (allowed: Map index → Set of classes): the place another giver's evidence enters */
-export function tagWithMargins(tagger, forms, lex = null, cl = null, allowed = null) {
+ *  and second class, and an optional per-position restriction (allowed: Map index → Set of classes): the place another giver's evidence enters.
+ *  lean: (index, classes) → an addend for each class, or null: evidence that pushes and never forbids (owner, 2026-12-23: no hard slots). `scores`: every class's sum, so a caller can keep the rivals */
+export function tagWithMargins(tagger, forms, lex = null, cl = null, allowed = null, lean = null) {
   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
-  let prev = "<s>", prev2 = "<s2>"; const tags = [], margins = [], runnerUp = [];
+  let prev = "<s>", prev2 = "<s2>"; const tags = [], margins = [], runnerUp = [], scores = [];
   for (let i = 0; i < forms.length; i++) {
-    const s = tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl)), ok = allowed?.get(i);
+    const own = tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl)), push = lean?.(i, tagger.classes), s = push ? Array.from(own, (x, c) => x + push[c]) : own, ok = allowed?.get(i); scores.push(Array.from(own));
     let b = -1, r = -1;
     for (let c = 0; c < tagger.n; c++) { if (ok && !ok.has(tagger.classes[c])) continue; if (b < 0 || s[c] > s[b]) { r = b; b = c; } else if (r < 0 || s[c] > s[r]) r = c; }
     const t = tagger.classes[b]; tags.push(t); margins.push(r < 0 ? Infinity : s[b] - s[r]); runnerUp.push(r < 0 ? null : tagger.classes[r]); prev2 = prev; prev = t;
   }
-  return { tags, margins, runnerUp };
+  return { tags, margins, runnerUp, scores };
 }
 export function tagWith(tagger, forms, lex = null, cl = null) {
   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
@@ -676,6 +677,41 @@ export function tagWithPredicate(model, forms) {
   return { tags: tagWithMargins(model.tagger, forms, model.lex, model.clusters, new Map([[best.at, new Set(["VERB"])]])).tags, repaired: best };
 }
 
+// ONE SENTENCE, SEVERAL GRAMMARS (owner, 2026-12-23: codecs "should be more fluid"; experiments/codec-trail/PREREG-2.md B). Every UD grammar here scores the same moves under the same universal labels, so
+// a sentence whose words are heard in more than one language is parsed once, by all of them: at each step the grammars' scores are added, each divided by its own size (root mean square), weighted by the
+// share its language has at the two words the step joins. A tag likewise. A label a grammar never met is scored as its plain relation (nmod:poss as nmod), else as that grammar's least liked move.
+const unit = (s) => { let q = 0; for (const x of s) q += x * x; q = Math.sqrt(q / s.length) || 1; return q; };
+const sumsOf = (ix, hits) => { const s = new Float64Array(ix.n); for (const e of hits) for (let k = ix.nzStart[e], z = ix.nzStart[e + 1]; k < z; k++) s[ix.nzIdx[k]] += ix.nzVal[k]; return s; };
+const crossed = new Map();   // for a set of grammars: the union of their moves, and where each finds its own
+function crossOf(models) {
+  const key = models.map((m) => (m.xid ??= ++crossOf.n)).join(); let r = crossed.get(key); if (r) return r;
+  const M = moveSet([...new Set(models.flatMap((m) => m.M.names.slice(m.M.L0, m.M.R0).map((x) => x.slice(2))))]), T = [...new Set(models.flatMap((m) => m.tagger.classes))];
+  const from = models.map((m) => { const at = new Map(m.M.names.map((x, i) => [x, i])); return M.names.map((x) => at.get(x) ?? at.get(x.replace(/^(.:[^:]+):.*$/, "$1")) ?? -1); });   // regex-ok: a UD label's subtype
+  r = { M, T, from, tags: models.map((m) => T.map((t) => m.tagger.classes.indexOf(t))) }; crossed.set(key, r); return r;
+}
+crossOf.n = 0;
+/** analyseMixed(models, forms, shares) → the rows of analyse(), or null when a model has no feature index. shares[k][l] = how much word k is heard in the language of models[l] */
+export function analyseMixed(models, forms, shares) {
+  if (models.some((m) => !m.parser.fx || !m.tagger.fx)) return null;
+  const { M, T: TAGS, from, tags: tagAt } = crossOf(models), n = forms.length, L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase())), hits = [];   // regex-ok: the tagger's own digit mask
+  const lead = shares.map((w) => w.indexOf(Math.max(...w))), tags = [], blend = (out, w, s, at) => { const q = w / unit(s); let low = 0; for (const x of s) if (x < low) low = x; for (let c = 0; c < out.length; c++) out[c] += q * (at[c] < 0 ? low : s[at[c]]); };
+  for (let i = 0; i < n; i++) {
+    const out = new Float64Array(TAGS.length);
+    models.forEach((m, l) => { if (!(shares[i][l] > 0)) return; hits.length = 0; tagFeats(i, forms, L, tags[i - 1] ?? "<s>", tags[i - 2] ?? (i === 1 ? "<s>" : "<s2>"), m.lex, m.clusters, indexSink(m.tagger.fx, hits)); blend(out, shares[i][l], sumsOf(m.tagger.fx, hits), tagAt[l]); });
+    let b = 0; for (let c = 1; c < out.length; c++) if (out[c] > out[b]) b = c; tags.push(TAGS[b]);
+  }
+  const own = forms.map((f, k) => lemmaAndFeats(models[lead[k]].lexicon, f, tags[k])), W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags], F = ["_", ...own.map((x) => x.feats)], Lm = ["ROOT", ...own.map((x) => norm(x.lemma))];
+  const X = models.map((m) => { const ix = m.parser.fx; return { ix, X: sentenceIds(ix, W, T, F, m.clusters ? ["ROOT", ...forms.map((w) => m.clusters.get(norm(w)) ?? null)] : null, Lm), TP: (ix.TP ??= templateIds(ix)), emit: idEmitter(ix, hits) }; });
+  let st = newState(W.length, T), guard = 0;
+  while (st.i < st.n && guard++ < 4 * st.n + 10) {
+    const v = valid(st, M); if (!v.some(Boolean)) break; const s0 = top(st), out = new Float64Array(M.names.length);
+    models.forEach((m, l) => { const w = s0 > 0 ? (shares[s0 - 1][l] + shares[st.i - 1][l]) / 2 : shares[st.i - 1][l]; if (!(w > 0)) return; hits.length = 0; featuresFast(X[l].ix, X[l].TP, st, X[l].X, X[l].emit); blend(out, w, sumsOf(X[l].ix, hits), from[l]); });
+    let a = -1; for (let c = 0; c < out.length; c++) if (v[c] && (a < 0 || out[c] > out[a] || (out[c] === out[a] && M.names[c] < M.names[a]))) a = c;
+    noteAlt(st, a, M, out, v); apply(st, a, M);
+  }
+  st = finish(st); oneSubject(st);
+  return forms.map((form, k) => { const { lemma, feats } = rowLemma(models[lead[k]], form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
+}
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
 export function analyse(model, forms, givenTags = null, corrected = false) {
   const tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);

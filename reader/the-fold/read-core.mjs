@@ -143,7 +143,10 @@ const variants = (t) => { const s = String(t); return [s, s.toLowerCase(), s.cha
 export function abbreviationsFor(text, { priors = null, aliases = [], abbreviations = null } = {}) {
   const src = String(text ?? "").replace(/\r\n?/g, "\n");
   const fromPrior = priors?.punctuation?.abbreviations ?? [];
-  const derived = [...deriveAbbreviations(src)];
+  // a short text can end every sentence on the same ordinary word ("had a map. … hid the map."): a word the language's own treebank writes more often without a period than with one
+  // is not made an abbreviation by one text. No prior: the text alone decides, as before.
+  const forms = priors?.posPrior?.forms, times = (w) => Object.values(forms?.[w] ?? {}).reduce((a, b) => a + b, 0);
+  const derived = [...deriveAbbreviations(src)].filter((t) => { const w = String(t).toLowerCase(); return !(times(w) > times(w + ".")); });
   // the hyperlexicon read ahead: the dotted words its giver lists (janus dotted-<stem>.json) that this text uses as words
   const known = new Set([...fromPrior, ...derived].map((a) => String(a).toLowerCase()));
   const fromDotted = priors?.dotted ? dottedIn(src, priors.dotted, known) : [];
