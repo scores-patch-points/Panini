@@ -22,6 +22,8 @@ export const READING_FILES = [
   "reader/kernel/eot-rich.js", // puts every row into EOT with its cube address
   "reader/organs/givers.js", // who gives a claim: the ladder written on every read (w.givers)
   "reader/organs/carry-givers.js",
+  "reader/adapters/text/word-links.js", // whom a pointing word may point at, every candidate with its belief (w.wordLinks)
+  "tables/word-links.json", // the weights it reads with
   "reader/organs/givers-summary.js", // what the log holds of the giver ladder // the quotation's speaker as a possibility, added to that ladder
   "reader/organs/second-reading.js", // a second reading kept beside the first
   "reader/adapters/text/grammar-packs.js", // each language's closed classes
