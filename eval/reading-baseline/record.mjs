@@ -71,6 +71,15 @@ export const READING_FILES = [
   "scripts/rows-from.mjs", // Stanza, as the front door calls it
   "reader/adapters/text/carried-denial.mjs", // a denial with no denying word, proposed
   "tables/denial-direction.json", // the direction smell uses for it
+  // 2026-12-23: these decide a reading too and were not watched, so a change to them landed silently
+  "reader/the-fold/composed-codec.mjs", // which languages a sentence is read in, and by which grammars
+  "reader/the-fold/codec-trail.mjs", // the language mix that runs through the text
+  "reader/the-fold/language-loop.mjs", // what a word costs in each language
+  "reader/the-fold/codec-regions.mjs",
+  "reader/adapters/text/ud-parser.js", // the parser, one grammar or several
+  "reader/adapters/text/grammar-ud.js",
+  "reader/organs/hypergraph.js", // who did what to whom
+  "reader/organs/wikt-slim.js", // what the dictionary answers
   "reader/spoke.mjs" // what Panini writes to an instance's hub
 ];
 export const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, f))).digest("hex");

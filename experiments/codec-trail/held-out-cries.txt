@@ -1,0 +1,7 @@
+before 103 of 200 cries, 151 kinds
+rule   190 of 200 cries, 151 kinds
+   Амин! -> hun hun 
+   Sai! -> hun hun hun 
+   Sakın! -> hun hun 
+   Kwulukwulu! -> hun hun hun 
+better 87 worse 0 p 1.3e-26 HELD-OUT
