@@ -36,7 +36,7 @@ function modelFrom({ code, N, once, C, w, uni, bi, ctx, types }) {
   const letter = (ch) => (uni.has(ch) ? uni.get(ch) / (C + uni.size) : uni.size / (C + uni.size) / UNICODE);
   const pair = (p, ch) => { const n = ctx.get(p) ?? 0, t = types.get(p) ?? 0; return n ? ((bi.get(p + ch) ?? 0) + t * letter(ch)) / (n + t) : letter(ch); };
   const spell = (f) => { let bits = 0, prev = "^"; for (const ch of [...f, "$"]) { bits -= Math.log2(pair(prev, ch)); prev = ch; } return bits; };
-  return { code, knows: (x) => w.has(x), bits: (x) => (w.has(x) ? -Math.log2((1 - u) * w.get(x) / N) : -Math.log2(u) + spell(x)) };
+  return { code, unseen: -Math.log2(u), knows: (x) => w.has(x), bits: (x) => (w.has(x) ? -Math.log2((1 - u) * w.get(x) / N) : -Math.log2(u) + spell(x)) };
 }
 // THE COUNTS ARE REMEMBERED. Counting them out of every language's prior was most of what the loop cost, on every read, though they change only when a prior
 // does. They are kept as a derived file beside the reader's other compiled indexes (KHORA_COMPILED_DIR, else ~/.khora/compiled), named after the priors folder and each prior's
