@@ -15,7 +15,7 @@
 // Returns pos-* STEM codes (ISO 639-3: `cmn`, `spa`, `rus`, ...) so callers pass them straight to
 // grammarFor(). DECLARED thresholds as the fold (q = round(-ln p * 10); ALPHA/RHO/KW/K2/K3/FW).
 import { PRIORS_DIR } from "./priors-home.js";
-import { IS_NODE, priorJson, priorNames } from "./prior-source.mjs";
+import { IS_NODE, priorJson, priorNames, priorStamp } from "./prior-source.mjs";
 const fs = IS_NODE ? (await import("node:fs")).default : null;
 
 // The one home for the priors (janus), resolved by priors-home.js. Re-exported
@@ -99,11 +99,20 @@ function buildModel(cnt, script) {
     fw: [...fwAll].map((x) => x), w: words.map(([t, c]) => [t, q(c, N)]), g: grams.map(([t, c]) => [t, q(c, NG)]),
   };
 }
+// BUILT ONCE, KEPT: a model is a function of its prior file and of this module's own text, so it is kept on disk under both (2026-12-23: building the models anew was 27% of a
+// short read). A derived cache: deleting it changes no answer, an unwritable one is only slower, and a changed prior or a changed line here is a new key.
+const os = IS_NODE ? (await import("node:os")).default : null, path = IS_NODE ? (await import("node:path")).default : null, crypto = IS_NODE ? (await import("node:crypto")).default : null;
+const KEPT = IS_NODE ? process.env.FOLD_LANGID_CACHE ?? path.join(os.homedir(), ".cache", "fold", "langid") : null;
+const SELF = IS_NODE ? (() => { try { return fs.readFileSync(new URL(import.meta.url), "utf8"); } catch { return null; } })() : null;
+function keptFile(stem) { const st = KEPT && SELF ? priorStamp(`pos-${stem}.json`) : null; return st ? path.join(KEPT, `${stem}-${crypto.createHash("sha256").update(SELF).update(st).digest("hex").slice(0, 24)}.json`) : null; }
 const models = new Map();
 function model(stem) {
   if (models.has(stem)) return models.get(stem);
+  const file = keptFile(stem);
+  if (file) try { const m = JSON.parse(fs.readFileSync(file, "utf8")); models.set(stem, m); return m; } catch { /* not kept yet */ }
   const prior = priorJson(`pos-${stem}.json`); if (!prior) { models.set(stem, null); return null; }
   const m = buildModel(countsOf(prior), scriptOfStem(stem, prior));
+  if (file) try { fs.mkdirSync(KEPT, { recursive: true }); const t = `${file}.${process.pid}`; fs.writeFileSync(t, JSON.stringify(m)); fs.renameSync(t, file); } catch { /* only slower */ }
   models.set(stem, m); return m;
 }
 

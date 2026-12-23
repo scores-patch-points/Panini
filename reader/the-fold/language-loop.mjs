@@ -81,10 +81,11 @@ function hear(sentences, { assumed = "eng", from = null, now = Date.now(), held 
   let switches = from?.switches ?? 0, seen = from?.seen ?? 0, sum = 0, moved = 0, total = 0, startles = 0;
   const top = (v) => { let b = 0; for (let i = 1; i < n; i++) if (v[i] > v[b]) b = i; return b; };
   const worst = new Float64Array(n).fill(-Infinity), out = [], words = [];
+  const priced = new Map(), price = (x) => { let r = priced.get(x); if (!r) priced.set(x, (r = { bits: held.map((m) => m.bits(x)), knows: held.map((m) => m.knows(x)) })); return r; };   // a word costs the same each time it is met: worked out once a read
   sentences.forEach((text, order) => {
     const list = wordsOf(text), tally = new Float64Array(n); let sBits = 0, sMoved = 0, unknown = 0, sStartles = 0;
     for (const x of list) {
-      const bits = held.map((m) => m.bits(x)), knows = held.map((m) => m.knows(x));
+      const { bits, knows } = price(x);
       // GROUND: the expectation stays with what was just heard unless the word argues for change; the rate of change is counted from the stream (codec-mix#readSticky).
       const h = (switches + 1) / (seen + 2), expect = prev.map((p, i) => (1 - h) * p + h * rest[i]), was = top(expect);
       // FIGURE and PATTERN: the surprisal under that expectation, and how far the word moved it (summed in log space: a long unseen word underflows otherwise).
