@@ -91,7 +91,7 @@ function holdersOf(S, T, Q, at, rules) {
 }
 
 /** voicesRead(sentences, { paragraphs, lessons: { beings, voices, lean, clauses: { lesson, verbs } }, links }) ->
- *  { beings: [{ id, name, named, told }], words: [{ s, k, voice, possible: [{ being, belief }], to: being id | null, belief }], voices: [{ id, from, to, holder, possible, spokenTo }] }
+ *  { beings: [{ id, name, named, told }], namings: [{ s, k, being }], words: [{ s, k, voice, possible: [{ being, belief }], to: being id | null, belief }], voices: [{ id, from, to, holder, possible, spokenTo }] }
  *  LOW IS POSSIBILITY: `possible` keeps every being with its share, for a higher layer to weigh; `to` is only what this layer would say now, and only of a being with a noun or a name. */
 export function voicesRead(S, { paragraphs = null, lessons, links } = {}) {
   const L = new Map((links ?? linkWords(S, { paragraphs, firm: [] })).map((l) => [key(l.s, l.k), l])), T = talkOf(S, { paragraphs, clauses: lessons.clauses ?? null }), { at, beings } = recordsOf(S, L, T, lessons), Q = sharesOf(S, L, at), H = holdersOf(S, T, Q, at, lessons.voices), told = (q) => [...q].map(([x, v]) => ({ being: x.id, belief: +v.toFixed(4) })).filter((x) => x.belief > 0).sort((a, b) => b.belief - a.belief);
@@ -100,12 +100,12 @@ export function voicesRead(S, { paragraphs = null, lessons, links } = {}) {
     if (h && pe === "1") for (const [x, p] of h.all) add(x, VOICE * p); else if (h?.you) add(h.you, VOICE * VOICE);
     const best = topOf(new Map([...q].filter(([x]) => x.nouns.size))), line = h ? LEAST : 0.5, sum = h ? best?.[1] ?? 0 : [...q.values()].reduce((a, p) => a + p, 0); return { s, k, voice: v, possible: told(q), to: best && sum > line ? best[0].id : null, belief: +(best?.[1] ?? 0).toFixed(4) };
   });
-  return { beings: beings.map((b) => ({ id: b.id, name: b.name, named: b.named, told: b.n })), words, voices: voicesIn(T).map((v) => { const h = H.get(v.id); return { ...v, holder: h.x?.id ?? null, possible: told(h.all), spokenTo: h.you?.id ?? null }; }) };
+  return { beings: beings.map((b) => ({ id: b.id, name: b.name, named: b.named, told: b.n })), namings: [...at].map(([p, b]) => ({ s: +p.split(".")[0], k: +p.split(".")[1], being: b.id })).filter(({ s, k }) => noun(S[s][k])), words, voices: voicesIn(T).map((v) => { const h = H.get(v.id); return { ...v, holder: h.x?.id ?? null, possible: told(h.all), spokenTo: h.you?.id ?? null }; }) };
 }
 
 /** voicesOf(entry, text, lessons) -> the same, each word and voice placed by its characters in the text; a missing lesson is a typed gap */
 export async function voicesOf(entry, text, lessons) {
   if (!lessons?.beings || !lessons?.voices) return { gap: "word_voices_no_lessons", detail: "hand in { beings, voices } as rules, and lean and clauses if there are any" };
   const { sentencesOf } = await import("./word-links.js"), { S, where, paragraphs } = sentencesOf(entry, text), V = voicesRead(S, { paragraphs, lessons }), place = ([s, k]) => where[s][k];
-  return { beings: V.beings, words: V.words.map(({ s, k, ...w }) => ({ word: S[s][k].form, at: where[s][k], ...w, guess: true })).filter((w) => w.at), voices: V.voices.map((v) => ({ ...v, from: place(v.from)?.[0] ?? null, to: place(v.to)?.[1] ?? null, guess: true })) };
+  return { beings: V.beings, namings: V.namings.map(({ s, k, being }) => ({ word: S[s][k].form, at: where[s][k], being, guess: true })).filter((x) => x.at), words: V.words.map(({ s, k, ...w }) => ({ word: S[s][k].form, at: where[s][k], ...w, guess: true })).filter((w) => w.at), voices: V.voices.map((v) => ({ ...v, from: place(v.from)?.[0] ?? null, to: place(v.to)?.[1] ?? null, guess: true })) };
 }
