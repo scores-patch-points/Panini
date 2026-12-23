@@ -153,3 +153,6 @@ files changed since the last record: reader/the-fold/pharos-gate.mjs
 
 ## 2026-12-23: weaveFills no longer writes the document's sentence into the log: a fill entry carries the sentence's address (order, character and byte span) and the field's value, never the clause text (the gate's rule: by address and hash, never the text). Opt-in stage, off by default; no default read changes
 files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-23: fill stage: the clause frames are woven (kind clauses, one entry per document, no sentence text) and fillFromLog answers a form from the log with no read and no parse of the document; nine wrong-value cases found by an independent review are fixed (pronoun bindings off by default, a year is not a place, a denial that also says where is scoped, common nouns compared by their whole phrase, adverbial clauses held, strict numbers, and others); recording separated from answering. pharos-gate.mjs is the one hashed file changed. Opt-in, off by default: frozen reader outputs identical to unmodified main in every reading field (373 of 408 byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder)
+files changed since the last record: reader/the-fold/pharos-gate.mjs
