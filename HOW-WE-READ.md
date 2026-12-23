@@ -33,7 +33,7 @@ Read in the order the text runs. A sentence is judged only with what came before
 | 9 | Cut claims, clause by clause. | Predicate, every participant with the words it was said in, affirmed or denied, and whether it was stated at all. A possible, reported, intended or supposed clause is not a fact. What could not be read travels with the claim as a gap. | `chat/eot-claims.mjs`, janus `native/organs/clauses.mjs` |
 | 10 | Record the read. | The act, the beings, their pro-forms and what contains what; janus writes the role, pronoun and identity links. A revision is a new entry that supersedes; nothing is erased. | `the-fold/pharos-gate.mjs`, janus `link-gate.mjs` |
 
-Paths are in Zenodotus `native/` unless another repo is named; those stage 1 moved are now at the same path under `reader/` here.
+Paths are under `reader/` here. `text-mereology.mjs` and `referents-in-order.mjs` are still in Zenodotus `native/`.
 
 ## Laws that bind every step
 
@@ -49,7 +49,7 @@ Paths are in Zenodotus `native/` unless another repo is named; those stage 1 mov
 
 Seen in the code or in a run on 2026-12-07. Each is work, not a rule.
 
-- **More than one way in.** `reading.js`, `reading-one.mjs`, `reading-in-order.mjs` and the chat's own parse path all read.
+- **More than one way in.** `readDocument` in `reader/reading.js` is the door. Zenodotus `reading-one.mjs` and `reading-in-order.mjs` and the chat's own parse path also read, and are not to be used.
 - **The chat is not on the record in full.** It writes fingerprints of what it parsed, not the read, and some of its paths write nothing.
 - **A failed log write is ignored** for the layered reader's notes.
 - **Steps 3 and 4 are only partly on.** Recalling a parse and doubting an impossible one happen in the layered reader, which is off unless asked for.

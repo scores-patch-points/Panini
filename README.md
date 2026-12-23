@@ -5,7 +5,7 @@
 
 [HOW-WE-READ.md](HOW-WE-READ.md) says how a text is read. Every read is written to the instance's pharos log.
 
-**Not all of it is here yet.** The parser, grammar loader, role labelling and clauses are in [reader/](reader/README.md), stage 1 of [MOVE-PLAN.md](MOVE-PLAN.md). The holograph tree, referent tracking, claim cutting and the front door are still in Zenodotus `native/`.
+The front door, the parsers, the grammar loader, role labelling, clauses and referents are in [reader/](reader/README.md). The holograph tree is still in Zenodotus `native/`.
 
 **What is here today**
 - The reader's instructions, and the canon for laying a read out by layer (`reading/layers.mjs`, `reading/read.mjs`).
@@ -14,11 +14,18 @@
 
 The reader (`reader/adapters/text/feature-place.js`, called from `ud-parser.js`) loads a table from its priors dirs, `$FOLD_FEATCTX_DIR`, or fetches it once from `$FOLD_FEATCTX_URL` into its codec cache, checking the sha256. No table: the language is read as before, and that is a typed gap.
 
+## No wrong door
+Every repo of the Fold is a door into the whole: there is **no wrong door**. Whichever one you land in, these two answers are the same. The map: https://github.com/scores-patch-points/scores-patch-points.
+- **To read a text:** there is one reader, Pāṇini: `readDocument` in `reader/reading.js` of [Panini](https://github.com/scores-patch-points/Panini). It turns a text into EOT, with kāraka roles and referents. It refuses to read unless the hyperlexicon answers: get the hyperlexicon running, never switch it off. No other repo owns a reader, and any other way of reading you find is old.
+- **To install and start everything:** install Elinor, from [scores-patch-points/elinor](https://github.com/scores-patch-points/elinor) (private: ask for access), and follow its README. Do not put the parts together by hand. The parts stand alone, write to one shared log, Pharos, and do not call each other; an Elinor instance joins them.
+
+**Here** is that reader, Pāṇini. One text is read once, through `readDocument`; [HOW-WE-READ.md](HOW-WE-READ.md) says how.
+
 ## Start here
 [REGISTER.md](REGISTER.md): what was tried, what stands, the dead ends, and how to resume. Read it before building anything.
 
 ## The canon (owner, 2026-12-02)
-[CANON.md](CANON.md): one text is read once by the canonical reader, laid out by layer from its EOT (`reading/`), with missing pieces named as gaps and every read written to the shared pharos. Panini composes; the reader still lives in Zenodotus.
+[CANON.md](CANON.md): one text is read once by the canonical reader, laid out by layer from its EOT (`reading/`), with missing pieces named as gaps and every read written to the shared pharos. The reader is `reader/` here.
 
 ## Question words by slot (`tables/ud-whslots-<code>.json.gz`)
 Each language's question adverbs (UD PronType Int or Rel) are placed in the slot they ask for, read from the word's own Wiktionary gloss (`scripts/build-whslots.mjs`): place → adhikaraṇa, time → kāla, reason → hetu, purpose → prayojana, means → karaṇa, source → apādāna; manner and degree stay kriyāviśeṣaṇa (not a kāraka) with their sort kept. A word whose glosses name two slots or none gets no entry (a typed gap). 52 words placed in 13 of 38 languages; the other 25 have no annotated question adverbs in their treebank or no matching gloss. Zenodotus `karaka-total.mjs` reads the table, so `where` is adhikaraṇa, `when` kāla, `why` hetu in the EOT.
@@ -46,7 +53,7 @@ UD_TREEBANKS=... node scripts/release-featctx.mjs <out dir>
 
 ## The UD bank (planned home)
 `bank/` holds the manifests of the Universal Dependencies treebanks the build machine keeps (`INVENTORY.tsv`: language, treebank, sentences, tokens, licence; `PROVENANCE*.tsv`: where each came from). The treebanks themselves (2.8 GB; about 37 are non-commercial) are NOT committed: they are fetched from the UD releases into `$UD_TREEBANKS`, and only those whose licence allows derived data feed a published table.
-Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `english-parser`, `grammar-packs`, `feature-place`) still live in Zenodotus, which about 137 files import. Moving them here is a separate, larger change.
+The reading modules moved here in December 2026 ([reader/](reader/README.md)); Zenodotus keeps a one-line forward at each old path.
 
 ## Mood marking
 
