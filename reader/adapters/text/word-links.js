@@ -55,6 +55,7 @@ class Held {
   }
 }
 
+const FIRM = (process.env.PANINI_WORD_FIRM ?? "").split(",").filter(Boolean);
 /** which of six sorts of pointing word this is, off its features: the same fact (nearest, say) weighs differently for "who" than for "he" */
 const sortOf = (own) => { const has = (x) => own.includes(x), per = (n) => own.some((a) => a === `w.Person=${n}` || a === `w.Person[psor]=${n}`); return has("w.PronType=Rel") ? "relative" : has("w.Reflex=Yes") ? "self" : per(1) || per(2) ? "I/you" : has("w.PronType=Dem") ? "this/that" : per(3) ? "third" : "other"; };
 
@@ -62,12 +63,12 @@ const sortOf = (own) => { const has = (x) => own.includes(x), per = (n) => own.s
  *  sentences: arrays of rows { id, form, lemma, upos, feats, head, deprel }, in order. paragraphs: which paragraph each sentence is in, or null when the text shows none.
  *  LOW IS POSSIBILITY, HIGH IS PROBABILITY: `possible` is every candidate with its belief, for a higher layer to weigh; `to` is only what this layer would say if it were asked now, and what the words after it are read against.
  *  (Tried and dropped: averaging 16 readings with ties drawn by lot. More words tied right, 53.6 against 51.7, and more first mentions wrongly tied; worse on all decisions, paired z -2.4.) */
-export function linkWords(sentences, { paragraphs = null, table = linkTable() } = {}) {
-  return table ? readInOrder(wordsAndCandidates(sentences, paragraphs, table), table) : [];
+export function linkWords(sentences, { paragraphs = null, table = linkTable(), firm = FIRM, names = null, evidence = null } = {}) {
+  return table ? readInOrder(wordsAndCandidates(sentences, paragraphs, table, names), table, firm, evidence) : [];
 }
 
 /** the words, their candidates, and the weight of every fact that needs no earlier tie */
-function wordsAndCandidates(sentences, paragraphs, table) {
+function wordsAndCandidates(sentences, paragraphs, table, names) {
   const seen = [], told = [], list = [];
   sentences.forEach((R, s) => {
     const by = new Map(R.map((r, i) => [r.id, i])), F = R.map((r) => featsOf(r.feats)), par = paragraphs?.[s] ?? 0;
@@ -83,36 +84,51 @@ function wordsAndCandidates(sentences, paragraphs, table) {
           m.push(paragraphs ? (c.par === par ? "same-paragraph" : "other-paragraph") : "no-paragraphs"); C.push({ c, z: weigh(table, sort, m) });
         }
         let none = table.one.get("nothing") ?? 0; for (const m of new Set(own)) none += table.none.get(m) ?? 0;
-        list.push({ s, k, f, sort, C, none, rel: base(r.deprel), upto: told.length }); if (r.upos === "DET") told.push(mention());
+        list.push({ s, k, r, f, sort, C, none, rel: base(r.deprel), upto: told.length, apart: apartFrom(R, F, k).map((j) => ({ s, k: j, r: R[j] })), sex: sexOf(r, f) }); if (r.upos === "DET") told.push(mention());
       }
-      if (["NOUN", "PROPN", "PRON"].includes(r.upos) && !INNER.includes(base(r.deprel))) { const m = mention(); seen.push(m); told.push(m); }
+      if (["NOUN", "PROPN", "PRON"].includes(r.upos) && !INNER.includes(base(r.deprel))) { const m = mention(); if (names && r.upos === "PROPN") m.named = names(R.filter((q) => q === r || (q.head === r.id && INNER.includes(base(q.deprel)))).map((q) => q.form)); seen.push(m); told.push(m); }
     });
   });
   return { list, told };
 }
+// WHAT REASON RULES OUT, before belief is shared among the rest. Structure and agreement only; no word of any language is named.
+/** doer against done-to of one verb: a third-person word that is not reflexive is someone else. Object against object is NOT ruled out: many languages say one twice ("li ha dit a Nano"). */
+const partOf = (r) => ({ nsubj: "doer", obj: "done-to", iobj: "done-to" })[base(r.deprel)];
+const apartFrom = (R, F, k) => { const r = R[k], f = F[k]; if (f.Person !== "3" || f.Reflex === "Yes" || f.Poss === "Yes" || !partOf(r)) return []; return R.flatMap((q, j) => (j !== k && q.head === r.head && partOf(q) && partOf(q) !== partOf(r) && ["NOUN", "PROPN", "PRON"].includes(q.upos) && F[j].Reflex !== "Yes" ? [j] : [])); };
+/** the gender of whom a third-person word points at; a possessive's own Gender is often that of the thing had, so a DET says nothing without Gender[psor] */
+const sexOf = (r, f) => { const v = f["Gender[psor]"] ?? (r.upos === "PRON" && f.Person === "3" ? f.Gender : undefined); return v === "Masc" || v === "Fem" ? v : null; };
 const lemmaOf = (r) => String(r.lemma ?? r.form).toLowerCase();
 const weigh = (table, sort, marks) => { let z = 0; for (const m of new Set(marks)) z += (table.one.get(m) ?? 0) + (table.one.get(`${sort}: ${m}`) ?? 0); return z; };
 
 /** first word to last: what depends on the ties already made is weighed here */
-function readInOrder({ list, told }, table) {
+function readInOrder({ list, told }, table, firm, evidence) {
+  const sexed = new Map(); let seed = 11; const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const being = new Map(), book = new Map(), held = new Held(table.defs), out = []; let at = 0;
   const key = (c) => being.get(c.s + "." + c.k) ?? (c.r.upos === "PRON" || c.r.upos === "DET" ? c.s + "." + c.k : "=" + lemmaOf(c.r));
   for (const w of list) {
     while (at < w.upto) { const m = told[at++]; held.tell(m, key(m)); }
     const beings = w.C.map((x) => key(x.c)), extra = new Map(), sum = new Map(), z = w.C.map((x, j) => {
       const b = beings[j]; let e = extra.get(b); if (e === undefined) { const h = book.get(b), m = held.marks(w.f, b); m.push("told=" + step(h?.n ?? 0, [0, 1, 2, 3, 6])); if (h) m.push("last-told=" + step(w.s - h.s, [0, 1, 2, 3, 6]), "last-rel=" + h.rel); extra.set(b, (e = weigh(table, w.sort, m))); } return x.z + e; });
+    if (w.sex) { const done = new Set(); w.C.forEach((x, j) => { if (x.c.named && !done.has(beings[j]) && !sexed.has(beings[j])) { done.add(beings[j]); const d = x.c.named.sex === w.sex ? x.c.named.agree : x.c.named.clash; beings.forEach((b, i) => { if (b === beings[j]) z[i] += d; }); } }); }   // a name's gender is evidence, never a ruling, and gives way to the text's own pronouns
+    if (evidence) { const e = new Map(); beings.forEach((b, j) => { if (!e.has(b)) e.set(b, evidence(w.s, w.k, b, w.r)); z[j] += e.get(b); }); }   // what a higher or a nearer sense says of each being (word-smell.js), weighed and never ruling
+    const over = new Map(); if (firm.includes("apart")) for (const c of w.apart) over.set(key(c), "apart");
+    if (firm.includes("agree") && w.sex) for (const b of new Set(beings)) if (sexed.has(b) && sexed.get(b) !== w.sex) over.set(b, "agree");
+    if (firm.includes("sham")) { const hit = [...over.keys()].filter((b) => beings.includes(b)).length, rest = [...new Set(beings)].filter((b) => !over.has(b)); over.clear(); for (let n = 0; n < hit && rest.length; n++) over.set(rest.splice(Math.floor(rnd() * rest.length), 1)[0], "sham"); }
+    beings.forEach((b, j) => { if (over.has(b)) z[j] = -Infinity; });
     z.push(w.none); const top = Math.max(...z), raw = z.map((v) => Math.exp(v - top)), all = raw.reduce((a, b) => a + b, 0), p = raw.map((v) => v / all), nothing = p.pop(); p.forEach((v, j) => sum.set(beings[j], (sum.get(beings[j]) ?? 0) + v));
-    let to = -1; if (p.length && nothing <= 0.5) { let most = -1; beings.forEach((b, j) => { if (sum.get(b) > most) { most = sum.get(b); to = j; } }); }   // tied unless "nothing" is likelier than all the beings together
-    if (to >= 0) { const b = beings[to], h = book.get(b) ?? { n: 0 }; being.set(w.s + "." + w.k, b); h.n++; h.s = w.s; h.rel = w.rel; book.set(b, h); }
+    let to = -1; if (p.length && nothing <= 0.5) { let most = -1; beings.forEach((b, j) => { if (!over.has(b) && sum.get(b) > most) { most = sum.get(b); to = j; } }); }   // tied unless "nothing" is likelier than all the beings together
+    if (to >= 0) { const b = beings[to], h = book.get(b) ?? { n: 0 }; being.set(w.s + "." + w.k, b); h.n++; h.s = w.s; h.rel = w.rel; book.set(b, h); if (w.sex && !sexed.has(b)) sexed.set(b, w.sex); }
     out.push({ s: w.s, k: w.k, possible: w.C.map((x, j) => ({ to: { s: x.c.s, k: x.c.k }, belief: p[j] })), nothing, to: to >= 0 ? { s: w.C[to].c.s, k: w.C[to].c.k } : null, being: to >= 0 ? beings[to] : null, belief: to >= 0 ? sum.get(beings[to]) : nothing });
   }
   return out;
 }
 
+/** what a name says of gender, as evidence: words -> { sex, agree, clash } | null, the two weights being log odds from the measured reliability its source carries (gender-of-words.js) */
+export const nameEvidence = (prior) => (words) => { const e = prior.explain(words), r = e.reliability; if (!e.gender || !r?.of) return null; const p = (r.right + 1) / (r.of + 2); return { sex: e.gender === "m" ? "Masc" : "Fem", agree: Math.log(2 * p), clash: Math.log(2 * (1 - p)) }; };
+
 /** wordLinksOf(entry, text) -> { links: [{ word, at: [a, b], sentence, possible: [{ to: [a, b], word, ref, belief }], nothing, to, toWord, ref, belief, guess: true }] }
  *  over the entry's own parse records (entry.eot). `ref` is the cast's being when the chain touches one of its mentions, else null: a being the cast does not hold is still pointed at by its place. */
-export function wordLinksOf(entry, text, { table = linkTable() } = {}) {
-  if (!table) return { gap: "word_links_off", detail: "no table of link weights was read (PANINI_WORD_LINKS=off)", links: [] };
+export const sentencesOf = (entry, text) => {
   const S = [], where = [], order = []; for (const rec of entry.eot ?? []) {
     let last = Infinity, from = rec.offset ?? 0; const end = from + String(rec.surface?.text ?? "").length + 1;
     for (const l of rec.surface?.lines ?? []) {
@@ -123,8 +139,19 @@ export function wordLinksOf(entry, text, { table = linkTable() } = {}) {
   // a blank line is where a text shows its paragraphs; a text without one shows none
   const breaks = []; let i = -1, shown = false; const rows = text.split("\n"); let pos = 0; for (const l of rows) { if (!l.trim()) breaks.push(pos); pos += l.length + 1; } shown = breaks.length > 0;
   const paragraphs = shown ? where.map((W) => { const a = W.find(Boolean)?.[0]; if (a != null) while (i + 1 < breaks.length && breaks[i + 1] <= a) i++; return i + 1; }) : null;
+  return { S, where, order, paragraphs };
+};
+const OFF = { gap: "word_links_off", detail: "no table of link weights was read (PANINI_WORD_LINKS=off)", links: [] };
+export function wordLinksOf(entry, text, { table = linkTable(), ...opts } = {}) {
+  if (!table) return OFF; const at = sentencesOf(entry, text); return placed(entry, at, linkWords(at.S, { paragraphs: at.paragraphs, table, ...opts }));
+}
+/** the same, with smell weighed in: smell = { embed, table } from word-smell.js smellDoor, or one like it */
+export async function wordLinksSmelled(entry, text, smell, { table = linkTable(), ...opts } = {}) {
+  if (!table) return OFF; const { linkWordsSmelled } = await import("./word-smell.js"), at = sentencesOf(entry, text); return placed(entry, at, await linkWordsSmelled(at.S, { ...opts, paragraphs: at.paragraphs, links: table, ...smell }));
+}
+function placed(entry, { S, where, order }, L) {
   const cast = (entry.cast ?? []).flatMap((c) => (c.mentionSpans ?? []).map(([a, b]) => [a, b, c.ref])).sort((x, y) => x[0] - y[0]), refAt = (p) => { if (!p) return null; let lo = 0, hi = cast.length; while (lo < hi) { const m = (lo + hi) >> 1; if (cast[m][0] < p[1]) lo = m + 1; else hi = m; } for (let q = lo - 1; q >= 0 && q > lo - 6; q--) if (cast[q][1] > p[0]) return cast[q][2]; return null; };
-  const ref = new Map(), out = []; for (const l of linkWords(S, { paragraphs, table })) {
+  const ref = new Map(), out = []; for (const l of L) {
     const at = where[l.s][l.k], place = (t) => where[t.s][t.k], own = (t) => refAt(place(t)) ?? ref.get(t.s + "." + t.k) ?? null, r = l.to ? own(l.to) : null; if (r) ref.set(l.s + "." + l.k, r); if (!at) continue;
     const possible = l.possible.map((x) => ({ to: place(x.to), word: S[x.to.s][x.to.k].form, ref: own(x.to), belief: +x.belief.toFixed(4) })).filter((x) => x.to && x.belief > 0).sort((a, b) => b.belief - a.belief);
     out.push({ word: S[l.s][l.k].form, at, sentence: order[l.s], possible, nothing: +l.nothing.toFixed(4), to: l.to ? place(l.to) : null, toWord: l.to ? S[l.to.s][l.to.k].form : null, ref: r, belief: +l.belief.toFixed(4), guess: true });
