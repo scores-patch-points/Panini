@@ -38,6 +38,8 @@ export const READING_FILES = [
   "reader/the-fold/reading-pack.mjs",
   "reader/the-fold/read-process.mjs",
   "reader/the-fold/read-core.mjs",
+  "reader/adapters/text/one-name.js", // whether two neighbouring words are one name: the sentence's roles
+  "reader/adapters/text/dictionary-words.js", // a word the treebank never saw is looked up before it is guessed at
   "reader/adapters/text/pronouns.js",
   "reader/adapters/text/pronoun-registers.js",
   "reader/adapters/text/pronoun-presence-chosen.js",

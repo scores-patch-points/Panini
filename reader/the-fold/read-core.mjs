@@ -40,6 +40,7 @@ import { foldCaseForms } from "../adapters/text/sanskrit-sandhi.js";
 const DANDA_SET = new Set(["|"]);
 const extraTerminatorsFor = (stem) => (ASCII_DANDA_STEMS.has(stem) ? DANDA_SET : null);
 import { GRAMMAR_MIN_SHARE } from "../adapters/text/grain-typing.js";
+import { dictionaryWords } from "../adapters/text/dictionary-words.js";
 import { extractSurfaces, discoverReferents, namesCorefer, diaNorm } from "../adapters/text/surfaces.js";
 import { withEar } from "../adapters/text/active-ear.js";
 import { resolvePronouns, resolvePronounsByPresence } from "../adapters/text/pronouns.js";
@@ -718,12 +719,15 @@ export async function readDocument(text, { language = null, lexicon = null, prio
   const str = String(text ?? "");
   const heard = language ? null : languageContextFor(str, {});
   const stem = (language ? stemOf(language) : null) ?? (heard?.language ? stemOf(heard.language) ?? heard.language : null) ?? "eng";
-  const pr = priors ?? priorsFor(stem);
-  const c = await consultAliases(str, lexicon, { priors: pr });
+  const filed = priors ?? priorsFor(stem);
+  // a word the treebank never saw is looked up before anything guesses what it is (adapters/text/dictionary-words.js)
+  const looked = await dictionaryWords(str, lexicon, { posPrior: filed?.posPrior ?? null, language: stem });
+  const pr = looked.posPrior && looked.posPrior !== filed.posPrior ? { ...filed, posPrior: looked.posPrior } : filed;
+  const c = await consultAliases(str, lexicon, { priors: filed });
   // the same lexicon is asked a second thing, once: which of the text's words are common nouns, and which time names, so the
   // pronoun resolver is told who is NOT a person (adapters/text/non-personal.js). No lexicon, no ask: the read is what it was.
   // A caller's own readerOptions.nonPersonalOf wins over the givers'.
   const np = lexicon ? await consultNonPersonal(str, lexicon, { timePrior: priorJson("time-prior.json"), language: stem }) : null;
   const readerOptions = np?.nonPersonalOf ? { nonPersonalOf: np.nonPersonalOf, ...(opts.readerOptions ?? {}) } : opts.readerOptions;
-  return readWith(str, { ...opts, ...(readerOptions ? { readerOptions } : {}), language, priors: pr, aliases: [...(opts.aliases ?? []), ...c.aliases], aliasReport: { giver: c.giver, rows: c.rows, gap: c.gap, ...(c.settled ? { settled: c.settled } : {}), ...(np ? { nonPersonal: np.report } : {}) } });
+  return readWith(str, { ...opts, ...(readerOptions ? { readerOptions } : {}), language, priors: pr, aliases: [...(opts.aliases ?? []), ...c.aliases], aliasReport: { giver: c.giver, rows: c.rows, gap: c.gap, ...(c.settled ? { settled: c.settled } : {}), ...(looked.report ? { words: looked.report } : {}), ...(np ? { nonPersonal: np.report } : {}) } });
 }
