@@ -135,3 +135,24 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2026-12-23: a bare word before the subject that loses the subject label is nsubj:outer, not a loose modifier. Same 11 test sets: LAS up in 6, down 0.04 in Yoruba, subject F1 unchanged; givers score back to main's on the 40 Chinese pairs (38 own)
 files changed since the last record: (none)
+
+## 2026-12-23: readWith gains an opt-in castNameParts option (organs/cast-name-parts.js): a proper-noun part the parse attaches to a being's head as compound or flat, touching the mention, joins the mention. Off by default. Frozen reader outputs (79 fixtures, 408 outputs) compared with unmodified main in one environment: every reading field identical; the only differences were the text of one gap's detail, which prints the checkout's own folder
+files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-22: castNameParts review fixes (organs/cast-name-parts.js, read-core.mjs): the join works in raw offsets through toRaw, refuses a part another being owns, a join that would start mid-word, and a mention that crosses a sentence; the entry carries castNameParts.joined; a typed gap when castIdentity also ran. Opt-in, off by default: the frozen reader outputs are identical to main in every reading field (373 of 408 outputs byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder)
+files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-23: castNameParts review fixes (organs/cast-name-parts.js, read-core.mjs): the join works in raw offsets through toRaw, refuses a part another being owns, a join that would start mid-word, and a mention that crosses a sentence; the entry carries castNameParts.joined; a typed gap when castIdentity also ran. Opt-in, off by default: the frozen reader outputs are identical to main in every reading field (373 of 408 outputs byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder)
+files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-23: readFull gains an opt-in fill stage (organs/fill-form.js) and the gate gains weaveFills (pharos-gate.mjs, the one hashed file changed): a form's questions are answered by the read's own parse, cast and pronoun bindings, referent by referent; one entry per field (kind fill, cell provisional INS·Figure) and one work record go to the instance's pharos log. Off by default. Frozen reader outputs: identical to unmodified main in every reading field (373 of 408 byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder; none English)
+files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-22: weaveFills no longer writes the document's sentence into the log: a fill entry carries the sentence's address (order, character and byte span) and the field's value, never the clause text (the gate's rule: by address and hash, never the text). Opt-in stage, off by default; no default read changes
+files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-23: weaveFills no longer writes the document's sentence into the log: a fill entry carries the sentence's address (order, character and byte span) and the field's value, never the clause text (the gate's rule: by address and hash, never the text). Opt-in stage, off by default; no default read changes
+files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-23: fill stage: the clause frames are woven (kind clauses, one entry per document, no sentence text) and fillFromLog answers a form from the log with no read and no parse of the document; nine wrong-value cases found by an independent review are fixed (pronoun bindings off by default, a year is not a place, a denial that also says where is scoped, common nouns compared by their whole phrase, adverbial clauses held, strict numbers, and others); recording separated from answering. pharos-gate.mjs is the one hashed file changed. Opt-in, off by default: frozen reader outputs identical to unmodified main in every reading field (373 of 408 byte for byte; the other 35 differ only in the text of one gap detail that prints the checkout's folder)
+files changed since the last record: reader/the-fold/pharos-gate.mjs

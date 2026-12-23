@@ -152,6 +152,59 @@ export function weaveReferents({ text, referents, edges = [] }) {
   return batch.length + nLinks;
 }
 
+// THE FILLS OF A FORM, WOVEN (kind `fill`; opt-in stage readFull(text, { fill }), organs/fill-form.js): one entry per field, by the text's hash, the form and the field, in ONE bulk write after the read's own
+// record, and one record of the work done (`form.fill`). A fill is a link from a question to what the read says: its `referent` is the id of a being the read already wove (kind `being`, addr = the ref), so a later
+// surface finds the answer by the being, not by words or a span; a literal (a year, a number) carries its address (character and byte span) as what finds it. An empty field is written too, with its typed reason:
+// no silent empties. The document's own sentence is NEVER written (the gate's rule: by address and hash, never the text): the entry carries the sentence's address and the field's value, not the clause. The cell is PROVISIONAL (INS·Figure, as a referent's): the owner or pharos chooses the fill's cell. Returns how many entries were woven.
+const FILL_CELL = "INS·Figure";
+// A kind is declared once, by a raw scan of the log (P.missingKinds), never by building the whole view; `latest: "at"` says a later entry at the same address supersedes the earlier (a re-read, a re-fill).
+const PROVISIONAL = "the cell is provisional: INS·Figure is a placeholder until the owner or pharos chooses the cell of this kind (reader/organs/fill-form.js)";
+const declareKinds = (h, kinds) => { const missing = typeof P.missingKinds === "function" ? new Set(P.missingKinds(h, kinds.map(([k]) => k))) : null;
+  for (const [kind, cell, schema] of kinds) if (missing ? missing.has(kind) : !P.entries(h).some((e) => e.kind === "kind" && e.addr === `kind:${kind}`)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell, schema, why: PROVISIONAL } }); };
+const docOf = (text, doc) => doc ?? N.crypto.createHash("sha256").update(String(text ?? "")).digest("hex").slice(0, 16);
+export function weaveFills({ text, doc: docGiven = null, fills }) {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P || !fills?.fields?.length) return 0;
+  assertPharos();   // the gate is asked before anything is written, as every act here
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
+  declareKinds(h, [["fill", FILL_CELL, { latest: "at" }]]);
+  const doc = docOf(text, docGiven), enc = encodeURIComponent;
+  // one entry per address: ids and form names are escaped (a ":" in one cannot make two forms collide), and a repeated address keeps the last
+  const byAddr = new Map(fills.fields.map((f) => [`${doc}:${enc(fills.form ?? "form")}:${enc(f.id)}`, f]));
+  const batch = [...byAddr].map(([addr, f]) => ({ cell: FILL_CELL, kind: "fill", addr, body: {
+    form: fills.form ?? null, author: fills.author ?? null, field: f.id, question: f.question, type: f.type, status: f.status, value: f.value ?? null, referent: f.referent ?? null, said: f.said ?? null,
+    reason: f.reason ?? null, detail: f.detail ?? null, about: f.about ?? [], evidence: f.evidence ? (({ clause, ...rest }) => rest)(f.evidence) : null, source: "fill-form.js (eot-clauses.js over the read's own parse)" } }));
+  if (typeof P.weaveMany === "function") P.weaveMany(h, batch); else for (const x of batch) P.weave(h, x);
+  // `addr` is the read's own address (the act is written at sha256:<hash>), so this record joins the read's record exactly, not by a prefix. The work record goes where every repo's work goes (pharos work());
+  // the fill entries go with the beings they point to (log "khora"): by default those are two logs (the holon's and khora's), as the read's own act and its beings already are.
+  recordWork({ writer: "khora", what: "form.fill", body: { doc, addr: `sha256:${N.crypto.createHash("sha256").update(String(text ?? "")).digest("hex")}`, form: fills.form ?? null, fields: fills.summary?.fields ?? batch.length, filled: fills.summary?.filled ?? null, gaps: fills.summary?.gaps ?? {} } });
+  return batch.length;
+}
+
+// THE CLAUSE FRAMES OF A READ, WOVEN (kind `clauses`; fill-form.js framesOfRead): ONE entry per document, addr = the text's hash, holding every sentence's frames (predicate, polarity, reported, from-a-question, its
+// participants as REFERENTS with their addresses), the sentences' addresses and a small cast (ref, surface, written forms). No sentence of the document is in it. It is what lets a later question about the SAME
+// document be answered by reading this entry and parsing only the question: no read, no parse of the document (the fold's principle: the surfaces read the log, they do not call the reader). `latest: "at"`: a re-read
+// supersedes. The cell is PROVISIONAL (INS·Figure), as the fill's. A document whose frames pass MAX_FRAMES_BYTES is not woven: a typed gap, no chunking.
+const MAX_FRAMES_BYTES = 3_000_000;
+export function weaveClauses({ text, base }) {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P || !base?.frames) return { woven: 0 };
+  assertPharos();
+  const body = { doc: docOf(text), ...base, source: "fill-form.js framesOfRead (eot-clauses.js over the read's own parse, cast and pronoun bindings)" };
+  const size = JSON.stringify(body).length; if (size > MAX_FRAMES_BYTES) return { woven: 0, gap: "frames_too_large", bytes: size };
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" });
+  declareKinds(h, [["clauses", FILL_CELL, { latest: "at" }]]);
+  P.weave(h, { cell: FILL_CELL, kind: "clauses", addr: body.doc, body });
+  return { woven: 1, bytes: size, doc: body.doc };
+}
+/** framesFromLog({ text | doc }) -> { base, doc, at } | { gap }: the latest clause frames woven for this document, by a raw scan of the log (P.latestOf), not by reading the document. */
+export function framesFromLog({ text, doc: docGiven = null }) {
+  if (!IS_NODE || process.env.KHORA_NO_PHAROS_GATE === "1" || !P) return { gap: "no_log" };
+  const { pharosDir } = dirs(); const h = P.open("khora", { dir: pharosDir, writer: "khora" }), doc = docOf(text, docGiven);
+  const got = P.latestOf(h, { kind: "clauses", addr: doc });
+  if (got.gap) return { gap: got.gap === "kind_undeclared" || got.gap === "no_latest_rule" ? "not_in_log" : got.gap };
+  const e = got.entries[0]; if (!e?.body?.frames) return { gap: "not_in_log" };
+  const { doc: _d, source: _s, ...base } = e.body; return { base, doc, at: e.at };
+}
+
 // THE LANGUAGE LOOP OF EVERY READ (2026-12-03, owner "Yes, wire it"; the-fold/language-loop.mjs). GROUND: the expectation the last read left in the log (kind `activation`, the channel Panini
 // reading/codec-activation.mjs declared, at the cell it declared). FIGURE and PATTERN: each word's surprisal and how far it moved the expectation. The read carries it as `languageLoop` (off
 // the wire), a sentence heard as another language than the one it was read as is the typed gap `language_not_as_read`, and the moved expectation is left for the next read. It switches no codec.

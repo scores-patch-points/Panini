@@ -19,7 +19,9 @@
 // and castIdentity (opt-in repairs owned elsewhere; pass `read: { castIdentity: true }` to turn the latter on in readDocument).
 import fs from "node:fs";
 import path from "node:path";
-import { readDocument, rowsOfFor, priorsFor } from "./reading.js";
+import { readDocument, rowsOfFor, rowsOfWithPaniniRoles, priorsFor } from "./reading.js";
+import { fillForm, framesOfRead } from "./organs/fill-form.js";
+import { weaveFills, weaveClauses, framesFromLog } from "./the-fold/pharos-gate.mjs";
 import { makeNotes } from "./kernel/notes.js";
 import { cellOf } from "./kernel/cube.js";
 import { priorsHome } from "./the-fold/prior-source.mjs";
@@ -99,8 +101,10 @@ const actPriorFor = (stem2) => {
  *   read      extra options for readDocument (e.g. { castIdentity: true })
  *   lens      { minShare } — declare it to classify each relation label through grammar-lens; absent, that part is skipped and says so (minShare is never defaulted)
  *   source    the ledger witness for these claims (default "text")
+ *   fill      { form, links?, record?, usePronouns? } — OPT-IN, English: fill a form from this read (organs/fill-form.js): the questions are answered by the read's own parse, cast and pronoun bindings, referent by
+ *             referent; every field is filled or carries a typed reason; `fills` on the result, one entry per field written to the pharos log unless record === false
  */
-export async function readFull(text, { language = "en", lexicon = false, read = {}, lens = null, source = "text" } = {}) {
+export async function readFull(text, { language = "en", lexicon = false, read = {}, lens = null, source = "text", fill = null } = {}) {
   const wiring = [], stage = (name, status, detail = {}) => wiring.push({ stage: name, status, ...detail });
   const entry = await readDocument(text, { language, rows: true, lexicon, minCharacters: 0, ...read });
   stage("read", "ran", { parseBy: entry.parseBy ?? null, sentences: (entry.parse ?? []).length, gaps: (entry.gaps ?? []).map((g) => g.gap ?? g) });
@@ -108,6 +112,30 @@ export async function readFull(text, { language = "en", lexicon = false, read = 
   const { sentences, by, gap } = await claimsOfEntry(entry, language);
   const claims = sentences.flatMap((s) => s.claims.map((c) => ({ ...c, sentence: s.text })));
   stage("claims", gap ? "gap" : "ran", gap ? { reason: gap } : { grammar: by, claims: claims.length, twoEnded: claims.filter((c) => c.ARG0 && c.ARG1 && c.rel !== "fig").length });
+
+  // THE FILL (opt-in): the form's questions against this read, using its own parse rows (they carry the Pāṇini labels), its cast and its pronoun bindings. Nothing is parsed again but the questions.
+  let fills = null;
+  if (fill) {
+    const stem = entry.language?.stem ?? language;
+    if (stem !== "eng" && stem !== "en") stage("fill", "gap", { reason: `form filling reads English only, not ${stem}` });
+    else {
+      try {
+        const parser = await rowsOfWithPaniniRoles("eng");
+        if (parser.gap) throw new Error(`no parser: ${parser.gap}`);
+        // the frames are computed ONCE from the read's own parse, cast and pronoun bindings; the form is answered from them, and (unless record === false) they are woven so a later question about this
+        // document is answered by fillFromLog with no read and no parse of the document
+        const base = framesOfRead({ text, parse: entry.parse ?? [], cast: entry.cast ?? [], pronouns: [...(entry.pronouns ?? []), ...(entry.pronounsPresence ?? [])], usePronouns: fill.usePronouns === true });
+        fills = fillForm({ form: fill.form, frames: base, rowsOfQuestion: (q) => parser.rowsOf(q), links: fill.links ?? [] });
+        // recording is its own step: a failure to write never takes the answers away, and the stage says why nothing was written
+        let rec = { woven: 0 }, woven = 0, recorded = "off";
+        if (fill.record !== false) {
+          try { rec = weaveClauses({ text, base }); woven = weaveFills({ text, fills }); recorded = woven ? "written" : "gate_off"; }
+          catch (e) { recorded = `failed: ${String(e?.message ?? e).slice(0, 160)}`; }
+        }
+        stage("fill", "ran", { ...fills.summary, woven, frames: rec.woven, recorded, ...(rec.gap ? { framesGap: rec.gap } : {}) });
+      } catch (e) { fills = null; stage("fill", "gap", { reason: String(e?.message ?? e).slice(0, 200) }); }
+    }
+  }
 
   const pri = priorsFor(entry.language?.stem ?? language), posPrior = pri?.posPrior ?? null;
   const units = unitsOf(sentences, posPrior);
@@ -143,5 +171,19 @@ export async function readFull(text, { language = "en", lexicon = false, read = 
   } else stage("moves", "gap", { reason: `no act prior (act-prior-${stem2}.json) for this language` });
 
   stage("ablation-pos", "gap", { reason: "not wired: needs an embedding model and a built centroid set (scripts/build-ablation-grain-prior.mjs)" });
-  return { entry, claims, units, relationClasses, notes: { log, rows, cuts, unheard }, moves, wiring };
+  return { entry, claims, units, relationClasses, notes: { log, rows, cuts, unheard }, moves, wiring, ...(fills ? { fills } : {}) };
+}
+
+/**
+ * fillFromLog({ text | doc, form, links, record }) -> { fills } | { gap }
+ * Answers a form about a document that was already read WITH the fill stage, by reading the clause frames woven for it (kind `clauses`) and parsing only the questions: the document is not read and not parsed.
+ * A document never woven is the typed gap `not_in_log` (read it first with readFull(text, { fill })). English only. With record !== false the answers are written as fill entries, as the stage does.
+ */
+export async function fillFromLog({ text = null, doc = null, form, links = [], record = true } = {}) {
+  const got = framesFromLog({ text, doc });
+  if (got.gap) return { gap: got.gap, detail: got.gap === "not_in_log" ? "no clause frames are woven for this document: read it first with readFull(text, { fill: { form } })" : undefined };
+  const parser = await rowsOfWithPaniniRoles("eng"); if (parser.gap) return { gap: "no_parser", detail: parser.gap };
+  const fills = fillForm({ form, frames: got.base, rowsOfQuestion: (q) => parser.rowsOf(q), links });
+  const woven = record === false ? 0 : weaveFills({ text, doc: got.doc, fills });
+  return { fills, woven, doc: got.doc, framesAt: got.at };
 }
