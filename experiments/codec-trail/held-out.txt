@@ -1,0 +1,21 @@
+stream  vote   all 387/402 eng 73/86 fra 88/88 deu 61/61 fin 82/83 rus 83/84
+stream  trail  all 392/402 eng 77/86 fra 88/88 deu 61/61 fin 82/83 rus 84/84
+        roots fra,rus,fin,eng,deu | vote cpu 1.7 | priced per word 16.5 of 56 | trail cpu 0.7
+        trail right where vote wrong 5 | the other way 0 | p 0.063
+    fin -> eng (vote eng) ”War is over”
+    eng -> deu (vote fra) Muhammed Usman Saddique, 24, London E17
+    eng -> deu (vote fra) Tayib Rauf, 21, Birmingham
+    eng -> deu (vote fra) Osman Adam Khatib, 20, London E17
+novel   vote   all 597/630 eng 588/600 fra 9/9 deu 0/5 fin 0/7 rus 0/9
+novel   trail  all 624/630 eng 594/600 fra 9/9 deu 5/5 fin 7/7 rus 9/9
+        roots eng,fra | vote cpu 0.2 | priced per word 15.4 of 56 | trail cpu 0.4
+        trail right where vote wrong 29 | the other way 2 | p 4.6e-7
+    eng -> fra (vote fra) Darrell Duffie <duffie@Stanford.EDU> on 01/24/2001 03:17:01 PM
+    eng -> por (vote fra) rajendra.o...@gmail.com
+    eng -> deu (vote fra) Email: franz371...@gmail.com
+    eng -> por (vote fra) Email: "engin i. erdem"<erdemen...@gmail.com>
+names   vote   all 200/200 eng 200/200 fra - deu - fin - rus -
+names   trail  all 200/200 eng 200/200 fra - deu - fin - rus -
+        roots eng | vote cpu 0.1 | priced per word 21.4 of 56 | trail cpu 0.2
+        trail right where vote wrong 0 | the other way 0 | p 1.0
+OVERALL {"win":34,"loss":2} p 1.9e-8 HELD-OUT

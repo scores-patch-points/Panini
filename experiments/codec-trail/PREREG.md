@@ -11,3 +11,9 @@ Arms: `vote` (today: composeCodec, every held codec); `trail` (codec-trail.mjs, 
 Measures: share of sentences given their own language, per condition; languages priced per word.
 Kept if, on HELD-OUT, `trail` is right more often than `vote` over all sentences (paired sign test, p < .05) and is not worse in any of the three conditions (same test, p < .05). Otherwise the vote stays.
 Nothing in codec-trail.mjs is tuned on HELD-OUT; a change after it is read makes it REUSED.
+
+## Result (2026-12-23)
+HELD-OUT, read once at 7211d78 (`held-out.txt`): trail right where the vote was wrong 34, the other way 2, p = 1.9e-8; no condition worse. Kept, and wired into `composed-codec.mjs`.
+On *War and Peace* (SEEN, judged by one reader's eye, not gold): 165 sentences changed language, about three in four for the better. Wrong ones are mostly cries that belong to no language
+("Ha!", "Hurrah!"), a few short lines beside a foreign one ("said Pétya."), and "Je vous aime!" taken to English. Open: a cry should move no trail; one sentence is still parsed by one grammar.
+The held-out score is for the mix choosing among 56 languages with word counts; the vote chose among every held codec.
