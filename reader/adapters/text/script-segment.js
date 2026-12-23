@@ -35,6 +35,8 @@ const KATAKANA_RUN = /^[\p{Script=Katakana}ー]+$/u;
 const RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}ー々〆]+/gu;
 
 export const isUnspacedScript = (s) => UNSPACED.test(String(s ?? ""));
+/** the stretches of a string written in a script without spaces between words: [{ form, at, end }] */
+export const unspacedRuns = (s) => [...String(s ?? "").matchAll(RUN)].filter((m) => isUnspacedScript(m[0])).map((m) => ({ form: m[0], at: m.index, end: m.index + m[0].length }));
 
 
 /** Does the prior's own vocabulary live in an unspaced script? (a share of its
