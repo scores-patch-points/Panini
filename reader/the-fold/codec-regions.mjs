@@ -31,7 +31,7 @@ export function tokensWithOffsets(text) {
 const knows = (v, w) => v.forms.has(w) || (w.includes("'") && v.forms.has(w.split("'").pop())) || (w.includes("’") && v.forms.has(w.split("’").pop()));
 
 /** all held root codecs (the grammars on disk): the candidates are NOT taken from codec-fold's whole-text alphabet pass, which assumes one language and drops English the moment a text also holds Swedish or Turkish letters (measured 2026-11-28) */
-function heldRoots() { return fs.readdirSync(PRIORS).filter((f) => f.startsWith("ud-grammar-") && f.endsWith(".json.gz")).map((f) => f.slice(11, -8)).sort(); }
+export function heldRoots() { return fs.readdirSync(PRIORS).filter((f) => f.startsWith("ud-grammar-") && f.endsWith(".json.gz")).map((f) => f.slice(11, -8)).sort(); }
 
 const SOUNDS = new Map(); const soundOf = (c) => { if (!SOUNDS.has(c)) SOUNDS.set(c, soundModel(loadVocab(c).forms)); return SOUNDS.get(c); };
 /** A WORD NO TABLE HOLDS IS STILL SPELLED SOMEHOW (2026-12-22): it costs each codec the escape price plus how much worse that codec's letters spell it than
@@ -93,7 +93,8 @@ export async function regionCodecs(text, { codes = null } = {}) {
   const rest = runs.length ? spacedPart(all, runs) : all, un = runs.length ? unspacedChain(T, runs, unspaced) : null, unHosts = !!un && letters(runs) > letters(rest);
   // 1. WHICH roots, by description length: start from the root that explains the most tokens; add the root that explains the most tokens no chosen root explains, and KEEP it only if the fitted chain with it
   //    describes the text in fewer bits than without it by more than log2(H) bits, the cost of NAMING one more root out of the H held. Nothing typed: the bar is the size of the choice.
-  const nameCost = Math.log2(Math.max(2, held.length ? cand.length : 2));
+  // a look ahead (scout.mjs) may leave most of them asleep: a root is still named out of all that are held, or having two awake would make the second one nearly free
+  const nameCost = Math.log2(Math.max(2, codes ? heldRoots().length : cand.length));
   const fit = (toks) => { const low = toks.map((t) => t.form.toLowerCase()), n = low.length, roots = [], covered = low.map(() => false); let cur = null; if (!n) return { roots, toks, n };
     const K = Object.fromEntries(cand.map((c) => { const v = loadVocab(c); return [c, low.map((w) => knows(v, w))]; }));
     for (;;) { let best = null, gain = 0; for (const c of cand) { if (roots.includes(c)) continue; let g = 0; const k = K[c]; for (let i = 0; i < n; i++) if (!covered[i] && k[i]) g++; if (g > gain) { gain = g; best = c; } }
@@ -121,4 +122,4 @@ export async function regionCodecs(text, { codes = null } = {}) {
 }
 
 // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived; reader/tests/cube-cells.test.mjs holds it.
-export const CELLS = Object.freeze({ tokensWithOffsets: "SEG·Figure", holdersOf: "SIG·Figure", regionCodecs: "SEG·Figure" });
+export const CELLS = Object.freeze({ heldRoots: "SIG·Ground", tokensWithOffsets: "SEG·Figure", holdersOf: "SIG·Figure", regionCodecs: "SEG·Figure" });

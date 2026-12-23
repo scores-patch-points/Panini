@@ -72,12 +72,18 @@ const fetchSource = () => ({
 
 let source = IS_NODE ? fsSource() : fetchSource();
 const cache = new Map();
-let generation = 0;
+let generation = 0, handed = false;
 export const priorGeneration = () => generation;
 
 export function priorJson(name) {
   if (!cache.has(name)) cache.set(name, source.read(name) ?? null);
   return cache.get(name);
+}
+/** which file a prior is read from, and its state ("path|size|mtime"): what a derived cache is keyed by. null in a page, with a handed-in source, or when no file holds it. */
+export function priorStamp(name) {
+  if (!IS_NODE || handed) return null;
+  for (const dir of [HOME.dir, HOME.shipped, HOME.library]) { if (!dir) continue; try { const f = fs.realpathSync(path.join(dir, name)), s = fs.statSync(f); return `${f}|${s.size}|${s.mtimeMs}`; } catch { /* the next home */ } }
+  return null;
 }
 export const priorNames = () => { try { return source.list() ?? []; } catch { return []; } };
 export const priorsHome = () => ({ kind: HOME.kind, dir: HOME.dir, base: HOME.base });
@@ -85,7 +91,7 @@ export const PRIORS_HOME = HOME;
 export const priorMisses = () => [...misses];
 
 export function setPriorSource(src = null) {
-  source = src ?? (IS_NODE ? fsSource() : fetchSource());
+  source = src ?? (IS_NODE ? fsSource() : fetchSource()); handed = src != null;
   cache.clear(); generation++;
 }
 

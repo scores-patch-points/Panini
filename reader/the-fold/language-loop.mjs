@@ -36,7 +36,7 @@ function modelFrom({ code, N, once, C, w, uni, bi, ctx, types }) {
   const letter = (ch) => (uni.has(ch) ? uni.get(ch) / (C + uni.size) : uni.size / (C + uni.size) / UNICODE);
   const pair = (p, ch) => { const n = ctx.get(p) ?? 0, t = types.get(p) ?? 0; return n ? ((bi.get(p + ch) ?? 0) + t * letter(ch)) / (n + t) : letter(ch); };
   const spell = (f) => { let bits = 0, prev = "^"; for (const ch of [...f, "$"]) { bits -= Math.log2(pair(prev, ch)); prev = ch; } return bits; };
-  return { code, knows: (x) => w.has(x), bits: (x) => (w.has(x) ? -Math.log2((1 - u) * w.get(x) / N) : -Math.log2(u) + spell(x)) };
+  return { code, unseen: -Math.log2(u), knows: (x) => w.has(x), bits: (x) => (w.has(x) ? -Math.log2((1 - u) * w.get(x) / N) : -Math.log2(u) + spell(x)) };
 }
 // THE COUNTS ARE REMEMBERED. Counting them out of every language's prior was most of what the loop cost, on every read, though they change only when a prior
 // does. They are kept as a derived file beside the reader's other compiled indexes (KHORA_COMPILED_DIR, else ~/.khora/compiled), named after the priors folder and each prior's
@@ -81,10 +81,11 @@ function hear(sentences, { assumed = "eng", from = null, now = Date.now(), held 
   let switches = from?.switches ?? 0, seen = from?.seen ?? 0, sum = 0, moved = 0, total = 0, startles = 0;
   const top = (v) => { let b = 0; for (let i = 1; i < n; i++) if (v[i] > v[b]) b = i; return b; };
   const worst = new Float64Array(n).fill(-Infinity), out = [], words = [];
+  const priced = new Map(), price = (x) => { let r = priced.get(x); if (!r) priced.set(x, (r = { bits: held.map((m) => m.bits(x)), knows: held.map((m) => m.knows(x)) })); return r; };   // a word costs the same each time it is met: worked out once a read
   sentences.forEach((text, order) => {
     const list = wordsOf(text), tally = new Float64Array(n); let sBits = 0, sMoved = 0, unknown = 0, sStartles = 0;
     for (const x of list) {
-      const bits = held.map((m) => m.bits(x)), knows = held.map((m) => m.knows(x));
+      const { bits, knows } = price(x);
       // GROUND: the expectation stays with what was just heard unless the word argues for change; the rate of change is counted from the stream (codec-mix#readSticky).
       const h = (switches + 1) / (seen + 2), expect = prev.map((p, i) => (1 - h) * p + h * rest[i]), was = top(expect);
       // FIGURE and PATTERN: the surprisal under that expectation, and how far the word moved it (summed in log space: a long unseen word underflows otherwise).
