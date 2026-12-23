@@ -292,9 +292,12 @@ export async function readerFor(text, { thread = null, known = null } = {}) {
 
 /** THE MASTER PIPELINE under Node: read-core.mjs::readDocument asking the hyperlexicon through its door (lexicon: "hyperlexicon", the
  *  default), or a caller's own lexicon organ, or false to read without one. `rows: true` adds the universal parse (entry.parse). */
-export async function readDocument(text, { language = null, lexicon = "hyperlexicon", rows = false, paniniRoles = true, forWhom = null, ...opts } = {}) {
+export async function readDocument(text, { language = null, lexicon = "hyperlexicon", rows = false, paniniRoles = true, forWhom = null, awake = null, ...opts } = {}) {
   assertPharos(); // khora works only through pharos: its rules are held there (pharos-gate.mjs)
-  const composed = language || opts.rowsOf || opts.eotRowsOf ? null : await composeCodec(String(text ?? ""), { load: (c) => (paniniRoles ? rowsOfWithPaniniRoles(c) : rowsOfFor(c)) });
+  // `awake`: the languages a look ahead found (the-fold/scout.mjs), so the rest are not loaded to be ruled out. Only an expectation: which of them the text is read under is still
+  // decided here from its own words, and a text none of them holds is heard against every language, as without it.
+  const load = (c) => (paniniRoles ? rowsOfWithPaniniRoles(c) : rowsOfFor(c)), whole = String(text ?? "");
+  const composed = language || opts.rowsOf || opts.eotRowsOf ? null : (awake?.length ? await composeCodec(whole, { load, codes: awake }) : null) ?? await composeCodec(whole, { load });
   const stem = (language ? stemOf(language) : null) ?? composed?.primary ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
   const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
   if (!mayDegrade(opts)) await assertDictionary(text, { lexicon, lex, stem });

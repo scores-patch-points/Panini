@@ -1480,6 +1480,20 @@ export function makeRelationReader(organs) {
       surface: s,
       re: new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRe(diaNorm(s))}(?:$|[^\\p{L}\\p{N}])`, "iu"),
     }));
+    // A surface can only be mentioned where all of its words stand whole, so each pattern waits under its longest word and is
+    // tried only on a string that carries that word. The pattern still decides; this only skips the ones that cannot match.
+    // The key folds case at least as widely as the pattern's own `iu` does (upper then lower: ς/σ, ſ/s, the Kelvin sign).
+    const wordKeys = (x) => x.split(/[^\p{L}\p{N}]+/iu).filter(Boolean).map((w) => Array.from(w, (c) => c.toLowerCase().toUpperCase().toLowerCase()).join("")); // regex-ok: the same boundary class the surface patterns use
+    const patternsByWord = new Map(), patternsAlways = [];
+    surfacePatterns.forEach((p, i) => {
+      const k = wordKeys(diaNorm(p.surface)).reduce((b, w) => (w.length > b.length ? w : b), "");
+      if (!k) patternsAlways.push(i); else if (patternsByWord.has(k)) patternsByWord.get(k).push(i); else patternsByWord.set(k, [i]);
+    });
+    const patternsFor = (folded) => {
+      const out = [...patternsAlways];
+      for (const w of new Set(wordKeys(folded))) { const at = patternsByWord.get(w); if (at) out.push(...at); }
+      return out.sort((x, y) => x - y); // the order the patterns were always tried in
+    };
     const referentsBySurface = new Map();
     for (const e of index.events) {
       if (!referentsBySurface.has(e.surface)) referentsBySurface.set(e.surface, new Set());
@@ -1542,7 +1556,8 @@ export function makeRelationReader(organs) {
     function endpointUncached(str, useForms = false) {
       const referents = new Set(index.resolve(str));
       const folded = diaNorm(String(str ?? ""));
-      for (const { surface, re } of surfacePatterns) {
+      for (const i of patternsFor(folded)) {
+        const { surface, re } = surfacePatterns[i];
         if (re.test(folded)) for (const id of referentsBySurface.get(surface)) referents.add(id);
       }
       // Named BEFORE any form id ever joins the set — captured here, after
