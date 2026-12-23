@@ -22,7 +22,7 @@ const S = [[row(1, "Zorv", "PROPN", "Number=Sing", 2, "nsubj"), row(2, "met", "V
 const lessons = { beings: [[3, ["same noun"]]], voices: [[4, ["after nth=<1"]]] }, name = (R, s, k) => R.beings.find((b) => b.id === R.words.find((w) => w.s === s && w.k === k).to)?.name;
 test("I is the holder of the voice, you the other voice, and one name keeps one record", () => {
   const R = voicesRead(S, { lessons }); assert.equal(R.beings.filter((b) => b.name === "blick").length, 1); assert.equal(name(R, 1, 1), "blick"); assert.equal(name(R, 2, 1), "zorv");
-  assert.deepEqual(R.voices.map((v) => R.beings.find((b) => b.id === v.holder)?.name), ["blick", "zorv"]); assert.ok(R.words.every((w) => w.possible.every((p) => p.belief > 0)));
+  assert.equal(new Set(R.namings.filter((x) => S[x.s][x.k].form === "Zorv").map((x) => x.being)).size, 1); assert.deepEqual(R.voices.map((v) => R.beings.find((b) => b.id === v.holder)?.name), ["blick", "zorv"]); assert.ok(R.words.every((w) => w.possible.every((p) => p.belief > 0)));
 });
 test("the holder comes from the lessons, not from the code: turned round, it is someone else", () => assert.notEqual(name(voicesRead(S, { lessons: { ...lessons, voices: [[-4, ["after nth=<1"]], [4, ["before nth=1"]]] } }), 1, 1), "blick"));
 test("a rule counts only when all its marks are there", () => { const w = weigher([[2, ["a", "b"]], [1, ["a"]]]); assert.equal(w(["a"]), 1); assert.equal(w(["a", "b"]), 3); assert.equal(w(["b"]), 0); });
