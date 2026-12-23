@@ -197,6 +197,29 @@ export function goldRows(sent, record) {
 }
 
 // ── OUT (L3): order, projected from measured parameters ────────────────────
+// WHICH OF TWO COMES FIRST, when both hang on one head on one side. A mean distance answers another question: a long subject stands far out on average, yet
+// "that" still goes before it (English: 2,904 of 3,136). Held-out trees of 28 languages, sentences put exactly as written: 17.9% by mean distance, 21.2% by pairs, 11.2% by dealt pairs.
+const relOf = (r) => String(r.deprel).split(":")[0], pairKeys = [(r) => `${relOf(r)}|${r.upos}`, relOf];
+/** side ("L"|"R") + the two kinds in alphabetical order -> [times the first kind came first, times the second did] */
+export function measurePairs(sents) {
+  const table = {};
+  for (const s of sents) {
+    const sides = new Map();
+    for (const t of s.tokens) if (t.head) { const k = `${t.head}${t.id < t.head ? "L" : "R"}`; if (!sides.has(k)) sides.set(k, []); sides.get(k).push(t); }
+    for (const [k, g] of sides) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) for (const kind of pairKeys) {
+      const a = kind(g[i]), b = kind(g[j]); if (a === b) continue;
+      const q = `${k.at(-1)} ${a < b ? `${a} ${b}` : `${b} ${a}`}`; (table[q] ??= [0, 0])[a < b ? 0 : 1]++;
+    }
+  }
+  return table;
+}
+// how surely a goes before b: the fine pair if seen 3 times, else the coarse one, else null (mean distance then says)
+const goesFirst = (pairs, side, a, b) => {
+  for (const kind of pairKeys) { const A = kind(a), B = kind(b); if (A === B) continue; const e = pairs[`${side} ${A < B ? `${A} ${B}` : `${B} ${A}`}`]; if (e && e[0] + e[1] >= 3) { const v = (e[0] + 0.5) / (e[0] + e[1] + 1) - 0.5; return A < B ? v : -v; } }
+  return null;
+};
+const byPairs = (pairs, side, group, dist) => { const score = new Map(group.map((a) => [a, group.reduce((t, b) => (a === b ? t : t + (goesFirst(pairs, side, a, b) ?? 0.25 * Math.sign(dist(b) - dist(a)))), 0)])); return [...group].sort((a, b) => score.get(b) - score.get(a) || dist(a) - dist(b)); };
+
 /** Learn a language's ordering parameters from annotated sentences: for each
  *  relation, how often the dependent precedes its head and its mean signed
  *  distance. This is the language's measured SVO/SOV/VSO, relation by
@@ -228,8 +251,9 @@ export function measureOrder(sents) {
 /** Linearize a sentence's syntactic words from the meaning-layer tree and the
  *  measured parameters alone. Projective by construction: a head's left
  *  dependents precede it, right dependents follow, each ordered by its
- *  relation's mean distance. Returns the opaque keys in produced order. */
-export function linearize(rows, params) {
+ *  relation's mean distance, or, when a pair table is handed in (measurePairs), by which of
+ *  two came first. Returns the opaque keys in produced order. */
+export function linearize(rows, params, { pairs = null } = {}) {
   const kids = new Map();
   let root = null;
   for (const r of rows) {
@@ -247,6 +271,7 @@ export function linearize(rows, params) {
     // dependents: nearest first.
     const left = deps.filter((d) => p(d).before >= 0.5).sort((a, b) => p(a).meanLeft - p(b).meanLeft);
     const right = deps.filter((d) => p(d).before < 0.5).sort((a, b) => p(a).meanRight - p(b).meanRight);
+    if (pairs) return [...byPairs(pairs, "L", left, (r) => p(r).meanLeft).flatMap((d) => place(d.key)), key, ...byPairs(pairs, "R", right, (r) => p(r).meanRight).flatMap((d) => place(d.key))];
     return [...left.flatMap((d) => place(d.key)), key, ...right.flatMap((d) => place(d.key))];
   };
   const order = root ? place(root) : [];

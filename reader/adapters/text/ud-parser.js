@@ -423,17 +423,18 @@ function tagFeats(i, F, L, prev, prev2, lex, cl = null, sink = null) {
   return f;
 }
 /** tagWithMargins(tagger, forms, lex, cl, allowed) → { tags, margins, runnerUp } — the same greedy tagging, with each word's margin between its best
- *  and second class, and an optional per-position restriction (allowed: Map index → Set of classes): the place another giver's evidence enters */
-export function tagWithMargins(tagger, forms, lex = null, cl = null, allowed = null) {
+ *  and second class, and an optional per-position restriction (allowed: Map index → Set of classes): the place another giver's evidence enters.
+ *  lean: (index, classes) → an addend for each class, or null: evidence that pushes and never forbids (owner, 2026-12-23: no hard slots). `scores`: every class's sum, so a caller can keep the rivals */
+export function tagWithMargins(tagger, forms, lex = null, cl = null, allowed = null, lean = null) {
   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
-  let prev = "<s>", prev2 = "<s2>"; const tags = [], margins = [], runnerUp = [];
+  let prev = "<s>", prev2 = "<s2>"; const tags = [], margins = [], runnerUp = [], scores = [];
   for (let i = 0; i < forms.length; i++) {
-    const s = tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl)), ok = allowed?.get(i);
+    const own = tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl)), push = lean?.(i, tagger.classes), s = push ? Array.from(own, (x, c) => x + push[c]) : own, ok = allowed?.get(i); scores.push(Array.from(own));
     let b = -1, r = -1;
     for (let c = 0; c < tagger.n; c++) { if (ok && !ok.has(tagger.classes[c])) continue; if (b < 0 || s[c] > s[b]) { r = b; b = c; } else if (r < 0 || s[c] > s[r]) r = c; }
     const t = tagger.classes[b]; tags.push(t); margins.push(r < 0 ? Infinity : s[b] - s[r]); runnerUp.push(r < 0 ? null : tagger.classes[r]); prev2 = prev; prev = t;
   }
-  return { tags, margins, runnerUp };
+  return { tags, margins, runnerUp, scores };
 }
 export function tagWith(tagger, forms, lex = null, cl = null) {
   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
