@@ -176,7 +176,9 @@ function oneSubject(st) {
     const rivals = [ks[0]];
     for (const k of ks.slice(1)) { if (st.head.some((h, c) => h === k && st.label[c] === "cc" && c < k)) { st.head[k] = rivals.at(-1); st.label[k] = "conj"; } else rivals.push(k); }
     const keep = rivals.reduce((x, y) => (st.alt.get(y).margin > st.alt.get(x).margin ? y : x));
-    for (const k of rivals) if (k !== keep) st.label[k] = st.alt.get(k).label;
+    // a bare word that stands before the subject and would become a loose modifier is the subject outside this clause or its topic ("THIS PHONE, I do not
+    // like it"): UD's own name for a subject beside a subject is ":outer", which is never read as a doer.
+    for (const k of rivals) if (k !== keep) { const l = st.alt.get(k).label; st.label[k] = k < keep && /^(obl|nmod|dep|advmod)(:|$)/.test(l) && !st.head.some((h, c) => h === k && ["case", "mark"].includes(st.label[c])) ? "nsubj:outer" : l; }   // regex-ok: UD relation names
   }
 }
 /** one beam step: every item expanded by every valid move, the `size` best by total score kept */
