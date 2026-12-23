@@ -138,3 +138,9 @@ files changed since the last record: (none)
 
 ## 2026-12-23: names ask the parse (one-name.js: two neighbouring words are one name only if the sentence's roles join them); a word the treebank never saw is looked up in the hyperlexicon before its neighbours class it (dictionary-words.js); no read without the dictionary, and a question lost on a dead line is asked again. Measured: The Call of the Wild, 700 sentences: cast 69 to 63, 'mercedes_interfered' and 'arctic_travel' gone, john_thornton whole (names step alone); 60,000 characters of the same book: cast and edges unchanged by the dictionary step, 788 of 826 unseen words known. NOT re-measured: GUM pronoun binding, parse accuracy (no parser code changes)
 files changed since the last record: reader/reading.js, reader/the-fold/read-core.mjs, reader/adapters/text/one-name.js, reader/adapters/text/dictionary-words.js, reader/adapters/text/heard-nominals.js
+
+## 2026-12-23: every read says whom each pointing word may point at (w.wordLinks: every candidate with its belief, any language with a parse), beside the older pronoun lists, which are unchanged. Kept texts, scored once, CorefUD 1.3 train, 17 sets, 11 languages, 3389 words with an earlier mention: right 46.7 (older lists 15.6), wrong 25.1 (4.9); all decisions 50.8 (43.0). Worse on one set, French-ANCOR, which marks 99% of its I and you as each a new person
+files changed since the last record: reader/reading.js, reader/adapters/text/word-links.js, tables/word-links.json
+
+## 2026-12-23: word-links.js: its header now states the kept-text score; no change to what it does
+files changed since the last record: reader/adapters/text/word-links.js
