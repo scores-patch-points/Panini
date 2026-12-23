@@ -153,17 +153,42 @@ function costs(st, gh, gl, M) {
   return c;
 }
 
-const clone = (st) => ({ n: st.n, punct: st.punct, i: st.i, stack: st.stack.slice(), head: st.head.slice(), label: st.label.slice(), left: st.left.map((x) => x.slice()), right: st.right.map((x) => x.slice()) });
+const clone = (st) => ({ alt: st.alt ? new Map(st.alt) : undefined, n: st.n, punct: st.punct, i: st.i, stack: st.stack.slice(), head: st.head.slice(), label: st.label.slice(), left: st.left.map((x) => x.slice()), right: st.right.map((x) => x.slice()) });
+// ONE SUBJECT TO A PREDICATE (Universal Dependencies' own validity rule; Pāṇini 1.4.54, svatantraḥ kartā: one independent doer). The parser scores
+// each word alone, so it can call two words the subject of one verb. While it reads, each subject arc keeps how far that label stood above the best
+// label that is not a subject (`alt`); at the end the surest one stays and the other takes its own next best label. A word that brings its own
+// conjunction is not a rival but the same subject said with another ("the Scarecrow AND THE WOODMAN began"): it joins the first as `conj`.
+// Blocking the second as it was read was tried and refused: the first attached won, which in a verb-final language is often the object (Persian
+// subject F1 74.3 → 69.7). KHORA_ONE_SUBJECT=0 reads as before, for comparison.
+const ONE_SUBJECT = process.env.KHORA_ONE_SUBJECT !== "0";
+const SUBJECT = new Set(["nsubj", "nsubj:pass", "csubj", "csubj:pass"]);   // ":outer" is the one subject UD lets stand beside another
+function noteAlt(st, a, M, s, v) {
+  if (!ONE_SUBJECT || a < M.L0 || !SUBJECT.has(M.names[a].slice(2))) return;
+  const from = a < M.R0 ? M.L0 : M.R0, child = a < M.R0 ? top(st) : st.i; let b = -1;
+  for (let c = from; c < from + M.nl; c++) { const l = M.names[c].slice(2); if (v[c] && !SUBJECT.has(l) && l !== "root" && l !== "punct" && (b < 0 || s[c] > s[b])) b = c; }
+  if (b >= 0) (st.alt ??= new Map()).set(child, { label: M.names[b].slice(2), margin: s[a] - s[b] });
+}
+function oneSubject(st) {
+  if (!st.alt) return;
+  const by = new Map(); for (const k of st.alt.keys()) if (SUBJECT.has(st.label[k])) (by.get(st.head[k]) ?? by.set(st.head[k], []).get(st.head[k])).push(k);
+  for (const ks of by.values()) {
+    if (ks.length < 2) continue; ks.sort((x, y) => x - y);
+    const rivals = [ks[0]];
+    for (const k of ks.slice(1)) { if (st.head.some((h, c) => h === k && st.label[c] === "cc" && c < k)) { st.head[k] = rivals.at(-1); st.label[k] = "conj"; } else rivals.push(k); }
+    const keep = rivals.reduce((x, y) => (st.alt.get(y).margin > st.alt.get(x).margin ? y : x));
+    for (const k of rivals) if (k !== keep) st.label[k] = st.alt.get(k).label;
+  }
+}
 /** one beam step: every item expanded by every valid move, the `size` best by total score kept */
 function beamStep(items, parser, M, W, T, F, size, Cl = null, Lm = null) {
   const cand = [];
   for (const it of items) {
     if (it.st.i >= it.st.n) { cand.push({ ...it, done: true }); continue; }
     const v = valid(it.st, M), f = features(it.st, W, T, F, Cl, Lm), s = parser.scores(f);
-    for (let a = 0; a < v.length; a++) if (v[a]) cand.push({ it, a, f, score: it.score + s[a] });
+    for (let a = 0; a < v.length; a++) if (v[a]) cand.push({ it, a, f, s, v, score: it.score + s[a] });
   }
   cand.sort((x, y) => y.score - x.score);
-  return cand.slice(0, size).map((c) => { if (c.done) return c; const st = clone(c.it.st); apply(st, c.a, M); return { st, score: c.score, moves: [...c.it.moves, c.a], steps: [...c.it.steps, [c.f, c.a]] }; });
+  return cand.slice(0, size).map((c) => { if (c.done) return c; const st = clone(c.it.st); noteAlt(st, c.a, M, c.s, c.v); apply(st, c.a, M); return { st, score: c.score, moves: [...c.it.moves, c.a], steps: [...c.it.steps, [c.f, c.a]] }; });
 }
 // ── THE FEATURE INDEX: a loaded model's feature keys as integer tuples (2026-11-23) ──────────────────────────────────────
 // A parser step builds ~90 feature strings ("s0wt.n0w\u0001said\u0002VERB\u0002he") and hashes each to find its weights; that
@@ -360,12 +385,13 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null) {
     while (st.i < st.n && guard++ < 4 * st.n + 10) {
       const v = valid(st, M);
       if (!v.some(Boolean)) break;
-      if (X) { hits.length = 0; featuresFast(ix, TP, st, X, emit); apply(st, bestOf(ix, hits, v), M); }
-      else if (ix) { hits.length = 0; features(st, W, T, F, Cl, Lm, sink); apply(st, bestOf(ix, hits, v), M); }
-      else apply(st, parser.best(features(st, W, T, F, Cl, Lm), v), M);
+      if (X) { hits.length = 0; featuresFast(ix, TP, st, X, emit); const a = bestOf(ix, hits, v); noteAlt(st, a, M, ix.scoreBuf, v); apply(st, a, M); }
+      else if (ix) { hits.length = 0; features(st, W, T, F, Cl, Lm, sink); const a = bestOf(ix, hits, v); noteAlt(st, a, M, ix.scoreBuf, v); apply(st, a, M); }
+      else { const f = features(st, W, T, F, Cl, Lm), a = parser.best(f, v); noteAlt(st, a, M, parser.scores(f), v); apply(st, a, M); }
     }
   }
-  return finish(st);
+  st = finish(st); oneSubject(st);
+  return st;
 }
 // a word left without a head hangs on the root's dependent (or becomes the root if there is none): a tree, never a forest
 function finish(st0) {

@@ -121,11 +121,21 @@ function cutSuffixes(tok, word) {
 function segmentRun(seg, run) { const cs = [...run], out = []; let cur = ""; cs.forEach((c, k) => { if (k > 0 && seg.best(segFeats(cs, k)) === 1) { out.push(cur); cur = ""; } cur += c; }); if (cur) out.push(cur); return out; }
 
 /** tokenizeWith(tok, text) → [{ form, start, end }] the treebank's syntactic words */
+// A LONG DASH IS NEVER INSIDE A WORD: "it?--why", "I--well", "Woodhouse—indeed" are two words and a dash, in any language. A single hyphen is the
+// treebank's own policy (below) and is not touched. (Found 2026-12-22: "it?--why" was read as one word and became a second doer of "hear".)
+const cutDashes = (chunk) => {
+  if (chunk.includes("://")) return [[chunk, 0]];
+  const out = []; let from = 0;
+  for (const d of chunk.matchAll(/\p{Pd}{2,}|[\u2014\u2015]/gu)) { if (d.index > from) out.push([chunk.slice(from, d.index), from]); out.push([d[0], d.index]); from = d.index + d[0].length; }
+  if (from < chunk.length) out.push([chunk.slice(from), from]);
+  return out;
+};
 export function tokenizeWith(tok, text) {
   const raw = String(text ?? ""), out = [];
   const push = (form, start, end) => out.push({ form, start, end });
-  for (const m of raw.matchAll(/\S+/g)) {
-    let chunk = m[0], at = m.index;
+  for (const m of raw.matchAll(/\S+/g)) for (const [piece, off] of cutDashes(m[0])) {
+    let chunk = piece, at = m.index + off;
+    if (tok.punctRuns.includes(chunk)) { push(chunk, at, at + chunk.length); continue; }   // a run the treebank writes as one mark stays one
     // leading and trailing punctuation, except an abbreviation's own period and a number's separators
     const lead = [], trail = [];
     const runAt = (end) => tok.punctRuns.find((r) => (end ? chunk.endsWith(r) : chunk.startsWith(r)) && chunk.length > r.length) ?? null;

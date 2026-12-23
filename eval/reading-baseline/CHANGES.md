@@ -129,3 +129,6 @@ files changed since the last record: reader/the-fold/pharos-gate.mjs, reader/the
 
 ## 2026-12-22: merge of feat/where-referents with main at 349af1a: both sides' files, no further change
 files changed since the last record: (none)
+
+## 2026-12-23: one independent doer to a predicate: ud-parser.js keeps the surest of two subjects and gives the other its next best label, karaka-total.mjs gives no second doer beside an expressed one, ud-tokenize.js cuts a long dash out of a word. UD test sets, first 500 sentences, 11 languages: subject F1 up in 10 (Persian 74.30 to 78.09, Yoruba 88.27 to 90.71, English 89.22 to 89.78), Korean 47.07 to 46.98 (its gold itself holds two-subject heads); LAS within 0.06 below to 0.43 above. Predicates with two or more doers in three 15,000-character novel excerpts: 56 to 3
+files changed since the last record: reader/adapters/text/karaka-total.mjs
