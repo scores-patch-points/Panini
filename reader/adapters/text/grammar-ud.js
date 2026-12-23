@@ -317,7 +317,7 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     return [...props, ...figs].map((c) => ({ ...c, unread }));
   }
   // recaser: the pack's own restorer of capitals ("<file>#<export>" beside this module), run before the parse by the reader that asks for it
-  return { lang, rowsOf, rowsOfK, claimsOf, recaser: L.recaser ?? null };
+  return { lang, rowsOf, rowsOfK, claimsOf, model, cut: (text) => tokenizeWith(tokenizer, text), recaser: L.recaser ?? null };
 }
 
 // each language's priors (the prior door's home, then what khora ships): ISO 639-3 code and treebank
