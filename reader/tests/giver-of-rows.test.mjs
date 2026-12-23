@@ -14,3 +14,12 @@ test("a plain line is the text's own", () => { const g = giverOfRows(plain, "eng
 test("a language with no lists says so (a typed gap), and the English-only verb list is not applied to it", () => {
   const o = giverOptionsFor("zzz"); assert.equal(o.saying, null); const g = giverOfRows(reported, "zzz"); assert.deepEqual(g.lists, { attributors: false, firstPerson: false, saying: false });
 });
+
+test("a written doer outranks a first person guessed on the verb; a plural and an unsaid doer keep it", async () => {
+  const { ladderOf } = await import("../organs/givers.js"), row = (id, form, upos, feats, head, deprel) => ({ id, form, lemma: form, upos, feats, head, deprel });
+  const top = (rows) => ladderOf(rows).at(-1);
+  assert.equal(top([row(1, "Sally", "PROPN", "_", 2, "nsubj"), row(2, "left", "VERB", "Number=Sing|Person=1", 0, "root")]).rung, 0);
+  assert.equal(top([row(1, "Salí", "VERB", "Number=Sing|Person=1", 0, "root")]).person, "1");
+  assert.equal(top([row(1, "españoles", "NOUN", "Number=Plur", 2, "nsubj"), row(2, "comemos", "VERB", "Number=Plur|Person=1", 0, "root")]).person, "1");
+  assert.equal(top([row(1, "I", "PRON", "Person=1", 2, "nsubj"), row(2, "left", "VERB", "Number=Sing|Person=1", 0, "root")]).person, "1");
+});

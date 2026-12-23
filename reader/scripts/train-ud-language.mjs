@@ -18,7 +18,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { parseConllu, toEot, annotationFromMeaning, measureOrder, linearize, kendallTau } from "../kernel/eot-rich.js";
+import { parseConllu, toEot, annotationFromMeaning, measureOrder, measurePairs, linearize, kendallTau } from "../kernel/eot-rich.js";
 import { learnForms, normFeats } from "../kernel/eot-realize.js";
 import { train, loadModel, analyse, unimorphLexicon } from "../adapters/text/ud-parser.js";
 import { Perceptron } from "../adapters/text/english-parser.js";
@@ -100,7 +100,7 @@ if (spaceRatio !== null && spaceRatio < 0.5) {
 }
 
 // ---- the grammar prior: the way back (order parameters + form table), scored on held-out sentences by the round trip's L3 and the form table
-const order = measureOrder(trainSet); const forms = learnForms(trainSet);
+const order = measureOrder(trainSet), pairs = measurePairs(trainSet); const forms = learnForms(trainSet);
 // absorbed markers (eot-rich.js ABSORBED: case det aux cop mark cc clf): the most attested lemma per (relation | host class | marker feats),
 // per (relation | host class) and per relation, so the way back can re-realize a marker in THIS language from its cube address alone
 const ABSORBED = new Set(["case", "det", "aux", "cop", "mark", "cc", "clf"]); const mk = new Map();
@@ -110,13 +110,13 @@ const spaced = (() => { const tx = trainAll.filter((x) => x.text); if (!tx.lengt
 let tauSum = 0, tauN = 0, formHit = 0, formN = 0, gapsN = 0;
 for (const s of heldOut.slice(0, 300)) {
   const rec = toEot(s, { language: CODE }); gapsN += rec.gaps.length; const rows = annotationFromMeaning(rec);
-  const produced = linearize(rows, order); const gold = rows.slice().sort((a, b) => (rec.surface.keyOfId ? 0 : 0)).map((r) => r.key);
+  const produced = linearize(rows, order, { pairs }); const gold = rows.slice().sort((a, b) => (rec.surface.keyOfId ? 0 : 0)).map((r) => r.key);
   const goldOrder = s.tokens.filter((t) => rows.some((r) => r.key === rec.surface.keyOfId[t.id])).map((t) => rec.surface.keyOfId[t.id]);
   tauSum += kendallTau(produced, goldOrder); tauN++;
   for (const t of s.tokens) { if (String(t.deprel).split(":")[0] === "punct") continue; formN++; if (forms.get(`${t.upos}|${t.lemma}|${normFeats(t.feats)}`) === t.form) formHit++; }
 }
 const fileSha = sha(trainedFile), giver = `Universal Dependencies ${DIR} (github.com/UniversalDependencies/${DIR}); licence per the treebank's own README`;
-const grammar = { schema: "UDGrammar@1", code: CODE, treebank: DIR, file: trainedFile, sha256: fileSha, cap: CAP, spaced, order, forms: Object.fromEntries(forms), markers,
+const grammar = { schema: "UDGrammar@1", code: CODE, treebank: DIR, file: trainedFile, sha256: fileSha, cap: CAP, spaced, order, pairs, forms: Object.fromEntries(forms), markers,
   scores: { heldOut: Math.min(300, heldOut.length), orderKendallTau: Number((tauSum / Math.max(1, tauN)).toFixed(3)), formTableHit: pct(formHit, formN), formTableSize: forms.size, eotGapsPerSentence: Number((gapsN / Math.max(1, tauN)).toFixed(2)) },
   giver, builtAt: new Date().toISOString(), builder: "native/scripts/train-ud-language.mjs" };
 log(`grammar: order tau ${grammar.scores.orderKendallTau}, form table hit ${grammar.scores.formTableHit}% (${forms.size} entries), EOT gaps/sentence ${grammar.scores.eotGapsPerSentence}`);
