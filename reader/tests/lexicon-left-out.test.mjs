@@ -18,7 +18,7 @@ test("lexicon: false files hyperlexicon_not_asked", async () => {
 
 test("a door that does not answer files hyperlexicon_unanswered", async () => {
   assert.deepEqual(names(await read({})), ["hyperlexicon_unanswered"]);
-  assert.deepEqual(names(await readForDoor(TEXT, { language: "en" })), ["hyperlexicon_unanswered"]);
+  assert.deepEqual(names(await readForDoor(TEXT, { language: "en", allowDegraded: true })), ["hyperlexicon_unanswered"]);
 });
 
 test("a hyperlexicon that answers files neither, even after one that did not", async () => {
