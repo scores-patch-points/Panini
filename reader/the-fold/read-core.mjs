@@ -367,6 +367,7 @@ export function readWith(text, { address = null, category = null, language = nul
   // EVERY READ IS EOT (THE-ISTHMUS.md): each sentence of every read becomes an EOT record, whatever its length and whether or not the caller asked for parser rows.
   // The floor below (`minCharacters`) is about relations and the cast only. What cannot become EOT says why in a typed gap; a language that was not placed is never
   // read as another one.
+  let parseOnce = null;   // the codec with its answers held, so the names and the records share one parse of a sentence
   const eotOf = (list, parsedRows = null) => {
     const codec = eotRowsOf ?? rowsOf ?? codecLoaded(stem);
     const none = (why) => { gaps.push({ gap: "no_eot", stem, detail: why }); return []; };
@@ -375,7 +376,7 @@ export function readWith(text, { address = null, category = null, language = nul
     const out = [];
     list.forEach((s, order) => {
       try {
-        const rows = (parsedRows && codec === rowsOf ? parsedRows[order]?.rows : null) ?? codec(s.text);
+        const rows = (parsedRows && codec === rowsOf ? parsedRows[order]?.rows : null) ?? (parseOnce ?? codec)(s.text);
         if (!Array.isArray(rows) || !rows.length || rows.every((r) => r.deprel === "_")) { none(`sentence ${order}: no parse`); return; }
         const lines = rows.map((r) => [r.id, r.form, r.lemma, r.upos, "_", r.feats || "_", r.head ?? 0, r.deprel, "_", "_"].join("\t"));
         const sentId = `${address ?? "read"}.${order}`, record = { ...toEot({ tokens: rows, sentId, text: s.text, lines }, { language: rows.language ?? stem, source: address }), order, offset: s.offset, ...(rows.language ? { codec: rows.language } : {}) };
@@ -404,7 +405,11 @@ export function readWith(text, { address = null, category = null, language = nul
     // ("Он"/"Она", "Приехала"/"Приехал"), so a form the language's own part-of-speech prior uses more often as something other than a noun, a name or an adjective is refused:
     // the gate is that prior's count (form-usage.js), a form it has not seen is not refused, and with no part-of-speech prior the fold is not run, with a typed gap.
     const declensionOrgans = declensionOrgansFor(declension, { stem, pr, discoverReferents, namesCorefer, gaps, report: (r) => { declensionReport = r; } });
-    surfaceOptions = declensionOrgans.surfaceOptions ?? null;
+    // a name asks the sentence's own roles (adapters/text/one-name.js): the codec the records are made from, one parse a sentence
+    const codec = eotRowsOf ?? rowsOf ?? codecLoaded(stem);
+    if (typeof codec === "function") { const held = new Map(); parseOnce = (t) => { if (!held.has(t)) held.set(t, codec(t)); return held.get(t); }; }
+    surfaceOptions = declensionOrgans.surfaceOptions || parseOnce ? { ...(declensionOrgans.surfaceOptions ?? {}), ...(parseOnce ? { sentenceRows: parseOnce } : {}) } : null;
+    if (surfaceOptions) declensionOrgans.surfaceOptions = surfaceOptions;
     R = reader ?? makeReader({ priors: pr, language: stem, abbreviations: abbr.set, features, ...declensionOrgans, ...readerOrgans });
     ({ report: out, chunks } = relationsFor([{ text: str }], { reader: R, language: language ? stem : null }));
     // selfRead: the material read back as an answer against itself, so every claim carries the reader's verdict and its span
