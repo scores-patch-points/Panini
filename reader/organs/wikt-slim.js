@@ -4,13 +4,19 @@
 // and last word; each chunk is sorted JSONL rows { w, e: [slim entries] }; a slim entry is { w, c (language code), n, p (part of speech),
 // s: [{ g: [glosses], tags } | { of: form-of target, tags }], t: [[code, word]] }. This reader only reads: it learns nothing and writes nothing.
 //   openSlim(dir) → { entries(lang, word) → wiktextract-shaped entries [{ word, lang_code, pos, senses: [{ glosses, form_of, tags }] }] | null }
-import { readFileSync, existsSync, openSync, readSync, statSync } from "node:fs";
-import { join } from "node:path";
-import { brotliDecompressSync } from "node:zlib";
+import { readFileSync, existsSync, openSync, readSync, statSync, realpathSync, mkdirSync, appendFileSync, writeFileSync, renameSync } from "node:fs";
+import { join } from "node:path"; import { homedir } from "node:os"; import { createHash } from "node:crypto";
+import { brotliDecompressSync } from "node:zlib"; import { trailWeight, TRAIL_WINDOW } from "../kernel/stigmergy.js";
 
+// TYPED GAP: how large the remembered file may grow before what has faded is dropped. It decides only speed, never an answer; not measured.
+export const ASKED_BYTES = 32e6;
 // openSlim(path): a slim DIRECTORY (manifest.json + chunks/<sha256>.br) or the released single PACK (Zenodotus scripts/wiktionary/pack-slim.mjs:
 // "WSLMPACK", the chunks back to back, the manifest as JSON with each chunk's byte offset, then u32 index length and the u32 footer 0x57534c31)
-export function openSlim(dir, { cacheChunks = 16 } = {}) {
+function askedFile(dir, on) {
+  const home = on === false ? "" : process.env.FOLD_WIKT_ASKED ?? join(homedir(), ".cache", "fold", "wikt-asked"); if (!home) return null;
+  try { const f = realpathSync(dir), s = statSync(f); if (!s.isFile()) return null; return join(home, createHash("sha256").update(`asked-2|${f}|${s.size}|${s.mtimeMs}`).digest("hex").slice(0, 24) + ".jsonl"); } catch { return null; }
+}
+export function openSlim(dir, { cacheChunks = 16, remember = true, askedBytes = ASKED_BYTES, now = Date.now } = {}) {
   let manifest, blobOf;
   if (existsSync(join(dir, "manifest.json"))) {
     manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
@@ -32,7 +38,24 @@ export function openSlim(dir, { cacheChunks = 16 } = {}) {
     return ls;
   };
   const row = (w) => { const c = chunkFor(w); if (!c) return null; const ls = lines(c); let lo = 0, hi = ls.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1, r = JSON.parse(ls[m]); if (w < r.w) hi = m - 1; else if (w > r.w) lo = m + 1; else return r.e; } return null; };
-  const memo = new Map();
+  // WHAT WAS ASKED BEFORE IS REMEMBERED, AS A TRAIL (owner, 2026-12-23: "use activation history to only do as needed"; "remember to use pheromone trails"). Finding one word unpacks its whole page
+  // (9 ms); the answer is kept in a derived file named after this very snapshot. A line is `word TAB when TAB answer`, or `word TAB when` for a later use: one deposit a word a run. Past `askedBytes` the
+  // paths that have faded most (kernel/stigmergy.js trailWeight, the measured power law) are dropped and the strongest half stays. It holds only the snapshot's own answers: another snapshot is another
+  // file, a dropped or damaged line is asked of the pack again, and deleting the file changes nothing but time. Two readers may write at once: a lost line is only slower.
+  const memo = new Map(), asked = askedFile(dir, remember), trail = new Map(), walked = new Set(); let fresh = [], bytes = 0;
+  if (asked) try {
+    const kept = readFileSync(asked, "utf8"); bytes = kept.length;
+    for (const l of kept.split("\n")) { const [k, at, v] = l.split("\t"); if (!at || !/^\d+(,\d+)*$/.test(at)) continue; /* regex-ok: a time stamp, not language */ if (v && (v === "null" || v.endsWith("]"))) memo.set(k, v); trail.set(k, (trail.get(k) ? trail.get(k) + "," : "") + at); }
+  } catch { /* nothing asked yet */ }
+  const lay = (k, line) => { fresh.push(line); walked.add(k); if (fresh.length >= 200) keep(); };
+  const keep = () => { if (!fresh.length) return; const b = fresh.join("\n") + "\n"; fresh = []; bytes += b.length; try { mkdirSync(join(asked, ".."), { recursive: true }); appendFileSync(asked, b); } catch { /* only slower next time */ } };
+  const fade = () => {
+    keep(); if (bytes <= askedBytes) return;
+    const t = now(), strength = (k) => (trail.get(k) ?? "").split(",").reduce((x, at) => x + (at ? trailWeight(+at, t, { law: "power" }) : 0), 0), out = []; let n = 0;
+    for (const [k] of [...memo.keys()].map((k) => [k, strength(k)]).sort((a, b) => b[1] - a[1])) { const l = `${k}\t${(trail.get(k) || String(t)).split(",").slice(-TRAIL_WINDOW).join(",")}\t${memo.get(k)}`; if (n + l.length > askedBytes / 2) break; n += l.length + 1; out.push(l); }
+    try { const tmp = `${asked}.${process.pid}`; writeFileSync(tmp, out.join("\n") + "\n"); renameSync(tmp, asked); } catch { /* only slower next time */ }
+  };
+  if (asked) process.once("exit", fade);
   // the v2 build's word lists (per sense: syn, ant, hyper, hypo; per entry, from a page's sections: rel): a word is a string or [word, qualifier];
   // a pointer to a Thesaurus page is not a word
   const words = (xs) => (xs ?? []).map((x) => (Array.isArray(x) ? { word: x[0], q: x[1] ?? null } : { word: x, q: null })).filter((x) => x.word && !/^Thesaurus:/.test(x.word));
@@ -43,11 +66,12 @@ export function openSlim(dir, { cacheChunks = 16 } = {}) {
     *rows() { for (const c of manifest.chunks) for (const l of brotliDecompressSync(blobOf(c)).toString("utf8").split("\n")) if (l) yield JSON.parse(l); },
     /** a word's entries in one language (its code: en, es, ja …), in the wiktextract shape; null when the snapshot has none */
     entries(lang, word) {
-      const k = `${lang}\t${word}`; if (memo.has(k)) return memo.get(k);
+      const k = JSON.stringify([lang, word]), had = memo.get(k);
+      if (had !== undefined) { if (asked && !walked.has(k)) { const at = String(now()); trail.set(k, trail.get(k) ? `${trail.get(k)},${at}` : at); lay(k, `${k}\t${at}`); } try { return JSON.parse(had); } catch { memo.delete(k); /* damaged: asked again */ } }
       const es = (row(word) ?? []).filter((e) => e.c === lang && !e.redirect).map((e) => ({ word: e.w, lang_code: e.c, pos: e.p,
         senses: (e.s ?? []).map((s) => ({ glosses: s.g, form_of: s.of ? [{ word: s.of }] : undefined, tags: s.tags, ...rels(s) })),
         translations: (e.t ?? []).map(([code, word]) => ({ code, word })), rel: e.rel ? rels(e.rel) : null }));
-      const out = es.length ? es : null; memo.set(k, out); return out;
+      const v = JSON.stringify(es.length ? es : null); memo.set(k, v); if (asked) { const at = String(now()); trail.set(k, at); lay(k, `${k}\t${at}\t${v}`); } return JSON.parse(v);
     },
   };
 }
