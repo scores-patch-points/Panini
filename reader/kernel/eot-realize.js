@@ -130,9 +130,9 @@ export function realizeToken(row, forms) {
 const ATTACHED = new Set(["'s", "'", "s", "n't", "'d", "'ve", "'ll", "'re", "'m"]);
 
 /** realizeRecord(record, { forms, params, punct }) -> string. */
-export function realizeRecord(record, { forms = null, params = null, punct = true } = {}) {
+export function realizeRecord(record, { forms = null, params = null, pairs = null, punct = true } = {}) {
   const rows = annotationFromMeaning(record);
-  const order = params ? linearize(rows, params) : rows.map((r) => r.key);
+  const order = params ? linearize(rows, params, { pairs }) : rows.map((r) => r.key);
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const tokens = [];
   for (const key of order) { const row = byKey.get(key); if (row) tokens.push(realizeToken(row, forms)); }

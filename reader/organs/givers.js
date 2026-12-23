@@ -48,6 +48,14 @@ function inside(rows, frames, id) {
 const dropped = (rows, v) => [v, ...rows.filter((k) => k.head === v.id && ["aux", "cop"].includes(base(k.deprel)))].map(person).find(Boolean) ?? null;
 // a listed form is not the speaker where the reader reads it as a verb there: the list holds "is" (a northern "us") and "will" (first-person future)
 const isSelf = (r, mine) => !!r && (person(r) === "1" || (!!mine && !["VERB", "AUX", "PART"].includes(r.upos) && (mine.has(String(r.form).toLowerCase()) || mine.has(String(r.lemma ?? "").toLowerCase()))));
+/** a verb marked as first person is the speaker's only if no one else is written as its doer: "Sally left" is not the teller's, whatever Person the parser guessed on "left".
+ *  A plural is let through: "los españoles somos…" says a named many and the speaker among them. */
+const speaks = (rows, r, mine) => {
+  if (!isSelf(r, mine)) return false;
+  if (!["VERB", "AUX"].includes(r.upos) || String(r.feats ?? "").split("|").includes("Number=Plur")) return true;
+  const at = r.upos === "AUX" && ["aux", "cop"].includes(base(r.deprel)) ? r.head : r.id, doer = rows.find((k) => k.head === at && base(k.deprel) === "nsubj");
+  return !doer || isSelf(doer, mine) || !(["NOUN", "PROPN"].includes(doer.upos) || ["2", "3"].includes(person(doer)));
+};
 const mention = (row, order) => (row ? { entry: `${order}.${row.id}`, order, row, person: person(row) ?? "3", form: row.form, rung: rungOfRow(row) } : null);
 
 /** the ladder for the token `id` of one sentence (default: its root): [{ rung, who, basis }] from the text upward. A verb that reports with no subject still adds rung 1. */
@@ -67,7 +75,7 @@ export function ladderOf(rows, id = null, { text = "the text", attributors = nul
   // a mark that the speaker did not see it for themself gives an unnamed someone, with or without a clause
   if (rows.some((r) => String(r.feats ?? "").split("|").some((x) => x === "Evident=Nfh" || x === "Mood=Qot")) && !chain.some((c) => c.rung > 0)) chain.push({ rung: 1, who: null, basis: "marked as not witnessed, or quoted" });
   // nothing else holds the floor and the sentence says I: the one telling is the holder ("an I that nothing re-defines stays the same"), not the bare text
-  if (chain.length === 1 && rows.some((r) => isSelf(r, mine))) chain.push({ rung: 2, who: null, basis: "the speaker's own word stands here, and no one else holds the floor", person: "1" });
+  if (chain.length === 1 && rows.some((r) => speaks(rows, r, mine))) chain.push({ rung: 2, who: null, basis: "the speaker's own word stands here, and no one else holds the floor", person: "1" });
   return chain;
 }
 
