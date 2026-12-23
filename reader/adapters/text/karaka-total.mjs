@@ -292,6 +292,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     return out;
   };
 
+  const doerSaid = (r) => !passiveAny(r.head) && childrenOf(r.head).some((c) => c.id !== r.id && (c.deprel === "nsubj" || c.deprel === "csubj"));
+
   const decide = (r) => {
     const d = String(r.deprel ?? "");
     const b = baseOf(d);
@@ -318,6 +320,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
       for (const k of [...keys].reverse()) { const c = countsOf(k); if (!c) continue; used.push(k); const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length;
         if (!dist) { dist = Object.fromEntries(Object.entries(c).map(([v, x]) => [v, x / n])); continue; }
         const next = {}; for (const v of new Set([...Object.keys(dist), ...Object.keys(c)])) next[v] = ((c[v] ?? 0) + T * (dist[v] ?? 0)) / (n + T); dist = next; }
+      // ONE INDEPENDENT DOER (Pāṇini 1.4.54, svatantraḥ kartā; 2.3.1, what is already expressed is not said again): when this predicate's own subject
+      // is its doer, nothing else hanging on it may be read as a second one ("pleased WITH HER", "to LUCY'S account"). The next best role is taken.
+      if (dist && doerSaid(r)) { delete dist["kartṛ"]; if (!Object.keys(dist).length) dist = null; }
       if (dist) { const [best] = Object.entries(dist).sort((p, q) => q[1] - p[1])[0]; if (best !== "defer") return { panini: best, via: `learned-role:${used.at(-1)}` }; }
     }
     // 2. voice
