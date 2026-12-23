@@ -135,3 +135,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2026-12-23: a bare word before the subject that loses the subject label is nsubj:outer, not a loose modifier. Same 11 test sets: LAS up in 6, down 0.04 in Yoruba, subject F1 unchanged; givers score back to main's on the 40 Chinese pairs (38 own)
 files changed since the last record: (none)
+
+## 2026-12-23: names ask the parse (one-name.js: two neighbouring words are one name only if the sentence's roles join them); a word the treebank never saw is looked up in the hyperlexicon before its neighbours class it (dictionary-words.js); no read without the dictionary, and a question lost on a dead line is asked again. Measured: The Call of the Wild, 700 sentences: cast 69 to 63, 'mercedes_interfered' and 'arctic_travel' gone, john_thornton whole (names step alone); 60,000 characters of the same book: cast and edges unchanged by the dictionary step, 788 of 826 unseen words known. NOT re-measured: GUM pronoun binding, parse accuracy (no parser code changes)
+files changed since the last record: reader/reading.js, reader/the-fold/read-core.mjs, reader/adapters/text/one-name.js, reader/adapters/text/dictionary-words.js, reader/adapters/text/heard-nominals.js

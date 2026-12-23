@@ -30,6 +30,7 @@
 import { grammarFor, detectLanguage } from "./language-grammar.js";
 import { makeEar } from "../adapters/text/ear.js";
 import { createNominalIndex } from "../adapters/text/heard-nominals.js";
+import { oneNameFrom } from "../adapters/text/one-name.js";
 import { extractSurfaces, diaNorm } from "../adapters/text/surfaces.js";
 import { withSandhiVariants, foldCaseForms } from "../adapters/text/sanskrit-sandhi.js";
 import { registerFor } from "../adapters/text/pronoun-registers.js";
@@ -79,7 +80,7 @@ export function extractSurfacesHeard(sentences, opts = {}) {
   const idx = createNominalIndex({ posPrior: ctx.language === "san" ? withSandhiVariants(ctx.grammar.posPrior) : ctx.grammar.posPrior, framePrior: ctx.grammar.framePrior, segment: ctx.ear.segment, peel: ctx.ear.peel, commonNouns: !ctx.casedScript });
   for (const s of sentences ?? []) idx.add(s);
   const have = new Set(capital.map((c) => diaNorm(c.surface)));
-  let found = idx.beings({ minMentions: 2 });
+  let found = idx.beings({ minMentions: 2, oneName: oneNameFrom(opts.sentenceRows, sentences ?? []) });
   if (ctx.language === "san") {
     // Sanskrit inflects a name by case (hiranyakah, hiranyakam, hiranyakasya ...): each form alone rarely recurs, the stem does. Fold the forms of a stem BEFORE asking that it recur
     // (adapters/text/sanskrit-sandhi.js::foldCaseForms, the endings the treebank attests: pronoun-registers/san.json), then keep the forms of every stem that recurs.
