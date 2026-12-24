@@ -1,0 +1,6 @@
+// The table of words that can deny at all (tables/closed-forms-en.json) holds for the packs it names. When the pack moved on from October's to December's it named the old one only, and every new word was looked up again: about a fifth of the time a sentence took (2026-12-23).
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path";
+import { packPath, readyLexicon } from "../adapters/text/wiktionary-pack.js";
+const t = JSON.parse(fs.readFileSync(new URL("../../tables/closed-forms-en.json", import.meta.url), "utf8")), p = packPath(), named = p && [t.pack, ...(t.also ?? [])].includes(path.basename(p)), skip = named ? false : "the pack on this machine is not one the table names";
+test("the table serves the pack it names", { skip }, async () => { assert.ok((await readyLexicon("en")).closed?.has("nobody")); });
+test("every word it leaves out has no pronoun or determiner entry", { skip }, async () => { const L = await readyLexicon("en"); for (const w of ["house", "run", "never", "slave", "because"]) { assert.equal(L.closed.has(w), false, w); assert.equal(L.get(w).some((e) => ["pron", "det"].includes(e.pos)), false, w); } });
