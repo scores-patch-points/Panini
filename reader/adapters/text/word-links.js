@@ -123,17 +123,27 @@ function readInOrder({ list, told }, table, firm, evidence) {
   return out;
 }
 
+/** someonesOf(links, sentences) -> for each link, in order: { shares: [[being, share]], nobody }. THE CHAIN CARRIED THROUGH: a word that points at an earlier pointing word points, by its belief, at whomever that one points at.
+ *  A being is keyed as in linkWords ("=" and the lemma of a noun or name). What a chain never brings to a noun or name is nobody's, and stays said. */
+export function someonesOf(links, sentences) {
+  const known = new Map(), out = []; for (const l of links) {
+    const q = new Map(); let nobody = l.nothing; const add = (b, v) => q.set(b, (q.get(b) ?? 0) + v);
+    for (const p of l.possible) { if (!(p.belief > 0)) continue; const r = sentences[p.to.s][p.to.k]; if (r.upos !== "PRON" && r.upos !== "DET") { add("=" + lemmaOf(r), p.belief); continue; } const k = known.get(p.to.s + "." + p.to.k); if (!k) { nobody += p.belief; continue; } for (const [b, v] of k.shares) add(b, v * p.belief); nobody += k.nobody * p.belief; }
+    const x = { shares: [...q].sort((a, b) => b[1] - a[1]), nobody }; known.set(l.s + "." + l.k, x); out.push(x);
+  } return out;
+}
+
 /** what a name says of gender, as evidence: words -> { sex, agree, clash } | null, the two weights being log odds from the measured reliability its source carries (gender-of-words.js) */
 export const nameEvidence = (prior) => (words) => { const e = prior.explain(words), r = e.reliability; if (!e.gender || !r?.of) return null; const p = (r.right + 1) / (r.of + 2); return { sex: e.gender === "m" ? "Masc" : "Fem", agree: Math.log(2 * p), clash: Math.log(2 * (1 - p)) }; };
 
-/** wordLinksOf(entry, text) -> { links: [{ word, at: [a, b], sentence, possible: [{ to: [a, b], word, ref, belief }], nothing, to, toWord, ref, belief, guess: true }] }
+/** wordLinksOf(entry, text) -> { links: [{ word, at: [a, b], sentence, possible: [{ to: [a, b], word, ref, belief }], nothing, to, toWord, ref, belief, guess: true, someone: [{ id, word, at, ref, belief }], nobody, named }], someones }
  *  over the entry's own parse records (entry.eot). `ref` is the cast's being when the chain touches one of its mentions, else null: a being the cast does not hold is still pointed at by its place. */
 export const sentencesOf = (entry, text) => {
   const S = [], where = [], order = []; for (const rec of entry.eot ?? []) {
     let last = Infinity, from = rec.offset ?? 0; const end = from + String(rec.surface?.text ?? "").length + 1;
     for (const l of rec.surface?.lines ?? []) {
       const c = l.split("\t"), id = Number(c[0]); if (c.length < 8 || !Number.isInteger(id)) continue; if (id <= last) { S.push([]); where.push([]); order.push(rec.order); } last = id;
-      const i = text.indexOf(c[1], from), found = i >= 0 && i + c[1].length <= end; S.at(-1).push({ id, form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }); where.at(-1).push(found ? [i, i + c[1].length] : null); if (found) from = i + c[1].length;
+      const i = text.indexOf(c[1], from), found = i >= 0 && i + c[1].length <= end; S.at(-1).push({ id, form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7], ...(c[9] === "Unmet=Yes" ? { unmet: true } : {}) }); where.at(-1).push(found ? [i, i + c[1].length] : null); if (found) from = i + c[1].length;
     }
   }
   // a blank line is where a text shows its paragraphs; a text without one shows none
@@ -141,7 +151,13 @@ export const sentencesOf = (entry, text) => {
   const paragraphs = shown ? where.map((W) => { const a = W.find(Boolean)?.[0]; if (a != null) while (i + 1 < breaks.length && breaks[i + 1] <= a) i++; return i + 1; }) : null;
   return { S, where, order, paragraphs };
 };
-const OFF = { gap: "word_links_off", detail: "no table of link weights was read (PANINI_WORD_LINKS=off)", links: [] };
+/** everyone and everything the text names, so that any of them can be asked about: { id, word, sort, at: [every place it is named], doer, doneTo, pointed, ref }, most pointed at first.
+ *  pointed = the belief that lands on it from all the words that point. Same lemma, one being, as linkWords holds it (TYPED GAP: two girls of one text are one here). No line is drawn between a person and a thing. */
+function everyone(S, where, key, shares, refAt) {
+  const by = new Map(); S.forEach((R, s) => R.forEach((r, k) => { if ((r.upos !== "NOUN" && r.upos !== "PROPN") || INNER.includes(base(r.deprel)) || !where[s][k]) return; const b = "=" + lemmaOf(r), x = by.get(b) ?? by.set(b, { id: key(b), word: r.form, sort: r.upos, at: [], doer: 0, doneTo: 0, pointed: 0, ref: null }).get(b); x.at.push(where[s][k]); x.ref ??= refAt(where[s][k]); const part = partOf(r); if (part === "doer") x.doer++; else if (part) x.doneTo++; }));
+  for (const q of shares) for (const [b, v] of q.shares) if (by.has(b)) by.get(b).pointed += v; return [...by.values()].map((x) => ({ ...x, pointed: +x.pointed.toFixed(3) })).sort((a, b) => b.pointed - a.pointed || a.at[0][0] - b.at[0][0]);
+}
+const OFF = { gap: "word_links_off", detail: "no table of link weights was read (PANINI_WORD_LINKS=off)", links: [], someones: [] };
 export function wordLinksOf(entry, text, { table = linkTable(), ...opts } = {}) {
   if (!table) return OFF; const at = sentencesOf(entry, text); return placed(entry, at, linkWords(at.S, { paragraphs: at.paragraphs, table, ...opts }));
 }
@@ -151,10 +167,15 @@ export async function wordLinksSmelled(entry, text, smell, { table = linkTable()
 }
 function placed(entry, { S, where, order }, L) {
   const cast = (entry.cast ?? []).flatMap((c) => (c.mentionSpans ?? []).map(([a, b]) => [a, b, c.ref])).sort((x, y) => x[0] - y[0]), refAt = (p) => { if (!p) return null; let lo = 0, hi = cast.length; while (lo < hi) { const m = (lo + hi) >> 1; if (cast[m][0] < p[1]) lo = m + 1; else hi = m; } for (let q = lo - 1; q >= 0 && q > lo - 6; q--) if (cast[q][1] > p[0]) return cast[q][2]; return null; };
-  const ref = new Map(), out = []; for (const l of L) {
+  // a being's id is the place of its first naming, which no cast has to hold
+  const first = new Map(); S.forEach((R, s) => R.forEach((r, k) => { if ((r.upos === "NOUN" || r.upos === "PROPN") && where[s][k] && !first.has("=" + lemmaOf(r))) first.set("=" + lemmaOf(r), { at: where[s][k], word: r.form }); }));
+  const id = (b) => { const f = first.get(b); return f ? "at:" + f.at[0] : null; }, Q = someonesOf(L, S), someones = everyone(S, where, id, Q, refAt), refOf = new Map(someones.map((x) => [x.id, x.ref])), one = (b) => ({ id: id(b), word: first.get(b).word, at: first.get(b).at, ref: refOf.get(id(b)) ?? null });
+  const ref = new Map(), out = []; for (const [i, l] of L.entries()) {
     const at = where[l.s][l.k], place = (t) => where[t.s][t.k], own = (t) => refAt(place(t)) ?? ref.get(t.s + "." + t.k) ?? null, r = l.to ? own(l.to) : null; if (r) ref.set(l.s + "." + l.k, r); if (!at) continue;
     const possible = l.possible.map((x) => ({ to: place(x.to), word: S[x.to.s][x.to.k].form, ref: own(x.to), belief: +x.belief.toFixed(4) })).filter((x) => x.to && x.belief > 0).sort((a, b) => b.belief - a.belief);
-    out.push({ word: S[l.s][l.k].form, at, sentence: order[l.s], possible, nothing: +l.nothing.toFixed(4), to: l.to ? place(l.to) : null, toWord: l.to ? S[l.to.s][l.to.k].form : null, ref: r, belief: +l.belief.toFixed(4), guess: true });
+    out.push({ word: S[l.s][l.k].form, at, sentence: order[l.s], possible, nothing: +l.nothing.toFixed(4), to: l.to ? place(l.to) : null, toWord: l.to ? S[l.to.s][l.to.k].form : null, ref: r, belief: +l.belief.toFixed(4), guess: true,
+      // carried through every pointing word between: whom it comes down to, and how much never comes down to anyone. `named` is only the tie above followed back (DEV: the shares' own first choice was right more often, 31.8 against 29.3 in 100, z 1.5, short of the bar)
+      someone: Q[i].shares.filter(([b, v]) => v >= 5e-5 && first.has(b)).map(([b, v]) => ({ ...one(b), belief: +v.toFixed(4) })), nobody: +Q[i].nobody.toFixed(4), named: l.being && first.has(l.being) ? one(l.being) : null });
   }
-  return { links: out };
+  return { links: out, someones };
 }
