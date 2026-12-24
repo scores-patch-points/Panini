@@ -49,3 +49,10 @@ test("agreement and denial are measured, and applied to a clause with a new subj
   const rows = [tok(1, "cat", "cat", "NOUN", "Number=Sing", 2, "nsubj"), tok(2, "run", "run", "VERB", "Number=Plur|Tense=Pres|VerbForm=Fin", 0, "root")];
   agreeFrom(rows, 1, C); assert.equal(rows[1].feats, "Number=Sing|Tense=Pres|VerbForm=Fin");
 });
+test("a class whose forms change at the START is written that way only where held-out forms bear it out", () => {
+  const forms = new Map(); const stems = ["tad", "tir", "ton", "tan", "tes", "tum", "tob", "tig", "tep", "tul", "taf", "tiw"];
+  for (let i = 0; i < 300; i++) { const st = stems[i % stems.length] + "abcdefghijklmnopqrstuvwxy"[i % 25] + "aeiou"[i % 5] + (i % 7); forms.set(`NOUN|${st}|Mut=Soft`, "d" + st.slice(1)); forms.set(`NOUN|${st}|Number=Plur`, st + "au"); }
+  const m = learnMorph(forms);
+  assert.ok(m.startFirst.has("NOUN|Mut=Soft")); assert.ok(!m.startFirst.has("NOUN|Number=Plur"));
+  assert.equal(formByAnalogy(m, "NOUN", "tyzzq", "Mut=Soft"), "dyzzq"); assert.equal(formByAnalogy(m, "NOUN", "tyzzq", "Number=Plur"), "tyzzqau");
+});

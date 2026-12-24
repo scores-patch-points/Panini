@@ -101,25 +101,37 @@ export const END = "$"; // what follows the last word of a sentence
  *  A feature set the table never attested for this class is answered from the attested set that shares the most features and contradicts none; none such is null. */
 const MORPH_CTX = 5; // how many letters of the lemma's ending a rule may be conditioned on: a cap on table size, not a line that decides an answer (the longest attested ending wins)
 const lcpLen = (a, b) => { let i = 0; const n = Math.min(a.length, b.length); while (i < n && a[i] === b[i]) i++; return i; };
-export function learnMorph(forms, shared = null) {
+export function learnMorph(forms, shared = null, startFirstGiven = null) {
   if (shared === null) shared = measuredWay(forms);
-  const by = new Map(), bundles = new Map(), members = new Map(), sig = new Map();
+  const by = new Map(), bundles = new Map(), members = new Map(), sig = new Map(), startCount = new Map(), endCount = new Map();
   for (const [key, form] of forms instanceof Map ? forms : Object.entries(forms ?? {})) {
     const i = key.indexOf("|"), j = key.indexOf("|", i + 1); if (i < 0 || j < 0) continue;
     const upos = key.slice(0, i), lemma = key.slice(i + 1, j).toLowerCase(), feats = key.slice(j + 1), f = String(form).toLowerCase(); if (!lemma || !f) continue;
-    const k = lcpLen(lemma, f), strip = lemma.slice(k), add = f.slice(k), rule = `${strip.length}\u0000${add}`, bk = `${upos}|${feats}`;
+    // WHICH END CHANGES is read off the pair itself: the exchange is taken at the end the two share less of (a Welsh or Gaelic mutation changes the start; most languages the end).
+    // A start-exchange is kept as the same kind of rule on the word turned round, under its own class key, so one table and one way of choosing serve both.
+    const kEnd = lcpLen(lemma, f), rl = [...lemma].reverse().join(""), rf = [...f].reverse().join(""), kStart = lcpLen(rl, rf), atStart = kStart > kEnd;
+    if (atStart) startCount.set(`${upos}|${feats}`, (startCount.get(`${upos}|${feats}`) ?? 0) + 1); else if (lemma !== f) endCount.set(`${upos}|${feats}`, (endCount.get(`${upos}|${feats}`) ?? 0) + 1);
+    const L = atStart ? rl : lemma, F = atStart ? rf : f, k = atStart ? kStart : kEnd, strip = L.slice(k), add = F.slice(k), rule = `${strip.length}\u0000${add}`, bk = `${atStart ? "^" : ""}${upos}|${feats}`, lemmaKey = L;
     { const mk = `${bk}\u0001${rule}`, lk = `${upos}|${lemma}`; let m = members.get(mk); if (!m) { m = new Set(); members.set(mk, m); } m.add(lemma); let g = sig.get(lk); if (!g) { g = []; sig.set(lk, g); } g.push(mk); }
     let t = by.get(bk); if (!t) { t = new Map(); by.set(bk, t); if (!bundles.has(upos)) bundles.set(upos, []); bundles.get(upos).push(feats); }
-    for (let n = strip.length; n <= Math.min(lemma.length, strip.length + MORPH_CTX); n++) { const ctx = lemma.slice(lemma.length - n); let e = t.get(ctx); if (!e) { e = new Map(); t.set(ctx, e); } e.set(rule, (e.get(rule) ?? 0) + 1); }
+    for (let n = strip.length; n <= Math.min(lemmaKey.length, strip.length + MORPH_CTX); n++) { const ctx = lemmaKey.slice(lemmaKey.length - n); let e = t.get(ctx); if (!e) { e = new Map(); t.set(ctx, e); } e.set(rule, (e.get(rule) ?? 0) + 1); }
   }
-  return { by, bundles, shared, members, sig };
+  // WHERE THE START IS TO BE TRUSTED: a class and feature set whose attested pairs more often change at the start is only a candidate. Every tenth entry is held out, the rest
+  // learned, and the held-out forms are written both ways; the start answers only where it writes more of them right than the end does. Nothing is typed in.
+  const candidates = new Set([...startCount].filter(([k, n]) => n > (endCount.get(k) ?? 0)).map(([k]) => k)); let startFirst = startFirstGiven ?? new Set();
+  if (!startFirstGiven && candidates.size) { const all = [...(forms instanceof Map ? forms : Object.entries(forms ?? {}))];
+    if (all.length >= 200) { const held = learnMorph(new Map(all.filter((_, i) => i % 10 !== 0)), shared, candidates), endOnly = { ...held, startFirst: new Set() }, score = new Map();
+      for (let i = 0; i < all.length; i += 10) { const [key, form] = all[i], a = key.indexOf("|"), b = key.indexOf("|", a + 1), upos = key.slice(0, a), lemma = key.slice(a + 1, b), feats = key.slice(b + 1), bk = `${upos}|${feats}`; if (!candidates.has(bk)) continue;
+        const e = score.get(bk) ?? [0, 0], want = String(form).toLowerCase(); if (String(formByAnalogy(held, upos, lemma, feats) ?? "").toLowerCase() === want) e[0]++; if (String(formByAnalogy(endOnly, upos, lemma, feats) ?? "").toLowerCase() === want) e[1]++; score.set(bk, e); }
+      startFirst = new Set([...score].filter(([, e]) => e[0] > e[1]).map(([k]) => k)); } }
+  return { by, bundles, shared, members, sig, startFirst };
 }
 /** Which of two ways of choosing among endings this table's own words bear out: every tenth entry (by its place in the table) is held out, the rest are learned, and the held-out
  *  forms are written both ways. The way that writes more of them right is this language's; nothing is typed in. A table too small to hold anything out keeps the shared-pattern way. */
 function measuredWay(forms) {
   const all = [...(forms instanceof Map ? forms : Object.entries(forms ?? {}))]; if (all.length < 200) return true;
   const train = new Map(all.filter((_, i) => i % 10 !== 0)), seen = new Set([...train.keys()].map((k) => k.slice(0, k.indexOf("|", k.indexOf("|") + 1)))), right = [0, 0];
-  const A = learnMorph(train, true), B = { ...A, shared: false };
+  const A = learnMorph(train, true, new Set()), B = { ...A, shared: false };
   for (let i = 0; i < all.length; i += 10) { const [key, form] = all[i], a = key.indexOf("|"), b = key.indexOf("|", a + 1), upos = key.slice(0, a), lemma = key.slice(a + 1, b), feats = key.slice(b + 1);
     [A, B].forEach((m, w) => { if (String(formByAnalogy(m, upos, lemma, feats) ?? "").toLowerCase() === String(form).toLowerCase()) right[w]++; }); }
   return right[0] >= right[1];
@@ -130,8 +142,14 @@ function nearestBundle(morph, upos, feats) {
     const shared = has.filter(([k]) => want.has(k)).length, score = shared * 2 - (has.length - shared) - (want.size - shared); if (shared && score > bestN) { best = b; bestN = score; } }
   return best;
 }
-export function formByAnalogy(morph, upos, lemma, feats, { exact = false, evidence = null } = {}) {
-  if (!morph) return null; const lem = String(lemma ?? ""), low = lem.toLowerCase();
+export function formByAnalogy(morph, upos, lemma, feats, opts = {}) {
+  if (!morph) return null;
+  if (!opts.turned && morph.startFirst?.has(`${upos}|${feats}`) && morph.by.has(`^${upos}|${feats}`)) { // this class changes at the start here: the same choosing, on the word turned round
+    const turned = formByAnalogy(morph, `^${upos}`, [...String(lemma ?? "")].reverse().join(""), feats, { ...opts, exact: true, turned: true }); if (turned !== null) return [...turned].reverse().join(""); }
+  return endAnalogy(morph, upos, lemma, feats, opts);
+}
+function endAnalogy(morph, upos, lemma, feats, { exact = false, evidence = null } = {}) {
+  const lem = String(lemma ?? ""), low = lem.toLowerCase();
   const t = morph.by.get(`${upos}|${feats}`) ?? (exact ? null : morph.by.get(`${upos}|${nearestBundle(morph, upos, feats)}`)); if (!t) return null;
   const bk = morph.by.has(`${upos}|${feats}`) ? `${upos}|${feats}` : `${upos}|${nearestBundle(morph, upos, feats)}`;
   // WHICH KIND OF WORD IS THIS: where the ending alone leaves more than one exchange open (Japanese 売る and 食べる both end in る; Latin and Russian nouns of different
