@@ -156,7 +156,7 @@ function ownNearest(forms, upos, lemma, feats) {
   const list = idx.get(`${upos}|${lemma}`.toLowerCase()); if (!list) return null;
   const want = new Map(String(feats).split("|").filter(Boolean).map((kv) => kv.split("="))); let best = null, bestN = -Infinity, tie = false;
   for (const [b, form] of list) { const has = String(b).split("|").filter(Boolean).map((kv) => kv.split("=")); if (has.some(([k, v]) => want.has(k) && want.get(k) !== v)) continue;
-    const shared = has.filter(([k]) => want.has(k)).length; if (!shared && want.size) continue; const score = shared * 2 - (has.length - shared) - (want.size - shared);
+    const shared = has.filter(([k]) => want.has(k)).length; if ((!shared && want.size) || shared < has.length) continue; const score = shared * 2 - (want.size - shared); // the form may say LESS than was asked, never something that was not asked (a case, a tense)
     if (score > bestN) { best = form; bestN = score; tie = false; } else if (score === bestN && form !== best) tie = true; }
   return tie ? null : best;
 }
@@ -316,9 +316,11 @@ export function learnConstructions(sents) {
     for (const [k, v] of cf) { if (!tf.has(k)) continue; const e = both.get(`${link}\u0001${k}`) ?? [0, 0]; e[0]++; if (tf.get(k) === v) e[1]++; both.set(`${link}\u0001${k}`, e); bumpIn(marg, `${link}\u0001${k}\u0001c`, v); bumpIn(marg, `${link}\u0001${k}\u0001t`, tf.get(k)); } }
   const names = {}, tested = both.size || 1;
   for (const [key, [n, eq]] of both) { const [link, k] = key.split("\u0001"), mc = marg.get(`${key}\u0001c`), mt = marg.get(`${key}\u0001t`); let chance = 0; for (const [v, a] of mc) chance += (a / n) * ((mt.get(v) ?? 0) / n);
-    chance = Math.min(1 - 1e-9, Math.max(1e-9, chance)); if (eq / n > chance && (n >= 400 || binTail(n, eq, chance) * tested < 1)) (names[link] ??= []).push(k); }
+    chance = Math.min(1 - 1e-9, Math.max(1e-9, chance)); // agreement is a rule, not a leaning: of the coinciding that chance leaves room for, more than half must be there
+    if ((eq / n - chance) / (1 - chance) > 0.5 && (n >= 400 || binTail(n, eq, chance) * tested < 1)) (names[link] ??= []).push(k); }
   const count = new Map();
-  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const A = names[link]; if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set), rest = restFeats(t.feats, set), tv = pickFeats(t.feats, set); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}`, tv); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}|${c.upos}`, tv); } // the controller's class too: a name that carries no number of its own still has a usual agreement
+  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const A = names[link]; if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set), rest = restFeats(t.feats, set), tv = pickFeats(t.feats, set); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}`, tv); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}|${c.upos}`, tv); if (cv) bumpIn(count, `${link}|${t.upos}|*|${cv}`, tv);
+    const cf = featMap(c.feats), tf = featMap(t.feats); for (const f of A) if (!cf.has(f) && tf.has(f)) bumpIn(count, `${link}|${t.upos}|?${f}|${c.upos}`, tf.get(f)); } // and, for a controller that does not carry a name, the value the target usually has beside its class // the controller's class too: a name that carries no number of its own still has a usual agreement
   const table = {}; for (const [k, byVal] of count) { let best = null, n = 0, all = 0; for (const [v, c] of byVal) { all += c; if (c > n) { best = v; n = c; } } if (n > 1 && n * 2 > all) table[k] = best; }
   // denial and bare predicates
   const negSets = new Map(), auxUnder = new Map(), verbUnder = new Map(), det = new Map(); let denied = 0, deniedWithAux = 0;
@@ -340,8 +342,10 @@ export function learnConstructions(sents) {
 export function agreeFrom(rows, id, C, { passed = new Set() } = {}) {
   const changed = [], c = rows.find((r) => r.id === id); if (!c || !C?.agree) return changed; passed.add(id);
   for (const [link, from, t] of linksOf(rows)) { if (from !== c || passed.has(t.id)) continue; const A = C.agree.names[link]; if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set);
-    const want = C.agree.table[`${link}|${t.upos}|${restFeats(t.feats, set)}|${cv}|${c.upos}`] ?? (cv ? C.agree.table[`${link}|${t.upos}|${restFeats(t.feats, set)}|${cv}`] : undefined); if (want === undefined || want === pickFeats(t.feats, set)) continue;
-    const rest = restFeats(t.feats, set); t.feats = normFeats([rest, want].filter(Boolean).join("|")) || "_"; changed.push({ id: t.id, link, feats: t.feats });
+    const rest = restFeats(t.feats, set), has = pickFeats(t.feats, set); let want = C.agree.table[`${link}|${t.upos}|${rest}|${cv}|${c.upos}`] ?? (cv ? C.agree.table[`${link}|${t.upos}|${rest}|${cv}`] ?? C.agree.table[`${link}|${t.upos}|*|${cv}`] : undefined);
+    const assumed = []; { const cf = featMap(c.feats), m = featMap(want ?? has); for (const f of A) if (!cf.has(f) && m.has(f)) { const usual = C.agree.table[`${link}|${t.upos}|?${f}|${c.upos}`]; if (usual !== undefined) { if (usual !== m.get(f)) m.set(f, usual); assumed.push(f); } else assumed.push(`${f}?`); } if (assumed.length) want = featStr(m); }
+    if (want === undefined || want === has) { if (assumed.length) changed.push({ id: t.id, link, assumed }); continue; }
+    t.feats = normFeats([rest, want].filter(Boolean).join("|")) || "_"; changed.push({ id: t.id, link, feats: t.feats, ...(assumed.length ? { assumed } : {}) });
     if (link.startsWith("up|")) changed.push(...agreeFrom(rows, t.id, C, { passed })); }
   return changed;
 }
