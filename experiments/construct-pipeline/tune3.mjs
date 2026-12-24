@@ -1,0 +1,10 @@
+// node tune3.mjs <tables dir> : development books only. Which measure of "missing where expected" tells a corrupted sentence from a real one.
+// For a run a b c:  pair   = c(a)c(b)/N against c(ab);  mid = c(a_c)c(b)/N against c(abc);  left = c(ab)c(c)/N against c(abc);  right = c(a)c(bc)/N against c(abc).
+import fs from 'node:fs';import {load} from './check-first-tries.mjs';import {V} from './store.mjs';import {tokens,runs} from './feats.mjs';import {evalset} from './evalset.mjs';import {KINDS} from './corrupt.mjs';
+const dir=process.argv[2],E=evalset('dev',30,'dev'),TH=[5,10,20,40,80,150,300,600,1200,2500,5000,10000,30000,100000];
+for(const v of ['A','B']){const T=load(dir,v,3),add=(m,k,c)=>m.set(k,(m.get(k)??0)+c),P=new Map(),Sk=new Map(),U=new Map();let N=0;
+ for(const sh of T.runs.s)for(const [k,c] of sh){const cc=k%V,ab=Math.floor(k/V),b=ab%V,a=Math.floor(ab/V);add(P,b*V+cc,c);add(Sk,a*V+cc,c);add(U,cc,c);N+=c} // pairs and singles counted at the right end, so every one in the padded row is counted once
+ const m=(R)=>{const tk=tokens(R,T.Vc,v),ids=['^','^',...tk,'$'].map(t=>T.names.peek(t)),o={pair:0,mid:0,left:0,right:0};for(let i=2;i<ids.length;i++){const a=ids[i-2],b=ids[i-1],c=ids[i];if(a<0||b<0||c<0)continue;const u=x=>U.get(x)??0,abc=T.runs.get((a*V+b)*V+c),bc=P.get(b*V+c)??0,ab=P.get(a*V+b)??0;
+   const s=(e,seen)=>e/(seen+.5);o.pair=Math.max(o.pair,s(u(b)*u(c)/N,bc));if(i>2||true){o.mid=Math.max(o.mid,s((Sk.get(a*V+c)??0)*u(b)/N,abc));o.left=Math.max(o.left,s(ab*u(c)/N,abc));o.right=Math.max(o.right,s(u(a)*bc/N,abc))}}return o};
+ const real=E.map(e=>m(e.R)),bad=Object.fromEntries(KINDS.map(k=>[k,E.filter(e=>e.bad[k]).map(e=>m(e.bad[k].R))]));
+ for(const f of ['pair','mid','left','right']){console.log(`\n${v} ${f}: threshold -> accepted real, refused swap/a-an/function/comma`);for(const t of TH){const acc=real.filter(L=>L[f]<t).length/real.length;if(acc<.8)continue;console.log(`  ${String(t).padStart(6)}  ${(100*acc).toFixed(1)}  ${KINDS.map(k=>(100*bad[k].filter(L=>L[f]>=t).length/bad[k].length).toFixed(0)).join('/')}`)}}}

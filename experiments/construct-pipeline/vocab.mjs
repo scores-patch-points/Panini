@@ -1,0 +1,8 @@
+// node vocab.mjs : from 600 training books, which closed-kind words and adverbs are common enough to be kept as words, and which closed lemmas have more than one written form under the same features (a/an and the like).
+import fs from 'node:fs';import {book,splits,CLOSED} from './lib.mjs';import {low} from './kinds.mjs';
+const S=splits(),closed=new Map(),adv=new Map(),grp=new Map();let sents=0,toks=0;const t0=Date.now();
+for(const [p,f] of S.vocab){for(const R of book(f)){sents++;for(const r of R){toks++;const w=low(r.form);if(CLOSED.has(r.upos)){const k=r.upos+'|'+w;closed.set(k,(closed.get(k)??0)+1);if(r.upos!=='PUNCT'){const g=r.upos+'|'+low(r.lemma)+'|'+(r.feats??'_'),m=grp.get(g)??grp.set(g,new Map()).get(g);m.set(w,(m.get(w)??0)+1)}}else if(r.upos==='ADV')adv.set(w,(adv.get(w)??0)+1)}}}
+const MINW=50,MINADV=2000,keep=[...closed].filter(x=>x[1]>=MINW).map(x=>x[0]),advs=[...adv].filter(x=>x[1]>=MINADV).map(x=>x[0]);
+const open={};for(const [g,m] of grp){const tot=[...m.values()].reduce((a,b)=>a+b,0),fs_=[...m].filter(([w,n])=>n>=50&&n/tot>=.02).map(x=>x[0]);if(fs_.length>=2)open[g]=fs_.sort()}
+fs.writeFileSync('vocab.json',JSON.stringify({MINW,MINADV,closed:keep,adv:advs,open,sents,toks}));
+console.log(`books ${S.vocab.length}, sentences ${sents}, tokens ${toks}, ${((Date.now()-t0)/1000).toFixed(0)} s\nclosed-kind words kept ${keep.length} of ${closed.size}; adverbs kept ${advs.length}: ${advs.slice(0,60).join(' ')}\nlemmas with more than one form under the same features: ${Object.keys(open).length}`);for(const [g,f] of Object.entries(open).slice(0,40))console.log('  ',g,'->',f.join(' / '))
