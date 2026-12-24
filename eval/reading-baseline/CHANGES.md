@@ -153,3 +153,6 @@ files changed since the last record: reader/reading.js, reader/the-fold/fold-doo
 
 ## 2026-12-24: a word's sort is weighed: the dictionary's sorts of it, and how the rest of the text reads it, beside the tagger's own sum, nothing forbidden (word-sorts.js; en es fr de cs lt ru tr; any other language is a typed gap no_word_sorts and reads as before). UD dev, learned on one half and scored on the other: LAS up in all 8 (cs 72.87 to 75.16, en 80.32 to 80.55). CorefUD dev, 16 sets, REUSED: word sorts 91.7 to 92.1 (z 4.6), whom a pointing word points at 59.1 to 59.2 (z 0.7). Only readDocument weighs; readForDoor and a sentence parsed under several grammars at once do not. NOT re-measured: the GUM pronoun binding in metrics
 files changed since the last record: reader/reading.js, reader/adapters/text/word-sorts.js, tables/word-sorts.json, reader/adapters/text/grammar-ud.js
+
+## 2026-12-24: every link says whom it comes down to through the pointing words between (someone, nobody, named), and the read lists everyone the text names (someones). Links themselves unchanged. CorefUD dev, REUSED, 32 whole texts: beings pointed at that are held, cast 51, someones 115 of 145
+files changed since the last record: reader/reading.js, reader/adapters/text/word-links.js
