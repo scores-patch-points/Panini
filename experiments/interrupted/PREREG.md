@@ -1,0 +1,7 @@
+# Re-reading a sentence without its interruption (written 2026-12-23, before any score)
+Fault: "To take illegally, or without the owner's permission, something owned by someone else": the parser commits left to right, and the words between two marks derail what follows.
+Rule: a span between two like marks (comma-comma, dash-dash, bracket pair) is a candidate. The sentence is parsed again without it, on the tags of the first reading. Sureness of a reading = mean, over the words outside the span, of the margin by which each word's attaching move beat the best other move. The candidate with the largest gain (second minus first) is taken when the gain exceeds t; words outside take the second reading's heads, words inside keep the first's; an inside word that was the root hangs on the nearest predicate before the span. No word or language is named.
+Data: UD_English-EWT dev (2,001 sentences, gold words; the parser trained on the train part only; dev has been used for other choices, so it is SEEN data in general but not for this rule). Even-numbered sentences choose t from 0, .5, 1, 2, 3, 5, 8, 12. Odd-numbered sentences are scored once.
+Control: the same rule with spans of the same length moved to a random place, its own t chosen the same way.
+Hit: on odd sentences with a candidate, LAS (punctuation left out) up, p < .01 by 10,000 paired sign flips over sentences, above the control, and object arcs (obj) F1 not down. Otherwise a miss, and nothing is wired in.
+The "steal" sentence is SEEN and is not evidence.
