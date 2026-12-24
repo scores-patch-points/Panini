@@ -35,7 +35,8 @@ function modelFrom({ code, N, once, C, w, uni, bi, ctx, types }) {
   const u = (once || 1) / N;
   const letter = (ch) => (uni.has(ch) ? uni.get(ch) / (C + uni.size) : uni.size / (C + uni.size) / UNICODE);
   const pair = (p, ch) => { const n = ctx.get(p) ?? 0, t = types.get(p) ?? 0; return n ? ((bi.get(p + ch) ?? 0) + t * letter(ch)) / (n + t) : letter(ch); };
-  const spell = (f) => { let bits = 0, prev = "^"; for (const ch of [...f, "$"]) { bits -= Math.log2(pair(prev, ch)); prev = ch; } return bits; };
+  const paid = new Map(), step = (p, ch) => { const k = p + ch; let b = paid.get(k); if (b === undefined) { b = Math.log2(pair(p, ch)); if (paid.size < 20000) paid.set(k, b); } return b; };   // what one letter after another costs never changes: worked out once
+  const spell = (f) => { let bits = 0, prev = "^"; for (const ch of [...f, "$"]) { bits -= step(prev, ch); prev = ch; } return bits; };
   return { code, unseen: -Math.log2(u), knows: (x) => w.has(x), bits: (x) => (w.has(x) ? -Math.log2((1 - u) * w.get(x) / N) : -Math.log2(u) + spell(x)) };
 }
 // THE COUNTS ARE REMEMBERED. Counting them out of every language's prior was most of what the loop cost, on every read, though they change only when a prior
@@ -53,7 +54,7 @@ function remembered(stems) {
     write: (counts) => { try { fs.mkdirSync(dir, { recursive: true }); const part = `${file}.${process.pid}.part`; fs.writeFileSync(part, v8.serialize(counts)); fs.renameSync(part, file); } catch { /* unwritable: the next read counts again */ } },
   };
 }
-let MODELS = null;
+let MODELS = null; const PRICED = new Map();
 export function models() {
   if (MODELS) return MODELS;
   const stems = availableStems(), kept = remembered(stems);
@@ -81,7 +82,8 @@ function hear(sentences, { assumed = "eng", from = null, now = Date.now(), held 
   let switches = from?.switches ?? 0, seen = from?.seen ?? 0, sum = 0, moved = 0, total = 0, startles = 0;
   const top = (v) => { let b = 0; for (let i = 1; i < n; i++) if (v[i] > v[b]) b = i; return b; };
   const worst = new Float64Array(n).fill(-Infinity), out = [], words = [];
-  const priced = new Map(), price = (x) => { let r = priced.get(x); if (!r) priced.set(x, (r = { bits: held.map((m) => m.bits(x)), knows: held.map((m) => m.knows(x)) })); return r; };   // a word costs the same each time it is met: worked out once a read
+  const priced = held === MODELS ? PRICED : new Map(); if (priced.size > 20000) priced.clear();
+  const price = (x) => { let r = priced.get(x); if (!r) priced.set(x, (r = { bits: held.map((m) => m.bits(x)), knows: held.map((m) => m.knows(x)) })); return r; };   // a word costs the same each time it is met: worked out once, and kept from text to text (20,000 words, some 20 MB)
   sentences.forEach((text, order) => {
     const list = wordsOf(text), tally = new Float64Array(n); let sBits = 0, sMoved = 0, unknown = 0, sStartles = 0;
     for (const x of list) {
