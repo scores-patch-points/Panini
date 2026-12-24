@@ -157,13 +157,13 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
       const bare = await bareReader(stem);
       p = { gap: codecStatus(stem).why ?? `no UD parser is filed for ${stem}`, by: "bare", cut: bare.cut, rowsOf: (t) => bare.rowsOf(cleanText(sliceSentence(t)).text) };
     } else {
-      let rowsOf = (t, o = {}) => g.rowsOf(cleanText(sliceSentence(t)).text, { mix: o?.mix ?? null });
+      let rowsOf = (t, o = {}) => g.rowsOf(cleanText(sliceSentence(t)).text, { mix: o?.mix ?? null, sorts: o?.sorts ?? null });
       // MECHANIC 3 (names without capitals), for a language whose pack declares a recaser: the capitals a message was typed without are restored from givers with provenance BEFORE the
       // parse (recase.mjs: the treebank's own casing and the Wikidata given names). A prior, never a verdict: a word the writer cased is left alone, and each row it changed says what
       // was typed and which giver (row.recased).
       if (g.recaser) {
         const [file, name] = g.recaser.split("#"), R = await import(`./adapters/text/${file}`);
-        rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text, { mix: o?.mix ?? null }), c.changes, c.candidates); };
+        rowsOf = (t, o = {}) => { const c = R[name](cleanText(sliceSentence(t)).text, { known: o.known ?? null }); return R.markRecased(g.rowsOf(c.text, { mix: o?.mix ?? null, sorts: o?.sorts ?? null }), c.changes, c.candidates); };
       }
       p = { rowsOf, grammar: g, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows ?? (settle ? settle(g.rowsOf(t)) : undefined)), model: g.parser?.file ?? null };
       p.denials = { gap: `where a denial lands is settled for English only; the rows of ${stem} are as its parser left them` };
@@ -213,6 +213,8 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
   // `panini` (one label of a closed set, never null), `karaka` (one of the nine, or null for a non-kāraka relation or an
   // undetermined participant), `karakaVia` (the evidence) and, when the evidence was ambiguous, `karakaContested`.
   // (Was: two copies of a row-local karakaOf wrapper that looked up only the base relation; see karaka-map.mjs.)
+  // the words a sentence is cut into here, cleaned and recased as it is read: what word-sorts.js weighs over the whole text (our own parser only)
+  if (p.rowsOf && !p.gap && p.by?.startsWith("grammar-ud:")) { const { cleanText } = await import("./organs/read-atoms.js"), g = p.grammar, R = g.recaser ? (await import(`./adapters/text/${g.recaser.split("#")[0]}`))[g.recaser.split("#")[1]] : null; p.formsOf = (t) => { const c = cleanText(t).text; return g.cut(R ? R(c, { known: null }).text : c).map((x) => x.form); }; }
   if (p.rowsOf && !p.gap) {
     const origRowsOf = p.rowsOf;
     p.rowsOf = (t, o) => {
@@ -290,11 +292,21 @@ export async function readerFor(text, { thread = null, known = null } = {}) {
   return { rows: p.rowsOf(text, { known }) ?? [], language: lang.language, evidence: lang.evidence, parseBy: p.by, gap: null };
 }
 
+/** for every codec this read may use: how each word of the text is to be weighed (word-sorts.js), filled into `sorts`; what cannot be weighed is a typed gap. PANINI_WORD_SORTS=off leaves the tagger alone. */
+async function weighSorts(text, codecs, sorts, lexFor) {
+  if (process.env.PANINI_WORD_SORTS === "off") return [{ gap: "word_sorts_off", detail: "each word's sort is the tagger's alone (PANINI_WORD_SORTS=off)" }];
+  const { sortsReader } = await import("./adapters/text/word-sorts.js"), { splitSentences } = await import("./adapters/text/spans.js"), gaps = [], cut = splitSentences(String(text ?? "").replace(/\r\n?/g, "\n")).map((s) => s.text);
+  for (const [c, p] of codecs) { if (!p.formsOf) continue; const r = await sortsReader(p.grammar.model, cut.map(p.formsOf), { stem: c, lexicon: lexFor(c) }); if (typeof r === "function") sorts.set(c, r); else gaps.push(r); }
+  return gaps;
+}
+
 /** THE MASTER PIPELINE under Node: read-core.mjs::readDocument asking the hyperlexicon through its door (lexicon: "hyperlexicon", the
  *  default), or a caller's own lexicon organ, or false to read without one. `rows: true` adds the universal parse (entry.parse). */
 export async function readDocument(text, { language = null, lexicon = "hyperlexicon", rows = false, paniniRoles = true, forWhom = null, ...opts } = {}) {
   assertPharos(); // khora works only through pharos: its rules are held there (pharos-gate.mjs)
-  const composed = language || opts.rowsOf || opts.eotRowsOf ? null : await composeCodec(String(text ?? ""), { load: (c) => (paniniRoles ? rowsOfWithPaniniRoles(c) : rowsOfFor(c)) });
+  // each language's codec, handed this text's own weighing of what sort each word is (word-sorts.js), once the dictionary has been asked (below)
+  const sorts = new Map(), codecs = new Map(), weighing = (c, p) => { if (!p?.rowsOf || p.gap) return p; codecs.set(c, p); return { ...p, rowsOf: (t, o) => p.rowsOf(t, { ...o, sorts: sorts.get(c) ?? null }) }; }, codecFor = async (c) => weighing(c, await (paniniRoles ? rowsOfWithPaniniRoles(c) : rowsOfFor(c)));
+  const composed = language || opts.rowsOf || opts.eotRowsOf ? null : await composeCodec(String(text ?? ""), { load: codecFor });
   const stem = (language ? stemOf(language) : null) ?? composed?.primary ?? languageContextFor(String(text ?? ""), {}).language ?? "eng";
   const lex = isDefault(lexicon) ? lexiconFor(stem) : lexicon || null;
   if (!mayDegrade(opts)) await assertDictionary(text, { lexicon, lex, stem });
@@ -306,7 +318,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   // through it. Only with neither is the parse a gap.
   let parser = null;
   if (rows && !opts.rowsOf) {
-    if (!unknown) parser = paniniRoles ? await rowsOfWithPaniniRoles(stem) : await rowsOfFor(stem);
+    if (!unknown) parser = await codecFor(stem);
     else {
       const { codecStatus } = await import("./adapters/text/grammar-ud.js");
       const st = codecStatus(language);
@@ -315,13 +327,14 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   }
   // EVERY READ IS EOT: the codec is loaded whether or not the caller asked for parser rows (`rows` now only says whether they are returned beside the records).
   // One parse: a codec already chosen for the rows (the caller's, or this door's) is the one the records are made from.
-  const eotCodec = unknown || opts.eotRowsOf || opts.rowsOf || parser ? null : await rowsOfWithPaniniRoles(stem);
+  const eotCodec = unknown || opts.eotRowsOf || opts.rowsOf || parser ? null : weighing(stem, await rowsOfWithPaniniRoles(stem));
+  const sortGaps = await weighSorts(text, codecs, sorts, (c) => (c === stem ? lex : isDefault(lexicon) ? lexiconFor(c) : null));
   // THE ONE DOOR (2026-11-18): this front door reads with the SAME canonical options as read-process.mjs::readToWeft (pronoun presence, name ruling, case-marked clauses, declension), so a caller who
   // enters here gets the canonical read, not a weaker one. A caller's own readerOptions win; `readerOptions: { pronounPresence: null }` turns the rung off. native/tests/one-door.test.mjs holds the two doors equal.
   // bare rows are not a parse: the entry's `parse` holds parsed sentences only, so a gap parser's rows are not handed in
   const core = { declension: canonicalDeclension, ...(eotCodec?.rowsOf && !eotCodec.gap ? { eotRowsOf: eotCodec.rowsOf } : {}), ...(composed ? { composed, eotRowsOf: composed.rowsOf } : {}), ...opts, language, lexicon: lex, readerOptions: { ...canonicalReaderOptions(), ...(opts.readerOptions ?? {}) }, ...(parser?.rowsOf && !parser.gap ? { rowsOf: parser.rowsOf } : {}) };
   const w = await readCore(text, core);
-  for (const g of composed?.gaps ?? []) (w.gaps ??= []).push(g);
+  for (const g of [...(composed?.gaps ?? []), ...sortGaps]) (w.gaps ??= []).push(g);
   assertPrimed(w, { allowDegraded: opts.allowDegraded === true });
   if (!w.aliasReport?.nonPersonal) noteMissingRuling(w, opts.readerOptions ?? {});
   if (parser?.gap) (w.gaps ??= []).push({ gap: "no_parser", stem, detail: parser.gap });
@@ -363,7 +376,9 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   // every read says who gives each sentence, at the highest rung known (organs/givers.js): nothing read is ownerless
   if (w.eot?.length) { try { const { givenBy } = await import("./organs/givers.js"); w.givers = givenBy(w.eot, stem); const { carryGivers } = await import("./organs/carry-givers.js"); w.givers = carryGivers(text, w, { rowsOf: eotCodec?.rowsOf && !eotCodec.gap ? eotCodec.rowsOf : parser?.rowsOf }); } catch (e) { (w.gaps ??= []).push({ gap: "givers_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
   // whom every pointing word may point at (he, who, this, I, his), in any language that has a parse: every candidate with its belief, for a higher layer to weigh; a guess, beside the pronoun lists above and never in their place
-  if (w.eot?.length) { try { const { wordLinksOf, wordLinksSmelled } = await import("./adapters/text/word-links.js"); let r = null; if (opts.wordSmell?.embed) { try { r = await wordLinksSmelled(w, text, opts.wordSmell); } catch (e) { (w.gaps ??= []).push({ gap: "word_smell_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } } else if (opts.wordSmell?.gap) (w.gaps ??= []).push({ stem, ...opts.wordSmell }); r ??= wordLinksOf(w, text); if (r.gap) (w.gaps ??= []).push({ gap: r.gap, stem, detail: r.detail }); else w.wordLinks = r.links; } catch (e) { (w.gaps ??= []).push({ gap: "word_links_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
+  if (w.eot?.length) { try { const { wordLinksOf, wordLinksSmelled } = await import("./adapters/text/word-links.js"); let r = null; if (opts.wordSmell?.embed) { try { r = await wordLinksSmelled(w, text, opts.wordSmell); } catch (e) { (w.gaps ??= []).push({ gap: "word_smell_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } } else if (opts.wordSmell?.gap) (w.gaps ??= []).push({ stem, ...opts.wordSmell }); r ??= wordLinksOf(w, text); if (r.gap) (w.gaps ??= []).push({ gap: r.gap, stem, detail: r.detail }); else { w.wordLinks = r.links; w.someones = r.someones; } } catch (e) { (w.gaps ??= []).push({ gap: "word_links_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
+  // whom each third-person word is on, and what each being has been pointed at with (whom.js): every possible one with its belief, nobody said below the line; beside the links above, never in their place
+  if (w.wordLinks?.length) { try { const { whomOf } = await import("./adapters/text/whom.js"), r = whomOf(w, text, { language: iso1Of(stem) ?? null }); if (r.gap) (w.gaps ??= []).push({ stem, ...r }); else { w.whom = r; const at = new Map(r.words.map((x) => [x.at[0], x])); for (const l of w.wordLinks) { const x = at.get(l.at[0]); if (x) l.whom = { kind: x.kind, possible: x.possible, say: x.say, guess: true }; } } } catch (e) { (w.gaps ??= []).push({ gap: "whom_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
   // who is speaking and one record per being, stacked on the links above and beside them; only when a reader is handed the lessons (voices.js)
   if (w.eot?.length && opts.wordVoices) { try { const { voicesOf } = await import("./adapters/text/voices.js"), r = opts.wordVoices.gap ? opts.wordVoices : await voicesOf(w, text, opts.wordVoices); if (r.gap) (w.gaps ??= []).push({ stem, ...r }); else w.wordVoices = r; } catch (e) { (w.gaps ??= []).push({ gap: "word_voices_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
   // last, so every ask this read made of the hyperlexicon is counted, and before the read is written, so its pharos entry names the gap
