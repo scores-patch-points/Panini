@@ -4,7 +4,7 @@
 import fs from "node:fs"; import crypto from "node:crypto";
 import { libraryFile } from "../../the-fold/prior-source.mjs";
 export const SCHEMA = "EmergentSmell@1";
-export const MODELS = Object.freeze({ eng: "9c22cff32fe90b31", grc: "b6b59b901f3c0150", zh: "1f40dbcab2869459", sa: "660e7f4c47255bbb" });
+export const MODELS = Object.freeze({ eng: "9c22cff32fe90b31", grc: "11d692b168bb2a19", zh: "1f40dbcab2869459", sa: "660e7f4c47255bbb" });
 export const LANGS = Object.freeze(["eng", "grc", "zh", "sa"]);
 export class EmergentSmellGap extends Error { constructor(code, why) { super(`${code}: ${why}`); this.code = code; this.why = why; } }
 const sha16 = (b) => crypto.createHash("sha256").update(b).digest("hex").slice(0, 16);
