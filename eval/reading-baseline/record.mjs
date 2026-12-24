@@ -23,6 +23,8 @@ export const READING_FILES = [
   "reader/organs/givers.js", // who gives a claim: the ladder written on every read (w.givers)
   "reader/organs/carry-givers.js",
   "reader/adapters/text/word-links.js", // whom a pointing word may point at, every candidate with its belief (w.wordLinks)
+  "reader/adapters/text/word-sorts.js", // what sort each word is, the dictionary and the rest of the text weighed beside the tagger
+  "tables/word-sorts.json", // what it weighs with
   "tables/word-links.json", // the weights it reads with
   "reader/organs/givers-summary.js", // what the log holds of the giver ladder // the quotation's speaker as a possibility, added to that ladder
   "reader/organs/second-reading.js", // a second reading kept beside the first
