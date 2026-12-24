@@ -1,0 +1,10 @@
+// The three things the check looks at in one sentence, as numeric keys. Used both to learn (count) and to judge (look up).
+import {CLOSED,base} from './lib.mjs';import {tokA,tokB,depTok,low} from './kinds.mjs';import {V} from './store.mjs';
+export const vocabOf=j=>({closed:new Set(j.closed),adv:new Set(j.adv),open:new Map(Object.entries(j.open).map(([g,f])=>[g,new Set(f)]))});
+/** runs of n tokens. T: token names (strings). names: Names. grow=false leaves an unknown token as -1 (then the run is unseen) */
+export function runs(T,n,names,grow){const ids=T.map(t=>grow?names.id(t):names.peek(t)),a=[];const pad=grow?names.id('^'):names.peek('^'),end=grow?names.id('$'):names.peek('$'),seq=[...Array(n-1).fill(pad),...ids,end];for(let i=0;i+n<=seq.length;i++){let k=0,bad=false;for(let j=0;j<n;j++){const x=seq[i+j];if(x<0)bad=true;k=k*V+x}a.push({key:bad?-1:k,at:Math.min(i,ids.length-1)})}return a}
+/** which written form of a lemma that has several, before which next word: [{g, form, next, at}] */
+export function formsBefore(R,Vc){const a=[];R.forEach((r,i)=>{if(!CLOSED.has(r.upos)||r.upos==='PUNCT')return;const g=r.upos+'|'+low(r.lemma)+'|'+(r.feats??'_'),set=Vc.open.get(g);if(!set)return;const w=low(r.form);if(!set.has(w))return;const nx=R[i+1];a.push({g,form:w,next:nx?low(nx.form):'$',at:i})});return a}
+/** around each head, neighbouring pairs in the row of its dependents and itself: strings "HEADKIND a b" */
+export function depPairs(R,Vc){const kids=new Map();R.forEach((r,i)=>{if(r.head>0)(kids.get(r.head)??kids.set(r.head,[]).get(r.head)).push(i)});const pos=new Map(R.map((r,i)=>[r.id,i])),a=[];for(const [h,K] of kids){const hi=pos.get(h);if(hi===undefined)continue;const H=R[hi],row=[...K.map(i=>[i,depTok(R[i],Vc)]),[hi,'HEAD']].sort((x,y)=>x[0]-y[0]),seq=[[-1,'^'],...row,[R.length,'$']];for(let i=0;i+1<seq.length;i++)a.push({key:H.upos+' '+seq[i][1]+' '+seq[i+1][1],at:Math.max(0,Math.min(R.length-1,seq[i+1][0]))})}return a}
+export const tokens=(R,Vc,variant)=>R.map(r=>variant==='B'?tokB(r,Vc):tokA(r,Vc));
