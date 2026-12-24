@@ -27,10 +27,10 @@ export function clauseOf(text, rows, id) {
   const w = rows.filter((r) => kept.has(r.id)).map((r) => (text.slice(r.start, r.end) === r.form ? { s: text.slice(r.start, r.end), a: r.start, b: r.end } : { s: r.form, a: -1, b: -2 })), said = w.map((x, i) => (i && !(x.a >= 0 && x.a === w[i - 1].b) ? " " : "") + x.s).join("");
   return `${said.charAt(0).toUpperCase()}${said.slice(1)}.`;
 }
-/** carriedOver(rows, verb, defines) -> [{ over, subject, because }]: each place `verb` hangs (xcomp) under a word that denies it by definition, and whose deed is denied. A place with a denying word of its own is left to the reader */
+/** carriedOver(rows, verb, defines) -> [{ over, subject, because }]: each place `verb` hangs (xcomp) under a word that denies it by definition, and whose doing is denied. A place with a denying word of its own is left to the reader */
 export function carriedOver(rows, verb, defines) {
   const neg = (id) => rows.some((r) => r.head === id && (String(r.feats).includes("Polarity=Neg") || String(r.feats).includes("PronType=Neg"))), out = [];
-  for (const r of rows) { if (String(r.lemma).toLowerCase() !== String(verb).toLowerCase() || r.deprel !== "xcomp" || r.upos !== "VERB") continue; // what is denied is a deed
+  for (const r of rows) { if (String(r.lemma).toLowerCase() !== String(verb).toLowerCase() || r.deprel !== "xcomp" || r.upos !== "VERB") continue; // what is denied is a doing
     const over = rows.find((x) => x.id === r.head); if (!over || neg(over.id) || neg(r.id)) continue;
     const because = defines(over.lemma, over.upos), subject = rows.find((x) => x.head === over.id && x.deprel === "nsubj"); if (because && subject) out.push({ over: over.form, at: over.id, subject: subject.id, name: subject.form, because }); }
   return out;
