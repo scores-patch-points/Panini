@@ -23,7 +23,7 @@ export function readings(rows, shape) {
       if (who) out.push({ name: nameAt(rows, who), level: "clause", denies: denied(t.id) || denied(who.id) });
     }
   } else if (shape.kind === "who") {
-    // referents in their roles, as Panini marks them: who did (kartṛ) the asked deed (kriyā) to the asked thing (karman)
+    // referents in their roles, as Panini marks them: who did (kartṛ) the asked doing (kriyā) to the asked thing (karman)
     const marked = karakaRows(rows, { stem: shape.stem ?? "eng" }), R = marked.rows ?? marked, role = (r) => r?.karaka ?? r?.label ?? r?.panini;
     const about = (r) => !!r && mentions(r).includes(shape.head ?? shape.words.at(-1));
     const named = (d) => (!d ? null : propn(d) ? d : rows.find((r) => r.head === d.id && (r.deprel === "appos" || r.deprel.startsWith("flat")) && propn(r)) ?? null);
@@ -85,8 +85,8 @@ export const putsBefore = (rows, last, thing = null) => rows.some((r) => {
   const reached = (h, seen = 0) => plain(h.form) === thing || (seen < 2 && rows.some((c) => c.head === h.id && c.id !== phrase.id && (["obj", "obl", "advmod"].includes(base(c.deprel)) || c.deprel === "nsubj:pass") && reached(c, seen + 1)));
   return reached(governor);
 });
-/** the deed `verb` is denied in this sentence, and it is the deed to the asked thing: what is denied is done to it (or the object is a pronoun or unsaid and the named one is the doer) */
-export const deniesDeed = (rows, verb, thing = null, last = null) => rows.some((r) => {
+/** the doing `verb` is denied in this sentence, and it is the doing to the asked thing: what is denied is done to it (or the object is a pronoun or unsaid and the named one is the doer) */
+export const deniesDoing = (rows, verb, thing = null, last = null) => rows.some((r) => {
   if (low(r.lemma) !== verb) return false;
   const kids = rows.filter((c) => c.head === r.id);
   if (!kids.some((c) => String(c.feats).includes("Polarity=Neg") || String(c.feats).includes("PronType=Neg"))) return false;

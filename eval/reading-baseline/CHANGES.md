@@ -175,3 +175,6 @@ files changed since the last record: reader/reading.js, reader/kernel/eot-rich.j
 
 ## 2026-12-24: Where the table of word pieces is kept can be handed in (WORD_PIECES), so an instance that learns its own keeps it beside its own dictionary. Nothing read changes.
 files changed since the last record: reader/reading.js
+
+## 2026-12-24: Say "doing", not "deed": names, comments and one printed reason in voices.js ("the talk hangs on a doing"). No rule or table changed; scores not re-measured.
+files changed since the last record: reader/adapters/text/whom.js, reader/adapters/text/voices.js, reader/adapters/text/carried-denial.mjs
