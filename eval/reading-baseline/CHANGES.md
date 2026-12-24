@@ -178,3 +178,6 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-24: Say "doing", not "deed": names, comments and one printed reason in voices.js ("the talk hangs on a doing"). No rule or table changed; scores not re-measured.
 files changed since the last record: reader/adapters/text/whom.js, reader/adapters/text/voices.js, reader/adapters/text/carried-denial.mjs
+
+## 2026-12-24: The second reading carries its meaning as well as its rows, so what a word never met was taken for can be reasoned from. First readings unchanged.
+files changed since the last record: reader/reading.js
