@@ -143,7 +143,7 @@ export const sentencesOf = (entry, text) => {
     let last = Infinity, from = rec.offset ?? 0; const end = from + String(rec.surface?.text ?? "").length + 1;
     for (const l of rec.surface?.lines ?? []) {
       const c = l.split("\t"), id = Number(c[0]); if (c.length < 8 || !Number.isInteger(id)) continue; if (id <= last) { S.push([]); where.push([]); order.push(rec.order); } last = id;
-      const i = text.indexOf(c[1], from), found = i >= 0 && i + c[1].length <= end; S.at(-1).push({ id, form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }); where.at(-1).push(found ? [i, i + c[1].length] : null); if (found) from = i + c[1].length;
+      const i = text.indexOf(c[1], from), found = i >= 0 && i + c[1].length <= end; S.at(-1).push({ id, form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7], ...(c[9] === "Unmet=Yes" ? { unmet: true } : {}) }); where.at(-1).push(found ? [i, i + c[1].length] : null); if (found) from = i + c[1].length;
     }
   }
   // a blank line is where a text shows its paragraphs; a text without one shows none

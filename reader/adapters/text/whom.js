@@ -5,10 +5,10 @@
 // and are called wrongly; so what was used before leans on the next choice and never forbids it. A pronoun the trees never met ("ze", "xe") is of its own kind and counts like any other (word-sorts.js unmet).
 //
 // WHAT IS GIVEN IS WHAT IS POSSIBLE, with its belief. Who it IS is not settled here: that is a belief to be held above, revised by what comes later. `say` is null below the line: speak of them as "they".
-// Weights are handed in (`weights`: { names, weights, line }); without them the shares of voices.js stand as they were. Weights learned from CorefUD trees are partly from non-commercial data: label them.
+// Lessons and weights are tables/whom.json (what taught them, and that part of it is noncommercial, is written in it); without weights the shares of voices.js stand as they were.
 // Measured (first choice right, being named before): CorefUD, 473 texts seen before, .497 -> .548; GICoref, 91 texts by and about trans and nonbinary people, once, .499 -> .707 (they .414 -> .600, new pronouns .111 -> .941).
 // TYPED GAPS: stress ("I gave it to HIM") should pass over whoever has the alias, and is not read: 5 cases in the marked texts. A being never named is not offered. All unmet pronouns are one kind.
-import { voicesRead } from "./voices.js";
+import { readFileSync } from "node:fs"; import { voicesRead } from "./voices.js"; import { sentencesOf } from "./word-links.js";
 const fe = (r, x) => String(r.feats ?? "").split("|").find((y) => y.startsWith(x + "="))?.slice(x.length + 1) ?? null, base = (d) => String(d).split(":")[0], PART = { nsubj: 1, obj: 2, iobj: 2 }, REACH = 25;
 const personOf = (r) => fe(r, "Person[psor]") ?? fe(r, "Person");
 /** the kind of alias a third-person word is: the gender the word shows, "they" when it shows none, "unmet" for one the trees never met; null when it is no such word. `possessor`: this language's possessives show whose by [psor] */
@@ -35,6 +35,15 @@ export function whoIsMeant(S, { paragraphs = null, lessons, weights = null, poss
     const possible = C.map((p, j) => ({ being: p.being, belief: e[j] / all })).sort((a, b) => b.belief - a.belief); words.push({ s: w.s, k: w.k, kind: K, possible, say: weights && possible[0]?.belief >= weights.line ? possible[0].being : null });
   }
   for (; i < told.length; i++) hear(told[i]);
-  return { words, beings: new Map(R.beings.map((b) => [b.id, { name: b.name, named: b.named, told: b.told, goesBy: { ...(st.get(b.id)?.by ?? {}) } }])) };
+  return { words, namings: R.namings, beings: new Map(R.beings.map((b) => [b.id, { name: b.name, named: b.named, told: b.told, goesBy: { ...(st.get(b.id)?.by ?? {}) } }])) };
 }
-export const CELLS = Object.freeze({ kindOf: "SIG·Figure", whoIsMeant: "CON·Figure" });
+let table; const OFF = { gap: "whom_off", detail: "no table for whom a pronoun is on (PANINI_WHOM=off)" };
+export const whomTable = () => { const f = process.env.PANINI_WHOM; return f === "off" ? null : (table ??= JSON.parse(readFileSync(f || new URL("../../../tables/whom.json", import.meta.url), "utf8"))); };
+/** whomOf(entry, text, { language }) -> { words: [{ word, at, kind, possible: [{ id, word, at, belief }], say: id | null, guess: true }], beings: [{ id, word, at, named, goesBy }] }: a read's own sentences, every being by the place of its first naming ("at:N", as in word-links.js).
+ *  `say` null means: speak of them as "they". Nothing here is held as settled: each belief is for a higher layer to weigh and to reopen. `language` is two letters, for the verbs of saying it knows; without it none are used. */
+export function whomOf(entry, text, { language = null, table: T = whomTable() } = {}) {
+  if (!T) return OFF; const { S, where, paragraphs } = sentencesOf(entry, text), L = T.lessons, lessons = { ...L, clauses: { lesson: L.clauses.lesson, verbs: new Map(Object.entries(L.clauses.verbs[language] ?? {})) } };
+  const R = whoIsMeant(S, { paragraphs, lessons, weights: T.weights }), first = new Map(); for (const n of R.namings) if (where[n.s][n.k] && !first.has(n.being)) first.set(n.being, { id: "at:" + where[n.s][n.k][0], word: S[n.s][n.k].form, at: where[n.s][n.k] });
+  return { words: R.words.filter((w) => where[w.s][w.k]).map((w) => ({ word: S[w.s][w.k].form, at: where[w.s][w.k], kind: w.kind, possible: w.possible.filter((p) => first.has(p.being)).map((p) => ({ ...first.get(p.being), belief: +p.belief.toFixed(4) })), say: first.get(w.say)?.id ?? null, guess: true })), beings: [...first].map(([b, x]) => ({ ...x, named: R.beings.get(b)?.named ?? false, goesBy: Object.fromEntries(Object.entries(R.beings.get(b)?.goesBy ?? {}).map(([k, v]) => [k, +v.toFixed(3)])) })) };
+}
+export const CELLS = Object.freeze({ kindOf: "SIG·Figure", whoIsMeant: "CON·Figure", whomOf: "CON·Figure" });
