@@ -21,22 +21,26 @@ function over(c, p) {
 const shares = (c) => { const n = Object.values(c).reduce((a, b) => a + b, 0); return Object.fromEntries(Object.entries(c).map(([v, x]) => [v, x / n])); };
 /** weigh(table, form, upos, place) -> {reading: weight}, or null when no ending of the form is held. HOW OFTEN each reading was taken: by every word of the class, then by each longer ending two or more
  *  forms share (table.end), then by the word itself (table.wordN), each step over the one before. The place multiplies by how much more it asks for the reading than the class does; it never decides alone. */
-export function weigh(table, form, upos, place) {
+export function weigh(table, form, upos, place, ownLemma = false) {
   const all = table.end?.[`|${upos}`]; if (!all) return null;
   const base = shares(all), chars = [...String(form).toLowerCase()];
   let p = base, held = 0;
-  for (let k = 1; k <= chars.length; k++) { const c = table.end[`${chars.slice(-k).join("")}|${upos}`]; if (!c) break; p = over(c, p); held = k; }
+  // A WORD THAT IS ITS OWN LEMMA HAS NO ENDING TO READ: "sing" is not "pas-sing". Where the dictionary holds the form as a lemma and as no inflected form (ownLemma), it takes what the
+  // forms that ARE their own lemma took in the trees (table.lemmaForm), not what the words that end like it took; the place weighs that as it weighs anything. A table without the count reads as before.
+  const own0 = ownLemma ? table.lemmaForm?.[upos] : null;
+  if (own0) { p = over(own0, p); held = 1; }
+  else for (let k = 1; k <= chars.length; k++) { const c = table.end[`${chars.slice(-k).join("")}|${upos}`]; if (!c) break; p = over(c, p); held = k; }
   const own = table.wordN?.[`${chars.join("")}|${upos}`]; if (own) p = over(own, p);
   if (!held && !own) return null;
   const at = table.place?.[`${upos}|${place}`], q = at ? over(at, base) : base;
   return Object.fromEntries(Object.entries(p).map(([v, x]) => [v, base[v] ? (x * q[v]) / base[v] : 0]));
 }
 const heaviest = (among, w) => among.reduce((best, c) => ((w[c] ?? 0) > (w[best] ?? 0) ? c : best), among[0]);
-/** applyPlace(table, rows) -> rows with VERB/AUX features set from the word's place. rows: [{id,form,upos,feats(string),head,deprel}] */
-export function applyPlace(table, rows) {
+/** applyPlace(table, rows, ownLemma?) -> rows with VERB/AUX features set from the word's place. rows: [{id,form,upos,feats(string),head,deprel}]. ownLemma: the places (from 0) of the words the dictionary holds as their own lemma and no inflected form (word-sorts.js), or null */
+export function applyPlace(table, rows, ownLemma = null) {
   if (!table) return rows;
   const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r.deprel);
-  return rows.map((r) => {
+  return rows.map((r, at) => {
     if (!/^(VERB|AUX)$/.test(r.upos)) return r;
     const k = placeKey(r.deprel, kids.get(r.id) ?? []), w = `${String(r.form).toLowerCase()}|${r.upos}`;
     // met in this very place: what it took there. Otherwise, a form the treebank gave more than one reading takes, of ITS OWN readings, the one that place most often asks for.
@@ -45,7 +49,7 @@ export function applyPlace(table, rows) {
     const unmet = table.form[`${w}|${k}`] == null && !(w in table.seen);
     // a form met only ONE way is weighed too, where the table counts it (wordN): one sighting must not outvote the place ("chased", seen once as a passive
     // participle, in a clause with a subject and an object). A table that counts only the forms met two ways or more reads exactly as before.
-    if (v == null && table.end && (table.word[w] || unmet || table.wordN?.[w])) { const wt = weigh(table, r.form, r.upos, k); if (wt) v = heaviest(table.word[w] ?? Object.keys(wt), wt); }
+    if (v == null && table.end && (table.word[w] || unmet || table.wordN?.[w])) { const wt = weigh(table, r.form, r.upos, k, unmet && !!ownLemma?.has(at)); if (wt) v = heaviest(table.word[w] ?? Object.keys(wt), wt); }
     // a table filed without counts: the readings of the last three letters, else two, chosen by place alone
     if (v == null && !table.end) {
       const f = String(r.form).toLowerCase(), own = table.word[w] ?? (unmet ? table.end3[`${f.slice(-3)}|${r.upos}`] ?? table.end2[`${f.slice(-2)}|${r.upos}`] : null), at = table.place[`${r.upos}|${k}`];

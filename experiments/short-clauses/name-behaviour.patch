@@ -1,0 +1,42 @@
+diff --git a/reader/adapters/text/ud-parser.js b/reader/adapters/text/ud-parser.js
+index 7cadac2..7cf073d 100644
+--- a/reader/adapters/text/ud-parser.js
++++ b/reader/adapters/text/ud-parser.js
+@@ -424,12 +424,12 @@ function tagFeats(i, F, L, prev, prev2, lex, cl = null, sink = null) {
+ }
+ /** tagWithMargins(tagger, forms, lex, cl, allowed) → { tags, margins, runnerUp } — the same greedy tagging, with each word's margin between its best
+  *  and second class, and an optional per-position restriction (allowed: Map index → Set of classes): the place another giver's evidence enters.
+- *  lean: (index, classes) → an addend for each class, or null: evidence that pushes and never forbids (owner, 2026-12-23: no hard slots). `scores`: every class's sum, so a caller can keep the rivals */
++ *  lean: (index, classes, the tagger's own sums at that word) → an addend for each class, or null: evidence that pushes and never forbids (owner, 2026-12-23: no hard slots). `scores`: every class's sum, so a caller can keep the rivals */
+ export function tagWithMargins(tagger, forms, lex = null, cl = null, allowed = null, lean = null) {
+   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
+   let prev = "<s>", prev2 = "<s2>"; const tags = [], margins = [], runnerUp = [], scores = [];
+   for (let i = 0; i < forms.length; i++) {
+-    const own = tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl)), push = lean?.(i, tagger.classes), s = push ? Array.from(own, (x, c) => x + push[c]) : own, ok = allowed?.get(i); scores.push(Array.from(own));
++    const own = tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl)), push = lean?.(i, tagger.classes, own), s = push ? Array.from(own, (x, c) => x + push[c]) : own, ok = allowed?.get(i); scores.push(Array.from(own));
+     let b = -1, r = -1;
+     for (let c = 0; c < tagger.n; c++) { if (ok && !ok.has(tagger.classes[c])) continue; if (b < 0 || s[c] > s[b]) { r = b; b = c; } else if (r < 0 || s[c] > s[r]) r = c; }
+     const t = tagger.classes[b]; tags.push(t); margins.push(r < 0 ? Infinity : s[b] - s[r]); runnerUp.push(r < 0 ? null : tagger.classes[r]); prev2 = prev; prev = t;
+diff --git a/reader/adapters/text/word-sorts.js b/reader/adapters/text/word-sorts.js
+index d4afc83..c0537bd 100644
+--- a/reader/adapters/text/word-sorts.js
++++ b/reader/adapters/text/word-sorts.js
+@@ -37,13 +37,16 @@ export const unmetPronouns = (model, lexicon) => { const met = wordsSeen(model);
+ export const unmetAt = (forms, tags, unmet) => new Set(forms.flatMap((w, i) => (tags[i] !== "DET" && !["DET", "ADJ", "NUM"].includes(tags[i - 1]) && unmet(w) ? [i] : [])));
+ /** its row says so: third person, no gender, number not known (else the parser guesses, and "xe" was read as "I") */
+ export const asSomeoneElse = (r) => { const own = /^(det|nmod|amod|compound)/.test(r.deprel); return { ...r, upos: "PRON", feats: "Person=3|" + (own ? "Poss=Yes|" : "") + "PronType=Prs", deprel: own ? "nmod:poss" : r.deprel, unmet: true }; };   // regex-ok: a relation's own label
++/** HOW FAR A WORD BEHAVES AS A NAME WHERE IT STANDS: the share the tagger's own sums, read from the words around it, give to the name sort. */
++export const nameShare = (own, N, k) => (N < 0 ? 0 : softmax(Array.from(own), k)[N]);
+ /** the tags of one sentence, its witnesses weighed in */
+ export function weighedTags(model, forms, W, weights) {
+-  const lean = (i) => { const x = W[i]; return x ? model.tagger.classes.map((_, c) => x.reduce((t, v, j) => t + (weights[j + 1] ?? 0) * v[c], 0) / weights[0]) : null; };
++  // weights[7]: the dictionary's push is weighed again by how far the word BEHAVES as a name where it stands (nameShare). Absent from a language's line, it is nothing.
++  const N = model.tagger.classes.indexOf("PROPN"), lean = (i, _, own) => { const x = W[i]; if (!x) return null; const b = weights[7] && own ? weights[7] * nameShare(own, N, weights[0]) : 0; return model.tagger.classes.map((_, c) => (x.reduce((t, v, j) => t + (weights[j + 1] ?? 0) * v[c], 0) + b * x[0][c]) / weights[0]); };
+   return tagWithMargins(model.tagger, forms, model.lex, model.clusters, null, lean);
+ }
+ /** the dictionary's sorts of a word, off a lexicon organ already asked (want) */
+ export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };
+ 
+ // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.
+-export const CELLS = Object.freeze({ sortTable: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", sortsReader: "EVA·Ground", weighedTags: "EVA·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
++export const CELLS = Object.freeze({ sortTable: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", sortsReader: "EVA·Ground", weighedTags: "EVA·Ground", nameShare: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
