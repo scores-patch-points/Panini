@@ -9,7 +9,7 @@ The reader is moving here from Zenodotus `native/` in two stages ([MOVE-PLAN.md]
 `KHORA_PRIORS_DIR`, else `janus/priors` beside this repo; then `reader/priors-shipped/`; then the priors this repo does not ship, which the library holds (`Zenodotus/derived-priors/reader-held-back/`, beside this repo, or in the checkout `FOLD_LIBRARY` names). A missing prior is a typed gap.
 
 ## Licences
-Code: MIT ([LICENSE](../LICENSE)). `tables/`: CC BY-SA 4.0. Data under `reader/`: each file's own source, listed in [DATA-LICENCES.tsv](DATA-LICENCES.tsv).
+Code: PolyForm Noncommercial 1.0.0 ([LICENSE](../LICENSE)). `tables/`: CC BY-SA 4.0. Data under `reader/`: each file's own source, listed in [DATA-LICENCES.tsv](DATA-LICENCES.tsv).
 
 ## Tests
 ```
