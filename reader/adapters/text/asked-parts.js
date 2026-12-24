@@ -47,7 +47,7 @@ export async function askedParts(text, { rowsOf, last = [], titled = async () =>
       here.push(t); continue;
     }
     if (!asked) return null;
-    // "When?", "And why?": only the question word: the last thing and deed
+    // "When?", "And why?": only the question word: the last thing and doing
     if (rows.every((r) => r === asked || r.upos === "PUNCT" || r.upos === "CCONJ")) {
       const base = here.length ? [parts.at(-1)] : last;
       if (!base.length) return null;
@@ -81,7 +81,7 @@ export async function askedParts(text, { rowsOf, last = [], titled = async () =>
       const find = (x) => (asking === "who" ? role(x, ["obj"]) : role(x, ["nsubj:pass"]) ?? (asking === "when" || asking === "where" ? role(x, ["nsubj"]) : role(x, ["obj"]) ?? role(x, ["nsubj"])));
       const target = find(v) ?? verbs.map(find).find(Boolean); // "wrote and directed Jaws": the thing is said once
       if (!target) return null;
-      const deed = { kind: asking, verb: low(v.lemma), past: low(v.form), aux: low((kids(rows, v.id, ["aux", "aux:pass"])[0] ?? kids(rows, root.id, ["aux", "aux:pass"])[0])?.form ?? "") || null };
+      const doing = { kind: asking, verb: low(v.lemma), past: low(v.form), aux: low((kids(rows, v.id, ["aux", "aux:pass"])[0] ?? kids(rows, root.id, ["aux", "aux:pass"])[0])?.form ?? "") || null };
       // "why did he paint it": the one who did it is also pointed at
       const doer = asking === "why" ? kids(rows, v.id, ["nsubj"]).find((r) => r !== target) : null;
       let by, byRef; if (doer) { const k = pron(doer); if (k) { const m = meant(k === "thing" ? "thing" : "person", here, last), o = m.one ?? m.many?.[0]; if (o?.ref !== undefined) byRef = o.ref; else by = o?.thing; } else by = np(rows, doer).thing; }
@@ -89,14 +89,14 @@ export async function askedParts(text, { rowsOf, last = [], titled = async () =>
       if (k) {
         changed = true;
         const m = meant(k, here, last);
-        if (m.ask !== undefined && !m.one && !m.many) return { ask: m.ask, options: m.options ?? [], part: { ...deed, by } };
-        for (const t of m.many ?? [m.one]) parts.push({ ...deed, by, byRef, thing: t.thing, words: t.words, head: t.head, ref: t.ref });
+        if (m.ask !== undefined && !m.one && !m.many) return { ask: m.ask, options: m.options ?? [], part: { ...doing, by } };
+        for (const t of m.many ?? [m.one]) parts.push({ ...doing, by, byRef, thing: t.thing, words: t.words, head: t.head, ref: t.ref });
         continue;
       }
       const conj = kids(rows, target.id, ["conj"]);
       let things = [np(rows, target)];
       if (conj.length && !(await titled(under(rows, target.id).filter((x) => x.upos !== "PUNCT").map((x) => x.form).join(" ")))) { things = [np(rows, target, new Set(conj.map((c) => c.id))), ...conj.map((c) => np(rows, c))]; changed = true; }
-      for (const t of things) { parts.push({ ...deed, by, byRef, ...t }); here.push(deed.kind === "who" ? { ...t, ref: parts.length - 1 } : t); }
+      for (const t of things) { parts.push({ ...doing, by, byRef, ...t }); here.push(doing.kind === "who" ? { ...t, ref: parts.length - 1 } : t); }
     }
   }
   if (!parts.length) return null;

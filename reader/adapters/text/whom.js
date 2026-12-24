@@ -19,7 +19,7 @@ export function kindOf(r, { possessor = true } = {}) {
 }
 const marksOf = (c, K, b, apart) => { const n = c.n, all = Object.values(c.by).reduce((a, v) => a + v, 0); return {
   "log share": Math.log(b + 1e-4), ...Object.fromEntries(Object.entries(c.lean).map(([l, v]) => ["lean " + l, v / n])), "has a name": +("name" in c.lean), "log told": Math.log(n), "doer share": (c.doer + 0.3) / (n + 1), "done-to share": (c.obj + 0.2) / (n + 1), "owner share": (c.own + 0.05) / (n + 1),
-  "log he": Math.log(1 + c.he), "log I": Math.log(1 + c.I), "he per naming": Math.min(c.he / n, 3), "I per naming": Math.min(c.I / n, 3), goes: Math.log(((c.by[K] ?? 0) + 0.5) / (all + 1)) - Math.log(0.5), [K === "they" ? "plural, they-word" : "plural, other"]: c.pl / n, "same deed": +apart }; };
+  "log he": Math.log(1 + c.he), "log I": Math.log(1 + c.I), "he per naming": Math.min(c.he / n, 3), "I per naming": Math.min(c.I / n, 3), goes: Math.log(((c.by[K] ?? 0) + 0.5) / (all + 1)) - Math.log(0.5), [K === "they" ? "plural, they-word" : "plural, other"]: c.pl / n, "same doing": +apart }; };
 
 /** whoIsMeant(sentences, { paragraphs, lessons, weights, possessor }) -> { words: [{ s, k, kind, possible: [{ being, belief }], say: being | null }], beings: Map(id -> { name, named, told, goesBy: { kind: how much } }) } */
 export function whoIsMeant(S, { paragraphs = null, lessons, weights = null, possessor = false } = {}) {
