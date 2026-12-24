@@ -224,6 +224,16 @@ const byPairs = (pairs, side, group, dist) => { const score = new Map(group.map(
  *  relation, how often the dependent precedes its head and its mean signed
  *  distance. This is the language's measured SVO/SOV/VSO, relation by
  *  relation — never declared, never English's. */
+/** What a head says that a dependent's side may turn on: each of its features; which relation it stands in itself (a main clause's predicate, an embedded one); and which of
+ *  the scheme's clause-level function words it carries (an auxiliary, a copula, a subordinator), or that it carries none. These are the annotation scheme's own labels, in any
+ *  language; whether any of them matters is measured (verb-second languages put the object after a bare finite verb and before one that has an auxiliary or a subordinator). */
+const CLAUSE_WORDS = new Set(["aux", "cop", "mark"]);
+function headSays(head, kids, self) {
+  if (!head) return []; const out = [], hf = String(head.feats ?? "_"); if (hf && hf !== "_") out.push(...hf.split("|"));
+  out.push(`rel=${String(head.deprel ?? "root").split(":")[0]}`);
+  const has = new Set(kids.filter((k) => k !== self).map((k) => String(k.deprel).split(":")[0]).filter((r) => CLAUSE_WORDS.has(r))); for (const r of has) out.push(`has=${r}`); if (!has.size) out.push("has=none");
+  return out;
+}
 export function measureOrder(sents) {
   // Distances are kept PER SIDE: a relation that falls on both sides of its
   // head has a typical distance on each, and averaging them together blurs
@@ -231,12 +241,12 @@ export function measureOrder(sents) {
   const stat = new Map();
   const add = (kk, t) => { let e = stat.get(kk); if (!e) { e = { before: 0, n: 0, left: 0, right: 0 }; stat.set(kk, e); } e.n++; if (t.id < t.head) { e.before++; e.left += t.id - t.head; } else e.right += t.id - t.head; };
   for (const s of sents) {
-    const byId = new Map(s.tokens.map((t) => [t.id, t]));
+    const byId = new Map(s.tokens.map((t) => [t.id, t])), kidsOf = new Map(); for (const t of s.tokens) { if (!kidsOf.has(t.head)) kidsOf.set(t.head, []); kidsOf.get(t.head).push(t); }
     for (const t of s.tokens) {
       if (!t.head) continue;
       const rel = String(t.deprel).split(":")[0], cls = `${rel}|${t.upos}`, word = `${cls}|${String(t.lemma).toLowerCase()}`;
       add(cls, t); add(rel, t); add(word, t);
-      const hf = String(byId.get(t.head)?.feats ?? "_"); if (hf !== "_") for (const kv of hf.split("|")) { add(`${cls}@${kv}`, t); add(`${word}@${kv}`, t); }
+      for (const kv of headSays(byId.get(t.head), kidsOf.get(t.head) ?? [], t)) { add(`${cls}@${kv}`, t); add(`${word}@${kv}`, t); }
     }
   }
   // AN EXCEPTION TO ITS PARENT ENTRY is kept only where it goes the other way AND chance does not explain it. Three kinds, each tested against the entry it departs from as the
@@ -273,7 +283,7 @@ export function linearize(rows, params, { pairs = null } = {}) {
   }
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const p = (r) => {
-    const rel = String(r.deprel).split(":")[0], cls = `${rel}|${r.upos}`, word = `${cls}|${String(r.lemma ?? "").toLowerCase()}`, hf = String(byKey.get(r.head)?.feats ?? "").split("|").filter((x) => x && x !== "_");
+    const rel = String(r.deprel).split(":")[0], cls = `${rel}|${r.upos}`, word = `${cls}|${String(r.lemma ?? "").toLowerCase()}`, hf = headSays(byKey.get(r.head), kids.get(r.head) ?? [], r);
     for (const base of [word, cls]) { let best = null; for (const kv of hf) { const e = params[`${base}@${kv}`]; if (e && (!best || Math.abs(e.before - 0.5) > Math.abs(best.before - 0.5))) best = e; } if (best) return best; if (params[base] && base === word) return params[base]; }
     return params[cls] ?? params[rel] ?? { before: 0.5, meanLeft: -1, meanRight: 1 };
   };
