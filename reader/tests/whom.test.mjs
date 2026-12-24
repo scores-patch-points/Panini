@@ -1,0 +1,20 @@
+// a pronoun is an alias on loan; what someone goes by is only what the text pointed at them with
+import { readFileSync } from "node:fs"; import test from "node:test"; import assert from "node:assert/strict"; import { kindOf } from "../adapters/text/whom.js"; import { unmetPronouns, unmetAt, asSomeoneElse } from "../adapters/text/word-sorts.js";
+const P = (feats, x = {}) => ({ upos: "PRON", feats, ...x });
+test("kinds are read off the word, and I and you have none", () => { assert.equal(kindOf(P("Gender=Fem|Number=Sing|Person=3")), "Fem"); assert.equal(kindOf(P("Number=Plur|Person=3")), "they"); assert.equal(kindOf(P("Number=Sing|Person=1")), null); assert.equal(kindOf(P("Gender=Neut|Number=Sing|Person=3")), null); });
+test("a pronoun the trees never met is someone else, of its own kind", () => {
+  const model = { lexicon: { form: { "he|PRON": 1, "i|PRON": 1 } } }, dict = { xe: [{ kind: "lemma", pos: ["pron"] }], he: [{ kind: "lemma", pos: ["pron"] }], doe: [{ kind: "lemma", pos: ["noun"] }], ya: [{ kind: "form-of", pos: ["pron"] }] }, u = unmetPronouns(model, { get: (w) => dict[w] ?? null });
+  assert.deepEqual(["xe", "Xe", "he", "doe", "ya"].map(u), [true, true, false, false, false]);
+  const r = asSomeoneElse({ form: "xyr", upos: "NOUN", feats: "Number=Sing", deprel: "det" }); assert.equal(r.deprel, "nmod:poss"); assert.equal(kindOf(r), "unmet");
+});
+test("a noun with an article is no pronoun, and a determiner is left alone", () => { const u = () => true; assert.deepEqual([...unmetAt(["a", "tone"], ["DET", "NOUN"], u)], []); assert.deepEqual([...unmetAt(["told", "zir"], ["VERB", "NOUN"], u)], [0, 1]); assert.deepEqual([...unmetAt(["наш"], ["DET"], u)], []); });
+import { whomOf } from "../adapters/text/whom.js";
+const entryOf = (S) => { let at = 0; const eot = [], texts = []; S.forEach((R, order) => { const t = R.map((r) => r[0]).join(" "); eot.push({ order, offset: at, surface: { text: t, lines: R.map(([form, upos, feats, head, rel, misc], i) => [i + 1, form, form.toLowerCase(), upos, "_", feats, head, rel, "_", misc ?? "_"].join("\t")) } }); texts.push(t); at += t.length + 1; }); return [{ eot }, texts.join(" ")]; };
+const ALEX = [["Alex", "PROPN", "Number=Sing", 2, "nsubj"], ["laughed", "VERB", "_", 0, "root"]], left = (w, feats, misc) => [[w, "PRON", feats, 2, "nsubj", misc], ["left", "VERB", "_", 0, "root"]], HE = "Gender=Masc|Number=Sing|Person=3|PronType=Prs", XE = "Person=3|PronType=Prs";
+test("a read's own sentences: every possible one with its belief, and what each goes by is what the text said", () => {
+  const { words, beings } = whomOf(...entryOf([ALEX, left("Xe", XE, "Unmet=Yes")]), { language: "en" }); assert.equal(words.length, 1); assert.deepEqual([words[0].kind, words[0].possible[0].id, words[0].possible[0].word], ["unmet", "at:0", "Alex"]);
+  assert.deepEqual(Object.keys(beings.find((b) => b.word === "Alex").goesBy), ["unmet"]);
+});
+test("a pronoun used before never forbids another", () => { const { words, beings } = whomOf(...entryOf([ALEX, left("He", HE), ALEX, left("They", "Number=Plur|Person=3|PronType=Prs")]), { language: "en" }); assert.equal(words[1].kind, "they"); assert.equal(words[1].possible[0].word, "Alex"); assert.equal(Object.keys(beings[0].goesBy).length, 2); });
+test("off is a typed gap", () => { process.env.PANINI_WHOM = "off"; try { assert.equal(whomOf({ eot: [] }, "").gap, "whom_off"); } finally { delete process.env.PANINI_WHOM; } });
+test("what it learned from is said, noncommercial and all", () => { const t = JSON.parse(readFileSync(new URL("../../tables/whom.json", import.meta.url), "utf8")); assert.equal(t.noncommercial, true); assert.ok(t.learnedFrom.sets["CC BY-NC-SA 4.0"].includes("en_gum")); });

@@ -382,7 +382,7 @@ export function readWith(text, { address = null, category = null, language = nul
       try {
         const rows = (parsedRows && codec === rowsOf ? parsedRows[order]?.rows : null) ?? (parseOnce ?? codec)(s.text);
         if (!Array.isArray(rows) || !rows.length || rows.every((r) => r.deprel === "_")) { none(`sentence ${order}: no parse`); return; }
-        const lines = rows.map((r) => [r.id, r.form, r.lemma, r.upos, "_", r.feats || "_", r.head ?? 0, r.deprel, "_", "_"].join("\t"));
+        const lines = rows.map((r) => [r.id, r.form, r.lemma, r.upos, "_", r.feats || "_", r.head ?? 0, r.deprel, "_", r.unmet ? "Unmet=Yes" : "_"].join("\t"));
         const sentId = `${address ?? "read"}.${order}`, record = { ...toEot({ tokens: rows, sentId, text: s.text, lines }, { language: rows.language ?? stem, source: address }), order, offset: s.offset, ...(rows.language ? { codec: rows.language } : {}) };
         // the rival readings ride beside the guess, off the wire; pharos-gate writes them all to the log
         if (rows.readings) Object.defineProperty(record, "readings", { enumerable: false, value: rows.readings.map((x) => ({ codec: x.codec, weight: x.weight, own: x.own, ownWords: x.ownWords, guess: x.guess,

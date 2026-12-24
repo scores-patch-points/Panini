@@ -11,7 +11,7 @@ Level `L2-satellite`. Default branch `main`.
 
 - **Does:** reads natural language: the parsers, the grammar loader, the role
   labels and clauses (`reader/`), and the grammar tables learned from treebanks
-  (`tables/`). Releases only data whose licence allows commercial use.
+  (`tables/`). Never sold: data may be non-commercial (CC BY-NC-SA) if labelled so; never no-derivatives, research-only or unknown.
 - **Doesn't include:** the texts (Zenodotus holds them); the chat; the log
   (pharos). Not here yet: the front door, referent tracking, the holograph tree
   and claim cutting (still in Zenodotus `native/`).

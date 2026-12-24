@@ -111,17 +111,14 @@
   },
   "eng": {
    "treebanks": [
-    "UD_English-CHILDES",
-    "UD_English-EWT",
-    "UD_English-GUM",
-    "UD_English-PUD"
+    "UD_English-EWT"
    ],
    "support": {
     "do": {
-     "plain": 227,
-     "neg": 1223,
-     "question": 372,
-     "both": 59
+     "plain": 118,
+     "neg": 567,
+     "question": 178,
+     "both": 26
     }
    }
   },
