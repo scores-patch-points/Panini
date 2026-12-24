@@ -156,3 +156,6 @@ files changed since the last record: reader/reading.js, reader/adapters/text/wor
 
 ## 2026-12-24: every link says whom it comes down to through the pointing words between (someone, nobody, named), and the read lists everyone the text names (someones). Links themselves unchanged. CorefUD dev, REUSED, 32 whole texts: beings pointed at that are held, cast 51, someones 115 of 145
 files changed since the last record: reader/reading.js, reader/adapters/text/word-links.js
+
+## 2026-12-24: A pronoun is an alias on loan. A word the trees never met but the dictionary enters as a pronoun of its own (ze, xe, hir) reads as third person, no gender, instead of the parser's guess (xe was read as I); not after a determiner, adjective or number, nor when heard as a determiner. New, not yet called by the read: whom.js, every possible referent with its belief, and nobody named below the line. Whom, first choice right, being named before: CorefUD 473 texts REUSED .497 to .548 (z 3.3); GICoref 91 texts, first run FRESH, .499 to .707 (z 5.0), re-run after the rule was narrowed REUSED .706. Known wrong hits of the new rule in 7 CorefUD sets: about 22 of 411,000 words (tone, divers, manch). The scored reading sets were not re-run.
+files changed since the last record: reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-ud.js

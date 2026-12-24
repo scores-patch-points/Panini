@@ -29,8 +29,14 @@ export function witnessesOf(model, sentences, { T, sortsOf, first = null }) {
 export async function sortsReader(model, sentences, { stem, lexicon, T = sortTable().languages[stem] }) {
   if (!T) return { gap: "no_word_sorts", stem, detail: `no table of word sorts for ${stem}: the tagger reads alone` }; if (!lexicon) return { gap: "word_sorts_no_dictionary", stem, detail: "read without the hyperlexicon" };
   const words = [...new Set(sentences.flat().filter(isWord).map(low))]; for (let i = 0; i < words.length; i += 500) await lexicon.want([...new Set(words.slice(i, i + 500).flatMap(casings))]);
-  const W = witnessesOf(model, sentences, { T, sortsOf: sortsFrom(lexicon) }); return (forms) => weighedTags(model, forms, W(forms), T.weights).tags;
+  const W = witnessesOf(model, sentences, { T, sortsOf: sortsFrom(lexicon) }); const unmet = unmetPronouns(model, lexicon); return (forms) => { const tags = weighedTags(model, forms, W(forms), T.weights).tags, at = unmetAt(forms, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; return out; };
 }
+/** A PRONOUN THE TREES NEVER MET ("ze", "xe", "hir"): the dictionary gives the word an entry of its own as a pronoun. "I" and "you" are in every grammar's trees, so an unmet one is for someone else. */
+export const unmetPronouns = (model, lexicon) => { const met = wordsSeen(model); return (w) => isWord(w) && !met.has(low(w)) && casings(w).some((c) => (lexicon.get(c) ?? []).some((e) => e.kind === "lemma" && (e.pos ?? []).includes("pron"))); };
+/** where one stands in a sentence. Not after a determiner, an adjective or a number ("a tone"), which a pronoun does not take; and a word already heard as a determiner ("наш", our) is left as it was. */
+export const unmetAt = (forms, tags, unmet) => new Set(forms.flatMap((w, i) => (tags[i] !== "DET" && !["DET", "ADJ", "NUM"].includes(tags[i - 1]) && unmet(w) ? [i] : [])));
+/** its row says so: third person, no gender, number not known (else the parser guesses, and "xe" was read as "I") */
+export const asSomeoneElse = (r) => { const own = /^(det|nmod|amod|compound)/.test(r.deprel); return { ...r, upos: "PRON", feats: "Person=3|" + (own ? "Poss=Yes|" : "") + "PronType=Prs", deprel: own ? "nmod:poss" : r.deprel, unmet: true }; };   // regex-ok: a relation's own label
 /** the tags of one sentence, its witnesses weighed in */
 export function weighedTags(model, forms, W, weights) {
   const lean = (i) => { const x = W[i]; return x ? model.tagger.classes.map((_, c) => x.reduce((t, v, j) => t + (weights[j + 1] ?? 0) * v[c], 0) / weights[0]) : null; };
@@ -40,4 +46,4 @@ export function weighedTags(model, forms, W, weights) {
 export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };
 
 // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.
-export const CELLS = Object.freeze({ sortTable: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", sortsReader: "EVA·Ground", weighedTags: "EVA·Ground", sortsFrom: "SIG·Ground" });
+export const CELLS = Object.freeze({ sortTable: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", sortsReader: "EVA·Ground", weighedTags: "EVA·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
