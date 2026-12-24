@@ -418,6 +418,8 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   // the verbal features this language's treebank gives a word IN ITS PLACE in the parse (feature-place.js), filed beside the parser when it is held; absent, the reading is the lexicon's alone
   const fp = findCodecFile(featctxDirs(), (f) => f === `ud-featctx-${code}.json.gz`);   // the one door's list of table homes (prior-source.mjs), not a lookup of this module's own
   if (fp) model.featPlace = await readJsonMaybeGz(fp);
+  // what the forms that are their own lemma took in the same trees (scripts/build-featctx.mjs), filed beside the place table; absent, a lemma is read by its ending as before (feature-place.js weigh)
+  const lf = fp ? findCodecFile(featctxDirs(), (f) => f === `ud-lemmaform-${code}.json`) : null; if (lf) model.featPlace = { ...model.featPlace, lemmaForm: (await readJsonMaybeGz(lf)).lemmaForm };
   else if (process.env.FOLD_FEATCTX_URL) model.featPlace = await fetchFeatPlace(code, cache);
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;

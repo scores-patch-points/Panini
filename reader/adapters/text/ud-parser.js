@@ -713,7 +713,7 @@ export function analyseMixed(models, forms, shares) {
   return forms.map((form, k) => { const { lemma, feats } = rowLemma(models[lead[k]], form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
 }
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
-export function analyse(model, forms, givenTags = null, corrected = false) {
+export function analyse(model, forms, givenTags = null, corrected = false, ownLemma = givenTags?.ownLemma ?? null) {   // ownLemma: which words the dictionary holds as their own lemma (word-sorts.js hands it on the tags)
   const tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
   const C = model.clusters ? ["ROOT", ...forms.map((w) => model.clusters.get(norm(w)) ?? null)] : null;
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
@@ -723,8 +723,8 @@ export function analyse(model, forms, givenTags = null, corrected = false) {
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return applyPlace(model.featPlace, first);
-  return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true);
+  if (!wrong.length || corrected) return applyPlace(model.featPlace, first, ownLemma);
+  return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, ownLemma);
 }
 
 // ── files (node only): models and lexicons ship gzipped under priors/ (janus repo), named in priors/manifest.json ─────────────────────

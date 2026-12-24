@@ -17,20 +17,22 @@ for (const code of codes) {
   if (only && !only.includes(code)) continue;
   const g = await loadGrammar(code).catch(() => null); const dir = g?.parser?.treebank; if (!dir || !existsSync(join(TB, dir))) continue;
   const tr = readdirSync(join(TB, dir)).find((f) => /-train\./.test(f)); if (!tr) { console.error(code, "no train file"); continue; }
-  const byForm = new Map(), byWord = new Map(), byEnd3 = new Map(), byEnd2 = new Map(), byPlace = new Map(), uposAt = new Map(); let sent = [];
+  const byForm = new Map(), byWord = new Map(), byEnd3 = new Map(), byEnd2 = new Map(), byPlace = new Map(), uposAt = new Map(), byLemmaForm = new Map();   // byLemmaForm: what the forms that are their own lemma took (feature-place.js weigh, ownLemma)
+  let sent = [];
   const flush = () => {
     const kids = new Map(); for (const t of sent) (kids.get(t.head) ?? kids.set(t.head, []).get(t.head)).push(t.deprel);
     for (const t of sent) {
       const pk = placeKey(t.deprel, kids.get(t.id) ?? []), u = uposAt.get(pk) ?? uposAt.set(pk, new Map()).get(pk); u.set(t.upos, (u.get(t.upos) ?? 0) + 1);
       if (!/^(VERB|AUX)$/.test(t.upos)) continue;
       const k = placeKey(t.deprel, kids.get(t.id) ?? []), vf = VERBAL.map((n) => t.feats[n] ?? "").join("|"), f1 = `${t.form.toLowerCase()}|${t.upos}|${k}`;
+      if (t.lemma && t.form.toLowerCase() === t.lemma.toLowerCase()) { const c = byLemmaForm.get(t.upos) ?? byLemmaForm.set(t.upos, new Map()).get(t.upos); c.set(vf, (c.get(vf) ?? 0) + 1); }
       for (const [m, key] of [[byForm, f1], [byWord, `${t.form.toLowerCase()}|${t.upos}`], [byEnd3, `${t.form.toLowerCase().slice(-3)}|${t.upos}`], [byEnd2, `${t.form.toLowerCase().slice(-2)}|${t.upos}`], [byPlace, `${t.upos}|${k}`]]) { const c = m.get(key) ?? m.set(key, new Map()).get(key); c.set(vf, (c.get(vf) ?? 0) + 1); }
     }
     sent = [];
   };
   for (const line of readFileSync(join(TB, dir, tr), "utf8").split("\n")) {
     if (line === "") { flush(); continue; } if (line[0] === "#") continue; const c = line.split("\t"); if (!/^\d+$/.test(c[0])) continue;
-    sent.push({ id: +c[0], form: c[1], upos: c[3], feats: Object.fromEntries(c[5] === "_" ? [] : c[5].split("|").map((x) => x.split("="))), head: +c[6], deprel: c[7] });
+    sent.push({ id: +c[0], form: c[1], lemma: c[2] === "_" ? null : c[2], upos: c[3], feats: Object.fromEntries(c[5] === "_" ? [] : c[5].split("|").map((x) => x.split("="))), head: +c[6], deprel: c[7] });
   }
   flush();
   // HOW OFTEN each ending took each reading: every ending of every length that two or more forms share (one form's ending is the word itself), and the class as a whole under the empty ending
@@ -42,5 +44,7 @@ for (const code of codes) {
   const top = (m, min) => Object.fromEntries([...m].map(([k, c]) => [k, [...c].sort((a, b) => b[1] - a[1])[0]]).filter(([, [, n]]) => n >= min).map(([k, [v]]) => [k, v]));
   const table = { code, treebank: dir, train: tr, verbal: VERBAL, form: top(byForm, 1), uposAt: Object.fromEntries([...uposAt].filter(([k]) => /aux/.test(k)).map(([k, c]) => [k, Object.fromEntries(c)])), word: ambiguous(byWord), seen: Object.fromEntries([...byWord.keys()].map((k) => [k, 1])), end3: ambiguous(byEnd3, 1), end2: ambiguous(byEnd2, 1), end, wordN, place: Object.fromEntries([...byPlace].map(([k, c]) => [k, Object.fromEntries(c)])) };
   writeFileSync(join(OUT, `ud-featctx-${code}.json.gz`), gzipSync(JSON.stringify(table)));
+  // beside it, never inside it (other tables pin the place table's bytes): what the forms that are their own lemma took. grammar-ud.js lays it on the place table as `lemmaForm`
+  writeFileSync(join(OUT, `ud-lemmaform-${code}.json`), JSON.stringify({ schema: "LemmaForm@1", code, treebank: dir, train: tr, verbal: VERBAL, lemmaForm: Object.fromEntries([...byLemmaForm].sort().map(([k, c]) => [k, Object.fromEntries(c)])) }) + "\n");
   console.error(code, Object.keys(table.form).length, "form-places", Object.keys(table.word).length, "ambiguous forms");
 }
