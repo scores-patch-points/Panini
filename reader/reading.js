@@ -227,6 +227,7 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
 
 /** The parser for a stem with the Pāṇini-faithful role labels added to each row (`paniniRoles`; adapters/text/panini-roles.mjs). Opt-in and additive: the rows are the canonical ones plus that field.
  *  English only; any other stem is a typed gap (`no_panini_table`), never English by default, and missing priors a typed gap that names the build script. The gap is kept on `.paniniGap`. */
+const NOUN_FALLBACKS = new WeakMap();   // one for each parser, kept with it: what a noun's gloss says does not change from text to text
 export async function rowsOfWithPaniniRoles(stem, { wiktionary = true } = {}) {
   const p = await rowsOfFor(stem);
   if (!p.rowsOf || p.gap) return p;
@@ -239,7 +240,7 @@ export async function rowsOfWithPaniniRoles(stem, { wiktionary = true } = {}) {
   if (wiktionary) {
     await (await import("./adapters/text/wiktionary-pack.js")).ensurePack();   // the standard: the pack is downloaded where it is missing
     const { wiktionaryNounFallback } = await import("./adapters/text/panini-wikt.mjs"), nouns = paniniPriors().nouns;
-    const wf = wiktionaryNounFallback({ rowsOf: (g) => p.rowsOf(g), nounClassOf: (w) => nounClassOfLemma(w, nouns) });
+    const wf = NOUN_FALLBACKS.get(p) ?? wiktionaryNounFallback({ rowsOf: (g) => p.rowsOf(g), nounClassOf: (w) => nounClassOfLemma(w, nouns) }); if (wf.fn) NOUN_FALLBACKS.set(p, wf);
     nounFallback = wf.fn; if (wf.gap) q.paniniWiktGap = wf.gap;
   }
   q.rowsOf = (t, o) => { const rows = p.rowsOf(t, o); return Array.isArray(rows) ? withPaniniRoles(rows, { stem, nounFallback }).rows : rows; };
