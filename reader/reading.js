@@ -28,6 +28,7 @@ import { sniffByExemplar } from "./adapters/text/exemplar-pool.mjs";
 import { nearestCellByString } from "./adapters/text/exemplar-pool.mjs";
 import { makeHyperlexicon } from "./organs/lexicon.js";
 import { wordsOf } from "./adapters/text/dictionary-words.js";
+import { openPieces } from "./organs/pieces.js";
 
 export { readToWeft } from "./the-fold/read-process.mjs";
 export { readCanonical } from "./the-fold/read-door-canonical.mjs";
@@ -57,6 +58,13 @@ export function lexiconFor(language) {
   if (!code) return null;
   if (!lexicons.has(code)) lexicons.set(code, makeHyperlexicon({ ask: doorAsk, lang: code, door: DOOR() }));
   return lexicons.get(code);
+}
+// WHAT A WORD NEVER MET MAY BE (organs/pieces.js): the table scripts/learn-pieces.mjs counted from the dictionary, kept with the other priors. None filed is a typed gap; another language's is never used.
+const pieces = new Map();
+export function vocabOf(stem) { const V = new Map(); for (const [w, tags] of Object.entries(priorsFor(stem)?.posPrior?.forms ?? {})) { const l = w.normalize("NFC").replaceAll("’", "'").toLowerCase(); V.set(l, (V.get(l) ?? 0) + Object.values(tags).reduce((a, b) => a + b, 0)); } return V; }
+async function piecesFor(stem) {
+  if (!pieces.has(stem)) { const fs = await import("node:fs"), path = await import("node:path"), at = process.env.KHORA_PRIORS_DIR ? path.join(process.env.KHORA_PRIORS_DIR, `pieces-${stem}.json`) : null; pieces.set(stem, at && fs.existsSync(at) ? openPieces(JSON.parse(fs.readFileSync(at, "utf8")), vocabOf(stem)) : null); }
+  return pieces.get(stem);
 }
 const isDefault = (lexicon) => lexicon === "hyperlexicon" || lexicon === "local";
 
@@ -353,16 +361,29 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
       const vocab = new Set(Object.keys(priorsFor(stem)?.posPrior?.forms ?? {}).map((x) => x.toLowerCase()));
       const recs = Object.keys(w.eot).sort((a, b) => a - b).map((key) => ({ key, rec: w.eot[key] }));
       const at = [];
-      for (const { key, rec } of recs) for (const l of rec.surface?.lines ?? []) { const c = l.split("\t"); if (c.length >= 8 && /^\d+$/.test(c[0])) at.push({ form: c[1], key }); } // regex-ok: a CoNLL-U id, not language
+      for (const { key, rec } of recs) for (const l of rec.surface?.lines ?? []) { const c = l.split("\t"); if (c.length >= 8 && /^\d+$/.test(c[0])) at.push({ form: c[1], lemma: c[2], key }); }
+      // "barkin'" comes from the tokenizer as "barkin" and a quote mark: where the two stand together and no quote is open, the mark is the word's own and they are weighed as one
+      let pos = 0; for (const x of at) { const j = text.indexOf(x.form, pos); x.at = j; if (j >= 0) pos = j + x.form.length; }
+      // A mark before a word and one after another word in the same sentence may be a quotation: neither is then taken for part of a word (a typed gap: "'bout ... doin'" is left as typed).
+      const mark = (i) => at[i] && /^['’]$/.test(at[i].form), opens = (i) => { for (let k = i - 1; k >= 0 && at[k].key === at[i].key; k -= 1) if (/^['’‘]\p{L}/u.test(text.slice(at[k].at)) && !/\p{L}/u.test(text[at[k].at - 1] ?? " ")) return true; return false; }, closes = (i) => { for (let k = i + 1; at[k]?.key === at[i].key; k += 1) if (mark(k) && /\p{L}|\p{P}/u.test(text[at[k].at - 1] ?? " ")) return true; return false; }; // regex-ok: where the marks stand
+      at.forEach((x, i) => { const n = at[i + 1]; if (n && n.key === x.key && mark(i + 1) && !opens(i) && x.at >= 0 && n.at === x.at + x.form.length && /\p{L}$/u.test(x.form) && !vocab.has(x.form.toLowerCase())) x.whole = x.form + "'"; }); // regex-ok: is it the mark, and a letter before it // regex-ok: a CoNLL-U id, not language
       const near = new Set([...vocab, ...at.map((x) => x.form.toLowerCase())]);
-      const known = (x) => vocab.has(x) || Array.isArray(lex?.get(x));
-      if (lex) await lex.want([...new Set(at.filter((x) => !known(x.form.toLowerCase())).map((x) => x.form))]);
-      const second = await secondReading(at.map((x) => x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom });
-      if (second) {
+      const held = (x) => vocab.has(x) || Array.isArray(lex?.get(x)), P = await piecesFor(stem);
+      if (lex) await lex.want([...new Set(at.filter((x) => !held(x.form.toLowerCase())).flatMap((x) => [x.form, x.form.toLowerCase(), ...(x.whole ? [x.whole.toLowerCase()] : [])]))]);
+      // An unmet word the dictionary calls a form of others is one of those; if it is also a word of its own ("dey", a ruler of Algiers), that is weighed against them, neither favoured beforehand (declared: even). A plain inflection the reader undid
+      // by itself ("chinquapins") is left alone: undoing it in the text would lose what it says. A word the dictionary does not list is taken apart. One it lists as nothing but itself is known.
+      const listed = (l, lemma) => (lex?.aliasOf(l) ?? []).map((x) => String(x).toLowerCase()).filter((x) => x !== l && x !== String(lemma ?? "").toLowerCase() && !/[\s\[:]/.test(x)); // regex-ok: is it one token
+      const weigh = P ? (form, i) => { const l = form.toLowerCase(), of = listed(l, at[i].lemma), rows = lex?.get(l); if (Array.isArray(rows) && !of.length) return null; if (/^['’]/.test(form) && closes(i)) return null; const all = P.weigh(l, of.length ? { among: of, share: .5 } : {}); if (!of.length) return all;
+        const mine = rows.some((x) => x.kind !== "form-of"), some = all.filter((x) => mine || x.form), sum = some.reduce((a, x) => a + x.belief, 0); if (mine && !some.some((x) => x.form)) return null; /* a word of its own, and of the others none was ever met ("crane", also a form of "cran") */ return sum ? some.map((x) => ({ ...x, belief: +(x.belief / sum).toFixed(4), ...(x.form ? { listed: true } : {}) })) : of.map((f) => ({ form: f, belief: 1 / of.length, listed: true })); } : null;
+      const known = (x) => vocab.has(x) || (Array.isArray(lex?.get(x)) && !(P && listed(x, null).length));
+      if (!P && at.some((x) => !held(x.form.toLowerCase()))) (w.gaps ??= []).push({ gap: "no_word_pieces", stem, detail: "a word never met is not taken apart: learn the table with reader/scripts/learn-pieces.mjs" });
+      const second = await secondReading(at.map((x) => x.whole ?? x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom, weigh });
+      for (const k of second?.kept ?? []) (recs.find((x) => x.key === at[k.at].key).rec.unsettled ??= []).push({ ...k, forWhom }); // weighed and left as typed: kept for whoever settles what was meant
+      if (second?.changes.length) {
         // the text with only the nominated forms changed, each found in order; a token not found where it should be is left as typed
         const changed = new Map(second.changes.map((c) => [c.at, c]));
         let cursor = 0, fixed = "";
-        at.forEach((x, i) => { const j = text.indexOf(x.form, cursor); if (j < 0) return; const c = changed.get(i); fixed += text.slice(cursor, j) + (c ? c.to : x.form); cursor = j + x.form.length; });
+        at.forEach((x, i) => { if (changed.has(i - 1) && at[i - 1].whole) return; const j = text.indexOf(x.form, cursor); if (j < 0) return; const c = changed.get(i); fixed += text.slice(cursor, j) + (c ? (/^[^\p{L}]*\p{Lu}/u.test(x.form) ? c.to[0].toUpperCase() + c.to.slice(1) : c.to) : x.form); cursor = j + (c && x.whole ? x.whole : x.form).length; });
         fixed += text.slice(cursor);
         const again = await readCore(fixed, core);
         for (const { key, rec } of recs) {
