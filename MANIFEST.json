@@ -910,5 +910,17 @@
   "status": "released",
   "sha256": "4f6d8456f97e11b86d8dab3ee9cb1922a64ba9249d4c1dc56cf81aa43c6f9822",
   "bytes": 226
+ },
+ {
+  "table": "lemmaform",
+  "file": "ud-lemmaform-eng.json",
+  "code": "eng",
+  "treebank": "UD_English-EWT",
+  "train": "en_ewt-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "fce6a0f23c641f85804e6c07768936aad69b0a6754968fb8502f159688555cf8",
+  "bytes": 423
  }
 ]

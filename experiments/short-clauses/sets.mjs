@@ -29,3 +29,10 @@ export const keep = [
 export const names = [["Does Rusty bark?", "bark", "Rusty"], ["Did Sunny leave?", "leave", "Sunny"], ["Does Misty sing?", "sing", "Misty"], ["Will Sandy swim?", "swim", "Sandy"], ["Can Hardy come?", "come", "Hardy"], ["Does Dusty sleep?", "sleep", "Dusty"],
   ["Is Stormy asleep?", "asleep", "Stormy"], ["Did Lucky win?", "win", "Lucky"], ["Does Fluffy purr?", "purr", "Fluffy"], ["Is Happy a dwarf?", "dwarf", "Happy"], ["Does Smoky growl?", "growl", "Smoky"], ["Did Curly laugh?", "laugh", "Curly"],
   ["Rusty does not bark.", "bark", "Rusty"], ["Sunny did not leave.", "leave", "Sunny"], ["Fluffy does not purr.", "purr", "Fluffy"], ["Lucky did not win.", "win", "Lucky"]];
+// SEEN, never fresh: the faults as they were reported (the coordinator's battery and the first report). They show a fault and prove nothing.
+export const seen = ["Rex barks.", "Birds rarely sing.", "Is Alice taller than Carol?", "If 17 times 3 is 51, Tom wins.", "Is every square a polygon?", "Tweety is a penguin.", "How many apples do Tom and Mary have?", "Does Tweety fly?", "Is the ground wet?",
+  "If Rex barks, Tom runs.", "Tweety does not fly.", "What is 17 times 24?", "Unless 10 is prime, Kim stays.", "The old dog barks at the cat every night."];
+// fresh, written 2026-12-24 before the own-lemma reading was run on any of them: a present-tense verb that is its own lemma and ends as an inflected form does. [sentence, verb]
+export const lemmas = [["Bees sting.", "sting"], ["Vines cling to the wall.", "cling"], ["Doors swing.", "swing"], ["Bells ring.", "ring"], ["Farmers shed tears.", "shed"], ["Priests bless the crowd.", "bless"], ["Children kiss their mothers.", "kiss"], ["Couples wed in June.", "wed"],
+  ["Engineers embed sensors.", "embed"], ["Wolves heed the call.", "heed"], ["Snakes hiss.", "hiss"], ["Players toss the ball.", "toss"], ["Clouds amass.", "amass"], ["Storms bring rain.", "bring"], ["Nettles sting.", "sting"], ["Boys fling stones.", "fling"],
+  ["Mothers wring their hands.", "wring"], ["Rivers recede.", "recede"], ["Plants need water.", "need"], ["Rumours spread.", "spread"]];

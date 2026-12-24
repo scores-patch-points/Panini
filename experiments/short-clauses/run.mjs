@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// run.mjs questions | clauses | keep <out.json> : each sentence of sets.mjs through the one reading door (reader/reading.js readDocument), scored or recorded.
+// run.mjs questions | clauses | names | seen | keep <out.json> | against <kept.json> : each sentence of sets.mjs through the one reading door (reader/reading.js readDocument), scored or recorded.
 // Env as for a read (CLAUDE.md "A full read is handed"): PHAROS, PHAROS_HOME, KHORA_JANUS_HOME, KHORA_PRIORS_DIR, FOLD_UD_CODECS, HL_DOOR, the Wiktionary pack. Nothing is defaulted here.
 import fs from "node:fs"; import * as S from "./sets.mjs";
 const { readDocument } = await import("../../reader/reading.js");
@@ -12,5 +12,8 @@ const [set, out] = process.argv.slice(2);
 if (set === "keep") { const all = []; for (const q of S.keep) all.push(await parse(q)); fs.writeFileSync(out, JSON.stringify(all, null, 1)); console.log("recorded", all.length); }
 else if (set === "questions") { let ok = 0; for (const [q, pred, s] of S.questions) { const p = await parse(q), good = has(p, `ROOT-root->${pred}`) && subj(p, pred, s) && has(p, `be@${pred}:cop`); ok += good; console.log(good ? "ok  " : "BAD ", q, good ? "" : JSON.stringify(p.recs)); } console.log(`questions right ${ok} of ${S.questions.length}`); }
 else if (set === "clauses") { let ok = 0; for (const [q, v, s, sub] of S.clauses) { const p = await parse(q), good = has(p, `ROOT-root->${v}`) && subj(p, v, s) && has(p, `${v}/VERB`) && (!sub || (subj(p, sub[0], sub[1]) && has(p, `${sub[0]}/VERB`))); ok += good; console.log(good ? "ok  " : "BAD ", q, good ? "" : JSON.stringify(p.recs)); } console.log(`clauses right ${ok} of ${S.clauses.length}`); }
-else { console.error("run.mjs questions | clauses | keep <out.json>"); process.exit(2); }
+else if (set === "names") { let ok = 0, pn = 0; for (const [q, v, n] of S.names) { const p = await parse(q), good = subj(p, v, n); ok += good; pn += has(p, `${n}/PROPN`); console.log(good ? "ok  " : "BAD ", q, good ? "" : JSON.stringify(p.recs)); } console.log(`names: subject found ${ok} of ${S.names.length}; read as a name ${pn} of ${S.names.length}`); }
+else if (set === "seen") { for (const q of S.seen) { const p = await parse(q); console.log(q, "|", p.recs.map((r) => r.nodes.join(" ") + " || " + r.arcs.join(" ") + " || " + r.markers.join(" ")).join(" ## "), p.gaps.length ? "| gaps " + p.gaps.join(",") : ""); } }
+else if (set === "against") { const a = JSON.parse(fs.readFileSync(out, "utf8")); let same = 0; for (const p of a) { const now = await parse(p.q), show = (x) => x.recs.map((r) => r.nodes.join(" ") + " || " + r.arcs.join(" ")).join(" ## "); if (JSON.stringify(p.recs) === JSON.stringify(now.recs)) same++; else console.log("CHANGED", p.q, "\n   was", show(p), "\n   now", show(now)); } console.log(`keep: same ${same} of ${a.length}`); }
+else { console.error("run.mjs questions | clauses | names | seen | keep <out.json> | against <kept.json>"); process.exit(2); }
 process.exit(0);
