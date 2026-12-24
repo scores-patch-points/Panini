@@ -3,22 +3,29 @@
 // word the reader knows (one edit, at least four letters: "siad" -> "said"). The caller reads both and decides; this only nominates (rule 12: nearness nominates, the reader closes).
 // A TIE IS REFUSED, NEVER GUESSED: two candidates one edit away nominate nothing. TYPED GAPS: a word the list knows but the parser handles badly ("sez") is not offered; the dictionary is
 // handed in by whoever runs this (rule 15), and without it only nearness is used; nothing here knows what a sentence means, only what a word might have been.
+//
+// EVERY WORD IT MAY BE IS WEIGHED, AND KEPT (owner, 2026-12-24: "my mind iterates on it until I have a guess of what it is ... but I remember each of what I thought it was"). weigh(form, i) hands back the words an unmet one may
+// be, each with how far it is believed, `form: null` standing for "a word of its own" (organs/pieces.js; the dictionary's forms where it lists some). One believed past SURE is read; short of that the word is left as typed.
+// Either way all that were weighed stay in `tried`, for whoever settles later what was meant. DECLARED: SURE is typed in. Of 87 guesses past it on 400 words never learned from, 79 were the dictionary's word (2026-12-24, fresh).
 import { isNearMissSpelling } from "../adapters/text/surfaces.js";
+export const SURE = 0.9;
 /** tokens (surface forms) -> { forms, changes, forWhom, guess } or null. known(word) -> bool: the reader's own list. formOf(word) -> the word it is a form of, or null: the dictionary,
  *  handed in. near: the known words a typo may be one edit from, or null. forWhom: whose reading this is (required: nothing is assumed). */
-export async function secondReading(tokens, { known, formOf = null, near = null, forWhom, hops = 2 } = {}) {
+export async function secondReading(tokens, { known, formOf = null, near = null, forWhom, hops = 2, weigh = null } = {}) {
   if (typeof forWhom !== "string" || !forWhom.trim()) throw new Error("second-reading: refused: no for-whom (whose reading is this? none is assumed)");
   if (!known) return null;
-  const changes = [], forms = [];
+  const changes = [], forms = [], kept = []; // kept: words weighed and left as typed
   for (const form of tokens) {
-    const low = String(form).toLowerCase(); let to = null, why = null;
-    if (/^\p{L}[\p{L}'’-]*$/u.test(low) && !known(low)) { // regex-ok: is this token a word at all, not what it says
-      let w = low;
-      if (formOf) for (let i = 0; i < hops && w; i += 1) { const of_ = await formOf(w); if (!of_) break; to = of_; why = `the dictionary says “${w}” is a form of “${of_}”`; w = of_ === w ? null : of_; }
-      if (!to && near) { const close = [...near].filter((c) => c !== low && isNearMissSpelling(low, c));
+    const low = String(form).toLowerCase(); let to = null, why = null, tried = null;
+    if (/^['’]?\p{L}[\p{L}'’-]*$/u.test(low) && !known(low)) { // regex-ok: is this token a word at all, not what it says
+      tried = weigh ? await weigh(form, forms.length) : null; const best = tried?.[0]; let w = low;
+      if (best?.form && best.belief >= SURE) { to = best.form; why = best.listed ? `the dictionary lists “${low}” as a form of “${best.form}”` : `“${low}” taken apart is most likely “${best.form}”`; }
+      if (!weigh && formOf) for (let i = 0; i < hops && w; i += 1) { const of_ = await formOf(w); if (!of_) break; to = of_; why = `the dictionary says “${w}” is a form of “${of_}”`; w = of_ === w ? null : of_; }
+      if (!to && near && (!weigh || (tried && !tried.some((x) => x.listed)))) { // with a weigher, only a word it weighed and no dictionary lists: one it hands back nothing for is left alone
+        const close = [...near].filter((c) => c !== low && isNearMissSpelling(low, c));
         if (close.length === 1) { to = close[0]; why = `one edit from “${close[0]}”, a word the reader knows`; } } // two or more: a tie, refused
     }
-    if (to && !String(to).includes("[[")) { changes.push({ from: form, to, at: forms.length, why }); forms.push(to); } else forms.push(form); // regex-ok: dictionary markup, not language
+    if (to && !String(to).includes("[[")) { changes.push({ from: form, to, at: forms.length, why, ...(tried ? { tried } : {}) }); forms.push(to); } else { if (tried?.some((x) => x.form)) kept.push({ from: form, at: forms.length, tried }); forms.push(form); } // regex-ok: dictionary markup, not language
   }
-  return changes.length ? { forms, changes, forWhom, guess: true } : null;
+  return changes.length || kept.length ? { forms, changes, ...(kept.length ? { kept } : {}), forWhom, guess: true } : null;
 }
