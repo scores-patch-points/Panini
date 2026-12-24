@@ -94,7 +94,7 @@ export async function readyLexicon(lang = "en") {
   const d = await dictionary(); if (!d) return null;
   const had = new Map(), giver = giverOf(packPath());
   // the forms filed as a pronoun or determiner, read off this very pack once (scripts/build-closed-forms.mjs); null for any other pack: then every word is looked up
-  let closed = null; try { const t = JSON.parse(fs.readFileSync(path.join(HERE, "..", "..", "..", "tables", `closed-forms-${lang}.json`), "utf8")); if (t.pack === path.basename(packPath())) closed = new Set(t.forms); } catch { closed = null; }
+  let closed = null; try { const t = JSON.parse(fs.readFileSync(path.join(HERE, "..", "..", "..", "tables", `closed-forms-${lang}.json`), "utf8")); const pack = path.basename(packPath()); if ([t.pack, ...(t.also ?? [])].includes(pack)) closed = new Set(t.forms); } catch { closed = null; }
   return { giver, closed, get: (w) => { if (!had.has(w)) { let r = null; try { r = d.resolve(w, { learn: false }); } catch { r = null; } had.set(w, (r?.found ? r.entries ?? [] : []).filter((e) => e.c === lang).map((e) => ({ w: e.w, pos: e.p ?? null, senses: (e.s || []).map(senseOf) }))); } return had.get(w); } };
 }
 

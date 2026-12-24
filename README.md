@@ -32,8 +32,8 @@ Each table now also files how often every shared ending (`end`) and every ambigu
 ## A form met only one way is weighed too (2026-12-04, exploratory)
 The build now files every verbal form's counts (`wordN`), not only forms met two ways or more, so one sighting no longer outvotes the place. Only the **English and Finnish** tables are rebuilt; the other tables are unchanged and read exactly as before. Needs the matching Zenodotus change (`feature-place.js`, branch `past-verb-one-sighting`). Numbers in `REGISTER.md`.
 
-## Rule (owner, 2026-12-01): commercial-safe treebanks only
-A table is built into a release only from a treebank whose licence allows commercial use (CC0, CC BY, CC BY-SA). Non-commercial (NC), no-derivatives (ND) and unknown licences are never released: `release-featctx.mjs` withholds and names them, and a table built from one stays out of `tables/`.
+## Rule (owner, 2026-12-23): this is never sold, so non-commercial data may be used
+It replaces the rule of 2026-12-01 (commercial-safe treebanks only). A table may be released from a treebank under CC0, CC BY, CC BY-SA or CC BY-NC-SA. No-derivatives (ND), research-only and unknown licences are still never released. One table is never counted from both a CC BY-SA and a CC BY-NC-SA treebank: their terms cannot both be kept, so each stands in its own file and says its licence. `release-featctx.mjs` still withholds the non-commercial ones and names them; the feature tables in `tables/` today are the commercial-safe ones.
 
 ## Licence and attribution
 Every table here is counts derived from a UD treebank licensed **CC BY-SA** (3.0 or 4.0); the tables are therefore released under CC BY-SA 4.0, with attribution to the treebanks named in `MANIFEST.json` (`treebank`, `licence`, `licenceFrom`). A table whose treebank licence is non-commercial, no-derivatives, or unknown is withheld by `release-featctx.mjs` and named.
@@ -72,3 +72,5 @@ All take their checkouts and treebanks from the environment (see each file's hea
 - `reading/marker-translation.mjs --ud <UD docs> --unimorph <um-canonicalize> --wals <WALS cldf> --grambank <Grambank cldf>`: rebuilds it. The folders are handed in; there is no default.
 - `reading/marker-layers.mjs`, `reading/marker-crosswalk.mjs`, `reading/marker-candidates.mjs`: the three hand layers. A row may hold several live candidate placements, each with its evidence, and an axis they disagree on is `superposed` (narrows nothing, keeps the candidates). `hypercube/FALSIFY-PLACEMENTS.md` reads existing results against the placements; `hypercube/PRIOR-ART-MARKERS.md` is the prior art, from search summaries and not read in the papers. `reading/marker-typing.mjs`: types a figure as marked, inferred (carrier and rule recorded) or open; a mark beats an inference.
 - `hypercube/PROMPT-EMBEDDING-ABLATION.md`: a prompt for running, on a machine with the models and treebanks, the experiment that looks for each position's signature in embeddings. Not run.
+
+Our own code: PolyForm Noncommercial 1.0.0 ([LICENSE](LICENSE)). The tables keep the licences above.
