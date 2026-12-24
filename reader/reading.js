@@ -389,7 +389,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
         for (const { key, rec } of recs) {
           const mine = second.changes.filter((c) => at[c.at].key === key); if (!mine.length) continue;
           const r2 = again.eot?.[key];
-          rec.second = { guess: true, forWhom, by: "the reader's second reading", changes: mine, ...(r2 ? { text: r2.surface?.text ?? null, lines: r2.surface?.lines ?? [] } : { gap: "the second read has no sentence here" }) };
+          rec.second = { guess: true, forWhom, by: "the reader's second reading", changes: mine, ...(r2 ? { text: r2.surface?.text ?? null, lines: r2.surface?.lines ?? [], ...(r2.meaning ? { meaning: r2.meaning } : {}) } : { gap: "the second read has no sentence here" }) };
         }
         w.secondReading = { guess: true, forWhom, by: "the reader's second reading", changes: second.changes.length, sentences: recs.filter(({ rec }) => rec.second).length };
       }
