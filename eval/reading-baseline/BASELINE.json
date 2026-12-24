@@ -12,7 +12,7 @@
   "reader/priors-shipped/truecase-eng.json": "5c5ded4aaeae23222924a222cdda510233f547b17e9fb86db6fddf49ccfd4b7e",
   "reader/adapters/text/panini-roles.mjs": "216e1f081cf086adb78e891516ab7a085e160c5f89c44ff4440dd879058fcba1",
   "reader/priors-shipped/noun-class-en.json": "a356da32991fd1e745082d197629d103330baf45874363d51aedde0d25390c15",
-  "reader/reading.js": "0d6c0b42f0803d53780979b7b14d55a6fa77620ff212e9a9657341571399d683",
+  "reader/reading.js": "8188fe7159a2d1e4a06ea9f33b4bc72ea0be193d7dc3b643efa813adfefb6d85",
   "reader/kernel/universal-grammar.js": "bde9d8b0c2c8796a4df62d21bca29bd86bcae4056c0225aa854eac33af0c636b",
   "reader/kernel/cube.js": "6cd6d10254eb697382f498a17ac6a75bd470521192fc0f87435d036333c06480",
   "reader/kernel/eot-rich.js": "9f591d9088b808510c3527576dab0f6de3bcac43b20c5d3680eff2bbc59f438e",
