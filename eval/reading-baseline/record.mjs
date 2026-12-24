@@ -20,6 +20,7 @@ export const READING_FILES = [
   "reader/kernel/universal-grammar.js", // the table that places every UD mark on a cube cell; eot-rich.js reads it on every read (a placement change is a reading change)
   "reader/kernel/cube.js", // CELL_OF_GRAMMAR: the measured placements universal-grammar.js starts from
   "reader/kernel/eot-rich.js", // puts every row into EOT with its cube address
+  "reader/organs/pieces.js", // what a word never met may be, for the second reading
   "reader/organs/givers.js", // who gives a claim: the ladder written on every read (w.givers)
   "reader/organs/carry-givers.js",
   "reader/adapters/text/word-links.js", // whom a pointing word may point at, every candidate with its belief (w.wordLinks)
