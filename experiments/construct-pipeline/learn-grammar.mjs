@@ -1,0 +1,10 @@
+// node learn-grammar.mjs : order, pair and form tables measured on the library's own readings (600 training books), with the installed kernel's own measuring functions. The same reader wrote these rows, so the features match what the realizer is handed.
+import fs from 'node:fs';import zlib from 'node:zlib';import {book,splits} from './lib.mjs';import {measureOrder,measurePairs,normFeats} from './realize.mjs';
+const S=splits(),sents=[],count=new Map(),back=new Map();const t0=Date.now();
+const slim=f=>(f??'').split('|').filter(x=>/^(VerbForm|Tense|Degree|Number|Case|PronType|Poss)=/.test(x)).sort().join('|');
+for(const [p,f] of S.vocab){const B=book(f);for(let i=0;i<B.length;i++){const R=B[i],W=R.filter(r=>r.upos!=='PUNCT'&&String(r.deprel).split(':')[0]!=='punct');if(W.length<2)continue;
+  for(const r of W){if(r===W[0]||r.form==='_'||r.lemma==='_')continue; /* the first word of a sentence is left out: its capital is the sentence's, not the word's */ const inc=(M,k)=>{const m=M.get(k)??M.set(k,new Map()).get(k);m.set(r.form,(m.get(r.form)??0)+1)};inc(count,`${r.upos}|${r.lemma}|${normFeats(r.feats)}`);inc(back,`${r.upos}|${r.lemma}|${slim(r.feats)}`)}
+  if(i%4)continue;const re=new Map(W.map((r,j)=>[r.id,j+1]));sents.push({tokens:W.map(r=>({id:re.get(r.id),head:re.get(r.head)??0,deprel:String(r.deprel),upos:r.upos}))})}}
+const top=(M,min)=>{const o={};for(const [k,m] of M){let b=null,n=0,tot=0;for(const [f,c] of m){tot+=c;if(c>n){n=c;b=f}}if(tot>=min&&b!==k.split('|')[1])o[k]=b;else if(tot>=min)o[k]=b}return o};
+const G={recipe:'learn-grammar.mjs over splits.vocab (600 books), seed construct-1',order:measureOrder(sents),pairs:measurePairs(sents),forms:top(count,3),formsBack:top(back,5),sentences:sents.length};
+const buf=zlib.gzipSync(JSON.stringify(G));fs.writeFileSync('grammar-library.json.gz',buf);console.log('sentences for order',sents.length,'forms',Object.keys(G.forms).length,'back-off forms',Object.keys(G.formsBack).length,'pairs',Object.keys(G.pairs).length,(buf.length/1e6).toFixed(1)+' MB',((Date.now()-t0)/1000).toFixed(0)+' s')
