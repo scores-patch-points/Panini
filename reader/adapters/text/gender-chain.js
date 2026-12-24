@@ -37,7 +37,9 @@ export function genderPriorChain({ text, cast, corpusTable = null, giver = null,
 // The corpus table is built offline (scripts/build-corpus-gender.mjs) from already-ingested
 // material and stored as { table: { name: { class: count } }, language, provenance }; the Map is
 // rebuilt here so genderPriorFromCorpus keeps its Map shape.
-const loadCorpusTable = (stem) => { try { const j = JSON.parse(fs.readFileSync(path.join(REPO, "native", "adapters", "text", "name-gender", `corpus-${stem}.json`), "utf8")); return { table: new Map(Object.entries(j.table ?? {}).map(([n, c]) => [n, new Map(Object.entries(c))])), language: j.language, provenance: j.provenance }; } catch { return null; } };
+const once = (load) => { const had = new Map(); return (k) => { if (!had.has(k)) { const v = load(k); if (!v) return v; had.set(k, v); } return had.get(k); }; };   // a table that is there is read once a process; an absent one is looked for again
+const loadCorpusTable = once((stem) => { try { const j = JSON.parse(fs.readFileSync(path.join(REPO, "native", "adapters", "text", "name-gender", `corpus-${stem}.json`), "utf8")); return { table: new Map(Object.entries(j.table ?? {}).map(([n, c]) => [n, new Map(Object.entries(c))])), language: j.language, provenance: j.provenance }; } catch { return null; } });
+const nameTableOnce = once(() => loadNameGender());
 const loadWikidataSnapshot = () => { try { return snapshotGiverFrom(path.join(REPO, "identity", "givers", "wikidata-given-names-en.json")); } catch { return null; } };
 
 /**
@@ -51,7 +53,7 @@ export const genderPriorChainFor = (stem, { corrections = null } = {}) => {
   const corpusTable = loadCorpusTable(stem);
   const words = stem === "eng" ? wordsPriorFor(corrections) : null, wordsOk = !!words && !words.missing;       // the given-name prior: English given names (the dictionary and the Wikidata snapshot are English)
   const giver = stem === "eng" && !wordsOk ? loadWikidataSnapshot() : null;                                       // the old vote-giver only when the prior cannot load
-  const nameTable = stem === "eng" ? loadNameGender() : null;                                                      // name-gender/eng.json (absent until built)
+  const nameTable = stem === "eng" ? nameTableOnce("eng") : null;                                                      // name-gender/eng.json (absent until built)
   if (!corpusTable && !giver && !nameTable && !wordsOk) return null;
   const fn = ({ text, cast }) => genderPriorChain({ text, cast, corpusTable, giver, nameTable, words: wordsOk ? words : null, told: wordsOk && corrections?.size ? words : null });
   // every layer says whether it is there: a missing one is a typed gap, not a silent no-op
