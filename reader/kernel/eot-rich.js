@@ -229,22 +229,32 @@ export function measureOrder(sents) {
   // head has a typical distance on each, and averaging them together blurs
   // exactly the sibling order the linearizer needs.
   const stat = new Map();
+  const add = (kk, t) => { let e = stat.get(kk); if (!e) { e = { before: 0, n: 0, left: 0, right: 0 }; stat.set(kk, e); } e.n++; if (t.id < t.head) { e.before++; e.left += t.id - t.head; } else e.right += t.id - t.head; };
   for (const s of sents) {
+    const byId = new Map(s.tokens.map((t) => [t.id, t]));
     for (const t of s.tokens) {
       if (!t.head) continue;
-      const rel = String(t.deprel).split(":")[0];
-      for (const kk of [`${rel}|${t.upos}`, rel]) {
-        let e = stat.get(kk); if (!e) { e = { before: 0, n: 0, left: 0, right: 0 }; stat.set(kk, e); }
-        e.n++;
-        if (t.id < t.head) { e.before++; e.left += t.id - t.head; } else e.right += t.id - t.head;
-      }
+      const rel = String(t.deprel).split(":")[0], cls = `${rel}|${t.upos}`, word = `${cls}|${String(t.lemma).toLowerCase()}`;
+      add(cls, t); add(rel, t); add(word, t);
+      const hf = String(byId.get(t.head)?.feats ?? "_"); if (hf !== "_") for (const kv of hf.split("|")) { add(`${cls}@${kv}`, t); add(`${word}@${kv}`, t); }
     }
   }
-  const params = {};
-  for (const [k, e] of stat) {
-    const after = e.n - e.before;
-    params[k] = { before: e.before / e.n, meanLeft: e.before ? e.left / e.before : -1, meanRight: after ? e.right / after : 1, n: e.n };
-  }
+  // AN EXCEPTION TO ITS PARENT ENTRY is kept only where it goes the other way AND chance does not explain it. Three kinds, each tested against the entry it departs from as the
+  // null: a word against its class (French "vieille" before its noun where adjectives follow); a class under one feature of its head against the class (a pronoun object before a
+  // finite verb); a word under one feature of its head against the word, or the class if the word has no entry of its own ("pas" after a finite verb, before a participle).
+  // The line is set by the material, not typed in: over all the entries tested, fewer than one is expected to be there by chance.
+  const tail = (n, k, q) => { let p = 0, c = 1; for (let i = 0; i <= n; i++) { if (i >= k) p += c * q ** i * (1 - q) ** (n - i); c = c * (n - i) / (i + 1); } return p; }; // P(at least k of n | rate q)
+  const parentOf = (k) => { const at = k.indexOf("@"); if (at >= 0) return k.slice(0, at); return k.split("|").length > 2 ? k.slice(0, k.lastIndexOf("|")) : null; };
+  const tested = [...stat.keys()].filter((k) => parentOf(k) !== null && stat.get(k).n < 400).length || 1;
+  const params = {}, out = (e) => { const after = e.n - e.before; return { before: e.before / e.n, meanLeft: e.before ? e.left / e.before : -1, meanRight: after ? e.right / after : 1, n: e.n }; };
+  const departs = (e, c) => { const eb = e.before / e.n >= 0.5, cb = c.before / c.n >= 0.5; if (eb === cb) return false; const q = Math.min(1 - 1e-9, Math.max(1e-9, eb ? c.before / c.n : 1 - c.before / c.n)), kk = eb ? e.before : e.n - e.before;
+    return (e.n >= 400 ? kk / e.n > q : tail(e.n, kk, q) * tested < 1); }; // past 400 attestations the tail is beyond doubt and the product of powers underflows
+  for (const [k, e] of stat) if (parentOf(k) === null) params[k] = out(e);
+  for (const [k, e] of stat) { const par = parentOf(k); if (par === null || k.includes("@")) continue; const c = stat.get(par); if (c && departs(e, c)) params[k] = out(e); }
+  const isWord = (k) => k.slice(0, k.indexOf("@") < 0 ? k.length : k.indexOf("@")).split("|").length > 2;
+  for (const [k, e] of stat) { if (!k.includes("@") || isWord(k)) continue; const c = stat.get(parentOf(k)); if (c && departs(e, c)) params[k] = out(e); } // a class under a head feature, against the class
+  for (const [k, e] of stat) { if (!k.includes("@") || !isWord(k)) continue; const at = k.indexOf("@"), word = k.slice(0, at), cls = word.slice(0, word.lastIndexOf("|")), clsAt = `${cls}${k.slice(at)}`;
+    const c = params[clsAt] ? stat.get(clsAt) : params[word] ? stat.get(word) : stat.get(cls); if (c && departs(e, c)) params[k] = out(e); } // a word under a head feature, against what would otherwise answer for it
   return params;
 }
 
@@ -261,7 +271,12 @@ export function linearize(rows, params, { pairs = null } = {}) {
     if (!kids.has(r.head)) kids.set(r.head, []);
     kids.get(r.head).push(r);
   }
-  const p = (r) => params[`${String(r.deprel).split(":")[0]}|${r.upos}`] ?? params[String(r.deprel).split(":")[0]] ?? { before: 0.5, meanLeft: -1, meanRight: 1 };
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+  const p = (r) => {
+    const rel = String(r.deprel).split(":")[0], cls = `${rel}|${r.upos}`, word = `${cls}|${String(r.lemma ?? "").toLowerCase()}`, hf = String(byKey.get(r.head)?.feats ?? "").split("|").filter((x) => x && x !== "_");
+    for (const base of [word, cls]) { let best = null; for (const kv of hf) { const e = params[`${base}@${kv}`]; if (e && (!best || Math.abs(e.before - 0.5) > Math.abs(best.before - 0.5))) best = e; } if (best) return best; if (params[base] && base === word) return params[base]; }
+    return params[cls] ?? params[rel] ?? { before: 0.5, meanLeft: -1, meanRight: 1 };
+  };
   const seen = new Set();
   const place = (key) => {
     if (seen.has(key)) return [];
