@@ -1,0 +1,6 @@
+// node aan-left.mjs : the a/an faults that remain on the Part 1 sample after the fix, and why.
+import fs from 'node:fs';import {base} from './lib.mjs';import {draw} from './sample.mjs';import {construct,library} from './construct.mjs';import {load} from './check.mjs';
+const F=JSON.parse(fs.readFileSync('frozen.json')),T=load(F.dir,F.variant),G=library(),P=draw('part1','p1',200);let left=0,sameNext=0,otherNext=0,was=0,ex=[];
+for(const s of P){const z=construct(s.R,{G,T,F,fixForms:true,fixOrder:false}),key=z.rec.surface.keyOfId,W=s.R.filter(x=>x.upos!=='PUNCT'&&base(x)!=='punct'),words=z.order.map(k=>z.tok.get(k));
+ W.forEach((x,i)=>{if(x.upos!=='DET'||x.lemma.toLowerCase()!=='a')return;was++;const k=key[x.id],w=(z.tok.get(k)??'').toLowerCase();if(w===x.form.toLowerCase())return;left++;const at=z.order.indexOf(k),nx=words[at+1],wn=W[i+1]?.form;if((nx??'').toLowerCase()===(wn??'').toLowerCase())sameNext++;else otherNext++;if(ex.length<16)ex.push(`written "${x.form} ${wn}" -> realized "${w} ${nx}"`)})}
+console.log(`articles a/an ${was}; still differing from the written form ${left}: next word the same as written ${sameNext}, next word different (the order moved it) ${otherNext}`);console.log(ex.join('\n'))

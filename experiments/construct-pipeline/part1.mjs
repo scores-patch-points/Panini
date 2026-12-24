@@ -1,0 +1,31 @@
+// node part1.mjs : 600 sentences back through the installed realizer, the loss counted stage by stage.
+import fs from 'node:fs';import {rng,shuffle,book,fit,base,splits,CLOSED} from './lib.mjs';import {realize,textOf,line,kendallTau} from './realize.mjs';import {english} from './sample.mjs';
+const S=splits(),r=rng('part1'),want={fiction:200,accounts:200,'papers-law':200},got={fiction:0,accounts:0,'papers-law':0},sample=[];
+for(const pass of [4,12,40])for(const [p,f,z,k] of S.part1){if(got[k]>=want[k])continue;const B=book(f).filter(fit),pick=shuffle(B,rng('p1/'+p)).slice(0,pass);for(const R of pick){if(got[k]>=want[k])break;if(sample.some(s=>s.R===R||s.t===textOf(R)))continue;got[k]++;sample.push({p,k,R,t:textOf(R)})}}
+console.log('sample',JSON.stringify(got),'from',new Set(sample.map(s=>s.p)).size,'books');
+const ABS=new Set(['case','det','aux','cop','mark','cc','clf']);
+const C={n:0,exactText:0,exactWords:0,orderRight:0,formsRight:0,goldOrderExact:0,goldFormsExact:0,tau:0,dropped:0,added:0,hasInnerPunct:0,sentWith:{inflection:0,function:0,aan:0,capital:0,lemma:0},tok:{n:0,inflection:0,function:0,aan:0,capital:0,lemma:0,content:0,func:0}},byKind={},out=[],ex={inflection:[],function:[],aan:[]};
+for(const s of sample){const R=s.R,W=R.filter(x=>x.upos!=='PUNCT'&&base(x)!=='punct'),z=realize(R),gold=W.map(x=>z.keyOfId[x.id]),goldSet=new Set(gold),prod=z.order.filter(k=>goldSet.has(k));
+ const byKey=new Map(W.map(x=>[z.keyOfId[x.id],x]));C.n++;const K=byKind[s.k]??={n:0,exactWords:0,orderRight:0,formsRight:0,tau:0};K.n++;
+ C.dropped+=gold.filter(k=>!z.tok.has(k)).length;C.added+=z.order.length-prod.length;
+ const flags={inflection:0,function:0,aan:0,capital:0,lemma:0};
+ for(const k of gold){const x=byKey.get(k),w=z.tok.get(k)??'';C.tok.n++;const fn=ABS.has(base(x))||CLOSED.has(x.upos);fn?C.tok.func++:C.tok.content++;if(w===x.form)continue;if(w.toLowerCase()===x.form.toLowerCase()){if(k!==gold[0]){flags.capital++;C.tok.capital++}continue}
+  const aan=x.upos==='DET'&&x.lemma.toLowerCase()==='a';const what=aan?'aan':fn?'function':'inflection';flags[what]++;C.tok[what]++;if(ex[what].length<400)ex[what].push(`${x.form} -> ${w}  [${x.upos} ${x.lemma} ${x.feats}]`)}
+ for(const f in flags)if(flags[f])C.sentWith[f]++;
+ const low=a=>a.map(x=>x.toLowerCase()).join(' '),wr=gold.map(k=>byKey.get(k).form),mine=prod.map(k=>z.tok.get(k)),orderOk=prod.join(' ')===gold.join(' '),formsOk=gold.every(k=>(z.tok.get(k)??'').toLowerCase()===byKey.get(k).form.toLowerCase());
+ const tau=kendallTau(prod,gold);C.tau+=tau;K.tau+=tau;if(orderOk){C.orderRight++;K.orderRight++}if(formsOk){C.formsRight++;K.formsRight++}if(low(mine)===low(wr)){C.exactWords++;K.exactWords++}
+ if(formsOk)C.goldOrderExact++;if(orderOk)C.goldFormsExact++; // right order handed in: exact when forms are right; right forms handed in: exact when order is right
+ const inner=R.slice(0,-1).some(x=>x.upos==='PUNCT');if(inner)C.hasInnerPunct++;const final=R.at(-1).form,txt=line(mine,/^[.!?…]+$/.test(final)?final:'.');if(txt===s.t)C.exactText++;
+ out.push({k:s.k,p:s.p,written:s.t,realized:txt,orderOk,formsOk,inner,flags,english:english(R),exactText:txt===s.t,exactWords:low(mine)===low(wr),tau})}
+const pc=(a,b)=>(100*a/b).toFixed(1)+'%';
+console.log(`\nsentences ${C.n}\nexactly as written, marks and capitals too: ${C.exactText} (${pc(C.exactText,C.n)})\nsame words in the same order (marks and capitals aside): ${C.exactWords} (${pc(C.exactWords,C.n)})`);
+console.log(`order right: ${C.orderRight} (${pc(C.orderRight,C.n)}); mean order agreement (tau) ${(C.tau/C.n).toFixed(3)}\nevery form right: ${C.formsRight} (${pc(C.formsRight,C.n)})`);
+console.log(`if the order were handed in right: ${C.goldOrderExact} (${pc(C.goldOrderExact,C.n)}) come back; if the forms were handed in right: ${C.goldFormsExact} (${pc(C.goldFormsExact,C.n)})`);
+console.log(`words dropped ${C.dropped}, added ${C.added}; sentences with a mark inside (all lost): ${C.hasInnerPunct} (${pc(C.hasInnerPunct,C.n)})`);
+console.log(`words ${C.tok.n}: content ${C.tok.content}, function ${C.tok.func}\n wrong form, content word (inflection): ${C.tok.inflection} (${pc(C.tok.inflection,C.tok.content)} of content words), in ${C.sentWith.inflection} sentences\n wrong form, function word: ${C.tok.function} (${pc(C.tok.function,C.tok.func)} of function words), in ${C.sentWith.function} sentences\n a/an: ${C.tok.aan}, in ${C.sentWith.aan} sentences\n capital only, first word aside: ${C.tok.capital}, in ${C.sentWith.capital} sentences`);
+for(const [k,K] of Object.entries(byKind))console.log(` ${k.padEnd(11)} n ${K.n}  words back ${pc(K.exactWords,K.n)}  order right ${pc(K.orderRight,K.n)}  forms right ${pc(K.formsRight,K.n)}  tau ${(K.tau/K.n).toFixed(3)}`);
+const tally=a=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)??0)+1);return [...m].sort((a,b)=>b[1]-a[1]).slice(0,25).map(([x,n])=>`   ${n}  ${x}`).join('\n')};
+console.log('\nmost common function-word faults:\n'+tally(ex.function)+'\nmost common inflection faults:\n'+tally(ex.inflection)+'\na/an faults:\n'+tally(ex.aan));
+{const En=out.filter(o=>o.english),n=En.length,c=f=>En.filter(f).length;console.log(`\nENGLISH ONLY (learned test): ${n} of ${out.length}\n exactly as written ${pc(c(o=>o.exactText),n)}; same words in order ${pc(c(o=>o.exactWords),n)}; order right ${pc(c(o=>o.orderOk),n)}; every form right ${pc(c(o=>o.formsOk),n)}; tau ${(En.reduce((a,o)=>a+o.tau,0)/n).toFixed(3)}; a mark inside ${pc(c(o=>o.inner),n)}\n sentences with a wrong inflection ${pc(c(o=>o.flags.inflection),n)}, wrong function word ${pc(c(o=>o.flags.function),n)}, a/an ${pc(c(o=>o.flags.aan),n)}, capital ${pc(c(o=>o.flags.capital),n)}`);for(const k of ['fiction','accounts','papers-law']){const K=En.filter(o=>o.k===k);console.log(`  ${k.padEnd(11)} n ${K.length} words back ${pc(K.filter(o=>o.exactWords).length,K.length)} order right ${pc(K.filter(o=>o.orderOk).length,K.length)} forms right ${pc(K.filter(o=>o.formsOk).length,K.length)}`)}}
+fs.writeFileSync('part1-sample.json',JSON.stringify(out));
+const hand=shuffle(out.map((o,i)=>i),rng('hand1')).slice(0,60);fs.writeFileSync('part1-hand-ids.json',JSON.stringify(hand));fs.writeFileSync('part1-hand-blind.txt',hand.map((i,j)=>`${j+1}. ${out[i].realized}`).join('\n')+'\n');

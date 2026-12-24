@@ -1,0 +1,4 @@
+// The sentences of a book set and one seeded corruption of each kind, made once and shared by tuning and the final run.
+import fs from 'node:fs';import {rng,shuffle,book,fit,splits} from './lib.mjs';import {corrupt,KINDS} from './corrupt.mjs';
+export function vx(){const byKind=new Map();for(const [k,c] of JSON.parse(fs.readFileSync(new URL('./vocab-counts.json',import.meta.url).pathname))){const [u,w]=k.split('|');(byKind.get(u)??byKind.set(u,[]).get(u)).push([w,c])}return {byKind}}
+export function evalset(setName,per,seedName,filter=fit){const S=splits(),Vx=vx(),out=[];for(const [p,f] of S[setName]){const B=book(f).filter(filter),pick=shuffle(B,rng(seedName+'/'+p)).slice(0,per);pick.forEach((R,i)=>{const r=rng(seedName+'/'+p+'/'+i),bad={};for(const k of KINDS)bad[k]=corrupt(k,R,r,Vx);out.push({p,R,bad})})}return out}

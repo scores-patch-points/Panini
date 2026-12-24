@@ -1,0 +1,1 @@
+{"dir":"tables-train","variant":"B","S":{"pair":150,"mid":80,"side":150,"order":50},"frozenAt":"2026-12-24, after tune-output-4-train-tables.txt, before any held-out run","chosenOn":"development books only (100 books, 2,370 sentences): most corruptions refused with at least 96% of real sentences accepted"}
