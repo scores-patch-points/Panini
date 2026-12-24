@@ -173,7 +173,7 @@ export function identityOf(rows, f) {
   return out;
 }
 
-/** the two deeds that bound a life: what they are said of is a being. TYPED GAP: English lemmas */
+/** the two doings that bound a life: what they are said of is a being. TYPED GAP: English lemmas */
 export const LIFE = Object.freeze(["bear", "die"]);
 /** lifespanOf(rows, span) -> { born, died } | null: right after the anchor, “( DATE – DATE )”, read from the rows' own punctuation: the segment before the dash is the birth and the one after it the death (an en dash may sit inside one number token: “384–322”, with a unit after it: “BC”) */
 export function lifespanOf(rows, span) {
@@ -287,9 +287,9 @@ export function matchSentence(v, rows, title = "", { aliases = new Set(), collec
       const subjectIsAnchor = pred && (found.every((f) => f.span ? rows.some((k) => k.head === pred.id && k.deprel === "nsubj" && (f.span.some((s) => s.id === k.id) || under(rows, k, rows.find((z) => z.id === f.span.at(-1).id) ?? k))) : (f.isTitle && rows.some((k) => k.head === pred.id && k.deprel === "nsubj" && (k.upos === "PRON" || aliases.has(lem(k)))))));   // on a page named for the anchor, only “it” or the page's own word for its subject (“the novel”) stands for it: “the libretto” or “a musical adaptation” is another thing
       if (subjectIsAnchor && !isAnchorName(run)) { out.push({ answer: answerText(run), peers: peersOf(run), tier: "byline", why: `“${textOf(run)}” is credited as the maker in “${pred.form} by …”, said of the anchor, and the question's “${v.relation.lemma}” is a verb of making` }); continue; }
     }
-    // “suffered a stroke at Tsarskoye Selo and died”, “when he died, … a researcher at The University of Adelaide told …”: another verb that is said of someone stands between the deed and the place, so the line does not say the deed was done there
+    // “suffered a stroke at Tsarskoye Selo and died”, “when he died, … a researcher at The University of Adelaide told …”: another verb that is said of someone stands between the doing and the place, so the line does not say the doing was done there
     const between = v.admits === "place" && verb && (() => { const own = run.some((r) => verbAbove(rows, r) === verb), [a, b] = verb.id < run[0].id ? [verb.id, run[0].id] : [run.at(-1).id, verb.id]; if (own && verb.id > run[0].id) return false; return rows.some((r) => r.id > a && r.id < b && r.upos === "VERB" && (!own || featOf(r, "VerbForm") === "Fin")) || (!own && rows.some((r) => r.id === verbAbove(rows, run[0])?.id && r !== verb)); })();
-    if (between) { out.push({ answer: answerText(run), tier: "comention", why: "another verb stands between the deed and the place" }); continue; }
+    if (between) { out.push({ answer: answerText(run), tier: "comention", why: "another verb stands between the doing and the place" }); continue; }
     if (verb && role && present && holdsAnchorsUnder(verb) && (v.admits !== "place" || placed(run))) { out.push({ ...(v.admits === "place" && beside(run) ? { beside: beside(run) } : {}), _d: v.admits === "place" && inRow(run, verb) ? 1 : depthTo(run, verb), _row: inRow(run, verb), _in: holders(run), _pos: run[0].id, answer: answerText(run), peers: peersOf(run), tier: "role", why: `${run.map((r) => r.form).join(" ")} is the ${role} of “${lem(verb)}”, with every anchor in the sentence` }); continue; }
     const noun = nouns.find((n) => anchorHeads.some((h) => under(rows, h, n) && h !== n) || (found.some((f) => f.isTitle) && rows.some((c) => c.head === n.id && c.deprel === "nmod:poss" && (c.upos === "PRON" || aliases.has(lem(c))))));
     if (noun) {

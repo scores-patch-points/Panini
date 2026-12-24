@@ -34,7 +34,7 @@ export function askedClaim(question, rowsOf, eot) {
   const w = String(question).trim().split("?").join("").split(" ").filter(Boolean), cap = (x) => !!x && [...x][0] !== [...x][0].toLowerCase(); if (low(w[0]) !== "where" || w.length < 4) return { gap: "not a question that asks where something was done" };
   const a = low(w[2]) === "the" ? 3 : 2, end = w.findLastIndex((x, i) => i >= a && cap(x)); if (end < a || !cap(w[a])) return { gap: "the question names nobody and nothing by name" };
   const name = w.slice(a, end + 1); if (name.some((x) => x.endsWith("'s") || x.endsWith("’s"))) return { gap: "it asks about a thing named only through its owner" };
-  const tail = w.slice(end + 1); if (!tail.length) return { gap: "no deed is asked about" };
+  const tail = w.slice(end + 1); if (!tail.length) return { gap: "no doing is asked about" };
   const said = `${STAND_IN} ${low(w[1])} ${tail.join(" ")}.`, rows = rowsOf(said), c = eot(() => [{ sentence: said, rows, refOf: (r) => (r.form === STAND_IN ? ASKED : null) }]).clauses(said).find((x) => Object.values(x.roles).some((y) => y?.ref === ASKED));
   if (!c) return { gap: `no claim came out of “${said}”` };
   return { v: { pred: c.pred, hole: "where", slot: "adhikaraṇa", roles: { ...c.roles, adhikaraṇa: null } }, names: name };
@@ -71,7 +71,7 @@ export async function whereByClaim({ question, pages, rowsOf, eot, placeOf = asy
   for (const x of [...at.values()].sort((a, b) => b.hosts.size - a.hosts.size)) { const y = [...at.values()].find((o) => o !== x && at.has(x.key) && o.hosts.size <= x.hosts.size && o.ids.some((i) => x.ids.includes(i))); if (!y) continue;
     for (const h of y.hosts) x.hosts.add(h); for (const h of y.first) x.first.add(h); x.ev.push(...y.ev); x.also = [...(x.also ?? []), y.text]; at.delete(y.key);
     for (const [k, set] of [...holds]) { if (set.delete(y.key) && k !== x.key) set.add(x.key); if (k === y.key) { for (const z of set) if (z !== x.key) (holds.get(x.key) ?? holds.set(x.key, new Set()).get(x.key)).add(z); holds.delete(k); } } }
-  // WHAT ONE PAGE MAY SAY ALONE. A name no giver knows as a place, or a deed said only of a "he", stands when a second host says it too
+  // WHAT ONE PAGE MAY SAY ALONE. A name no giver knows as a place, or a doing said only of a "he", stands when a second host says it too
   const alone = (x) => x.hosts.size > 1 || (x.kind === "place" && x.ev.some((e) => e.named)), live = [...at.values()].filter((x) => x.kind !== "no" && alone(x)); if (!live.length) { const un = [...at.values()].filter((x) => x.kind === null && !placeAsked(x.text)); return { ...none(un.length ? "place_check_unavailable" : "not_borne_out", (un.length ? un : [...at.values()]).map((x) => x.text).join(" / ")), trail }; }
   const heldBy = (k, out = new Set()) => { for (const h of holds.get(k) ?? []) if (!out.has(h)) { out.add(h); heldBy(h, out); } return out; };
   const rank = [...live].sort((a, b) => b.hosts.size - a.hosts.size), top = rank[0], related = (x) => x === top || heldBy(x.key).has(top.key) || heldBy(top.key).has(x.key);
