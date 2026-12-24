@@ -18,3 +18,13 @@ test("a common noun with an auxiliary hanging from it was misread; a name was no
   assert.deepEqual(misread(table, rows), [2]); rows[2].upos = "PROPN"; assert.deepEqual(misread(table, rows), []);
 });
 test("the place key is the relation and the verbal relations beneath it, sorted", () => assert.equal(placeKey("root", ["obj", "nsubj", "punct", "nsubj"]), "root~nsubj,obj"));
+test("a word the dictionary holds as its own lemma is not read by the ending it shares: the lemma forms' count and the place decide; without the count, or met in the trees, it reads as before", () => {
+  const part = "Part||Pres||", fin = "Fin|Ind|Pres||", inf = "Inf||||";
+  const t = { verbal: table.verbal, form: {}, word: {}, seen: {}, wordN: {}, end: { "|VERB": { [part]: 200, [fin]: 400, [inf]: 700 }, "g|VERB": { [part]: 200, [inf]: 4 }, "ng|VERB": { [part]: 200, [inf]: 3 }, "ing|VERB": { [part]: 200, [inf]: 2 }, "sing|VERB": { [part]: 90 } }, lemmaForm: { VERB: { [inf]: 700, [fin]: 250, [part]: 1 } }, place: { "VERB|root~nsubj": { [fin]: 80, [part]: 1 }, "VERB|xcomp~mark": { [inf]: 90, [fin]: 1 } } };
+  const birds = () => [row(1, "Birds", "NOUN", 2, "nsubj"), row(2, "sing", "VERB", 0, "root")];
+  assert.match(applyPlace(t, birds())[1].feats, /VerbForm=Part/);                                 // nobody says it is a lemma: the ending, as before
+  assert.match(applyPlace(t, birds(), new Set([1]))[1].feats, /VerbForm=Fin/);                    // its own lemma, with a subject: finite
+  assert.match(applyPlace(t, [row(1, "to", "PART", 2, "mark"), row(2, "sing", "VERB", 0, "xcomp")], new Set([1]))[1].feats, /VerbForm=Inf/);   // the same word after "to": the place still chooses
+  const { lemmaForm, ...old } = t; assert.match(applyPlace(old, birds(), new Set([1]))[1].feats, /VerbForm=Part/);   // a table without the count
+  assert.match(applyPlace({ ...t, seen: { "sing|VERB": 1 }, wordN: { "sing|VERB": { [part]: 1 } } }, birds(), new Set([1]))[1].feats, /VerbForm=Part/);   // met in the trees: its own count and ending, as before
+});

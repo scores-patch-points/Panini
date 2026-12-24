@@ -1,0 +1,839 @@
+[
+ {
+  "q": "The cat sat on the mat.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "cat/NOUN",
+     "sat/VERB",
+     "mat/NOUN"
+    ],
+    "arcs": [
+     "sat-nsubj(kartṛ)->cat",
+     "ROOT-root->sat",
+     "sat-obl(adhikaraṇa)->mat"
+    ],
+    "markers": [
+     "the@cat:det",
+     "on@mat:case",
+     "the@mat:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Socrates is a man.",
+  "gaps": [
+   "language_not_as_read"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Socrates/PROPN",
+     "man/NOUN"
+    ],
+    "arcs": [
+     "man-nsubj(kartṛ)->Socrates",
+     "ROOT-root->man"
+    ],
+    "markers": [
+     "be@man:cop",
+     "a@man:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "All men are mortal.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "men/NOUN",
+     "mortal/ADJ"
+    ],
+    "arcs": [
+     "mortal-nsubj(kartṛ)->men",
+     "ROOT-root->mortal"
+    ],
+    "markers": [
+     "all@men:det",
+     "be@mortal:cop"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "The ground is wet.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "ground/NOUN",
+     "wet/ADJ"
+    ],
+    "arcs": [
+     "wet-nsubj(kartṛ)->ground",
+     "ROOT-root->wet"
+    ],
+    "markers": [
+     "the@ground:det",
+     "be@wet:cop"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "If it rains, the ground is wet.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "it/PRON",
+     "rains/VERB",
+     "ground/NOUN",
+     "wet/ADJ"
+    ],
+    "arcs": [
+     "rains-nsubj(kartṛ)->it",
+     "wet-advcl(hetu)->rains",
+     "wet-nsubj(kartṛ)->ground",
+     "ROOT-root->wet"
+    ],
+    "markers": [
+     "if@rains:mark",
+     "the@ground:det",
+     "be@wet:cop"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Is Socrates mortal?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Socrates/PROPN",
+     "mortal/ADJ"
+    ],
+    "arcs": [
+     "mortal-nsubj(kartṛ)->Socrates",
+     "ROOT-root->mortal"
+    ],
+    "markers": [
+     "be@mortal:cop"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Is the door open?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "door/NOUN",
+     "open/ADJ"
+    ],
+    "arcs": [
+     "open-nsubj(kartṛ)->door",
+     "ROOT-root->open"
+    ],
+    "markers": [
+     "be@open:cop",
+     "the@door:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Mary gave the book to John.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Mary/PROPN",
+     "gave/VERB",
+     "book/NOUN",
+     "John/PROPN"
+    ],
+    "arcs": [
+     "gave-nsubj(kartṛ)->Mary",
+     "ROOT-root->gave",
+     "gave-obj(karman)->book",
+     "gave-obl(sampradāna)->John"
+    ],
+    "markers": [
+     "the@book:det",
+     "to@John:case"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "The dog chased the cat.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "dog/NOUN",
+     "chased/VERB",
+     "cat/NOUN"
+    ],
+    "arcs": [
+     "chased-nsubj(kartṛ)->dog",
+     "ROOT-root->chased",
+     "chased-obj(karman)->cat"
+    ],
+    "markers": [
+     "the@dog:det",
+     "the@cat:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "John loves Mary.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "John/PROPN",
+     "loves/VERB",
+     "Mary/PROPN"
+    ],
+    "arcs": [
+     "loves-nsubj(kartṛ)->John",
+     "ROOT-root->loves",
+     "loves-obj(karman)->Mary"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "She opened the window.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "She/PRON",
+     "opened/VERB",
+     "window/NOUN"
+    ],
+    "arcs": [
+     "opened-nsubj(kartṛ)->She",
+     "ROOT-root->opened",
+     "opened-obj(karman)->window"
+    ],
+    "markers": [
+     "the@window:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "The farmer sold the horse.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "farmer/NOUN",
+     "sold/VERB",
+     "horse/NOUN"
+    ],
+    "arcs": [
+     "sold-nsubj(kartṛ)->farmer",
+     "ROOT-root->sold",
+     "sold-obj(karman)->horse"
+    ],
+    "markers": [
+     "the@farmer:det",
+     "the@horse:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Tom runs.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Tom/PROPN",
+     "runs/VERB"
+    ],
+    "arcs": [
+     "runs-nsubj(kartṛ)->Tom",
+     "ROOT-root->runs"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "Birds fly.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Birds/NOUN",
+     "fly/VERB"
+    ],
+    "arcs": [
+     "fly-nsubj(kartṛ)->Birds",
+     "ROOT-root->fly"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "The old man walked slowly to the river.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "old/ADJ",
+     "man/NOUN",
+     "walked/VERB",
+     "slowly/ADV",
+     "river/NOUN"
+    ],
+    "arcs": [
+     "man-amod->old",
+     "walked-nsubj(kartṛ)->man",
+     "ROOT-root->walked",
+     "walked-advmod->slowly",
+     "walked-obl(sampradāna)->river"
+    ],
+    "markers": [
+     "the@man:det",
+     "to@river:case",
+     "the@river:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Anna works at Acme.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Anna/PROPN",
+     "works/VERB",
+     "Acme/PROPN"
+    ],
+    "arcs": [
+     "works-nsubj(kartṛ)->Anna",
+     "ROOT-root->works",
+     "works-obl(adhikaraṇa)->Acme"
+    ],
+    "markers": [
+     "at@Acme:case"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "The king did not come.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "king/NOUN",
+     "not/PART",
+     "come/VERB"
+    ],
+    "arcs": [
+     "come-nsubj(kartṛ)->king",
+     "come-advmod->not",
+     "ROOT-root->come"
+    ],
+    "markers": [
+     "the@king:det",
+     "do@come:aux"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Every square is a polygon.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "square/NOUN",
+     "polygon/NOUN"
+    ],
+    "arcs": [
+     "polygon-nsubj(kartṛ)->square",
+     "ROOT-root->polygon"
+    ],
+    "markers": [
+     "every@square:det",
+     "be@polygon:cop",
+     "a@polygon:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Some animals are black.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "animals/NOUN",
+     "black/ADJ"
+    ],
+    "arcs": [
+     "black-nsubj(kartṛ)->animals",
+     "ROOT-root->black"
+    ],
+    "markers": [
+     "some@animals:det",
+     "be@black:cop"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "No bird is a fish.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "bird/NOUN",
+     "fish/NOUN"
+    ],
+    "arcs": [
+     "fish-nsubj(kartṛ)->bird",
+     "ROOT-root->fish"
+    ],
+    "markers": [
+     "no@bird:det",
+     "be@fish:cop",
+     "a@fish:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "The price of oil rose sharply last week.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "price/NOUN",
+     "oil/NOUN",
+     "rose/NOUN",
+     "sharply/ADV",
+     "last/ADJ",
+     "week/NOUN"
+    ],
+    "arcs": [
+     "week-nsubj(kartṛ)->price",
+     "rose-compound->oil",
+     "price-nmod(karman)->rose",
+     "week-advmod->sharply",
+     "week-amod->last",
+     "ROOT-root->week"
+    ],
+    "markers": [
+     "the@price:det",
+     "of@rose:case"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "He said that the bridge was closed.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "He/PRON",
+     "said/VERB",
+     "bridge/NOUN",
+     "closed/VERB"
+    ],
+    "arcs": [
+     "said-nsubj(kartṛ)->He",
+     "ROOT-root->said",
+     "closed-nsubj:pass(karman)->bridge",
+     "said-ccomp(karman)->closed"
+    ],
+    "markers": [
+     "that@closed:mark",
+     "the@bridge:det",
+     "be@closed:aux:pass"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "The children are playing in the garden.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "children/NOUN",
+     "playing/VERB",
+     "garden/NOUN"
+    ],
+    "arcs": [
+     "playing-nsubj(kartṛ)->children",
+     "ROOT-root->playing",
+     "playing-obl(adhikaraṇa)->garden"
+    ],
+    "markers": [
+     "the@children:det",
+     "be@playing:aux",
+     "in@garden:case",
+     "the@garden:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Water boils at 100 degrees.",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Water/NOUN",
+     "boils/NOUN",
+     "100/NUM",
+     "degrees/NOUN"
+    ],
+    "arcs": [
+     "boils-compound->Water",
+     "ROOT-root->boils",
+     "degrees-nummod->100",
+     "boils-nmod(adhikaraṇa)->degrees"
+    ],
+    "markers": [
+     "at@degrees:case"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Apple stock.",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Apple/PROPN",
+     "stock/NOUN"
+    ],
+    "arcs": [
+     "stock-compound->Apple",
+     "ROOT-root->stock"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "Enron employees.",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Enron/PROPN",
+     "employees/NOUN"
+    ],
+    "arcs": [
+     "employees-compound->Enron",
+     "ROOT-root->employees"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "Kind regards.",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Kind/ADJ",
+     "regards/NOUN"
+    ],
+    "arcs": [
+     "regards-amod->Kind",
+     "ROOT-root->regards"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "Great service!",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Great/ADJ",
+     "service/NOUN"
+    ],
+    "arcs": [
+     "service-amod->Great",
+     "ROOT-root->service"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "Stone walls.",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Stone/PROPN",
+     "walls/NOUN"
+    ],
+    "arcs": [
+     "walls-compound->Stone",
+     "ROOT-root->walls"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "Summer nights.",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Summer/NOUN",
+     "nights/NOUN"
+    ],
+    "arcs": [
+     "nights-compound->Summer",
+     "ROOT-root->nights"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "The city council.",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "city/NOUN",
+     "council/NOUN"
+    ],
+    "arcs": [
+     "council-compound->city",
+     "ROOT-root->council"
+    ],
+    "markers": [
+     "the@council:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Tax returns.",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Tax/NOUN",
+     "returns/NOUN"
+    ],
+    "arcs": [
+     "returns-compound->Tax",
+     "ROOT-root->returns"
+    ],
+    "markers": []
+   }
+  ]
+ },
+ {
+  "q": "Does Tweety fly?",
+  "gaps": [
+   "no_karaka_in_records"
+  ],
+  "recs": [
+   {
+    "nodes": [
+     "Tweety/ADJ",
+     "fly/VERB"
+    ],
+    "arcs": [
+     "fly-compound->Tweety",
+     "ROOT-root->fly"
+    ],
+    "markers": [
+     "do@fly:aux"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Did the king come?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "king/NOUN",
+     "come/VERB"
+    ],
+    "arcs": [
+     "come-nsubj(kartṛ)->king",
+     "ROOT-root->come"
+    ],
+    "markers": [
+     "do@come:aux",
+     "the@king:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Who wrote the letter?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Who/PRON",
+     "wrote/VERB",
+     "letter/NOUN"
+    ],
+    "arcs": [
+     "wrote-nsubj(kartṛ)->Who",
+     "ROOT-root->wrote",
+     "wrote-obj(karman)->letter"
+    ],
+    "markers": [
+     "the@letter:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Where is the station?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "Where/ADV",
+     "station/NOUN"
+    ],
+    "arcs": [
+     "ROOT-root->Where",
+     "Where-nsubj(kartṛ)->station"
+    ],
+    "markers": [
+     "be@station:cop",
+     "the@station:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Is it raining?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "it/PRON",
+     "raining/VERB"
+    ],
+    "arcs": [
+     "raining-nsubj(kartṛ)->it",
+     "ROOT-root->raining"
+    ],
+    "markers": [
+     "be@raining:cop"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Are you happy?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "you/PRON",
+     "happy/ADJ"
+    ],
+    "arcs": [
+     "happy-nsubj(kartṛ)->you",
+     "ROOT-root->happy"
+    ],
+    "markers": [
+     "be@happy:cop"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Was he a doctor?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "he/PRON",
+     "doctor/NOUN"
+    ],
+    "arcs": [
+     "doctor-nsubj(kartṛ)->he",
+     "ROOT-root->doctor"
+    ],
+    "markers": [
+     "be@doctor:cop",
+     "a@doctor:det"
+    ]
+   }
+  ]
+ },
+ {
+  "q": "Is this the end?",
+  "gaps": [],
+  "recs": [
+   {
+    "nodes": [
+     "this/PRON",
+     "end/NOUN"
+    ],
+    "arcs": [
+     "end-nsubj(kartṛ)->this",
+     "ROOT-root->end"
+    ],
+    "markers": [
+     "be@end:cop",
+     "the@end:det"
+    ]
+   }
+  ]
+ }
+]
