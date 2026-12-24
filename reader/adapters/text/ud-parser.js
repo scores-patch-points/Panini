@@ -508,8 +508,10 @@ function beamSentence(parser, M, d, F, size) {
   return { ok: n, n };
 }
 
-export function train(sents, { iterations = 10, seed = "ud", folds = 4, explore = 0.9, lex = null, lexSource = null, clusters = null, clustersSource = null, tagIterations = 10, beam = 1, log = () => {} } = {}) {
+export function train(sents, { iterations = 10, seed = "ud", folds = 4, explore = 0.9, lex = null, lexSource = null, clusters = null, clustersSource = null, tagIterations = 10, beam = 1, subtypes = false, log = () => {} } = {}) {
   const rand = seeded(seed);
+  // subtypes: learn each relation with its subtype (nsubj:pass, aux:pass, nmod:poss, acl:relcl), as the codecs learned before 97216ac did and the reader's passive and possessive readings need. Left off, a relation is learned by its plain name, as since then.
+  const rel = subtypes ? (d) => d : (d) => d.split(":")[0];
   // the lemma lexicon from english-parser.js's builder (one pass); the tagger is this file's, with the received lexicon as a feature;
   // the parser's training tags come from k-fold taggers that never saw the sentence
   const base = trainTaggerAndLexicon(sents, { iterations: 1, seed: `${seed}#lexicon`, log: () => {} });
@@ -520,9 +522,9 @@ export function train(sents, { iterations = 10, seed = "ud", folds = 4, explore 
     sents.forEach((s, i) => { if (i % folds === f) predicted[i] = tagWith(tg, s.tokens.map((t) => t.form), lex, clusters); });
     log(`jackknife fold ${f + 1}/${folds}`);
   }
-  const labels = [...new Set(sents.flatMap((s) => s.tokens.map((t) => t.deprel.split(":")[0])))].sort();
+  const labels = [...new Set(sents.flatMap((s) => s.tokens.map((t) => rel(t.deprel))))].sort();
   const M = moveSet(labels), parser = new Perceptron(M.names);
-  const data = sents.map((s, i) => ({ W: ["ROOT", ...s.tokens.map((t) => norm(t.form))], T: ["ROOT", ...predicted[i]], F: ["_", ...s.tokens.map((t, k) => lemmaAndFeats(base.lexicon, t.form, predicted[i][k]).feats)], Lm: ["ROOT", ...s.tokens.map((t) => norm(t.lemma))], gh: [-1, ...s.tokens.map((t) => t.head)], gl: ["_", ...s.tokens.map((t) => t.deprel.split(":")[0])], C: clusters ? ["ROOT", ...s.tokens.map((t) => clusters.get(norm(t.form)) ?? null)] : null }));
+  const data = sents.map((s, i) => ({ W: ["ROOT", ...s.tokens.map((t) => norm(t.form))], T: ["ROOT", ...predicted[i]], F: ["_", ...s.tokens.map((t, k) => lemmaAndFeats(base.lexicon, t.form, predicted[i][k]).feats)], Lm: ["ROOT", ...s.tokens.map((t) => norm(t.lemma))], gh: [-1, ...s.tokens.map((t) => t.head)], gl: ["_", ...s.tokens.map((t) => rel(t.deprel))], C: clusters ? ["ROOT", ...s.tokens.map((t) => clusters.get(norm(t.form)) ?? null)] : null }));
   for (let it = 0; it < iterations; it++) {
     let ok = 0, n = 0;
     for (const d of shuffle(data, rand)) {
@@ -545,7 +547,7 @@ export function train(sents, { iterations = 10, seed = "ud", folds = 4, explore 
     log(`iteration ${it + 1}/${iterations}: zero-cost moves ${(100 * ok / n).toFixed(2)}%`);
   }
   parser.average();
-  return { schema: UD_PARSER_SCHEMA, meta: { trainedOn: sents.length, iterations, seed, folds, explore, beam, labels: labels.length, lexicon: lexSource, clusters: clustersSource }, labels, tagger: taggerAll.toJSON(), parser: parser.toJSON(), lexicon: base.lexicon };
+  return { schema: UD_PARSER_SCHEMA, meta: { trainedOn: sents.length, iterations, seed, folds, explore, beam, subtypes, labels: labels.length, lexicon: lexSource, clusters: clustersSource }, labels, tagger: taggerAll.toJSON(), parser: parser.toJSON(), lexicon: base.lexicon };
 }
 
 /** loadModel(json, { lex }) — `lex` is the same received lexicon the model was trained with (json.meta.lexicon names it), or none */
