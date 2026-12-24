@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// name-behaviour.mjs (A MISS, see RESULT.md; runs only with name-behaviour.patch applied to the reader): learns ONE more weight of a language's line in tables/word-sorts.json (weights[7], reader/adapters/text/word-sorts.js nameShare): how much the dictionary's push
+// counts where the word behaves as a name. The seven weights the line already has are left as they are. Learned on half of 700 dev sentences, scored on the other half, then swapped; a sham arm deals the dictionary among words.
+//   node experiments/short-clauses/name-behaviour.mjs <stem> <treebank folder> [--write]        Env as for a read (HL_DOOR, FOLD_UD_CODECS).
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), [stem, dir, flag] = process.argv.slice(2), PR = process.env.FOLD_UD_CODECS;
+if (!stem || !dir || !PR) { console.error("REFUSED: build-name-behaviour.mjs <stem> <treebank folder> [--write], with FOLD_UD_CODECS set; nothing was measured"); process.exit(2); }
+const P = await import("../../reader/adapters/text/ud-parser.js"), S = await import("../../reader/adapters/text/word-sorts.js"), { lexiconFor } = await import("../../reader/reading.js");
+const file = (s) => fs.readdirSync(dir).filter((x) => x.endsWith(`-ud-${s}.conllu`)).map((x) => path.join(dir, x))[0];
+const read = (f, n) => { let doc = 0; return fs.readFileSync(f, "utf8").split(/\n\n+/).map((b) => { if (/^# newdoc/m.test(b)) doc++; const s = b.split("\n").filter((l) => /^\d+\t/.test(l)).map((l) => { const c = l.split("\t"); return { f: c[1], u: c[3], h: +c[6], r: c[7].split(":")[0] }; }); s.doc = doc; return s; }).filter((s) => s.length > 1).slice(0, n); };   // regex-ok: CoNLL-U
+const tablePath = path.join(ROOT, "tables/word-sorts.json"), table = JSON.parse(fs.readFileSync(tablePath, "utf8")), T = table.languages[stem]; if (!T) { console.error(`REFUSED: no line for ${stem} in tables/word-sorts.json: build it first (scripts/build-word-sorts.mjs)`); process.exit(2); }
+const dv = read(file("dev") ?? file("test"), 700), docs = new Set(dv.map((s) => s.doc)).size >= 20, lx = path.join(PR, `unimorph-${stem}-pos.json.gz`);
+const M = await P.loadModelFile(path.join(PR, fs.readdirSync(PR).find((x) => x.startsWith(`ud-parser-${stem}-`))), fs.existsSync(lx) ? { lexFile: lx } : {}), CL = M.tagger.classes, N = CL.indexOf("PROPN"), low = (w) => w.toLowerCase(), word = (w) => /\p{L}/u.test(w);   // regex-ok: has a letter
+const types = [...new Set(dv.flatMap((s) => s.map((t) => low(t.f))))].filter(word), lex = lexiconFor(stem); for (let i = 0; i < types.length; i += 200) await lex.want(types.slice(i, i + 200).flatMap(S.casings)); const sortsOf = S.sortsFrom(lex);
+const F = dv.map((s) => s.map((t) => t.f)), first = F.map((f) => P.tagWithMargins(M.tagger, f, M.lex, M.clusters)), W7 = T.weights.slice(0, 7);
+let x = 3; const rnd = () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296, deal = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const dealt = new Map(deal(types).map((w, i) => [types[i], w])), groups = new Map(); dv.forEach((s, a) => { const k = docs ? s.doc : a; (groups.get(k) ?? groups.set(k, []).get(k)).push(a); });
+const see = (sorts) => { const E = []; for (const g of groups.values()) { const w = S.witnessesOf(M, g.map((a) => F[a]), { T, sortsOf: sorts, first: g.map((a) => first[a]) }); for (const a of g) E[a] = w(F[a]); } return E; };
+const soft = (s) => { const m = Math.max(...s), e = s.map((v) => Math.exp(v - m)), t = e.reduce((a, b) => a + b, 0); return e.map((v) => v / t); };
+// one weight, the others held: each word's sums as the line already weighs them (base), and the dictionary's push times the word's share as a name (v). The likelihood is concave in the one weight: Newton's steps.
+function fit(E, idx) {
+  const ex = []; for (const a of idx) F[a].forEach((_, i) => { const g = CL.indexOf(dv[a][i].u), e = E[a][i]; if (g < 0 || !e) return; const own = first[a].scores[i], p = S.nameShare(own, N, W7[0]); ex.push([CL.map((_, c) => W7[0] * own[c] + e.reduce((t, v, j) => t + W7[j + 1] * v[c], 0)), e[0].map((v) => v * p), g]); });
+  let w = 0; for (let it = 0; it < 50; it++) { let g1 = 0, g2 = 0; for (const [b, v, y] of ex) { const p = soft(b.map((s, c) => s + w * v[c])); let m = 0, m2 = 0; for (let c = 0; c < CL.length; c++) { m += p[c] * v[c]; m2 += p[c] * v[c] * v[c]; } g1 += v[y] - m; g2 += m2 - m * m; } const step = g1 / (g2 + 1e-9); w += step; if (Math.abs(step) < 1e-6) break; }
+  return w;
+}
+const score = (rows, s) => [rows.reduce((a, r, i) => a + (s[i].u !== "PUNCT" && r.head === s[i].h && r.deprel.split(":")[0] === s[i].r), 0), rows.reduce((a, r, i) => a + (s[i].u !== "PUNCT" && r.upos === s[i].u), 0), rows.reduce((a, r, i) => a + (s[i].u === "PROPN" && r.upos === "PROPN"), 0)];
+const ix = dv.map((_, i) => i), half = Math.floor(dv.length / 2), A = ix.filter((i) => i < half), B = ix.filter((i) => i >= half), real = see(sortsOf), arms = [["weighed", real], ["sham", see((w) => sortsOf(dealt.get(w) ?? w))]], R = { now: [], weighed: [], sham: [] }, Ws = { weighed: [], sham: [] };
+dv.forEach((s, a) => (R.now[a] = score(P.analyse(M, F[a], S.weighedTags(M, F[a], real[a], W7).tags), s)));
+for (const [learn, test] of [[A, B], [B, A]]) for (const [k, E] of arms) { const w = fit(E, learn); Ws[k].push(w); for (const a of test) R[k][a] = score(P.analyse(M, F[a], S.weighedTags(M, F[a], real[a], [...W7, w]).tags), dv[a]); }   // the sham's weight is scored over the real dictionary: a weight that shuffled words can teach is no finding
+const n = dv.flat().filter((t) => t.u !== "PUNCT").length, names = dv.flat().filter((t) => t.u === "PROPN").length, sum = (k, j) => R[k].reduce((a, v) => a + v[j], 0), cmp = (k, j) => { const d = R[k].map((v, i) => v[j] - R.now[i][j]), s = d.reduce((a, b) => a + b, 0); return [s, +(s / Math.sqrt(d.reduce((a, b) => a + b * b, 0) || 1)).toFixed(2)]; };
+const w = +((Ws.weighed[0] + Ws.weighed[1]) / 2).toFixed(4), out = { stem, from: path.basename(dir), sentences: dv.length, words: n, names, weight: w, halves: Ws.weighed.map((v) => +v.toFixed(3)), shamHalves: Ws.sham.map((v) => +v.toFixed(3)), links: { now: sum("now", 0), weighed: sum("weighed", 0), sham: sum("sham", 0), z: cmp("weighed", 0)[1], shamZ: cmp("sham", 0)[1] }, sorts: { now: sum("now", 1), weighed: sum("weighed", 1), sham: sum("sham", 1), z: cmp("weighed", 1)[1], shamZ: cmp("sham", 1)[1] }, namesRight: { now: sum("now", 2), weighed: sum("weighed", 2), sham: sum("sham", 2), z: cmp("weighed", 2)[1] } };
+console.log(JSON.stringify(out));
+if (flag === "--write") { T.weights = [...W7, w]; fs.writeFileSync(tablePath, JSON.stringify(table) + "\n"); console.log("written: weights[7] of", stem); }
+process.exit(0);

@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
-import { witnessesOf, weighedTags, sortsFrom, sortsReader, casings, CELLS } from "../adapters/text/word-sorts.js"; import * as mod from "../adapters/text/word-sorts.js"; import { cellOf } from "../kernel/cube.js";
+import { witnessesOf, weighedTags, sortsFrom, sortsReader, casings, ownLemmas, CELLS } from "../adapters/text/word-sorts.js"; import * as mod from "../adapters/text/word-sorts.js"; import { cellOf } from "../kernel/cube.js";
 // a tagger that knows no word: every word leans a little to PRON, as the real one did for a name it had never met
 const CL = ["NOUN", "PRON", "PROPN"], tagger = { classes: CL, n: 3, scores: () => [0, 10, 0] }, model = { tagger, lex: null, clusters: null, lexicon: { form: { "that|PRON": "", "that|SCONJ": "", "dog|NOUN": "" } } };
 const T = { prior: { NOUN: .5, PRON: .1, PROPN: .4 }, sorts: { name: { NOUN: .02, PRON: .001, PROPN: .979 }, pron: { NOUN: .01, PRON: .98, PROPN: .01 } }, weights: [.13, .4, .1, 0, 0, -.4, 0] };
@@ -18,3 +18,8 @@ test("the dictionary is asked for every casing; a language with no table, or no 
 });
 test("the table holds only trees whose licence allows release", () => { const t = JSON.parse(readFileSync(new URL("../../tables/word-sorts.json", import.meta.url), "utf8")); for (const [l, x] of Object.entries(t.languages)) { assert.match(x.licence, /^CC BY(-SA)? \d/, l); assert.ok(!["hun", "heb", "ita"].includes(l)); } });
 test("every function stands in the cube", () => { assert.deepEqual(Object.keys(CELLS).sort(), Object.keys(mod).filter((k) => typeof mod[k] === "function").sort()); for (const at of Object.values(CELLS)) assert.equal(cellOf(...at.split("·")).gap, undefined, at); });
+test("a word is its own lemma when the dictionary enters it as a lemma of the sort it is read as, and as no inflected form of that sort", () => {
+  const TT = { sorts: { verb: { VERB: .97, NOUN: .02 }, noun: { NOUN: .87, VERB: .01 } } }, book = { sing: [{ kind: "lemma", pos: ["verb", "noun"] }], passing: [{ kind: "lemma", pos: ["noun"] }, { kind: "form-of", pos: ["verb"] }], saw: [{ kind: "lemma", pos: ["noun", "verb"] }, { kind: "form-of", pos: ["verb"] }] };
+  const own = ownLemmas({ get: (w) => book[w] ?? null }, TT);
+  assert.equal(own("sing", "VERB"), true); assert.equal(own("Sing", "VERB"), true); assert.equal(own("passing", "VERB"), false); assert.equal(own("saw", "VERB"), false); assert.equal(own("passing", "NOUN"), true); assert.equal(own("blib", "VERB"), false); assert.equal(own("?", "VERB"), false);
+});
