@@ -59,11 +59,11 @@ export function lexiconFor(language) {
   if (!lexicons.has(code)) lexicons.set(code, makeHyperlexicon({ ask: doorAsk, lang: code, door: DOOR() }));
   return lexicons.get(code);
 }
-// WHAT A WORD NEVER MET MAY BE (organs/pieces.js): the table scripts/learn-pieces.mjs counted from the dictionary, kept with the other priors. None filed is a typed gap; another language's is never used.
+// WHAT A WORD NEVER MET MAY BE (organs/pieces.js): the table scripts/learn-pieces.mjs counted from the dictionary, kept in WORD_PIECES (a folder), else with the other priors: it follows the dictionary, so an instance that makes its own keeps it beside its own. None filed is a typed gap; another language's is never used.
 const pieces = new Map();
 export function vocabOf(stem) { const V = new Map(); for (const [w, tags] of Object.entries(priorsFor(stem)?.posPrior?.forms ?? {})) { const l = w.normalize("NFC").replaceAll("’", "'").toLowerCase(); V.set(l, (V.get(l) ?? 0) + Object.values(tags).reduce((a, b) => a + b, 0)); } return V; }
 async function piecesFor(stem) {
-  if (!pieces.has(stem)) { const fs = await import("node:fs"), path = await import("node:path"), at = process.env.KHORA_PRIORS_DIR ? path.join(process.env.KHORA_PRIORS_DIR, `pieces-${stem}.json`) : null; pieces.set(stem, at && fs.existsSync(at) ? openPieces(JSON.parse(fs.readFileSync(at, "utf8")), vocabOf(stem)) : null); }
+  if (!pieces.has(stem)) { const fs = await import("node:fs"), path = await import("node:path"), dir = process.env.WORD_PIECES || process.env.KHORA_PRIORS_DIR, at = dir ? path.join(dir, `pieces-${stem}.json`) : null; pieces.set(stem, at && fs.existsSync(at) ? openPieces(JSON.parse(fs.readFileSync(at, "utf8")), vocabOf(stem)) : null); }
   return pieces.get(stem);
 }
 const isDefault = (lexicon) => lexicon === "hyperlexicon" || lexicon === "local";
