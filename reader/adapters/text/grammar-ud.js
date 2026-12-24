@@ -97,10 +97,10 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     let k = 0; const shares = tk.map((t) => { while (k + 1 < at.length && at[k + 1].at < t.end) k++; return at[k].shares; }), rows = analyseMixed(grammars.map((g) => g.model), tk.map((t) => t.form), shares);
     return rows && placed(rows, tk);
   }
-  function rowsOf(text, { mix = null } = {}) {
+  function rowsOf(text, { mix = null, sorts = null } = {}) {   // sorts: this text's own weighing of each word's sort (word-sorts.js), forms -> tags
     if (mix) { const rows = rowsOfMixed(text, mix); if (rows) return rows; }
     const tk = tokenizeWith(tokenizer, text); if (!tk.length) return [];
-    return placed(analyse(model, tk.map((t) => t.form)), tk);
+    const forms = tk.map((t) => t.form); return placed(analyse(model, forms, sorts?.(forms) ?? null), tk);
   }
   /** up to k readings of one sentence, best first: the parser's beam over the same tags (k = 1 is rowsOf) */
   function rowsOfK(text, k = 1) {
