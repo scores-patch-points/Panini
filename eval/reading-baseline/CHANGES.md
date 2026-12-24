@@ -170,3 +170,8 @@ files changed since the last record: reader/adapters/text/word-sorts.js, reader/
 
 ## 2026-12-24: ud-parser.js train(): a subtypes option (default off, as since 97216ac) so a codec can be relearned with the relation subtypes the shipped one has; training only, no read changes
 files changed since the last record: reader/adapters/text/ud-parser.js
+## 2026-12-24: Only a read that says whose it is (forWhom) changes; 60 sentences read without it are identical to main by hash. A word never met is weighed: what the dictionary lists it as a form of, else what its pieces may stand for (organs/pieces.js, counted from dictionary pairs by scripts/learn-pieces.mjs), against its being a word of its own; all weighed are kept (second.changes[].tried, unsettled). Before, a word the dictionary listed as a form was passed over. Pieces alone, 400 forms of words never learned from, FRESH: the sentence read as with the known word 127 to 194, better 67, worse 0; past 90% belief 79 of 87 right; 1 of 300 own words changed how its sentence was read. Whole door, 359 of the same sentences, REUSED (faults were fixed on them): 85 to 252, better 175, worse 8; own words changed 1 of 300. The older typo exam, REUSED: 14 of 19 recovered, 0 lost, as before. English only: no other table was learned. eot-rich.js is listed because main had changed it (PR 55) without recording it; not measured here.
+files changed since the last record: reader/reading.js, reader/kernel/eot-rich.js, reader/organs/pieces.js, reader/organs/second-reading.js
+
+## 2026-12-24: Where the table of word pieces is kept can be handed in (WORD_PIECES), so an instance that learns its own keeps it beside its own dictionary. Nothing read changes.
+files changed since the last record: reader/reading.js

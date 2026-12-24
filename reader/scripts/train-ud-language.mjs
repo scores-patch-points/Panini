@@ -19,7 +19,7 @@ import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { parseConllu, toEot, annotationFromMeaning, measureOrder, measurePairs, linearize, kendallTau } from "../kernel/eot-rich.js";
-import { learnForms, normFeats } from "../kernel/eot-realize.js";
+import { learnForms, learnContext, learnConstructions, normFeats } from "../kernel/eot-realize.js";
 import { train, loadModel, analyse, unimorphLexicon } from "../adapters/text/ud-parser.js";
 import { Perceptron } from "../adapters/text/english-parser.js";
 
@@ -100,7 +100,7 @@ if (spaceRatio !== null && spaceRatio < 0.5) {
 }
 
 // ---- the grammar prior: the way back (order parameters + form table), scored on held-out sentences by the round trip's L3 and the form table
-const order = measureOrder(trainSet), pairs = measurePairs(trainSet); const forms = learnForms(trainSet);
+const order = measureOrder(trainSet), pairs = measurePairs(trainSet); const forms = learnForms(trainSet), context = learnContext(trainSet, forms), constructions = learnConstructions(trainSet);
 // absorbed markers (eot-rich.js ABSORBED: case det aux cop mark cc clf): the most attested lemma per (relation | host class | marker feats),
 // per (relation | host class) and per relation, so the way back can re-realize a marker in THIS language from its cube address alone
 const ABSORBED = new Set(["case", "det", "aux", "cop", "mark", "cc", "clf"]); const mk = new Map();
@@ -116,7 +116,9 @@ for (const s of heldOut.slice(0, 300)) {
   for (const t of s.tokens) { if (String(t.deprel).split(":")[0] === "punct") continue; formN++; if (forms.get(`${t.upos}|${t.lemma}|${normFeats(t.feats)}`) === t.form) formHit++; }
 }
 const fileSha = sha(trainedFile), giver = `Universal Dependencies ${DIR} (github.com/UniversalDependencies/${DIR}); licence per the treebank's own README`;
-const grammar = { schema: "UDGrammar@1", code: CODE, treebank: DIR, file: trainedFile, sha256: fileSha, cap: CAP, spaced, order, pairs, forms: Object.fromEntries(forms), markers,
+// a treebank that gives no dictionary forms (its lemma column is empty) cannot teach which word is meant: the grammar says so, and the way back reports it instead of writing the commonest word
+const lemmaless = (() => { let n = 0, none = 0; for (const s of trainSet) for (const t of s.tokens) { n++; if (!t.lemma || t.lemma === "_") none++; } return none * 2 > n; })();
+const grammar = { schema: "UDGrammar@1", code: CODE, ...(lemmaless ? { gaps: [{ gap: "treebank_has_no_lemmas", treebank: DIR }] } : {}), treebank: DIR, file: trainedFile, sha256: fileSha, cap: CAP, spaced, order, pairs, forms: Object.fromEntries(forms), context, constructions, markers,
   scores: { heldOut: Math.min(300, heldOut.length), orderKendallTau: Number((tauSum / Math.max(1, tauN)).toFixed(3)), formTableHit: pct(formHit, formN), formTableSize: forms.size, eotGapsPerSentence: Number((gapsN / Math.max(1, tauN)).toFixed(2)) },
   giver, builtAt: new Date().toISOString(), builder: "native/scripts/train-ud-language.mjs" };
 log(`grammar: order tau ${grammar.scores.orderKendallTau}, form table hit ${grammar.scores.formTableHit}% (${forms.size} entries), EOT gaps/sentence ${grammar.scores.eotGapsPerSentence}`);
