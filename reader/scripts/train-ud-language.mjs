@@ -13,12 +13,17 @@
 //
 //   node native/scripts/train-ud-language.mjs --code=da --dir=UD_Danish-DDT [--cap=8000] [--iterations=10] [--out=../janus/priors]
 //        [--ud=data/ud] [--unimorph=<iso3 file>] [--prune=1]      (paths relative to the working directory: run from the workspace root)
+//
+//   THE WAY BACK FROM MORE THAN ONE TREEBANK (--only=grammar --pool=<folder>,<folder>,...): a news treebank holds few forms of "I" and "you", so the grammar may be learned from
+//   --dir and every further treebank folder of the same language named in --pool, each capped alike. Every treebank's licence is read from its own README and recorded; one that
+//   is neither CC0, CC BY nor CC BY-SA is refused, except that --dir itself may be CC BY-NC-SA (the grammar is then labelled non-commercial); --licence=<name> says --dir's licence where its folder holds no README. A treebank that writes no words
+//   (most forms blank) teaches no form and is skipped, and said. --stamp=<text> is written as builtAt, so the same input gives the same bytes.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { parseConllu, toEot, annotationFromMeaning, measureOrder, measurePairs, linearize, kendallTau } from "../kernel/eot-rich.js";
+import { parseConllu, toEot, annotationFromMeaning, measureOrder, measurePairs, measureWordPairs, linearize, kendallTau } from "../kernel/eot-rich.js";
 import { learnForms, learnContext, learnConstructions, normFeats } from "../kernel/eot-realize.js";
 import { train, loadModel, analyse, unimorphLexicon } from "../adapters/text/ud-parser.js";
 import { Perceptron } from "../adapters/text/english-parser.js";
@@ -31,6 +36,7 @@ const CAP = Number(arg("cap", "8000")), ITER = Number(arg("iterations", "10")), 
 const tb = DIR.replace(/^UD_/, "");
 const files = fs.readdirSync(path.join(UD, DIR));
 const pick = (suffix) => files.find((f) => f.endsWith(`-ud-${suffix}.conllu`)) ?? null;
+const POOL = (arg("pool", "") || "").split(",").filter(Boolean), STAMP = arg("stamp", null);
 const trainFile = pick("train"), devFile = pick("dev"), testFile = pick("test");
 const read = (f) => parseConllu(fs.readFileSync(path.join(UD, DIR, f), "utf8")).filter((s) => s.tokens.length && s.tokens.every((t) => t.head !== null));
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(UD, DIR, f))).digest("hex");
@@ -100,11 +106,30 @@ if (spaceRatio !== null && spaceRatio < 0.5) {
 }
 
 // ---- the grammar prior: the way back (order parameters + form table), scored on held-out sentences by the round trip's L3 and the form table
-const order = measureOrder(trainSet), pairs = measurePairs(trainSet); const forms = learnForms(trainSet), context = learnContext(trainSet, forms), constructions = learnConstructions(trainSet);
+// ---- the pool: --dir's own sentences first, then each further treebank's, licence by licence
+const licenceOf = (folder) => { for (const n of ["README.md", "README.txt"]) { try { const m = /^License:\s*(.+)$/m.exec(fs.readFileSync(path.join(folder, n), "utf8")); if (m) return m[1].trim(); } catch { /* the next name */ } } return null; }; // regex-ok: the licence line of a treebank's own README, a file format
+const sharedLicence = (l) => !!l && !/NC|ND/.test(l) && /^(CC0|CC BY( \d|-SA \d|$)|CC BY-SA \d)/i.test(l), ncLicence = (l) => !!l && /^CC BY-NC-SA \d/i.test(l); // regex-ok: a licence name, the rule of reading/mood-marking.mjs
+const sources = [{ treebank: DIR, file: trainedFile, sha256: sha(trainedFile), licence: licenceOf(path.join(UD, DIR)) ?? arg("licence", null), sentences: trainSet.length }], skipped = []; let grammarSet = trainSet;
+if (POOL.length) {
+  if (!sharedLicence(sources[0].licence) && !ncLicence(sources[0].licence)) { console.error(`--pool: ${DIR} has licence ${sources[0].licence ?? "none found"}; refused`); process.exit(2); }
+  grammarSet = [...trainSet];
+  for (const folder of POOL) { const at = path.resolve(process.cwd(), folder), name = path.basename(at), licence = licenceOf(at); if (name === DIR) continue;
+    if (!sharedLicence(licence)) { skipped.push({ treebank: name, why: `licence ${licence ?? "not found"}` }); continue; }
+    const fl = fs.readdirSync(at).filter((f) => f.endsWith(".conllu")).sort(), tr = fl.filter((f) => f.includes("-ud-train")), use = tr.length ? tr : fl; let sents = [];
+    for (const f of use) sents.push(...parseConllu(fs.readFileSync(path.join(at, f), "utf8")).filter((x) => x.tokens.length && x.tokens.every((t) => t.head !== null)));
+    if (!tr.length) sents = sents.filter((_, i) => i % 10 !== 9); // no train part: every tenth sentence stays out, as for --dir
+    let words = 0, blank = 0; for (const x of sents.slice(0, 200)) for (const t of x.tokens) { words++; if (!t.form || t.form === "_") blank++; }
+    if (!sents.length || blank * 2 > words) { skipped.push({ treebank: name, why: "writes no words" }); continue; }
+    sents = sents.slice(0, CAP); grammarSet.push(...sents);
+    sources.push({ treebank: name, files: use, sha256: crypto.createHash("sha256").update(use.map((f) => fs.readFileSync(path.join(at, f))).reduce((a, b) => Buffer.concat([a, b]), Buffer.alloc(0))).digest("hex"), licence, sentences: sents.length }); }
+  log(`pool: ${sources.map((x) => `${x.treebank} (${x.licence}, ${x.sentences})`).join("; ")}${skipped.length ? `; skipped ${skipped.map((x) => `${x.treebank}: ${x.why}`).join("; ")}` : ""}`);
+}
+const order = measureOrder(grammarSet), pairs = measurePairs(grammarSet); if (POOL.length) Object.assign(pairs, measureWordPairs(grammarSet, pairs)); // word by word where the kinds cannot say; only with --pool, so a plain build is as before
+ const forms = learnForms(grammarSet), context = learnContext(grammarSet, forms), constructions = learnConstructions(grammarSet);
 // absorbed markers (eot-rich.js ABSORBED: case det aux cop mark cc clf): the most attested lemma per (relation | host class | marker feats),
 // per (relation | host class) and per relation, so the way back can re-realize a marker in THIS language from its cube address alone
 const ABSORBED = new Set(["case", "det", "aux", "cop", "mark", "cc", "clf"]); const mk = new Map();
-for (const s of trainSet) { const byId = new Map(s.tokens.map((t) => [t.id, t])); for (const t of s.tokens) { const rel = String(t.deprel).split(":")[0]; if (!ABSORBED.has(rel)) continue; const host = byId.get(t.head); const hu = host ? host.upos : "ROOT"; for (const k of [`${rel}|${hu}|${normFeats(t.feats)}`, `${rel}|${hu}`, rel]) { const e = mk.get(k) ?? new Map(); e.set(`${t.lemma}|${t.upos}|${normFeats(t.feats)}`, (e.get(`${t.lemma}|${t.upos}|${normFeats(t.feats)}`) ?? 0) + 1); mk.set(k, e); } } }
+for (const s of grammarSet) { const byId = new Map(s.tokens.map((t) => [t.id, t])); for (const t of s.tokens) { const rel = String(t.deprel).split(":")[0]; if (!ABSORBED.has(rel)) continue; const host = byId.get(t.head); const hu = host ? host.upos : "ROOT"; for (const k of [`${rel}|${hu}|${normFeats(t.feats)}`, `${rel}|${hu}`, rel]) { const e = mk.get(k) ?? new Map(); e.set(`${t.lemma}|${t.upos}|${normFeats(t.feats)}`, (e.get(`${t.lemma}|${t.upos}|${normFeats(t.feats)}`) ?? 0) + 1); mk.set(k, e); } } }
 const markers = {}; for (const [k, e] of mk) { const [best, n] = [...e].sort((a, b) => b[1] - a[1])[0]; const [lemma, upos, feats] = best.split("|"); markers[k] = { lemma, upos, feats, n, of: [...e.values()].reduce((a, b) => a + b, 0) }; }
 const spaced = (() => { const tx = trainAll.filter((x) => x.text); if (!tx.length) return null; return tx.reduce((a, x) => a + (x.text.split(" ").length - 1), 0) / tx.reduce((a, x) => a + x.tokens.length, 0) >= 0.5; })();
 let tauSum = 0, tauN = 0, formHit = 0, formN = 0, gapsN = 0;
@@ -117,10 +142,11 @@ for (const s of heldOut.slice(0, 300)) {
 }
 const fileSha = sha(trainedFile), giver = `Universal Dependencies ${DIR} (github.com/UniversalDependencies/${DIR}); licence per the treebank's own README`;
 // a treebank that gives no dictionary forms (its lemma column is empty) cannot teach which word is meant: the grammar says so, and the way back reports it instead of writing the commonest word
-const lemmaless = (() => { let n = 0, none = 0; for (const s of trainSet) for (const t of s.tokens) { n++; if (!t.lemma || t.lemma === "_") none++; } return none * 2 > n; })();
+const lemmaless = (() => { let n = 0, none = 0; for (const s of grammarSet) for (const t of s.tokens) { n++; if (!t.lemma || t.lemma === "_") none++; } return none * 2 > n; })();
 const grammar = { schema: "UDGrammar@1", code: CODE, ...(lemmaless ? { gaps: [{ gap: "treebank_has_no_lemmas", treebank: DIR }] } : {}), treebank: DIR, file: trainedFile, sha256: fileSha, cap: CAP, spaced, order, pairs, forms: Object.fromEntries(forms), context, constructions, markers,
+  ...(POOL.length ? { sources, skipped, licence: sources.some((x) => ncLicence(x.licence)) ? "CC BY-NC-SA 4.0 (non-commercial: a source treebank is CC BY-NC-SA)" : "CC BY-SA 4.0" } : {}),
   scores: { heldOut: Math.min(300, heldOut.length), orderKendallTau: Number((tauSum / Math.max(1, tauN)).toFixed(3)), formTableHit: pct(formHit, formN), formTableSize: forms.size, eotGapsPerSentence: Number((gapsN / Math.max(1, tauN)).toFixed(2)) },
-  giver, builtAt: new Date().toISOString(), builder: "native/scripts/train-ud-language.mjs" };
+  giver, builtAt: STAMP ?? new Date().toISOString(), builder: "native/scripts/train-ud-language.mjs" };
 log(`grammar: order tau ${grammar.scores.orderKendallTau}, form table hit ${grammar.scores.formTableHit}% (${forms.size} entries), EOT gaps/sentence ${grammar.scores.eotGapsPerSentence}`);
 
 // ---- write

@@ -23,3 +23,4 @@ reader/priors-shipped/noun-class-en.json	WordNet 3.0	stated; notice travels with
 reader/priors-shipped/truecase-eng.json	English-EWT (CC BY-SA 4.0), Wikidata (CC0)	stated
 reader/priors-shipped/ud-tokenizer-eng.json.gz	English-EWT (CC BY-SA 4.0)	stated
 reader/tests/data/short-sayings.jsonl	English-EWT (CC BY-SA 4.0)	made from its trees' patterns by a seeded draw of its own words, the tags kept; shared under the same licence
+reader/tests/data/say-back-fra.conllu	French-GSD (CC BY-SA 4.0)	cut from its train part as its first line says, unchanged; shared under the same licence

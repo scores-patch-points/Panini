@@ -213,9 +213,25 @@ export function measurePairs(sents) {
   }
   return table;
 }
+/** TWO WORDS OF ONE KIND (two auxiliaries, two adverbs hung on one verb) have no entry above: their kinds are the same. measureWordPairs counts the same thing word by word
+ *  ("side kind|lemma kind|lemma" -> [first came first, second did]) and keeps a pair only where the two kinds are the same or its order goes against its kinds' order, and chance
+ *  does not explain it (against an even chance, or against the kinds' own rate: fewer than one pair kept by chance over all tested). Handed to linearize inside the pair table. */
+const wordKind = (r) => `${relOf(r)}|${r.upos}|${String(r.lemma ?? "").toLowerCase()}`;
+export function measureWordPairs(sents, pairs) {
+  const count = {};
+  for (const s of sents) { const sides = new Map(); for (const t of s.tokens) if (t.head) { const k = `${t.head}${t.id < t.head ? "L" : "R"}`; if (!sides.has(k)) sides.set(k, []); sides.get(k).push(t); }
+    for (const [k, g] of sides) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { const a = wordKind(g[i]), b = wordKind(g[j]); if (a === b) continue; const q = `${k.at(-1)} ${a < b ? `${a} ${b}` : `${b} ${a}`}`; (count[q] ??= [0, 0])[a < b ? 0 : 1]++; } }
+  const tail = (n, k, q) => { let p = 0, c = 1; for (let i = 0; i <= n; i++) { if (i >= k) p += c * q ** i * (1 - q) ** (n - i); c = c * (n - i) / (i + 1); } return p; };
+  const keys = Object.keys(count).filter((q) => count[q][0] + count[q][1] >= 3), tested = keys.length || 1, out = {};
+  for (const q of keys.sort()) { const [x, y] = count[q], n = x + y, [side, A, B] = q.split(" "); if (B === undefined || q.split(" ").length !== 3) continue; const first = x >= y, k = Math.max(x, y);
+    const ka = A.slice(0, A.lastIndexOf("|")), kb = B.slice(0, B.lastIndexOf("|")), e = ka === kb ? null : pairs[`${side} ${ka < kb ? `${ka} ${kb}` : `${kb} ${ka}`}`];
+    let rate = 0.5; if (e && e[0] + e[1] >= 3) { const kindsFirst = ka < kb ? e[0] >= e[1] : e[1] >= e[0]; if (kindsFirst === first) continue; const r = (ka < kb ? e[0] : e[1]) / (e[0] + e[1]); rate = first ? r : 1 - r; }
+    rate = Math.min(1 - 1e-9, Math.max(1e-9, rate)); if (k * 2 > n && (n >= 400 ? k / n > rate : tail(n, k, rate) * tested < 1)) out[q] = [x, y]; }
+  return out;
+}
 // how surely a goes before b: the fine pair if seen 3 times, else the coarse one, else null (mean distance then says)
 const goesFirst = (pairs, side, a, b) => {
-  for (const kind of pairKeys) { const A = kind(a), B = kind(b); if (A === B) continue; const e = pairs[`${side} ${A < B ? `${A} ${B}` : `${B} ${A}`}`]; if (e && e[0] + e[1] >= 3) { const v = (e[0] + 0.5) / (e[0] + e[1] + 1) - 0.5; return A < B ? v : -v; } }
+  for (const kind of [wordKind, ...pairKeys]) { const A = kind(a), B = kind(b); if (A === B) continue; const e = pairs[`${side} ${A < B ? `${A} ${B}` : `${B} ${A}`}`]; if (e && e[0] + e[1] >= 3) { const v = (e[0] + 0.5) / (e[0] + e[1] + 1) - 0.5; return A < B ? v : -v; } }
   return null;
 };
 const byPairs = (pairs, side, group, dist) => { const score = new Map(group.map((a) => [a, group.reduce((t, b) => (a === b ? t : t + (goesFirst(pairs, side, a, b) ?? 0.25 * Math.sign(dist(b) - dist(a)))), 0)])); return [...group].sort((a, b) => score.get(b) - score.get(a) || dist(a) - dist(b)); };
