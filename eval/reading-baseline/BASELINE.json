@@ -25,7 +25,7 @@
   "reader/adapters/text/whom.js": "9a7cadef4e4be5dcdc0174f040ac6b45a7ad5b84cabc2833d2a23195da2dd94c",
   "reader/adapters/text/voices.js": "16e392294b6bd6ed3a38dd88b065912aad688efed564f40a39fed4af76780146",
   "reader/adapters/text/talk.js": "719120d9b4880620635e234cba3da6087fae4d06423395b3b7829a2e4d6854f9",
-  "tables/whom.json": "907d997ed044aabb74b5345427ff8d83c0fc475cabd08c4a6a07ea2181bb9cc5",
+  "tables/whom.json": "1589aae51def7a62798003707f815b1167168598bc903a2af3279dc9eab49b09",
   "tables/word-links.json": "8fe74330793bbb2f2e2b73adb46d8d567e34f640f0decbedbb3d12a85fda9b85",
   "reader/organs/givers-summary.js": "35d57fb148906ed87653ca534e4b3913d92cac05993a1abf219071bd9fe5f176",
   "reader/organs/second-reading.js": "86accfdb4f6d6e2468bc2db200c71daa6e907e62c544a7bc08253b4b6509bcd9",
@@ -84,7 +84,7 @@
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"
  },
- "recorded": "2026-12-24",
+ "recorded": "2026-12-25",
  "metrics": {
   "english_pronoun_binding": {
    "evidence": "identity/novels/NOVELS-RESULTS-ROUND10.md; native/docs/PRONOUN-BINDING-STATUS.md; GUM master sha256 4672bc446b6f516877b023384d2e33952bb012aca052506b197c92ddba67b78e",

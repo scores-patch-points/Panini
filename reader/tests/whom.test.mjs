@@ -18,3 +18,9 @@ test("a read's own sentences: every possible one with its belief, and what each 
 test("a pronoun used before never forbids another", () => { const { words, beings } = whomOf(...entryOf([ALEX, left("He", HE), ALEX, left("They", "Number=Plur|Person=3|PronType=Prs")]), { language: "en" }); assert.equal(words[1].kind, "they"); assert.equal(words[1].possible[0].word, "Alex"); assert.equal(Object.keys(beings[0].goesBy).length, 2); });
 test("off is a typed gap", () => { process.env.PANINI_WHOM = "off"; try { assert.equal(whomOf({ eot: [] }, "").gap, "whom_off"); } finally { delete process.env.PANINI_WHOM; } });
 test("what it learned from is said, noncommercial and all", () => { const t = JSON.parse(readFileSync(new URL("../../tables/whom.json", import.meta.url), "utf8")); assert.equal(t.noncommercial, true); assert.ok(t.learnedFrom.sets["CC BY-NC-SA 4.0"].includes("en_gum")); });
+test("every weight in the table is named as the reader names its marks (a mark renamed in the code alone loses its weight silently)", () => {
+  const src = readFileSync(new URL("../adapters/text/whom.js", import.meta.url), "utf8"), T = JSON.parse(readFileSync(new URL("../../tables/whom.json", import.meta.url), "utf8"));
+  const lost = T.weights.names.filter((n) => !n.startsWith("lean ") && !src.includes(`"${n}"`) && !src.includes(`${n}:`)); assert.deepEqual(lost, [], "weights the reader never asks for");
+  const marks = new Set(T.lessons.beings.flatMap((b) => b[1])), voices = readFileSync(new URL("../adapters/text/voices.js", import.meta.url), "utf8");
+  for (const m of ["other part of one doing", "not one doing"]) { assert.ok(marks.has(m), m); assert.ok(voices.includes(`"${m}"`), m); }
+});
