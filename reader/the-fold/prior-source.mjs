@@ -86,6 +86,20 @@ export function priorStamp(name) {
   return null;
 }
 export const priorNames = () => { try { return source.list() ?? []; } catch { return []; } };
+// A CODEC IS ENOUGH TO BE A KNOWN LANGUAGE (2026-12-25). Five published codecs (parser, tokenizer, grammar) had no word-class prior filed beside them (pos-<stem>.json), and the full reading door
+// refused their languages as unknown. A codec holds the same knowledge: every form its treebank gave it, with the classes it met the form in. Where no prior is filed, one is read off the codec's own
+// word list. It keeps no counts (the codec keeps none), so each class a form was met in counts one, and it says where it came from (provenance.fromCodec, and the codec's own held-out scores), so the
+// read can say so (read-core: gap pos_prior_from_codec). Node only; a page keeps the typed gap.
+const zlib = IS_NODE ? (await import("node:zlib")).default : null, fromCodec = new Map();
+export const codecOf = (stem) => priorNames().filter((n) => n.startsWith(`ud-parser-${stem}-`) && n.endsWith(".json.gz")).sort()[0] ?? null;
+export function posFromCodec(stem) {
+  if (!IS_NODE || handed || !stem) return null; const name = codecOf(stem); if (!name) return null; const key = `${name}|${generation}`; if (fromCodec.has(key)) return fromCodec.get(key);
+  let out = null;
+  for (const dir of [HOME.dir, HOME.shipped, HOME.library]) { if (!dir) continue; let j; try { j = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, name)))); } catch { continue; }
+    const forms = {}; for (const k in j.lexicon?.form ?? {}) { const at = k.lastIndexOf("|"); if (at > 0) (forms[k.slice(0, at)] ??= {})[k.slice(at + 1)] = 1; }
+    out = { schema: "POSPrior@1", language: stem, provenance: { giver: j.meta?.giver ?? (j.meta?.treebank ? `Universal Dependencies ${j.meta.treebank}` : null), fromCodec: name, heldOut: j.meta?.scores ?? null, trainedOn: j.meta?.trainedOn ?? null, note: "read off the codec's own word list: every class the treebank gave a form counts one (the codec keeps no counts)" }, forms }; break; }
+  fromCodec.set(key, out); return out;
+}
 export const priorsHome = () => ({ kind: HOME.kind, dir: HOME.dir, base: HOME.base });
 export const PRIORS_HOME = HOME;
 export const priorMisses = () => [...misses];

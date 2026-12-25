@@ -51,6 +51,10 @@ UD_TREEBANKS=... node scripts/release-featctx.mjs <out dir>
 
 ## The UD bank (planned home)
 `bank/` holds the manifests of the Universal Dependencies treebanks the build machine keeps (`INVENTORY.tsv`: language, treebank, sentences, tokens, licence; `PROVENANCE*.tsv`: where each came from). The treebanks themselves (2.8 GB; about 37 are non-commercial) are NOT committed: they are fetched from the UD releases into `$UD_TREEBANKS`, and only those whose licence allows derived data feed a published table.
+`bank/HELD-OUT.tsv` (2026-12-25) names the sentences of each treebank that no table builder may count from: the whole test file of a treebank that has a train file, every tenth sentence (index mod 10 = 9, the ones its codec held out) of a treebank with one file. The builders of the reader tables (`build-word-sorts`, `build-predicate-witness`, `build-short-sayings`, `build-understood-subject`) get their trees only through `scripts/fitting-trees.mjs`, which never opens a held-out file, reads the licence from the treebank's own `LICENSE.txt` and refuses one at odds with the inventory, and pools the other permitted treebanks of a language whose codec's own treebank may not be released. `build-word-sorts --join` adds a language only if, on its own cross-fit, the dictionary weighed is not below the tagger alone and is above the dictionary dealt among words (`reader/tests/fitting-trees.test.mjs`).
+
+A codec is enough to be a known language (2026-12-25): where no word-class prior (`pos-<stem>.json`) is filed beside a held codec, one is read off the codec's own word list and the read says so (gap `pos_prior_from_codec`, with the codec's own held-out score). Five published codecs had none and were refused by the full door: Alemannic, Pashto, Persian, Skolt Sami, Yiddish.
+
 Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `english-parser`, `grammar-packs`, `feature-place`) still live in Zenodotus, which about 137 files import. Moving them here is a separate, larger change.
 
 ## Mood marking

@@ -62,7 +62,7 @@ import { stemOf } from "./language-grammar.js";
 import { autonymOf } from "./language-names.js";
 import { tokenEvents, surpriseCut } from "./surprise-gate.mjs";
 import { applyPolarity, readGates, nestedClauses, scopePolarity } from "./read-quality.mjs";
-import { priorJson, priorGeneration } from "./prior-source.mjs";
+import { priorJson, priorGeneration, posFromCodec } from "./prior-source.mjs";
 import { figuresOf } from "../adapters/text/figure-period.en.js";
 import { toEot } from "../kernel/eot-rich.js";
 import { codecLoaded } from "./eot-codecs.mjs";
@@ -109,6 +109,7 @@ export function buildPriors({ pos = null, posLexicon = null, morphology = null, 
   const lemmatizer = prior ? createLemmatizer(prior.forms, { language: prior.language }) : null;
   const gaps = [];
   if (!posPrior) gaps.push({ gap: "no_pos_prior", stem, detail: `pos-${stem ?? "?"}.json absent: the vocabulary gate reads bare` });
+  else if (posPrior.provenance?.fromCodec) gaps.push({ gap: "pos_prior_from_codec", stem, detail: `pos-${stem}.json absent: word classes are read off the codec's own word list (${posPrior.provenance.fromCodec}; trained on ${posPrior.provenance.trainedOn ?? "?"} sentences; on its own held-out sentences it gave the word class right ${posPrior.provenance.heldOut?.upos ?? "?"} in 100)` });
   if (!lemmatizer) gaps.push({ gap: "no_morphology", stem, detail: `no morphology prior for ${stem ?? "?"}: verbs match exactly` });
   if (!punctuation) gaps.push({ gap: "no_punctuation_prior", stem, detail: `punctuation-${stem ?? "?"}.json absent: abbreviations come from the text and the hyperlexicon only` });
   if (!dotted) gaps.push({ gap: "no_dotted_prior", stem, detail: `dotted-${stem ?? "?"}.json absent: only the live hyperlexicon knows the words written with their period` });
@@ -123,7 +124,7 @@ export function priorsFor(language = "eng") {
   if (priorCache.has(key)) return priorCache.get(key);
   const built = buildPriors({
     stem,
-    pos: priorJson(`pos-${stem}.json`),
+    pos: priorJson(`pos-${stem}.json`) ?? posFromCodec(stem),
     posLexicon: priorJson(`pos-${stem}-lexicon.json`),
     morphology: priorJson(`morphology-${stem}.json`),
     punctuation: priorJson(`punctuation-${stem}.json`),
