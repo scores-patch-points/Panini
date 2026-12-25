@@ -1,0 +1,13 @@
+{
+ "schema": "RoleMaps@1",
+ "declared": "2026-12-25, before any score. A human role mark -> one of the nine kārakas. A mark that is not listed has no kāraka in the map: it is never scored right or wrong and is counted apart.",
+ "nine": ["kartṛ", "karman", "karaṇa", "sampradāna", "apādāna", "adhikaraṇa", "kāla", "hetu", "prayojana"],
+ "propbank": { "ARG0": "kartṛ", "ARG1": "karman", "ARGM-TMP": "kāla", "ARGM-LOC": "adhikaraṇa", "ARGM-CAU": "hetu", "ARGM-PRP": "prayojana", "ARGM-PNC": "prayojana" },
+ "argtem": {
+  "why": "AnCora's thematic marks (ArgTem=<argument>:<theme>). arg0 with any theme is the doer; arg1 marked patient or theme is what is done-to; otherwise the theme decides.",
+  "argument": { "arg0": "kartṛ" },
+  "argumentTheme": { "arg1:pat": "karman", "arg1:tem": "karman" },
+  "theme": { "ben": "sampradāna", "loc": "adhikaraṇa", "tmp": "kāla", "cau": "hetu", "fin": "prayojana", "ori": "apādāna", "src": "apādāna", "ins": "karaṇa" }
+ },
+ "setApart": "the subject of an active verb: Pāṇini makes it kartṛ (1.4.54), whatever the marks say. Reported beside the score, never in it."
+}
