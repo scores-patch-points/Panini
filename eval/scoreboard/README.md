@@ -58,7 +58,7 @@ Words are paired by where they stand in the sentence with its spaces taken out. 
 All must hold under both priors, on select. The first that fails is named.
 
 1. **rules**: the counter of rule breaches is not up in any file (`RULES.tsv` is the count on main). Checked first.
-2. **recipe**: a table is taken only with the recipe that gives it. The touched languages' entries are taken out of a copy of the candidate, the recipe is run there, and the entries must come back the same, character for character. A table with no recipe is refused. `--recipe=none` judges the statistics alone, and the verdict says so.
+2. **recipe** and **guard**: a table is taken only with the makers that give it. For each touched language they are run in a locked box (`scripts/guard/`) that holds the fitting trees and no other sentence, and the entry must come back the same, character for character. The maker must be one somebody has read (`scripts/guard/MAKERS.tsv`), the entry may hold only the fields of the table's stated shape (`SHAPES.json`), the counts must stay the same when every word is swapped for a made-up one, and empty trees must give nothing. A table with no recipe is refused. `--recipe=none` judges the statistics alone, and the verdict says so. The box is macOS only: elsewhere no maker runs.
 3. **twice**: the candidate scored twice gives the same bytes.
 4. **untouched**: a language the claim does not touch reads the same bytes as the base.
 5. **gain**: the target measure, pooled over the touched languages, has the lower bound of its gain above zero at 0.01 divided by the tries on select so far (`TRIES.tsv`).

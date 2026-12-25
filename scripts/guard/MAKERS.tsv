@@ -1,0 +1,5 @@
+maker	table	sha256 of it and every script it loads	who read it	when	scripts it loads
+scripts/build-word-sorts.mjs	tables/word-sorts.json	00b5d292077d19c6e36c16b8e737082bd67ddac3985bc45eb4d790274812cecb	an agent (exams item)	2026-12-25	scripts/build-word-sorts.mjs scripts/fitting-trees.mjs
+scripts/build-predicate-witness.mjs	tables/predicate-witness.json	cf84b202574e05e3049bfd4a7eb3d04b47dd19e28316b5aea31b4362311219e8	an agent (exams item)	2026-12-25	scripts/build-predicate-witness.mjs scripts/fitting-trees.mjs
+scripts/build-short-sayings.mjs	tables/short-sayings.json	112b95acd8bc7200e8f2a5e1f0a92b7f3601ab6702b2c5bd5a0b9f8e90aa0c70	an agent (exams item)	2026-12-25	scripts/build-short-sayings.mjs scripts/fitting-trees.mjs
+scripts/build-understood-subject.mjs	tables/understood-subject.json	270e3d41d4724e87d79d9fb4b12a95828c3e9b95354d22b2d2698f114ef8d74a	an agent (exams item)	2026-12-25	scripts/build-understood-subject.mjs scripts/fitting-trees.mjs

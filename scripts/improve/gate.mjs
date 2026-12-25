@@ -7,6 +7,8 @@
 //   1. LEAK       every sentence of the claim's fitting folder is looked up in the treebank by its own hash. One sentence of select, confirm, a fold, the vault or the test file: refused.
 //   2. REMADE     the judge makes the move again itself, from the base and the fit part. The candidate's tables must be the same bytes; nothing outside tables/, MANIFEST.json and the
 //                 reading pin (eval/reading-baseline) may differ from the base (so no code, and with it no rule breach, rides in on a table move).
+//   GUARD         asked before REMADE of every fill, dealt or not (scripts/guard/guard.mjs): the maker is one somebody has read; it runs in a locked box that holds the fit part and no other
+//                 sentence; the entry holds only the fields of the table's stated shape; under made-up words it gives the same counts; from empty trees it writes nothing.
 //   3. SELECT     paired by sentence with the base, 1,000 seeded draws, under every set of priors named. Taken only if ALL hold:
 //        - the target's gain has its lower bound above zero, at 0.01 divided by the tries made on select so far (TRIES.tsv: the bar rises with every claim judged;
 //          the draws for this one bound are 1,000 times the tries, so the bound stays a real place among the draws however many tries there have been);
@@ -20,7 +22,7 @@
 // Typed lines, declared: 95%, 0.01, 1,000 draws, a quarter.
 import fs from "node:fs"; import path from "node:path";
 import { TYPED, args, need, refuse, stateDir, priorsArms, places, readJson, writeJson, readTsv, appendTsv, ledgerAppend, relayed, sha, resample, seedOf } from "./lib.mjs";
-import { make, sums } from "./moves.mjs"; import { inspect } from "./trees.mjs"; import { stemsCut } from "./splits.mjs"; import { scoreRun, compare, pairsOf, brief, shownWorse, excusedBy, runTests, pct, stemsIn } from "./judge.mjs"; import { COLS } from "./score.mjs";
+import { make, sums } from "./moves.mjs"; import { inspect, compose } from "./trees.mjs"; import { check } from "../guard/guard.mjs"; import { stemsCut } from "./splits.mjs"; import { scoreRun, compare, pairsOf, brief, shownWorse, excusedBy, runTests, pct, stemsIn } from "./judge.mjs"; import { COLS } from "./score.mjs";
 
 const a = args(), state = stateDir(a), P = places(state), id = a.claim ?? refuse("say which claim: --claim=<id>"), base = path.resolve(a.base ?? refuse("--base=<checkout>")), cand = path.resolve(a.cand ?? refuse("--cand=<checkout>")), target = a.target ?? refuse("--target=<stem>:<measure>");
 need("UD_TREEBANKS", "folders of UD_* treebanks"); need("HL_DOOR", "the dictionary door"); const arms = priorsArms(a), only = typeof a.only === "string" ? a.only : null, dir = path.join(P.candidates, id), claim = readJson(path.join(dir, "claim.json")), [tStem, tMeasure] = target.split(":");
@@ -28,6 +30,8 @@ const reasons = [], seen = { claim: id, ...(a.plant ? { planted: true } : {}), r
 try {
   // 1. leak
   if (claim.trees) { const r = inspect(state, claim.stem, path.resolve(P.state, claim.trees)); seen.fitting = r.counts; if (!r.ok) reasons.push(`leak: ${r.why}`); }
+  // guard: could the maker have read the exam, or been told its words?
+  { const fill = claim.move === "fill" ? claim : claim.of?.move === "fill" ? claim.of : null; if (!reasons.length && fill) { const g = await check({ home: base, stem: fill.stem, folder: compose(state, fill.stem, path.join(dir, "judge", "guard")).folder, maker: fill.maker, table: fill.table, priors: arms[0].dir, door: process.env.HL_DOOR }); seen.guard = g.ok ? "passed" : g.why; for (const w of g.why) reasons.push(`guard: ${w}`); } }
   // 2. remade
   if (!reasons.length) { const mine = path.join(dir, "judge"), r = make({ state, base, dir: path.join(mine, "cand"), claim, work: path.join(mine, "work"), env, stamp: claim.stamp });
     if (!r.made) reasons.push(`the judge could not make the move: ${r.why}`); else { const s1 = sums(path.join(mine, "cand")), s2 = sums(cand), s0 = sums(base);
