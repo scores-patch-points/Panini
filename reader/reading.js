@@ -49,7 +49,8 @@ const lexicons = new Map();
 /** The code the givers file a language under. The reader's own table first; else the standard's own short form of the stem (cat → ca, hun → hu), which no list here has to keep: before 2026-12-22 a language
  *  missing from that table (Catalan, Esperanto, Hungarian, Afrikaans, Telugu) was read with no dictionary at all while the dictionary held it. */
 export function giverCode(language) {
-  const stem = stemOf(language); if (!stem) return null;
+  // a stem the reader's own table does not know (a held codec with no word-class file beside it: Haitian Creole, Nigerian Pidgin, Persian were read with NO dictionary) is still a code the standard knows
+  const stem = stemOf(language) ?? (String(language ?? "").trim().toLowerCase().split(/[-_]/)[0] || null); if (!stem) return null; // regex-ok: a language tag's own separators
   const own = iso1Of(stem); if (own) return own;
   try { return new Intl.Locale(Intl.getCanonicalLocales(stem.split("-")[0])[0]).language; } catch { return stem; }
 }
