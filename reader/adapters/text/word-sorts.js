@@ -1,11 +1,15 @@
 // word-sorts.js: A WORD'S SORT IS WEIGHED (owner, 2026-12-23: no hard slots). The tagger's own sum is one witness. The dictionary is another: what sorts it lists for the word, whichever way the word is
 // written. The rest of the text is the third: how the same word was read in its other sentences. Each only leans; none forbids. The weights and what a dictionary sort makes likely are learned from trees
-// (tables/word-sorts.json, scripts/build-word-sorts.mjs); a language the table lacks is read by the tagger alone, and that is a gap.
+// (tables/word-sorts.json, scripts/build-word-sorts.mjs). A language with no entry of its own is weighed with the one entry learned across every joined language (`shared`, 2026-12-25): the dictionary
+// names its sorts alike in every language, and a tree sort is the same sort in every treebank. Its weights are in the tagger's own units (first weight 1), for the taggers' sums are not on one scale.
+// Only a table with no shared entry leaves the tagger alone, and that is a gap.
 import { readFileSync } from "node:fs";
 import { tagWithMargins, tagSaid } from "./ud-parser.js";
 import { lemmaAndFeats } from "./english-parser.js";
 
 let table; export const sortTable = () => (table ??= JSON.parse(readFileSync(new URL("../../../tables/word-sorts.json", import.meta.url), "utf8")));
+/** entryFor(stem): the entry a language is weighed with: its own, else the shared one. No language is named: whether it has its own is the table's to say. */
+export const entryFor = (stem) => { const t = sortTable(); return t.languages[stem] ?? t.shared; };
 const low = (w) => String(w).toLowerCase(), isWord = (w) => /\p{L}/u.test(w);   // regex-ok: whether a token has a letter at all, not language
 /** every casing a word is asked under; no casing decides anything */
 export const casings = (w) => { const l = low(w); return [...new Set([l, l.slice(0, 1).toUpperCase() + l.slice(1), String(w)])]; };
@@ -60,15 +64,15 @@ const wordsIn = (sentences) => [...new Set(sentences.flat().filter(isWord).map(l
 /** askForSorts(model, sentences, { stem, lexicon }): everything sortsReader asks of the dictionary for these sentences (their words, then what each may stand for), asked now. It reads nothing and decides
  *  nothing. One who reads sentence by sentence asks for the stretch ahead at once; sortsReader then finds its answers held and does not go to the dictionary sentence by sentence (measured 2026-12-25 on 600
  *  sentences: 357 asks of about 6 words each, one for nearly every sentence). */
-export async function askForSorts(model, sentences, { stem, lexicon, T = sortTable().languages[stem] }) {
+export async function askForSorts(model, sentences, { stem, lexicon, T = entryFor(stem) }) {
   if (!T || !lexicon) return; const words = wordsIn(sentences); await wantAll(lexicon, words);
   const others = formsOfOthers(model, lexicon, T, model.tagger.classes); await wantAll(lexicon, [...new Set(words.flatMap((w) => others(w).map((x) => x.of)))]);
 }
 /** sortsReader(model, sentences, { stem, lexicon }) -> Promise<(forms) -> tags>, or { gap } where no table or no dictionary speaks for the language. The dictionary is asked (askForSorts), then the words are weighed (sortsNow). */
-export async function sortsReader(model, sentences, { stem, lexicon, T = sortTable().languages[stem], tagOf = null }) { await askForSorts(model, sentences, { stem, lexicon, T }); return sortsNow(model, sentences, { stem, lexicon, T, tagOf }); }
+export async function sortsReader(model, sentences, { stem, lexicon, T = entryFor(stem), tagOf = null }) { await askForSorts(model, sentences, { stem, lexicon, T }); return sortsNow(model, sentences, { stem, lexicon, T, tagOf }); }
 /** sortsNow(model, sentences, { stem, lexicon }) -> (forms) -> tags, or { gap }: the weighing itself, for one who has ALREADY asked the dictionary for these sentences (askForSorts over them, or over a stretch that
  *  holds them). Nothing is asked here; what the dictionary was not asked for it is taken not to hold. */
-export function sortsNow(model, sentences, { stem, lexicon, T = sortTable().languages[stem], tagOf = null }) {
+export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), tagOf = null }) {
   if (!T) return { gap: "no_word_sorts", stem, detail: `no table of word sorts for ${stem}: the tagger reads alone` }; if (!lexicon) return { gap: "word_sorts_no_dictionary", stem, detail: "read without the hyperlexicon" };
   const W = witnessesOf(model, sentences, { T, sortsOf: sortsFrom(lexicon), tagOf }); const unmet = unmetPronouns(model, lexicon); const ownLemma = ownLemmas(lexicon, T);
   // what each word may stand for: those words were asked of the dictionary too (askForSorts), so they are weighed as any word is
@@ -121,4 +125,4 @@ export function weighedTags(model, forms, W, weights, more = null) {
 export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };
 
 // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.
-export const CELLS = Object.freeze({ sortTable: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", tagAlone: "SIG·Ground", sortsReader: "EVA·Ground", sortsNow: "EVA·Ground", askForSorts: "SIG·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", formsOfOthers: "SIG·Ground", baseVerb: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
+export const CELLS = Object.freeze({ sortTable: "INS·Ground", entryFor: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", tagAlone: "SIG·Ground", sortsReader: "EVA·Ground", sortsNow: "EVA·Ground", askForSorts: "SIG·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", formsOfOthers: "SIG·Ground", baseVerb: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
