@@ -204,12 +204,35 @@ const withVibhakti = (key, base) => {
 // and the head's class, together; learned from human roles, backed off to fewer parts only where the fuller mark was never seen. Where the
 // majority there was a role that is not a kāraka the table knows ("defer"), the rules below decide as before. No prior, no change.
 // Pāṇini decides what the table never may: the subject of an active verb is kartṛ, the independent one.
+// WHERE A ROLE TABLE COMES FROM (2026-12-25): the repo's own tables first (tables/roles-<stem>.json.gz, RoleTable@1, built by scripts/build-role-table.mjs from permitted human role marks and
+// found through the one door's list of table homes), then the priors (roles-<stem>.json, RoleTable@0: the English table of 2026-12-04). A language with neither reads by the rules below, as before.
+// Two things the older table fixed by how it was wired are carried in the table object and not typed below: `noCase`, what stands in a key for a word with no case (the 2026-12-04 wiring writes
+// "null" there while its builder wrote "-", so that table's fullest grammar key is met only by a word that has a case: found 2026-12-25, left as it reads because no unseen English marks exist to
+// judge a change); and `twin`, the two wordings of one participant whose counts are pooled (for that table an indirect object and a "to" phrase; a new table names its own in its header or has none).
 const _roleTables = new Map();
+export const roleTableOf = (T, kinds = null) => (T?.table ? { table: T.table, kinds: kinds ?? T.kinds ?? {}, actions: new Set(T.predNouns ?? []), giver: T.giver ?? null, noCase: T.schema === "RoleTable@1" ? "-" : "null", twin: T.schema === "RoleTable@1" ? T.twin ?? null : ["|iobj|-", "|obl|to"] } : null);
 const roleTableFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
-  if (!_roleTables.has(s)) { const T = priorJson(`roles-${s}.json`), N = priorJson(`noun-kinds-${s}.json`); _roleTables.set(s, T?.table ? { table: T.table, kinds: N?.kinds ?? {}, actions: new Set(T.predNouns ?? []), giver: T.giver ?? null } : null); }
+  if (!_roleTables.has(s)) {
+    let own = null; if (IS_NODE) { try { for (const d of featctxDirs()) { const f = nodePath.join(d, `roles-${s}.json.gz`); if (nodeFs.existsSync(f)) { own = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))); break; } } } catch { own = null; } }
+    const T = own ?? priorJson(`roles-${s}.json`), N = own ? null : priorJson(`noun-kinds-${s}.json`); _roleTables.set(s, roleTableOf(T, N?.kinds ?? null));
+  }
   return _roleTables.get(s);
 };
+/** a head with any passive sign: a child the parse marks passive, or its own Voice=Pass (the voice part of an argument's mark; NOT what makes a subject done-to) */
+export const passiveSign = (head, kids) => kids.some((c) => String(c.deprel ?? "").endsWith(":pass")) || attr(head?.feats, "Voice") === "Pass";
+/** is this row one the role table is asked about: an argument of a predicate. Never a subject (voice decides it, and Pāṇini makes an active one kartṛ), never a function row, and under a noun only when the noun names an action */
+export const roleAsked = (r, head, actions) => {
+  const b = baseOf(r.deprel); if (!head || !r.deprel || b === "conj" || b === "nsubj" || b === "csubj" || FUNCTION_LABELS.has(UD_RELATIONS[b])) return false;
+  return !(["NOUN", "PROPN", "PRON"].includes(head.upos) && !actions.has(String(head.lemma ?? "").toLowerCase()));
+};
+/** THE MARK OF AN ARGUMENT as the role table is keyed, most specific first; `own` is the adverb's own word. The builder of a table and the labeller ask this one function, so a key cannot drift between them. */
+export function roleKeys(r, head, kids, { kinds = {}, passive = false, noCase = "-" } = {}) {
+  const d = String(r.deprel ?? ""), b = baseOf(d), lemma = String(r.lemma ?? "").toLowerCase(), verb = String(head.lemma ?? "").toLowerCase();
+  const marker = kids.filter((c) => c.deprel === "case" || c.deprel === "mark").map((c) => String(c.lemma ?? c.form).toLowerCase()).join("+") || "-";
+  const kind = kinds[lemma] ?? "other", voice = passive ? "pass" : "act", Case = attr(r.feats, "Case") ?? noCase;
+  return { own: r.upos === "ADV" ? `ADV|${lemma}|${head.upos}` : null, keys: [`V|${verb}|${d}|${marker}|${kind}`, `V|${verb}|${d}|${marker}`, `${d}|${marker}|${kind}|${Case}|${r.upos}|${voice}|${head.upos}`, `${d}|${marker}|${kind}`, `${d}|${marker}|${voice}|${head.upos}`, `${b}|${marker}`, `${b}`] };
+}
 const _markerCache = new Map(), _mergedTables = new Map(); let _markerGeneration = -1;   // _mergedTables: one object per table, so stems that share a table share it
 export const markerTableFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
@@ -271,7 +294,7 @@ const ASKS = Object.freeze({
  *   karakaRivals    where the learned table weighed the role: every role it left standing with its share, largest first (omitted when only one was left)
  *   asks            on a question adverb whose sort was measured: the coordinate it holds open (omitted otherwise)
  */
-export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
+export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rolesGiven = undefined } = {}) {
   if (!Array.isArray(rows)) return rows;
   const byId = new Map(rows.map((r) => [r.id, r]));
   const kids = new Map();
@@ -281,8 +304,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   // A PASSIVE HEAD is one with any child the parse marks passive (2026-12-25): the auxiliary, the subject, or the reflexive word of a passive said with one ("se venden casas": expl:pass beside a plain nsubj).
   // Only the first two were asked, so the houses were the doer of their own sale. Spanish dev, human marks: of the subjects beside such a word 146 are marked done-to and 11 the doer (eval/roles).
   const passive = (id) => childrenOf(id).some((c) => String(c.deprel ?? "").endsWith(":pass"));
-  const table = markerTableFor(stem), roles = roleTableFor(stem);
-  const passiveAny = (id) => childrenOf(id).some((c) => /:pass$/.test(String(c.deprel))) || attr(byId.get(id)?.feats, "Voice") === "Pass"; // regex-ok: a UD relation subtype
+  const table = markerTableFor(stem), roles = rolesGiven === undefined ? roleTableFor(stem) : rolesGiven;   // a role table handed in (eval/roles: the ladder and the dealt control), or null for none
+  const passiveAny = (id) => passiveSign(byId.get(id), childrenOf(id));
   const wh = whSlots === undefined ? whSlotsFor(stem) : whSlots;   // the language's question words by the slot they ask for (Panini ud-whslots-<code>); none: the old label stands
 
   // a sort the table leaves as "manner|degree" is settled by what the word stands on: a verb is asked its manner, an adjective or an adverb its degree, anything else is left open
@@ -324,21 +347,17 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     const whWord = wh ? wh[`${low(r)}|${r.upos}`] ?? null : null;
     if (b === "advmod" && whWord && String(attr(r.feats, "PronType") ?? "").split(",").some((x) => x === "Int" || x === "Rel")) return { panini: whWord.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, whWord.sort) };
     // 1b. the learned table, for an argument of a predicate (an active subject stays Pāṇini's kartṛ)
-    // an argument of a predicate (what the table was learned on). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names an action (otherwise ṣaṣṭhī between nominals is sambandha)
-    const subj = b === "nsubj" || b === "csubj", nominal = ["NOUN", "PROPN", "PRON"].includes(byId.get(r.head)?.upos);
-    const action = nominal && roles?.actions.has(String(byId.get(r.head)?.lemma ?? "").toLowerCase());   // a noun that names an action: its genitive carries kārakas (Pāṇini 2.3.65)
+    // an argument of a predicate (what the table was learned on; roleAsked). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names
+    // an action, whose genitive carries kārakas (Pāṇini 2.3.65); otherwise ṣaṣṭhī between nominals is sambandha
     // a mark, an auxiliary, a conjunction, a compound part, a full stop or a vocative is no participant of the action: the table was learned on arguments, and read on "V|give|punct" it gave the full stop of "gave the sailor a horse." the role karman (found 2026-12-06 by the paraphrase test)
-    const functional = FUNCTION_LABELS.has(UD_RELATIONS[b]);
-    if (roles && byId.get(r.head) && !subj && !functional && !(nominal && !action)) {
-      const head = byId.get(r.head), marker = childrenOf(r.id).filter((c) => ["case", "mark"].includes(c.deprel)).map((c) => String(c.lemma ?? c.form).toLowerCase()).join("+") || "-";
-      const kind = roles.kinds[String(r.lemma ?? "").toLowerCase()] ?? "other", voice = passiveAny(r.head) ? "pass" : "act", Case = attr(r.feats, "Case") === "_" ? "-" : attr(r.feats, "Case");
-      const verb = String(head.lemma ?? "").toLowerCase();
-      // most specific first: the adverb's own word, the verb with its argument's relation and marker, then the marks without the verb
-      const keys = [...(r.upos === "ADV" && !whWord ? [`ADV|${String(r.lemma ?? "").toLowerCase()}|${head.upos}`] : []), `V|${verb}|${d}|${marker}|${kind}`, `V|${verb}|${d}|${marker}`, `${d}|${marker}|${kind}|${Case}|${r.upos}|${voice}|${head.upos}`, `${d}|${marker}|${kind}`, `${d}|${marker}|${voice}|${head.upos}`, `${b}|${marker}`, `${b}`];
+    if (roles && roleAsked(r, byId.get(r.head), roles.actions)) {
+      // most specific first: the adverb's own word, the verb with its argument's relation and marker, then the marks without the verb (roleKeys)
+      const mark = roleKeys(r, byId.get(r.head), childrenOf(r.id), { kinds: roles.kinds, passive: passiveAny(r.head), noCase: roles.noCase });
+      const keys = [...(mark.own && !whWord ? [mark.own] : []), ...mark.keys];
       // WITTEN-BELL (as feature-place.js), general to specific: each fuller mark's counts are trusted by their number n against the T kinds they show
       let dist = null, used = [];
       // the goal of a verb is one participant whether it is said as an indirect object or as a "to" phrase ("handed the visitor a form" / "handed a form to the visitor"): the two wordings pool their counts for that verb, so the role does not depend on which was said (found 2026-12-06 by the paraphrase test)
-      const twin = (k) => (k.startsWith("V|") ? (k.includes("|iobj|-") ? k.replace("|iobj|-", "|obl|to") : k.includes("|obl|to") ? k.replace("|obl|to", "|iobj|-") : null) : null);
+      const [tA, tB] = roles.twin ?? [], twin = (k) => (tA && k.startsWith("V|") ? (k.includes(tA) ? k.replace(tA, tB) : k.includes(tB) ? k.replace(tB, tA) : null) : null);
       const countsOf = (k) => { const x = roles.table[k], t = twin(k), y = t ? roles.table[t] : null; if (!x || !y) return x ?? y ?? null; const m = { ...x }; for (const [v, n] of Object.entries(y)) m[v] = (m[v] ?? 0) + n; return m; };
       for (const k of [...keys].reverse()) { const c = countsOf(k); if (!c) continue; used.push(k); const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length;
         if (!dist) { dist = Object.fromEntries(Object.entries(c).map(([v, x]) => [v, x / n])); continue; }

@@ -12,6 +12,7 @@ const [cmds, ...rest] = process.argv.slice(2), opt = {}; let cmd = cmds; for (le
 const stem = opt.stem, out = opt.out; if (!cmd || !stem || !out) { console.error("usage: see the head of this file"); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
 const here = await labeller(ROOT), main = opt.main ? await labeller(opt.main) : null, read = await readerFor(stem);
+const also = {}; for (const x of String(opt.also ?? "").split(",").filter(Boolean)) { const [n, d] = x.split("="); also[n] = await labeller(d); }   // more checkouts to read beside, name=folder
 if (!read) { fs.writeFileSync(path.join(out, `${cmd}-${stem}.gap`), `no reader for ${stem}\n`); console.log(`${stem}: no reader (a gap, counted)`); process.exit(0); }
 const loadJson = (f) => JSON.parse(f.endsWith(".gz") ? zlib.gunzipSync(fs.readFileSync(f)) : fs.readFileSync(f));
 const tableOf = (T) => ({ table: T.table, kinds: T.kinds ?? {}, actions: new Set(T.predNouns ?? []), giver: T.giver ?? null, schema: T.schema ?? null, twin: T.twin ?? null });
@@ -26,8 +27,10 @@ CHECKS.gold = () => {
   // the labellings read side by side: this checkout as it stands; another checkout; and, with a table handed in, the ladder cut from it
   const T = opt.table ? tableOf(loadJson(opt.table)) : null, L = { here: (r) => here(r, stem) };
   if (main) L.main = (r) => main(r, stem);
-  if (T) { L.rules = (r) => here(r, stem, null); for (const [name, shapes] of Object.entries(RUNGS)) { const cut = { ...T, table: cutTable(T.table, shapes) }; L[name] = (r) => here(r, stem, cut); } L.full = (r) => here(r, stem, T); }
-  const kept = [];   // the parsed rows, kept for the deals
+  for (const [n, f] of Object.entries(also)) L[n] = (r) => f(r, stem);
+  if (T) { L.rules = (r) => here(r, stem, null); for (const [name, shapes] of Object.entries(RUNGS)) { const cut = { ...T, table: cutTable(T.table, shapes) }; L[name] = (r) => here(r, stem, cut); } L.full = (r) => here(r, stem, T);
+    const noOwn = { ...T, table: Object.fromEntries(Object.entries(T.table).filter(([k]) => !k.startsWith("ADV|"))) }; L["full without the adverb's own word"] = (r) => here(r, stem, noOwn); }
+  const kept = [], others = [];   // the parsed rows, kept for the deals; the marks the map does not hold
   S.forEach((s, si) => {
     const { marks } = goldOf(s); if (!marks.length || !s.text) return;
     const kids = kidsOf(s.rows), byId = new Map(s.rows.map((r) => [r.id, r])), rr = read(s.text), al = align(s, rr), want = [];
@@ -41,7 +44,7 @@ CHECKS.gold = () => {
     kept.push({ si, s, rr, al, want });
     for (const { m, g, subj, pas } of want) {
       const hit = al.get(g.id), gh = byId.get(g.head), attached = !!hit && (g.head === 0 ? hit.head === 0 : al.get(g.head)?.id === hit.head);
-      if (!m.want) { unmapped.n++; if (NINE.has(hit ? mine.here.get(hit.id).panini : null)) unmapped.claimed++; continue; }
+      if (!m.want) { unmapped.n++; if (NINE.has(hit ? mine.here.get(hit.id).panini : null)) unmapped.claimed++; others.push({ sent: si, claimed: Object.fromEntries(Object.keys(L).map((name) => [name, hit && NINE.has(mine[name].get(hit.id).panini) ? 1 : 0])) }); continue; }
       found.n++; if (hit) found.hit++; if (attached) found.attached++;
       const it = { sent: si, id: g.id, form: g.form, want: m.want, raw: m.raw, rel: g.deprel, head: headClass(gh), subj, pas, attached, word: hit ? { upos: hit.upos, deprel: hit.deprel, lemma: hit.lemma, feats: hit.feats } : null, tree: {}, reader: {} };
       for (const name of Object.keys(L)) { it.tree[name] = tree[name].get(g.id); it.reader[name] = hit ? mine[name].get(hit.id).panini : "(not found)"; }
@@ -58,7 +61,9 @@ CHECKS.gold = () => {
   }
   // one labelling against another, the difference with its interval (the same sentences resampled for both)
   const versus = (a, b, rows = "reader") => { if (!L[a] || !L[b]) return; const d = (x) => (x[rows][a] === x.want ? 1 : 0) - (x[rows][b] === x.want ? 1 : 0); row("gold-difference", rows, `${a} minus ${b}`, "all", interval(items, d)); for (const k of roles) row("gold-difference", rows, `${a} minus ${b}`, k, interval(items.filter((x) => x.want === k), d)); };
-  for (const rows of ["reader", "tree"]) { versus("here", "main", rows); versus("full", "main", rows); versus("full", "relation and marker", rows); versus("full", "rules", rows); versus("relation and marker", "main", rows); }
+  const names = Object.keys(L), pairs = opt.versus ? String(opt.versus).split(",").map((x) => x.split(":")) : [["here", "main"], ["full", "main"], ["full", "relation and marker"], ["full", "rules"], ["relation and marker", "main"], ...Object.keys(also).flatMap((n) => [["here", n], ["full", n], [n, "main"]])];
+  for (const rows of ["reader", "tree"]) for (const [a, b] of pairs) if (names.includes(a) && names.includes(b)) versus(a, b, rows);
+  for (const name of names) row("gold", "reader", name, "a mark with no kāraka in the map is given one of the nine anyway", interval(others, (x) => x.claimed[name]));
   board.push([stem, "gold-notes", opt.split ?? "dev", "reader", "here", `set apart: active subjects ${apart.n}, the marks call a doer ${apart.doer}, labelled doer ${apart.kartr}`, "", "", "", "", ""].join("\t"));
   board.push([stem, "gold-notes", opt.split ?? "dev", "reader", "here", `marks with no kāraka in the map ${unmapped.n}, given one of the nine anyway ${unmapped.claimed}`, "", "", "", "", ""].join("\t"));
   board.push([stem, "gold-notes", opt.split ?? "dev", "reader", "here", `scored marks ${found.n}: word found in the reader's rows ${found.hit}, hung on the same head ${found.attached}`, "", "", "", "", ""].join("\t"));
