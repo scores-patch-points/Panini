@@ -23,6 +23,7 @@
   "reader/adapters/text/word-sorts.js": "a63fcc8dd99ce5534ec4773c4fcf316ba7320436c5e29b79be2799dd99e8a3a2",
   "tables/word-sorts.json": "7370e8efacf3676c071c1802280133192e5c8301691b6ad3cdf7fda090b7b420",
   "tables/predicate-witness.json": "0c298c195a881da5965c898af7e245ba00c4d3152c4b085e2704d0789b40ad13",
+  "tables/short-sayings.json": "47896f9ddc702ae5852b74b47ce1728c2da03108bacc985e190b8178932d581b",
   "reader/adapters/text/quote-frames.js": "a53f1df9a8f485d1f0e8502cbd155851617cdcfb45627d6a1a92b87f2164f2c7",
   "reader/adapters/text/speech-frames.js": "4187a7564c3e8f7fb2e6a52dd082768b89341c7c91488b50f603cea931387a77",
   "tables/helper-mood.json": "6e6374e59859e5fc3bbeec5da42ac3fad702dd275bd1044471cf5e3127257a84",
@@ -85,8 +86,8 @@
   "reader/the-fold/codec-trail.mjs": "8dbf4375eca1bcfaf837236e89396c441e9de52ac8ef33b30068d83612fc741f",
   "reader/the-fold/language-loop.mjs": "12d035f595b819d899e555b1423be2466de5b8dcb88828cec5ac2629eba54c28",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
-  "reader/adapters/text/ud-parser.js": "3788d27b009b520504df13df7b4808f6f9fcf6d0246fb2af808a09a248b137c3",
-  "reader/adapters/text/grammar-ud.js": "50d3c9b45b9768c09a1a371c144d1243f6c734a4a43693f12044e545884ce024",
+  "reader/adapters/text/ud-parser.js": "366c3bed6c673f3c63a7b06e2d88dde1ad930f1cb551f424132667eb3317c7ce",
+  "reader/adapters/text/grammar-ud.js": "ae70764de55e9c38fd282fbbb193efaf92d2c2be631ba0a627e3e27530826000",
   "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"
