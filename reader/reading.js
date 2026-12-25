@@ -439,6 +439,10 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   if (w.eot?.length && opts.wordVoices) { try { const { voicesOf } = await import("./adapters/text/voices.js"), r = opts.wordVoices.gap ? opts.wordVoices : await voicesOf(w, text, opts.wordVoices); if (r.gap) (w.gaps ??= []).push({ stem, ...r }); else w.wordVoices = r; } catch (e) { (w.gaps ??= []).push({ gap: "word_voices_failed", stem, detail: String(e?.message ?? e).slice(0, 160) }); } }
   // last, so every ask this read made of the hyperlexicon is counted, and before the read is written, so its pharos entry names the gap
   const leftOut = lexiconLeftOut({ lexicon, lex, stem, from: lexiconFrom, reported: [w.aliasReport?.gap] });
+  // THE DICTIONARY STOPPED MID-READ (2026-12-25): the check before the read asks only the text's first words, so a door that fell silent after it left a whole read with one gap on it. As in readSentences:
+  // an ask of THIS read that the door did not answer refuses the read, unless it is read degraded on purpose. Only the lexicon's own log decides here, never what the alias consult reported.
+  const silent = lex && !mayDegrade(opts) ? lexiconLeftOut({ lexicon, lex, stem, from: lexiconFrom }) : null;
+  if (silent) throw new Error(`read refused: the dictionary stopped answering for ${stem} during the read (${silent.gap}: ${silent.detail}). Nothing is read without it; allowDegraded: true reads degraded on purpose.`);
   if (leftOut) (w.gaps ??= []).push(leftOut);
   return recordRead(w, text, { door: "native/reading.js#readDocument", allowDegraded: opts.allowDegraded === true }); // written into pharos, or refused (pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
 }
