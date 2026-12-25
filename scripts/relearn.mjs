@@ -11,7 +11,7 @@
 //               builders read with the dictionary. What is not built is said, with why.
 //   5. record   <out>/RELEARN.json: every file made, with the hash of its bytes unpacked (packing may differ from one machine to another) and as filed; every input with its hash. The same run gives the same record.
 //   6. compare  with --published, and with tables/: <out>/COMPARE.json, member by member. A difference is counted, never explained away.
-//   7. read     one sentence of the fitting file, with the new codec.
+//   7. read     one sentence of the fitting file, with the new codec, through the front door; only when a dictionary door is handed in.
 // No neural model has a hand in any step. Nothing outside <out> is written.
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import crypto from "node:crypto"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { fittingTrees, licenceOf, permitted } from "./fitting-trees.mjs";
@@ -80,10 +80,11 @@ async function main() {
   const homes = { priors: opt("published"), tables: path.join(ROOT, "tables") }, C = {}; for (const f of Object.keys(made)) { const [d, name] = f.split("/"); if (!homes[d]) continue; const p = path.join(homes[d], name); if (!fs.existsSync(p)) { C[f] = "nothing published under this name"; continue; } const a = unpacked(path.join(out, f)), b = unpacked(p); C[f] = a.equals(b) ? "same bytes" : compare(a, b); }
   if (made[`tables/${code}.json`]) { const { scores, ...mine } = JSON.parse(fs.readFileSync(path.join(tables, `${code}.json`), "utf8")), theirs = JSON.parse(fs.readFileSync(path.join(ROOT, "tables/word-sorts.json"), "utf8")).languages[code]; C[`tables/${code}.json`] = theirs ? { "this language's entry in word-sorts.json": JSON.stringify(mine) === JSON.stringify(theirs) ? "same" : compare(JSON.stringify(mine), JSON.stringify(theirs)) } : "no entry in word-sorts.json"; }
   fs.writeFileSync(path.join(out, "COMPARE.json"), JSON.stringify(C, null, 1) + "\n"); console.log(JSON.stringify(C, null, 1));
-  // 7. read
-  process.env.KHORA_COMPILED_DIR = path.join(out, "cache");
+  // 7. read, through the reader's own front door (reader/reading.js rowsOfFor), which reads nothing without the dictionary
   const line = fs.readFileSync(path.join(dir, r["fitting file"]), "utf8").split("\n").find((l) => l.startsWith("# text = "))?.slice(9);
-  if (line) { const { loadModelFile, analyse } = await import("../reader/adapters/text/ud-parser.js"), { loadTokenizer, tokenizeWith } = await import("../reader/adapters/text/ud-tokenize.js"), cut = tokenizeWith(loadTokenizer(JSON.parse(unpacked(path.join(priors, `ud-tokenizer-${code}.json.gz`)))), line), words = cut.map((t) => (typeof t === "string" ? t : t.form)), rows = analyse(await loadModelFile(file), words); console.log(line); console.log(rows.map((x, i) => `${words[i]}/${x.upos}/${x.deprel}`).join(" ")); }
+  if (line && process.env.HL_DOOR) { const e = { ...process.env, KHORA_PRIORS_DIR: priors, FOLD_UD_CODECS: priors, KHORA_COMPILED_DIR: path.join(out, "cache"), RELEARN_TEXT: line, RELEARN_CODE: code }; delete e.PHAROS; delete e.PHAROS_MEMBERS;
+    const p = spawnSync(process.execPath, ["--input-type=module", "-e", `const { rowsOfFor } = await import(${JSON.stringify(new URL("../reader/reading.js", import.meta.url).href)}); const p = await rowsOfFor(process.env.RELEARN_CODE); if (!p?.rowsOf) throw new Error(JSON.stringify(p?.gap ?? "no reader")); console.log(p.rowsOf(process.env.RELEARN_TEXT).map((r) => r.form + "/" + r.upos + "/" + r.deprel).join(" ")); process.exit(0);`], { cwd: given, env: e, encoding: "utf8" }); console.log(line); console.log(p.status === 0 ? p.stdout.trim() : `not read: ${p.stderr.trim().split("\n").slice(0, 6).join(" ")}`); }
+  else console.log("no sentence read: no dictionary door was handed in (HL_DOOR)");
   say("done");
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
