@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// build-role-table.mjs: THE ROLE TABLE OF A LANGUAGE, learned from human role marks laid on its trees. One recipe for every language; no language and no word is named here.
+// build-role-table.mjs: THE ROLE TABLE OF A LANGUAGE, learned from the role marks laid on its trees (whether people or a program made them is the treebank's to say; the table records what its read-me says). One recipe for every language; no language and no word is named here.
 //   node scripts/build-role-table.mjs <stem> <treebank folder[,folder]> [--rows trees|reader] [--out <file>]
 // What it reads: the treebank's FITTING part only, through scripts/fitting-trees.mjs (the train file; a held-out file is refused there), and only when the treebank's own licence is one the door
 // permits (CC BY, CC BY-SA, CC0). A treebank with no role marks gives no table: that language reads by the declared rules.
 // The recipe (the one recorded for the English table of 2026-12-04, made uniform):
-//   1. A role mark (PropBank columns, or ArgTem in the last column) is mapped to one of the nine kārakas by eval/roles/maps.json, declared before any score. A mark the map does not hold, and a row
+//   1. A role mark laid on the trees (PropBank columns, or ArgTem in the last column) is mapped to one of the nine kārakas by eval/roles/maps.json, declared before any score. A mark the map does not hold, and a row
 //      with no mark, is "defer": let the rules decide.
 //   2. Counted: every row the labeller will ask the table about (karaka-total.mjs roleAsked): never a subject, never a function row, and under a noun only when the noun heads a marked row
 //      somewhere in the fitting part (an action noun; the list is written in the table).
@@ -47,12 +47,15 @@ for (const { rows, roleOf } of marked) {
     for (const k of [...(mark.own ? [mark.own] : []), ...mark.keys]) { const c = (table[k] ??= {}); c[role] = (c[role] ?? 0) + 1; }
   }
 }
+// what the treebank folder says of itself: the commit it stands at (a COMMIT file, or its own git head), and whether its read-me mentions the marks at all
+const commitOf = (d) => { try { const c = path.join(d, "COMMIT"); if (fs.existsSync(c)) return fs.readFileSync(c, "utf8").trim(); const h = fs.readFileSync(path.join(d, ".git", "HEAD"), "utf8").trim(); return h.startsWith("ref: ") ? fs.readFileSync(path.join(d, ".git", h.slice(5)), "utf8").trim() : h; } catch { return null; } };
+const markName = kind === "argtem" ? "ArgTem" : "PropBank columns", readmeNames = (d) => { try { return fs.readdirSync(d).filter((f) => f.toLowerCase().startsWith("readme")).some((f) => fs.readFileSync(path.join(d, f), "utf8").includes(markName)); } catch { return false; } };
 const sorted = Object.fromEntries(Object.keys(table).sort().map((k) => [k, Object.fromEntries(Object.entries(table[k]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)))]));
 const out = {
   schema: "RoleTable@1", stem, licence: F.licence,
-  giver: `${F.name} (${F.licence}), the ${F.parts.count} part: human role marks (${kind === "argtem" ? "ArgTem, the treebank's thematic marks" : "PropBank columns"}) mapped to the nine kārakas by eval/roles/maps.json; learned by scripts/build-role-table.mjs, read with Witten-Bell back-off`,
-  marksProvenance: "how the role marks were made is taken from the treebank as it stands; where its read-me does not say, it is unstated",
-  sources: F.dirs.map((d) => ({ treebank: path.basename(d), part: F.parts.count, commit: fs.existsSync(path.join(d, "COMMIT")) ? fs.readFileSync(path.join(d, "COMMIT"), "utf8").trim() : null, licence: F.licence })),
+  giver: `${F.name} (${F.licence}), the ${F.parts.count} part: the role marks on its trees (${markName}) mapped to the nine kārakas by eval/roles/maps.json; learned by scripts/build-role-table.mjs, read with Witten-Bell back-off`,
+  marksProvenance: F.dirs.map((d) => `${path.basename(d)}: ${readmeNames(d) ? `its read-me names ${markName}` : `its read-me does not mention ${markName}: who or what made these marks is unstated there`}`).join("; "),
+  sources: F.dirs.map((d) => ({ treebank: path.basename(d), part: F.parts.count, commit: commitOf(d), licence: F.licence })),
   countedFrom: sha(F.count), maps: sha(fs.readFileSync(path.join(ROOT, "eval/roles/maps.json"))), mapOf: kind === "argtem" ? MAPS.argtem : MAPS.propbank, recipe: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
   rows: mode === "reader" ? "keys from the reader's own parse of the fitting sentences, marks carried over by place" : "keys from the trees' own rows",
   kinds: "none: no permitted lexicon of time and place nouns is held for this language, so every noun's kind is 'other'", twin: null,
