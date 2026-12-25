@@ -7,3 +7,4 @@ hub pack story-books-2026-12-23.tar.zst	bge-m3	a vector for each line of the bor
 Tekne modules/story/hang.json	bge-m3	its "all" weights were learned with those vectors; its "ours" weights were not	no	Tekne modules/story/learn-hang.mjs
 Janus native/data/reasoning-taxonomy.json	a Claude session	placed the rows; the file calls them candidates	no	the file's own provenance
 every file marked "scrubbed"	spaCy en_core_web_sm, inside Microsoft Presidio	chose what personal details to take out after learning; it taught nothing	no	the releases' own notices
+phasepost_embeddings_3d.json	an embedding model, not named by the reader (the study speaks of 3072 numbers a word)	vectors of verbs; the reader opens this file in the home folder of the machine it runs on, outside every install, and lays the nearest cell on a row as `phasepost`	no	reader/adapters/text/exemplar-pool.mjs; reader/reading.js

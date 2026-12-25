@@ -958,5 +958,12 @@ hub pack language-zh-2026-12-22.tar.zst	scores-patch-points/elinor data-2026-12-
 hub pack hyperlexicon-v2.tar.zst	scores-patch-points/elinor data-2026-12-22	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 hub pack wiktionary-2026-12-22.tar.zst	scores-patch-points/elinor data-2026-12-22	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 hub pack story-books-2026-12-23.tar.zst	scores-patch-points/elinor data-2026-12-23	not stated	not stated	not stated	not stated	not stated	bge-m3	no	not tried
+phasepost_embeddings_3d.json	OUTSIDE THE INSTALL	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
+Zenodotus derived-priors/reader-held-back/verbnet-classes-en.json	Zenodotus	build-panini-priors.py	not found in the checkouts	VerbNet 3 (University of Colorado), via the NLTK data distribution verbnet3.zip	as distributed with VerbNet 3 (verbs.colorado.edu); redistribution confirmed by the owner 2026-11-29	not stated	none named	no	not tried
+Zenodotus identity/givers/wikidata-given-names-en.json	Zenodotus	not stated	not stated	Wikidata (query.wikidata.org SPARQL)	CC0	not stated	none named	no	not tried
+Zenodotus native/adapters/text/name-gender/dictionary-en.json	Zenodotus	build-name-gender-dictionary.mjs	not found in the checkouts	English Wiktionary extract by kaikki.org (the file the chat's definitions read)	CC BY-SA 4.0	not stated	none named	no	not tried
+install wiktionary/wiktionary-slim-2026-12-24.pack	made or fetched on the machine	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
+Panini reader/the-fold/langid-stems.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
+install data/library-index/04096557909a4cf8/texts.json	made or fetched on the machine	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 Tekne modules/story/hang.json	Tekne	not stated	not stated	not stated	not stated	not stated	bge-m3	no	not tried
 Janus native/data/reasoning-taxonomy.json	Janus	not stated	not stated	not stated	not stated	not stated	a Claude session	no	not tried
