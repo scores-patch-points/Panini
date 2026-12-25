@@ -1,0 +1,27 @@
+// A SAID THING HAS A PREDICATE (ud-parser.js tagSaid, loneVerb; tables/predicate-witness.json). Units on a toy tagger, then a ratchet on plain sentences read by the real English codec where this machine holds it:
+// 20 the fix was built from, 30 it was not (written before the fix and run once after it), and 20 where the same form IS a noun and must stay one. The floors are what was measured on 2026-12-24; they may rise.
+import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
+import { predicateWitness, tagSaid, predicateKeys } from "../adapters/text/ud-parser.js";
+const CL = ["NOUN", "VERB", "DET", "PUNCT"], sums = { the: [0, 0, 50, 0], ".": [0, 0, 0, 50] }, tagger = { classes: CL, n: 4, scores: (f) => { const w = f.find((x) => x.startsWith("w\u0001")).slice(2); return sums[w] ?? (w === "closes" ? [30, 20, 0, 0] : w === "far" ? [90, 0, 0, 0] : [40, 0, 0, 0]); } };
+const lexicon = { form: { "closes|VERB": "close\tMood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin", "school|NOUN": "school\tNumber=Sing", "closes|NOUN": "close\tNumber=Plur" }, suffix: {}, upos: { VERB: "VerbForm=Inf", NOUN: "Number=Sing" } };
+const T = { scale: 0.1, close: { ".": [10, 90], "": [90, 10], "*": [100, 100] }, reading: { "Number=Sing|Person=3|Tense=Pres|VerbForm=Fin": [50, 50], "VerbForm=Inf": [90, 10] }, pair: { "NOUN:Number=Sing~Number=Sing|Person=3|Tense=Pres|VerbForm=Fin": [10, 90] }, opener: { "*": { "Number=Sing": 80, "Number=Plur": 20 } }, between: ["NOUN"], hangs: {} };
+const model = { tagger, lex: null, clusters: null, lexicon, predicate: T };
+test("a statement left with no predicate is read once more, and the word the counts favour becomes its verb", () => { const t = tagSaid(model, ["the", "school", "closes", "."]); assert.deepEqual(t.tags, ["DET", "NOUN", "VERB", "PUNCT"]); assert.equal(t.predicate.at, 2); assert.ok(t.predicate.push > 0); });
+test("the same words with no closing mark stay as the tagger read them: a heading is not made a sentence", () => { assert.deepEqual(tagSaid(model, ["the", "school", "closes"]).tags, ["DET", "NOUN", "NOUN"]); });
+test("a word far from a verb stays what it was: the witness leans, it does not force", () => { const t = tagSaid(model, ["the", "school", "far", "."]); assert.deepEqual(t.tags, ["DET", "NOUN", "NOUN", "PUNCT"]); assert.equal(t.predicate, undefined); });
+test("a sentence that has a predicate is not asked, and a language with no table is read by its tagger alone", () => { assert.equal(predicateWitness(model, ["a"], ["VERB"], [[0, 1, 0, 0]]), null); assert.deepEqual(tagSaid({ ...model, predicate: null }, ["the", "school", "closes", "."]).tags, ["DET", "NOUN", "NOUN", "PUNCT"]); });
+test("the determiner that opens a phrase is found through what the trees put between, and no further", () => { assert.equal(predicateKeys.opener(["a", "big", "dog"], ["DET", "NOUN", "NOUN"], 2, ["NOUN"]), "a"); assert.equal(predicateKeys.opener(["a", "of", "dog"], ["DET", "ADP", "NOUN"], 2, ["NOUN"]), null); });
+test("the table holds only trees whose licence allows release, and says where each language's counts came from", () => { const t = JSON.parse(readFileSync(new URL("../../tables/predicate-witness.json", import.meta.url), "utf8")); assert.equal(t.schema, "PredicateWitness@1"); for (const l of Object.values(t.languages)) { assert.match(l.licence, /^CC BY(-SA)? \d/); assert.ok(l.from && l.scale > 0 && l.close["*"]); } });   // regex-ok: a licence tag
+
+const { rowsOfFor } = await import("../reading.js"); let p = null; try { p = await rowsOfFor("eng"); } catch { p = null; }
+const real = p && !p.gap && p.grammar?.model?.predicate ? p : null, rowsOfSet = readFileSync(new URL("./data/plain-sentences.tsv", import.meta.url), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t"));
+const FLOOR = { "built-from": 18, "held-out": 24, "must-still-work": 20 };   // of 20, 30 and 20; before the fix the first two were 10 and 15
+test("plain sentences: the verb is the root and has its doer; the same form as a noun stays a noun", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const got = { "built-from": 0, "held-out": 0, "must-still-work": 0 };
+  for (const [s, w, want, part] of rowsOfSet) { const rows = real.rowsOf(s), r = rows.find((x) => x.form === w); got[part] += want === "NOUN" ? r?.upos === "NOUN" : r?.upos === "VERB" && r.deprel === "root" && rows.some((k) => k.head === r.id && k.deprel.startsWith("nsubj")); }
+  for (const k in FLOOR) assert.ok(got[k] >= FLOOR[k], `${k}: ${got[k]} read right, the floor is ${FLOOR[k]}`);
+});
+test("a noun phrase with a relative clause, a purpose clause and a participle keep their one verb where it hangs", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const at = (s, w) => real.rowsOf(s).find((x) => x.form === w);
+  assert.equal(at("The man who came.", "man").deprel, "root"); assert.equal(at("Three judges and two clerks.", "judges").upos, "NOUN"); assert.equal(at("Good morning.", "morning").upos, "NOUN");
+});

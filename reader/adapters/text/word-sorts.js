@@ -2,7 +2,7 @@
 // written. The rest of the text is the third: how the same word was read in its other sentences. Each only leans; none forbids. The weights and what a dictionary sort makes likely are learned from trees
 // (tables/word-sorts.json, scripts/build-word-sorts.mjs); a language the table lacks is read by the tagger alone, and that is a gap.
 import { readFileSync } from "node:fs";
-import { tagWithMargins } from "./ud-parser.js";
+import { tagWithMargins, tagSaid } from "./ud-parser.js";
 
 let table; export const sortTable = () => (table ??= JSON.parse(readFileSync(new URL("../../../tables/word-sorts.json", import.meta.url), "utf8")));
 const low = (w) => String(w).toLowerCase(), isWord = (w) => /\p{L}/u.test(w);   // regex-ok: whether a token has a letter at all, not language
@@ -44,7 +44,7 @@ export const ownLemmas = (lexicon, T) => { const likeliest = new Map(Object.entr
 /** the tags of one sentence, its witnesses weighed in */
 export function weighedTags(model, forms, W, weights) {
   const lean = (i) => { const x = W[i]; return x ? model.tagger.classes.map((_, c) => x.reduce((t, v, j) => t + (weights[j + 1] ?? 0) * v[c], 0) / weights[0]) : null; };
-  return tagWithMargins(model.tagger, forms, model.lex, model.clusters, null, lean);
+  return tagSaid(model, forms, lean);   // the witnesses weighed in, and the sentence's own: a said thing has a predicate (ud-parser.js)
 }
 /** the dictionary's sorts of a word, off a lexicon organ already asked (want) */
 export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };

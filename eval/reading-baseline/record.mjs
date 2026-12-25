@@ -26,6 +26,7 @@ export const READING_FILES = [
   "reader/adapters/text/word-links.js", // whom a pointing word may point at, every candidate with its belief (w.wordLinks)
   "reader/adapters/text/word-sorts.js", // what sort each word is, the dictionary and the rest of the text weighed beside the tagger
   "tables/word-sorts.json", // what it weighs with
+  "tables/predicate-witness.json", // what the trees count about predicates: a statement left with no verb is read once more (ud-parser.js tagSaid)
   "reader/adapters/text/whom.js", // whom a third-person word is on, each with its belief (w.whom)
   "reader/adapters/text/voices.js", // the records it stands on
   "reader/adapters/text/talk.js",
