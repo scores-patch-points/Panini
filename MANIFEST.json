@@ -536,8 +536,8 @@
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "README",
   "status": "released",
-  "sha256": "0966b67bab704ed50f7d9aecec1d72f13cd51e1de201147dea42a2ae1b36fc4e",
-  "bytes": 472
+  "sha256": "cdc34be87701ce24d52975039a790521727961b25f701dab5e0ed73942d53eb6",
+  "bytes": 489
  },
  {
   "table": "whslots",
@@ -922,5 +922,187 @@
   "status": "released",
   "sha256": "fce6a0f23c641f85804e6c07768936aad69b0a6754968fb8502f159688555cf8",
   "bytes": 423
+ },
+ {
+  "table": "closed-forms-en",
+  "file": "closed-forms-en.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "50ec3f34dc4f900e6f6657a5a6f190e90b88da2f5ac1b96fb44c648a58be3ebd",
+  "bytes": 13669
+ },
+ {
+  "table": "cue-record",
+  "file": "cue-record.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "fec31921d61d72fa9908cbbf6abdd8b288e8baad4863026a3cee47f99af7b60e",
+  "bytes": 1861
+ },
+ {
+  "table": "denial-direction",
+  "file": "denial-direction.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "39fabfb475d7bd574050822bba2bf9c5463215a217b3108d6c991b682490495d",
+  "bytes": 7552
+ },
+ {
+  "table": "helper-mood",
+  "file": "helper-mood.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "6e6374e59859e5fc3bbeec5da42ac3fad702dd275bd1044471cf5e3127257a84",
+  "bytes": 3352
+ },
+ {
+  "table": "language-vouch",
+  "file": "language-vouch.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "a09a68d944081accae7f0689a7e87a65a1330e3afad095b6a662d8e3acb55853",
+  "bytes": 1326
+ },
+ {
+  "table": "lean-by-definition",
+  "file": "lean-by-definition.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "noncommercial": true,
+  "sha256": "0b6ccb553adb16e1a0ea3e279dd64341eb0750750c81d965b27a6d0034a6a076",
+  "bytes": 18396
+ },
+ {
+  "table": "marker-translation",
+  "file": "marker-translation.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "82003fc96addff59cc9931a0369700ccefee8d7881654a7127c9449e0fcff658",
+  "bytes": 539782
+ },
+ {
+  "table": "mood-marking",
+  "file": "mood-marking.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "1fcc63f567f8f539e75aee9ead127b552c891d83c950f88f50bdf0508e3d9127",
+  "bytes": 5235
+ },
+ {
+  "table": "polarity-words",
+  "file": "polarity-words.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "bf6c75eaf0c6d71ecc40009087b60f019936a4aed80912c4757379da894cfd8b",
+  "bytes": 45611
+ },
+ {
+  "table": "predicate-witness",
+  "file": "predicate-witness.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "0c298c195a881da5965c898af7e245ba00c4d3152c4b085e2704d0789b40ad13",
+  "bytes": 87071
+ },
+ {
+  "table": "short-sayings",
+  "file": "short-sayings.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "47896f9ddc702ae5852b74b47ce1728c2da03108bacc985e190b8178932d581b",
+  "bytes": 36888
+ },
+ {
+  "table": "support-aux",
+  "file": "support-aux.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "74b775a1f87a0c4e2a9cb77d98c727cc91778716b9001569dd35d141ac568b9c",
+  "bytes": 8357
+ },
+ {
+  "table": "ud-attributors",
+  "file": "ud-attributors.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "579d7c86a4e783bcec3c694e87126249bff63ae8692b23d42e49dbec8e6f1162",
+  "bytes": 2178
+ },
+ {
+  "table": "ud-first-person",
+  "file": "ud-first-person.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "227f712e2be638525d4916d245b8f207acad6df2cf4d85a2dcbaf9be7de51173",
+  "bytes": 1709
+ },
+ {
+  "table": "ud-lackverbs",
+  "file": "ud-lackverbs.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "740708eb7154d995be10c762c6e29863cbfa98823aac088e34dca429cf829734",
+  "bytes": 6740
+ },
+ {
+  "table": "understood-subject",
+  "file": "understood-subject.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0 (counts from the trees named per language)",
+  "licenceFrom": "the table's own header",
+  "sha256": "a99bfcb7858567965d3459faa03f44c0e339e4dd2e595cd18f62f3aa2f6beb17",
+  "bytes": 3474
+ },
+ {
+  "table": "who-passes",
+  "file": "who-passes.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "b90c53405c1c5d740d23ee208a0f64a9f08e65d73cc4b4615e4c568bf0d85a0a",
+  "bytes": 1089
+ },
+ {
+  "table": "whom",
+  "file": "whom.json",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 4.0 (learned partly from noncommercial sets, listed; never sold)",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "1589aae51def7a62798003707f815b1167168598bc903a2af3279dc9eab49b09",
+  "bytes": 116370
+ },
+ {
+  "table": "word-links",
+  "file": "word-links.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "8fe74330793bbb2f2e2b73adb46d8d567e34f640f0decbedbb3d12a85fda9b85",
+  "bytes": 131308
+ },
+ {
+  "table": "word-sorts",
+  "file": "word-sorts.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "7370e8efacf3676c071c1802280133192e5c8301691b6ad3cdf7fda090b7b420",
+  "bytes": 20883
  }
 ]
