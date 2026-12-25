@@ -16,11 +16,13 @@
 |---|---|---|
 | fit | the train file (no dev file: index mod 10 under 8) | builders, through `scripts/fitting-trees.mjs` |
 | select | the dev file (no dev file: index mod 10 = 8); at most 300 a language | anyone, as often as they like; the gate judges here |
-| confirm-A | the first held-out sample of 2026-12-25, at most 300 a language | `confirm.mjs`, once a claim |
-| fold-0 … fold-4 | fresh held-out sentences, in five folds | `confirm.mjs`, once a claim |
+| confirm-A | the first held-out sample of 2026-12-25, at most 300 a language | SPENT: read by seven claims. Nobody |
+| fold-0 … fold-4 | fresh held-out sentences, in five folds (0 and 1 are SPENT) | `confirm.mjs`, once each, whoever asks |
 | vault | a seeded third of the fresh held-out sentences (`bank/VAULT.tsv`) | a person, through `audit.mjs` |
 
 `USED.tsv` lists (as hashes) held-out sentences that earlier work read; they are in no fold and not in the vault. No file here holds a sentence: counts and hashes only.
+
+**A part is read once, not once a claim.** Several changes go into one run. A check that draws its own held-out sentences elsewhere must hand their keys in (`used.mjs --add=<tsv>`), or the folds look whole when they are not. That happened on 2026-12-25: three checks had read 11,700 held-out sentences this list did not hold, 2,078 of them in the vault. What is left now: `node eval/scoreboard/used.mjs --left`. The loop in `scripts/improve` shares this one vault, these folds and this list of what is spent.
 
 ## Run it
 
@@ -30,7 +32,7 @@ Handed in by environment, with no default: `UD_TREEBANKS` (the folders that hold
 node eval/scoreboard/score.mjs --split=select --priors=<dir> --out=<run> [--checkout=<dir>] [--strip=mark,case] [--same=mark|case|off] [--languages=aaa,bbb]
 node eval/scoreboard/board.mjs <run> [--base=<run>] [--out=BOARD.tsv]
 node eval/scoreboard/gate.mjs --claim=<id> --base=<checkout> --cand=<checkout> --target=<measure> --priors=<published>,<local> [--table=tables/x.json --recipe=<command>] [--touched=aaa,bbb]
-node eval/scoreboard/confirm.mjs --claim=<id> --cand=<checkout> --priors=<published>,<local> --out=<dir> [--base-scored=<dir>,<dir>]      # once; refuses a claim already in SPENT.tsv
+node eval/scoreboard/confirm.mjs --claim=<id> --cand=<checkout> --priors=<published>,<local> --out=<dir> [--base-scored=<dir>,<dir>]      # once; refuses a part already in SPENT.tsv, whatever the claim
 node eval/scoreboard/confirm.mjs --rehearse ...                                                                                           # the same command on select: reads nothing held-out, spends nothing
 node eval/scoreboard/planted.mjs --main=<checkout> --priors=<published>,<local> --out=<dir> --plants=20 --own --compare [--with-recipe]   # the gate tested on what it must refuse
 node eval/scoreboard/rules.mjs --against                                                                                                  # the counter of rule breaches may not grow

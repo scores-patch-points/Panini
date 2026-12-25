@@ -29,6 +29,10 @@ export const seedOf = (stem) => { let h = SEED; for (const ch of stem) h = (Math
 export const keyOf = (sid, text) => (sid != null && text != null ? sha(`${sid}\n${text}`).slice(0, 12) : null);   // what a sentence is known by in VAULT.tsv and USED.tsv: never its words
 const lotOf = (tb, s) => parseInt(sha(`${SEED}\t${tb}\t${s.sid}\t${s.text}`).slice(0, 8), 16) % 15;   // 0 3 6 9 12: the vault (a third); the other ten: the folds, two lots each
 const FOLD_OF = new Map([1, 2, 4, 5, 7, 8, 10, 11, 13, 14].map((n, i) => [n, i % FOLDS]));
+// THE ONE WAY FRESH SENTENCES ARE SHARED OUT (scripts/improve/splits.mjs calls it too, so there is one vault and one set of folds): whole = the file's sentences; order = the held-out ones, drawn; the first CAP are confirm-A
+export function shareOut(tb, whole, order, used) { const seen = new Set(order.slice(0, CAP).map((s) => s.index)), n = new Map(); for (const s of whole) { const k = keyOf(s.sid, s.text); if (k) n.set(k, (n.get(k) ?? 0) + 1); }
+  const fresh = order.slice(CAP).filter((s) => !seen.has(s.index) && !used.has(keyOf(s.sid, s.text))).sort((a, b) => a.index - b.index), own = (s) => { const k = keyOf(s.sid, s.text); return k && n.get(k) === 1; };
+  const vault = fresh.filter((s) => own(s) && lotOf(tb, s) % 3 === 0), inVault = new Set(vault.map((s) => s.index)), foldOf = (s) => (own(s) ? FOLD_OF.get(lotOf(tb, s)) : s.index % FOLDS); return { fresh, vault, folds: Array.from({ length: FOLDS }, (_, k) => fresh.filter((s) => !inVault.has(s.index) && foldOf(s) === k)) }; }
 export const heldOut = () => new Map(tsv(path.join(ROOT, "bank/HELD-OUT.tsv")).slice(1).map((c) => [c[0], { commit: c[1], file: c[2], rule: c[3], sentences: +c[4], ids: c[5] }]));
 export const listed = () => { const m = new Map(); for (const c of tsv(path.join(ROOT, "bank/SPLITS.tsv")).slice(1)) (m.get(c[0]) ?? m.set(c[0], {}).get(c[0]))[c[2]] = { treebank: c[1], file: c[3], rule: c[4], sentences: +c[5], ids: c[6] }; return m; };
 export const vaultKeys = () => new Set(tsv(path.join(ROOT, "bank/VAULT.tsv")).slice(1).map((c) => c[1]));
@@ -50,14 +54,12 @@ export function partOf(stem, split, loc, { used = usedKeys(), complement = false
   if (split === "select") { const all = loc.dev ? fileOf(loc.dir, loc.dev) : fileOf(loc.dir, fitting).filter((s) => s.index % 10 === 8); return { file: loc.dev ?? fitting, rule: loc.dev ? "the dev file" : "index mod 10 = 8", all: all.filter(ok).length, sentences: draw(all).slice(0, CAP) }; }
   const whole = fileOf(loc.dir, loc.test), heldAll = whole.filter((s) => (complement ? loc.rule !== WHOLE && s.index % 10 !== 9 : loc.rule === WHOLE || s.index % 10 === 9)), order = draw(heldAll);
   if (split === "confirm-A") { if (!process.env.BOARD_CLAIM && !complement) throw new Error("confirm-A is held out: it is read through confirm.mjs, once a claim"); return { file: loc.test, rule: loc.rule, all: order.length, heldAll, sentences: order.slice(0, CAP) }; }
-  const seen = new Set(order.slice(0, CAP).map((s) => s.index)), n = new Map(); for (const s of whole) { const k = keyOf(s.sid, s.text); if (k) n.set(k, (n.get(k) ?? 0) + 1); }
-  const fresh = order.slice(CAP).filter((s) => !seen.has(s.index) && !used.has(keyOf(s.sid, s.text))).sort((a, b) => a.index - b.index), own = (s) => { const k = keyOf(s.sid, s.text); return k && n.get(k) === 1; };
-  const vault = fresh.filter((s) => own(s) && lotOf(loc.tb, s) % 3 === 0), inVault = new Set(vault.map((s) => s.index)), foldOf = (s) => (own(s) ? FOLD_OF.get(lotOf(loc.tb, s)) : s.index % FOLDS);
+  const { fresh, vault, folds } = shareOut(loc.tb, whole, order, used);
   if (split === "fresh") return { file: loc.test, rule: "held-out, not confirm-A, not used", sentences: fresh, count: fresh.length };
   if (split === "vault") { if (!process.env.VAULT_OPEN) throw new Error("the vault is closed: a person opens it through audit.mjs with VAULT_OPEN=<claim>"); return { file: loc.test, rule: "fresh, lot 0 of 3", sentences: vault }; }
   if (split === "vault-keys") return { file: loc.test, rule: "fresh, lot 0 of 3", keys: vault.map((s) => keyOf(s.sid, s.text)), ids: vault.map((s) => s.sid) };
-  const m = /^fold-(\d)$/.exec(split); if (m && +m[1] < FOLDS) { if (!process.env.BOARD_CLAIM) throw new Error(`${split} is held out: it is read through confirm.mjs, once a claim`); return { file: loc.test, rule: `fresh, not vault, fold ${m[1]} of ${FOLDS}`, sentences: fresh.filter((s) => !inVault.has(s.index) && foldOf(s) === +m[1]) }; }   // regex-ok: a split's name
-  if (split === "fold-sizes") return { sizes: Array.from({ length: FOLDS }, (_, k) => fresh.filter((s) => !inVault.has(s.index) && foldOf(s) === k)) };
+  const m = /^fold-(\d)$/.exec(split); if (m && +m[1] < FOLDS) { if (!process.env.BOARD_CLAIM) throw new Error(`${split} is held out: it is read through confirm.mjs, once a claim`); return { file: loc.test, rule: `fresh, not vault, fold ${m[1]} of ${FOLDS}`, sentences: folds[+m[1]] }; }   // regex-ok: a split's name
+  if (split === "fold-sizes") return { sizes: folds };
   throw new Error(`no such split: ${split}`);
 }
 export const idsHash = (sentences) => sha(sentences.map((s) => s.sid ?? `#${s.index}`).join("\n"));

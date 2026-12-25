@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// confirm.mjs: A CLAIM'S ONE READING OF HELD-OUT SENTENCES (2026-12-25). Held-out text is scored once a claim: the claim is written in SPENT.tsv BEFORE anything is read, and a claim already
-// there for that part is refused. Nothing is fitted or chosen here: it reports, beside the base and the dealt control, and decides nothing (each claim's own mark does).
+// confirm.mjs: A CLAIM'S ONE READING OF HELD-OUT SENTENCES (2026-12-25). A held-out part is read ONCE, by one claim: the claim is written in SPENT.tsv BEFORE anything is read, and a part
+// already there is refused to every claim (2026-12-25: it was kept by the claim's name, and seven claims had each read confirm-A). One run is one read, with its base and its dealt control. Several changes go in one run. Nothing is fitted or chosen here: it reports, beside the base and the dealt control, and decides nothing (each claim's own mark does).
 //   node eval/scoreboard/confirm.mjs --claim=<id> --cand=<checkout> --priors=<published dir>,<local dir> --out=<dir>
 //        [--base=<checkout> | --base-scored=<dir>,<dir>]   the base read on the same sentences (main's reading of confirm-A is kept once and handed to every claim)
 //        [--control=<checkout>]                            the dealt control, read on the same sentences
@@ -14,7 +14,7 @@ const need = ["claim", "cand", "priors", "out"].filter((k) => !args[k]); if (nee
 const REHEARSE = !!args.rehearse, SPLIT = REHEARSE ? "select" : args.split ?? "confirm-A", OUT = path.resolve(args.out), SPENT = path.resolve(args.spent ?? path.join(HERE, "SPENT.tsv")), two = (v) => (v ? v.split(",").map((p) => path.resolve(p)) : null), PRIORS = two(args.priors);
 if (!REHEARSE && SPLIT !== "confirm-A" && !Array.from({ length: FOLDS }, (_, k) => `fold-${k}`).includes(SPLIT)) { console.error(`confirm.mjs: ${SPLIT} is not a held-out part to confirm on`); process.exit(2); }
 if (PRIORS.length !== 2) { console.error("confirm.mjs: --priors takes both: the published folder, then the local one"); process.exit(2); }
-if (!REHEARSE) { if (tsv(SPENT).slice(1).some((r) => r[0] === args.claim && r[1] === SPLIT)) { console.error(`REFUSED: claim ${args.claim} has already read ${SPLIT} (eval/scoreboard/SPENT.tsv). Held-out text is scored once a claim.`); process.exit(1); }
+if (!REHEARSE) { const by = tsv(SPENT).slice(1).filter((r) => r[1] === SPLIT).map((r) => r[0]); if (by.length) { console.error(`REFUSED: ${SPLIT} is spent: ${by.includes(args.claim) ? `claim ${args.claim} has already read ${SPLIT}` : `it was read by ${by.join(", ")}`} (eval/scoreboard/SPENT.tsv). A held-out part is read once, whoever asks and under whatever name.`); process.exit(1); }
   if (!fs.existsSync(SPENT)) fs.writeFileSync(SPENT, "claim\tsplit\n"); fs.appendFileSync(SPENT, `${args.claim}\t${SPLIT}\n`); }
 fs.mkdirSync(OUT, { recursive: true });
 const score = (checkout, priors, name) => { const out = path.join(OUT, name), a = [path.join(HERE, "score.mjs"), `--split=${SPLIT}`, `--priors=${priors}`, `--checkout=${path.resolve(checkout)}`, `--out=${out}`]; if (args.strip) a.push(`--strip=${args.strip}`); if (typeof args.same === "string") a.push(`--same=${args.same}`); if (args.languages) a.push(`--languages=${args.languages}`);
