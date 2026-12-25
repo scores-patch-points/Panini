@@ -123,6 +123,33 @@ export function quoteSpans(text, lang = "eng") {
   return { spans: spans.sort((a, b) => a.open - b.open), gap: gaps[0] ?? null, gaps };
 }
 
+/**
+ * quotedStretches(sentences, lang) -> [{ spans: [{ a, b, from: "here" | "before", open?: true }] }], one for each sentence, in the order handed in.  A QUOTATION DOES NOT STOP AT A SENTENCE'S END (2026-12-24).
+ * A book cut into sentences and read one sentence at a time loses every quotation that runs on: in '"Will you come? I shall wait."' the second sentence has no opening mark, and its rows could not say they
+ * were someone's words. Here the sentences are walked in order and the open quotation is carried from one to the next. `a`, `b`: character offsets in that sentence (the marks themselves are outside);
+ * from "before": the stretch opened in an earlier sentence; `open`: it has not closed by this sentence's end.
+ * `paragraphEnds`: the indexes of the sentences that end a paragraph. An open quotation ends there, as in quoteSpans (the convention: a speech that goes on opens its next paragraph with a mark and closes
+ * only at its end), so a mark that never closes is carried to the end of its paragraph and no further. A caller with no paragraphs to give must not carry at all (readSentences does not).
+ * A mark is read by what it IS and how it FACES: a paired mark by its character; a toggle (") by its shape, an opener
+ * after a space and before a letter, a closer the other way round (shapeAt), and only where the shape does not say by what is open. An opener met while a quotation is open is the same speech going on (the
+ * convention for a speech that runs into the next paragraph), so one lost closing mark is carried only as far as the next closing mark. A closing mark with nothing open closes nothing. Marks only: no word is read. No table for the language: no stretch
+ * and the typed gap of quoteSpans.
+ */
+export function quotedStretches(sentences, lang = "eng", { paragraphEnds = null } = {}) {
+  const T = tableOf(lang); if (!T) return { stretches: sentences.map(() => ({ spans: [] })), gap: { gap: "no_quote_table", lang: typeof lang === "string" ? lang : null } };
+  const opens = new Map(T.pairs.map(([o, c]) => [o, c])), closes = new Set(T.pairs.map(([, c]) => c)), toggles = new Set(T.toggle); let closer = null;   // the mark that will close what is open, or null
+  const stretches = sentences.map((t, i) => { const s = String(t ?? ""), spans = []; let at = closer === null ? -1 : 0, from = closer === null ? "here" : "before";
+    const open = (c, i) => { closer = c; at = i + 1; from = "here"; }, close = (i) => { if (closer === null) return; spans.push({ a: at, b: i, from }); closer = null; at = -1; };   // a closing mark with nothing open closes nothing (the whole book is in hand, so nothing opened unseen: an inch mark, a stray)
+    for (let i = 0; i < s.length; i++) { const c = s[i];
+      if (toggles.has(c)) { const sh = shapeAt(s, i); if (sh === "O" || (sh === null && closer === null)) { if (closer === null) open(c, i); } else close(i); continue; }
+      if (opens.has(c) && !(closes.has(c) && closer === c)) { if (closer === null) open(opens.get(c), i); continue; }
+      if (closes.has(c)) close(i); }
+    if (closer !== null) spans.push({ a: at, b: s.length, from, open: true });
+    if (paragraphEnds?.has(i)) closer = null;   // a paragraph's end closes what is open (as quoteSpans): a speech that goes on opens its next paragraph with a mark of its own
+    return { spans: spans.filter((x) => x.b > x.a) }; });
+  return { stretches, gap: null };
+}
+
 /** does this paragraph open with a dash that marks speech (no closing mark follows)? Only for a language whose table declares it; otherwise false (no claim). */
 export function dashDialogue(paragraph, lang = "eng") {
   const d = tableOf(lang)?.dash; if (!d) return false;

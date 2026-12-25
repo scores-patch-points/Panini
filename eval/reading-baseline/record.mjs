@@ -27,6 +27,9 @@ export const READING_FILES = [
   "reader/adapters/text/word-sorts.js", // what sort each word is, the dictionary and the rest of the text weighed beside the tagger
   "tables/word-sorts.json", // what it weighs with
   "tables/predicate-witness.json", // what the trees count about predicates: a statement left with no verb is read once more (ud-parser.js tagSaid)
+  "reader/adapters/text/quote-frames.js", "reader/adapters/text/speech-frames.js", // whose words a saved row stands in: the quotation carried across sentences, and what a verb of saying reports (reading.js readSentences)
+  "tables/helper-mood.json", // the helpers that never write a mood: the predicate they carry says so on its row (ud-parser.js helperMoods)
+  "tables/understood-subject.json", // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
   "reader/adapters/text/whom.js", // whom a third-person word is on, each with its belief (w.whom)
   "reader/adapters/text/voices.js", // the records it stands on
   "reader/adapters/text/talk.js",
@@ -38,7 +41,6 @@ export const READING_FILES = [
   "reader/organs/second-reading.js", // a second reading kept beside the first
   "reader/adapters/text/grammar-packs.js", // each language's closed classes
   "tables/ud-first-person.json.gz",
-  "tables/ud-saying-verbs.json", // the verbs a loosely hung clause needs to count as someone's words (English)
   "tables/cue-record.json", // the measured record of each cue for naming a speaker // the words that are the speaker, per language
   "tables/ud-attributors.json.gz", // the words that mark a claim as reported, per language
   "reader/the-fold/pharos-gate.mjs",
