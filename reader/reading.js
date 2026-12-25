@@ -309,6 +309,25 @@ async function weighSorts(text, codecs, sorts, lexFor) {
   return gaps;
 }
 
+/** A BOOK'S SENTENCES, FOR A CALLER THAT KEEPS ROWS BY SENTENCE (Tekne's read-ahead and scout; 2026-12-24). Two things such a caller must not do for itself, and did: decide the language (it asked one sentence
+ *  and took "not told" for English) and read with no dictionary (the bare rowsOf). Here the language is decided per passage and vouched by the dictionary (the-fold/passage-language.js), and each word's sort is
+ *  weighed with the dictionary over the sentences handed in (word-sorts.js), as readDocument does.
+ *    readSentences(sentences) -> { verdicts: [{ outcome: "read" | "named" | "unknown", language, named?, near?, held, passage }], rowsOf(i) -> rows | null, gaps }
+ *  rowsOf(i) is null for a sentence that is UNREAD (named, unknown, or a vouched language with no codec here): it is never another language's rows. The dictionary must have answered, or this throws: nothing is
+ *  read without it. Rows of sentence i are a function of the sentences handed in (their own witnesses), the reader's files and the dictionary's answers; hand in the same book, get the same rows. */
+export async function readSentences(sentences) {
+  const S = sentences.map((s) => String(s ?? "")), { languageOfPassages, vouchTable } = await import("./the-fold/passage-language.js"), { sortsReader } = await import("./adapters/text/word-sorts.js"), gaps = [];
+  const stems = Object.keys(vouchTable().languages), from = new Map(stems.map((s) => [s, lexiconFor(s)?.log?.length ?? 0]));
+  const answered = () => { for (const s of stems) { const lex = lexiconFor(s), why = lexiconLeftOut({ lexicon: "hyperlexicon", lex, stem: s, from: from.get(s) }); if (why) throw new Error(`read refused: the dictionary did not answer for ${s} (${why.gap}: ${why.detail}). Nothing is read without it.`); } };
+  const verdicts = await languageOfPassages(S, { lexiconFor }); answered();
+  const by = new Map(), reads = (v) => v.outcome === "read";
+  for (const stem of new Set(verdicts.filter(reads).map((v) => v.language))) { const p = await rowsOfWithPaniniRoles(stem); if (!p.rowsOf || p.gap || !p.formsOf) { gaps.push({ gap: "no_codec", language: stem, detail: String(p.gap ?? "no codec whose words can be weighed") }); continue; }
+    const mine = S.filter((_, i) => reads(verdicts[i]) && verdicts[i].language === stem), sorts = await sortsReader(p.grammar.model, mine.map(p.formsOf), { stem, lexicon: lexiconFor(stem) }); answered();
+    if (typeof sorts !== "function") throw new Error(`read refused: the words of ${stem} could not be weighed with the dictionary (${sorts?.gap}: ${sorts?.detail}). Nothing is read without it.`);
+    by.set(stem, { p, sorts }); }
+  return { verdicts, gaps, rowsOf: (i) => { const v = verdicts[i], b = v && reads(v) ? by.get(v.language) : null; return b ? b.p.rowsOf(S[i], { sorts: b.sorts }) : null; } };
+}
+
 /** THE MASTER PIPELINE under Node: read-core.mjs::readDocument asking the hyperlexicon through its door (lexicon: "hyperlexicon", the
  *  default), or a caller's own lexicon organ, or false to read without one. `rows: true` adds the universal parse (entry.parse). */
 export async function readDocument(text, { language = null, lexicon = "hyperlexicon", rows = false, paniniRoles = true, forWhom = null, ...opts } = {}) {
