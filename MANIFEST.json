@@ -1015,6 +1015,15 @@
   "bytes": 87071
  },
  {
+  "table": "quantity-words",
+  "file": "quantity-words.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "6838038ce12b9a9e5d9fc5daf3726cf25c381d7f603a9fee7369129fe04d8b28",
+  "bytes": 271517
+ },
+ {
   "table": "short-sayings",
   "file": "short-sayings.json",
   "status": "in-repo",

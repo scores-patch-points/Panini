@@ -58,6 +58,8 @@ Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `e
 
 `reading/helper-mood.mjs <treebanks> <ud-codecs.json>` writes `tables/helper-mood.json`: the auxiliaries a language never writes a mood on (counts only, CC BY-SA 4.0, treebanks named per language), each marked a hedge or not by its grammar pack. janus reads it at `FOLD_HELPER_MOOD`: under a helper that is no hedge ("shall", "must") a clause is stated, as `grammar-ud` already reads it; under a hedge ("may", "might") it is not.
 
+`reading/quantity-words.mjs <treebanks> <language-aliases.json>` writes `tables/quantity-words.json`: per language, the words that say "every", "none", "some", and the words that deny (`PronType=Tot`, `Neg`, `Ind`; `Polarity=Neg`), for the languages whose reader files leave those marks out (counts only, CC BY-SA 4.0, treebanks named per language). A word takes the value its own releasable treebanks mark; where they never write "every", the value the same sentences hold in the languages that do (development, leave one language out, sentences not learned from: 91.6% of tokens given were right, 68.5% found). **Nothing reads it yet** (exploratory): a reader step that wrote the missing mark from it was scored once on fresh statements in 16 languages on 2026-12-25 and moved 47 to 53 of 112, short of its mark, so it was not landed.
+
 ## Finding and judging reading fixes (2026-12-05, exploratory)
 
 - `reading/slot-surprise.mjs <stem> <.conllu>`: ranks the EOT grammar's slots by what may need work.
