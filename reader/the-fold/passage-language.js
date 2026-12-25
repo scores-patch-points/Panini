@@ -1,0 +1,58 @@
+// the-fold/passage-language.js — THE LANGUAGE OF A PASSAGE, VOUCHED BY THE DICTIONARY (2026-12-24).
+//
+// The fault: language was asked of one sentence at a time (languageContextFor(sentence)). The detector rightly abstains on a short
+// text, and the caller took "not told" for English: isiXhosa, isiZulu, Sesotho, Hungarian went to the English parser and were saved
+// as read. The detector also knows only the languages it has priors for, so it named isiXhosa Indonesian or English.
+//
+// Here the language is decided per PASSAGE (a run of neighbouring sentences long enough to tell, never a whole book and never one
+// short sentence), and a claim of a language is VOUCHED by that language's dictionary: the share of the passage's words the
+// dictionary holds. The floor is counted, with a seed, from labelled text (tables/language-vouch.json; scripts/build-language-vouch.mjs),
+// never typed. Old and dialect English is English by this evidence: the dictionary holds "hath", "dat", "gwine".
+//
+// Three outcomes, and "not told" is none of them:
+//   read     a language vouched by its dictionary: the caller may read it if it holds a codec for it
+//   named    the detector names a language no dictionary here vouches: refused, and the row says which language was named
+//   unknown  nothing vouches and nothing is named: refused, and said so
+// A caller that reads `named` or `unknown` text as English is wrong; the text is UNREAD and must be marked so.
+import { readFileSync } from "node:fs";
+import { detectLanguage } from "./language-grammar.js";
+
+let table = null;
+export const vouchTable = () => (table ??= JSON.parse(readFileSync(new URL("../../tables/language-vouch.json", import.meta.url), "utf8")));
+const wordsOf = (s) => String(s ?? "").match(/[\p{L}][\p{L}\p{M}'’]*/gu) ?? [];   // regex-ok: letters, of any script; not a reading of language
+const casings = (w) => { const l = w.toLowerCase(); return [...new Set([w, l, l.slice(0, 1).toUpperCase() + l.slice(1)])]; };
+
+/** the share of these words the dictionary holds an entry for (the lexicon organ must already have been asked: want) */
+export function heldShare(words, lexicon) { if (!words.length) return 0; let n = 0; for (const w of words) if (casings(w).some((c) => (lexicon.get(c) ?? []).length)) n++; return n / words.length; }
+
+/** passagesOf(sentences, minWords) -> [[from, to)]: neighbouring sentences gathered until they hold minWords words; a short tail joins the passage before it */
+export function passagesOf(sentences, minWords) {
+  const out = []; let from = 0, n = 0;
+  sentences.forEach((s, i) => { n += wordsOf(s).length; if (n >= minWords) { out.push([from, i + 1]); from = i + 1; n = 0; } });
+  if (from < sentences.length) { if (out.length) out[out.length - 1][1] = sentences.length; else out.push([from, sentences.length]); }
+  return out;
+}
+
+/** languageOfPassages(sentences, { lexiconFor, T?, detect? }) -> Promise<[{ language, outcome, held, passage, named }]>, one per sentence.
+ *  lexiconFor(stem) -> a lexicon organ ({ want, get }) or null. Only languages the table holds a counted floor for can be vouched. */
+export async function languageOfPassages(sentences, { lexiconFor, T = vouchTable(), detect = detectLanguage } = {}) {
+  const out = new Array(sentences.length), stems = Object.keys(T.languages), minWords = Math.max(...stems.map((s) => T.languages[s].minWords));
+  const lex = {}; for (const s of stems) { lex[s] = lexiconFor?.(s) ?? null; if (lex[s]) { const all = [...new Set(sentences.flatMap(wordsOf).flatMap(casings))]; for (let i = 0; i < all.length; i += 500) await lex[s].want(all.slice(i, i + 500)); } }
+  passagesOf(sentences, minWords).forEach(([a, b], k) => {
+    const text = sentences.slice(a, b).join("\n"), words = wordsOf(text), d = detect(text); let best = null;
+    for (const s of stems) { if (!lex[s]) continue; const held = heldShare(words, lex[s]); if (held >= T.languages[s].floor && (!best || held > best.held)) best = { language: s, held }; }
+    // ONE RULE FOR EVERY LANGUAGE (owner, 2026-12-24: nothing makes a creole or a pidgin work differently). A passage is read only where a dictionary vouches it at its counted floor. Under every floor it is
+    // unread, whatever it is; `near` only records that the detector named a language that has a floor (the dictionary's share is given), and changes nothing. LIMIT: only English has a counted floor today, so a
+    // passage of any other language, Nigerian Pidgin and German alike, is vouched English if the English dictionary holds enough of it, and is otherwise named by the detector or unknown.
+    const near = !best && d.language && stems.includes(d.language) && lex[d.language] ? d.language : null;
+    const r = best ? { language: best.language, outcome: "read", held: +best.held.toFixed(3) }
+      : near ? { language: null, outcome: "unknown", held: +heldShare(words, lex[near]).toFixed(3), near, gap: words.length < minWords ? "passage_too_short_to_tell" : "no_dictionary_vouches" }
+      : d.language && !stems.includes(d.language) ? { language: null, named: d.language, outcome: "named", held: null }
+      : { language: null, outcome: "unknown", held: lex[stems[0]] ? +heldShare(words, lex[stems[0]]).toFixed(3) : null, gap: words.length < minWords ? "passage_too_short_to_tell" : lex[stems[0]] ? "no_dictionary_vouches" : "language_vouch_no_dictionary" };
+    for (let i = a; i < b; i++) out[i] = { ...r, passage: k };
+  });
+  return out;
+}
+
+// WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.
+export const CELLS = Object.freeze({ vouchTable: "INS·Ground", heldShare: "SIG·Ground", passagesOf: "SEG·Ground", languageOfPassages: "EVA·Ground" });

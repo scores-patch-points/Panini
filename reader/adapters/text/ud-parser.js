@@ -125,6 +125,12 @@ function valid(st, M) {
   if (s0 === 0) for (let k = 0; k < M.nl; k++) if (M.names[M.R0 + k] !== "R:root") v[M.R0 + k] = false; // only "root" hangs off ROOT
   if (s0 > 0) { const ri = M.names.indexOf("R:root"); if (ri >= 0) v[ri] = false; }
   if (st.punct && buf) for (let k = 0; k < M.nl; k++) { if (st.punct[st.i]) { v[M.L0 + k] = false; if (s0 === 0) v[M.R0 + k] = false; } if (s0 > 0 && st.punct[s0]) v[M.R0 + k] = false; }
+  // the second reading of a sentence whose one verb was left hanging from a noun (loneVerb below): that verb takes no head but ROOT, and no other word is the root
+  // and what hangs from it takes a relation that belongs under a verb (st.hangs): one of whose own uses, for a word of that sort, at least a twentieth are under a verb ("Heat causes expansion.": a noun's
+  // `compound` is under a verb 46 times in some 30,000, so "Heat" is not that; a calling-to is rare everywhere but lives under verbs, so "Come hither, boy." keeps it). This is a bar, not a lean, and it
+  // stands only inside this second reading, which is made only when the first one failed.
+  if (st.rootAt && st.hangs && buf) { const r = st.rootAt, side = st.i === r && canL ? "<" : s0 === r ? ">" : null, c = side ? st.hangs[st.T[side === "<" ? s0 : st.i]] : null; if (c) { const from = side === "<" ? M.L0 : M.R0, base = (k) => M.names[from + k].slice(2).split(":")[0], ok = (k) => { const x = c[base(k)]; return !!x && x[0] * 20 >= x[1]; }; let left = 0; for (let k = 0; k < M.nl; k++) if (v[from + k] && ok(k)) left++; if (left) for (let k = 0; k < M.nl; k++) if (!ok(k)) v[from + k] = false; } }
+  if (st.rootAt) { const r = st.rootAt; for (let k = 0; k < M.nl; k++) { if (s0 === r) v[M.L0 + k] = false; if (buf && st.i === r && s0 > 0) v[M.R0 + k] = false; if (buf && st.i !== r && s0 === 0) v[M.R0 + k] = false; } if (buf && st.i === r && s0 > 0 && !v[1] && !canL) v[0] = true; else if (buf && st.i === r && s0 > 0) v[0] = false; if (buf && st.i !== r && s0 === 0) v[0] = true; }
   return v;
 }
 function apply(st, a, M) {
@@ -153,14 +159,14 @@ function costs(st, gh, gl, M) {
   return c;
 }
 
-const clone = (st) => ({ alt: st.alt ? new Map(st.alt) : undefined, n: st.n, punct: st.punct, i: st.i, stack: st.stack.slice(), head: st.head.slice(), label: st.label.slice(), left: st.left.map((x) => x.slice()), right: st.right.map((x) => x.slice()) });
+const clone = (st) => ({ alt: st.alt ? new Map(st.alt) : undefined, rootAt: st.rootAt, hangs: st.hangs, T: st.T, n: st.n, punct: st.punct, i: st.i, stack: st.stack.slice(), head: st.head.slice(), label: st.label.slice(), left: st.left.map((x) => x.slice()), right: st.right.map((x) => x.slice()) });
 // ONE SUBJECT TO A PREDICATE (Universal Dependencies' own validity rule; Pāṇini 1.4.54, svatantraḥ kartā: one independent doer). The parser scores
 // each word alone, so it can call two words the subject of one verb. While it reads, each subject arc keeps how far that label stood above the best
 // label that is not a subject (`alt`); at the end the surest one stays and the other takes its own next best label. A word that brings its own
 // conjunction is not a rival but the same subject said with another ("the Scarecrow AND THE WOODMAN began"): it joins the first as `conj`.
 // Blocking the second as it was read was tried and refused: the first attached won, which in a verb-final language is often the object (Persian
 // subject F1 74.3 → 69.7). KHORA_ONE_SUBJECT=0 reads as before, for comparison.
-const ONE_SUBJECT = process.env.KHORA_ONE_SUBJECT !== "0";
+const ONE_SUBJECT = process.env.KHORA_ONE_SUBJECT !== "0", LONE_VERB = process.env.KHORA_LONE_VERB !== "0";
 const SUBJECT = new Set(["nsubj", "nsubj:pass", "csubj", "csubj:pass"]);   // ":outer" is the one subject UD lets stand beside another
 function noteAlt(st, a, M, s, v) {
   if (!ONE_SUBJECT || a < M.L0 || !SUBJECT.has(M.names[a].slice(2))) return;
@@ -371,14 +377,31 @@ function bestOf(ix, hits, valid) {
   }
   return bi;
 }
-function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null) {
+// THE ONE VERB OF A SENTENCE IS ITS PREDICATE (2026-12-24). The parser reads greedily and can make a sentence's first noun the root before it has weighed the verb, which is then left hanging from that noun as
+// if it described it ("Heat causes expansion." had "expansion" the root and "causes" its adjective; "Every metal conducts electricity." had "metal" the root). A sentence whose only verb (auxiliaries aside) is not a participle,
+// gerund or other dependent form, is not the root, hangs under a root that is no predicate itself (no verb, no word with its copula), and has neither a subject of its own nor a marker (so it is no relative or purpose clause: "the man who came", "a place to stay"),
+// is read once more with that verb barred from every head but ROOT; the parser's own sums then place the subject and the rest. UD's names only; no word is named.
+const DEPENDENT_FORM = /(^|\|)VerbForm=(Part|Ger|Conv|Sup|Vnoun|Gdv)(\||$)/, OWN_CLAUSE = /^(nsubj|csubj|expl|mark|aux|cop)(:|$)/;   // regex-ok: UD feature and relation names
+function loneVerb(st, T, F, hangs = null) {
+  let v = 0, root = 0; for (let k = 1; k < st.n; k++) { if (T[k] === "VERB") { if (v) return 0; v = k; } if (st.head[k] === 0) root = k; }
+  if (!v || DEPENDENT_FORM.test(F[v] ?? "")) return 0;
+  let own = false, barred = false; for (let k = 1; k < st.n; k++) { if (st.head[k] === v) { if (OWN_CLAUSE.test(st.label[k] ?? "") && !(T[k] === "AUX" && st.label[k] === "aux")) own = true; const x = hangs?.[T[k]]?.[(st.label[k] ?? "").split(":")[0]]; if (hangs?.[T[k]] && T[k] !== "PUNCT" && !(x && x[0] * 20 >= x[1])) barred = true; } }
+  // the verb is the root already: read again only if it has no subject and something hangs from it under a relation the trees do not give there ("Does water boil?": "water" its `compound`)
+  if (st.head[v] === 0) return !own && barred ? v : 0;
+  // it is not: read again unless it has a clause of its own, or the root is a predicate in its own right (a verb, or a word with its copula: "The plan is simple: go home.")
+  if (own || T[root] === "VERB") return 0;
+  for (let k = 1; k < st.n; k++) if (st.head[k] === root && (st.label[k] === "cop" || st.label[k] === "aux")) return 0;
+  return v;
+}
+function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 0, hangs = null) {
   let st;
   if (beam > 1) {
-    let items = [{ st: newState(W.length, T), score: 0, moves: [], steps: [] }], guard = 0;
+    const s0 = newState(W.length, T); if (rootAt) { s0.rootAt = rootAt; s0.hangs = hangs; s0.T = T; }
+    let items = [{ st: s0, score: 0, moves: [], steps: [] }], guard = 0;
     while (items.some((x) => x.st.i < x.st.n) && guard++ < 4 * W.length + 10) items = beamStep(items, parser, M, W, T, F, beam, Cl, Lm);
     st = items[0].st;
   } else {
-    st = newState(W.length, T);
+    st = newState(W.length, T); if (rootAt) { st.rootAt = rootAt; st.hangs = hangs; st.T = T; }
     let guard = 0;
     const ix = parser.fx ?? null, hits = [];
     // KHORA_PARSER_SINK=1 keeps the string-valued sink (features() itself) for comparison; otherwise the integer features
@@ -393,6 +416,7 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null) {
     }
   }
   st = finish(st); oneSubject(st);
+  if (!rootAt && LONE_VERB) { const v = loneVerb(st, T, F, hangs); if (v) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, v, hangs); if (again.head[v] === 0) { again.rerooted = v; return again; } } }
   return st;
 }
 // a word left without a head hangs on the root's dependent (or becomes the root if there is none): a tree, never a forest
@@ -664,6 +688,99 @@ function loadModelCached(json, fx, { lex = null, clusters = null, morphology = n
   const tagger = Perceptron.fromJSON(json.tagger); tagger.fx = featureIndex(tagger);
   return { tagger, parser, M: moveSet(json.labels), lexicon: json.lexicon, meta: json.meta, lex, clusters, beam, morphology: morphologyOf(morphology) };
 }
+// A SAID THING HAS A PREDICATE (2026-12-24; Zola: fixed where the wrong value first appears, the tag). The tagger reads left to right and settles each word before it knows whether the sentence has a verb at all, so
+// a plain statement can come out with none ("Every metal conducts electricity." was DET NOUN NOUN NOUN, "conducts" a plural noun). Three things the trees count speak to that, each as a push in log-odds and none
+// forbidding (tables/predicate-witness.json, scripts/build-predicate-witness.mjs): how often a sentence that closes with this mark has its one predicate; how often a word with this verb reading is the finite verb
+// after a word of that sort and number (agreement); and how unlikely the noun reading is under the determiner that opens its phrase ("a ... attracts", "every ... conducts": a plural noun under a singular determiner).
+// They are set against the tagger's own gap, brought to the same scale. Only a sentence left with no verb and no auxiliary is asked, and a fragment whose words are far from verbs stays a fragment. No word is typed here.
+const PW_VERBAL = ["VerbForm", "Number", "Person", "Tense"], PW_NOMINAL = ["Number", "Person"], hasLetter = (w) => /\p{L}/u.test(w);   // regex-ok: whether a token has a letter at all, not language
+const pwPick = (feats, keys) => String(feats ?? "").split("|").filter((x) => keys.includes(x.split("=")[0])).join("|") || "_";
+export const predicateKeys = {
+  reading: (lexicon, form) => pwPick(lemmaAndFeats(lexicon, form, "VERB").feats, PW_VERBAL),
+  before: (lexicon, form, tag) => (form == null ? "<s>" : `${tag}:${pwPick(lemmaAndFeats(lexicon, form, tag).feats, PW_NOMINAL)}`),
+  close: (forms, tags) => (tags.at(-1) === "PUNCT" ? forms.at(-1) : ""),
+  number: (lexicon, form) => pwPick(lemmaAndFeats(lexicon, form, "NOUN").feats, ["Number"]),
+  /** the determiner that opens the phrase a word stands in: the nearest one to the left with only the sorts the trees put between a determiner and its noun in between */
+  opener: (forms, tags, i, between) => { for (let k = i - 1; k >= 0; k--) { if (tags[k] === "DET") return forms[k].toLowerCase(); if (!between.includes(tags[k])) return null; } return null; },
+};
+const pwOdds = (c, floor) => Math.log(((c?.[1] ?? 0) + floor) / ((c?.[0] ?? 0) + floor));
+/** predicateWitness(model, forms, tags, sums) -> null | { at, push, gap, close, agree, opener, helper }: the word of a sentence with no verb that the counts make likelier a verb than what it was read as. sums[i] = each class's sum at word i (the tagger's, with whatever already leaned on it).
+ *  A sentence that has only auxiliaries is asked too ("Does every metal conduct electricity?" was AUX DET NOUN NOUN NOUN): there the closing mark's count gives way to the helper's own, how often that auxiliary helps a verb and what reading its verb has, and the verb is looked for on the side the trees have it. */
+export function predicateWitness(model, forms, tags, sums) {
+  const T = model.predicate; if (!T || tags.some((t) => t === "VERB")) return null;
+  const CL = model.tagger.classes, V = CL.indexOf("VERB"); if (V < 0) return null;
+  const close = pwOdds(T.close[predicateKeys.close(forms, tags)] ?? T.close["*"], 1), aux = tags.flatMap((t, i) => (t === "AUX" ? [i] : [])), HA = T.helper?.["*"], allReadings = HA ? Object.values(HA.readings).reduce((x, y) => x + y, 0) : 0; let best = null;
+  if (aux.length && !HA) return null;
+  for (let i = 0; i < forms.length; i++) {
+    if (!hasLetter(forms[i]) || tags[i] === "AUX") continue;
+    const b = predicateKeys.reading(model.lexicon, forms[i]), all = T.reading[b], here = T.pair[`${predicateKeys.before(model.lexicon, forms[i - 1], tags[i - 1])}~${b}`];
+    // agreement: this pair's share of finite verbs against the reading's own, the pair trusted by its count (four of the reading's own cases stand in for the unseen)
+    const p0 = ((all?.[1] ?? 0) + 1) / ((all?.[0] ?? 0) + (all?.[1] ?? 0) + 2), p = ((here?.[1] ?? 0) + 4 * p0) / ((here?.[0] ?? 0) + (here?.[1] ?? 0) + 4); let agree = Math.log(p / (1 - p)) - Math.log(p0 / (1 - p0));
+    // the helper: the nearest auxiliary on the side the trees have a helper of its verb, how often it helps one at all, and how much likelier its verb has this reading than helped verbs do (only for a form the trees
+    // met as a verb: a reading guessed from an ending says nothing here). The word before says nothing either: in a question the subject stands between the helper and its verb, and the trees' pairs are statements'.
+    let helper = 0; if (aux.length) { const side = HA.right / Math.max(1, HA.helps), h = side >= 0.05 ? aux.filter((k) => k < i).at(-1) : undefined, g = h ?? (side <= 0.95 ? aux.find((k) => k > i) : undefined); if (g == null) continue; const H = T.helper[forms[g].toLowerCase()] ?? HA, met = lemmaAndFeats(model.lexicon, forms[i], "VERB").basis === "form", share = ((H.readings[b] ?? 0) + (HA.readings[b] ?? 0) / allReadings) / (H.helps + 1), any = ((HA.readings[b] ?? 0) + 1) / (allReadings + Object.keys(HA.readings).length); helper = Math.log((H.helps + 1) / (H.alone + 1)) + (met ? Math.log(share / any) : 0); agree = 0; }
+    // the noun reading under its determiner: how much less often that determiner has a noun of this number in its phrase than determiners do
+    let opener = 0; if (tags[i] === "NOUN" || tags[i] === "PROPN") { const d = predicateKeys.opener(forms, tags, i, T.between), n = predicateKeys.number(model.lexicon, forms[i]), own = d ? T.opener[d] : null, any = T.opener["*"]; if (own && any?.[n] != null) { const tot = Object.values(own).reduce((x, y) => x + y, 0), totAny = Object.values(any).reduce((x, y) => x + y, 0), kinds = Object.keys(any).length; opener = Math.log((((own[n] ?? 0) + any[n] / totAny) / (tot + 1)) / (any[n] / totAny)); if (kinds < 2) opener = 0; } }
+    const gap = (sums[i][CL.indexOf(tags[i])] - sums[i][V]) * T.scale, push = (aux.length ? helper : close) + agree - opener, score = push - gap;
+    if (score > 0 && (!best || score > best.score)) best = { at: i, push: push / T.scale, score, gap, close: aux.length ? 0 : close, agree, opener, helper };
+  }
+  return best;
+}
+/** how a sentence's first word was read under its closing mark, against how it was read under any: what the closing mark adds, which the tagger cannot see ("Do ... ?" opens a question, "Do ... ." a command) */
+function opensLean(model, forms) {
+  const T = model.predicate, CL = model.tagger.classes; if (!T?.opens || forms.length < 2) return null;
+  const w = forms[0].toLowerCase(), last = forms.at(-1), mark = hasLetter(last) || /\d/.test(last) ? "" : last, own = T.opens[`${w}|${mark}`], any = T.opens[`${w}|`]; if (!own || !any) return null;   // regex-ok: a digit, not language
+  const n = Object.values(own).reduce((x, y) => x + y, 0), m = Object.values(any).reduce((x, y) => x + y, 0), kinds = Object.keys(any).length;
+  return CL.map((c) => Math.log((((own[c] ?? 0) + ((any[c] ?? 0) + 1 / kinds) / (m + 1)) / (n + 1)) / (((any[c] ?? 0) + 1 / kinds) / (m + 1))) / T.scale);
+}
+/** whether a sentence is one tagSaid may read otherwise than the plain tagger: its first word is one the trees read by the closing mark, or it was left with no verb */
+export const mayBeSaidOtherwise = (model, forms, tags) => !!model.predicate && (!tags.some((t) => t === "VERB") || !!opensLean(model, forms));
+/** tagSaid(model, forms, lean) -> tagWithMargins' result, with the closing mark leaning on the first word, and read once more with the predicate witness leaning on its one word when that reading has no verb (`predicate`: what leaned, or absent) */
+export function tagSaid(model, forms, lean = null) {
+  if (!model.predicate) return tagWithMargins(model.tagger, forms, model.lex, model.clusters, null, lean);
+  const open = opensLean(model, forms), lean1 = open ? (i, classes) => { const p = lean?.(i, classes) ?? null; return i === 0 ? classes.map((_, k) => (p?.[k] ?? 0) + open[k]) : p; } : lean;
+  const first = tagWithMargins(model.tagger, forms, model.lex, model.clusters, null, lean1);
+  const sums = first.scores.map((s, i) => { const p = lean1?.(i, model.tagger.classes); return p ? s.map((x, c) => x + p[c]) : s; }), w = predicateWitness(model, forms, first.tags, sums); if (!w) return first;
+  const both = (i, classes) => { const p = lean1?.(i, classes) ?? null; if (i !== w.at) return p; return classes.map((c, k) => (p?.[k] ?? 0) + (c === "VERB" ? w.push : 0)); };
+  const second = tagWithMargins(model.tagger, forms, model.lex, model.clusters, null, both); second.predicate = w; return second;
+}
+// A BASE FORM IS READ AS ONE (2026-12-24). A verb the trees never met takes its features from its ending, and a base form can end like an inflected one: "sing" was a present participle, so "Some birds sing
+// at night." was not a statement. Where the dictionary holds the word as a verb's own entry and not as a form of another verb (`base`: the indexes, from word-sorts.js), it takes the features the trees give
+// a verb that is its own lemma in the same place (its relation and what hangs from it; tables/predicate-witness.json, baseAt), five times at least.
+function baseForm(T, rows, base) {
+  if (!T?.baseAt || !base?.size) return rows;
+  const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r.deprel.split(":")[0]);
+  return rows.map((r, i) => { if (!base.has(i) || r.upos !== "VERB") return r; const at = T.baseAt[baseKey(r.deprel, kids.get(r.id) ?? [])] ?? T.baseAt["*"], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r; const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0]; return top === r.feats ? r : { ...r, feats: top, base: true }; });
+}
+export const baseKey = (rel, kidRels) => `${String(rel).split(":")[0]}~${[...new Set(kidRels.filter((k) => ["aux", "cop", "nsubj", "csubj", "expl", "mark"].includes(k)))].sort().join(",")}`;
+// A POINTING WORD IS READ BY ITS PLACE (2026-12-24). The parser's lexicon keeps ONE reading of a form in a sort, the commonest: every pronoun "that" was the relative one, so "How could that be tested?" had no
+// word pointing back, and nothing downstream could look for what it pointed at. For a pronoun or determiner the trees read in more than one way, they also show where each reading stands: by the word's own
+// relation and its head's ("that" as subject of the root: pointing back; as subject of a clause hung on a noun: relative). The reading met there nine times in ten (of five at least) is taken; where the place does not settle it ("what" as the root's subject asks in a question and does not in "what I need is rest"), and elsewhere, the lexicon's stays.
+export const placedKey = (rel, headRel) => `${String(rel).split(":")[0]}~${String(headRel).split(":")[0]}`;
+function placedReading(T, rows) {
+  if (!T?.placed) return rows;
+  return rows.map((r) => {
+    const W = T.placed[`${String(r.form).toLowerCase()}|${r.upos}`]; if (!W) return r;
+    const at = W[placedKey(r.deprel, r.head ? rows[r.head - 1]?.deprel ?? "ROOT" : "ROOT")], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r;
+    const [top, c] = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a)); return top === r.feats || c / n < 0.9 ? r : { ...r, feats: top, placed: true };
+  });
+}
+// A HELPED VERB TAKES THE FORM ITS HELPER GIVES (2026-12-24). The features a verb gets from its ending and its place do not know WHICH helper it has: "sing" after "do" was a participle by its ending,
+// "measure" after "did" a command. Where the trees give the verb nearest a helper one form at least nine times in ten (of twenty or more; tables/predicate-witness.json, helper.takes: "does" an infinitive,
+// "have" a past participle; "is" has no such form and changes nothing), a verb with that helper takes it. Counts from the trees; no helper is named here.
+const HELPED = ["VerbForm", "Tense", "Mood", "Voice"];
+function helperForm(T, rows) {
+  if (!T?.helper) return rows;
+  return rows.map((r) => {
+    if (r.upos !== "VERB") return r; const aux = rows.filter((k) => k.head === r.id && k.upos === "AUX" && k.deprel.split(":")[0] === "aux"); if (!aux.length) return r;
+    const near = aux.reduce((a, b) => (Math.abs(b.id - r.id) < Math.abs(a.id - r.id) ? b : a)), H = T.helper[String(near.form).toLowerCase()], n = H?.takes ? Object.values(H.takes).reduce((x, y) => x + y, 0) : 0; if (n < 20) return r;
+    const [top, c] = Object.entries(H.takes).reduce((a, b) => (b[1] > a[1] ? b : a)); if (c / n < 0.9 || top === "_") return r;
+    const want = Object.fromEntries(top.split("|").map((x) => x.split("="))), have = r.feats && r.feats !== "_" ? Object.fromEntries(r.feats.split("|").map((x) => x.split("="))) : {};
+    if (HELPED.every((k) => have[k] === want[k])) return r;
+    for (const k of HELPED) delete have[k]; if (want.VerbForm !== "Fin") { delete have.Number; delete have.Person; } Object.assign(have, want);
+    return { ...r, feats: Object.keys(have).sort().map((k) => `${k}=${have[k]}`).join("|") || "_", helped: near.id };
+  });
+}
 export function tagWithPredicate(model, forms) {
   const base = tagWithMargins(model.tagger, forms, model.lex, model.clusters);
   if (!model.tagger.classes.includes("VERB") || base.tags.some((t) => t === "VERB" || t === "AUX")) return { tags: base.tags, repaired: null };
@@ -715,18 +832,20 @@ export function analyseMixed(models, forms, shares) {
   return forms.map((form, k) => { const { lemma, feats } = rowLemma(models[lead[k]], form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
 }
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
-export function analyse(model, forms, givenTags = null, corrected = false, ownLemma = givenTags?.ownLemma ?? null) {   // ownLemma: which words the dictionary holds as their own lemma (word-sorts.js hands it on the tags)
-  const tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
+export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
+  let tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
+  // a sentence the tagger left with no predicate is read once more with what the trees count about predicates leaning on it (tagSaid above); tags handed in were weighed by their giver already
+  if (!givenTags && mayBeSaidOtherwise(model, forms, tags)) tags = tagSaid(model, forms).tags;
   const C = model.clusters ? ["ROOT", ...forms.map((w) => model.clusters.get(norm(w)) ?? null)] : null;
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
   const F = ["_", ...tags.map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)];
   const Lm = ["ROOT", ...tags.map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))];
-  const st = parseWith(model.parser, model.M, W, T, F, model.beam, C, Lm);
+  const st = parseWith(model.parser, model.M, W, T, F, model.beam, C, Lm, 0, model.predicate?.hangs ?? null);
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return applyPlace(model.featPlace, first, ownLemma);
-  return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, ownLemma);
+  if (!wrong.length || corrected) return placedReading(model.predicate, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base)));
+  return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 
 // ── files (node only): models and lexicons ship gzipped under priors/ (janus repo), named in priors/manifest.json ─────────────────────
