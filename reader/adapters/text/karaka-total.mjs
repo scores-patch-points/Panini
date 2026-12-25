@@ -39,6 +39,8 @@
 //   1a. question word  -> an asking or relative adverb the language's question-word table holds is the slot it asks for (`wh-gloss`)
 //   1b. learned table  -> where the language has a role table: an argument's mark (relation, marker, case, class, voice, the verb) to its
 //                         role, learned from human role marks; "defer" there falls through to the steps below (`learned-role:<key>`)
+//   2a. learned voice  -> where the language has a passive table: a plain subject whose head the table reads as likelier passive is karman
+//                         (`voice:learned:<key>`); the share rides on the row as `karakaVoice`
 //   2. voice           -> nsubj/csubj of a passive head is karman (the patient expressed in the nominative: in
 //                         Pāṇini's karmaṇi prayoga the patient is still karman); obl/agent marked "by" is kartṛ.
 //                         A head is passive when any child carries a passive subtype (aux:pass, nsubj:pass, expl:pass, ...);
@@ -218,6 +220,29 @@ const roleTableFor = (stem) => {
   }
   return _roleTables.get(s);
 };
+// THE PASSIVE THE PARSE DOES NOT MARK (2026-12-25; tables/passive-subject-<stem>.json.gz, scripts/build-passive-subject.mjs). The voice rule sees a passive through a child with a passive subtype. Many
+// parses write none ("fue construida", "è stato costruito": a plain subject, a plain auxiliary), and then the thing built stood in the doer's slot. The head's own Voice=Pass cannot be a rule: deponents
+// and middles carry it. So it is counted, a language at a time: in the reader's own parse of the treebank's fitting sentences, how often a plain subject is one the trees mark passive, given what the
+// reader sees on its head (voiceKeys). No table for a language: nothing changes there.
+const _voiceTables = new Map();
+const voiceTableFor = (stem) => {
+  const s = String(stem ?? "").toLowerCase();
+  if (!_voiceTables.has(s)) { let T = null; if (IS_NODE) { try { for (const d of featctxDirs()) { const f = nodePath.join(d, `passive-subject-${s}.json.gz`); if (nodeFs.existsSync(f)) { T = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))); break; } } } catch { T = null; } } _voiceTables.set(s, T?.table ? { table: T.table } : null); }
+  return _voiceTables.get(s);
+};
+/** what the reader sees on a subject's head, as the passive table is keyed, most specific first: the head's lemma; its auxiliaries, copula and expletives by lemma; its verb form and voice; then the language's own rate */
+export function voiceKeys(head, kids) {
+  const helpers = kids.filter((c) => ["aux", "cop", "expl"].includes(baseOf(c.deprel))).map((c) => `${baseOf(c.deprel)}:${String(c.lemma ?? c.form).toLowerCase()}`).join("+") || "-";
+  const form = attr(head.feats, "VerbForm") ?? "-", voice = attr(head.feats, "Voice") ?? "-";
+  return [`${String(head.lemma ?? "").toLowerCase()}|${helpers}|${form}|${voice}`, `${helpers}|${form}|${voice}`, `${form}|${voice}`, "*"];
+}
+/** the share of "passive" for a head, backed off from the language's rate to the fullest mark that was met (Witten-Bell, as the role table); null when the table holds nothing for it */
+export function passiveShare(voiceTable, head, kids) {
+  let dist = null, used = null;
+  for (const k of [...voiceKeys(head, kids)].reverse()) { const c = voiceTable.table[k]; if (!c) continue; used = k; const n = (c.pass ?? 0) + (c.plain ?? 0), T = Object.keys(c).length;
+    dist = dist ? { pass: ((c.pass ?? 0) + T * dist.pass) / (n + T), plain: ((c.plain ?? 0) + T * dist.plain) / (n + T) } : { pass: (c.pass ?? 0) / n, plain: (c.plain ?? 0) / n }; }
+  return dist ? { pass: dist.pass, plain: dist.plain, key: used } : null;
+}
 /** a head with any passive sign: a child the parse marks passive, or its own Voice=Pass (the voice part of an argument's mark; NOT what makes a subject done-to) */
 export const passiveSign = (head, kids) => kids.some((c) => String(c.deprel ?? "").endsWith(":pass")) || attr(head?.feats, "Voice") === "Pass";
 /** is this row one the role table is asked about: an argument of a predicate. Never a subject (voice decides it, and Pāṇini makes an active one kartṛ), never a function row, and under a noun only when the noun names an action */
@@ -290,10 +315,11 @@ const ASKS = Object.freeze({
  *   karaka          one of the nine KARAKAS, or null (a non-kāraka relation, or a generic participant)
  *   karakaVia       the evidence that decided it ("conj", "voice", "deprel-subtype", "marker:<m>", "case:<C>", "relation:<d>", ...)
  *   karakaContested the other candidates when the evidence was ambiguous (omitted when it was not)
+ *   karakaVoice     on a subject the passive table weighed: { karman: share, kartṛ: share } (omitted where the table was not asked or gave passive no share)
  *   karakaRivals    where the learned table weighed the role: every role it left standing with its share, largest first (omitted when only one was left)
  *   asks            on a question adverb whose sort was measured: the coordinate it holds open (omitted otherwise)
  */
-export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rolesGiven = undefined } = {}) {
+export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rolesGiven = undefined, voice: voiceGiven = undefined } = {}) {
   if (!Array.isArray(rows)) return rows;
   const byId = new Map(rows.map((r) => [r.id, r]));
   const kids = new Map();
@@ -305,6 +331,10 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
   const passive = (id) => childrenOf(id).some((c) => String(c.deprel ?? "").endsWith(":pass"));
   const table = markerTableFor(stem), roles = rolesGiven === undefined ? roleTableFor(stem) : rolesGiven;   // a role table handed in (eval/roles: the ladder and the dealt control), or null for none
   const passiveAny = (id) => passiveSign(byId.get(id), childrenOf(id));
+  // the passive the parse does not mark: asked only of a head with no passive-marked child, once a head; `pass` is the share, taken when passive is the likelier
+  const voiceTable = voiceGiven === undefined ? voiceTableFor(stem) : voiceGiven, _learned = new Map();
+  const learnedVoice = (id) => { if (!voiceTable || !byId.get(id) || passive(id)) return null; if (!_learned.has(id)) _learned.set(id, passiveShare(voiceTable, byId.get(id), childrenOf(id))); return _learned.get(id); };
+  const learnedPassive = (id) => { const v = learnedVoice(id); return !!v && v.pass > v.plain; };
   const wh = whSlots === undefined ? whSlotsFor(stem) : whSlots;   // the language's question words by the slot they ask for (Panini ud-whslots-<code>); none: the old label stands
 
   // a sort the table leaves as "manner|degree" is settled by what the word stands on: a verb is asked its manner, an adjective or an adverb its degree, anything else is left open
@@ -322,7 +352,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     return out;
   };
 
-  const doerSaid = (r) => !passiveAny(r.head) && childrenOf(r.head).some((c) => c.id !== r.id && (c.deprel === "nsubj" || c.deprel === "csubj"));
+  const doerSaid = (r) => !passiveAny(r.head) && !learnedPassive(r.head) && childrenOf(r.head).some((c) => c.id !== r.id && (c.deprel === "nsubj" || c.deprel === "csubj"));
 
   // only under a verb, and never for a genitive: a noun's or adjective's understood subject is what it is said OF, not a doer, and a genitive on an action word is its doer said ("his settlement", "my not rising")
   const doerUnderstood = (r) => (passiveAny(r.head) || byId.get(r.head)?.upos !== "VERB" || baseOf(r.deprel) === "nmod" ? 0 : byId.get(r.head)?.understood?.subject?.find((c) => c.id !== r.id && c.share !== undefined)?.share ?? 0);
@@ -331,9 +361,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
   // "karman, 0.36 against adhikaraṇa 0.33". The distribution as it stood when the role was taken (after the one-doer rule) rides on the row as `karakaRivals`: role -> share, largest first, to two places,
   // those that round to nothing left out, and only where more than one role is left. "defer" is the table's own share for "let the marker decide"; where it is largest the role is the marker's and
   // karakaVia says so. Nothing here changes which role is chosen.
-  let weighed = null;
+  let weighed = null, weighedVoice = null;
   const rivalsOf = (dist) => { const e = Object.entries(dist).map(([k, v]) => [k, Math.round(v * 100) / 100]).filter(([, v]) => v > 0).sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)); return e.length > 1 ? Object.fromEntries(e) : null; };
-  const decide = (r) => { weighed = null; const x = decide0(r); return x && weighed ? { ...x, rivals: weighed } : x; };
+  const decide = (r) => { weighed = null; weighedVoice = null; const x = decide0(r); return x && (weighed || (weighedVoice && !x.voice)) ? { ...x, ...(weighed ? { rivals: weighed } : {}), ...(weighedVoice && !x.voice ? { voice: weighedVoice } : {}) } : x; };
   const decide0 = (r) => {
     const d = String(r.deprel ?? "");
     const b = baseOf(d);
@@ -372,6 +402,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     }
     // 2. voice
     if ((b === "nsubj" || b === "csubj") && passive(r.head)) return { panini: "karman", via: "voice:passive-subject" };
+    // 2a. the passive the parse does not mark: the language's own table says how likely this head's plain subject is a passive one; the share rides on the row either way (karakaVoice)
+    if (b === "nsubj" || b === "csubj") { const v = learnedVoice(r.head); if (v) { const share = { karman: Math.round(v.pass * 100) / 100, "kartṛ": Math.round(v.plain * 100) / 100 }; if (v.pass > v.plain) return { panini: "karman", via: `voice:learned:${v.key}`, voice: share }; if (share.karman > 0) weighedVoice = share; } }
     // 3. subtype
     if (UD_SUBTYPES[d]) return { panini: UD_SUBTYPES[d], via: "deprel-subtype" };
     // 4-5. obliques and adverbial clauses: the marker, then bare case
@@ -382,10 +414,10 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
         // two marker rows that are one marker ("out" + "of" attached separately) are tried as one phrase first
         if (ms.length > 1) ms.unshift({ kind: ms[0].kind, phrase: ms.map((m) => m.phrase).join(" "), head: ms[0].head, joined: true });
         for (const m of ms) {
-          if (!m.joined && table.passiveAgent && m.head === table.passiveAgent && b === "obl" && passive(r.head)) return { panini: "kartṛ", via: `voice:agent-marker:${m.phrase}` };
+          if (!m.joined && table.passiveAgent && m.head === table.passiveAgent && b === "obl" && (passive(r.head) || learnedPassive(r.head))) return { panini: "kartṛ", via: `voice:agent-marker:${m.phrase}` };
           // a vibhakti the dictionary files as naming the doer, under a passive head: the passive shown by its auxiliary or subject, or by the head's own
           // Voice=Pass (a synthetic passive has neither). The feature is asked only here; it does not turn any subject into a patient.
-          if (!m.joined && table.agents?.length && b === "obl" && (passive(r.head) || attr(byId.get(r.head)?.feats, "Voice") === "Pass")) {
+          if (!m.joined && table.agents?.length && b === "obl" && (passive(r.head) || learnedPassive(r.head) || attr(byId.get(r.head)?.feats, "Voice") === "Pass")) {
             const k = [`${m.head}|${attr(r.feats, "Case")}`, m.head].find((x) => table.agents.includes(x));
             if (k) return { panini: "kartṛ", via: `voice:agent-vibhakti:${k}` };
           }
@@ -461,6 +493,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     if (x.contested && x.contested.length) out.karakaContested = x.contested;
     else delete out.karakaContested;
     if (x.rivals) out.karakaRivals = x.rivals; else delete out.karakaRivals;
+    if (x.voice) out.karakaVoice = x.voice; else delete out.karakaVoice;
     return out;
   });
 }

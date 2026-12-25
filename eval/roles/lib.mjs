@@ -61,12 +61,12 @@ export function align(s, readerRows) {
 /** a labeller: the karakaRows of a checkout (this one, or another handed by its folder), with a role table handed in or left to the checkout */
 export async function labeller(dir = ROOT) {
   const { karakaRows } = await import(pathToFileURL(path.join(dir, "reader/adapters/text/karaka-total.mjs")).href);
-  return (rows, stem, roles) => karakaRows(rows, roles === undefined ? { stem } : { stem, roles });
+  return (rows, stem, roles, voice) => karakaRows(rows, { stem, ...(roles === undefined ? {} : { roles }), ...(voice === undefined ? {} : { voice }) });
 }
 /** the reader's own rows for a sentence of a language (reading.js rowsOfFor: the codec, the settling of word sorts, the labels) */
 export async function readerFor(stem) { const { rowsOfFor } = await import(pathToFileURL(path.join(ROOT, "reader/reading.js")).href); const p = await rowsOfFor(stem); if (!p || p.gap || !p.rowsOf) return null; return (text) => { try { const r = p.rowsOf(text); return Array.isArray(r) ? r : []; } catch { return []; } }; }
 
-/** where a codec's treebank lies among the folders handed in UD_TREEBANKS, and its dev file (a fitting file; a test file is never looked for here) */
+/** where a codec's treebank lies among the folders handed in UD_TREEBANKS, and one of its files by part (dev is a fitting file; a test file is asked for only by a frozen, once-only score) */
 export function codecs() { const f = path.join(process.env.KHORA_PRIORS_DIR ?? "", "ud-codecs.json"); if (!fs.existsSync(f)) throw new Error("KHORA_PRIORS_DIR must name the priors (ud-codecs.json)"); return JSON.parse(fs.readFileSync(f, "utf8")).codecs; }
 export function treebankFile(treebank, part) { for (const s of String(process.env.UD_TREEBANKS ?? "").split(":").filter(Boolean)) { const d = path.join(s, treebank); if (!fs.existsSync(d)) continue; const f = fs.readdirSync(d).find((x) => x.endsWith(`-ud-${part}.conllu`)); if (f) return path.join(d, f); } return null; }
 
@@ -84,6 +84,8 @@ export const pc = (x) => (x === null || x === undefined || Number.isNaN(x) ? "-"
 export const shapeOf = (k) => { const n = k.split("|").length; return k.startsWith("ADV|") ? "adverb-word" : k.startsWith("V|") ? (n === 5 ? "verb-relation-marker-kind" : "verb-relation-marker") : n === 1 ? "relation" : n === 2 ? "relation-marker" : n === 3 ? "relation-marker-kind" : n === 4 ? "relation-marker-voice-head" : "all-grammar"; };
 export const RUNGS = Object.freeze({ "relation only": ["relation"], "relation and marker": ["relation", "relation-marker"], "every grammar mark, no word": ["relation", "relation-marker", "relation-marker-kind", "relation-marker-voice-head", "all-grammar"] });
 export const cutTable = (table, shapes) => Object.fromEntries(Object.entries(table).filter(([k]) => shapes.includes(shapeOf(k))));
+/** the same deal for a passive table: counts dealt among keys with the same number of parts */
+export function dealVoice(table, seed) { const by = {}; for (const k of Object.keys(table).sort()) (by[k.split("|").length] ??= []).push(k); const out = {}; for (const [n, keys] of Object.entries(by)) { const dealt = shuffle(keys, rng(`${seed}:${n}`)); keys.forEach((k, i) => { out[k] = table[dealt[i]]; }); } return out; }
 export function dealTable(table, seed) { const by = {}; for (const k of Object.keys(table).sort()) (by[shapeOf(k)] ??= []).push(k); const out = {}; for (const [sh, keys] of Object.entries(by)) { const dealt = shuffle(keys, rng(`${seed}:${sh}`)); keys.forEach((k, i) => { out[k] = table[dealt[i]]; }); } return out; }
 
 /** two labels of one filler under one verb in two constructions: "same" only when both are one of the nine and equal; an unsettled participant on either side is no claim */

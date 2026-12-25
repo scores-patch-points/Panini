@@ -50,3 +50,18 @@ test("a role table handed in is asked for an argument and never for a subject or
   assert.equal(karakaRows(s.rows, { stem: "xx", roles: null })[5].panini, "kāraka");
 });
 test("an interval is the same bytes twice", () => { const items = Array.from({ length: 40 }, (_, i) => ({ sent: i % 9, right: i % 3 ? 1 : 0 })); assert.deepEqual(interval(items), interval(items)); assert.equal(interval(items).n, 40); });
+// THE PASSIVE THE PARSE DOES NOT MARK: a made-up table and made-up rows. The table decides by what the reader sees on the head; a feature alone decides nothing.
+import { voiceKeys, passiveShare } from "../adapters/text/karaka-total.mjs";
+const built = [{ id: 1, form: "casa", lemma: "casa", upos: "NOUN", feats: "_", head: 3, deprel: "nsubj" }, { id: 2, form: "fue", lemma: "ser", upos: "AUX", feats: "_", head: 3, deprel: "aux" }, { id: 3, form: "construida", lemma: "construir", upos: "VERB", feats: "VerbForm=Part", head: 0, deprel: "root" }];
+const arrived = [{ id: 1, form: "tren", lemma: "tren", upos: "NOUN", feats: "_", head: 3, deprel: "nsubj" }, { id: 2, form: "es", lemma: "ser", upos: "AUX", feats: "_", head: 3, deprel: "aux" }, { id: 3, form: "llegado", lemma: "llegar", upos: "VERB", feats: "VerbForm=Part", head: 0, deprel: "root" }];
+const voice = { table: { "*": { pass: 10, plain: 190 }, "Part|-": { pass: 10, plain: 12 }, "aux:ser|Part|-": { pass: 10, plain: 6 }, "llegar|aux:ser|Part|-": { plain: 6 }, "construir|aux:ser|Part|-": { pass: 4 } } };
+test("the passive table: keys are what the reader sees on the head, fullest first", () => assert.deepEqual(voiceKeys(built[2], built.slice(1, 2)), ["construir|aux:ser|Part|-", "aux:ser|Part|-", "Part|-", "*"]));
+test("a plain subject is done-to where the table reads its head as likelier passive, and the share rides on the row", () => {
+  const r = karakaRows(built, { stem: "xx", roles: null, voice })[0]; assert.equal(r.panini, "karman"); assert.equal(r.karakaVia, "voice:learned:construir|aux:ser|Part|-"); assert.ok(r.karakaVoice.karman > r.karakaVoice["kartṛ"]);
+});
+test("the same marks on a verb the table knows as plain leave its subject the doer, with the passive share beside it", () => {
+  const r = karakaRows(arrived, { stem: "xx", roles: null, voice })[0]; assert.equal(r.panini, "kartṛ"); assert.equal(r.karakaVia, "relation:nsubj"); assert.ok(r.karakaVoice.karman > 0 && r.karakaVoice.karman < r.karakaVoice["kartṛ"]);
+  assert.ok(passiveShare(voice, arrived[2], arrived.slice(1, 2)).plain > 0.5);
+});
+test("with no passive table nothing changes: the subject is the doer and carries no share", () => { const r = karakaRows(built, { stem: "xx", roles: null, voice: null })[0]; assert.equal(r.panini, "kartṛ"); assert.equal(r.karakaVoice, undefined); });
+test("a head the parse itself marks passive is not asked of the table", () => { const rows = built.map((x) => (x.id === 2 ? { ...x, deprel: "aux:pass" } : x)), r = karakaRows(rows, { stem: "xx", roles: null, voice })[0]; assert.equal(r.karakaVia, "voice:passive-subject"); assert.equal(r.karakaVoice, undefined); });
