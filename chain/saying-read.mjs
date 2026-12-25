@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// saying-read.mjs: THE READER'S STEP ON THE LOG FOR A SAYING (owner, 2026-12-25: "repos should never call each other and all just write to an instances shared pharos").
+// One process, and it loads no other part. It reads what the instance wrote was said (`instance.saying`) through the one front door (reader/reading.js readDocument) and
+// writes what it read as entries of its own. Khôra, Janus and Penelope each take theirs off the log with a step in their own repo; the instance starts them.
+//   read    (first, once for a log: the three tables janus cuts clauses by, `panini.table { name, sha256, table }`, SIG·Ground.) The whole saying is read; then each sentence of it alone (that read is what khôra takes in); then, where a third-person pronoun is read, the asker's talk
+//           so far as one text (the earlier sayings are taken from the `observation` entries on the log). Written:
+//             panini.sentence_read (INS·Figure) one for each sentence read alone (its own kind: `panini.read` is a whole text read for khôra to perceive as it stands, and
+//                                               her member on a shared log answers that one at once; this one waits for Penelope's entry). It holds: its records (a blob), its gaps (`gaps` their names, `detail` each as the reader gave it),
+//                                               the codec, the saying it is of and its place in it
+//             panini.saying_read  (INS·Figure)  the whole saying's records (a blob) and gaps, resting on the reads above
+//             panini.whom         (SIG·Ground)  for each pointing word of the saying, whom it may be on (reader/adapters/text/whom.js over the talk), by sentence and the
+//                                               record's own key, with the line and the sha256 of the table it was read by; or the gap, when the talk could not be read
+//   words   every ask on the log that has no answer is answered, each by an entry that rests on it:
+//             penelope.to_record → panini.record  rows put into a meaning record (kernel/eot-rich.js toEot)
+//             penelope.to_say    → panini.words   a meaning record written into the language through this reader's own grammar file (kernel/eot-realize.js realizeRecord):
+//                                                 `gaps` begins with the grammar's own gaps, in order
+//             penelope.to_agree  → panini.agreed  rows made to agree with a new subject by the grammar's measured constructions (kernel/eot-realize.js agreeFrom)
+//             janus.to_sense     → panini.senses  what the dictionary says of each word asked (a blob: word → [{ pos, glosses, of, tags }]; [] for a word it does not have),
+//                                                 and of each base form those senses name, which is what janus always asks for next. The pack is this reader's own to open
+//                                                 (scripts/wiktionary/lookup.mjs); one ask holds many words. So every use of the dictionary for a sum is on the log
+//           An ask that cannot be answered is answered with a refusal that says why: nothing waits for ever.
+//   node chain/saying-read.mjs <logdir> <stage> <saying>     one stage, once
+//   node chain/saying-read.mjs --stay                        one stage for every line `{ "dir", "stage", "saying" }` on stdin; answers `{ "done": true }` or
+//                                                            `{ "refused": true, "why" }`. The line names what to fold and carries no hand-off.
+// Run again on the same log a stage adds nothing.
+// env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default; and what the front door itself is handed (see reader/reading.js).
+// The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
+import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
+import { readDocument } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
+export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure" });
+const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
+const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
+const lib = () => { const at = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
+  if (!at) throw new Error("set PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout): the reader holds no log library of its own"); if (!existsSync(at)) throw new Error(`the log library is not at ${at}`); return import(pathToFileURL(at).href); };
+const open = (P, dir) => { const h = P.open(LOG, { dir, writer: "panini" }); for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); return h; };
+
+// THE THREE MEASURED TABLES JANUS CUTS CLAUSES BY are this reader's (tables/support-aux.json, mood-marking.json, helper-mood.json). They reach janus as entries, never as a
+// path into this checkout: each is written once, as a blob with its sha256, and again only when the file has changed.
+const TABLES = ["support-aux", "mood-marking", "helper-mood"], tableDir = () => process.env.FOLD_FEATCTX_DIR ?? fileURLToPath(new URL("../tables", import.meta.url));
+function tablesOntoLog(P, h, all) {
+  const newest = new Map(); for (const e of all) if (e.kind === "panini.table" && (e.by ?? e.writer) === "panini") newest.set(e.body.name, e); let n = 0;
+  for (const name of TABLES) { const f = path.join(tableDir(), `${name}.json`); if (!existsSync(f)) continue; const bytes = readFileSync(f), hash = sha(bytes), was = newest.get(name); if (was?.body.sha256 === hash) continue;
+    P.weave(h, { cell: KINDS["panini.table"], kind: "panini.table", addr: `table:${name}`, body: { name, sha256: hash, table: P.putBlob(h, bytes) }, ...(was ? { of: [was.id] } : {}) }); n++; }
+  return n;
+}
+
+/** readSaying({ P, dir, saying }) → how many entries were written. `saying`: the id of the instance's entry. */
+export async function readSaying({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
+  if (all.some((e) => e.kind === "panini.saying_read" && e.body.saying === saying)) return 0;
+  const { source, who = null, text, language } = s.body, codec = `Panini@${all.findLast((e) => e.kind === "instance.record")?.body.parts?.Panini?.slice(0, 7) ?? "?"}`;
+  // the asker's talk so far, off the log as it stands before this saying is taken in
+  const earlier = all.filter((e) => e.kind === "observation" && e.body.source === source).flatMap((e) => (e.body.records ?? []).map((r) => r.surface?.text).filter(Boolean));
+  const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e]));
+  const w = await readDocument(text, { language, forWhom: who }), records = w.eot ?? [], reads = []; let added = tablesOntoLog(P, h, all);
+  for (const [n, r] of records.entries()) {
+    const alone = await readDocument(r.surface.text, { language, forWhom: who }); // a word never met is then also read as what it may be, every guess kept on the record beside what was typed
+    if (have.has(n)) { reads.push(have.get(n).id); continue; }
+    reads.push(P.weave(h, { cell: KINDS["panini.sentence_read"], kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language, text: r.surface.text, records: P.putBlob(h, Buffer.from(JSON.stringify(alone.eot ?? []))), sentences: (alone.eot ?? []).length, gaps: (alone.gaps ?? []).map((g) => g.gap), detail: alone.gaps ?? [], codec, saying, n } }).id); added++;
+  }
+  P.weave(h, { cell: KINDS["panini.saying_read"], kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source, language, records: P.putBlob(h, Buffer.from(JSON.stringify(records))), sentences: records.length, gaps: (w.gaps ?? []).map((g) => g.gap) } }); added++;
+  if (records.some((r) => r.meaning.nodes.some((n) => n.upos === "PRON" && feat(n, "Person") === "3" && feat(n, "PronType") === "Prs"))) {
+    let body; try {
+      const now = records.map((r, n) => ({ n, r, text: r.surface.text })), doc = [...earlier, ...now.map((x) => x.text)].join(" "), d = await readDocument(doc, { language }), words = []; let start = earlier.reduce((a, t) => a + t.length + 1, 0);
+      for (const x of now) { const toks = x.r.surface.lines.map((l) => l.split("\t")).filter((c) => !c[0].includes("-") && !c[0].includes(".")); let k = 0; const where = new Map(); for (const c of toks) { const i = x.text.indexOf(c[1], k); if (i < 0) continue; where.set(start + i, c[0]); k = i + c[1].length; } // where each word of this sentence stands in the talk
+        for (const wd of d.whom?.words ?? []) { const id = where.get(wd.at[0]), key = id ? x.r.surface.keyOfId[id] : null; if (key) words.push({ n: x.n, key, word: wd }); } start += x.text.length + 1; }
+      let line = null, table = null; try { const bytes = readFileSync(WHOM_TABLE); table = sha(bytes); line = JSON.parse(bytes.toString("utf8")).weights?.line ?? null; } catch { /* no line: nothing is held, only leaned on or left open */ }
+      body = { saying, line, table, words };
+    } catch (e) { body = { saying, gap: `whom a pronoun is on was not read: ${String(e?.message ?? e).slice(0, 120)}` }; }
+    P.weave(h, { cell: KINDS["panini.whom"], kind: "panini.whom", addr: `whom:${saying}`, of: [saying], body }); added++;
+  }
+  return added;
+}
+
+// this reader's own grammar file for a language, as the writer needs it: the measured order, form table, pairs, context, constructions, and the grammar's own gaps
+const grammars = new Map();
+function grammar(code) {
+  if (grammars.has(code)) return grammars.get(code);
+  const dir = priorsHome().dir, f = dir ? path.join(dir, `ud-grammar-${code}.json.gz`) : null; let W;
+  if (!f || !existsSync(f)) W = { gap: "no_grammar", code, looked: f };
+  else { const G = JSON.parse(gunzipSync(readFileSync(f))); W = { code, order: G.order ?? {}, pairs: G.pairs ?? null, context: G.context ?? null, constructions: G.constructions ?? null, grammarGaps: G.gaps ?? [], forms: new Map(Object.entries(G.forms ?? {})), spaced: G.spaced !== false }; }
+  grammars.set(code, W); return W;
+}
+
+// the dictionary's senses, off the pack this reader is handed (WIKTIONARY_PACK, a data file); nothing is learned into it and nothing beside it is read
+let pack = null; const sensed = new Map();
+function sensesOf(word, language) {
+  if (!process.env.WIKTIONARY_PACK) throw new Error("the dictionary did not open: WIKTIONARY_PACK is not set");
+  if (!pack) { const none = path.join(path.dirname(process.env.WIKTIONARY_PACK), "none-such"); try { pack = new Dictionary({ pack: process.env.WIKTIONARY_PACK, learned: none, changed: none, delta: none }); } catch (e) { throw new Error(`the dictionary did not open: ${String(e?.message ?? e).slice(0, 120)}`); } }
+  const k = `${language}|${word}`; if (!sensed.has(k)) { const e = pack.resolve(word, { lang: language.slice(0, 2), learn: false }); sensed.set(k, e.found ? e.entries.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }
+  return sensed.get(k);
+}
+
+/** answerAsks({ P, dir, saying }) → how many asks were answered: every ask with no answer (of that saying, when one is named) */
+export function answerAsks({ P, dir, saying = null }) {
+  const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => Object.values(ASKS).includes(e.kind)).map((e) => e.body.ask)); let n = 0;
+  for (const a of all) {
+    if (!ASKS[a.kind] || done.has(a.id) || (saying && a.body.saying !== saying)) continue; let body;
+    try {
+      if (a.kind === "penelope.to_record") body = { record: toEot(a.body.doc, { language: a.body.language }) };
+      else if (a.kind === "janus.to_sense") { const got = {}; for (const w of a.body.words) { got[w] = sensesOf(w, a.body.language); for (const o of got[w].flatMap((x) => x.of)) { const b = String(o).toLowerCase(); got[b] ??= sensesOf(b, a.body.language); } } body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))) }; }
+      else if (a.kind === "penelope.to_say") { const W = grammar(a.body.language);
+        if (W.gap) body = { text: null, gaps: [W] };
+        else { const gaps = [...W.grammarGaps]; body = gaps.some((g) => g.gap === "treebank_has_no_lemmas") ? { text: null, gaps } : { text: realizeRecord(a.body.record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps }), gaps }; } }
+      else { const W = grammar(a.body.language); if (!W.constructions) body = { refused: "no_constructions" }; else { const rows = a.body.rows.map((r) => ({ ...r })), changed = agreeFrom(rows, a.body.subject, W.constructions); body = { rows, changed }; } }
+    } catch (e) { body = { refused: String(e?.message ?? e).slice(0, 200) }; }
+    P.weave(h, { cell: KINDS[ASKS[a.kind]], kind: ASKS[a.kind], addr: `answer:${a.id}`, of: [a.id], body: { ask: a.id, ...(a.body.saying ? { saying: a.body.saying } : {}), ...JSON.parse(JSON.stringify(body)) } }); n++;
+  }
+  return n;
+}
+
+/** fold({ dir, stage, saying }): one stage on the log at `dir` */
+export async function fold({ dir, stage, saying = null }) {
+  if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
+  if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
+  if (stage === "words") { answerAsks({ P, dir, saying }); return; }
+  throw new Error(`the reader has no stage "${stage}"`);
+}
+
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path
+  if (process.argv[2] === "--stay") {
+    for await (const line of readline.createInterface({ input: process.stdin })) { if (!line.trim()) continue; let out; try { await fold(JSON.parse(line)); out = { done: true }; } catch (e) { out = { refused: true, why: String(e?.message ?? e).slice(0, 400) }; } process.stdout.write(JSON.stringify(out) + "\n"); }
+    process.exit(0); // the instance closed the line: nothing is left to fold
+  } else {
+    const [dir, stage, saying] = process.argv.slice(2); if (!dir || !stage) { console.error("refused: usage: node chain/saying-read.mjs <logdir> <stage> [saying] | --stay"); process.exit(2); }
+    try { await fold({ dir, stage, saying: saying ?? null }); console.log(JSON.stringify({ done: true })); process.exit(0); } catch (e) { console.log(JSON.stringify({ refused: true, why: String(e?.message ?? e).slice(0, 400) })); process.exit(2); }
+  }
+}
