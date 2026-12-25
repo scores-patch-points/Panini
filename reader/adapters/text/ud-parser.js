@@ -745,14 +745,14 @@ export function tagSaid(model, forms, lean = null) {
 }
 // A POINTING WORD IS READ BY ITS PLACE (2026-12-24). The parser's lexicon keeps ONE reading of a form in a sort, the commonest: every pronoun "that" was the relative one, so "How could that be tested?" had no
 // word pointing back, and nothing downstream could look for what it pointed at. For a pronoun or determiner the trees read in more than one way, they also show where each reading stands: by the word's own
-// relation and its head's ("that" as subject of the root: pointing back; as subject of a clause hung on a noun: relative). The reading met there most (five times at least) is taken; elsewhere the lexicon's stays.
+// relation and its head's ("that" as subject of the root: pointing back; as subject of a clause hung on a noun: relative). The reading met there nine times in ten (of five at least) is taken; where the place does not settle it ("what" as the root's subject asks in a question and does not in "what I need is rest"), and elsewhere, the lexicon's stays.
 export const placedKey = (rel, headRel) => `${String(rel).split(":")[0]}~${String(headRel).split(":")[0]}`;
 function placedReading(T, rows) {
   if (!T?.placed) return rows;
   return rows.map((r) => {
     const W = T.placed[`${String(r.form).toLowerCase()}|${r.upos}`]; if (!W) return r;
     const at = W[placedKey(r.deprel, r.head ? rows[r.head - 1]?.deprel ?? "ROOT" : "ROOT")], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r;
-    const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0]; return top === r.feats ? r : { ...r, feats: top, placed: true };
+    const [top, c] = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a)); return top === r.feats || c / n < 0.9 ? r : { ...r, feats: top, placed: true };
   });
 }
 // A HELPED VERB TAKES THE FORM ITS HELPER GIVES (2026-12-24). The features a verb gets from its ending and its place do not know WHICH helper it has: "sing" after "do" was a participle by its ending,
