@@ -36,6 +36,9 @@
 //
 // Evidence order for one row (first that decides wins; `karakaVia` names it):
 //   1. conj            -> the first conjunct's label (coordination shares the role; P. 2.3.46 sense of one vibhakti)
+//   1a. question word  -> an asking or relative adverb the language's question-word table holds is the slot it asks for (`wh-gloss`)
+//   1b. learned table  -> where the language has a role table: an argument's mark (relation, marker, case, class, voice, the verb) to its
+//                         role, learned from human role marks; "defer" there falls through to the steps below (`learned-role:<key>`)
 //   2. voice           -> nsubj/csubj of a passive head is karman (the patient expressed in the nominative: in
 //                         Pāṇini's karmaṇi prayoga the patient is still karman); obl/agent marked "by" is kartṛ.
 //                         A head is passive when any child carries a passive subtype (aux:pass, nsubj:pass, expl:pass, ...);
@@ -315,6 +318,11 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     if (!d) return { panini: "aniścita", via: "no_deprel" };
     if (b === "conj") return null; // inherits after the first pass
     if (d === "nsubj:outer" || d === "csubj:outer") return { panini: UD_SUBTYPES[d], via: "deprel-subtype" };   // before voice: an outer subject of a passive clause is not its done-to either
+    // 1a. a QUESTION WORD is the slot it asks for ("where" is the locus, "when" the time, "why" the reason): the language's table, built from each word's dictionary gloss (Panini scripts/build-whslots.mjs).
+    // A question word's slot is its table's to give, so this is asked BEFORE the learned table (2026-12-25: the learned table, wired three days after this step, answered "where" by the word itself
+    // and the route said so; karaka-wh.test.mjs). The learned table's own-word key is not asked for a word this table holds, marked asking or not.
+    const whWord = wh ? wh[`${low(r)}|${r.upos}`] ?? null : null;
+    if (b === "advmod" && whWord && String(attr(r.feats, "PronType") ?? "").split(",").some((x) => x === "Int" || x === "Rel")) return { panini: whWord.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, whWord.sort) };
     // 1b. the learned table, for an argument of a predicate (an active subject stays Pāṇini's kartṛ)
     // an argument of a predicate (what the table was learned on). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names an action (otherwise ṣaṣṭhī between nominals is sambandha)
     const subj = b === "nsubj" || b === "csubj", nominal = ["NOUN", "PROPN", "PRON"].includes(byId.get(r.head)?.upos);
@@ -326,7 +334,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
       const kind = roles.kinds[String(r.lemma ?? "").toLowerCase()] ?? "other", voice = passiveAny(r.head) ? "pass" : "act", Case = attr(r.feats, "Case") === "_" ? "-" : attr(r.feats, "Case");
       const verb = String(head.lemma ?? "").toLowerCase();
       // most specific first: the adverb's own word, the verb with its argument's relation and marker, then the marks without the verb
-      const keys = [...(r.upos === "ADV" ? [`ADV|${String(r.lemma ?? "").toLowerCase()}|${head.upos}`] : []), `V|${verb}|${d}|${marker}|${kind}`, `V|${verb}|${d}|${marker}`, `${d}|${marker}|${kind}|${Case}|${r.upos}|${voice}|${head.upos}`, `${d}|${marker}|${kind}`, `${d}|${marker}|${voice}|${head.upos}`, `${b}|${marker}`, `${b}`];
+      const keys = [...(r.upos === "ADV" && !whWord ? [`ADV|${String(r.lemma ?? "").toLowerCase()}|${head.upos}`] : []), `V|${verb}|${d}|${marker}|${kind}`, `V|${verb}|${d}|${marker}`, `${d}|${marker}|${kind}|${Case}|${r.upos}|${voice}|${head.upos}`, `${d}|${marker}|${kind}`, `${d}|${marker}|${voice}|${head.upos}`, `${b}|${marker}`, `${b}`];
       // WITTEN-BELL (as feature-place.js), general to specific: each fuller mark's counts are trusted by their number n against the T kinds they show
       let dist = null, used = [];
       // the goal of a verb is one participant whether it is said as an indirect object or as a "to" phrase ("handed the visitor a form" / "handed a form to the visitor"): the two wordings pool their counts for that verb, so the role does not depend on which was said (found 2026-12-06 by the paraphrase test)
@@ -346,8 +354,6 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     }
     // 2. voice
     if ((b === "nsubj" || b === "csubj") && passive(r.head)) return { panini: "karman", via: "voice:passive-subject" };
-    // 2b. a QUESTION WORD is the slot it asks for ("where" is the locus, "when" the time, "why" the reason): the language's table, built from each word's dictionary gloss (Panini scripts/build-whslots.mjs)
-    if (b === "advmod" && wh && /(^|,)(Int|Rel)(,|$)/.test(attr(r.feats, "PronType") ?? "")) { const hit = wh[`${low(r)}|${r.upos}`]; if (hit) return { panini: hit.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, hit.sort) }; }
     // 3. subtype
     if (UD_SUBTYPES[d]) return { panini: UD_SUBTYPES[d], via: "deprel-subtype" };
     // 4-5. obliques and adverbial clauses: the marker, then bare case
