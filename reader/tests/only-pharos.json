@@ -121,7 +121,6 @@
   "load | janus | native/organs/clauses.mjs | chain/story.mjs": 3,
   "load | janus | native/organs/clauses.mjs | reading/slot-surprise.mjs": 1,
   "load | janus | native/organs/clauses.mjs | scripts/referent-eot.mjs": 1,
-  "load | janus | native/organs/link-gate.mjs | reader/the-fold/pharos-gate.mjs": 1,
   "load | janus | native/organs/mention-links.mjs | chain/story.mjs": 6,
   "load | janus | native/organs/mention-links.mjs | chain/who.mjs": 1,
   "load | janus | native/organs/mention-links.mjs | scripts/beings-eval.mjs": 1,

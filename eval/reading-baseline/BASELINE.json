@@ -43,7 +43,7 @@
   "tables/saying-verbs-eng.json": "45b30484e9fbbeaff79af85571b549da2a2ba296a7bd3163fd385480da6e80cc",
   "tables/cue-record.json": "fec31921d61d72fa9908cbbf6abdd8b288e8baad4863026a3cee47f99af7b60e",
   "tables/ud-attributors.json.gz": "579d7c86a4e783bcec3c694e87126249bff63ae8692b23d42e49dbec8e6f1162",
-  "reader/the-fold/pharos-gate.mjs": "3605bcce8afa637fb735924b2fc671fedc36b8af29c5811f7c1a7f7bd2b8ad45",
+  "reader/the-fold/pharos-gate.mjs": "44759c956e48414aa6519fa991c7ba56a6b0390810f7a5e49f63bdf134cbcb0b",
   "reader/the-fold/fold-door.mjs": "f067f2b395cc2cda04b13d9d40551f22e2fc3e3379156cbc2a2084f5bc826179",
   "reader/the-fold/pharos-fold.mjs": "d0ed401f39b7199e2eb7989866e92d0556735393060461de071f59d230e9e704",
   "reader/the-fold/fold-coref.mjs": "686c79aafc4bba83050a4a72d83981281d9202c6b96a4b68181d8f4059b2f17b",
