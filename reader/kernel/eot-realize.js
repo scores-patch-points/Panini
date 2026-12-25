@@ -169,14 +169,50 @@ function endAnalogy(morph, upos, lemma, feats, { exact = false, evidence = null 
 /** This lemma's OWN attested form under the feature set nearest the one asked for that contradicts none of it (a reader trained on one release of a treebank and a table built
  *  from another name the same form with one feature more or less). Asked before any pattern: a word's own attested form outranks an analogy. */
 const ownOf = new WeakMap();
-function ownNearest(forms, upos, lemma, feats) {
+function ownList(forms, upos, lemma) {
   let idx = ownOf.get(forms); if (!idx) { idx = new Map(); for (const [key, form] of forms) { const i = key.indexOf("|"), j = key.indexOf("|", i + 1), k = key.slice(0, j).toLowerCase(); if (!idx.has(k)) idx.set(k, []); idx.get(k).push([key.slice(j + 1), form]); } ownOf.set(forms, idx); }
-  const list = idx.get(`${upos}|${lemma}`.toLowerCase()); if (!list) return null;
+  return idx.get(`${upos}|${lemma}`.toLowerCase()) ?? null;
+}
+function ownNearest(forms, upos, lemma, feats) {
+  const list = ownList(forms, upos, lemma); if (!list) return null;
   const want = new Map(String(feats).split("|").filter(Boolean).map((kv) => kv.split("="))); let best = null, bestN = -Infinity, tie = false;
   for (const [b, form] of list) { const has = String(b).split("|").filter(Boolean).map((kv) => kv.split("=")); if (has.some(([k, v]) => want.has(k) && want.get(k) !== v)) continue;
     const shared = has.filter(([k]) => want.has(k)).length; if ((!shared && want.size) || shared < has.length) continue; const score = shared * 2 - (want.size - shared); // the form may say LESS than was asked, never something that was not asked (a case, a tense)
     if (score > bestN) { best = form; bestN = score; tie = false; } else if (score === bestN && form !== best) tie = true; }
   return tie ? null : best;
+}
+/** WHAT WAS ASKED SAYS LESS THAN ANY FORM THIS WORD HAS (a finite "have" with no person: every attested "have"/"has" names one). The word's own attested forms that say all that
+ *  was asked, contradict none of it, and add the FEWEST names are looked at: where they are one and the same form, that is the form (nothing it adds could have changed it);
+ *  where they differ, what was left open decides the form and nobody gave it: { open, forms } says which names, and the caller records it. Never a silent pick of one cell.
+ *  A name counts as left open only if this word is attested with two or more values of it (a person, a number): a name it is only ever met with one value of is a mark on
+ *  that one form (a slip of the pen, a shortening) and is never added to what was asked. */
+function ownCompletion(forms, upos, lemma, feats) {
+  const list = ownList(forms, upos, lemma), want = new Map(String(feats).split("|").filter(Boolean).map((kv) => kv.split("="))); if (!list || !want.size) return null;
+  let least = Infinity, at = []; const values = new Map(); for (const [b] of list) for (const kv of String(b).split("|").filter(Boolean)) { const [k, v] = kv.split("="); if (!values.has(k)) values.set(k, new Set()); values.get(k).add(v); }
+  for (const [b, form] of list) { const has = new Map(String(b).split("|").filter(Boolean).map((kv) => kv.split("="))); if ([...want].some(([k, v]) => has.get(k) !== v)) continue;
+    const extra = [...has.keys()].filter((k) => !want.has(k)); if (!extra.length || extra.some((k) => values.get(k).size < 2)) continue; if (extra.length < least) { least = extra.length; at = []; } if (extra.length === least) at.push([extra, form]); }
+  if (!at.length) return null; const distinct = [...new Set(at.map(([, f]) => String(f).toLowerCase()))];
+  const first = String(lemma)[0], asLemma = at.find(([, f]) => String(f)[0] === first); // the same word met with and without a capital: written as its dictionary form is
+  return distinct.length === 1 ? { form: (asLemma ?? at[0])[1] } : { open: [...new Set(at.flatMap(([e]) => e))].sort(), forms: distinct.sort() };
+}
+/** THE SUBJECT'S PERSON AND NUMBER REACH THE FORM CHOICE. A clause's finite word (its head, or the head's aux or cop) written with fewer features than any attested form of it
+ *  takes, from the subject row, the names the subject carries and this word's own forms carry too ("you" + have: Person=2; "we" + be: Number=Plur, Person=1). Which names those
+ *  are is read off the table, not typed in; the one label used is UD's own relation for a subject. A row whose features the table attests as they stand is left alone. */
+const SUBJECT_REL = "nsubj"; // UD's relation label for a clause's subject: the scheme's own, not a word of any language
+const UNSTATED = new Map([["Person", "3"]]); // UD writes Person only on the words that state one (I, you, we); a subject that states none is neither the speaker nor the one spoken to, which is what the scheme's third person is. Its number is never assumed
+function subjectsOf(rows) {
+  const by = new Map(rows.map((r) => [r.key, r])), kids = new Map(), out = new Map(); for (const r of rows) { if (!kids.has(r.head)) kids.set(r.head, []); kids.get(r.head).push(r); }
+  for (const s of rows) { if (relBase(s.deprel ?? "") !== SUBJECT_REL) continue; const h = by.get(s.head); if (!h) continue; if (!out.has(h.key)) out.set(h.key, s);
+    for (const f of kids.get(h.key) ?? []) if (FUNCTION_RELS.has(relBase(f.deprel ?? "")) && !out.has(f.key)) out.set(f.key, s); }
+  return out;
+}
+function agreedWithSubject(row, subject, forms) {
+  if (!forms || !subject || forms.get(`${row.upos}|${row.lemma}|${row.feats ?? ""}`) !== undefined || forms.get(`${row.upos}|${String(row.lemma).toLowerCase()}|${row.feats ?? ""}`) !== undefined) return row;
+  const list = ownList(forms, row.upos, row.lemma); if (!list) return row; const carried = new Set(list.flatMap(([b]) => String(b).split("|").filter(Boolean).map((kv) => kv.split("=")[0])));
+  const mine = featMap(row.feats), theirs = featMap(subject.feats); for (const [k, v] of UNSTATED) if (!theirs.has(k)) theirs.set(k, v);
+  const add = [...theirs].filter(([k]) => !mine.has(k) && carried.has(k)); if (!add.length) return row;
+  if (ownCompletion(forms, row.upos, row.lemma, row.feats ?? "")?.form !== undefined) return row; // whatever the subject would add, this word is written the same ("had", "did"): nothing is added, so a cell the table never met is not asked for
+  return { ...row, feats: normFeats([...mine, ...add].map(([k, v]) => `${k}=${v}`).join("|")) };
 }
 const morphOf = new WeakMap();
 /** the morph of a form table, measured once per table */
@@ -247,6 +283,8 @@ export function realizeToken(row, forms, { gaps = null } = {}) {
   if (forms) {
     const low = forms.get(`${row.upos}|${lemma.toLowerCase()}|${feats}`); if (low !== undefined) return low;
     const own = ownNearest(forms, row.upos, lemma, feats); if (own !== null) { gaps?.push({ gap: "form_of_nearest_features", lemma, upos: row.upos, form: own }); return own; }
+    const full = ownCompletion(forms, row.upos, lemma, feats); if (full?.form !== undefined) { gaps?.push({ gap: "form_of_nearest_features", lemma, upos: row.upos, form: full.form }); return full.form; }
+    if (full) gaps?.push({ gap: "features_left_open", lemma, upos: row.upos, open: full.open, forms: full.forms }); // what follows is a guess among those forms, and is said to be one
     const made = formByAnalogy(morphFor(forms), row.upos, lemma, feats);
     if (made !== null) { gaps?.push({ gap: "form_by_analogy", lemma, upos: row.upos, form: made }); return made; }
     gaps?.push({ gap: "form_unattested", lemma, upos: row.upos }); return lemma;
@@ -279,9 +317,10 @@ export function realizeRecord(record, { forms = null, params = null, pairs = nul
   const order = params ? linearize(rows, params, { pairs }) : rows.map((r) => r.key);
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const line = order.map((key) => byKey.get(key)).filter(Boolean), tokens = new Array(line.length);
+  const subjects = forms ? subjectsOf(rows) : null;
   const closed = punct && record?.surface?.text ? /[.!?…。！？।۔]["')\]]*$/u.exec(record.surface.text.trim()) : null, closing = closed ? closed[0][0] : null; // regex-ok: the closing punctuation mark of the source text, a character class and not a reading
   for (let i = line.length - 1; i >= 0; i--) { // from the end, so the word that follows is already written when a form depends on it
-    const row = line[i].feats === "_" ? { ...line[i], feats: "" } : line[i], nx = line[i + 1], key = `${row.upos}|${row.lemma}|${row.feats ?? ""}`;
+    const row = agreedWithSubject(line[i].feats === "_" ? { ...line[i], feats: "" } : line[i], subjects?.get(line[i].key), forms), nx = line[i + 1], key = `${row.upos}|${row.lemma}|${row.feats ?? ""}`;
     let byNext;
     if (context?.next) { const follows = nx ? nx.lemma : closing ?? END, k = `${key}>${follows}`;
       byNext = context.next[k] ?? context.nextForms?.[k] ?? (nx ? context.next[`${key}>^${String(tokens[i + 1]).toLowerCase()[0]}`] : undefined);
