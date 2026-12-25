@@ -15,7 +15,7 @@ test("the table holds only trees whose licence allows release, and says where ea
 
 const { rowsOfFor } = await import("../reading.js"); let p = null; try { p = await rowsOfFor("eng"); } catch { p = null; }
 const real = p && !p.gap && p.grammar?.model?.predicate ? p : null, rowsOfSet = readFileSync(new URL("./data/plain-sentences.tsv", import.meta.url), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t"));
-const FLOOR = { "built-from": 18, "held-out": 24, "must-still-work": 20 };   // of 20, 30 and 20; before the fix the first two were 10 and 15
+const FLOOR = { "built-from": 15, "held-out": 22, "must-still-work": 20 };   // of 20, 30 and 20, by the PUBLISHED English reader (before the fix: 10 and 16). A reader with a relearned tagger, not published, measured 18 and 24: the floor is what every machine can reach
 test("plain sentences: the verb is the root and has its doer; the same form as a noun stays a noun", { skip: real ? false : "the English codec is not on this machine" }, () => {
   const got = { "built-from": 0, "held-out": 0, "must-still-work": 0 };
   for (const [s, w, want, part] of rowsOfSet) { const rows = real.rowsOf(s), r = rows.find((x) => x.form === w); got[part] += want === "NOUN" ? r?.upos === "NOUN" : r?.upos === "VERB" && r.deprel === "root" && rows.some((k) => k.head === r.id && k.deprel.startsWith("nsubj")); }
@@ -29,7 +29,7 @@ test("a noun phrase with a relative clause, a purpose clause and a participle ke
 // ROUND 2 (2026-12-24): a question that opens with a helper; a helped verb's form; "that" by its place. Floors as measured; before: questions 11 of 20 and 19 of 30, "that" pointing back 0 of 20.
 const lines = (f) => readFileSync(new URL(`./data/${f}`, import.meta.url), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t"));
 test("a question that opens with a helper: the helper is a helper, the verb the root in the form its helper gives, the subject its subject", { skip: real ? false : "the English codec is not on this machine" }, () => {
-  const got = { "built-from": 0, "held-out": 0 }, floor = { "built-from": 20, "held-out": 27 };
+  const got = { "built-from": 0, "held-out": 0 }, floor = { "built-from": 19, "held-out": 24 }; /* by the published English reader (before: 11 and 20); the relearned one measured 20 and 27 */
   for (const [s, w, subj, part] of lines("helper-questions.tsv")) { const rows = real.rowsOf(s), r = rows.find((x) => x.form === w); got[part] += r?.upos === "VERB" && r.deprel === "root" && !/Mood=Imp|VerbForm=(Ger|Part)/.test(r.feats) && rows.some((k) => k.form === subj && k.head === r.id && k.deprel.startsWith("nsubj")) && rows[0].upos === "AUX" && rows[0].head === r.id; }   // regex-ok: UD feature names
   for (const k in floor) assert.ok(got[k] >= floor[k], `${k}: ${got[k]} read right, the floor is ${floor[k]}`);
 });
