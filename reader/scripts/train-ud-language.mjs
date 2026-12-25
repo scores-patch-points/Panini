@@ -17,7 +17,8 @@
 //   THE WAY BACK FROM MORE THAN ONE TREEBANK (--only=grammar --pool=<folder>,<folder>,...): a news treebank holds few forms of "I" and "you", so the grammar may be learned from
 //   --dir and every further treebank folder of the same language named in --pool, each capped alike. Every treebank's licence is read from its own README and recorded; one that
 //   is neither CC0, CC BY nor CC BY-SA is refused, except that --dir itself may be CC BY-NC-SA (the grammar is then labelled non-commercial); --licence=<name> says --dir's licence where its folder holds no README. A treebank that writes no words
-//   (most forms blank) teaches no form and is skipped, and said. --stamp=<text> is written as builtAt, so the same input gives the same bytes.
+//   (most forms blank) teaches no form and is skipped, and said. --stamp=<text> is written as builtAt; without it the stamp is the fitting file's own hash, never the clock, so the same input gives the same bytes.
+//   --subtypes=1 learns each relation with its subtype (nsubj:pass, aux:pass), as 64 of the 83 published codecs did (bank/CODEC-RECIPES.tsv) and the reader's passive reading needs; left off, relations are learned by their plain names.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -36,10 +37,11 @@ const CAP = Number(arg("cap", "8000")), ITER = Number(arg("iterations", "10")), 
 const tb = DIR.replace(/^UD_/, "");
 const files = fs.readdirSync(path.join(UD, DIR));
 const pick = (suffix) => files.find((f) => f.endsWith(`-ud-${suffix}.conllu`)) ?? null;
-const POOL = (arg("pool", "") || "").split(",").filter(Boolean), STAMP = arg("stamp", null);
+const POOL = (arg("pool", "") || "").split(",").filter(Boolean), SUBTYPES = arg("subtypes", "0") === "1";
 const trainFile = pick("train"), devFile = pick("dev"), testFile = pick("test");
 const read = (f) => parseConllu(fs.readFileSync(path.join(UD, DIR, f), "utf8")).filter((s) => s.tokens.length && s.tokens.every((t) => t.head !== null));
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(UD, DIR, f))).digest("hex");
+const stampOf = (file) => arg("stamp", null) ?? `input ${sha(file).slice(0, 16)}`;
 
 // ---- the split: train on the train split (capped, first CAP sentences); hold out the official dev, else test, else every tenth
 let trainAll, heldOut, splitRule, trainedFile;
@@ -59,7 +61,7 @@ const pct = (a, b) => Number((100 * a / Math.max(1, b)).toFixed(1));
 const t0 = Date.now();
 let json = null, tokenizer = null;
 if (ONLY !== "grammar") {
-json = train(trainSet, { iterations: ITER, seed: `${DIR}#${sha(trainedFile).slice(0, 12)}`, lex, lexSource, log: (m) => log(`   ${m}`) });
+json = train(trainSet, { iterations: ITER, seed: `${DIR}#${sha(trainedFile).slice(0, 12)}`, subtypes: SUBTYPES, lex, lexSource, log: (m) => log(`   ${m}`) });
 log(`parser trained in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 const prune = (p) => { if (!PRUNE) return p; const w = {}; let kept = 0, all = 0; for (const [f, arr] of Object.entries(p.w)) { all++; let mx = 0; for (let i = 1; i < arr.length; i += 2) mx = Math.max(mx, Math.abs(arr[i])); if (mx >= PRUNE) { w[f] = arr; kept++; } } return { ...p, w, pruned: { kept, all, threshold: PRUNE } }; };
 json.tagger = prune(json.tagger); json.parser = prune(json.parser);
@@ -67,7 +69,7 @@ const model = loadModel(json, { lex });
 let n = 0, nNP = 0, upos = 0, uas = 0, las = 0;
 for (const s of heldOut) { const rows = analyse(model, s.tokens.map((t) => t.form)); s.tokens.forEach((g, k) => { const r = rows[k]; n++; if (r.upos === g.upos) upos++; if (g.upos === "PUNCT") return; nNP++; if (r.head === g.head) { uas++; if (r.deprel === g.deprel) las++; } }); }
 json.meta = { ...json.meta, treebank: DIR, file: trainedFile, sha256: sha(trainedFile), cap: CAP, split: splitRule, giver: `Universal Dependencies ${DIR} (github.com/UniversalDependencies/${DIR}); licence per the treebank's own README`, prune: PRUNE,
-  scores: { heldOut: heldOut.length, words: n, upos: pct(upos, n), uas: pct(uas, nNP), las: pct(las, nNP), punct: "excluded" }, builtAt: new Date().toISOString(), builder: "native/scripts/train-ud-language.mjs" };
+  scores: { heldOut: heldOut.length, words: n, upos: pct(upos, n), uas: pct(uas, nNP), las: pct(las, nNP), punct: "excluded" }, builtAt: stampOf(trainedFile), builder: "native/scripts/train-ud-language.mjs" };
 log(`held-out: upos ${json.meta.scores.upos} uas ${json.meta.scores.uas} las ${json.meta.scores.las} (${n} words)`);
 
 // ---- the tokenizer prior, from the treebank's own multiword tokens, forms and raw text
@@ -146,7 +148,7 @@ const lemmaless = (() => { let n = 0, none = 0; for (const s of grammarSet) for 
 const grammar = { schema: "UDGrammar@1", code: CODE, ...(lemmaless ? { gaps: [{ gap: "treebank_has_no_lemmas", treebank: DIR }] } : {}), treebank: DIR, file: trainedFile, sha256: fileSha, cap: CAP, spaced, order, pairs, forms: Object.fromEntries(forms), context, constructions, markers,
   ...(POOL.length ? { sources, skipped, licence: sources.some((x) => ncLicence(x.licence)) ? "CC BY-NC-SA 4.0 (non-commercial: a source treebank is CC BY-NC-SA)" : "CC BY-SA 4.0" } : {}),
   scores: { heldOut: Math.min(300, heldOut.length), orderKendallTau: Number((tauSum / Math.max(1, tauN)).toFixed(3)), formTableHit: pct(formHit, formN), formTableSize: forms.size, eotGapsPerSentence: Number((gapsN / Math.max(1, tauN)).toFixed(2)) },
-  giver, builtAt: STAMP ?? new Date().toISOString(), builder: "native/scripts/train-ud-language.mjs" };
+  giver, builtAt: stampOf(trainedFile), builder: "native/scripts/train-ud-language.mjs" };
 log(`grammar: order tau ${grammar.scores.orderKendallTau}, form table hit ${grammar.scores.formTableHit}% (${forms.size} entries), EOT gaps/sentence ${grammar.scores.eotGapsPerSentence}`);
 
 // ---- write
@@ -154,4 +156,5 @@ fs.mkdirSync(OUT, { recursive: true });
 const write = (name, obj) => { const p = path.join(OUT, name); fs.writeFileSync(p, zlib.gzipSync(JSON.stringify(obj))); return `${name} ${(fs.statSync(p).size / 1e6).toFixed(1)} MB`; };
 const tbSlug = tb.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 log([...(json ? [write(`ud-parser-${CODE}-${tbSlug}.json.gz`, json), write(`ud-tokenizer-${CODE}.json.gz`, tokenizer)] : []), write(`ud-grammar-${CODE}.json.gz`, grammar)].join("; "));
-fs.writeFileSync(path.join(OUT, `ud-summary-${CODE}.json`), JSON.stringify({ code: CODE, treebank: DIR, only: ONLY, parser: json?.meta.scores ?? null, trainedOn: trainSet.length, split: splitRule, tokenizer: tokenizer ? { mwt: Object.keys(tokenizer.mwt).length, abbrev: tokenizer.abbrev.length, segmenter: tokenizer.segmenterScore ?? null, spaceRatio: tokenizer.spaceRatio ?? null } : null, grammar: grammar.scores, lexicon: lexSource, seconds: Math.round((Date.now() - t0) / 1000) }));
+fs.writeFileSync(path.join(OUT, `ud-summary-${CODE}.json`), JSON.stringify({ code: CODE, treebank: DIR, only: ONLY, parser: json?.meta.scores ?? null, trainedOn: trainSet.length, split: splitRule, tokenizer: tokenizer ? { mwt: Object.keys(tokenizer.mwt).length, abbrev: tokenizer.abbrev.length, segmenter: tokenizer.segmenterScore ?? null, spaceRatio: tokenizer.spaceRatio ?? null } : null, grammar: grammar.scores, lexicon: lexSource }));
+log(`${Math.round((Date.now() - t0) / 1000)}s in all`); // the time is said, not filed: a clock in a file makes two equal runs differ
