@@ -805,6 +805,18 @@ export function understoodSubjects(T, rows) {
     return { ...r, understood: { subject } };
   });
 }
+// THE MOOD A HELPER GIVES IS ON THE ROW IT HELPS (2026-12-24). The English trees write no mood on "can", "must", "will", "shall", "should": such a helper is a finite AUX and nothing more, so the predicate it
+// carries read as plainly stated to anything that looked at its row ("Thou shouldst be honest" was heard as calling him honest). tables/helper-mood.json (reading/helper-mood.mjs) already counts which
+// helpers never write a mood, and which of those the language's pack takes as a hedge; no file of the reader opened it. Here the predicate such a helper hangs on carries `helperMood`: which helper (its row),
+// and the table's hedge flag. A joined word with no helper and no finite form of its own shares it ("may rise and FALL") and says whose it is. The helper is found by its lemma in the counted table; no word
+// is named here. TYPED GAP: the table says only that no mood is written and whether the pack hedges; which mood (must against may) is in no table.
+export function helperMoods(H, rows) {
+  if (!H) return rows; const own = new Map();
+  for (const a of rows) { if (a.upos !== "AUX" || baseRel(a.deprel) !== "aux" || !featIs(a, "VerbForm=Fin") || String(a.feats).includes("Mood=")) continue; const h = H[String(a.lemma ?? "").toLowerCase()] ?? H[String(a.form).toLowerCase()]; if (h && !own.has(a.head)) own.set(a.head, { helper: a.id, hedge: h.hedge ?? null }); }
+  if (!own.size) return rows;
+  const helped = (r, d = 0) => { if (own.has(r.id)) return own.get(r.id); if (d > 4 || baseRel(r.deprel) !== "conj" || featIs(r, "VerbForm=Fin") || rows.some((k) => k.head === r.id && ["aux", "cop"].includes(baseRel(k.deprel)) && featIs(k, "VerbForm=Fin"))) return null; const up = rows[r.head - 1], m = up ? helped(up, d + 1) : null; return m ? { helper: m.helper, hedge: m.hedge, shared: up.id } : null; };
+  return rows.map((r) => { if (r.upos === "PUNCT" || r.upos === "AUX" && baseRel(r.deprel) === "aux") return r; const m = helped(r); return m ? { ...r, helperMood: m } : r; });
+}
 // A HELPED VERB TAKES THE FORM ITS HELPER GIVES (2026-12-24). The features a verb gets from its ending and its place do not know WHICH helper it has: "sing" after "do" was a participle by its ending,
 // "measure" after "did" a command. Where the trees give the verb nearest a helper one form at least nine times in ten (of twenty or more; tables/predicate-witness.json, helper.takes: "does" an infinitive,
 // "have" a past participle; "is" has no such form and changes nothing), a verb with that helper takes it. Counts from the trees; no helper is named here.
@@ -884,7 +896,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return understoodSubjects(model.understood, placedReading(model.predicate, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base))));
+  if (!wrong.length || corrected) return understoodSubjects(model.understood, helperMoods(model.helperMood, placedReading(model.predicate, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base)))));
   return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 
