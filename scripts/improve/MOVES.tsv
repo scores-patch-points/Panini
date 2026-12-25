@@ -1,0 +1,12 @@
+move	stage	table	where	maker	note
+fill	class	tables/word-sorts.json	languages.{stem}	node scripts/build-word-sorts.mjs {stem} {trees} {out} && node scripts/build-word-sorts.mjs --join {out}	the dictionary's weighing of a word's class, built by main's own builder (its own join gate stays in force)
+withdraw	class	tables/word-sorts.json	languages.{stem}	-	take the entry away and keep the withdrawal if select reads better
+fill	tie	tables/predicate-witness.json	languages.{stem}	node scripts/build-predicate-witness.mjs {stem} {trees}	what the trees count about predicates, by main's own builder
+withdraw	tie	tables/predicate-witness.json	languages.{stem}	-
+fill	features	tables/short-sayings.json	languages.{stem}	node scripts/build-short-sayings.mjs {stem} {trees}	number and person of a verb by the word it answers to, by main's own builder
+withdraw	features	tables/short-sayings.json	languages.{stem}	-
+fill	tie	tables/understood-subject.json	languages.{stem}	node scripts/build-understood-subject.mjs {stem} {trees}	the subject a predicate without one shares, by main's own builder
+withdraw	tie	tables/understood-subject.json	languages.{stem}	-
+refit	class	-	-	none yet	relearn a codec's tagger on the fit part by the unchanged recipe (the plan's item 5 writes the maker)
+pool	tie	-	-	none yet	one codec fitted on several permitted treebanks of one language
+lend	tie	-	-	none yet	a starved language borrows its nearest kin's trees (the plan's item 8 writes the maker)
