@@ -201,3 +201,6 @@ files changed since the last record: reader/adapters/text/word-sorts.js, reader/
 
 ## 2026-12-25: round 3, third part: only a word the trees know vouches for the sort given; a form whose other word the trees never met gives its lemma only
 files changed since the last record: reader/adapters/text/word-sorts.js
+
+## 2026-12-25: round 5: a relation is barred under a lone verb only when few of its own uses are under verbs; the calling-to is kept
+files changed since the last record: tables/predicate-witness.json, reader/adapters/text/ud-parser.js

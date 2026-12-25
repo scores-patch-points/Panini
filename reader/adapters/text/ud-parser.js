@@ -126,9 +126,10 @@ function valid(st, M) {
   if (s0 > 0) { const ri = M.names.indexOf("R:root"); if (ri >= 0) v[ri] = false; }
   if (st.punct && buf) for (let k = 0; k < M.nl; k++) { if (st.punct[st.i]) { v[M.L0 + k] = false; if (s0 === 0) v[M.R0 + k] = false; } if (s0 > 0 && st.punct[s0]) v[M.R0 + k] = false; }
   // the second reading of a sentence whose one verb was left hanging from a noun (loneVerb below): that verb takes no head but ROOT, and no other word is the root
-  // and what hangs from it takes a relation the trees give a word of that sort under a verb on that side (st.hangs): one at least a twentieth as common there as the commonest ("Heat causes expansion.": a noun
-  // before its verb is its subject 77 times in 100 and its `compound` once). This is a bar, not a lean, and it stands only inside this second reading, which is made only when the first one failed.
-  if (st.rootAt && st.hangs && buf) { const r = st.rootAt, side = st.i === r && canL ? "<" : s0 === r ? ">" : null, c = side ? st.hangs[side + st.T[side === "<" ? s0 : st.i]] : null; if (c) { const top = Math.max(...Object.values(c)), from = side === "<" ? M.L0 : M.R0, base = (k) => M.names[from + k].slice(2).split(":")[0], ok = (k) => (c[base(k)] ?? 0) * 20 >= top; let left = 0; for (let k = 0; k < M.nl; k++) if (v[from + k] && ok(k)) left++; if (left) for (let k = 0; k < M.nl; k++) if (!ok(k)) v[from + k] = false; } }
+  // and what hangs from it takes a relation that belongs under a verb (st.hangs): one of whose own uses, for a word of that sort, at least a twentieth are under a verb ("Heat causes expansion.": a noun's
+  // `compound` is under a verb 46 times in some 30,000, so "Heat" is not that; a calling-to is rare everywhere but lives under verbs, so "Come hither, boy." keeps it). This is a bar, not a lean, and it
+  // stands only inside this second reading, which is made only when the first one failed.
+  if (st.rootAt && st.hangs && buf) { const r = st.rootAt, side = st.i === r && canL ? "<" : s0 === r ? ">" : null, c = side ? st.hangs[st.T[side === "<" ? s0 : st.i]] : null; if (c) { const from = side === "<" ? M.L0 : M.R0, base = (k) => M.names[from + k].slice(2).split(":")[0], ok = (k) => { const x = c[base(k)]; return !!x && x[0] * 20 >= x[1]; }; let left = 0; for (let k = 0; k < M.nl; k++) if (v[from + k] && ok(k)) left++; if (left) for (let k = 0; k < M.nl; k++) if (!ok(k)) v[from + k] = false; } }
   if (st.rootAt) { const r = st.rootAt; for (let k = 0; k < M.nl; k++) { if (s0 === r) v[M.L0 + k] = false; if (buf && st.i === r && s0 > 0) v[M.R0 + k] = false; if (buf && st.i !== r && s0 === 0) v[M.R0 + k] = false; } if (buf && st.i === r && s0 > 0 && !v[1] && !canL) v[0] = true; else if (buf && st.i === r && s0 > 0) v[0] = false; if (buf && st.i !== r && s0 === 0) v[0] = true; }
   return v;
 }
@@ -384,7 +385,7 @@ const DEPENDENT_FORM = /(^|\|)VerbForm=(Part|Ger|Conv|Sup|Vnoun|Gdv)(\||$)/, OWN
 function loneVerb(st, T, F, hangs = null) {
   let v = 0, root = 0; for (let k = 1; k < st.n; k++) { if (T[k] === "VERB") { if (v) return 0; v = k; } if (st.head[k] === 0) root = k; }
   if (!v || DEPENDENT_FORM.test(F[v] ?? "")) return 0;
-  let own = false, barred = false; for (let k = 1; k < st.n; k++) { if (st.head[k] === v) { if (OWN_CLAUSE.test(st.label[k] ?? "") && !(T[k] === "AUX" && st.label[k] === "aux")) own = true; const c = hangs?.[(k < v ? "<" : ">") + T[k]]; if (c && T[k] !== "PUNCT" && (c[(st.label[k] ?? "").split(":")[0]] ?? 0) * 20 < Math.max(...Object.values(c))) barred = true; } }
+  let own = false, barred = false; for (let k = 1; k < st.n; k++) { if (st.head[k] === v) { if (OWN_CLAUSE.test(st.label[k] ?? "") && !(T[k] === "AUX" && st.label[k] === "aux")) own = true; const x = hangs?.[T[k]]?.[(st.label[k] ?? "").split(":")[0]]; if (hangs?.[T[k]] && T[k] !== "PUNCT" && !(x && x[0] * 20 >= x[1])) barred = true; } }
   // the verb is the root already: read again only if it has no subject and something hangs from it under a relation the trees do not give there ("Does water boil?": "water" its `compound`)
   if (st.head[v] === 0) return !own && barred ? v : 0;
   // it is not: read again unless it has a clause of its own, or the root is a predicate in its own right (a verb, or a word with its copula: "The plan is simple: go home.")
