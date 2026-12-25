@@ -36,14 +36,16 @@ export function witnessesOf(model, sentences, { T, sortsOf, first = null }) {
 const treeSorts = new WeakMap();
 /** every form the trees met -> the sorts they read it in */
 const sortsInTrees = (model) => { let m = treeSorts.get(model.lexicon); if (!m) { m = new Map(); for (const k in model.lexicon.form) { const at = k.lastIndexOf("|"), w = k.slice(0, at); (m.get(w) ?? m.set(w, new Set()).get(w)).add(k.slice(at + 1)); } treeSorts.set(model.lexicon, m); } return m; };
-/** formsOfOthers(model, lexicon, T, CL) -> (word) -> [{ of, sorts }]: each word the dictionary enters it as a form of, that the trees know; `sorts` are the sorts the entry's own kind may be (the table's
- *  reading of "verb", "pron"...) that the trees read the other word in and never read this word in; `all`, those and the ones they did read this word in */
+/** formsOfOthers(model, lexicon, T, CL) -> (word) -> [{ of, may, all, sorts }]: each word the dictionary enters it as a form of.
+ *  may: the sorts the entry's own kind may be (the table's reading of "verb", "pron"...; a helper is a verb). all: those of them the trees read the other word in. sorts: those of `all` the trees never
+ *  read this word in. A word the trees never met has `all` and `sorts` empty: it can give its lemma and nothing more. */
 export function formsOfOthers(model, lexicon, T, CL) {
   const met = sortsInTrees(model), memo = new Map();
   return (w) => { const k = low(w); if (memo.has(k)) return memo.get(k); const out = new Map(), mine = met.get(k);
-    for (const c of casings(k)) for (const e of lexicon.get(c) ?? []) { if (e.kind !== "form-of" || (e.pos ?? []).includes("contraction")) continue; const may = new Set(); for (const p of e.pos ?? []) { const d = T.sorts[p] ?? {}, most = Math.max(0, ...CL.map((u) => d[u] ?? 0)); for (const u of CL) if ((d[u] ?? 0) * 10 >= most && most > 0) may.add(u); } if (may.has("VERB")) may.add("AUX");   // a kind's sorts: those at least a tenth as common as its commonest
-      for (const x of e.senses ?? []) { const L = low(x.of ?? ""), sorts = met.get(L); if (!L || L === k || !sorts) continue; const s = [...sorts].filter((u) => may.has(u)); if (s.some((u) => !mine?.has(u))) out.set(L, [...new Set([...(out.get(L) ?? []), ...s])]); } }
-    memo.set(k, [...out].map(([of, all]) => ({ of, all, sorts: all.filter((u) => !mine?.has(u)) }))); return memo.get(k); };
+    for (const c of casings(k)) for (const e of lexicon.get(c) ?? []) { if (e.kind !== "form-of" || (e.pos ?? []).includes("contraction")) continue; const may = new Set(); for (const p of e.pos ?? []) { const d = T.sorts[p]; if (!d) continue; const most = Math.max(0, ...CL.map((u) => d[u] ?? 0)); for (const u of CL) if ((d[u] ?? 0) * 10 >= most && most > 0) may.add(u); }   // a kind's sorts: those at least a tenth as common as its commonest
+      if (may.has("VERB")) may.add("AUX");
+      for (const x of e.senses ?? []) { const L = low(x.of ?? ""); if (!L || L === k) continue; const o = out.get(L) ?? out.set(L, new Set()).get(L); for (const u of may) o.add(u); } }
+    const list = [...out].map(([of, may]) => { const all = [...may].filter((u) => met.get(of)?.has(u)); return { of, may: [...may], all, sorts: all.filter((u) => !mine?.has(u)) }; }); memo.set(k, list); return list; };
 }
 /** the sorts a word's own entry in the dictionary makes likeliest, by the table (what "noun" or "verb" most often is in the trees) */
 const ownSorts = (lexicon, T, CL) => (w) => { const out = new Set(); for (const c of (w === low(w) ? [w] : casings(w))) for (const e of lexicon.get(c) ?? []) if (e.kind === "lemma") for (const p of e.pos ?? []) { const d = T.sorts[p]; if (!d) return null; out.add(CL.reduce((a, b) => ((d[b] ?? 0) > (d[a] ?? 0) ? b : a))); } return [...out]; };   // null: an entry of a kind the table cannot place, so nothing can be said against the word
@@ -61,17 +63,18 @@ export async function sortsReader(model, sentences, { stem, lexicon, T = sortTab
   const push = (T.weights[1] ?? 0) / T.weights[0], scale = model.predicate?.scale ?? 1;
   return (forms) => {
     let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [], lemmaOnly = new Map();
-    // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such). If the dictionary enters it as a form of another
-    // word in that very sort, that stands; else the sums at the word choose between its own sorts and the others'. On a tie the word is itself.
+    // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such).
     forms.forEach((w, i) => { if (!isWord(w)) return; const all = others(w); if (!all.length) return; const mine = met.get(low(w)), o = own(i === 0 ? low(w) : w); if (!o) return; const O = [...o, ...(mine ?? [])], g = first.tags[i], sums = first.sums[i];
-      let cands, top;
-      // the place has already given a sort the dictionary knows the word in as another's form: the tags stand and only the lemma is the dictionary's, unless the reader's own rule already reaches it
-      // ("conducts" of "conduct": nothing to do). Where the reader's rule did take an ending off but reached another lemma ("asses", "provoking"), the word is parsed as written, for its ending says its
-      // number or time, and only the lemma is corrected. Where the rule saw no ending at all ("hath", "wuz", "dat"), the word is read as the other word.
-      if (!O.includes(g)) { const here = all.filter((x) => x.sorts.includes(g)); if (here.length) { const mineLemma = low(lemmaAndFeats(model.lexicon, w, g).lemma ?? ""); if (!here.some((x) => x.of === mineLemma)) { if (here.length === 1 && mineLemma !== low(w)) lemmaOnly.set(i, here[0].of); else { as.set(i, here[0]); if (here.length > 1) ties.push([i, here]); } } return; }
-        cands = []; if (!cands.length) { top = best(sums, O); cands = all.filter((x) => best(sums, x.sorts) > top); if (cands.length) { const m = Math.max(...cands.map((x) => best(sums, x.sorts))); cands = cands.filter((x) => best(sums, x.sorts) === m); } } }
-      else if (noPredicate && !verbal(g)) { const v = all.map((x) => ({ of: x.of, sorts: x.all.filter(verbal) })).filter((x) => x.sorts.length); if (v.length) trials.push([i, v]); return; }
-      if (!cands?.length) return; as.set(i, cands[0]); if (cands.length > 1) ties.push([i, cands]); });
+      if (O.includes(g)) { if (noPredicate && !verbal(g)) { const v = all.map((x) => ({ of: x.of, sorts: x.all.filter(verbal) })).filter((x) => x.sorts.length); if (v.length) trials.push([i, v]); } return; }
+      // The sort given is one the dictionary knows the word in as another's form. If the reader's own rule already reaches that word ("conducts" of "conduct"), nothing is done. If the rule took an ending off
+      // and reached another lemma ("asses", "provoking"), the word is parsed as written, for its ending says its number or time, and only the lemma is corrected. If the rule saw no ending at all ("hath",
+      // "wuz", "dat"), the word is read as the other word, where the trees know that word.
+      const here = all.filter((x) => x.may.includes(g) && met.has(x.of));   // only a word the trees know vouches for the sort given ("hath" a noun, of an unmet "hauth", does not)
+      if (here.length) { const mineLemma = low(lemmaAndFeats(model.lexicon, w, g).lemma ?? ""); if (here.some((x) => x.of === mineLemma)) return; const known = here.filter((x) => x.all.length).map((x) => ({ ...x, sorts: x.all }));
+        if (mineLemma === low(w) && known.length) { as.set(i, known[0]); if (known.length > 1) ties.push([i, known]); } else if (here.length === 1) lemmaOnly.set(i, here[0].of); return; }
+      // The sort given is one the dictionary does not know the word in at all ("hath" a noun): the sums at the word choose among what it does know, its own sorts beside the others'. On a tie the word is itself.
+      const top = best(sums, O); let cands = all.filter((x) => x.sorts.length && best(sums, x.sorts) > top); if (!cands.length) return; const m = Math.max(...cands.map((x) => best(sums, x.sorts))); cands = cands.filter((x) => best(sums, x.sorts) === m);
+      as.set(i, cands[0]); if (cands.length > 1) ties.push([i, cands]); });
     const read = () => { now = forms.map((w, i) => as.get(i)?.of ?? w); return weighedTags(model, now, W(now), T.weights, (i) => (as.has(i) ? CL.map((u) => (as.get(i).sorts.includes(u) ? push : 0)) : null)); };
     if (as.size || trials.length) { if (as.size) first = read();
       // several words it may be a form of ("dey": they, their, there): each is read in its place and the one the sentence is surest with stands
