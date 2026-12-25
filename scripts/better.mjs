@@ -16,7 +16,7 @@
 // LEDGER  eval/better/LEDGER.jsonl: round, seed, move hash, kind, table, language, split, tries, counts, verdict, commit, patch. No clock, no machine path. TRIES.tsv counts every judged move on select.
 // STOP    touch eval/better/STOP: read before each round. HALT (eval/better/HALT) is written when a plant is taken, when the judge itself fails, or after ten taken moves with no audit line in the ledger.
 // NOT BUILT (typed gaps): the moves refit, pool and lend; the fresh fold and confirm (the scoreboard's; a taken move is written "confirm: pending"); lines on the shared log (PHAROS is not read).
-import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { arg, flag, sha, rng, shuffle, seedOf, priorsOf, stemsOf, codecMeta, treebankDir, differing, readsApart, readMoves, languagesOf, entryOf, setEntry, deal, readerEnv, node, git } from "../eval/better/lib.mjs";
 import { READING_FILES } from "../eval/reading-baseline/record.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), BETTER = path.join(ROOT, "eval/better"), SCORE = path.join(BETTER, "score.mjs");
@@ -66,8 +66,10 @@ const hashOf = (kind, t, stem, before, extra = "") => sha([kind, t.table, stem, 
 /** after a table changed in the candidate: the manifest is written again, and the reading pin where a pinned file changed (the builders' own rule; record.mjs dates its line by the day) */
 function settle(note) { const changed = git(CAND, ["status", "--porcelain"]).split("\n").filter(Boolean).map((l) => l.slice(3)), m = node(["scripts/manifest-tables.mjs"], { cwd: CAND }), pinned = changed.filter((f) => READING_FILES.includes(f));
   const r = pinned.length ? node(["eval/reading-baseline/record.mjs", "--note", note], { cwd: CAND }) : null; return { manifest: m.status === 0 ? "written" : "the manifest script failed", pinned, pin: !r ? "no pinned file changed" : r.status === 0 ? "recorded: a new reading generation" : "the pin recorder failed (it names a file that is gone)" }; }
-function build(t, stem) { const meta = codecMeta(priors[0].dir, stem), trees = treebankDir(meta, UDS); if (!trees) return "its codec's treebank was not handed in (UD_TREEBANKS)"; const out = path.join(WORK, "out", stem); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
-  for (const step of t.fill.split(" && ")) { const r = node(step.split(" ").map((x) => (x === "{stem}" ? stem : x === "{trees}" ? trees : x === "{out}" ? out : x)), { cwd: CAND, env: readerEnv(CAND, priors[0].dir) }); if (r.status !== 0) return `the builder stopped: ${String(r.stderr).trim().split("\n").at(-1).split(ROOT).join("").split(trees).join("<trees>").slice(0, 200)}`; }
+function build(t, stem) { const meta = codecMeta(priors[0].dir, stem), trees = treebankDir(meta, UDS); if (!trees) return "its codec's treebank was not handed in (UD_TREEBANKS)"; 
+  // the builder runs in a locked box and is asked where its words came from (scripts/guard/guard.mjs, 2026-12-25); only the entry it wrote, and what is made again with it, is carried out
+  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/better-build.mjs"), JSON.stringify({ home: CAND, stem, trees, maker: t.fill, table: t.table, priors: priors[0].dir, door: process.env.HL_DOOR })], { encoding: "utf8", maxBuffer: 1 << 28 }); if (r.status !== 0) return `the builder was not run: ${String(r.stderr).trim().split("\n").at(-1).slice(0, 200)}`;
+  const g = JSON.parse(r.stdout); if (g.why.length) return g.why[0]; setEntry(CAND, t, stem, g.entry); if (Object.keys(g.also).length) { const f = path.join(CAND, t.table), j = JSON.parse(fs.readFileSync(f, "utf8")); fs.writeFileSync(f, JSON.stringify(Object.assign(j, g.also)) + "\n"); }
   return null; }
 let state = 0, testsRun = 0; const stateDir = () => path.join(WORK, "board", String(state));
 function judge(round, mv, { control = false } = {}) { const claim = `r${round}-${mv.kind}-${mv.hash.slice(0, 12)}`;   // no run name in it: the judge seeds its draws by the claim, and a run's name must not move a draw

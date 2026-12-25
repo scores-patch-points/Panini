@@ -3,7 +3,8 @@
 //   node eval/scoreboard/gate.mjs --claim=<id> --base=<checkout> --cand=<checkout> --target=<measure> --priors=<published dir>,<local dir>
 //        [--table=tables/x.json]        the gate deals the controls itself: the candidate with this table's entries dealt by seed (deal.mjs), nine times (--deals=N for another number)
 //        [--control=<checkout>]         or one dealt control handed in as a checkout
-//        [--recipe=<command>]           with --table: the command that builds the table (run in a copy of the candidate; GATE_OUT names an empty folder for it). --recipe=none: judge the statistics alone
+//        [--recipe=<steps>]             with --table and --touched: the makers that build one language's entry, joined by " && " ("node scripts/build-x.mjs {stem} {trees} {out}"), run in the locked box of
+//                                       scripts/guard/ for each touched language on its own treebank (UD_TREEBANKS), the test file left out. No shell reads it. --recipe=none: judge the statistics alone
 //        [--touched=aaa,bbb]            the languages the claim touches; every other language must read the same bytes as the base
 //        [--only-touched]               score only the touched languages (the untouched are then not checked, and the verdict says so)
 //        [--base-scored=<dir>,<dir>]    the base already scored on this split by this scorer, one folder for each priors, in the same order
@@ -17,6 +18,9 @@
 //   recipe   a table is taken only with the recipe that gives it: the touched languages' entries are taken out of a copy of the candidate, the recipe is run there, and the entries must come
 //            back the same, character for character. Checked second; nothing is scored for a table that fails it. A table offered with no recipe is refused. (2026-12-25: a table of dealt
 //            numbers read one language's select sentences better than no table, by luck, and no measure of accuracy could refuse it. Where a table came from can.)
+//   guard    the maker is one somebody has read (scripts/guard/MAKERS.tsv), ran in a box with no other file in reach, wrote only what the table's stated shape holds, gives the same counts under made-up
+//            words, and writes nothing from empty trees. Looked at with the recipe; nothing is scored for a table that fails it. (2026-12-25: a maker that read the exam passed this gate's rule of the
+//            same bytes twice, for it read the exam twice.)
 //   twice    the candidate scored twice gives the same bytes
 //   untouched  a language the claim does not touch reads the same bytes as the base
 //   gain     the target measure, pooled over the touched languages: the lower bound of its gain is above zero at 0.01 divided by the tries on this split so far (TRIES.tsv; this one counted).
@@ -32,7 +36,7 @@
 // The typed lines (0.01, a quarter, nine deals, 95%, 1,000) are the plan's of 2026-12-25, declared so: they are not measured against a null.
 // Exit 0: taken. Exit 1: refused. <out>/VERDICT.json holds every rule's numbers; one line is added to TRIES.tsv; the ledger line is printed (kind panini.verdict).
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
-import { SEED, tsv } from "./splits.mjs"; import { MEASURES, DRAWS, load, share, pooled, draws, interval, pct } from "./stats.mjs"; import { dealt, readTable, writeTable } from "./deal.mjs"; import { count, grown, totals } from "./rules.mjs";
+import { SEED, tsv } from "./splits.mjs"; import { MEASURES, DRAWS, load, share, pooled, draws, interval, pct } from "./stats.mjs"; import { dealt, readTable, writeTable } from "./deal.mjs"; import { count, grown, totals } from "./rules.mjs"; import { check, openTrees, SHAPES } from "../../scripts/guard/guard.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), args = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)]; }));
 const need = ["claim", "base", "cand", "target", "priors"].filter((k) => !args[k]); if (need.length) { console.error(`gate.mjs: not handed in: ${need.map((k) => "--" + k).join(" ")}`); process.exit(2); }
 const T = MEASURES.findIndex((m) => m[0] === args.target); if (T < 0) { console.error(`gate.mjs: no such measure: ${args.target} (one of ${MEASURES.map((m) => m[0]).join(", ")})`); process.exit(2); }
@@ -52,13 +56,11 @@ const copy = (src, dst) => { fs.rmSync(dst, { recursive: true, force: true }); f
 // recipe: taken out, the recipe must put back exactly what was offered
 if (args.table) { if (!args.recipe || args.recipe === true) { fail("recipe", `${args.table}: no recipe was handed in (a table is taken only with the recipe that gives it; --recipe=none judges the statistics alone)`); finish(); }
   if (args.recipe === "none") verdict.rules.recipe = "NOT CHECKED: --recipe=none was said; this verdict is on the statistics alone";
-  else { const RC = copy(CAND, path.join(OUT, "recipe-checkout")), f = path.join(RC, args.table), offered = readTable(path.join(CAND, args.table)), byLang = !!(offered && typeof offered === "object" && offered.languages && typeof offered.languages === "object" && touched.length);
-    if (byLang) { const t = readTable(f); for (const s of touched) delete t.languages[s]; writeTable(f, t); } else fs.rmSync(f); const tmp = path.join(OUT, "recipe-out"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-    const env = { ...process.env, GATE_OUT: tmp }, was = process.env.PANINI_HOME; if (was) for (const [k, v] of Object.entries(env)) if (typeof v === "string" && v.includes(was)) env[k] = v.split(was).join(RC); env.PANINI_HOME = RC;
-    const r = spawnSync("/bin/sh", ["-c", args.recipe], { cwd: RC, encoding: "utf8", env, maxBuffer: 1 << 26 }); let why = null;
-    if (r.status !== 0) why = `the recipe failed: ${String(r.stderr || r.stdout).trim().split("\n").at(-1).slice(0, 200)}`; else if (!fs.existsSync(f)) why = "the recipe wrote no table";
-    else { const got = readTable(f); if (byLang) { const off = touched.filter((s) => offered.languages[s] === undefined || JSON.stringify(got.languages?.[s]) !== JSON.stringify(offered.languages[s])); if (off.length) why = `not what the recipe gives: ${off.map((s) => (got.languages?.[s] === undefined ? `${s} (the recipe gave no entry)` : s)).join(" ")}`; } else if (!fs.readFileSync(f).equals(fs.readFileSync(path.join(CAND, args.table)))) why = "not the bytes the recipe gives"; }
-    verdict.rules.recipe = { command: args.recipe, same: !why }; fs.rmSync(RC, { recursive: true, force: true }); fs.rmSync(tmp, { recursive: true, force: true }); if (why) { fail("recipe", `${args.table}: ${why}`); finish(); } } }
+  else { const offered = readTable(path.join(CAND, args.table)), bank = new Map(tsv(path.join(HERE, "../../bank/SPLITS.tsv")).slice(1).map((c) => [c[0], c[1]])), stores = (process.env.UD_TREEBANKS ?? "").split(":").filter(Boolean), why = [], guard = [];
+    if (!touched.length) why.push("the languages it fills were not named (--touched)"); if (!SHAPES.tables[args.table]) guard.push("shape: the table has no stated shape (scripts/guard/SHAPES.json)");
+    if (!why.length && !guard.length) for (const s of touched) { const dir = stores.map((u) => path.join(u, bank.get(s) ?? "?")).find((d) => fs.existsSync(d)); if (!dir) { why.push(`${s}: its treebank is not in UD_TREEBANKS`); continue; }
+      const g = await check({ home: CAND, stem: s, trees: openTrees(dir), maker: args.recipe, table: args.table, priors: PRIORS[0], door: process.env.HL_DOOR }), got = g.first?.entry; if (g.declined || got === undefined && !g.why.length) why.push(`${s}: ${g.report.declined ?? "the recipe gave no entry"}`); else if (!g.ok) guard.push(...g.why.map((w) => `${s}: ${w}`)); else if (JSON.stringify(got) !== JSON.stringify(offered.languages?.[s])) why.push(`not what the recipe gives: ${s}`); }
+    verdict.rules.recipe = { makers: args.recipe, same: !why.length }; verdict.rules.guard = { passed: !guard.length }; for (const w of guard) fail("guard", `${args.table}: ${w}`); for (const w of why) fail("recipe", `${args.table}: ${w}`); if (guard.length || why.length) finish(); } }
 // the dealt controls
 const DEALS = args.control ? 1 : Math.max(1, +(args.deals ?? 9)), CONTROL = args.control ? path.resolve(args.control) : args.table ? copy(CAND, path.join(OUT, "control-checkout")) : null, TRUE = args.table && !args.control ? readTable(path.join(CAND, args.table)) : null;
 const deal = (k) => { if (!TRUE) return; const d = dealt(TRUE, SEED + k, { only: touched.length ? touched : null }); if (!d.moved) { fail("control", `${args.table}: nothing could be dealt`); finish(); } writeTable(path.join(CONTROL, args.table), d.table); (verdict.control ??= { table: args.table, deals: DEALS, dealtPlaces: [] }).dealtPlaces.push(d.moved); };
