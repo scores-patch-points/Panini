@@ -6,12 +6,12 @@
 //   fit        the train file. With no dev file: the fitting sentences whose place mod 10 is under 8. A fit sentence whose words also stand in another part is dropped (a twin).
 //   select     the dev file, at most 300 sentences by seeded draw. With no dev file: place mod 10 = 8.
 //   confirm-A  the baseline scout's held-out sample replayed exactly (same generator, same seed, first 300).
-//   fresh      the held-out sentences after those 300. A seeded third is the VAULT; the rest is cut into five folds, one read once per generation.
+//   fresh      the held-out sentences after those 300, less those earlier work has read (eval/scoreboard/USED.tsv). They are shared out by the scoreboard's own rule (eval/scoreboard/splits.mjs shareOut):
+//              one vault and one set of five folds in this repo, whichever program asks and whatever seed it is given (2026-12-25; before, this file drew a second vault of its own).
 // Writes <state>/bank/SPLITS.tsv, <state>/bank/VAULT.tsv (the vault's checksum, recorded as it is drawn) and <state>/bank/lists/<stem>.json (places only, no text).
 // A state folder that already holds a vault is never cut again: the vault is drawn once (pass --only for languages not yet cut).
-// NOT subtracted from fresh (said, not hidden): the sentences reader2 and the faults probe read last night (their id lists are of another form).
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { pathToFileURL, fileURLToPath } from "node:url";
-import { ROOT, TYPED, args, need, refuse, stateDir, priorsArms, places, sha, rng, shuffle, seedOf, sentencesOf, readTsv, writeJson, readJson } from "./lib.mjs";
+import { ROOT, TYPED, args, need, refuse, stateDir, priorsArms, places, sha, rng, shuffle, seedOf, sentencesOf, readTsv, writeJson, readJson } from "./lib.mjs"; import { shareOut, usedKeys } from "../../eval/scoreboard/splits.mjs";
 
 export const WHOLE = "the whole test file", TENTH = "every tenth sentence (index mod 10 = 9)";
 export const stemsOf = (priors) => [...new Set(fs.readdirSync(priors).filter((x) => x.startsWith("ud-parser-") && x.endsWith(".json.gz")).map((x) => x.split("-")[2]))].sort();
@@ -21,7 +21,7 @@ const sumOf = (list) => sha(list.map((s) => s.fh).join("\n")), setSum = (hashes)
 export const fitSetOf = setSum;
 
 // one language's parts, from its treebank folder and its codec's record. Pure: the same folder, record and seed give the same parts.
-export function cut({ stem, dir, meta = {}, held = null, seed = TYPED.seed, cap = TYPED.cap }) {
+export function cut({ stem, dir, meta = {}, held = null, seed = TYPED.seed, cap = TYPED.cap, used = usedKeys() }) {
   const train = pick(dir, "train"), dev = pick(dir, "dev"), test = pick(dir, "test"), read = (f) => sentencesOf(fs.readFileSync(path.join(dir, f), "utf8")), ok = (s) => s.text && s.words.length;
   const parts = {}, put = (name, file, list) => (parts[name] = { file, idx: list.map((s) => s.index).sort((a, b) => a - b), sum: sumOf(list.slice().sort((a, b) => a.index - b.index)) });
   let fit, pool, heldAll, heldFile, fitFile, poolFile, others = [];
@@ -32,9 +32,9 @@ export function cut({ stem, dir, meta = {}, held = null, seed = TYPED.seed, cap 
     heldAll = A.filter((s) => s.index % 10 === 9); fit = nine.filter((_, p) => p % 10 < 8); pool = nine.filter((_, p) => p % 10 === 8); others = [...nine.filter((_, p) => p % 10 >= 8), ...heldAll]; }
   const taken = new Set(others.map((s) => s.fh)), clean = fit.filter((s) => !taken.has(s.fh)), twins = fit.length - clean.length;
   const h = seedOf(seed, stem), select = shuffle(pool.filter(ok), rng(h ^ 0x9e3779b9)).slice(0, cap);
-  const order = heldFile ? shuffle(heldAll.filter(ok), rng(seedOf(TYPED.seed, stem))) : [], fresh = shuffle(order.slice(TYPED.cap), rng(seedOf(seed, `${stem}:vault`))), third = Math.floor(fresh.length / 3);
-  put("fit", fitFile, clean); put("select", poolFile, select); put("confirm-A", heldFile, order.slice(0, TYPED.cap)); put("vault", heldFile, fresh.slice(0, third));
-  for (let k = 0; k < TYPED.folds; k++) put(`fold-${k}`, heldFile, fresh.slice(third).filter((_, i) => i % TYPED.folds === k));
+  const order = heldFile ? shuffle(heldAll.filter(ok), rng(seedOf(TYPED.seed, stem))) : [], shared = shareOut(path.basename(dir), heldFile ? read(heldFile) : [], order, used);
+  put("fit", fitFile, clean); put("select", poolFile, select); put("confirm-A", heldFile, order.slice(0, TYPED.cap)); put("vault", heldFile, shared.vault);
+  for (let k = 0; k < TYPED.folds; k++) put(`fold-${k}`, heldFile, shared.folds[k]);
   return { stem, treebank: path.basename(dir), dir, twins, fitSet: setSum(clean.map((s) => s.fh)), parts }; }
 
 // the sentences of one part, read again from the treebank by the places the list holds

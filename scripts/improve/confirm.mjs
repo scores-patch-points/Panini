@@ -2,22 +2,22 @@
 // confirm.mjs: THE ONE CONFIRM READING OF A TAKEN CLAIM. Once. A claim already in SPENT.tsv is refused and nothing is read.
 //   node scripts/improve/confirm.mjs --state=<dir> --claim=<id> [--split=confirm-A|fold-<k>] [--priors=...]
 // Env, no defaults: UD_TREEBANKS, KHORA_PRIORS_DIR, HL_DOOR. Prints "confirmed" (exit 0) or "refused" (exit 1).
-// What is read: held-out sentences, never select. Today that is confirm-A (the baseline scout's held-out sample; main's numbers on it are on record). A loop generation may be given a fresh
-// fold instead (--split=fold-<k>): a fold is read by ONE generation and refused to any other.
+// What is read: held-out sentences, never select. A part is read ONCE, whoever asks: one the scoreboard's list (eval/scoreboard/SPENT.tsv) or this state's own holds is refused, and the read is written in both.
+// confirm-A, the default, is spent since 2026-12-25 (seven claims read it), so a fold must be named: --split=fold-<k>.
 // The claim is written into SPENT.tsv BEFORE the sentences are read, so a reading that stops half way is still spent.
 // Confirmed only if, under every set of priors: the target's gain has the lower end of its 95% interval above zero, and the language moved is not shown worse on any measure
 // (whole interval below zero). Only the language moved is read.
 // The base and the candidate are the checkouts the judge compared (claim.json names them).
 import fs from "node:fs"; import path from "node:path";
-import { args, need, refuse, stateDir, priorsArms, places, readJson, writeJson, readTsv, appendTsv, ledgerAppend, relayed } from "./lib.mjs"; import { scoreRun, compare, brief, shownWorse, excusedBy, pct } from "./judge.mjs";
+import { ROOT, args, need, refuse, stateDir, priorsArms, places, readJson, writeJson, readTsv, appendTsv, ledgerAppend, relayed } from "./lib.mjs"; import { scoreRun, compare, brief, shownWorse, excusedBy, pct } from "./judge.mjs";
 
 const a = args(), state = stateDir(a), P = places(state), id = a.claim ?? refuse("say which claim: --claim=<id>"), dir = path.join(P.candidates, id), split = typeof a.split === "string" ? a.split : "confirm-A";
 if (!fs.existsSync(path.join(dir, "verdict.json"))) refuse(`claim ${id} has no verdict: the judge has not seen it`); const claim = readJson(path.join(dir, "claim.json")), verdict = readJson(path.join(dir, "verdict.json"));
 if (verdict.verdict !== "taken") refuse(`claim ${id} was refused on select: there is nothing to confirm`); if (split === "select" || split === "fit" || split === "vault") refuse(`a confirm reading is of held-out sentences (confirm-A or a fold), never ${split}`);
 const spent = readTsv(P.spent).slice(1); if (spent.some((r) => r[0] === id)) { ledgerAppend(state, "confirm", { claim: id, round: claim.round ?? null, split, verdict: "refused", reasons: ["this claim's confirm reading is already spent: read nothing"] }); await relayed(); console.log("refused"); console.error(`refused: claim ${id} is already in SPENT.tsv. A claim is confirmed once.`); process.exit(1); }
-const other = spent.find((r) => r[1] === split && split.startsWith("fold-") && r[2] !== String(claim.generation)); if (other) refuse(`${split} was read by generation ${other[2]}: a fold is read by one generation`);
+const LIST = path.resolve(a.spent ?? path.join(ROOT, "eval/scoreboard/SPENT.tsv")), other = [...spent, ...readTsv(LIST).slice(1)].find((r) => r[1] === split); if (other) refuse(`${split} is spent: ${other[0]} read it. A held-out part is read once, whoever asks`);
 need("UD_TREEBANKS", "folders of UD_* treebanks"); need("HL_DOOR", "the dictionary door"); const arms = priorsArms(a), only = claim.stem, [tStem, tMeasure] = verdict.target.split(":");   // only the language moved is read: the others read the same bytes on select, and held-out sentences are not spent on them
-appendTsv(P.spent, ["claim", "split", "generation"], [id, split, claim.generation ?? "-"]);
+appendTsv(P.spent, ["claim", "split", "generation"], [id, split, claim.generation ?? "-"]); appendTsv(LIST, ["claim", "split"], [`improve:${id}`, split]);   // the one list of what is spent is the scoreboard's
 const reasons = [], seen = { claim: id, round: claim.round ?? null, seed: claim.seed, target: verdict.target, split, arms: {} }, base = path.resolve(P.state, claim.base), cand = path.resolve(P.state, claim.cand), excused = excusedBy(state, id);
 try { for (const arm of arms) { const B = scoreRun({ state, checkout: base, arm, split, only }), C = scoreRun({ state, checkout: cand, arm, split, only }), res = compare(B, C, claim.seed, `${id}:confirm`), t = res[tStem]?.measures[tMeasure], A = (seen.arms[arm.label] = {});
     if (!t || !t.cases) { reasons.push(`${arm.label}: ${verdict.target} has no cases in ${split}`); continue; } A.target = brief(t); A.sentences = res[tStem].sentences;
