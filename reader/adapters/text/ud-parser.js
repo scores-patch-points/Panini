@@ -814,7 +814,8 @@ export function helperMoods(H, rows) {
   if (!H) return rows; const own = new Map();
   for (const a of rows) { if (a.upos !== "AUX" || baseRel(a.deprel) !== "aux" || !featIs(a, "VerbForm=Fin") || String(a.feats).includes("Mood=")) continue; const h = H[String(a.lemma ?? "").toLowerCase()] ?? H[String(a.form).toLowerCase()]; if (h && !own.has(a.head)) own.set(a.head, { helper: a.id, hedge: h.hedge ?? null }); }
   if (!own.size) return rows;
-  const helped = (r, d = 0) => { if (own.has(r.id)) return own.get(r.id); if (d > 4 || baseRel(r.deprel) !== "conj" || featIs(r, "VerbForm=Fin") || rows.some((k) => k.head === r.id && ["aux", "cop"].includes(baseRel(k.deprel)) && featIs(k, "VerbForm=Fin"))) return null; const up = rows[r.head - 1], m = up ? helped(up, d + 1) : null; return m ? { helper: m.helper, hedge: m.hedge, shared: up.id } : null; };
+  const helped = (r, d = 0) => { if (own.has(r.id)) return own.get(r.id); if (d > 4 || baseRel(r.deprel) !== "conj" || featIs(r, "VerbForm=Fin") || rows.some((k) => k.head === r.id && ["aux", "cop"].includes(baseRel(k.deprel)) && featIs(k, "VerbForm=Fin"))) return null; const up = rows[r.head - 1], form = (x) => String(x.feats ?? "").split("|").find((f) => f.startsWith("VerbForm=")) ?? ""; if (!up || up.upos !== r.upos || form(up) !== form(r)) return null;   // only a word of the same sort and form as the one helped ("rise and fall", "comfortable nor happy"): a participle or a noun joined to it is not under the helper
+    const m = helped(up, d + 1); return m ? { helper: m.helper, hedge: m.hedge, shared: up.id } : null; };
   return rows.map((r) => { if (r.upos === "PUNCT" || r.upos === "AUX" && baseRel(r.deprel) === "aux") return r; const m = helped(r); return m ? { ...r, helperMood: m } : r; });
 }
 // A HELPED VERB TAKES THE FORM ITS HELPER GIVES (2026-12-24). The features a verb gets from its ending and its place do not know WHICH helper it has: "sing" after "do" was a participle by its ending,
