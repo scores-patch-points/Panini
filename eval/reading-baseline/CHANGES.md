@@ -192,3 +192,6 @@ files changed since the last record: tables/predicate-witness.json, reader/adapt
 
 ## 2026-12-25: A pointing word's place overrides the lexicon's reading only where the trees settle it nine times in ten (what as the root's subject was made relative: What is a sample in statistics? lost its asking mark). EWT dev, features exact on pronouns and determiners: 93.16 installed, 97.87 before this, 98.04 now. that pointing back still 19 of 20.
 files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2026-12-25: round 3: a form the dictionary enters as a form of another word is read as that word where its place takes it; a base form is read as one
+files changed since the last record: reader/adapters/text/word-sorts.js, tables/predicate-witness.json, reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js

@@ -25,11 +25,59 @@ export function witnessesOf(model, sentences, { T, sortsOf, first = null }) {
     const e = n > 0 ? CL.map((_, i) => Math.log((x.sum[i] - (o?.sum[i] ?? 0) + prior[i]) / (n + 1) / prior[i])) : zero; return [d, d.map((v) => v * isNew), e, e.map((v) => v * isNew), d.map((v) => v * several), e.map((v) => v * several)];
   }); };
 }
+// THE DICTIONARY'S READING BEFORE THE PARSER'S GUESS (2026-12-24). A form the dictionary enters as a form of another word ("art" of "be", "hath" of "have", "dey" of "they", "wuz" of "was") was read by its
+// letters: "Thou art a villain." had "art" a noun or a verb of its own, and no sentence like "You are a villain." came of it. Such a word is read as the word it is a form of, which the trees know.
+//   A word the trees never met: the place decides which. The tagger's own sums at the word (it knows nothing of the word, so they are the place's and the ending's) are read off for the sorts each
+//   candidate has in the trees, and for the sorts of the word's own entry if it has one ("the dey of Algiers" is a noun and stays); the best stands.
+//   A word the trees did meet ("art", a noun): only when the sentence was left with no predicate, and only as a word that can be one. "The art of war." is not asked.
+// The row keeps the word as written; it takes the other word's lemma and says so (`formOf`, `readAs`). An old or dialect form is never an error and never rewritten. A contraction is not tried (it is two
+// words: the tokenizer's to cut, and a typed gap until it does).
+const treeSorts = new WeakMap();
+/** every form the trees met -> the sorts they read it in */
+const sortsInTrees = (model) => { let m = treeSorts.get(model.lexicon); if (!m) { m = new Map(); for (const k in model.lexicon.form) { const at = k.lastIndexOf("|"), w = k.slice(0, at); (m.get(w) ?? m.set(w, new Set()).get(w)).add(k.slice(at + 1)); } treeSorts.set(model.lexicon, m); } return m; };
+/** formsOfOthers(model, lexicon, T, CL) -> (word) -> [{ of, sorts }]: each word the dictionary enters it as a form of, that the trees know; `sorts` are the sorts the entry's own kind may be (the table's
+ *  reading of "verb", "pron"...) that the trees read the other word in and never read this word in; `all`, those and the ones they did read this word in */
+export function formsOfOthers(model, lexicon, T, CL) {
+  const met = sortsInTrees(model), memo = new Map();
+  return (w) => { const k = low(w); if (memo.has(k)) return memo.get(k); const out = new Map(), mine = met.get(k);
+    for (const c of casings(k)) for (const e of lexicon.get(c) ?? []) { if (e.kind !== "form-of" || (e.pos ?? []).includes("contraction")) continue; const may = new Set(); for (const p of e.pos ?? []) { const d = T.sorts[p] ?? {}, most = Math.max(0, ...CL.map((u) => d[u] ?? 0)); for (const u of CL) if ((d[u] ?? 0) * 10 >= most && most > 0) may.add(u); } if (may.has("VERB")) may.add("AUX");   // a kind's sorts: those at least a tenth as common as its commonest
+      for (const x of e.senses ?? []) { const L = low(x.of ?? ""), sorts = met.get(L); if (!L || L === k || !sorts) continue; const s = [...sorts].filter((u) => may.has(u)); if (s.some((u) => !mine?.has(u))) out.set(L, [...new Set([...(out.get(L) ?? []), ...s])]); } }
+    memo.set(k, [...out].map(([of, all]) => ({ of, all, sorts: all.filter((u) => !mine?.has(u)) }))); return memo.get(k); };
+}
+/** the sorts a word's own entry in the dictionary makes likeliest, by the table (what "noun" or "verb" most often is in the trees) */
+const ownSorts = (lexicon, T, CL) => (w) => { const out = new Set(); for (const c of (w === low(w) ? [w] : casings(w))) for (const e of lexicon.get(c) ?? []) if (e.kind === "lemma") for (const p of e.pos ?? []) { const d = T.sorts[p]; if (!d) return null; out.add(CL.reduce((a, b) => ((d[b] ?? 0) > (d[a] ?? 0) ? b : a))); } return [...out]; };   // null: an entry of a kind the table cannot place, so nothing can be said against the word
+const sureness = (r, k) => r.scores.reduce((a, s) => { let m = -Infinity; for (const v of s) if (v > m) m = v; let z = 0; for (const v of s) z += Math.exp((v - m) * k); return a - Math.log(z); }, 0);
+/** the dictionary holds the word as a verb's own entry and not as a form of another verb: it is a base form, whatever its ending looks like ("sing", "bring", "need") */
+export const baseVerb = (lexicon) => (w) => { let own = false; for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) { if (!(e.pos ?? []).includes("verb")) continue; if (e.kind === "lemma") own = true; else if (e.kind === "form-of") return false; } return own; };
 /** sortsReader(model, sentences, { stem, lexicon }) -> Promise<(forms) -> tags>, or { gap } where no table or no dictionary speaks for the language */
 export async function sortsReader(model, sentences, { stem, lexicon, T = sortTable().languages[stem] }) {
   if (!T) return { gap: "no_word_sorts", stem, detail: `no table of word sorts for ${stem}: the tagger reads alone` }; if (!lexicon) return { gap: "word_sorts_no_dictionary", stem, detail: "read without the hyperlexicon" };
   const words = [...new Set(sentences.flat().filter(isWord).map(low))]; for (let i = 0; i < words.length; i += 500) await lexicon.want([...new Set(words.slice(i, i + 500).flatMap(casings))]);
-  const W = witnessesOf(model, sentences, { T, sortsOf: sortsFrom(lexicon) }); const unmet = unmetPronouns(model, lexicon); const own = ownLemmas(lexicon, T); return (forms) => { const tags = weighedTags(model, forms, W(forms), T.weights).tags, at = unmetAt(forms, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; out.ownLemma = new Set(forms.flatMap((w, i) => (own(w, out[i]) ? [i] : []))); return out; };
+  const W = witnessesOf(model, sentences, { T, sortsOf: sortsFrom(lexicon) }); const unmet = unmetPronouns(model, lexicon); const ownLemma = ownLemmas(lexicon, T);
+  // what each word may stand for, and those words asked of the dictionary too, so they are weighed as any word is
+  const CL = model.tagger.classes, others = formsOfOthers(model, lexicon, T, CL), stood = [...new Set(words.flatMap((w) => others(w).map((x) => x.of)))]; for (let i = 0; i < stood.length; i += 500) await lexicon.want([...new Set(stood.slice(i, i + 500).flatMap(casings))]);
+  const base = baseVerb(lexicon), met = sortsInTrees(model), own = ownSorts(lexicon, T, CL), verbal = (u) => u === "VERB" || u === "AUX", best = (sums, sorts) => Math.max(-Infinity, ...sorts.map((u) => sums[CL.indexOf(u)] ?? -Infinity));
+  const push = (T.weights[1] ?? 0) / T.weights[0], scale = model.predicate?.scale ?? 1;
+  return (forms) => {
+    let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [];
+    // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such). If the dictionary enters it as a form of another
+    // word in that very sort, that stands; else the sums at the word choose between its own sorts and the others'. On a tie the word is itself.
+    forms.forEach((w, i) => { if (!isWord(w)) return; const all = others(w); if (!all.length) return; const mine = met.get(low(w)), o = own(i === 0 ? low(w) : w); if (!o) return; const O = [...o, ...(mine ?? [])], g = first.tags[i], sums = first.sums[i];
+      let cands, top;
+      if (!O.includes(g)) { cands = all.filter((x) => x.sorts.includes(g)); if (!cands.length) { top = best(sums, O); cands = all.filter((x) => best(sums, x.sorts) > top); if (cands.length) { const m = Math.max(...cands.map((x) => best(sums, x.sorts))); cands = cands.filter((x) => best(sums, x.sorts) === m); } } }
+      else if (noPredicate && !verbal(g)) { const v = all.map((x) => ({ of: x.of, sorts: x.all.filter(verbal) })).filter((x) => x.sorts.length); if (v.length) trials.push([i, v]); return; }
+      if (!cands?.length) return; as.set(i, cands[0]); if (cands.length > 1) ties.push([i, cands]); });
+    const read = () => { now = forms.map((w, i) => as.get(i)?.of ?? w); return weighedTags(model, now, W(now), T.weights, (i) => (as.has(i) ? CL.map((u) => (as.get(i).sorts.includes(u) ? push : 0)) : null)); };
+    if (as.size || trials.length) { if (as.size) first = read();
+      // several words it may be a form of ("dey": they, their, there): each is read in its place and the one the sentence is surest with stands
+      for (const [i, cands] of ties) { let bestAt = sureness(first, scale), keep = cands[0]; for (const x of cands.slice(1)) { as.set(i, x); const r = read(), v = sureness(r, scale); if (v > bestAt) { bestAt = v; keep = x; } } as.set(i, keep); first = read(); }
+      // no predicate, and a word given a sort it is known in may be a verb's form ("Thou art my friend."): it is read so, and kept only if the whole sentence is the surer for it ("The art of war." is not)
+      for (const [i, cands] of trials) { let bestAt = sureness(first, scale), keep = null; for (const x of cands) { as.set(i, x); const r = read(), v = sureness(r, scale); if (v > bestAt && r.tags.some(verbal)) { bestAt = v; keep = x; } } if (keep) as.set(i, keep); else as.delete(i); first = as.size ? read() : weighedTags(model, (now = forms), W(forms), T.weights); } }
+    const tags = first.tags, at = unmetAt(now, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; if (as.size) { out.readAs = new Map([...as].map(([i, x]) => [i, x.of])); out.forms = now; }
+    out.base = new Set(forms.flatMap((w, i) => (tags[i] === "VERB" && !as.has(i) && !(`${low(w)}|VERB` in model.lexicon.form) && base(w) ? [i] : [])));
+    out.ownLemma = new Set(forms.flatMap((w, i) => (!as.has(i) && ownLemma(w, out[i]) ? [i] : [])));   // main's own-lemma reading (feature-place.js) beside the base form above; a word read as another word is not its own lemma
+    return out;
+  };
 }
 /** A PRONOUN THE TREES NEVER MET ("ze", "xe", "hir"): the dictionary gives the word an entry of its own as a pronoun. "I" and "you" are in every grammar's trees, so an unmet one is for someone else. */
 export const unmetPronouns = (model, lexicon) => { const met = wordsSeen(model); return (w) => isWord(w) && !met.has(low(w)) && casings(w).some((c) => (lexicon.get(c) ?? []).some((e) => e.kind === "lemma" && (e.pos ?? []).includes("pron"))); };
@@ -42,12 +90,13 @@ export const asSomeoneElse = (r) => { const own = /^(det|nmod|amod|compound)/.te
 export const ownLemmas = (lexicon, T) => { const likeliest = new Map(Object.entries(T.sorts).map(([s, c]) => [s, Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a))])), is = (e, tag) => (e.pos ?? []).some((p) => likeliest.get(p) === tag);
   return (w, tag) => { if (!isWord(w)) return false; const es = casings(w).flatMap((c) => lexicon.get(c) ?? []); return es.some((e) => e.kind === "lemma" && is(e, tag)) && !es.some((e) => e.kind !== "lemma" && is(e, tag)); }; };
 /** the tags of one sentence, its witnesses weighed in */
-export function weighedTags(model, forms, W, weights) {
-  const lean = (i) => { const x = W[i]; return x ? model.tagger.classes.map((_, c) => x.reduce((t, v, j) => t + (weights[j + 1] ?? 0) * v[c], 0) / weights[0]) : null; };
-  return tagSaid(model, forms, lean);   // the witnesses weighed in, and the sentence's own: a said thing has a predicate (ud-parser.js)
+export function weighedTags(model, forms, W, weights, more = null) {
+  const lean = (i) => { const x = W[i], m = more?.(i) ?? null, a = x ? model.tagger.classes.map((_, c) => x.reduce((t, v, j) => t + (weights[j + 1] ?? 0) * v[c], 0) / weights[0]) : null; return a && m ? a.map((v, c) => v + m[c]) : a ?? m; };
+  const r = tagSaid(model, forms, lean), V = model.tagger.classes.indexOf("VERB");   // sums: what chose each tag (the tagger's sums, the witnesses' lean, and the sentence's own push where it gave one)
+  r.sums = r.scores.map((sc, i) => { const p = lean(i); return sc.map((x, c) => x + (p?.[c] ?? 0) + (r.predicate?.at === i && c === V ? r.predicate.push : 0)); }); return r;   // the witnesses weighed in, and the sentence's own: a said thing has a predicate (ud-parser.js)
 }
 /** the dictionary's sorts of a word, off a lexicon organ already asked (want) */
 export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };
 
 // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.
-export const CELLS = Object.freeze({ sortTable: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", sortsReader: "EVA·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
+export const CELLS = Object.freeze({ sortTable: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", sortsReader: "EVA·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", formsOfOthers: "SIG·Ground", baseVerb: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
