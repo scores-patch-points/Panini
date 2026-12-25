@@ -765,6 +765,44 @@ function placedReading(T, rows) {
     const [top, c] = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a)); return top === r.feats || c / n < 0.9 ? r : { ...r, feats: top, placed: true };
   });
 }
+// THE SUBJECT A PREDICATE SHARES AND DOES NOT SAY, ON ITS OWN ROW (2026-12-24). "He came and spoke to her": "spoke" has no subject of its own in the basic tree, and every reader of the saved rows took it to have
+// none (47 in 100 of the doings two readers agreed on). The trees' enhanced layer writes it (the shared subject of a joined verb, the controlled subject of a complement, the noun a relative pronoun stands for);
+// the basic tree, which is all `analyse` returned, drops it. Here each predicate with no subject of its own carries `understood.subject`: every candidate that the tree offers, as the id of a word WRITTEN
+// elsewhere in the sentence, never a copy and never a new row, with `via` (how it is reached), `of` (whose argument it is) and `share` (how often the trees' enhanced layer gives that candidate in that place;
+// tables/understood-subject.json, scripts/build-understood-subject.mjs). Rivals are kept: "They made him leave" carries "him" and "They". A place the enhanced layer is not defined to write (a participle hung
+// on a verb or a noun) carries its candidate with no share: unspoken, not denied. Relations and features only; no word is named. A command's subject (the one spoken to) is not in the sentence and is not given.
+const baseRel = (d) => String(d ?? "").split(":")[0], isSubj = (r) => { const b = baseRel(r.deprel); return b === "nsubj" || b === "csubj"; }, featIs = (r, f) => String(r.feats ?? "").split("|").includes(f);
+/** the candidates for the subject predicate v does not say: [{ id, via, of, through? }], in the order the tree offers them. rows[k].id === k + 1; kids: Map head id -> rows */
+export function subjectCandidates(rows, v, kids, seen = new Set()) {
+  if (!v || seen.has(v.id)) return []; seen.add(v.id);
+  const K = kids.get(v.id) ?? [], own = K.find(isSubj), up = v.head ? rows[v.head - 1] : null, b = baseRel(v.deprel);
+  const pred = (r) => !!r && (r.upos === "VERB" || (kids.get(r.id) ?? []).some((k) => baseRel(k.deprel) === "cop") || baseRel(r.deprel) === "xcomp");
+  // the subject of the one above, written or itself understood
+  const above = (via) => { const s = (kids.get(up.id) ?? []).find(isSubj); if (s && !featIs(s, "PronType=Rel")) return [{ id: s.id, via, of: up.id }]; return subjectCandidates(rows, up, kids, seen).map((c) => ({ id: c.id, via: `${via}>${c.via}`, of: up.id })); };
+  if (own) {   // a relative pronoun stands for the noun its clause hangs on
+    if (!featIs(own, "PronType=Rel")) return []; let x = v; for (let i = 0; i < 4 && x; i++) { if (x.deprel === "acl:relcl") return x.head ? [{ id: x.head, via: "relcl", of: v.id, through: own.id }] : []; if (baseRel(x.deprel) !== "conj") break; x = rows[x.head - 1]; } return [];
+  }
+  if (!up || K.some((k) => baseRel(k.deprel) === "expl")) return [];
+  if (b === "conj") return pred(up) ? above("conj") : [];
+  if (b === "xcomp") { const O = kids.get(up.id) ?? [], o = O.find((k) => k.deprel === "obj"), io = O.find((k) => k.deprel === "iobj"); return [...(o ? [{ id: o.id, via: "xcomp:obj", of: up.id }] : []), ...(io ? [{ id: io.id, via: "xcomp:iobj", of: up.id }] : []), ...above("xcomp:nsubj")]; }
+  if (b === "advcl") return v.upos === "VERB" || pred(v) ? above("advcl") : [];
+  if ((b === "acl" && v.deprel !== "acl:relcl") || (b === "amod" && v.upos === "VERB")) return ["NOUN", "PROPN", "PRON"].includes(up.upos) && !featIs(v, "VerbForm=Inf") ? [{ id: up.id, via: "acl", of: up.id }] : [];
+  return [];
+}
+/** the keys a candidate's share is counted under, general to specific: how it is first reached; with everything on offer beside it; with the predicate's own form */
+export function understoodKeys(c, all, v) { const first = (x) => x.via.split(">")[0], offer = [...new Set(all.map(first))].sort().join("+"), form = String(v.feats ?? "").split("|").find((f) => f.startsWith("VerbForm="))?.slice(9) ?? "-"; return [first(c), `${first(c)}|${offer}`, `${first(c)}|${offer}|${form}`]; }
+/** which rows may carry an understood subject: a verb, a word with a copula, a complement, or a word joined to one of those */
+export const mayShare = (rows, r, kids) => r.upos === "VERB" || (kids.get(r.id) ?? []).some((k) => baseRel(k.deprel) === "cop") || baseRel(r.deprel) === "xcomp" || (baseRel(r.deprel) === "conj" && r.upos !== "VERB" && !!rows[r.head - 1] && rows[r.head - 1].upos !== "VERB" && (kids.get(r.head) ?? []).some((k) => baseRel(k.deprel) === "cop"));
+export function understoodSubjects(T, rows) {
+  if (!T?.share) return rows; const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r);
+  return rows.map((r) => {
+    if (r.upos === "PUNCT" || !mayShare(rows, r, kids)) return r; const C = subjectCandidates(rows, r, kids); if (!C.length) return r;
+    // WITTEN-BELL, general to specific (as karaka-total.mjs): each fuller place's counts are trusted by their number against the two things they show (given, not given)
+    const subject = C.map((c) => { let p = null; for (const k of understoodKeys(c, C, r)) { const n = T.share[k]; if (!n) continue; if (p === null) p = n[0] / n[1]; else p = (n[0] + 2 * p) / (n[1] + 2); }
+      return { ...c, ...(p === null ? {} : { share: +p.toFixed(3) }) }; }).sort((a, z) => (z.share ?? -1) - (a.share ?? -1) || a.id - z.id);
+    return { ...r, understood: { subject } };
+  });
+}
 // A HELPED VERB TAKES THE FORM ITS HELPER GIVES (2026-12-24). The features a verb gets from its ending and its place do not know WHICH helper it has: "sing" after "do" was a participle by its ending,
 // "measure" after "did" a command. Where the trees give the verb nearest a helper one form at least nine times in ten (of twenty or more; tables/predicate-witness.json, helper.takes: "does" an infinitive,
 // "have" a past participle; "is" has no such form and changes nothing), a verb with that helper takes it. Counts from the trees; no helper is named here.
@@ -829,7 +867,7 @@ export function analyseMixed(models, forms, shares) {
     noteAlt(st, a, M, out, v); apply(st, a, M);
   }
   st = finish(st); oneSubject(st);
-  return forms.map((form, k) => { const { lemma, feats } = rowLemma(models[lead[k]], form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
+  return understoodSubjects(models[Math.max(0, models.findIndex((m) => m.understood))].understood, forms.map((form, k) => { const { lemma, feats } = rowLemma(models[lead[k]], form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; }));
 }
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
 export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
@@ -844,7 +882,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return placedReading(model.predicate, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base)));
+  if (!wrong.length || corrected) return understoodSubjects(model.understood, placedReading(model.predicate, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base))));
   return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 
