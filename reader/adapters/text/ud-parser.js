@@ -785,7 +785,8 @@ export function subjectCandidates(rows, v, kids, seen = new Set()) {
   if (!up || K.some((k) => baseRel(k.deprel) === "expl")) return [];
   if (b === "conj") return pred(up) ? above("conj") : [];
   if (b === "xcomp") { const O = kids.get(up.id) ?? [], o = O.find((k) => k.deprel === "obj"), io = O.find((k) => k.deprel === "iobj"); return [...(o ? [{ id: o.id, via: "xcomp:obj", of: up.id }] : []), ...(io ? [{ id: io.id, via: "xcomp:iobj", of: up.id }] : []), ...above("xcomp:nsubj")]; }
-  if (b === "advcl") return v.upos === "VERB" || pred(v) ? above("advcl") : [];
+  // a clause hung on a verb shares that verb's subject only when it is not finite ("hearing this, she rose"); a finite clause with no subject is left alone (as shared-subject.js: its subject is elsewhere or the parse is wrong)
+  if (b === "advcl") return (v.upos === "VERB" || pred(v)) && ![v, ...K.filter((k) => ["aux", "cop"].includes(baseRel(k.deprel)))].some((x) => featIs(x, "VerbForm=Fin")) ? above("advcl") : [];
   if ((b === "acl" && v.deprel !== "acl:relcl") || (b === "amod" && v.upos === "VERB")) return ["NOUN", "PROPN", "PRON"].includes(up.upos) && !featIs(v, "VerbForm=Inf") ? [{ id: up.id, via: "acl", of: up.id }] : [];
   return [];
 }
