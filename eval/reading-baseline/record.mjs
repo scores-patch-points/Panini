@@ -31,6 +31,8 @@ export const READING_FILES = [
   "reader/adapters/text/voices.js", // the records it stands on
   "reader/adapters/text/talk.js",
   "tables/whom.json", // what it learned
+  "tables/lean-by-definition.json", // the kind of a noun the lessons never met, from its own definition (scripts/whom/lean-by-definition.mjs)
+  "reader/the-fold/passage-language.js", "tables/language-vouch.json", // the language of a passage, vouched by the dictionary at a counted floor (scripts/build-language-vouch.mjs)
   "tables/word-links.json", // the weights it reads with
   "reader/organs/givers-summary.js", // what the log holds of the giver ladder // the quotation's speaker as a possibility, added to that ladder
   "reader/organs/second-reading.js", // a second reading kept beside the first
