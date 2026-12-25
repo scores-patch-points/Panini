@@ -769,3 +769,39 @@ Neighbourhoods: left and right neighbour counts from 24M tokens of corpus text (
 - NEGATIVE: "The city repairs roads." is still four nouns; in this text "repairs" is mostly a noun. On EWT test the new tagger invents a predicate in 4 more verbless sentences.
 - NOT RELEASED, the owner's call: the Stanza labels (a model trained on a non-commercial treebank), and a new pinned priors asset.
 - The combination was chosen after seeing the full retrain's EWT test score, so its EWT test figure is not a one-time test. Attachment on two sets not looked at before the choice (head and relation right, released to hybrid): EWT dev 80.7% to 81.6%, PUD test 81.3% to 82.9%.
+
+## The row labels measured: a role board, role tables for Spanish and Catalan, two repairs (2026-12-25; eval/roles; marks committed before code; held-out scored once)
+
+Every row gets one relation of a closed set (karaka-total.mjs); everything downstream binds through it. Until now nothing scored it outside English. `eval/roles` (MARKS.md, maps.json, score.mjs, library.mjs) scores it on role marks and by checks that need none. Stamp: main a988ada, published priors, the reader's own rows (`rowsOfFor`), seed 20261225, intervals by 1,000 resamples of sentences.
+
+| role marks | main | with the role table (scored at its own commit, before the passive tables) | split |
+|---|---|---|---|
+| English (Universal PropBank on EWT) | 2,149 of 2,918 (73.6%) | the same rows, no label differs | dev, spent: a REHEARSAL |
+| Spanish (AnCora ArgTem) | 2,230 of 6,624 (33.7%) | 4,352 (65.7%); +32.0 points [30.9, 33.2] | test, HELD OUT, scored once |
+| Catalan (AnCora ArgTem) | 2,045 of 5,295 (38.6%) | 3,404 (64.3%); +25.7 points [24.5, 26.9] | test, HELD OUT, scored once |
+
+- The tables: `tables/roles-spa.json.gz`, `tables/roles-cat.json.gz`, by `scripts/build-role-table.mjs` from the train part (CC BY 4.0). Ladder on the same test rows, Spanish / Catalan: rules 34.8 / 38.6; relation only the same; relation and marker 46.0 / 52.1; every grammar mark and no word 50.7 / 58.6; full 65.7 / 64.3. Full minus relation-and-marker +19.7 [18.8, 20.8] / +12.2 [11.1, 13.2]. 200 deals of the counts among keys of one shape: 97.5th centile of the gain -1 / -96 against 2,122 / 1,359. No role with its whole interval below zero (Catalan kartṛ other than active subjects -3.0 [-7.2, 1.1]).
+- COST: a mark the map gives no kāraka (manner, attribute, extent) is given one of the nine more often: Spanish 27.2% to 38.7%, Catalan 32.6% to 43.0%.
+- On the trees' own rows the same tables give 77.2% and 81.8% (main 39.0%, 47.3%): the rest of the gap is the parser.
+- English was not rebuilt: no unseen English marks exist here, and its source licence (CDLA-Sharing-1.0) is not one `fitting-trees.mjs` admits. FOUND: the 2026-12-04 wiring writes "null" in a key where its builder wrote "-", so that table's fullest grammar key is met only by a word that has a case. Left as it reads; not judged.
+- Who or what made AnCora's ArgTem marks is not in its read-me; the tables say so.
+
+Checks that need no role marks (dev text of each codec's own treebank, 47 languages with a dev file here):
+
+| check | pooled |
+|---|---|
+| a subject the trees mark passive is done-to / is the DOER | 789 / 670 of 1,817 (43.4% / 36.9%), 24 languages. Doer: Italian 56 of 62, Catalan 41 of 47, Bulgarian 115 of 141, Spanish 21 of 26, Latin 129 of 200 |
+| an agent phrase is the doer | 278 of 426 (65.3%) |
+| a plain subject stays the doer | 6,624 of 8,898 (74.4%) |
+| one verb, one filler, two constructions: the same slot | 361 of 665 (54.3%); no claim 220 of 885 |
+| the Universal Declaration beside English: same slot where the surface relations differ / match | 13 of 46 (28.3%) / 138 of 161 (85.7%), 10 languages |
+| an asking adverb its table holds carries the table's slot | 328 of 350 (93.7%), 11 languages |
+| library sample (18,833 files in the frame, 2,400 read by seed, 142 windows, 38 languages): a participant is given one of the nine | 5,143 of 6,287 (81.8%) |
+
+- The two repairs. (1) A head is passive when ANY child carries a passive subtype (was: auxiliary or subject only): Spanish test +74 of 6,624 (+1.1 [0.9, 1.4]; karman +77, kartṛ -3); subjects beside such a child done-to 20 to 59 of 82; plain subjects called done-to +3 of 8,898 (three reflexive verbs the parse marks as passive). (2) The question-word step is asked before the learned role table, and the table's own-word key is not asked for a word the question-word table holds: `karaka-wh.test.mjs` 2 of 5 to 4 of 5 under the priors; English dev, 24,838 rows: no label differs, 90 routes do.
+- NEGATIVE, kept out: making the learned table silent about an asking word where the language has no question-word table (what the fifth `karaka-wh` test asks under the priors). Spanish dev, 31 asking and relative adverbs with a mark: 29 right with the adverb's own word, 3 without. The test stays red under the priors and passes with none. Falsifier: a language where the table's own word is wrong more often than not.
+- FOUND, not fixed: the reader's language step, on Declaration files that name their own language: 44 of 45 right for languages it knows; for 348 it does not know it names one it knows 224 times. 39 codec languages are not settled on their own Declaration file.
+- `karaka-map.mjs`: the second, unused map from case and relation to role is removed; the nine English names stay.
+- After the passive tables below, the first row of the table above reads 922 / 537 of 1,817 (50.7% / 29.6%), alternation 392 of 665 (58.9%), a plain subject stays the doer 6,615 of 8,898 (dev text; Italian, Bulgarian and Latin unchanged: no table).
+- The passive the parse does not mark (`scripts/build-passive-subject.mjs`, `tables/passive-subject-<stem>.json.gz`, karaka-total.mjs step 2a): of the 670 doer-slot passives above, 644 are plain subjects with no passive-marked child in the reader's parse. A table a language counts, from the reader's own parse of the fitting sentences beside the trees, how often such a subject is passive given its head's lemma, helpers, verb form and voice. 19 languages (16 treebanks refused by licence, Italian, Latin and Hindi among them; 20 mark no passive subject). HELD OUT, the 19 test files, scored once, every subject of a verb in 400 seeded sentences a language: agreement with the trees' voice 5,401 to 5,477 of 7,742 (+1.0 points [0.7, 1.3]); trees passive done-to 405 to 498 of 772; trees plain doer 4,996 to 4,979 of 6,970. No language's whole interval below zero; 200 deals: 97.5th centile -74 against a gain of 76. The share rides on the row (`karakaVoice`). NOT a feature rule: in Latvian the reader's `Voice=Pass` heads have 55 passive and 91 plain subjects. The tables rest on the parser that made them: they were counted under priors-v1. Under the priors with the release taggers-relearned-2026-12-25 in place (dev only, not re-scored on test): +57 of 7,304 (+0.8 [0.5, 1.0]), trees passive done-to 371 to 448 of 692, no language shown worse; Catalan role marks, dev, 2,238 to 3,643 of 5,367.
+- Tests: main 553 tests, 534 pass, 4 fail (three in `karaka-wh.test.mjs`, `givers-ratchet`). Now, under the published and the local priors alike: 566 tests, 549 pass, 2 fail (`givers-ratchet`, and the one `karaka-wh` test kept red above), 15 skipped.

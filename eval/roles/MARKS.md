@@ -38,3 +38,7 @@ The repair is not a rule on that feature (deponents and middles carry it too). I
 | change | mark | decided on |
 |---|---|---|
 | a subject is done-to where the language's passive table says so | held-out test files of the codecs' treebanks, once, every subject of a verb in a seeded sample of sentences (the natural rate): "the subject's slot agrees with the trees' voice" (trees passive: done-to; trees plain: doer), this change minus before it, pooled: whole 95% interval above zero. No language with its whole interval below zero. The gain above the 97.5th centile of 200 deals of the tables' counts among keys of the same shape. Tests as main, both priors | reader's own rows |
+
+## Erratum (2026-12-25, after the scores)
+
+"Human role mark" above is right for the English marks (Universal PropBank). For Spanish and Catalan the marks are AnCora's `ArgTem`; the treebanks' read-mes do not say who or what made them, and the tables built from them say so. The Spanish and Catalan test files were scored once with the scoring code as frozen (`FREEZE.md` in the work notes); what was added to `score.mjs` and `lib.mjs` after that freeze (the alternation verdict as a function, the `subjects` check, more checkouts read beside) does not touch the gold path.

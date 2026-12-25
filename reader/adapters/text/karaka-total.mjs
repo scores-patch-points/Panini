@@ -38,7 +38,7 @@
 //   1. conj            -> the first conjunct's label (coordination shares the role; P. 2.3.46 sense of one vibhakti)
 //   1a. question word  -> an asking or relative adverb the language's question-word table holds is the slot it asks for (`wh-gloss`)
 //   1b. learned table  -> where the language has a role table: an argument's mark (relation, marker, case, class, voice, the verb) to its
-//                         role, learned from human role marks; "defer" there falls through to the steps below (`learned-role:<key>`)
+//                         role, learned from role marks laid on trees; "defer" there falls through to the steps below (`learned-role:<key>`)
 //   2a. learned voice  -> where the language has a passive table: a plain subject whose head the table reads as likelier passive is karman
 //                         (`voice:learned:<key>`); the share rides on the row as `karakaVoice`
 //   2. voice           -> nsubj/csubj of a passive head is karman (the patient expressed in the nominative: in
@@ -205,7 +205,7 @@ const withVibhakti = (key, base) => {
 // and the head's class, together; learned from human roles, backed off to fewer parts only where the fuller mark was never seen. Where the
 // majority there was a role that is not a kāraka the table knows ("defer"), the rules below decide as before. No prior, no change.
 // Pāṇini decides what the table never may: the subject of an active verb is kartṛ, the independent one.
-// WHERE A ROLE TABLE COMES FROM (2026-12-25): the repo's own tables first (tables/roles-<stem>.json.gz, RoleTable@1, built by scripts/build-role-table.mjs from permitted human role marks and
+// WHERE A ROLE TABLE COMES FROM (2026-12-25): the repo's own tables first (tables/roles-<stem>.json.gz, RoleTable@1, built by scripts/build-role-table.mjs from role marks on permitted trees and
 // found through the one door's list of table homes), then the priors (roles-<stem>.json, RoleTable@0: the English table of 2026-12-04). A language with neither reads by the rules below, as before.
 // Two things the older table fixed by how it was wired are carried in the table object and not typed below: `noCase`, what stands in a key for a word with no case (the 2026-12-04 wiring writes
 // "null" there while its builder wrote "-", so that table's fullest grammar key is met only by a word that has a case: found 2026-12-25, left as it reads because no unseen English marks exist to
