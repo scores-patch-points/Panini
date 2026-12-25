@@ -10,6 +10,9 @@
 //   readDocument(text, { language, lexicon, address, category, quality, forWhom }) → Promise<WeftEntry@4>
 //   readForDoor(text, { name, language, category, maxCharacters, lexicon }) → Promise<EORead@1> (POST /v1/read's body)
 //   lexiconFor(language) → the hyperlexicon for a language, through its door (cached)
+//   openSentences(sentences, { paragraphEnds, session }) → Promise<{ context, gaps, read(i) }>: a book's sentences for a caller that keeps rows by sentence, each read in its own bounded passage
+//   readSentences(sentences, { paragraphEnds, session }) → Promise<{ verdicts, rowsOf(i), gaps, context }>: the same reading for a text short enough to hold
+//   sentenceContext() · readingSession() · readySentences(): what a sentence's rows may depend on, by name; one errand's own dictionary organs; the codecs loaded ahead   (see A BOOK'S SENTENCES below)
 //
 // `lexicon`: "hyperlexicon" (the default; "local" is the same) · false (read without asking; the aliases are then the text's own and
 // the prior's) · or a lexicon organ a caller built (organs/lexicon.js::makeHyperlexicon over its own door, or makeLexicon over a giver).
@@ -312,36 +315,92 @@ async function weighSorts(text, codecs, sorts, lexFor) {
 
 /** A BOOK'S SENTENCES, FOR A CALLER THAT KEEPS ROWS BY SENTENCE (Tekne's read-ahead and scout; 2026-12-24). Two things such a caller must not do for itself, and did: decide the language (it asked one sentence
  *  and took "not told" for English) and read with no dictionary (the bare rowsOf). Here the language is decided per passage and vouched by the dictionary (the-fold/passage-language.js), and each word's sort is
- *  weighed with the dictionary over the sentences handed in (word-sorts.js), as readDocument does.
- *    readSentences(sentences, { paragraphEnds }) -> { verdicts: [{ outcome: "read" | "named" | "unknown", language, named?, near?, held, passage }], rowsOf(i) -> rows | null, gaps }
- *  A row inside a quotation carries `quoted` ("here": opened in its own sentence; "before": in an earlier sentence of the same paragraph; only where the caller gives `paragraphEnds`, the indexes of the sentences that end a paragraph); a row in what a verb of saying reports without marks carries `reported`.
- *  rowsOf(i) is null for a sentence that is UNREAD (named, unknown, or a vouched language with no codec here): it is never another language's rows. The dictionary must have answered, or this throws: nothing is
- *  read without it. Rows of sentence i are a function of the sentences handed in (their own witnesses), the reader's files and the dictionary's answers; hand in the same book, get the same rows. */
-export async function readSentences(sentences, { paragraphEnds = null } = {}) {
-  const S = sentences.map((s) => String(s ?? "")), { languageOfPassages, vouchTable } = await import("./the-fold/passage-language.js"), { sortsReader } = await import("./adapters/text/word-sorts.js"), gaps = [];
-  const stems = Object.keys(vouchTable().languages), from = new Map(stems.map((s) => [s, lexiconFor(s)?.log?.length ?? 0]));
-  const answered = () => { for (const s of stems) { const lex = lexiconFor(s), why = lexiconLeftOut({ lexicon: "hyperlexicon", lex, stem: s, from: from.get(s) }); if (why) throw new Error(`read refused: the dictionary did not answer for ${s} (${why.gap}: ${why.detail}). Nothing is read without it.`); } };
-  const verdicts = await languageOfPassages(S, { lexiconFor }); answered();
-  const by = new Map(), reads = (v) => v.outcome === "read";
-  for (const stem of new Set(verdicts.filter(reads).map((v) => v.language))) { const p = await rowsOfWithPaniniRoles(stem); if (!p.rowsOf || p.gap || !p.formsOf) { gaps.push({ gap: "no_codec", language: stem, detail: String(p.gap ?? "no codec whose words can be weighed") }); continue; }
-    const mine = S.filter((_, i) => reads(verdicts[i]) && verdicts[i].language === stem), sorts = await sortsReader(p.grammar.model, mine.map(p.formsOf), { stem, lexicon: lexiconFor(stem) }); answered();
-    if (typeof sorts !== "function") throw new Error(`read refused: the words of ${stem} could not be weighed with the dictionary (${sorts?.gap}: ${sorts?.detail}). Nothing is read without it.`);
-    by.set(stem, { p, sorts }); }
+ *  weighed with the dictionary (word-sorts.js), as readDocument does.
+ *
+ *  THE CONTEXT OF A SENTENCE IS BOUNDED AND DECLARED (sentenceContext). Each sentence is read in ITS OWN PASSAGE: itself and its neighbours on both sides in the list handed in, until they hold the vouch table's
+ *  minWords words, never more than `reach` (that many) sentences on a side (passageAround). The passage's language is the sentence's; the passage's other sentences are the witnesses for its words' sorts. An open
+ *  quotation is carried to the sentence from the start of its PARAGRAPH (`paragraphEnds`), `reach` sentences back at most; the edition's quotation marks are read off the `reach` sentences either side. Nothing
+ *  else of the text is looked at. So the rows of a sentence are a function of the sentence, that neighbourhood, the reader's files and the dictionary's answers, and a caller may hand in a whole book or only
+ *  the neighbourhood (`reach` sentences either side, or to the book's edge, with their paragraph ends) and gets the same rows. Before this (the same day) a sentence's passage was cut from the book's start, its
+ *  witnesses were the whole book and the quotation was carried through the whole book: to read one line of a long book the whole book was parsed, and a live question ran out of memory.
+ *
+ *    openSentences(sentences, { paragraphEnds?, session? }) -> { context, gaps, read(i) -> Promise<{ verdict: { outcome: "read" | "named" | "unknown", language, named?, near?, held, span }, rows: rows | null }> }
+ *  One sentence at a time, nothing kept but the last passages' own tagging: a book is streamed in constant memory. rows is null for a sentence that is UNREAD (named, unknown, or a vouched language with no
+ *  codec here): it is never another language's rows. A caller keeps a sentence as read only where it has rows, whatever the outcome is called. THE DICTIONARY MUST ANSWER, or read() throws an error marked
+ *  `dictionary: true`: nothing is read without it. Each call asks a dictionary organ of its own, so words answered for an earlier read prove nothing for this one; a caller that makes many small reads in one
+ *  errand hands the same `session` (readingSession) to each.
+ *  A row inside a quotation carries `quoted` ("here": opened in its own sentence; "before": in an earlier sentence of the same paragraph; only where the caller gives `paragraphEnds`, the indexes of the sentences
+ *  that end a paragraph); a row in what a verb of saying reports without marks carries `reported`.
+ *
+ *    readSentences(sentences, { paragraphEnds?, session? }) -> { verdicts, rowsOf(i) -> rows | null, gaps, context }
+ *  the same reading for a text short enough to hold (a test, a tool, a page): the dictionary is asked for every sentence at once, then a sentence's language and rows are worked out when they are asked for,
+ *  without waiting, and kept. A book goes through openSentences. */
+export async function sentenceContext() { const { vouchTable, minWordsOf } = await import("./the-fold/passage-language.js"), n = minWordsOf(vouchTable()); return { name: `passage-around@2: ${n} words, ${n} sentences a side at most; quotation from its paragraph's start, ${n} sentences back at most`, minWords: n, reach: n }; }
+const SESSION_MOST = 200000;   // typed gap: the forms a session's dictionary organs may hold before they are renewed is hand-set; it bounds memory and changes no reading (a renewed organ asks again)
+/** one errand's own dictionary organs: asked afresh, never the answers of an earlier read */
+export function readingSession() { const own = new Map(), asked = new Set(); return { asked, lexiconFor: (stem) => { if (!own.has(stem)) { const code = giverCode(stem); own.set(stem, code ? makeHyperlexicon({ ask: doorAsk, lang: code, door: DOOR() }) : null); } return own.get(stem); }, renew: () => { own.clear(); asked.clear(); } }; }
+/** what openSentences will need, loaded ahead: the codec of every language the vouch table can vouch, and the tables. Asks nothing of the dictionary. */
+export async function readySentences() { const { vouchTable } = await import("./the-fold/passage-language.js"); await import("./adapters/text/word-sorts.js"); for (const stem of Object.keys(vouchTable().languages)) await rowsOfWithPaniniRoles(stem); }
+/** the door's workings, shared by its two forms. read(i) asks the dictionary for what sentence i needs, then reads it. askAll() asks for every sentence at once; after it verdictNow(i) and rowsNow(i) give any
+ *  sentence's language and rows without asking again. What is decided and read is the same either way: only when the dictionary is asked differs. */
+async function sentencesDoor(sentences, { paragraphEnds = null, session = readingSession() } = {}) {
+  const S = sentences.map((s) => String(s ?? "")), { languageOfPassage, passageAround, formsToAsk, vouchTable } = await import("./the-fold/passage-language.js"), { sortsNow, askForSorts, tagAlone } = await import("./adapters/text/word-sorts.js");
+  const T = vouchTable(), stems = Object.keys(T.languages), context = await sentenceContext(), gaps = [], codecs = new Map(), tagged = new Map(), most = 4 * context.reach + 8;
+  const refused = (m) => Object.assign(new Error(m), { dictionary: true }), refuse = (stem, why) => { throw refused(`read refused: the dictionary did not answer for ${stem} (${why}). Nothing is read without it.`); };   // .dictionary: a caller tells this from a codec refusing one sentence
+  // every ask of the dictionary is checked: an ask the door did not answer stops the read
+  const asking = async (stem, lex, fn) => { const from = lex.log.length, r = await fn(), bad = lex.log.slice(from).find((x) => x.gap); if (bad) refuse(stem, `hyperlexicon_unanswered: ${bad.gap}`); return r; };
+  // a language's codec is loaded once for this opening; that there is none is a gap only once a sentence of that language was to be read
+  const loaded = new Map(), load = async (stem) => { if (!loaded.has(stem)) loaded.set(stem, await rowsOfWithPaniniRoles(stem)); return loaded.get(stem); }, usable = (p) => !!(p?.rowsOf && !p.gap && p.formsOf);
+  const codecOf = (stem) => { if (!codecs.has(stem)) { const p = loaded.get(stem), ok = usable(p); if (!ok) gaps.push({ gap: "no_codec", language: stem, detail: String(p?.gap ?? "no codec whose words can be weighed") }); codecs.set(stem, ok ? p : null); } return codecs.get(stem); };
+  // a neighbour's own tagging is the same in every passage it stands in: kept for the passages that follow, the oldest let go
+  const formsOf = (p, stem, s) => { const k = `${stem}\n${s}`; let f = tagged.get(k); if (!f) { f = p.formsOf(s); tagged.set(k, f); if (tagged.size > most) tagged.delete(tagged.keys().next().value); } return f; }, tags = new WeakMap();
   // WHOSE WORDS (2026-12-24). A caller that keeps rows by sentence lost every quotation that runs past a sentence's end, and nothing on a saved row said "these are someone's words": the quotation frames
-  // (adapters/text/quote-frames.js) and the mark-free speech frames (speech-frames.js) were read only by the full document read. The book is handed in whole here, so the open quotation is carried from
-  // sentence to sentence (quotedStretches, by the edition's own marks: codecQuotes) and each row inside one carries `quoted`: "here" (it opened in this sentence) or "before" (in an earlier one). A row that
-  // stands in what a verb of saying reports with no marks ("said that …", "And God said, Let there be …") carries `reported`: "indirect", "direct", or "unknown" where the frame cannot tell (speechFrames;
-  // the verbs of saying are the learned ones, organs/givers.js sayingVerbs). Marks and rows only. Offsets are those of the sentence as it is read (cleaned), which the rows carry.
+  // (adapters/text/quote-frames.js) and the mark-free speech frames (speech-frames.js) were read only by the full document read. Here the open quotation is carried from sentence to sentence from the start of
+  // the sentence's paragraph (quotedStretches, by the edition's own marks: codecQuotes, read off the sentences within reach) and each row inside one carries `quoted`: "here" (it opened in this sentence) or
+  // "before" (in an earlier one). A row that stands in what a verb of saying reports with no marks ("said that …", "And God said, Let there be …") carries `reported`: "indirect", "direct", or "unknown" where
+  // the frame cannot tell (speechFrames; the verbs of saying are the learned ones, organs/givers.js sayingVerbs). Marks and rows only. Offsets are those of the sentence as it is read (cleaned), which the rows carry.
   const { quotedStretches, codecQuotes } = await import("./adapters/text/quote-frames.js"), { speechFrames, heldAt } = await import("./adapters/text/speech-frames.js"), { cleanText } = await import("./organs/read-atoms.js"), { sayingVerbs, sayingVerbsLack } = await import("./organs/givers.js");
   // with no paragraphs given every sentence is taken to end one: nothing is carried, since a mark that never closes would then run on for pages (measured: 212 sentences of a reference list)
-  const C = S.map((s) => cleanText(s).text), said = sayingVerbs(), whose = new Map(), ends = paragraphEnds ? new Set(paragraphEnds) : new Set(S.map((_, i) => i));
-  for (const stem of by.keys()) { const Q = codecQuotes(stem, C.join("\n")); if (!Q.table) { gaps.push({ gap: "no_quote_table", language: stem, detail: "the codec carries no quotation marks and the text shows no convention: no row is marked quoted" }); continue; } whose.set(stem, quotedStretches(C, Q.table, { paragraphEnds: ends }).stretches); }
+  const said = sayingVerbs(), ends = paragraphEnds ? new Set(paragraphEnds) : null, cleaned = new Map(), clean = (j) => { let c = cleaned.get(j); if (c === undefined) { c = cleanText(S[j]).text; cleaned.set(j, c); if (cleaned.size > most) cleaned.delete(cleaned.keys().next().value); } return c; }, noTable = new Set();
   if (!paragraphEnds) gaps.push({ gap: "no_paragraphs", detail: "the caller did not say which sentences end a paragraph (paragraphEnds): a quotation is not carried past its own sentence, so no row is marked quoted \"before\"" });
   if (!said) { const lack = sayingVerbsLack(); gaps.push({ gap: "no_saying_verbs", why: lack.why, detail: lack.detail + ": no row is marked reported" }); }
-  const marked = (rows, i, stem) => { const spans = whose.get(stem)?.[i]?.spans ?? [], frames = said ? speechFrames(rows, (l) => said.has(l), { quotes: spans.map((q) => ({ open: q.a - 1, close: q.b, depth: 0 })) }) : []; if (!spans.length && !frames.length) return rows;
+  const spansAt = (i, stem) => { const lo = Math.max(0, i - context.reach), hi = Math.min(S.length, i + context.reach + 1), near = []; for (let j = lo; j < hi; j++) near.push(clean(j)); const Q = codecQuotes(stem, near.join("\n"));
+    if (!Q.table) { if (!noTable.has(stem)) { noTable.add(stem); gaps.push({ gap: "no_quote_table", language: stem, detail: "the codec carries no quotation marks and the text shows no convention: no row is marked quoted" }); } return []; }
+    let from = i; if (ends) while (from > lo && !ends.has(from - 1)) from--;   // the start of the sentence's paragraph, no further back than the reach
+    return quotedStretches(near.slice(from - lo, i - lo + 1), Q.table, { paragraphEnds: new Set() }).stretches[i - from].spans; };
+  const marked = (rows, i, stem) => { const spans = spansAt(i, stem), frames = said ? speechFrames(rows, (l) => said.has(l), { quotes: spans.map((q) => ({ open: q.a - 1, close: q.b, depth: 0 })) }) : []; if (!spans.length && !frames.length) return rows;
     return rows.map((r) => { const q = spans.find((x) => r.start >= x.a && r.end <= x.b); if (q) return { ...r, quoted: q.from }; if (r.upos === "PUNCT") return r; const h = frames.length ? heldAt(frames, r.start) : null; return h ? { ...r, reported: h.unknown ? "unknown" : h.mode } : r; }); };
-  return { verdicts, gaps, rowsOf: (i) => { const v = verdicts[i], b = v && reads(v) ? by.get(v.language) : null; if (!b) return null; const rows = b.p.rowsOf(S[i], { sorts: b.sorts }); return Array.isArray(rows) ? marked(rows, i, v.language) : rows; } };
+  // this read's dictionary organs: one for each language of the vouch table, or nothing is read
+  const organs = () => { const lex = {}; for (const s of stems) { lex[s] = session.lexiconFor(s); if (!lex[s]) refuse(s, `no_hyperlexicon_for_language: no hyperlexicon is filed for ${s}`); } return lex; };
+  // a stretch of sentences asked for at once: its words for the language decision, and, for each language that has a codec here, what the weighing of its words' sorts will ask (askForSorts)
+  const askStretch = async (stretch, lex) => { const forms = formsToAsk(stretch); for (const s of stems) { await asking(s, lex[s], () => lex[s].want(forms)); const p = await load(s); if (usable(p)) await asking(s, lex[s], () => askForSorts(p.grammar.model, stretch.map((x) => p.formsOf(x)), { stem: s, lexicon: lex[s] })); } for (const f of forms) session.asked.add(f); };
+  // a caller going through a book in order: the dictionary is asked for the stretch ahead at once, not sentence by sentence. It only saves asks: the answers, and so the rows, are the same.
+  let last = -1, aheadTo = 0; const AHEAD = 256, ahead = async (i, lex) => { if (i <= last || last < 0) { last = Math.max(last, i); return; } last = i; if (i + context.reach < aheadTo) return; const from = Math.max(aheadTo, i - context.reach); aheadTo = Math.min(S.length, i + context.reach + 1 + AHEAD); await askStretch(S.slice(from, aheadTo), lex); };
+  // ONCE THE DICTIONARY HAS BEEN ASKED (nothing in these three asks it): the sentence's passage; the passage's language; and the sentence's rows where a codec here reads that language
+  const passageOf = (i) => { const [a, b] = passageAround(S, i, context.minWords, context.reach); return { a, b, W: S.slice(a, b) }; };
+  const verdictOf = (i, P, lex) => ({ ...languageOfPassage(P.W, { lex, T }), span: [P.a - i, P.b - 1 - i] });
+  const rowsFor = (i, P, stem, l) => { const p = codecOf(stem); if (!p) return null; const model = p.grammar.model, tagOf = (f) => { let t = tags.get(f); if (!t) { t = tagAlone(model, f); tags.set(f, t); } return t; };
+    const sorts = sortsNow(model, P.W.map((s) => formsOf(p, stem, s)), { stem, lexicon: l, tagOf });
+    if (typeof sorts !== "function") throw refused(`read refused: the words of ${stem} could not be weighed with the dictionary (${sorts?.gap}: ${sorts?.detail}). Nothing is read without it.`);
+    const rows = p.rowsOf(S[i], { sorts }); return Array.isArray(rows) ? marked(rows, i, stem) : rows; };
+  async function read(i) {
+    if (!Number.isInteger(i) || i < 0 || i >= S.length) return null;
+    if (session.asked.size > SESSION_MOST) { session.renew(); aheadTo = 0; }
+    const lex = organs(); await ahead(i, lex);
+    const P = passageOf(i), forms = formsToAsk(P.W); for (const s of stems) await asking(s, lex[s], () => lex[s].want(forms)); for (const f of forms) session.asked.add(f);
+    const verdict = verdictOf(i, P, lex); if (verdict.outcome !== "read") return { verdict, rows: null };
+    const stem = verdict.language, p = await load(stem); if (usable(p)) await asking(stem, lex[stem], () => askForSorts(p.grammar.model, P.W.map((s) => formsOf(p, stem, s)), { stem, lexicon: lex[stem] }));
+    return { verdict, rows: rowsFor(i, P, stem, lex[stem]) };
+  }
+  // every sentence asked for at once (a text short enough to hold); the organs that answered are kept, so a later renewal of the session takes nothing from what is read here
+  let all = null; const told = new Map(), askAll = async () => { const lex = organs(); for (let a = 0; a < S.length; a += AHEAD) await askStretch(S.slice(a, a + AHEAD), lex); for (const s of stems) await load(s); all = lex; };
+  const inside = (i) => all && Number.isInteger(i) && i >= 0 && i < S.length, verdictNow = (i) => { if (!inside(i)) return null; let v = told.get(i); if (!v) { const P = passageOf(i); v = { P, verdict: verdictOf(i, P, all) }; told.set(i, v); } return v; };
+  const rowsNow = (i) => { const v = verdictNow(i); return v && v.verdict.outcome === "read" ? rowsFor(i, v.P, v.verdict.language, all[v.verdict.language]) : null; };
+  return { context, gaps, read, askAll, verdictNow, rowsNow };
 }
+export async function openSentences(sentences, opts = {}) { const D = await sentencesDoor(sentences, opts); return { context: D.context, gaps: D.gaps, read: D.read }; }
+export async function readSentences(sentences, opts = {}) { const D = await sentencesDoor(sentences, opts); await D.askAll(); const rows = new Map(); let verdicts = null;
+  return { get verdicts() { return (verdicts ??= sentences.map((_, i) => D.verdictNow(i).verdict)); }, gaps: D.gaps, context: D.context, rowsOf: (i) => { if (!D.verdictNow(i)) return null; if (!rows.has(i)) rows.set(i, D.rowsNow(i)); return rows.get(i) ?? null; } }; }
 
 /** THE MASTER PIPELINE under Node: read-core.mjs::readDocument asking the hyperlexicon through its door (lexicon: "hyperlexicon", the
  *  default), or a caller's own lexicon organ, or false to read without one. `rows: true` adds the universal parse (entry.parse). */
