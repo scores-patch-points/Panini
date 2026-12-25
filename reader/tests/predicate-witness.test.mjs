@@ -40,3 +40,11 @@ test("\"that\" pointing back is marked as pointing back, and \"that\" opening a 
   const got = { Dem: 0, Rel: 0 }; for (const [s, w, k] of lines("pointing-that.tsv")) { const r = real.rowsOf(s).find((x) => x.form === w); got[k] += r?.upos === "PRON" && r.feats.includes(`PronType=${k}`); }
   assert.ok(got.Dem >= 19, `pointing back ${got.Dem} of 20`); assert.ok(got.Rel >= 8, `relative ${got.Rel} of 10`);
 });
+
+// ROUND 5 (2026-12-24): the second reading's bar had taken the calling-to away ("Come hither, boy.": `obl`), because a calling-to is rare beside an object. A relation is now barred under a verb only when
+// few of its OWN uses are under verbs (a noun's `compound`), not when it is rare there.
+test("a calling-to under a command is kept, and a noun run on before its verb is still its subject", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const at = (s, w) => real.rowsOf(s).find((x) => x.form === w);
+  assert.equal(at("Come hither, boy.", "boy").deprel, "vocative"); assert.equal(at("Sir, I thank you.", "Sir").deprel, "vocative"); assert.match(at("Heat causes expansion.", "Heat").deprel, /^nsubj/);
+  const h = real.grammar.model.predicate.hangs.NOUN; assert.ok(h.vocative[0] * 20 >= h.vocative[1]); assert.ok(h.compound[0] * 20 < h.compound[1]);
+});
