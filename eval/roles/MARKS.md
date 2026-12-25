@@ -28,3 +28,13 @@ The reader gives every row one relation from a closed set (`reader/adapters/text
 | a subject beside any passive-marked child is done-to | Spanish dev subjects beside such a child that is not an auxiliary or a subject: done-to share up, whole interval above zero. Plain subjects called done-to elsewhere: not up | reader's own rows; trees' rows beside |
 | duplicates removed | nothing imports what is removed | tests |
 | every change | the repo's tests fail only what main fails, under the published and the local priors; the same bytes twice; a language with no table reads the same labels | |
+
+## Added 2026-12-25, before its code: the passive that the parse does not mark
+
+Found on the board (dev text of 24 treebanks, the reader's own rows): of 1,817 subjects the trees mark passive, 670 are labelled the doer. In 644 of them the reader's parse wrote a plain subject and no passive-marked child, so the voice rule never saw a passive. In 316 the reader's own head carried `Voice=Pass`.
+
+The repair is not a rule on that feature (deponents and middles carry it too). It is a table a language: from the reader's own parse of the treebank's fitting sentences, how often a plain subject is one the trees mark passive, given what the reader sees on its head (the head's lemma, its auxiliaries, copula and expletive by lemma, its verb form and voice), backed off from the fullest mark to the language's rate. The subject is done-to where passive is the likelier, and the share rides on the row. A language whose trees mark no passive subject gets no table and reads as before.
+
+| change | mark | decided on |
+|---|---|---|
+| a subject is done-to where the language's passive table says so | held-out test files of the codecs' treebanks, once, every subject of a verb in a seeded sample of sentences (the natural rate): "the subject's slot agrees with the trees' voice" (trees passive: done-to; trees plain: doer), this change minus before it, pooled: whole 95% interval above zero. No language with its whole interval below zero. The gain above the 97.5th centile of 200 deals of the tables' counts among keys of the same shape. Tests as main, both priors | reader's own rows |
