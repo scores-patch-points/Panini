@@ -1,1 +1,9 @@
 file	outcome	where
+priors/ud-tokenizer-afr.json.gz	same bytes unpacked	scripts/relearn.mjs afr, run twice, 2026-12-25
+priors/ud-parser-afr-afrikaans-afribooms.json.gz	differs: today's trainer reads 44 more kinds of mark than the published parser was learned with. The tagger of the release taggers-relearned-2026-12-25 is the same but for the scrub	the same
+priors/ud-grammar-afr.json.gz	differs: the trainer files more (pairs, context, constructions), 31 of 4,992 forms differ	the same
+priors/ud-summary-afr.json	differs with the two above	the same
+tables/ud-featctx-afr.json.gz	differs: 751 more words counted (every one met one way only), all else the same	the same
+tables/word-sorts.json	Afrikaans alone: prior and sorts the same, weights differ (they rest on the codec). No other language tried	the same
+tables/passive-subject-afr.json.gz	not made: under the new codec no subject the trees mark passive was left unmarked by the parse	the same
+tables/whom.json	its 22 weights alone: the same to within 0.0004, by a plain fit from rows kept on the maker's machine. The lessons and leans not tried	REGISTER.md, 2026-12-25

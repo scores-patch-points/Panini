@@ -63,6 +63,7 @@ UD_TREEBANKS=... node scripts/release-featctx.mjs <out dir>
 - `bank/WORD-LISTS.tsv`: the word list (UniMorph) of each codec that used one, pinned at its head on 2026-12-25. Which version the published codec used is not stated anywhere.
 - `bank/LEDGER.tsv`: one row for every learned file an install reads: builder, source, licence, seed, the outside neural model that had a hand (`bank/NEURAL-HANDS.tsv`), and whether it was learned again (`bank/RELEARNED.tsv`). Made by `scripts/ledger.mjs`; a test fails when a table here has no row.
 - Order: codec; then its tagger again without the word list, where the release did so; then `ud-featctx` and `ud-lemmaform`; then `passive-subject` and `word-sorts`, which read with the codec and the dictionary. A changed codec makes every later table stale.
+- What the command makes is not scrubbed. A treebank holds e-mail and web addresses, and a codec learned from it holds them too: the published codecs had them taken out afterwards, so do not publish its output as it stands.
 
 ## The UD bank (planned home)
 `bank/` holds the manifests of the Universal Dependencies treebanks the build machine keeps (`INVENTORY.tsv`: language, treebank, sentences, tokens, licence; `PROVENANCE*.tsv`: where each came from). The treebanks themselves (2.8 GB; about 37 are non-commercial) are NOT committed: they are fetched from the UD releases into `$UD_TREEBANKS`, and only those whose licence allows derived data feed a published table.
