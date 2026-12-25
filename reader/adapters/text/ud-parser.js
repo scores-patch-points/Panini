@@ -10,7 +10,7 @@
 //   4. PREDICTED tags in training (k-fold jackknife): the parser trains on the tags it will be given at use.
 // The tagger and lemma lexicon are english-parser.js's own (its tagger features carry no language-specific rule).
 // Declared, not measured: the exploration probability 0.9 after the first iteration and the 4 jackknife folds (Goldberg & Nivre's values).
-import { applyPlace, misread } from "./feature-place.js";
+import { applyPlace, misread, placeKey } from "./feature-place.js";
 import { Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
 
 export const UD_PARSER_SCHEMA = "UDParser@1";
@@ -131,6 +131,10 @@ function valid(st, M) {
   // stands only inside this second reading, which is made only when the first one failed.
   if (st.rootAt && st.hangs && buf) { const r = st.rootAt, side = st.i === r && canL ? "<" : s0 === r ? ">" : null, c = side ? st.hangs[st.T[side === "<" ? s0 : st.i]] : null; if (c) { const from = side === "<" ? M.L0 : M.R0, base = (k) => M.names[from + k].slice(2).split(":")[0], ok = (k) => { const x = c[base(k)]; return !!x && x[0] * 20 >= x[1]; }; let left = 0; for (let k = 0; k < M.nl; k++) if (v[from + k] && ok(k)) left++; if (left) for (let k = 0; k < M.nl; k++) if (!ok(k)) v[from + k] = false; } }
   if (st.rootAt) { const r = st.rootAt; for (let k = 0; k < M.nl; k++) { if (s0 === r) v[M.L0 + k] = false; if (buf && st.i === r && s0 > 0) v[M.R0 + k] = false; if (buf && st.i !== r && s0 === 0) v[M.R0 + k] = false; } if (buf && st.i === r && s0 > 0 && !v[1] && !canL) v[0] = true; else if (buf && st.i === r && s0 > 0) v[0] = false; if (buf && st.i !== r && s0 === 0) v[0] = true; }
+  // the second reading of a copula left with no subject (copulaAlone below): the copula hangs on the word tried as the root and on no other
+  if (st.rootAt && st.copOnly && buf) for (let k = 0; k < M.nl; k++) { if (st.i !== st.rootAt && M.names[M.L0 + k].split(":")[1] === "cop") v[M.L0 + k] = false; if (s0 !== st.rootAt && M.names[M.R0 + k].split(":")[1] === "cop") v[M.R0 + k] = false; }
+  // and what hangs left of that word takes a relation the trees give a word of its sort at least a two-hundredth as often as that sort's commonest ("noon" is no determiner of "time"; "either" may be a subject). A bar, as the lone verb's, inside this second reading only. TYPED: the two-hundredth is declared, not measured (a twentieth barred a determiner as subject).
+  if (st.rootAt && st.copOnly && st.sortRels && buf && st.i === st.rootAt && canL) { const c = st.sortRels[st.T[s0]]; if (c) { let most = 0; for (const x of Object.values(c)) if (x[1] > most) most = x[1]; for (let k = 0; k < M.nl; k++) { const x = c[M.names[M.L0 + k].slice(2).split(":")[0]]; if (!(x && x[1] * 200 >= most)) v[M.L0 + k] = false; } } }
   return v;
 }
 function apply(st, a, M) {
@@ -166,7 +170,7 @@ const clone = (st) => ({ alt: st.alt ? new Map(st.alt) : undefined, rootAt: st.r
 // conjunction is not a rival but the same subject said with another ("the Scarecrow AND THE WOODMAN began"): it joins the first as `conj`.
 // Blocking the second as it was read was tried and refused: the first attached won, which in a verb-final language is often the object (Persian
 // subject F1 74.3 → 69.7). KHORA_ONE_SUBJECT=0 reads as before, for comparison.
-const ONE_SUBJECT = process.env.KHORA_ONE_SUBJECT !== "0", LONE_VERB = process.env.KHORA_LONE_VERB !== "0";
+const ONE_SUBJECT = process.env.KHORA_ONE_SUBJECT !== "0", LONE_VERB = process.env.KHORA_LONE_VERB !== "0", COP_SUBJECT = process.env.KHORA_COP_SUBJECT !== "0";
 const SUBJECT = new Set(["nsubj", "nsubj:pass", "csubj", "csubj:pass"]);   // ":outer" is the one subject UD lets stand beside another
 function noteAlt(st, a, M, s, v) {
   if (!ONE_SUBJECT || a < M.L0 || !SUBJECT.has(M.names[a].slice(2))) return;
@@ -393,7 +397,21 @@ function loneVerb(st, T, F, hangs = null) {
   for (let k = 1; k < st.n; k++) if (st.head[k] === root && (st.label[k] === "cop" || st.label[k] === "aux")) return 0;
   return v;
 }
-function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 0, hangs = null) {
+// A PREDICATE WITH ITS COPULA HAS A SUBJECT (2026-12-24). "Is noon a time of day?" had "noon" the root with the copula and nothing said of anything: the parser, reading left to right, hung the copula on the
+// first noun it met and the real predicate under that noun. The trees count how often a root with a copula has a subject, by whether the copula is the sentence's first word and by the closing mark
+// (tables/short-sayings.json, copSubject: a question that opens with its copula, 9 in 10 and more; "Was great." is another count and is left alone). Where the count is nine in ten (of twenty) and the parse
+// has none, each word hanging right of that root is tried as the root (the same forced second reading as the lone verb's, with no bar on relations); a reading whose root has both the copula and a subject
+// stands, the one the parser's own sums like best if several do. UD's names only; no word is named.
+export const copKey = (first, close) => `${first ? "first" : "later"}|${close}`;
+function copulaAlone(st, T, W, C) {
+  if (!C) return null; let root = 0; for (let k = 1; k < st.n; k++) if (st.head[k] === 0) root = k; if (!root) return null;
+  let cop = 0, subj = false; for (let k = 1; k < st.n; k++) if (st.head[k] === root) { const b = (st.label[k] ?? "").split(":")[0]; if (b === "cop") cop = cop || k; if (b === "nsubj" || b === "csubj" || b === "expl") subj = true; }
+  if (!cop || subj) return null; let first = 1; while (first < st.n && T[first] === "PUNCT") first++;
+  const c = C[copKey(cop === first, T[st.n - 1] === "PUNCT" ? W[st.n - 1] : "")]; if (!c || c[0] + c[1] < 20 || c[1] * 10 < (c[0] + c[1]) * 9) return null;
+  const out = []; for (let k = root + 1; k < st.n; k++) if (st.head[k] === root && T[k] !== "PUNCT") out.push(k); return out.length ? { root, cands: out } : null;
+}
+const hasCopAndSubject = (st, r) => { let cop = false, subj = false; for (let k = 1; k < st.n; k++) if (st.head[k] === r) { const b = (st.label[k] ?? "").split(":")[0]; if (b === "cop") cop = true; if (b === "nsubj" || b === "csubj" || b === "expl") subj = true; } return cop && subj; };
+function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 0, hangs = null, copSubject = null, copOnly = false) {
   let st;
   if (beam > 1) {
     const s0 = newState(W.length, T); if (rootAt) { s0.rootAt = rootAt; s0.hangs = hangs; s0.T = T; }
@@ -401,7 +419,7 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 
     while (items.some((x) => x.st.i < x.st.n) && guard++ < 4 * W.length + 10) items = beamStep(items, parser, M, W, T, F, beam, Cl, Lm);
     st = items[0].st;
   } else {
-    st = newState(W.length, T); if (rootAt) { st.rootAt = rootAt; st.hangs = hangs; st.T = T; }
+    st = newState(W.length, T); if (rootAt) { st.rootAt = rootAt; st.hangs = hangs; st.T = T; st.copOnly = !!copOnly; st.sortRels = copOnly || null; }
     let guard = 0;
     const ix = parser.fx ?? null, hits = [];
     // KHORA_PARSER_SINK=1 keeps the string-valued sink (features() itself) for comparison; otherwise the integer features
@@ -410,13 +428,14 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 
     while (st.i < st.n && guard++ < 4 * st.n + 10) {
       const v = valid(st, M);
       if (!v.some(Boolean)) break;
-      if (X) { hits.length = 0; featuresFast(ix, TP, st, X, emit); const a = bestOf(ix, hits, v); noteAlt(st, a, M, ix.scoreBuf, v); apply(st, a, M); }
+      if (X) { hits.length = 0; featuresFast(ix, TP, st, X, emit); const a = bestOf(ix, hits, v); noteAlt(st, a, M, ix.scoreBuf, v); st.sum = (st.sum ?? 0) + ix.scoreBuf[a]; apply(st, a, M); }
       else if (ix) { hits.length = 0; features(st, W, T, F, Cl, Lm, sink); const a = bestOf(ix, hits, v); noteAlt(st, a, M, ix.scoreBuf, v); apply(st, a, M); }
       else { const f = features(st, W, T, F, Cl, Lm), a = parser.best(f, v); noteAlt(st, a, M, parser.scores(f), v); apply(st, a, M); }
     }
   }
   st = finish(st); oneSubject(st);
   if (!rootAt && LONE_VERB) { const v = loneVerb(st, T, F, hangs); if (v) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, v, hangs); if (again.head[v] === 0) { again.rerooted = v; return again; } } }
+  if (!rootAt && COP_SUBJECT && beam <= 1) { const c = copulaAlone(st, T, W, copSubject); if (c) { let best = null; for (const k of c.cands) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, k, null, null, hangs ?? true); if (again.head[k] === 0 && hasCopAndSubject(again, k) && (!best || (again.sum ?? 0) > (best.sum ?? 0))) { again.rerooted = k; again.copula = c.root; best = again; } } if (best) return best; } }
   return st;
 }
 // a word left without a head hangs on the root's dependent (or becomes the root if there is none): a tree, never a forest
@@ -747,10 +766,14 @@ export function tagSaid(model, forms, lean = null) {
 // A BASE FORM IS READ AS ONE (2026-12-24). A verb the trees never met takes its features from its ending, and a base form can end like an inflected one: "sing" was a present participle, so "Some birds sing
 // at night." was not a statement. Where the dictionary holds the word as a verb's own entry and not as a form of another verb (`base`: the indexes, from word-sorts.js), it takes the features the trees give
 // a verb that is its own lemma in the same place (its relation and what hangs from it; tables/predicate-witness.json, baseAt), five times at least.
-function baseForm(T, rows, base) {
-  if (!T?.baseAt || !base?.size) return rows;
-  const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r.deprel.split(":")[0]);
-  return rows.map((r, i) => { if (!base.has(i) || r.upos !== "VERB") return r; const at = T.baseAt[baseKey(r.deprel, kids.get(r.id) ?? [])] ?? T.baseAt["*"], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r; const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0]; return top === r.feats ? r : { ...r, feats: top, base: true }; });
+// The same holds for a verb the trees DID meet as its own lemma, in a place they never met it in ("Greet the guests.": "greet" met once, as an infinitive, so the command was an infinitive; "Sleep well." was
+// a plain present): its own few sightings say nothing of a place they were not in, and every base form may stand wherever a base form does. Where the place table (feature-place.js) holds the form in this
+// very place, that stands.
+function baseForm(T, rows, base, fp = null) {
+  if (!T?.baseAt) return rows;
+  const kids = new Map(), all = new Map(); for (const r of rows) { (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r.deprel.split(":")[0]); (all.get(r.head) ?? all.set(r.head, []).get(r.head)).push(r.deprel); }
+  const own = (r) => { const w = String(r.form).toLowerCase(); return !!fp?.form && String(r.lemma ?? "").toLowerCase() === w && fp.form[`${w}|VERB|${placeKey(r.deprel, all.get(r.id) ?? [])}`] == null; };
+  return rows.map((r, i) => { if (r.upos !== "VERB" || !(base?.has(i) || own(r))) return r; const at = T.baseAt[baseKey(r.deprel, kids.get(r.id) ?? [])] ?? T.baseAt["*"], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r; const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0]; return top === r.feats ? r : { ...r, feats: top, base: true }; });
 }
 export const baseKey = (rel, kidRels) => `${String(rel).split(":")[0]}~${[...new Set(kidRels.filter((k) => ["aux", "cop", "nsubj", "csubj", "expl", "mark"].includes(k)))].sort().join(",")}`;
 // A POINTING WORD IS READ BY ITS PLACE (2026-12-24). The parser's lexicon keeps ONE reading of a form in a sort, the commonest: every pronoun "that" was the relative one, so "How could that be tested?" had no
@@ -834,6 +857,49 @@ function helperForm(T, rows) {
     return { ...r, feats: Object.keys(have).sort().map((k) => `${k}=${have[k]}`).join("|") || "_", helped: near.id };
   });
 }
+// A JOINED BASE VERB HAS THE FORM OF THE ONE IT IS JOINED TO (2026-12-24). "Sit down and retire." had "retire" an infinitive under a command: a base form joined to another verb, with no subject, helper or
+// marker of its own, was read by its own place, which says nothing. In the trees such a verb has the mood, form and tense of the verb it is joined to 615 times in 671 (tables/short-sayings.json, joined);
+// where the head's reading gives one answer nine times in ten (of twenty), the joined verb takes it. A base form: the row's lemma is the form itself.
+const JOINED = ["Mood", "Tense", "VerbForm"];
+export const joinedKey = (feats) => pwPick(feats, JOINED);
+export const joinsBare = (r, kidRels) => r.upos === "VERB" && baseRel(r.deprel) === "conj" && String(r.lemma ?? "").toLowerCase() === String(r.form).toLowerCase() && !kidRels.some((k) => ["aux", "cop", "nsubj", "csubj", "expl", "mark"].includes(baseRel(k)));
+function joinedForm(T, rows) {
+  if (!T?.joined) return rows; const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r.deprel);
+  return rows.map((r) => { const up = r.head ? rows[r.head - 1] : null; if (!up || up.upos !== "VERB" || !joinsBare(r, kids.get(r.id) ?? [])) return r;
+    const at = T.joined[joinedKey(up.feats)], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 20) return r; const [top, c] = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a)); if (c / n < 0.9 || top === joinedKey(r.feats)) return r;
+    const have = featMap(r.feats); for (const k of JOINED) delete have[k]; Object.assign(have, featMap(top)); return { ...r, feats: featStr(have), joined: up.id }; });
+}
+// A FINITE VERB TAKES ITS SUBJECT'S NUMBER AND PERSON (2026-12-24). A verb's number and person came from the lexicon's one reading of its form, or from nothing: "I know" had neither, "they came" was singular,
+// and a participle or an infinitive kept whatever its form once had as a finite verb. On the treebank's held-out part that was three in four of all wrong verb features (584 and 603 of 815). The subject is on
+// the tree: the verb's own, or its head's for a helper or copula, or the one above for a joined verb, or the noun a relative pronoun stands for. tables/short-sayings.json (scripts/build-short-sayings.mjs)
+// counts, from the trees, the number and person a finite verb has by that subject's sort, number and person (a joined subject apart), for the verb's own form where the trees met it five times and by its
+// tense otherwise; and how often a verb of each form and mood carries a number or person at all (an infinitive, a participle and a command do not). The commonest stands, and the row says whose it took
+// (`agrees`). UD's names only; no word is named. A verb whose subject the tree does not show is left as it was read.
+const AGREE = ["Number", "Person"], featMap = (f) => (f && f !== "_" ? Object.fromEntries(String(f).split("|").map((x) => x.split("="))) : {}), featStr = (o) => Object.keys(o).sort().map((k) => `${k}=${o[k]}`).join("|") || "_";
+/** the word a predicate's number and person answer to: { id, rel? } or null. rows[k].id === k + 1; kids: Map head id -> rows */
+export function agreesWith(rows, v, kids, depth = 0) {
+  if (!v || depth > 4) return null; const b = baseRel(v.deprel), K = kids.get(v.id) ?? [], up = v.head ? rows[v.head - 1] : null;
+  if ((b === "aux" || b === "cop") && up) return agreesWith(rows, up, kids, depth + 1);   // a helper or copula answers to the subject of what it helps
+  const own = K.find(isSubj);
+  if (own) { if (!featIs(own, "PronType=Rel")) return { id: own.id }; let x = v; for (let i = 0; i < 4 && x; i++) { if (baseRel(x.deprel) === "acl") return x.head ? { id: x.head, rel: true } : null; if (baseRel(x.deprel) !== "conj") break; x = rows[x.head - 1]; } return { id: own.id }; }
+  if (b === "conj" && up) return agreesWith(rows, up, kids, depth + 1);
+  return null;
+}
+/** the key a subject is counted under: its sort, number and person, "&" when another is joined to it */
+export const agreeKey = (rows, s, kids) => `${s.upos}:${pwPick(s.feats, AGREE)}${(kids.get(s.id) ?? []).some((k) => baseRel(k.deprel) === "conj") ? "&" : ""}`;
+export const staleKey = (feats) => pwPick(feats, ["Mood", "VerbForm"]);
+function subjectAgreement(T, rows) {
+  if (!T?.agree) return rows; const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r);
+  return rows.map((r) => {
+    if (r.upos !== "VERB" && r.upos !== "AUX") return r; const have = featMap(r.feats);
+    // a form and mood the trees give no number or person (fewer than one in ten) carries none
+    const st = T.stale?.[staleKey(r.feats)]; if (st && st[1] >= 20 && st[0] * 10 < st[1]) { if (!AGREE.some((k) => k in have)) return r; for (const k of AGREE) delete have[k]; return { ...r, feats: featStr(have) }; }
+    if (have.VerbForm !== "Fin") return r; const w = agreesWith(rows, r, kids); if (!w) return r; const s = rows[w.id - 1], sk = agreeKey(rows, s, kids);
+    const sum = (c) => (c ? Object.values(c).reduce((x, y) => x + y, 0) : 0), own = T.agree[`${String(r.form).toLowerCase()}|${r.upos}~${sk}`], wide = T.agree[`${r.upos}:${have.Tense ?? "_"}~${sk}`], at = sum(own) >= 5 ? own : sum(wide) >= 5 ? wide : null; if (!at) return r;
+    const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0], want = featMap(top); if (AGREE.every((k) => have[k] === want[k])) return r;
+    for (const k of AGREE) delete have[k]; Object.assign(have, want); return { ...r, feats: featStr(have), agrees: w.id };
+  });
+}
 export function tagWithPredicate(model, forms) {
   const base = tagWithMargins(model.tagger, forms, model.lex, model.clusters);
   if (!model.tagger.classes.includes("VERB") || base.tags.some((t) => t === "VERB" || t === "AUX")) return { tags: base.tags, repaired: null };
@@ -893,11 +959,11 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
   const F = ["_", ...tags.map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)];
   const Lm = ["ROOT", ...tags.map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))];
-  const st = parseWith(model.parser, model.M, W, T, F, model.beam, C, Lm, 0, model.predicate?.hangs ?? null);
+  const st = parseWith(model.parser, model.M, W, T, F, model.beam, C, Lm, 0, model.predicate?.hangs ?? null, model.short?.copSubject ?? null);
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return understoodSubjects(model.understood, helperMoods(model.helperMood, placedReading(model.predicate, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base)))));
+  if (!wrong.length || corrected) return understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base, model.featPlace)))))));
   return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 
