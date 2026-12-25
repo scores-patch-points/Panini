@@ -743,6 +743,15 @@ export function tagSaid(model, forms, lean = null) {
   const both = (i, classes) => { const p = lean1?.(i, classes) ?? null; if (i !== w.at) return p; return classes.map((c, k) => (p?.[k] ?? 0) + (c === "VERB" ? w.push : 0)); };
   const second = tagWithMargins(model.tagger, forms, model.lex, model.clusters, null, both); second.predicate = w; return second;
 }
+// A BASE FORM IS READ AS ONE (2026-12-24). A verb the trees never met takes its features from its ending, and a base form can end like an inflected one: "sing" was a present participle, so "Some birds sing
+// at night." was not a statement. Where the dictionary holds the word as a verb's own entry and not as a form of another verb (`base`: the indexes, from word-sorts.js), it takes the features the trees give
+// a verb that is its own lemma in the same place (its relation and what hangs from it; tables/predicate-witness.json, baseAt), five times at least.
+function baseForm(T, rows, base) {
+  if (!T?.baseAt || !base?.size) return rows;
+  const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r.deprel.split(":")[0]);
+  return rows.map((r, i) => { if (!base.has(i) || r.upos !== "VERB") return r; const at = T.baseAt[baseKey(r.deprel, kids.get(r.id) ?? [])] ?? T.baseAt["*"], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r; const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0]; return top === r.feats ? r : { ...r, feats: top, base: true }; });
+}
+export const baseKey = (rel, kidRels) => `${String(rel).split(":")[0]}~${[...new Set(kidRels.filter((k) => ["aux", "cop", "nsubj", "csubj", "expl", "mark"].includes(k)))].sort().join(",")}`;
 // A POINTING WORD IS READ BY ITS PLACE (2026-12-24). The parser's lexicon keeps ONE reading of a form in a sort, the commonest: every pronoun "that" was the relative one, so "How could that be tested?" had no
 // word pointing back, and nothing downstream could look for what it pointed at. For a pronoun or determiner the trees read in more than one way, they also show where each reading stands: by the word's own
 // relation and its head's ("that" as subject of the root: pointing back; as subject of a clause hung on a noun: relative). The reading met there nine times in ten (of five at least) is taken; where the place does not settle it ("what" as the root's subject asks in a question and does not in "what I need is rest"), and elsewhere, the lexicon's stays.
@@ -822,7 +831,7 @@ export function analyseMixed(models, forms, shares) {
   return forms.map((form, k) => { const { lemma, feats } = rowLemma(models[lead[k]], form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
 }
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
-export function analyse(model, forms, givenTags = null, corrected = false, ownLemma = givenTags?.ownLemma ?? null) {   // ownLemma: which words the dictionary holds as their own lemma (word-sorts.js hands it on the tags)
+export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
   let tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
   // a sentence the tagger left with no predicate is read once more with what the trees count about predicates leaning on it (tagSaid above); tags handed in were weighed by their giver already
   if (!givenTags && mayBeSaidOtherwise(model, forms, tags)) tags = tagSaid(model, forms).tags;
@@ -834,8 +843,8 @@ export function analyse(model, forms, givenTags = null, corrected = false, ownLe
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return placedReading(model.predicate, helperForm(model.predicate, applyPlace(model.featPlace, first, ownLemma)));
-  return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, ownLemma);
+  if (!wrong.length || corrected) return placedReading(model.predicate, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base)));
+  return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 
 // ── files (node only): models and lexicons ship gzipped under priors/ (janus repo), named in priors/manifest.json ─────────────────────

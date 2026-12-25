@@ -102,7 +102,10 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
   function rowsOf(text, { mix = null, sorts = null } = {}) {   // sorts: this text's own weighing of each word's sort (word-sorts.js), forms -> tags
     if (mix) { const rows = rowsOfMixed(text, mix); if (rows) return rows; }
     const tk = tokenizeWith(tokenizer, text); if (!tk.length) return [];
-    const forms = tk.map((t) => t.form); const tags = sorts?.(forms) ?? null, rows = analyse(model, forms, tags); return placed(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tk);
+    const forms = tk.map((t) => t.form); const tags = sorts?.(forms) ?? null;
+    // a word the dictionary enters as a form of another, where its place takes that reading (word-sorts.js), is parsed as that other word; its row keeps what was written and says what it was read as
+    let rows = analyse(model, tags?.forms ?? forms, tags, false, tags?.base ?? null); if (tags?.readAs?.size) rows = rows.map((r, i) => (tags.readAs.has(i) ? { ...r, form: forms[i], formOf: tags.readAs.get(i), readAs: tags.forms[i], ...(`${tags.forms[i].toLowerCase()}|${r.upos}` in model.lexicon.form ? {} : { lemma: tags.forms[i] }) } : r));   // the word it is a form of is the lemma, unless the trees know that word as a form itself ("wuz" of "was", of "be")
+    return placed(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tk);
   }
   /** up to k readings of one sentence, best first: the parser's beam over the same tags (k = 1 is rowsOf) */
   function rowsOfK(text, k = 1) {
