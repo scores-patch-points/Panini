@@ -3,6 +3,7 @@
 // (tables/word-sorts.json, scripts/build-word-sorts.mjs); a language the table lacks is read by the tagger alone, and that is a gap.
 import { readFileSync } from "node:fs";
 import { tagWithMargins, tagSaid } from "./ud-parser.js";
+import { lemmaAndFeats } from "./english-parser.js";
 
 let table; export const sortTable = () => (table ??= JSON.parse(readFileSync(new URL("../../../tables/word-sorts.json", import.meta.url), "utf8")));
 const low = (w) => String(w).toLowerCase(), isWord = (w) => /\p{L}/u.test(w);   // regex-ok: whether a token has a letter at all, not language
@@ -59,12 +60,16 @@ export async function sortsReader(model, sentences, { stem, lexicon, T = sortTab
   const base = baseVerb(lexicon), met = sortsInTrees(model), own = ownSorts(lexicon, T, CL), verbal = (u) => u === "VERB" || u === "AUX", best = (sums, sorts) => Math.max(-Infinity, ...sorts.map((u) => sums[CL.indexOf(u)] ?? -Infinity));
   const push = (T.weights[1] ?? 0) / T.weights[0], scale = model.predicate?.scale ?? 1;
   return (forms) => {
-    let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [];
+    let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [], lemmaOnly = new Map();
     // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such). If the dictionary enters it as a form of another
     // word in that very sort, that stands; else the sums at the word choose between its own sorts and the others'. On a tie the word is itself.
     forms.forEach((w, i) => { if (!isWord(w)) return; const all = others(w); if (!all.length) return; const mine = met.get(low(w)), o = own(i === 0 ? low(w) : w); if (!o) return; const O = [...o, ...(mine ?? [])], g = first.tags[i], sums = first.sums[i];
       let cands, top;
-      if (!O.includes(g)) { cands = all.filter((x) => x.sorts.includes(g)); if (!cands.length) { top = best(sums, O); cands = all.filter((x) => best(sums, x.sorts) > top); if (cands.length) { const m = Math.max(...cands.map((x) => best(sums, x.sorts))); cands = cands.filter((x) => best(sums, x.sorts) === m); } } }
+      // the place has already given a sort the dictionary knows the word in as another's form: the tags stand and only the lemma is the dictionary's, unless the reader's own rule already reaches it
+      // ("conducts" of "conduct": nothing to do). Where the reader's rule did take an ending off but reached another lemma ("asses", "provoking"), the word is parsed as written, for its ending says its
+      // number or time, and only the lemma is corrected. Where the rule saw no ending at all ("hath", "wuz", "dat"), the word is read as the other word.
+      if (!O.includes(g)) { const here = all.filter((x) => x.sorts.includes(g)); if (here.length) { const mineLemma = low(lemmaAndFeats(model.lexicon, w, g).lemma ?? ""); if (!here.some((x) => x.of === mineLemma)) { if (here.length === 1 && mineLemma !== low(w)) lemmaOnly.set(i, here[0].of); else { as.set(i, here[0]); if (here.length > 1) ties.push([i, here]); } } return; }
+        cands = []; if (!cands.length) { top = best(sums, O); cands = all.filter((x) => best(sums, x.sorts) > top); if (cands.length) { const m = Math.max(...cands.map((x) => best(sums, x.sorts))); cands = cands.filter((x) => best(sums, x.sorts) === m); } } }
       else if (noPredicate && !verbal(g)) { const v = all.map((x) => ({ of: x.of, sorts: x.all.filter(verbal) })).filter((x) => x.sorts.length); if (v.length) trials.push([i, v]); return; }
       if (!cands?.length) return; as.set(i, cands[0]); if (cands.length > 1) ties.push([i, cands]); });
     const read = () => { now = forms.map((w, i) => as.get(i)?.of ?? w); return weighedTags(model, now, W(now), T.weights, (i) => (as.has(i) ? CL.map((u) => (as.get(i).sorts.includes(u) ? push : 0)) : null)); };
@@ -73,7 +78,7 @@ export async function sortsReader(model, sentences, { stem, lexicon, T = sortTab
       for (const [i, cands] of ties) { let bestAt = sureness(first, scale), keep = cands[0]; for (const x of cands.slice(1)) { as.set(i, x); const r = read(), v = sureness(r, scale); if (v > bestAt) { bestAt = v; keep = x; } } as.set(i, keep); first = read(); }
       // no predicate, and a word given a sort it is known in may be a verb's form ("Thou art my friend."): it is read so, and kept only if the whole sentence is the surer for it ("The art of war." is not)
       for (const [i, cands] of trials) { let bestAt = sureness(first, scale), keep = null; for (const x of cands) { as.set(i, x); const r = read(), v = sureness(r, scale); if (v > bestAt && r.tags.some(verbal)) { bestAt = v; keep = x; } } if (keep) as.set(i, keep); else as.delete(i); first = as.size ? read() : weighedTags(model, (now = forms), W(forms), T.weights); } }
-    const tags = first.tags, at = unmetAt(now, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; if (as.size) { out.readAs = new Map([...as].map(([i, x]) => [i, x.of])); out.forms = now; }
+    const tags = first.tags, at = unmetAt(now, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; if (as.size) { out.readAs = new Map([...as].map(([i, x]) => [i, x.of])); out.forms = now; } if (lemmaOnly.size) out.lemmaOf = lemmaOnly;
     out.base = new Set(forms.flatMap((w, i) => (tags[i] === "VERB" && !as.has(i) && !(`${low(w)}|VERB` in model.lexicon.form) && base(w) ? [i] : [])));
     out.ownLemma = new Set(forms.flatMap((w, i) => (!as.has(i) && ownLemma(w, out[i]) ? [i] : [])));   // main's own-lemma reading (feature-place.js) beside the base form above; a word read as another word is not its own lemma
     return out;
