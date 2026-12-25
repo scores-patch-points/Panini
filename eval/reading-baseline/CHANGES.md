@@ -198,3 +198,6 @@ files changed since the last record: reader/adapters/text/word-sorts.js, tables/
 
 ## 2026-12-25: round 3, second part: the word is swapped only where the reader's own rule saw no ending; else only the lemma is the dictionary's
 files changed since the last record: reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-ud.js
+
+## 2026-12-25: round 3, third part: only a word the trees know vouches for the sort given; a form whose other word the trees never met gives its lemma only
+files changed since the last record: reader/adapters/text/word-sorts.js
