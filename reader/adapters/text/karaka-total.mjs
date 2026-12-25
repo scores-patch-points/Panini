@@ -294,7 +294,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
 
   const doerSaid = (r) => !passiveAny(r.head) && childrenOf(r.head).some((c) => c.id !== r.id && (c.deprel === "nsubj" || c.deprel === "csubj"));
 
-  const doerUnderstood = (r) => (passiveAny(r.head) ? 0 : byId.get(r.head)?.understood?.subject?.find((c) => c.id !== r.id && c.share !== undefined)?.share ?? 0);
+  // only under a verb, and never for a genitive: a noun's or adjective's understood subject is what it is said OF, not a doer, and a genitive on an action word is its doer said ("his settlement", "my not rising")
+  const doerUnderstood = (r) => (passiveAny(r.head) || byId.get(r.head)?.upos !== "VERB" || baseOf(r.deprel) === "nmod" ? 0 : byId.get(r.head)?.understood?.subject?.find((c) => c.id !== r.id && c.share !== undefined)?.share ?? 0);
 
   const decide = (r) => {
     const d = String(r.deprel ?? "");
