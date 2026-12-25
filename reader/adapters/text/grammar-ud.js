@@ -105,6 +105,8 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     const forms = tk.map((t) => t.form); const tags = sorts?.(forms) ?? null;
     // a word the dictionary enters as a form of another, where its place takes that reading (word-sorts.js), is parsed as that other word; its row keeps what was written and says what it was read as
     let rows = analyse(model, tags?.forms ?? forms, tags, false, tags?.base ?? null); if (tags?.readAs?.size) rows = rows.map((r, i) => (tags.readAs.has(i) ? { ...r, form: forms[i], formOf: tags.readAs.get(i), readAs: tags.forms[i], ...(`${tags.forms[i].toLowerCase()}|${r.upos}` in model.lexicon.form ? {} : { lemma: tags.forms[i] }) } : r));   // the word it is a form of is the lemma, unless the trees know that word as a form itself ("wuz" of "was", of "be")
+    // where the place had already given the sort, the word was parsed as written and only its lemma is the dictionary's; if the trees know the other word as a form itself ("wuz" of "was", of "be"), its lemma and marks are taken
+    if (tags?.lemmaOf?.size) rows = rows.map((r, i) => { const of = tags.lemmaOf.get(i); if (!of) return r; const known = model.lexicon.form[`${of.toLowerCase()}|${r.upos}`]?.split("\t"); return known && known[0] !== of ? { ...r, lemma: known[0], feats: known[1] || r.feats, formOf: of } : { ...r, lemma: of, formOf: of }; });
     return placed(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tk);
   }
   /** up to k readings of one sentence, best first: the parser's beam over the same tags (k = 1 is rowsOf) */
