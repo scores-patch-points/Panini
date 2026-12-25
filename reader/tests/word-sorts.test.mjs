@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
-import { witnessesOf, weighedTags, sortsFrom, sortsReader, casings, ownLemmas, CELLS } from "../adapters/text/word-sorts.js"; import * as mod from "../adapters/text/word-sorts.js"; import { cellOf } from "../kernel/cube.js";
+import { witnessesOf, weighedTags, sortsFrom, sortsReader, casings, ownLemmas, entryFor, sortTable, CELLS } from "../adapters/text/word-sorts.js"; import * as mod from "../adapters/text/word-sorts.js"; import { cellOf } from "../kernel/cube.js";
 // a tagger that knows no word: every word leans a little to PRON, as the real one did for a name it had never met
 const CL = ["NOUN", "PRON", "PROPN"], tagger = { classes: CL, n: 3, scores: () => [0, 10, 0] }, model = { tagger, lex: null, clusters: null, lexicon: { form: { "that|PRON": "", "that|SCONJ": "", "dog|NOUN": "" } } };
 const T = { prior: { NOUN: .5, PRON: .1, PROPN: .4 }, sorts: { name: { NOUN: .02, PRON: .001, PROPN: .979 }, pron: { NOUN: .01, PRON: .98, PROPN: .01 } }, weights: [.13, .4, .1, 0, 0, -.4, 0] };
@@ -12,11 +12,24 @@ test("a sentence is never its own witness; the rest of the text is", () => {
   const alone = witnessesOf(seen, [["bram"]], { T: t, sortsOf: () => null }), both = witnessesOf(seen, [["bram"], ["bram", "ran"]], { T: t, sortsOf: () => null });
   assert.ok(alone(["bram"])[0][2].every((v) => v === 0)); assert.ok(both(["bram"])[0][2][2] > both(["bram"])[0][2][1]);
 });
-test("the dictionary is asked for every casing; a language with no table, or no dictionary, is a typed gap", async () => {
+test("the dictionary is asked for every casing; no table at all, or no dictionary, is a typed gap", async () => {
   assert.deepEqual(casings("Bram"), ["bram", "Bram"]); assert.deepEqual(sortsFrom({ get: (w) => (w === "Bram" ? [{ pos: ["name"] }] : null) })("bram"), ["name"]);
-  assert.equal((await sortsReader(model, [["x"]], { stem: "zzz", lexicon: {} })).gap, "no_word_sorts"); assert.equal((await sortsReader(model, [["x"]], { stem: "zzz", lexicon: null, T })).gap, "word_sorts_no_dictionary");
+  assert.equal((await sortsReader(model, [["x"]], { stem: "zzz", lexicon: {}, T: null })).gap, "no_word_sorts"); assert.equal((await sortsReader(model, [["x"]], { stem: "zzz", lexicon: null, T })).gap, "word_sorts_no_dictionary");
 });
 test("the table holds only trees whose licence allows release", () => { const t = JSON.parse(readFileSync(new URL("../../tables/word-sorts.json", import.meta.url), "utf8")); for (const [l, x] of Object.entries(t.languages)) { assert.match(x.licence, /^CC BY(-SA)? \d/, l); assert.ok(!["hun", "heb", "ita"].includes(l)); } });
+// THE SHARED ENTRY (2026-12-25): a language with no entry of its own is weighed with the one pooled from every joined language; a language with its own keeps it.
+test("a language with no entry of its own is weighed with the shared one, and one with its own keeps it", async () => {
+  const t = sortTable(), book = { bram: [{ kind: "lemma", pos: ["name"] }] }, lexicon = { get: (w) => book[w] ?? null, want: async () => {} };
+  assert.equal(entryFor("zzz"), t.shared); for (const l of Object.keys(t.languages)) assert.equal(entryFor(l), t.languages[l], l);
+  const read = await sortsReader(model, [["bram"]], { stem: "zzz", lexicon }); assert.equal(typeof read, "function"); assert.deepEqual([...read(["bram"])], ["PROPN"]); assert.deepEqual([...read(["blib"])], ["PRON"]);   // the dictionary's name beats the tagger's lean; a word it lacks stays the tagger's
+});
+test("the shared entry is the joined languages pooled, nothing else: every one of them, permitted licences only, its recipe and sources written in it", () => {
+  const t = sortTable(), S = t.shared, names = Object.keys(t.languages).sort(), E = names.map((k) => t.languages[k]), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, median = (a) => { const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+  assert.deepEqual(S.languages, names); assert.match(S.from, /build-word-sorts\.mjs --join/); assert.deepEqual(S.licence.split("; "), [...new Set(E.map((e) => e.licence))].sort()); for (const l of S.licence.split("; ")) assert.match(l, /^CC BY(-SA)? \d/);   // regex-ok: licence tags and a script's name
+  assert.deepEqual(Object.keys(S.sorts), [...new Set(E.flatMap((e) => Object.keys(e.sorts)))].sort());
+  for (const c of Object.keys(S.prior)) { assert.equal(S.prior[c], +mean(E.map((e) => e.prior[c] ?? 0)).toFixed(5), c); for (const s of Object.keys(S.sorts)) { const H = E.filter((e) => e.sorts[s]); assert.equal(S.sorts[s][c], +mean(H.map((e) => e.sorts[s][c] ?? 0)).toFixed(5), `${s} ${c}`); } }
+  assert.deepEqual(S.weights, [1, ...[1, 2].map((j) => +median(E.map((e) => e.weights[j] / e.weights[0])).toFixed(4)), 0, 0, +median(E.map((e) => e.weights[5] / e.weights[0])).toFixed(4), 0]);
+});
 test("every function stands in the cube", () => { assert.deepEqual(Object.keys(CELLS).sort(), Object.keys(mod).filter((k) => typeof mod[k] === "function").sort()); for (const at of Object.values(CELLS)) assert.equal(cellOf(...at.split("·")).gap, undefined, at); });
 test("a word is its own lemma when the dictionary enters it as a lemma of the sort it is read as, and as no inflected form of that sort", () => {
   const TT = { sorts: { verb: { VERB: .97, NOUN: .02 }, noun: { NOUN: .87, VERB: .01 } } }, book = { sing: [{ kind: "lemma", pos: ["verb", "noun"] }], passing: [{ kind: "lemma", pos: ["noun"] }, { kind: "form-of", pos: ["verb"] }], saw: [{ kind: "lemma", pos: ["noun", "verb"] }, { kind: "form-of", pos: ["verb"] }] };
