@@ -1268,6 +1268,60 @@
   "bytes": 6740
  },
  {
+  "table": "ud-pieces-cmn",
+  "file": "ud-pieces-cmn.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "fdc83e7b6c561d0aa19a5cba79b0669198c680aa92f26850a32c0f6473acdf73",
+  "bytes": 123889
+ },
+ {
+  "table": "ud-pieces-mlt",
+  "file": "ud-pieces-mlt.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "bfd2fdb6ef4f2eeded144d231dde27e3a489cdc79f2b31e3f9aa6f3c900322c1",
+  "bytes": 25267
+ },
+ {
+  "table": "ud-pieces-tha",
+  "file": "ud-pieces-tha.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "2046d918a03b7345f811a9d604acf5ca087ee6808d39d3b8557f34486bce0c12",
+  "bytes": 38903
+ },
+ {
+  "table": "ud-pieces-vie",
+  "file": "ud-pieces-vie.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "1fcb07e4b201b31e75761c025f5cc3a33a7f6cf254b36a7588884456a0b492ba",
+  "bytes": 17133
+ },
+ {
+  "table": "ud-pieces-wuu",
+  "file": "ud-pieces-wuu.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "43b659404110b5509b68c559f191339c848746d4a84f074add32718cf83adc3d",
+  "bytes": 7499
+ },
+ {
+  "table": "ud-pieces-yrk",
+  "file": "ud-pieces-yrk.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "35bb81d540e30f8f241408c5056909346d19b9dd1e9d20e1f3073058417c8feb",
+  "bytes": 3186
+ },
+ {
   "table": "understood-subject",
   "file": "understood-subject.json",
   "status": "in-repo",

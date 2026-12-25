@@ -7,7 +7,12 @@
 //   no spaces      a run of characters from a script the treebank writes without spaces (Han, Hiragana, Katakana, Thai …) is cut by a
 //                  character segmenter trained on the treebank's own word boundaries
 // Output keeps byte spans into the text: { form, start, end }; the parts of a contraction share the contraction's span.
+// WHOLE PIECES (2026-12-25): where a pieces table is held for the cutter's prior (tables/ud-pieces-<code>.json.gz, scripts/build-cut-pieces.mjs), the cut above is only the first
+// proposal: cutWhole (ud-tokenizer.js) then picks the best cut of the text into whole pieces, by the pieces the fitting trees counted. With no table the cut above stands, unchanged.
 import { Perceptron, seeded } from "./english-parser.js";
+import { cutWhole, loadPieces, UD_PIECES_SCHEMA } from "./ud-tokenizer.js";
+import { featctxDirs, IS_NODE } from "../../the-fold/prior-source.mjs";
+const nodeFs = IS_NODE ? (await import("node:fs")).default : null, nodePath = IS_NODE ? (await import("node:path")).default : null, nodeZlib = IS_NODE ? (await import("node:zlib")).default : null;
 
 export const UD_TOKENIZER_SCHEMA = "UDTokenizer@1";
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
@@ -99,8 +104,10 @@ function suffixClitics(sents) {
 }
 
 /** loadTokenizer(json) → a tokenizer tokenizeWith() takes */
-export function loadTokenizer(json) {
-  return { mwt: new Map(Object.entries(json.mwt ?? {})), abbrev: new Set(json.abbrev ?? []), elided: new Set((json.words ?? []).map((w) => w.replace(/’/g, "'"))), punctRuns: [...(json.punctRuns ?? [])].sort((a, b) => b.length - a.length),
+export function loadTokenizer(json, { pieces } = {}) {
+  // the pieces table that goes with this prior: handed in (null = none), else the one in the table homes that records this prior's own fitting file
+  const table = pieces === undefined ? piecesTableFor(json) : pieces;
+  return { pieces: table ? loadPieces(table) : null, mwt: new Map(Object.entries(json.mwt ?? {})), abbrev: new Set(json.abbrev ?? []), elided: new Set((json.words ?? []).map((w) => w.replace(/’/g, "'"))), punctRuns: [...(json.punctRuns ?? [])].sort((a, b) => b.length - a.length),
     clitics: [...(json.hyphenClitics ?? [])].sort((a, b) => b.length - a.length), splitHyphens: !!json.splitHyphens, suffixes: [...(json.suffixClitics ?? [])].sort((a, b) => b.length - a.length), seg: json.segmenter ? Perceptron.fromJSON(json.segmenter) : null };
 }
 
@@ -118,7 +125,19 @@ function cutSuffixes(tok, word) {
 }
 
 /** cut a run of unspaced characters into words with the segmenter */
-function segmentRun(seg, run) { const cs = [...run], out = []; let cur = ""; cs.forEach((c, k) => { if (k > 0 && seg.best(segFeats(cs, k)) === 1) { out.push(cur); cur = ""; } cur += c; }); if (cur) out.push(cur); return out; }
+function segmentRun(seg, run, at = 0, margins = null) { const cs = [...run], out = []; let cur = "", o = at; cs.forEach((c, k) => { if (k > 0) { const f = segFeats(cs, k); if (margins) { const s = seg.scores(f); margins.set(o, s[1] - s[0]); } if (seg.best(f) === 1) { out.push(cur); cur = ""; } } cur += c; o += c.length; }); if (cur) out.push(cur); return out; }
+
+// THE PIECES TABLES, found once: every ud-pieces-*.json.gz in the table homes (the one door's list, prior-source.mjs) and in their nc/ folders (tables counted from non-commercial trees are kept apart
+// there and say so in their header), each kept by the sha256 of the fitting file its cutter's prior was learned from. A prior that records no fitting file has no table; a table for another fitting
+// file is not this prior's. Nothing is looked up by a language's name.
+let piecesHeld = null;
+function piecesTableFor(json) {
+  const key = json?.source?.sha256; if (!key || !IS_NODE) return null;
+  if (!piecesHeld) { piecesHeld = new Map();
+    for (const home of featctxDirs()) for (const dir of [home, nodePath.join(home, "nc")]) { let names = []; try { names = nodeFs.readdirSync(dir).filter((f) => f.startsWith("ud-pieces-") && f.endsWith(".json.gz")).sort(); } catch { continue; }
+      for (const f of names) { try { const t = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(nodePath.join(dir, f)))), k = t?.cutter?.sha256; if (t?.schema === UD_PIECES_SCHEMA && k && !piecesHeld.has(k)) piecesHeld.set(k, t); } catch { /* an unreadable table is no table */ } } } }
+  return piecesHeld.get(key) ?? null;
+}
 
 /** tokenizeWith(tok, text) → [{ form, start, end }] the treebank's syntactic words */
 // A LONG DASH IS NEVER INSIDE A WORD: "it?--why", "I--well", "Woodhouse—indeed" are two words and a dash, in any language. A single hyphen is the
@@ -131,6 +150,15 @@ const cutDashes = (chunk) => {
   return out;
 };
 export function tokenizeWith(tok, text) {
+  if (!tok.pieces) return presentCut(tok, text);
+  const raw = String(text ?? ""), margins = tok.seg && tok.pieces.scale ? new Map() : null, base = presentCut(tok, raw, margins);
+  return cutWhole(raw, base, tok.pieces, { margins, open: (form, start, end) => { const parts = tok.mwt.get(lc(form)) ?? tok.pieces.opens.get(lc(form)); return parts ? opened(parts, form).map((x) => ({ form: x, start, end })) : null; } });
+}
+/** the present character table's margin for a word boundary at each place it judges: Map(offset -> margin). For the builder of the pieces table (how large its margins run). */
+export function charMargins(tok, text) { const margins = new Map(); if (tok.seg) presentCut(tok, String(text ?? ""), margins); return margins; }
+// a multiword token's parts, the first written as the token was (kept from the cut below, which did this in place)
+const opened = (parts, p) => parts.map((x, k) => (k === 0 && /^\p{Lu}/u.test(p) ? x[0].toUpperCase() + x.slice(1) : x));
+function presentCut(tok, text, margins = null) {
   const raw = String(text ?? ""), out = [];
   const push = (form, start, end) => out.push({ form, start, end });
   for (const m of raw.matchAll(/\S+/g)) for (const [piece, off] of cutDashes(m[0])) {
@@ -160,13 +188,13 @@ export function tokenizeWith(tok, text) {
       if (tok.seg && UNSPACED.test(p)) {
         // split the chunk into unspaced runs and the rest (digits, Latin, punctuation inside it)
         for (const r of p.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}ー々〆]+|\d+(?:[.,]\d+)*|[\p{L}\p{M}]+|[^\s]/gu) ?? [p]) {
-          const ws = UNSPACED.test(r) ? segmentRun(tok.seg, r) : [r];
+          const ws = UNSPACED.test(r) ? segmentRun(tok.seg, r, at, margins) : [r];
           for (const w of ws) { push(w, at, at + w.length); at += w.length; }
         }
         continue;
       }
       const parts = tok.mwt.get(lc(p));
-      if (parts) { parts.forEach((x, k) => push(k === 0 && /^\p{Lu}/u.test(p) ? x[0].toUpperCase() + x.slice(1) : x, at, at + p.length)); at += p.length; }
+      if (parts) { opened(parts, p).forEach((x) => push(x, at, at + p.length)); at += p.length; }
       else { push(p, at, at + p.length); at += p.length; }
     }
     for (const p of trail) { push(p, at, at + p.length); at += p.length; }

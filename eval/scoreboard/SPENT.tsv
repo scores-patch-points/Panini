@@ -6,3 +6,4 @@ sorts	confirm-A
 cut	confirm-A
 markless-tables	confirm-A
 markless-codecs	confirm-A
+cut.fold-0	fold-0
