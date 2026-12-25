@@ -5,9 +5,10 @@
 //   node eval/roles/score.mjs voice --stem <s> --out <dir> [--main <dir>] [--per <n>]       passive subjects, agent phrases and plain subjects of the codec's treebank dev file
 //   node eval/roles/score.mjs alternation --stem <s> --out <dir> [--main <dir>]              one verb and one filler in two constructions the trees tell apart
 //   node eval/roles/score.mjs wh    --stem <s> --out <dir> [--main <dir>]                    asking adverbs against the language's question-word table
+//   node eval/roles/score.mjs subjects --stem <s> --out <dir> [--main <dir>] [--part dev|test] [--deals <n>]   every subject of a verb, at the natural rate, against the trees' voice
 // --main names another checkout whose labeller is run on the same rows (the rows are always this checkout's reader's), so a change is read beside what it changes.
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
-import { ROOT, NINE, SEED, baseOf, isPass, attr, rng, shuffle, readConllu, kidsOf, treePassive, goldOf, align, labeller, readerFor, codecs, treebankFile, interval, pc, RUNGS, cutTable, dealTable, alternationVerdict } from "./lib.mjs";
+import { ROOT, NINE, SEED, baseOf, isPass, attr, rng, shuffle, readConllu, kidsOf, treePassive, goldOf, align, labeller, readerFor, codecs, treebankFile, interval, pc, RUNGS, cutTable, dealTable, dealVoice, alternationVerdict } from "./lib.mjs";
 const [cmds, ...rest] = process.argv.slice(2), opt = {}; let cmd = cmds; for (let i = 0; i < rest.length; i += 2) opt[rest[i].slice(2)] = rest[i + 1];
 const stem = opt.stem, out = opt.out; if (!cmd || !stem || !out) { console.error("usage: see the head of this file"); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
@@ -148,6 +149,25 @@ CHECKS.wh = () => {
     row("question words", "reader", name, "table holds the word: decided by the question-word step", interval(items.filter((x) => x.slot), (x) => (x.via[name] === "wh-gloss" ? 1 : 0)));
   }
   write("wh", items);
+};
+// EVERY SUBJECT OF A VERB in a seeded sample of sentences (the natural rate): does its slot agree with the trees' voice (trees passive: done-to; trees plain: doer)?
+//   --part dev|test (test only in a frozen, once-only run)  --sentences <n>  --deals <n> (the language's passive table dealt among keys of the same shape)
+CHECKS.subjects = () => {
+  const part = opt.part ?? "dev", c = codecs()[stem], f = c ? treebankFile(c.treebank, part) : null; opt.split = part;
+  if (!f) { fs.writeFileSync(path.join(out, `subjects-${stem}.gap`), `no ${part} file of the codec's treebank on this machine\n`); return; }
+  const S = shuffle(readConllu(fs.readFileSync(f, "utf8")).filter((s) => s.text && s.rows.length <= 60), rng(`${SEED}:subjects:${stem}`)).slice(0, +(opt.sentences ?? 400)), items = [], kept = [];
+  S.forEach((s, si) => { const byId = new Map(s.rows.map((r) => [r.id, r])), units = s.rows.filter((g) => { const b = baseOf(g.deprel); return (b === "nsubj" || b === "csubj") && !String(g.deprel).endsWith(":outer") && byId.get(g.head)?.upos === "VERB"; }); if (!units.length) return;
+    const rr = read(s.text), al = align(s, rr), lab = labelsOf(rr); kept.push({ si, rr, al, units });
+    for (const g of units) { const hit = al.get(g.id), it = { sent: si, id: g.id, form: g.form, pass: isPass(g.deprel), got: {}, via: hit ? lab.here.get(hit.id).karakaVia : null, text: s.text.slice(0, 140) }; for (const [name, m] of Object.entries(lab)) it.got[name] = hit ? m.get(hit.id).panini : "(not found)"; items.push(it); } });
+  const right = (name) => (x) => ((x.pass ? x.got[name] === "karman" : x.got[name] === "kartṛ") ? 1 : 0);
+  for (const name of main ? ["here", "main"] : ["here"]) { row("subjects", "reader", name, "the subject's slot agrees with the trees' voice", interval(items, right(name))); row("subjects", "reader", name, "trees passive: done-to", interval(items.filter((x) => x.pass), right(name))); row("subjects", "reader", name, "trees plain: doer", interval(items.filter((x) => !x.pass), right(name))); }
+  if (main) row("subjects-difference", "reader", "here minus main", "the subject's slot agrees with the trees' voice", interval(items, (x) => right("here")(x) - right("main")(x)));
+  const tf = path.join(process.env.FOLD_FEATCTX_DIR ?? path.join(ROOT, "tables"), `passive-subject-${stem}.json.gz`);
+  if (opt.deals && main && fs.existsSync(tf)) { const T = loadJson(tf), gains = [], b0 = items.filter((x) => right("main")(x)).length, mine = items.filter((x) => right("here")(x)).length;
+    for (let i = 0; i < +opt.deals; i++) { const dealt = { table: dealVoice(T.table, `${SEED}:deal:${i}`) }; let n = 0; for (const k of kept) { const m = new Map(here(k.rr, stem, undefined, dealt).map((r) => [r.id, r.panini])); for (const g of k.units) { const hit = k.al.get(g.id); if (hit && (isPass(g.deprel) ? m.get(hit.id) === "karman" : m.get(hit.id) === "kartṛ")) n++; } } gains.push(n - b0); }
+    fs.writeFileSync(path.join(out, `subjects-${stem}.deals.json`), JSON.stringify({ stem, gain: mine - b0, deals: gains })); gains.sort((p, q) => p - q);
+    board.push([stem, "subjects-dealt-control", part, "reader", "here minus main", `gain ${mine - b0} of ${items.length}; ${gains.length} deals: median ${gains[Math.floor(gains.length / 2)]}, 97.5th centile ${gains[Math.ceil(0.975 * gains.length) - 1]}, largest ${gains.at(-1)}`, "", "", "", "", ""].join("\t")); }
+  write(`subjects-${part}`, items);
 };
 // several checks may be asked in one run ("voice,alternation,wh"): one codec loaded once
 for (const c of String(cmds).split(",")) { if (!CHECKS[c]) { console.error(`no such check: ${c}`); process.exit(2); } cmd = c; board = []; CHECKS[c](); if (board.length) console.log(board.join("\n")); }
