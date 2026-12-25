@@ -1024,6 +1024,24 @@
   "bytes": 271517
  },
  {
+  "table": "roles-cat",
+  "file": "roles-cat.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "e1a9c4677f37532450a660921990799553fcf2c671e8dded8d9eb31017c4e166",
+  "bytes": 257338
+ },
+ {
+  "table": "roles-spa",
+  "file": "roles-spa.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "1e0624c1fec59e0205e31d826c58c232721576243c71802f94bb102752f69de3",
+  "bytes": 364028
+ },
+ {
   "table": "saying-verbs-eng",
   "file": "saying-verbs-eng.json",
   "status": "in-repo",
