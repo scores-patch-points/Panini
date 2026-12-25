@@ -1,0 +1,84 @@
+code	treebank	commit	how
+abk	UD_Abkhaz-AbNC	43efe129c9e200baa202e9ffa4f6c94ab36a7098	an earlier or later one
+afr	UD_Afrikaans-AfriBooms	ba0bd4355f06fb81303700824195f658ea46fec9	the commit the bank was filled from
+aii	UD_Assyrian-AS	a91c75a374f02985e7a12d4c22cefeefaa4c0d30	the commit the bank was filled from
+arb	UD_Arabic-PADT	53a6ea943f54376bd45f6116fb03ab6c405cc70b	an earlier or later one
+bam	UD_Bambara-CRB	28526de4a846b0dd31cee5151a938202453a734e	an earlier or later one
+bel	UD_Belarusian-HSE	2642d2309040fb39ada5f608fc4e08bde55ae8ba	the commit the bank was filled from
+ben	UD_Bengali-BRU	73f8e046a61f74ed0accb9edb9a95ca36cc6392c	the commit the bank was filled from
+bho	UD_Bhojpuri-BHTB	52add2697b812d87ed73bf7ba9e17f00221ea19c	an earlier or later one
+bre	UD_Breton-KEB	a0974279a6bfb6a3e64245b9da1fea2c5ca67e53	an earlier or later one
+bul	UD_Bulgarian-BTB	6c3b72132e6cddc0d33480270e2ea233827e7796	the commit the bank was filled from
+cat	UD_Catalan-AnCora	81d4fdf4b1677b3c9347b9c210ec8f4f208412e9	an earlier or later one
+ceb	UD_Cebuano-GJA	a9f6e0b69f0bb304d5ca81ccedda992ec6119bd0	an earlier or later one
+ces	UD_Czech-CAC	414d8497523be1df3b23d153755c16d1fd15855f	an earlier or later one
+cmn	UD_Chinese-GSDBoth	not found	0 commits looked at
+dan	UD_Danish-DDT	067ee464cac4ea3828703c5a0ea8b93d0167497d	an earlier or later one
+deu	not stated	not found	the codec names no fitting file
+eng	UD_English-EWT	b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c	an earlier or later one
+epo	UD_Esperanto-Prago	d67c7a698bc1b6a18e411c9a901e0c684dd1b783	an earlier or later one
+est	UD_Estonian-EDT	e80caab8cb4e7e921b6f10264f8a1a6e193e26e1	the commit the bank was filled from
+eus	UD_Basque-BDT	f65fe816a4cc4acaf761430557ab5971c8230aae	the commit the bank was filled from
+fao	UD_Faroese-FarPaHC	97eec332b421bb5927d05e5ba8019aff354579de	an earlier or later one
+fin	UD_Finnish-TDT	32b508c0600056003d998ac18b7b463005c79ff9	the commit the bank was filled from
+fra	not stated	not found	the codec names no fitting file
+gle	UD_Irish-IDT	c30cbaa9a14885cf9f70b61a112260b3be7bf2cc	the commit the bank was filled from
+glg	UD_Galician-CTG	91d3bc6e26e938873f597401f2c43a7913acc3b2	the commit the bank was filled from
+glv	UD_Manx-Cadhan	2fe289df77e927b7287749a5d418e549fe92e3cb	the commit the bank was filled from
+gsw	UD_Alemannic-DIVITAL	479b734dfc2859da2f088cf5c944b58822f35ebc	an earlier or later one
+gug	UD_Guarani-OldTuDeT	8a8ea7ec9ad34e1f8aa8f6e7324396ec14b5ae75	an earlier or later one
+guj	UD_Gujarati-GujTB	5bfe84a32d671e6963529dc73226268ac8fd5fb4	the commit the bank was filled from
+hat	UD_Haitian_Creole-Adolphe	1ed0590f370cab20840225960de4fd96209d5cd7	an earlier or later one
+hau	UD_Hausa-SouthernAutogramm	272a73bfa1e610872d961bfffb9e1b02b610b799	an earlier or later one
+heb	UD_Hebrew-HTB	9c6125f816a5f94e9db7f7e700197b1362e300d0	the commit the bank was filled from
+hin	UD_Hindi-HDTB	a18f6decfaeaf02c09ebc15cc754b070360cd797	the commit the bank was filled from
+hrv	UD_Croatian-SET	092656de5c69c7832b70e777fff5bde73acf1156	the commit the bank was filled from
+hun	UD_Hungarian-Szeged	575f2aebbe4b566c428b0afae5d152dc4daa0e0e	the commit the bank was filled from
+hye	UD_Armenian-ArmTDP	a9715acf24ed8d75aaea31f12fe0465d6e6679dd	the commit the bank was filled from
+ind	UD_Indonesian-GSD	d4c39891f904775a541d55943fb7769f460109b9	the commit the bank was filled from
+isl	UD_Icelandic-IcePaHC	3e153192f15235cf9a74c8c1f7b74f963860f75e	an earlier or later one
+ita	UD_Italian-ISDT	155bd688b87b02a0df4dfc36908546a3cf274688	the commit the bank was filled from
+jav	UD_Javanese-CSUI	5b849c195155a68b6ac6b21b3c7b3272b4137bfe	the commit the bank was filled from
+jpn	not stated	not found	the codec names no fitting file
+kaz	UD_Kazakh-KTB	f9637aba6a49f2322cf33d4e678bab64e6e72ab8	the commit the bank was filled from
+kir	UD_Kyrgyz-KTMU	465b8e67db106f0def6ccb355d4e11d08ad58875	the commit the bank was filled from
+koi	UD_Komi_Permyak-UH	51b5a878b123d85b37067216a37cbc5cc736f06d	the commit the bank was filled from
+krl	UD_Karelian-KKPP	2c5f0f10f63420b118b3c01f8964b0d973b28d4d	the commit the bank was filled from
+lat	UD_Latin-ITTB	16cc97fce6969cdec628544c57194938281fbcdf	the commit the bank was filled from
+lav	UD_Latvian-LVTB	a97918f7f3069b8e843fef845558d8dddb0b8089	an earlier or later one
+lit	UD_Lithuanian-ALKSNIS	499d808fd2d89d71337223872e3ecc5974b86406	an earlier or later one
+ltz	UD_Luxembourgish-LuxBank	ea3e82f1155380cd9ada4726eb78b5f3d194840b	the commit the bank was filled from
+mal	UD_Malayalam-UFAL	9cd7c678cf11061fec7220b289a1006d077c6f81	an earlier or later one
+mar	UD_Marathi-CMUPAN	f877b2b7cbcb1b6898234b7d1c1cd08cb66f2f22	the commit the bank was filled from
+mkd	UD_Macedonian-MTB	6c94c92e6e98134582f8deff7b38c8b1bb641393	an earlier or later one
+mlt	UD_Maltese-MUDT	718f8ada303919ebc1efa577cdce116952efe019	the commit the bank was filled from
+nds	UD_Low_Saxon-LSDC	0e5bb73b23488798e399dbc4cd45b1014a06c69b	the commit the bank was filled from
+nep	UD_Nepali-BK	af3080a7b48dbb1bf9640b809b8e670c8055d21c	the commit the bank was filled from
+pan	UD_Punjabi-CS	55c4b7ec4ca96903872be805af4040409c658d30	an earlier or later one
+pbu	UD_Pashto-Sikaram	42b2c48daab2688927b84e3c7d8903f154fcc8b1	an earlier or later one
+pcm	UD_Naija-NSC	f4461ffb0bf1ebdcd4bc20de24e2a0326440cede	an earlier or later one
+pes	UD_Persian-PerDT	8185f1275fafb40bfc398ae8e1b991c5b42f94bd	an earlier or later one
+pol	UD_Polish-PDB	d5c68e37e7c927028907b5a8b7bbc6e77a0f393c	the commit the bank was filled from
+quc	UD_Kiche-IU	f6aaf52bb44bb134e9ee494ea71ac9df25f927da	an earlier or later one
+ron	UD_Romanian-Nonstandard	50dc2af587ec5ee5ef1132b9ca14cff5d0c24011	an earlier or later one
+rus	UD_Russian-GSD	43355e690e39af85794995408a8c02059151bb19	an earlier or later one
+sin	UD_Sinhala-STB	967aa67ed352e42261b2ca29880c9113cdcd72ef	an earlier or later one
+slk	UD_Slovak-SNK	757c74c7c78ef427dde3a11553e22280e257c09a	the commit the bank was filled from
+sms	UD_Skolt_Sami-Giellagas	985c790e9a280a9412b8fb90dfb5fa0ad105f581	the commit the bank was filled from
+spa	not stated	not found	the codec names no fitting file
+swe	UD_Swedish-Talbanken	168401d1ad8756815419ffa5f65022440426564d	an earlier or later one
+tam	UD_Tamil-TTB	b90f9fdae61c1e7c0b041b7eef46846891f246a3	the commit the bank was filled from
+tgl	UD_Tagalog-TRG	c4a36b3ea928ac0739a302fe9eeab3fe53c4bf15	an earlier or later one
+tha	UD_Thai-TUD	27b1e23697703e2f06adf5ee564b712efe7a8297	the commit the bank was filled from
+tsn	UD_Tswana-Popapolelo	58be4a1bfd789722f784d771fc1b6c6b3bbbd9c3	an earlier or later one
+tur	UD_Turkish-Penn	9ab3d21d2f3cac4a9a525ce1e1326c581ea5e9a3	an earlier or later one
+ukr	UD_Ukrainian-IU	5a6f51dc7c516f7187f20c800f3f2333d88cd76c	the commit the bank was filled from
+urd	UD_Urdu-UDTB	f2a5fc0980bb2d6bfd2e152d5a04953addec3881	the commit the bank was filled from
+vep	UD_Veps-VWT	74c49c1388b2df436cb4076aabc6cf9de3254a16	the commit the bank was filled from
+vie	UD_Vietnamese-VTB	e7cb3991a82e41ae89f10da3f9635502e6074e09	an earlier or later one
+wol	UD_Wolof-WTB	462aec544eb8fda8af3fc33e861fd2f812968d1c	the commit the bank was filled from
+wuu	UD_Shanghainese-ShUD	b5eacf06775c0309a466017afceca15b0ee3ef22	the commit the bank was filled from
+ydd	UD_Yiddish-YiTB	de075dc0636dba7b2350b9be6060375827f13665	an earlier or later one
+yor	UD_Yoruba-YTB	cdb855d57a7458f9183221e800ccba4f53aaddeb	an earlier or later one
+yrk	UD_Nenets-Tundra	732a01837229a3adbd6e5e86411ec3c580e349fc	the commit the bank was filled from
+yue	UD_Cantonese-HK	d943e23229ecf5f581eeaf620555bd531179d520	an earlier or later one

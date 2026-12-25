@@ -1,0 +1,9 @@
+file	model	what it did	needed again to read	where it is said
+tables/denial-direction.json	nomic-embed-text	the direction, from 68 pairs a model wrote	yes: without that model running the reader reports a gap	the table's own header (model, digest, giver)
+tables/whom.json	bge-m3; BookNLP	bge-m3: how person-like a noun is. BookNLP: whom words mean in eight public-domain novels (the beings and voices lessons)	no	the table's own header (learnedFrom)
+tables/lean-by-definition.json	bge-m3; BookNLP	inherited: anchored on tables/whom.json	no	the table's own header (madeBy)
+tables/word-links.json	not traced	the parses it learned from: 7 of its 11 text sets say "Relations: automatic" in their own read-me, and none of the 7 names the tool there	no	the table's own header (parses) and the read-me files of CorefUD 1.3
+hub pack story-books-2026-12-23.tar.zst	bge-m3	a vector for each line of the borrowed tales	no	Tekne modules/story
+Tekne modules/story/hang.json	bge-m3	its "all" weights were learned with those vectors; its "ours" weights were not	no	Tekne modules/story/learn-hang.mjs
+Janus native/data/reasoning-taxonomy.json	a Claude session	placed the rows; the file calls them candidates	no	the file's own provenance
+every file marked "scrubbed"	spaCy en_core_web_sm, inside Microsoft Presidio	chose what personal details to take out after learning; it taught nothing	no	the releases' own notices
