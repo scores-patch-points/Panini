@@ -91,7 +91,7 @@
     ],
     "xcomp:nsubj": [
      1849,
-     2722
+     2721
     ],
     "xcomp:nsubj|xcomp:iobj+xcomp:nsubj": [
      0,
@@ -107,11 +107,11 @@
     ],
     "xcomp:nsubj|xcomp:nsubj+xcomp:obj": [
      1,
-     557
+     556
     ],
     "xcomp:nsubj|xcomp:nsubj+xcomp:obj|-": [
      1,
-     171
+     170
     ],
     "xcomp:nsubj|xcomp:nsubj+xcomp:obj|Ger": [
      0,
@@ -150,12 +150,12 @@
      771
     ],
     "xcomp:obj|xcomp:nsubj+xcomp:obj": [
-     534,
-     550
+     533,
+     549
     ],
     "xcomp:obj|xcomp:nsubj+xcomp:obj|-": [
-     160,
-     170
+     159,
+     169
     ],
     "xcomp:obj|xcomp:nsubj+xcomp:obj|Ger": [
      33,
@@ -170,12 +170,12 @@
      97
     ],
     "xcomp:obj|xcomp:obj": [
-     219,
-     221
+     220,
+     222
     ],
     "xcomp:obj|xcomp:obj|-": [
-     48,
-     49
+     49,
+     50
     ],
     "xcomp:obj|xcomp:obj|Ger": [
      11,
@@ -197,7 +197,7 @@
     ],
     "advcl": [
      4,
-     1369
+     1355
     ]
    },
    "from": "UD_English-EWT: train (12544 sentences), its enhanced layer",
