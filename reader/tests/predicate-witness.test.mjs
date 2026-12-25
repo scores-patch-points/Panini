@@ -25,3 +25,18 @@ test("a noun phrase with a relative clause, a purpose clause and a participle ke
   const at = (s, w) => real.rowsOf(s).find((x) => x.form === w);
   assert.equal(at("The man who came.", "man").deprel, "root"); assert.equal(at("Three judges and two clerks.", "judges").upos, "NOUN"); assert.equal(at("Good morning.", "morning").upos, "NOUN");
 });
+
+// ROUND 2 (2026-12-24): a question that opens with a helper; a helped verb's form; "that" by its place. Floors as measured; before: questions 11 of 20 and 19 of 30, "that" pointing back 0 of 20.
+const lines = (f) => readFileSync(new URL(`./data/${f}`, import.meta.url), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t"));
+test("a question that opens with a helper: the helper is a helper, the verb the root in the form its helper gives, the subject its subject", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const got = { "built-from": 0, "held-out": 0 }, floor = { "built-from": 20, "held-out": 27 };
+  for (const [s, w, subj, part] of lines("helper-questions.tsv")) { const rows = real.rowsOf(s), r = rows.find((x) => x.form === w); got[part] += r?.upos === "VERB" && r.deprel === "root" && !/Mood=Imp|VerbForm=(Ger|Part)/.test(r.feats) && rows.some((k) => k.form === subj && k.head === r.id && k.deprel.startsWith("nsubj")) && rows[0].upos === "AUX" && rows[0].head === r.id; }   // regex-ok: UD feature names
+  for (const k in floor) assert.ok(got[k] >= floor[k], `${k}: ${got[k]} read right, the floor is ${floor[k]}`);
+});
+test("a command stays a command: the same word still its root, and no subject found for it", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  let n = 0; for (const [s, w] of lines("commands.tsv")) { const rows = real.rowsOf(s), r = rows.find((x) => x.form === w); n += r?.deprel === "root" && !rows.some((k) => k.head === r.id && k.deprel.startsWith("nsubj")); } assert.ok(n >= 15, `${n} of 15`);
+});
+test("\"that\" pointing back is marked as pointing back, and \"that\" opening a relative clause is still relative", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const got = { Dem: 0, Rel: 0 }; for (const [s, w, k] of lines("pointing-that.tsv")) { const r = real.rowsOf(s).find((x) => x.form === w); got[k] += r?.upos === "PRON" && r.feats.includes(`PronType=${k}`); }
+  assert.ok(got.Dem >= 19, `pointing back ${got.Dem} of 20`); assert.ok(got.Rel >= 8, `relative ${got.Rel} of 10`);
+});
