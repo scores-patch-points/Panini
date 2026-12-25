@@ -222,3 +222,6 @@ files changed since the last record: tables/short-sayings.json, reader/adapters/
 
 ## 2026-12-25: giverCode: a language whose stem the reader's table does not know (a held codec with no word-class file) is given its standard code instead of none; rows of every language that had a code are unchanged (the four givers-ratchet tests fail as on main, nothing else)
 files changed since the last record: reader/reading.js
+
+## 2026-12-25: readDocument refuses a read whose dictionary stopped answering after the check before the read (it left one gap and went on); allowDegraded still reads on and names the gap. No row of a read the dictionary answered changes: whole suite under the published and the local reader, the same tests fail as on main 88b0a3f (the four givers-ratchet), plus the new reader/tests/dictionary-mid-read.test.mjs passing
+files changed since the last record: reader/reading.js
