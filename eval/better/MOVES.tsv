@@ -1,0 +1,13 @@
+# MOVES.tsv: the menu of scripts/better.mjs. One line per table. Columns are tabs.
+#   table    the file
+#   where    languages = a "languages" map inside it, one entry a language; file = the whole file is one language's, named in its own "language" header
+#   feeds    the measures its stage feeds (a cell of the board points here by them)
+#   target   the measure a move on it is judged on; rule = it is judged on the count of rule-breaking tables
+#   breaks   the owner's rule it breaks, or -
+#   fill     the builder as it stands in the checkout ({stem} the language, {trees} its codec's treebank folder, {out} a scratch folder; steps joined by " && "), or -
+# Moves today: withdraw (an entry is taken out), fill (the builder is run for a language with no entry), plant (an entry is dealt and must be refused). refit, pool and lend are not built.
+table	where	feeds	target	breaks	fill
+tables/denial-direction.json	file	denial	rule	rests on an embedding model: no neural weights beyond the reader's own learned tables	-
+tables/word-sorts.json	languages	class,attach,attach+name,said-of,doing	class	-	scripts/build-word-sorts.mjs {stem} {trees} {out} && scripts/build-word-sorts.mjs --join {out}
+tables/predicate-witness.json	languages	doing,class,said-of	doing	-	scripts/build-predicate-witness.mjs {stem} {trees}
+tables/short-sayings.json	languages	person-1/2,person-3,feats	person-1/2	-	scripts/build-short-sayings.mjs {stem} {trees}

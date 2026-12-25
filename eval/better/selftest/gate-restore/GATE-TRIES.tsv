@@ -1,0 +1,5 @@
+claim	split	target	verdict	first rule failed
+r1-plant-1b96a630dac9	select	class	refused	recipe
+r1-fill-3d7bd6935365	select	class	taken	
+r2-plant-a5bd5dd4244d	select	class	refused	recipe
+r2-fill-9dfad4623698	select	class	refused	gain
