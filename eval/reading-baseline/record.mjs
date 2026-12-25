@@ -26,10 +26,13 @@ export const READING_FILES = [
   "reader/adapters/text/word-links.js", // whom a pointing word may point at, every candidate with its belief (w.wordLinks)
   "reader/adapters/text/word-sorts.js", // what sort each word is, the dictionary and the rest of the text weighed beside the tagger
   "tables/word-sorts.json", // what it weighs with
+  "tables/predicate-witness.json", // what the trees count about predicates: a statement left with no verb is read once more (ud-parser.js tagSaid)
   "reader/adapters/text/whom.js", // whom a third-person word is on, each with its belief (w.whom)
   "reader/adapters/text/voices.js", // the records it stands on
   "reader/adapters/text/talk.js",
   "tables/whom.json", // what it learned
+  "tables/lean-by-definition.json", // the kind of a noun the lessons never met, from its own definition (scripts/whom/lean-by-definition.mjs)
+  "reader/the-fold/passage-language.js", "tables/language-vouch.json", // the language of a passage, vouched by the dictionary at a counted floor (scripts/build-language-vouch.mjs)
   "tables/word-links.json", // the weights it reads with
   "reader/organs/givers-summary.js", // what the log holds of the giver ladder // the quotation's speaker as a possibility, added to that ladder
   "reader/organs/second-reading.js", // a second reading kept beside the first
