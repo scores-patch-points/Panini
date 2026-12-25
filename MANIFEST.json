@@ -1024,6 +1024,16 @@
   "bytes": 271517
  },
  {
+  "table": "saying-verbs-eng",
+  "file": "saying-verbs-eng.json",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 4.0. Counted over texts that state public domain, CC0 or CC BY in their own front matter; no share-alike text was counted, nor any text whose label was checked and not taken (scripts/saying-licence-doubts.tsv: Project Gutenberg's own catalogue, and the texts' own rights notices). It carries the non-commercial share-alike terms because the saved readings were made with an English tagger relearned on UD English EWT (CC BY-SA 4.0), GUM (CC BY-NC-SA 4.0) and CHILDES (CC BY-SA 4.0), over a parser learned on EWT. Lemmas and two rates only, no text. Not a legal review.",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "45b30484e9fbbeaff79af85571b549da2a2ba296a7bd3163fd385480da6e80cc",
+  "bytes": 8777
+ },
+ {
   "table": "short-sayings",
   "file": "short-sayings.json",
   "status": "in-repo",
