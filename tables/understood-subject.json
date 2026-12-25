@@ -6,20 +6,20 @@
   "eng": {
    "share": {
     "conj": [
-     1659,
-     1871
+     1508,
+     1702
     ],
     "conj|conj": [
-     1659,
-     1871
+     1508,
+     1702
     ],
     "conj|conj|-": [
-     405,
-     444
+     254,
+     276
     ],
     "conj|conj|Fin": [
      542,
-     554
+     553
     ],
     "conj|conj|Ger": [
      15,
@@ -62,44 +62,44 @@
      75
     ],
     "xcomp:iobj|xcomp:iobj+xcomp:nsubj": [
-     65,
-     65
+     64,
+     64
     ],
     "xcomp:iobj|xcomp:iobj+xcomp:nsubj|Inf": [
-     62,
-     62
+     61,
+     61
     ],
     "xcomp:iobj|xcomp:iobj+xcomp:nsubj|Part": [
      3,
      3
     ],
     "xcomp:iobj|xcomp:iobj": [
-     10,
-     10
+     11,
+     11
     ],
     "xcomp:iobj|xcomp:iobj|-": [
      1,
      1
     ],
     "xcomp:iobj|xcomp:iobj|Inf": [
-     8,
-     8
+     9,
+     9
     ],
     "xcomp:iobj|xcomp:iobj|Part": [
      1,
      1
     ],
     "xcomp:nsubj": [
-     1849,
-     2721
+     1840,
+     2710
     ],
     "xcomp:nsubj|xcomp:iobj+xcomp:nsubj": [
      0,
-     65
+     64
     ],
     "xcomp:nsubj|xcomp:iobj+xcomp:nsubj|Inf": [
      0,
-     62
+     61
     ],
     "xcomp:nsubj|xcomp:iobj+xcomp:nsubj|Part": [
      0,
@@ -126,8 +126,8 @@
      100
     ],
     "xcomp:nsubj|xcomp:nsubj": [
-     1848,
-     2100
+     1839,
+     2090
     ],
     "xcomp:nsubj|xcomp:nsubj|-": [
      415,
@@ -135,11 +135,11 @@
     ],
     "xcomp:nsubj|xcomp:nsubj|Ger": [
      132,
-     151
+     150
     ],
     "xcomp:nsubj|xcomp:nsubj|Inf": [
-     1226,
-     1322
+     1217,
+     1313
     ],
     "xcomp:nsubj|xcomp:nsubj|Part": [
      75,
@@ -197,7 +197,7 @@
     ],
     "advcl": [
      4,
-     1355
+     1341
     ]
    },
    "from": "UD_English-EWT: train (12544 sentences), its enhanced layer",

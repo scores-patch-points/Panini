@@ -782,8 +782,9 @@ export function subjectCandidates(rows, v, kids, seen = new Set()) {
   if (own) {   // a relative pronoun stands for the noun its clause hangs on
     if (!featIs(own, "PronType=Rel")) return []; let x = v; for (let i = 0; i < 4 && x; i++) { if (x.deprel === "acl:relcl") return x.head ? [{ id: x.head, via: "relcl", of: v.id, through: own.id }] : []; if (baseRel(x.deprel) !== "conj") break; x = rows[x.head - 1]; } return [];
   }
-  if (!up || K.some((k) => baseRel(k.deprel) === "expl")) return [];
-  if (b === "conj") return pred(up) ? above("conj") : [];
+  // an expletive fills the place; a gerund whose doer is said in the genitive ("my not rising") has said it
+  if (!up || K.some((k) => baseRel(k.deprel) === "expl") || (featIs(v, "VerbForm=Ger") && K.some((k) => k.deprel === "nmod:poss"))) return [];
+  if (b === "conj") return pred(up) && (v.upos === "VERB" || up.upos === v.upos) ? above("conj") : [];   // a noun joined to an adjective or a verb is not a second predicate ("was the mother, and Guru the father")
   if (b === "xcomp") { const O = kids.get(up.id) ?? [], o = O.find((k) => k.deprel === "obj"), io = O.find((k) => k.deprel === "iobj"); return [...(o ? [{ id: o.id, via: "xcomp:obj", of: up.id }] : []), ...(io ? [{ id: io.id, via: "xcomp:iobj", of: up.id }] : []), ...above("xcomp:nsubj")]; }
   // a clause hung on a verb shares that verb's subject only when it is not finite ("hearing this, she rose"); a finite clause with no subject is left alone (as shared-subject.js: its subject is elsewhere or the parse is wrong)
   if (b === "advcl") return (v.upos === "VERB" || pred(v)) && ![v, ...K.filter((k) => ["aux", "cop"].includes(baseRel(k.deprel)))].some((x) => featIs(x, "VerbForm=Fin")) ? above("advcl") : [];
@@ -793,7 +794,7 @@ export function subjectCandidates(rows, v, kids, seen = new Set()) {
 /** the keys a candidate's share is counted under, general to specific: how it is first reached; with everything on offer beside it; with the predicate's own form */
 export function understoodKeys(c, all, v) { const first = (x) => x.via.split(">")[0], offer = [...new Set(all.map(first))].sort().join("+"), form = String(v.feats ?? "").split("|").find((f) => f.startsWith("VerbForm="))?.slice(9) ?? "-"; return [first(c), `${first(c)}|${offer}`, `${first(c)}|${offer}|${form}`]; }
 /** which rows may carry an understood subject: a verb, a word with a copula, a complement, or a word joined to one of those */
-export const mayShare = (rows, r, kids) => r.upos === "VERB" || (kids.get(r.id) ?? []).some((k) => baseRel(k.deprel) === "cop") || baseRel(r.deprel) === "xcomp" || (baseRel(r.deprel) === "conj" && r.upos !== "VERB" && !!rows[r.head - 1] && rows[r.head - 1].upos !== "VERB" && (kids.get(r.head) ?? []).some((k) => baseRel(k.deprel) === "cop"));
+export const mayShare = (rows, r, kids) => r.upos === "VERB" || (kids.get(r.id) ?? []).some((k) => baseRel(k.deprel) === "cop") || baseRel(r.deprel) === "xcomp" || (baseRel(r.deprel) === "conj" && r.upos !== "VERB" && rows[r.head - 1]?.upos === r.upos && (kids.get(r.head) ?? []).some((k) => baseRel(k.deprel) === "cop"));   // "kind and affectionate", "a doctor and a father": joined to a word of its own sort that has a copula
 export function understoodSubjects(T, rows) {
   if (!T?.share) return rows; const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r);
   return rows.map((r) => {
