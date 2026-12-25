@@ -27,7 +27,9 @@ test("through the one door for a book's sentences: rows inside a quotation carry
   const of = (i) => R.rowsOf(i).filter((r) => r.upos !== "PUNCT"), q = (i) => of(i).map((r) => r.quoted ?? "-");
   assert.ok(q(1).every((x) => x === "here")); assert.ok(q(2).every((x) => x === "before")); assert.ok(q(3).every((x) => x === "-") && q(5).every((x) => x === "-") && q(6).every((x) => x === "-"));
   assert.equal(of(0).find((r) => r.form === "going").quoted, "here"); assert.equal(of(0).find((r) => r.form === "said").quoted, undefined);
-  assert.equal(of(4).find((r) => r.form === "risen").reported, "indirect"); assert.equal(of(4).find((r) => r.form === "said").reported, undefined); assert.ok(of(5).every((r) => !r.reported));
+  const lack = R.gaps.find((g) => g.gap === "no_saying_verbs");   // the verbs of saying are not shipped (givers.js sayingVerbs): with none, no row is marked reported and the read says why
+  if (lack) { assert.match(lack.why, /^(absent|off)$/); for (let i = 0; i < BOOK.length; i++) assert.ok(of(i).every((r) => !r.reported)); }
+  else { assert.equal(of(4).find((r) => r.form === "risen").reported, "indirect"); assert.equal(of(4).find((r) => r.form === "said").reported, undefined); assert.ok(of(5).every((r) => !r.reported)); }
   assert.ok(LONE.rowsOf(2).every((r) => !r.quoted) && LONE.gaps.some((g) => g.gap === "no_paragraphs"), "with no paragraphs given nothing is carried, and the read says so");
   const again = await readSentences(BOOK, { paragraphEnds: [0, 2, 3, 4, 5, 6] }); for (let i = 0; i < BOOK.length; i++) assert.equal(JSON.stringify(again.rowsOf(i)), JSON.stringify(R.rowsOf(i)));
 });

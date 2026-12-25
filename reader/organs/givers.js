@@ -9,7 +9,7 @@
 // From UD marks only, so it reads every language a parser exists for: no word lists. The nesting of who has the floor is Penelope's (organs/floors.mjs floorsOf); this
 // hands her its input shape. TYPED GAPS: a giver named outside a clause frame ("according to X", a reporting particle) is not seen; saying, thinking and knowing are not
 // told apart; a clause with no frame is the text's, so free indirect speech is the text's too.
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 const base = (d) => String(d ?? "").split(":")[0];
@@ -123,11 +123,22 @@ export function firstPersonFor(stem) {
   self ??= JSON.parse(gunzipSync(readFileSync(new URL("../../tables/ud-first-person.json.gz", import.meta.url))).toString("utf8")).words;
   const w = self[DICTIONARY[stem] ?? stem]; return w ? new Set(w) : null;
 }
-let said = null;
-/** the verbs of saying learned from the library (tables/ud-saying-verbs.json, built by scripts/learn-saying.py): a loosely hung clause counts as someone's words only with one of them. env PANINI_SAYING names another list, or "off" for none (a typed gap: every loose clause is then taken as held). */
+let said = null, saidWhy = null;
+/** the verbs of saying learned from a library (tables/ud-saying-verbs.json, built by scripts/learn-saying.py): a loosely hung clause counts as someone's words only with one of them.
+ *  THE LIST IS NOT SHIPPED (2026-12-24): it was counted over a library of mixed licence (texts for research use only, texts whose rights are held, share-alike texts, and texts not traced), so only its
+ *  recipe is here. A reader that has built one keeps it at tables/ud-saying-verbs.json (ignored by git) or names it in env PANINI_SAYING; "off" is none. With no list this returns null and
+ *  sayingVerbsLack() says which (a typed gap: every loose clause is then taken as held, and no row is marked reported). */
 export function sayingVerbs() {
-  const f = process.env.PANINI_SAYING; if (f === "off") return null;
-  said ??= new Set(JSON.parse(readFileSync(f || new URL("../../tables/ud-saying-verbs.json", import.meta.url), "utf8")).verbs); return said;
+  const f = process.env.PANINI_SAYING; if (f === "off") { saidWhy = "off"; return null; }
+  if (said) return said;
+  const at = f || new URL("../../tables/ud-saying-verbs.json", import.meta.url);
+  if (!f && !existsSync(at)) { saidWhy = "absent"; return null; }   // a list that is NAMED and cannot be read is a fault and throws; the default place being empty is the shipped state
+  said = new Set(JSON.parse(readFileSync(at, "utf8")).verbs); saidWhy = null; return said;
+}
+/** why sayingVerbs() gave no list: { gap: "no_saying_verbs", why: "off" | "absent", detail }, or null when there is one */
+export function sayingVerbsLack() {
+  if (sayingVerbs()) return null;
+  return { gap: "no_saying_verbs", why: saidWhy, detail: saidWhy === "off" ? "the learned verbs of saying are switched off (PANINI_SAYING=off)" : "the learned verbs of saying are not here: the list is not shipped (its library is of mixed licence); build one with scripts/learn-saying.py into tables/ud-saying-verbs.json, or name one in PANINI_SAYING" };
 }
 /** CoNLL-U lines -> the rows the ladder reads. Nothing is decided for a sentence with no rows. */
 export const rowsOfLines = (lines) => (lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
