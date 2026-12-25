@@ -1,0 +1,9 @@
+{
+ "selftest": "plants",
+ "seed": 20261225,
+ "rounds": 2,
+ "plants": {
+  "offered": 2,
+  "refused": 2
+ }
+}
