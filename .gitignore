@@ -1,5 +1,5 @@
 release/
 __pycache__/
 *.pyc
-# the learned verbs of saying: counted over a library of mixed licence, so not shipped; a reader that has built one keeps it here (scripts/learn-saying.py)
+# the first list of verbs of saying: counted over a library of mixed licence, so never committed. The list in use is tables/saying-verbs-eng.json (permitted texts only)
 tables/ud-saying-verbs.json

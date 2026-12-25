@@ -124,21 +124,22 @@ export function firstPersonFor(stem) {
   const w = self[DICTIONARY[stem] ?? stem]; return w ? new Set(w) : null;
 }
 let said = null, saidWhy = null;
-/** the verbs of saying learned from a library (tables/ud-saying-verbs.json, built by scripts/learn-saying.py): a loosely hung clause counts as someone's words only with one of them.
- *  THE LIST IS NOT SHIPPED (2026-12-24): it was counted over a library of mixed licence (texts for research use only, texts whose rights are held, share-alike texts, and texts not traced), so only its
- *  recipe is here. A reader that has built one keeps it at tables/ud-saying-verbs.json (ignored by git) or names it in env PANINI_SAYING; "off" is none. With no list this returns null and
- *  sayingVerbsLack() says which (a typed gap: every loose clause is then taken as held, and no row is marked reported). */
+/** the verbs of saying learned from a library (tables/saying-verbs-eng.json, built by scripts/learn-saying.py): a loosely hung clause counts as someone's words only with one of them.
+ *  THE LIST IS COUNTED OVER PERMITTED TEXTS ONLY (2026-12-25): library texts whose own front matter states public domain, CC0 or CC BY, less those whose label did not hold when checked (scripts/saying-sources.py, scripts/saying-licence-doubts.tsv; the texts and their licences are in
+ *  tables/saying-verbs-eng.sources.tsv, the checksums in tables/saying-verbs-eng.sha256). The first list (20 Dec, tables/ud-saying-verbs.json) was counted over the whole library, of mixed licence; it is
+ *  not in the repository, git ignores its path, and it is no longer read from there. Env PANINI_SAYING names another list; "off" is none. With no list this returns null and sayingVerbsLack() says
+ *  which (a typed gap: every loose clause is then taken as held, and no row is marked reported). */
 export function sayingVerbs() {
   const f = process.env.PANINI_SAYING; if (f === "off") { saidWhy = "off"; return null; }
   if (said) return said;
-  const at = f || new URL("../../tables/ud-saying-verbs.json", import.meta.url);
-  if (!f && !existsSync(at)) { saidWhy = "absent"; return null; }   // a list that is NAMED and cannot be read is a fault and throws; the default place being empty is the shipped state
+  const at = f || new URL("../../tables/saying-verbs-eng.json", import.meta.url);
+  if (!f && !existsSync(at)) { saidWhy = "absent"; return null; }   // a list that is NAMED and cannot be read is a fault and throws; the default place being empty is a stated gap
   said = new Set(JSON.parse(readFileSync(at, "utf8")).verbs); saidWhy = null; return said;
 }
 /** why sayingVerbs() gave no list: { gap: "no_saying_verbs", why: "off" | "absent", detail }, or null when there is one */
 export function sayingVerbsLack() {
   if (sayingVerbs()) return null;
-  return { gap: "no_saying_verbs", why: saidWhy, detail: saidWhy === "off" ? "the learned verbs of saying are switched off (PANINI_SAYING=off)" : "the learned verbs of saying are not here: the list is not shipped (its library is of mixed licence); build one with scripts/learn-saying.py into tables/ud-saying-verbs.json, or name one in PANINI_SAYING" };
+  return { gap: "no_saying_verbs", why: saidWhy, detail: saidWhy === "off" ? "the learned verbs of saying are switched off (PANINI_SAYING=off)" : "the learned verbs of saying are not here: tables/saying-verbs-eng.json is missing; build one with scripts/learn-saying.py (see scripts/saying-sources.py), or name one in PANINI_SAYING" };
 }
 /** CoNLL-U lines -> the rows the ladder reads. Nothing is decided for a sentence with no rows. */
 export const rowsOfLines = (lines) => (lines ?? []).map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));

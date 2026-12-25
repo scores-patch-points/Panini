@@ -8,7 +8,7 @@ const reported = [row(1, "Maria", "Maria", "PROPN", 2, "nsubj"), row(2, "said", 
 const plain = [row(1, "The", "the", "DET", 2, "det"), row(2, "shop", "shop", "NOUN", 4, "nsubj"), row(3, "is", "be", "AUX", 4, "cop"), row(4, "closed", "closed", "ADJ", 0, "root"), row(5, ".", ".", "PUNCT", 4, "punct")];
 
 test("a reported line gives its named giver, and says which lists the language had", () => {
-  const g = giverOfRows(reported, "eng"); assert.equal(g.who, "Maria"); assert.ok(g.rung >= 3); assert.deepEqual(g.lists, { attributors: true, firstPerson: true, saying: !!giverOptionsFor("eng").saying });   // the verbs of saying are not shipped (givers.js sayingVerbs): the label says whether this machine has them
+  const g = giverOfRows(reported, "eng"); assert.equal(g.who, "Maria"); assert.ok(g.rung >= 3); assert.deepEqual(g.lists, { attributors: true, firstPerson: true, saying: !!giverOptionsFor("eng").saying });   // the label says whether the verbs of saying are here (givers.js sayingVerbs)
 });
 test("a plain line is the text's own", () => { const g = giverOfRows(plain, "eng"); assert.equal(g.rung, 0); assert.equal(g.who, "the text"); });
 test("a language with no lists says so (a typed gap), and the English-only verb list is not applied to it", () => {
