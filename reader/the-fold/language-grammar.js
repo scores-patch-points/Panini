@@ -27,7 +27,7 @@ import { makeSegmenter } from "../adapters/text/script-segment.js";
 import { makeEar } from "../adapters/text/ear.js";
 import { identifyLanguage } from "./langid.mjs";
 import { PRIORS_DIR } from "./priors-home.js";
-import { priorJson, priorNames } from "./prior-source.mjs";
+import { priorJson, priorNames, codecOf } from "./prior-source.mjs";
 import { stemFromName } from "./language-names.js";
 
 // The one home for the priors (janus), resolved by priors-home.js. Re-exported
@@ -66,7 +66,8 @@ const cached = read; // the door caches, and forgets when a page replaces its so
  *  `pos-prior-*` backoffs, the legacy `pos-en`, a word-class list like `pos-eng-lexicon`) are not language stems. */
 export const availableStems = () => {
   try {
-    return priorNames().filter((f) => /^pos-[a-z-]+\.json$/.test(f) && !/unimorph|^pos-prior-|^pos-en\.json$|-lexicon\.json$/.test(f)).map((f) => f.slice(4, -5)).sort();
+    const names = priorNames(), filed = names.filter((f) => /^pos-[a-z-]+\.json$/.test(f) && !/unimorph|^pos-prior-|^pos-en\.json$|-lexicon\.json$/.test(f)).map((f) => f.slice(4, -5));
+    return [...new Set([...filed, ...names.filter((f) => f.startsWith("ud-parser-") && f.endsWith(".json.gz")).map((f) => f.split("-")[2])])].sort();   // and every stem a codec is held for
   } catch { return []; }
 };
 
@@ -76,7 +77,7 @@ export function stemOf(name) {
   const s = stemOfWithoutAliases(name);
   if (s) return s;
   const a = languageOfLabel(name);
-  return a && !a.mixed && a.stem && cached(`pos-${a.stem}.json`) ? a.stem : null;
+  return a && !a.mixed && a.stem && (cached(`pos-${a.stem}.json`) || codecOf(a.stem)) ? a.stem : null;
 }
 
 // THE LANGUAGE ALIASES (2026-11-28; scripts/build-language-aliases.mjs -> native/priors-shipped/language-aliases.json, LanguageAliases@1): every
@@ -102,7 +103,7 @@ export function stemOfWithoutAliases(name) {
   const primary = low.split("-")[0];
   // a language's OWN name in its own script, an English name or an ISO code (language-names.js): any of them identifies it
   const stem = STEM[primary] ?? (availableStems().includes(low) ? low : availableStems().includes(primary) ? primary : null) ?? stemFromName(name);
-  return stem && cached(`pos-${stem}.json`) ? stem : null;
+  return stem && (cached(`pos-${stem}.json`) || codecOf(stem)) ? stem : null;   // a filed word-class prior, or a codec to read one off (prior-source.mjs posFromCodec)
 }
 
 /** grammarFor(name) → the received grammar for a language, or `{ language: null, gap }`. */
