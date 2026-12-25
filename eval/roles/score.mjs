@@ -7,7 +7,7 @@
 //   node eval/roles/score.mjs wh    --stem <s> --out <dir> [--main <dir>]                    asking adverbs against the language's question-word table
 // --main names another checkout whose labeller is run on the same rows (the rows are always this checkout's reader's), so a change is read beside what it changes.
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
-import { ROOT, NINE, SEED, baseOf, isPass, attr, rng, shuffle, readConllu, kidsOf, treePassive, goldOf, align, labeller, readerFor, codecs, treebankFile, interval, pc, RUNGS, cutTable, dealTable } from "./lib.mjs";
+import { ROOT, NINE, SEED, baseOf, isPass, attr, rng, shuffle, readConllu, kidsOf, treePassive, goldOf, align, labeller, readerFor, codecs, treebankFile, interval, pc, RUNGS, cutTable, dealTable, alternationVerdict } from "./lib.mjs";
 const [cmds, ...rest] = process.argv.slice(2), opt = {}; let cmd = cmds; for (let i = 0; i < rest.length; i += 2) opt[rest[i].slice(2)] = rest[i + 1];
 const stem = opt.stem, out = opt.out; if (!cmd || !stem || !out) { console.error("usage: see the head of this file"); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
@@ -128,8 +128,8 @@ CHECKS.alternation = () => {
   const labelAt = ({ si, id }) => { if (!parsed.has(si)) { const s = S[si], rr = read(s.text); parsed.set(si, { al: align(s, rr), lab: labelsOf(rr), rr }); } const p = parsed.get(si), hit = p.al.get(id); return Object.fromEntries(Object.entries(p.lab).map(([n, m]) => [n, hit ? m.get(hit.id).panini : "(not found)"])); };
   for (const [a, b] of PAIRS) { let n = 0; for (const k of [...occ.keys()].sort()) { const o = occ.get(k); if (!o[a] || !o[b] || n >= per) continue; n++; const x = o[a][0], y = o[b][0], la = labelAt(x), lb = labelAt(y); items.push({ sent: `${x.si}+${y.si}`, pair: `${a} and ${b}`, key: k, a: la, b: lb }); } }
   for (const name of main ? ["here", "main"] : ["here"]) for (const pair of [...PAIRS.map(([a, b]) => `${a} and ${b}`), "all"]) {
-    const of = items.filter((x) => pair === "all" || x.pair === pair), claim = (x) => x.a[name] !== "kāraka" && x.b[name] !== "kāraka" && x.a[name] !== "(not found)" && x.b[name] !== "(not found)";
-    row("alternation", "reader", name, `${pair}: same one of the nine`, interval(of.filter(claim), (x) => (NINE.has(x.a[name]) && x.a[name] === x.b[name] ? 1 : 0)));
+    const of = items.filter((x) => pair === "all" || x.pair === pair), claim = (x) => alternationVerdict(x.a[name], x.b[name]) !== "no claim";
+    row("alternation", "reader", name, `${pair}: same one of the nine`, interval(of.filter(claim), (x) => (alternationVerdict(x.a[name], x.b[name]) === "same" ? 1 : 0)));
     row("alternation", "reader", name, `${pair}: no claim (unsettled or not found)`, interval(of, (x) => (claim(x) ? 0 : 1)));
   }
   write("alternation", items);
