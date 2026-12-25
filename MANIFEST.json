@@ -1011,8 +1011,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "0c298c195a881da5965c898af7e245ba00c4d3152c4b085e2704d0789b40ad13",
-  "bytes": 87071
+  "sha256": "e08e433efbd70a8e648838806eb4d5a21f895b3ff12e4ee43c871f020de37cb5",
+  "bytes": 3765792
  },
  {
   "table": "quantity-words",
@@ -1121,7 +1121,7 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "7370e8efacf3676c071c1802280133192e5c8301691b6ad3cdf7fda090b7b420",
-  "bytes": 20883
+  "sha256": "2a1519841686b0596e48d1b635052bebb8e2e10b32c0f41e747e3f67157ee90b",
+  "bytes": 152284
  }
 ]
