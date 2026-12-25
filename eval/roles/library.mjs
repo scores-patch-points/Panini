@@ -4,8 +4,8 @@
 //             window of each, its language by the reader's own language step; equal windows a language. Unsettled language and no codec are gaps, counted.
 //   read      --stem <s> --windows <windows.jsonl> --out <dir> [--main <checkout>]    the windows of one language through the reader: slot cover, the route that decided, and subjects
 //             labelled doer under a head with any passive sign; with --main, every row whose label differs from that checkout's.
-//   parallel  --stem <s> --out <dir> [--main <checkout>]    the Universal Declaration in <s> beside English, article by article: a doing and a participant are matched when the dictionary
-//             (the Wiktionary pack, WIKTIONARY_PACK) glosses the one by the other's lemma; matched participants of matched doings must hold the same slot. Split by whether the two rows' surface
+//   parallel  --stem <s> --pivot <p> --out <dir> [--main <checkout>]    the Universal Declaration in <s> beside the same text in <p>, article by article: a doing and a participant are matched when the dictionary
+//             (the Wiktionary pack, WIKTIONARY_PACK, whose glosses are in <p>'s language) glosses the one by the other's lemma; matched participants of matched doings must hold the same slot. Split by whether the two rows' surface
 //             relations match: a labeller that copies the relation passes the matched part by construction, so the mark is the other part.
 // Handed in by environment, no defaults: FOLD_LIBRARY, KHORA_PRIORS_DIR, and for parallel WIKTIONARY_PACK.
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
@@ -65,7 +65,7 @@ if (cmd === "read") {
 
 if (cmd === "languages") {
   // THE READER'S LANGUAGE STEP AGAINST FILES THAT NAME THEIR OWN LANGUAGE: every Declaration file named udhr-<three letters>.txt, its body handed to identifyLanguage
-  const dir = path.join(LIB, "06-government-legal", "un-udhr"), { identifyLanguage, availableStems } = await import(pathToFileURL(path.join(ROOT, "reader/the-fold/langid.mjs")).href), known = new Set([...availableStems(), "eng"]);
+  const dir = path.join(LIB, "06-government-legal", "un-udhr"), { identifyLanguage, availableStems } = await import(pathToFileURL(path.join(ROOT, "reader/the-fold/langid.mjs")).href), known = new Set([...availableStems(), ...(opt.pivot ? [opt.pivot] : [])]);   // --pivot: a language the step answers with that its own list leaves out (the one it treats as the default)
   const c = { known: { n: 0, right: 0, wrong: 0, unsettled: 0 }, unknown: { n: 0, settled: 0, unsettled: 0 } }, wrong = [], lines = [];
   for (const f of fs.readdirSync(dir).sort()) { const m = f.startsWith("udhr-") && f.endsWith(".txt") ? f.slice(5, -4) : null; if (!m || m.length !== 3 || [...m].some(digit)) continue;
     const id = identifyLanguage(fs.readFileSync(path.join(dir, f), "utf8").split("\n").slice(6).join("\n").slice(0, WINDOW)), said = id?.language && id.confident ? id.language : null; lines.push(`${m}\t${said ?? "-"}`);
@@ -83,15 +83,16 @@ if (cmd === "parallel") {
   const articles = (text) => { const out = new Map(); let n = null; for (const raw of text.split("\n")) { const l = raw.trim(); if (!l) continue; const parts = l.split(" "), last = parts.at(-1); if (parts.length <= 3 && l.length < 30 && [...last].every(digit) && +last >= 1 && +last <= 30) { n = +last; continue; } if (n !== null) out.set(n, `${out.get(n) ?? ""} ${l}`.trim()); } return out; };
   // the library names each Declaration file by its language (udhr-<code>.txt); it is used only when the reader's own language step settles the same language on it
   const fileOf = (s) => { const f = `udhr-${s}.txt`; if (!fs.existsSync(path.join(dir, f))) return { gap: "the library holds no Declaration file named for this language" }; const t = fs.readFileSync(path.join(dir, f), "utf8"), id = identifyLanguage(t.split("\n").slice(6).join("\n").slice(0, WINDOW)); return id?.language === s && id.confident ? { f, t } : { gap: `the reader's language step does not settle this language on its own Declaration file (it says ${id?.language ?? "nothing"}${id?.confident ? "" : ", unsure"})` }; };
-  const X = fileOf(stem), E = fileOf("eng"); if (X.gap || E.gap || !code) { fs.writeFileSync(path.join(opt.out, `parallel-${stem}.gap`), `${X.gap ?? E.gap ?? "no dictionary code for the language"}\n`); console.log(`${stem}: parallel gap: ${X.gap ?? E.gap ?? "no dictionary code"}`); process.exit(0); }
-  const readX = await readerFor(stem), readE = await readerFor("eng"), here = await labeller(ROOT), main = opt.main ? await labeller(opt.main) : null, { splitSentences } = await import(pathToFileURL(path.join(ROOT, "reader/adapters/text/spans.js")).href);
+  const pivot = opt.pivot; if (!pivot) { console.error("parallel needs --pivot <stem>: the language the Declaration is set beside"); process.exit(2); }
+  const X = fileOf(stem), E = fileOf(pivot); if (X.gap || E.gap || !code) { fs.writeFileSync(path.join(opt.out, `parallel-${stem}.gap`), `${X.gap ?? E.gap ?? "no dictionary code for the language"}\n`); console.log(`${stem}: parallel gap: ${X.gap ?? E.gap ?? "no dictionary code"}`); process.exit(0); }
+  const readX = await readerFor(stem), readE = await readerFor(pivot), here = await labeller(ROOT), main = opt.main ? await labeller(opt.main) : null, { splitSentences } = await import(pathToFileURL(path.join(ROOT, "reader/adapters/text/spans.js")).href);
   const rowsOf = (read, text, s) => splitSentences(text).map((x) => (typeof x === "string" ? x : x.text)).filter((x) => x && x.trim().length > 1).map((t) => { const rr = read(t); return { here: here(rr, s), main: main ? main(rr, s) : null }; });
   // the English words the dictionary glosses a lemma of the language by (its entries for that language; letters only, lowercased)
   const seen = new Map(), glossWords = (lemma) => { const k = String(lemma).toLowerCase(); if (!seen.has(k)) { const w = new Set(); for (const e of dict.fromChunk(k) ?? []) { if (e.c !== code) continue; for (const s of e.s ?? []) for (const g of s.g ?? []) { let cur = ""; for (const ch of `${g ?? ""} `) { if (ch.toLowerCase() !== ch.toUpperCase()) cur += ch.toLowerCase(); else { if (cur) w.add(cur); cur = ""; } } } } seen.set(k, w); } return seen.get(k); };
   const AX = articles(X.t), AE = articles(E.t), items = []; let arts = 0, doings = 0;
   const part = (r) => (r.upos === "NOUN" || r.upos === "PROPN") && ["nsubj", "csubj", "obj", "iobj", "obl", "nmod"].includes(baseOf(r.deprel));
   for (const n of [...AX.keys()].sort((p, q) => p - q)) { if (!AE.has(n)) continue; arts++;
-    const sx = rowsOf(readX, AX.get(n), stem), se = rowsOf(readE, AE.get(n), "eng"), ev = se.flatMap((s, si) => s.here.filter((r) => r.upos === "VERB").map((r) => ({ s, si, r })));
+    const sx = rowsOf(readX, AX.get(n), stem), se = rowsOf(readE, AE.get(n), pivot), ev = se.flatMap((s, si) => s.here.filter((r) => r.upos === "VERB").map((r) => ({ s, si, r })));
     for (const [xi, s] of sx.entries()) for (const v of s.here.filter((r) => r.upos === "VERB")) {
       const g = glossWords(v.lemma), m = ev.filter((e) => g.has(String(e.r.lemma).toLowerCase())); if (m.length !== 1) continue; doings++; const e = m[0];
       const px = s.here.filter((r) => r.head === v.id && part(r)), pe = e.s.here.filter((r) => r.head === e.r.id && part(r));

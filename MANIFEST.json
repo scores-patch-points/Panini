@@ -997,6 +997,177 @@
   "bytes": 5235
  },
  {
+  "table": "passive-subject-afr",
+  "file": "passive-subject-afr.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "72d019e51537ddd95ab641ecd49c462e541b6f802847538794780ab6067990b1",
+  "bytes": 4925
+ },
+ {
+  "table": "passive-subject-bel",
+  "file": "passive-subject-bel.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "d0969a2fd285d4112fc65fac1436fa7afb2fb724a1a3d8614d6804aaf0ec2741",
+  "bytes": 10165
+ },
+ {
+  "table": "passive-subject-cat",
+  "file": "passive-subject-cat.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "2b1c52dc6969d1dccff1bcc85db6baff5cbf97d2318c97f263b09717b1e3a6a3",
+  "bytes": 15730
+ },
+ {
+  "table": "passive-subject-ces",
+  "file": "passive-subject-ces.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "6ff78005cb033cfbad49c52921f3f2b93e08a04f480e02519214ef25ffa06ab2",
+  "bytes": 13186
+ },
+ {
+  "table": "passive-subject-cmn",
+  "file": "passive-subject-cmn.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "2d04f1d52b9690a46ad0e7f89dff2f30e2b725ee4faded3c0c809058a043a379",
+  "bytes": 16096
+ },
+ {
+  "table": "passive-subject-eng",
+  "file": "passive-subject-eng.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "691738b6132a3367bd3e00c226e61bedfbce9684b5515f4ffa84381aad953863",
+  "bytes": 14761
+ },
+ {
+  "table": "passive-subject-fra",
+  "file": "passive-subject-fra.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "5b455b073d5a27ae59296534c2dcf7bc7a35dd15e061765fba88380b6d8b2617",
+  "bytes": 12706
+ },
+ {
+  "table": "passive-subject-hye",
+  "file": "passive-subject-hye.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "c7c0325d6617b6dd354cab2e7e8cd9806415170b1c95082132d887d2afe4fe33",
+  "bytes": 10713
+ },
+ {
+  "table": "passive-subject-ind",
+  "file": "passive-subject-ind.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "1f267c743e1819f3aa18f38822698ff918123d9a642ab170fdbaef6fd59c51d3",
+  "bytes": 10380
+ },
+ {
+  "table": "passive-subject-lav",
+  "file": "passive-subject-lav.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "f76d2e54b072752129ed846118e8784f9682de91c20a418867e88ae36a394fdc",
+  "bytes": 14706
+ },
+ {
+  "table": "passive-subject-lit",
+  "file": "passive-subject-lit.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "631d2d2f9a0eec14e06def17f544e713d65c33ac932e00e377d5a2e7fc6a4711",
+  "bytes": 5528
+ },
+ {
+  "table": "passive-subject-mar",
+  "file": "passive-subject-mar.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "e1719feb1c47b8044b4a5fe2d585ed2106ced19c82455912742c0cb6b191eb3b",
+  "bytes": 6652
+ },
+ {
+  "table": "passive-subject-mlt",
+  "file": "passive-subject-mlt.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "39f3ddc01e00c2c49a2e84fe5c5cb9fbe42f448083dfa705b6643a26772f0a96",
+  "bytes": 912
+ },
+ {
+  "table": "passive-subject-pes",
+  "file": "passive-subject-pes.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "ca6cb78d0aa3c2126e71b56c0fa4024070578a1a40e76a65dcec73d814b4be7d",
+  "bytes": 5489
+ },
+ {
+  "table": "passive-subject-ron",
+  "file": "passive-subject-ron.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "774816407255e625a898139194305920feb3381ad49ccab3ba3bf77f46a8f4b3",
+  "bytes": 12965
+ },
+ {
+  "table": "passive-subject-slk",
+  "file": "passive-subject-slk.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "384f9d6ea92239bb377818ce43b8be092627b1f178db6796aa0f587349986681",
+  "bytes": 10431
+ },
+ {
+  "table": "passive-subject-spa",
+  "file": "passive-subject-spa.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "29d9c59fdf10ecdd8a83864709af5bbec790682467044d25f3f6ca0863fb72a9",
+  "bytes": 15416
+ },
+ {
+  "table": "passive-subject-swe",
+  "file": "passive-subject-swe.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "ccb86416eeb36d59d9733f9dc6da40e1153258d303f58628faaaf51e1c66a815",
+  "bytes": 10829
+ },
+ {
+  "table": "passive-subject-ydd",
+  "file": "passive-subject-ydd.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "0db3801af2bfea09b2dc33337dc772548cd0cad2038061250dc537cb144ddd21",
+  "bytes": 7825
+ },
+ {
   "table": "polarity-words",
   "file": "polarity-words.json",
   "status": "in-repo",
