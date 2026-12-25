@@ -1,0 +1,36 @@
+// The reader's step on the log for a saying, the part that answers asks: what Penelope needs of the reader's kernel is planted by hand as she writes it, and the reader
+// answers each with an entry of its own that rests on the ask. Rows become the record toEot gives; with no grammar file in reach a sentence is not written and the answer
+// says so; an ask it cannot answer is answered with a refusal; a second fold adds nothing. The read stage needs the whole front door (the dictionary, the priors) and is
+// measured where an instance runs, not here. Needs PHAROS_LIB (the log library); skipped without it.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { toEot } from "../reader/kernel/eot-rich.js";
+const P = process.env.PHAROS_LIB ? await import(process.env.PHAROS_LIB) : null, needs = { skip: P ? false : "PHAROS_LIB was not given" };
+const { answerAsks, KINDS } = P ? await import("./saying-read.mjs") : {};
+const rows = [{ id: 1, form: "dogs", lemma: "dog", upos: "NOUN", xpos: "_", feats: "Number=Plur", head: 2, deprel: "nsubj", deps: "_", misc: "_" }, { id: 2, form: "sleep", lemma: "sleep", upos: "VERB", xpos: "_", feats: "Mood=Ind|VerbForm=Fin", head: 0, deprel: "root", deps: "_", misc: "_" }];
+const doc = () => ({ tokens: rows.map((r) => ({ ...r })), lines: rows.map((t) => [t.id, t.form, t.lemma, t.upos, t.xpos, t.feats, t.head, t.deprel, t.deps, t.misc].join("\t")), comments: [], multi: [], empty: [], sentId: null, text: "dogs sleep" });
+
+test("every ask on the log is answered once, by an entry that rests on it; what cannot be answered is refused in words", needs, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-saying-")), A = P.open("khora", { dir, writer: "penelope" }), saying = "a-saying", was = process.env.KHORA_PRIORS_DIR;
+  for (const k of ["penelope.to_record", "penelope.to_say", "penelope.to_agree"]) P.weave(A, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: "DEF·Ground" } });
+  const ask = (kind, body) => P.weave(A, { cell: "DEF·Ground", kind, addr: `ask:${kind}:${Object.keys(body).join("")}:${body.language}`, body: { saying, ...body } }).id;
+  const toRecord = ask("penelope.to_record", { doc: doc(), language: "eng" }), toSay = ask("penelope.to_say", { record: JSON.parse(JSON.stringify(toEot(doc(), { language: "eng" }))), language: "zz-no-such-language" }), toAgree = ask("penelope.to_agree", { rows, subject: 1, language: "zz-no-such-language" }), bad = ask("penelope.to_record", { doc: null, language: "x" });
+  assert.equal(answerAsks({ P, dir, saying }), 4); const all = () => P.entries(P.open("khora", { dir, writer: "look" })), by = (id) => all().find((e) => e.body?.ask === id);
+  assert.deepEqual([by(toRecord).kind, by(toRecord).by, by(toRecord).of, by(toRecord).cell], ["panini.record", "panini", [toRecord], KINDS["panini.record"]]);
+  assert.equal(P.canonical(by(toRecord).body.record), P.canonical(JSON.parse(JSON.stringify(toEot(doc(), { language: "eng" })))), "the record is the one the reader's own toEot gives for those rows");
+  assert.deepEqual([by(toSay).kind, by(toSay).body.text, by(toSay).body.gaps[0].gap], ["panini.words", null, "no_grammar"], "no grammar file for the language: nothing is written, and the gap says so");
+  assert.deepEqual([by(toAgree).kind, by(toAgree).body.refused], ["panini.agreed", "no_constructions"]); assert.ok(typeof by(bad).body.refused === "string" && by(bad).body.refused.length, "an ask it cannot answer is refused in words");
+  const n = all().length; assert.equal(answerAsks({ P, dir, saying }), 0); assert.equal(all().length, n, "nothing is answered twice"); assert.equal(answerAsks({ P, dir, saying: "another saying" }), 0);
+  if (was === undefined) delete process.env.KHORA_PRIORS_DIR; fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("what janus asks of the dictionary is answered with every word asked and the base forms its senses name; with no pack it is refused in words", needs, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-senses-")), J = P.open("khora", { dir, writer: "janus" }), pack = process.env.WIKTIONARY_PACK; P.weave(J, { cell: "DEF·Figure", kind: "kind", addr: "kind:janus.to_sense", body: { name: "janus.to_sense", cell: "DEF·Ground" } });
+  const ask = (n, words) => P.weave(J, { cell: "DEF·Ground", kind: "janus.to_sense", addr: `to_sense:${n}`, body: { saying: `s${n}`, record: null, language: "eng", words } }).id, by = (id) => P.entries(P.open("khora", { dir, writer: "look" })).find((e) => e.body?.ask === id);
+  delete process.env.WIKTIONARY_PACK; const none = ask(0, ["whined"]); answerAsks({ P, dir }); assert.deepEqual([by(none).kind, by(none).by], ["panini.senses", "panini"]); assert.match(by(none).body.refused, /dictionary did not open/);
+  if (pack) { process.env.WIKTIONARY_PACK = pack; const id = ask(1, ["whined", "zzqqxv"]); answerAsks({ P, dir }); const got = JSON.parse(P.getBlob(J, by(id).body.senses).toString("utf8")); assert.ok(got.whined.some((s) => s.of.includes("whine")) && got.whine.length, "the base form's senses come with it"); assert.deepEqual(got.zzqqxv, [], "a word the dictionary does not have"); }
+  fs.rmSync(dir, { recursive: true, force: true });
+});
