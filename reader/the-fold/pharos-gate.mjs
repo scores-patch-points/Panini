@@ -45,24 +45,18 @@ if (IS_NODE) {
   }
 }
 
-// janus's link-gate (Structure link entries: karaka, identity, binding). The owner rule: khora computes these transiently for its own
-// read but does NOT write them; janus owns the entries. Loaded from KHORA_JANUS_HOME when that is given. WITHOUT IT THOSE ENTRIES ARE
-// NOT WRITTEN, AND THAT IS SAID (2026-12-03): it was a silent skip, and public janus main had no link-gate from 2026-11-29 on. The read still returns; it carries the typed
-// gap `no_link_writer` (so its pharos entry names it) and the log gets one chatter line per process. A writer that throws is the gap `link_weave_failed`.
-let JANUS_LINKS = null, linkLoadError = null;
-const linkTried = IS_NODE && process.env.KHORA_JANUS_HOME ? [N.path.resolve(process.env.KHORA_JANUS_HOME)] : [];
-if (IS_NODE) {
-  for (const p of linkTried) {
-    const f = N.path.join(p, "native", "organs", "link-gate.mjs");
-    if (!N.fs.existsSync(f)) continue;
-    try { JANUS_LINKS = await import(N.url.pathToFileURL(f).href); break; } catch (e) { linkLoadError = `${f} did not load: ${String(e?.message ?? e).slice(0, 160)}`; }
-  }
+// LINK DATA GOES ON THE LOG (owner, 2026-12-25: "repos should never call each other and all just write to an instances shared pharos"). The karaka, binding and identity
+// entries are janus's to write. The reader works the links out for its own read, writes them as an entry of its own (`panini.link_data`, SIG·Ground, by writer `panini`: the
+// document, and its karaka edges, bindings or identity edges as computed), and loads nothing of janus's. Janus folds that entry into its own in a step of its own (janus
+// native/organs/link-fold.mjs), which the instance starts. Until 2026-12-25 the reader loaded janus's link-gate from KHORA_JANUS_HOME and called it inside the read; that
+// setting is not looked at any more. A write that throws is the gap `link_data_not_written`.
+function linkDataToLog(pharosDir, body) {
+  const h = P.open("khora", { dir: pharosDir, writer: "panini" }); if (!P.hasKind(h, "panini.link_data")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:panini.link_data", body: { name: "panini.link_data", cell: "SIG·Ground" } });
+  const x = { cell: "SIG·Ground", kind: "panini.link_data", addr: `link_data:${body.doc}:${N.crypto.createHash("sha256").update(P.canonical(body)).digest("hex").slice(0, 16)}`, body: JSON.parse(JSON.stringify(body)) };
+  if (typeof P.weaveMany === "function") P.weaveMany(h, [x]); else P.weave(h, x); // the bulk path, as the read's own entries go
 }
-const noLinkWriter = () => ({ gap: "no_link_writer", detail: `karaka, binding and identity entries are not written: no janus native/organs/link-gate.mjs. Looked in: ${linkTried.join(", ") || "(nowhere: KHORA_JANUS_HOME is not set)"}${linkLoadError ? `. ${linkLoadError}` : ""}. Set KHORA_JANUS_HOME to a janus checkout` });
-const linkWeaveFailed = (what, e) => ({ gap: "link_weave_failed", detail: `janus link-gate ${what}: ${String(e?.message ?? e).slice(0, 160)}` });
-const NOTED = new Set();
+const linkWeaveFailed = (what, e) => ({ gap: "link_data_not_written", detail: `${what}: ${String(e?.message ?? e).slice(0, 160)}` });
 function noteLinkGap(g) {
-  const k = `${g.gap}|${dirs().chatterDir ?? ""}`; if (g.gap === "no_link_writer") { if (NOTED.has(k)) return; NOTED.add(k); }
   try { CHATTER?.chatter({ level: "error", where: "khora", what: g.gap, detail: g.detail }, { writer: "khora", dir: dirs().chatterDir }); } catch { /* a failed note must not fail the read */ }
 }
 
@@ -144,10 +138,9 @@ export function weaveReferents({ text, referents, edges = [] }) {
   for (const b of kept) batch.push({ cell: "INS·Figure", kind: "referent", addr: `${doc}:${b.ref}`, body: {
     kind: b.kind ?? "name", head: b.head ?? null, forms: (b.forms ?? []).slice(0, 24), mentions: b.mentions ?? 0, contested: b.contested ?? 0, first: b.first ?? null, last: b.last ?? null,
     proformForms: b.proformForms ?? [], pronouns: (b.pronouns ?? []).slice(0, 12), proform: b.proform ? { cls: b.proform.cls, contested: !!b.proform.contested, p: b.proform.p ?? null } : null, source: "reading-in-order.mjs (rows)" } });
-  // identity edges are janus's (Structure, SYN·Pattern — never merges): khora hands the edges to janus's link-gate, which declares + weaves them as janus.
+  // identity edges are janus's to write (Structure, SYN·Pattern, never merges): they go on the log as the reader's own entry, and janus folds it
   let nLinks = 0;
-  if (!JANUS_LINKS) { if (edges.length) noteLinkGap(noLinkWriter()); }
-  else { try { nLinks = JANUS_LINKS.weaveIdentityLinks({ P, pharosDir, log: "khora", doc, edges }); } catch (e) { noteLinkGap(linkWeaveFailed("weaveIdentityLinks", e)); } }
+  try { const mine = edges.filter((e) => e && e.type !== "same-head"); if (mine.length) linkDataToLog(pharosDir, { doc, identity: mine }); nLinks = mine.length; } catch (e) { noteLinkGap(linkWeaveFailed("panini.link_data (identity)", e)); }
   if (typeof P.weaveMany === "function") P.weaveMany(h, batch); else for (const x of batch) P.weave(h, x);
   return batch.length + nLinks;
 }
@@ -200,7 +193,6 @@ export function recordRead(w, text, { door, allowDegraded = false } = {}) {
   const str = String(text ?? ""); const c = w?.competency;
   const sha = `sha256:${N.crypto.createHash("sha256").update(str).digest("hex")}`;
   const heard = hearRead(w, str, pharosDir);   // before the read's own entry, so that entry names its language gap
-  if (P && !JANUS_LINKS) { const g = noLinkWriter(); if (!(w.gaps ??= []).some((x) => x?.gap === g.gap)) w.gaps.push(g); noteLinkGap(g); }   // likewise
   GATE.record(ROOT, {
     door, addr: sha, degraded: allowDegraded, pharosDir, chatterDir, writer: "khora",
     capacities: capacitiesOf(w),
@@ -277,15 +269,10 @@ export function weaveFullRead(w, text, { door, pharosDir } = {}) {
     }
   }
   if (!edges.size && (w.eot ?? []).length) (w.gaps ??= []).push({ gap: "no_karaka_in_records", detail: "the claim records carry no kāraka on any arc, so no kāraka edges were written" });
-  // pronoun bindings: janus's (Structure, CON·Figure) — handed to janus's link-gate below, not woven by khora.
+  // pronoun bindings: the entries are janus's (Structure, CON·Figure); the data goes on the log below.
   const bindings = [...(w.pronounsPresence ?? []), ...(w.pronounsGuess ?? [])];
-  // Structure link entries (karaka, binding) are janus's writer: khora computed them transiently above for its own read and hands the
-  // values to janus's link-gate, which declares + weaves them as janus (same cell/kind/addr/body khora wove, only the writer changes).
-  if (JANUS_LINKS) {
-    const failed = (what, e) => { const g = linkWeaveFailed(what, e); (w.gaps ??= []).push(g); noteLinkGap(g); };
-    try { JANUS_LINKS.weaveKarakaEdges({ P, pharosDir, log: "khora", doc, edges: [...edges.values()] }); } catch (e) { failed("weaveKarakaEdges", e); }
-    try { JANUS_LINKS.weaveBindings({ P, pharosDir, log: "khora", doc, bindings }); } catch (e) { failed("weaveBindings", e); }
-  }
+  // karaka and binding entries are janus's to write: what was computed above goes on the log as the reader's own entry, and janus folds it (linkDataToLog)
+  try { if (edges.size || bindings.some(Boolean)) linkDataToLog(pharosDir, { doc, karaka: [...edges.values()], bindings: bindings.filter(Boolean) }); } catch (e) { const g = linkWeaveFailed("panini.link_data (karaka, bindings)", e); (w.gaps ??= []).push(g); noteLinkGap(g); }
   // weave() wrote an identical entry once (a re-weave of the same content is a no-op); the bulk path keeps that: an entry repeated within this read
   // (a confident binding is also in the guesses; a gender the chain gives twice) is written once. Measured on 8 documents: the same 6,120 distinct entries.
   // Across reads, weave() also wrote an address-global entry once (a gender, a proform, a part_of or a kāraka edge is keyed by its ref or edge, not by

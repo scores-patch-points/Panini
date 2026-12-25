@@ -252,3 +252,6 @@ files changed since the last record: reader/adapters/text/word-sorts.js, tables/
 
 ## 2026-12-26: reading.js: the function that asks the dictionary is exported, so the box that runs table makers asks by the same route. One word added, no other line. Nine sentences in five languages read before and after, dictionary on: the same bytes. The metrics were not measured again.
 files changed since the last record: reader/reading.js
+
+## 2026-12-25: reader/the-fold/pharos-gate.mjs: the reader no longer loads janus's link-gate (KHORA_JANUS_HOME is not looked at). The link data it works out for its own read (karaka edges, bindings, identity edges) goes on the log as the reader's own entry (panini.link_data) and janus folds it into its entries in a step of its own (janus native/organs/link-fold.mjs). So a read never carries the gap no_link_writer. No table and no parse changed. Measured 2026-12-25 on 53 sayings through an instance, twice, against the main before: 53 of 53 replies the same, and every observation's records and gaps the same bytes, 864 of 864 entries in place. The metrics were not run again.
+files changed since the last record: reader/the-fold/pharos-gate.mjs
