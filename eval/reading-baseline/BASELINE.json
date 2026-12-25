@@ -15,7 +15,7 @@
   "reader/reading.js": "a018ad8ba217bb8b213f3e3998de80825e1f8ecdd7a96714c9062c74d527a79f",
   "reader/kernel/universal-grammar.js": "bde9d8b0c2c8796a4df62d21bca29bd86bcae4056c0225aa854eac33af0c636b",
   "reader/kernel/cube.js": "6cd6d10254eb697382f498a17ac6a75bd470521192fc0f87435d036333c06480",
-  "reader/kernel/eot-rich.js": "9f591d9088b808510c3527576dab0f6de3bcac43b20c5d3680eff2bbc59f438e",
+  "reader/kernel/eot-rich.js": "617d6989219b07f3693e3f232eb64573d98bdedeb100b4a8de8450a9c7c5be25",
   "reader/organs/pieces.js": "a4e3ee7fa238aa2b52a010e0b9e24f7d6692005bb725ac51972e66ff4e3236b9",
   "reader/organs/givers.js": "b5b89f316626dabe45628dcb0ca7c3d7e6667ee178dbd378ef809171df6ad1ab",
   "reader/organs/carry-givers.js": "c928f53b04e1d376d1614ace417348d9519be607015011f94758ed5932d98e1d",
