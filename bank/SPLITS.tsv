@@ -1,0 +1,831 @@
+stem	treebank	split	file	rule	sentences	sha256 of the sentence ids, one a line
+abk	UD_Abkhaz-AbNC	fit	ab_abnc-ud-test.conllu	index mod 10 under 8	1330	98ff5cfa0969cf4d237539710163e04b9fcdb576b46e73fc600abbe388d5b833
+abk	UD_Abkhaz-AbNC	select	ab_abnc-ud-test.conllu	index mod 10 = 8	166	b61596954a7f0299b12a3c181c5895ceffc70b4a3a76d967676dc6a0e1cb6541
+abk	UD_Abkhaz-AbNC	confirm-A	ab_abnc-ud-test.conllu	every tenth sentence (index mod 10 = 9)	166	7cc87eb1aac976bdd9ded6f2382b57191d71f7e8cedcee1a331b387454693133
+abk	UD_Abkhaz-AbNC	fresh	ab_abnc-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+abk	UD_Abkhaz-AbNC	fold-0	ab_abnc-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+abk	UD_Abkhaz-AbNC	fold-1	ab_abnc-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+abk	UD_Abkhaz-AbNC	fold-2	ab_abnc-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+abk	UD_Abkhaz-AbNC	fold-3	ab_abnc-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+abk	UD_Abkhaz-AbNC	fold-4	ab_abnc-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+abk	UD_Abkhaz-AbNC	vault	ab_abnc-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+afr	UD_Afrikaans-AfriBooms	fit	af_afribooms-ud-train.conllu	the train file	1315	02ada648e04458eda0fa1ee039d3c384883e87ac606ffb945c5d0999d85e3625
+afr	UD_Afrikaans-AfriBooms	select	af_afribooms-ud-dev.conllu	the dev file	194	249a2a72920becec750fc85f3cfb1ac982b8eb2db59f1e691b3aef8006348af0
+afr	UD_Afrikaans-AfriBooms	confirm-A	af_afribooms-ud-test.conllu	the whole test file	300	7c6e3b8057d8a96656790be6c8a49360f3b25dd55f0911bf3f33bea207c2f4e1
+afr	UD_Afrikaans-AfriBooms	fresh	af_afribooms-ud-test.conllu	held-out, not confirm-A, not used	90	2d4e1578f5b7b106d0d9ffadd2b3046829c590baef52bdd34982c0f24e7969c1
+afr	UD_Afrikaans-AfriBooms	fold-0	af_afribooms-ud-test.conllu	fresh, not vault, fold 0 of 5	7	0c7100f5d647851a90dd963836cf62877f834069cc65759ddd9c4ee2e1722ba8
+afr	UD_Afrikaans-AfriBooms	fold-1	af_afribooms-ud-test.conllu	fresh, not vault, fold 1 of 5	8	c205c8ae0f09d4fa40e40f68b927c5a6017fa5f4147ba7407454dd7522f91948
+afr	UD_Afrikaans-AfriBooms	fold-2	af_afribooms-ud-test.conllu	fresh, not vault, fold 2 of 5	12	7145907a9576827d6e7b8bbb9bcc7ac9071fbf0b42227a5189a3fbbd65457089
+afr	UD_Afrikaans-AfriBooms	fold-3	af_afribooms-ud-test.conllu	fresh, not vault, fold 3 of 5	13	84979033d45c77f4a5fb368feb70d2449faf7cec134a8b2f20a99513d9839379
+afr	UD_Afrikaans-AfriBooms	fold-4	af_afribooms-ud-test.conllu	fresh, not vault, fold 4 of 5	13	186c106fa20ff4b1bc6d75ef6c44b00796960966e25de9280098433db6ae1785
+afr	UD_Afrikaans-AfriBooms	vault	af_afribooms-ud-test.conllu	fresh, lot 0 of 3	37	ea1a07aa23f1e2f65ba7024f724cf8e4e29f4b8a17327561be5f72a4d59adfd3
+aii	UD_Assyrian-AS	fit	aii_as-ud-test.conllu	index mod 10 under 8	47	e87ca66e7d7a6c020df52c827448a6c362af83ef5aef4182da5608a2c3f3ac19
+aii	UD_Assyrian-AS	select	aii_as-ud-test.conllu	index mod 10 = 8	5	af8708bc702b461292b03203b7420bccb9965307379d1605087649ebbf8c9451
+aii	UD_Assyrian-AS	confirm-A	aii_as-ud-test.conllu	every tenth sentence (index mod 10 = 9)	5	11c84e791b30db08401f34cf4ad0ffdd8ac7031c42f647fa02a8aa7bb9f838de
+aii	UD_Assyrian-AS	fresh	aii_as-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aii	UD_Assyrian-AS	fold-0	aii_as-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aii	UD_Assyrian-AS	fold-1	aii_as-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aii	UD_Assyrian-AS	fold-2	aii_as-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aii	UD_Assyrian-AS	fold-3	aii_as-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aii	UD_Assyrian-AS	fold-4	aii_as-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+aii	UD_Assyrian-AS	vault	aii_as-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+arb	UD_Arabic-PADT	fit	ar_padt-ud-train.conllu	the train file	6075	3c1b13400342ea79bb08d0c66f02bec84ff7c774667358ba15bbd8fd9609325b
+arb	UD_Arabic-PADT	select	ar_padt-ud-dev.conllu	the dev file	300	de0a695d3895b8a2b1783ce22a20c238acd1ea5a6588eda6fd9bb8c3739482a2
+arb	UD_Arabic-PADT	confirm-A	ar_padt-ud-test.conllu	the whole test file	300	7180c8e54e87afa3c740bb88f7f08572a19e66b6fb0ddae48ac7bf7768f16b81
+arb	UD_Arabic-PADT	fresh	ar_padt-ud-test.conllu	held-out, not confirm-A, not used	380	e751ac63f7f0ef01ce43e0cd8b75b794c57a22c6c05177e6eeb8cfe7f2966283
+arb	UD_Arabic-PADT	fold-0	ar_padt-ud-test.conllu	fresh, not vault, fold 0 of 5	58	43655eb1bd3bec66de6eb89ecc0879ec664287f878b0a2fd48ae815b9f313e4f
+arb	UD_Arabic-PADT	fold-1	ar_padt-ud-test.conllu	fresh, not vault, fold 1 of 5	43	1c9f1739183100460aa2d61e3a68145af4e86f5d4b10e5c7b89f036dfd506f4c
+arb	UD_Arabic-PADT	fold-2	ar_padt-ud-test.conllu	fresh, not vault, fold 2 of 5	46	04876da8cfdee19c18feb3fd614ac62046863b0767cab2bcd6c49e202e9f1fc2
+arb	UD_Arabic-PADT	fold-3	ar_padt-ud-test.conllu	fresh, not vault, fold 3 of 5	56	ff2da7d23e8842f3e47e357e5f833e4ac8c2fd9f48aae8d99c7a2ced20c16dc0
+arb	UD_Arabic-PADT	fold-4	ar_padt-ud-test.conllu	fresh, not vault, fold 4 of 5	58	25b39c74b135f86d2c06035e0a2cd757ec213bf5b1c7938474ba3c7b43237049
+arb	UD_Arabic-PADT	vault	ar_padt-ud-test.conllu	fresh, lot 0 of 3	119	d3e84d6a826eeb40533b097b4e1cbd1fa410e39bce874faad9c6374fbc434360
+bam	UD_Bambara-CRB	fit	bm_crb-ud-test.conllu	index mod 10 under 8	822	1f9195611c35ec8f9e24e21165972cc4fcc09677d3bda90a50649511769be8b1
+bam	UD_Bambara-CRB	select	bm_crb-ud-test.conllu	index mod 10 = 8	102	78ea31c9c5a9d31485c48c3c4a4f8b1b279ab0497f15d450936f8363ced4d7c1
+bam	UD_Bambara-CRB	confirm-A	bm_crb-ud-test.conllu	every tenth sentence (index mod 10 = 9)	102	f74086e655b92693d70dbdb40f1734ea8bf8cc8215c2660889a42487687c0ade
+bam	UD_Bambara-CRB	fresh	bm_crb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bam	UD_Bambara-CRB	fold-0	bm_crb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bam	UD_Bambara-CRB	fold-1	bm_crb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bam	UD_Bambara-CRB	fold-2	bm_crb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bam	UD_Bambara-CRB	fold-3	bm_crb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bam	UD_Bambara-CRB	fold-4	bm_crb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bam	UD_Bambara-CRB	vault	bm_crb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bel	UD_Belarusian-HSE	fit	be_hse-ud-train.conllu	the train file	22853	6cd9c6c43dd0a320d4da2bbbc59cc54b26711be9bfec34b2432986c000d5f882
+bel	UD_Belarusian-HSE	select	be_hse-ud-dev.conllu	the dev file	300	4d6b47d7d00a508c5e1da90733b6a391d7adaa6f464614547956994ad07295e9
+bel	UD_Belarusian-HSE	confirm-A	be_hse-ud-test.conllu	the whole test file	300	09a143f44f51b2f5a7e1d9057f2926484587ac613a536063c71c427cafe1b2c1
+bel	UD_Belarusian-HSE	fresh	be_hse-ud-test.conllu	held-out, not confirm-A, not used	599	77aaa642a757607e923c2b6620be0ef4941cfd6ae48f629b2b2d52cc3d596bf7
+bel	UD_Belarusian-HSE	fold-0	be_hse-ud-test.conllu	fresh, not vault, fold 0 of 5	80	3523bc84da7f85c85b7fef47f4a15c632dc8669a4101f1e5e1e61fc27fe657f3
+bel	UD_Belarusian-HSE	fold-1	be_hse-ud-test.conllu	fresh, not vault, fold 1 of 5	81	d038fe147524935a56e7e7a56691d43609ab18de661cb13d137e3a08d08e35ab
+bel	UD_Belarusian-HSE	fold-2	be_hse-ud-test.conllu	fresh, not vault, fold 2 of 5	71	cb8c7374d4833fc1218707f3bf103e8a9887ded34657f3effe49b4f0b43f4741
+bel	UD_Belarusian-HSE	fold-3	be_hse-ud-test.conllu	fresh, not vault, fold 3 of 5	91	c04fdbd38c297f6cfc1cc0caede3d4c7f321aefbf69358fcbddfd72f735632ee
+bel	UD_Belarusian-HSE	fold-4	be_hse-ud-test.conllu	fresh, not vault, fold 4 of 5	73	b08b33b176ad86e2b449c2f7298b836d4adf6b41eaa706808ae37be325e1ef6d
+bel	UD_Belarusian-HSE	vault	be_hse-ud-test.conllu	fresh, lot 0 of 3	203	0eb3372ee27ee2bcb76ce1c7d9922afcc3cf511f26d428ed8d222121522423bb
+ben	UD_Bengali-BRU	fit	bn_bru-ud-test.conllu	index mod 10 under 8	46	3ce94b780a8971f79063c4f1340853cdfaf3754b18253d1cb90851797b83072d
+ben	UD_Bengali-BRU	select	bn_bru-ud-test.conllu	index mod 10 = 8	5	b800404b9494bbc499656683834a2ff19bb338c9478a35b18b7ee71f84560748
+ben	UD_Bengali-BRU	confirm-A	bn_bru-ud-test.conllu	every tenth sentence (index mod 10 = 9)	5	88ee9184df33292fe6303c46b82073a80956f8f0e0dcd704a092d00aee1b905d
+ben	UD_Bengali-BRU	fresh	bn_bru-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ben	UD_Bengali-BRU	fold-0	bn_bru-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ben	UD_Bengali-BRU	fold-1	bn_bru-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ben	UD_Bengali-BRU	fold-2	bn_bru-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ben	UD_Bengali-BRU	fold-3	bn_bru-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ben	UD_Bengali-BRU	fold-4	bn_bru-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ben	UD_Bengali-BRU	vault	bn_bru-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bho	UD_Bhojpuri-BHTB	fit	bho_bhtb-ud-test.conllu	index mod 10 under 8	287	2b5da11ddbd6d5a413a83f223d8e3a9879250d52798597385d723c0607c812c5
+bho	UD_Bhojpuri-BHTB	select	bho_bhtb-ud-test.conllu	index mod 10 = 8	35	0ba293fc0e6bf7d0134024e63e4ad4b5639dd3fe54a7d76edcf60c204cf73de0
+bho	UD_Bhojpuri-BHTB	confirm-A	bho_bhtb-ud-test.conllu	every tenth sentence (index mod 10 = 9)	35	042599b28a3903e9c25f7e667933b930f74b038fe79c6c5b40cfedf08ef61adf
+bho	UD_Bhojpuri-BHTB	fresh	bho_bhtb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bho	UD_Bhojpuri-BHTB	fold-0	bho_bhtb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bho	UD_Bhojpuri-BHTB	fold-1	bho_bhtb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bho	UD_Bhojpuri-BHTB	fold-2	bho_bhtb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bho	UD_Bhojpuri-BHTB	fold-3	bho_bhtb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bho	UD_Bhojpuri-BHTB	fold-4	bho_bhtb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bho	UD_Bhojpuri-BHTB	vault	bho_bhtb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bre	UD_Breton-KEB	fit	br_keb-ud-test.conllu	index mod 10 under 8	708	0b640387db8c6c45f2eb2eba89b39ff054af9b774cb82c4496c8f46390f37dcb
+bre	UD_Breton-KEB	select	br_keb-ud-test.conllu	index mod 10 = 8	88	6b36d7d366b15ac4377f37549793a5aec8f946e05b01a4ceca0ff0aaecef45df
+bre	UD_Breton-KEB	confirm-A	br_keb-ud-test.conllu	every tenth sentence (index mod 10 = 9)	88	284c42ae93aca9cd3fd053be7ce7a422ec46d364c6cba6af9b249eb646ea6d00
+bre	UD_Breton-KEB	fresh	br_keb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bre	UD_Breton-KEB	fold-0	br_keb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bre	UD_Breton-KEB	fold-1	br_keb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bre	UD_Breton-KEB	fold-2	br_keb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bre	UD_Breton-KEB	fold-3	br_keb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bre	UD_Breton-KEB	fold-4	br_keb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bre	UD_Breton-KEB	vault	br_keb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+bul	UD_Bulgarian-BTB	fit	bg_btb-ud-train.conllu	the train file	8907	c51a68725adc24163f50ae72bfc20fed5bbca0a93bbacc82d36c4b51e100515b
+bul	UD_Bulgarian-BTB	select	bg_btb-ud-dev.conllu	the dev file	300	01e000c690e5e93cd95f0f73d5cf0b453a6ffd37637125ae709330e2f68b9ed1
+bul	UD_Bulgarian-BTB	confirm-A	bg_btb-ud-test.conllu	the whole test file	300	5b89a6fde94341245a9f24899588f081e7b02929da6132915e19d63496aa6042
+bul	UD_Bulgarian-BTB	fresh	bg_btb-ud-test.conllu	held-out, not confirm-A, not used	816	d7f5097196266f2ba4ec83265e5419f663718abf8dfc1e952cdab742de6b5d7c
+bul	UD_Bulgarian-BTB	fold-0	bg_btb-ud-test.conllu	fresh, not vault, fold 0 of 5	113	c9b17e17aa55b1ae34fef4cc56c3ab1f4bfd8266a94b0b0af5c825d49a85ef9c
+bul	UD_Bulgarian-BTB	fold-1	bg_btb-ud-test.conllu	fresh, not vault, fold 1 of 5	91	e01477e679ae673cd9cdc8003b9c423e09d0a6452c99ebf2fb61973388cfe0b9
+bul	UD_Bulgarian-BTB	fold-2	bg_btb-ud-test.conllu	fresh, not vault, fold 2 of 5	120	8bb38dcf4429ae6403b3baf297a9052c402612c3b274cc01343d91479b6fd459
+bul	UD_Bulgarian-BTB	fold-3	bg_btb-ud-test.conllu	fresh, not vault, fold 3 of 5	104	fb3eec72f0d2ac868ea3d260eb8a43f2bcb0dbe6fa7ca12b03b55fe4e237df5e
+bul	UD_Bulgarian-BTB	fold-4	bg_btb-ud-test.conllu	fresh, not vault, fold 4 of 5	112	372af70bcb6dae223edfbfc8d6e7620d8bb641267030104b618dc9fd13855964
+bul	UD_Bulgarian-BTB	vault	bg_btb-ud-test.conllu	fresh, lot 0 of 3	276	a30406169bda4b7d22c145b33b6c52081422859c3a1a91af91fcd19550c23549
+cat	UD_Catalan-AnCora	fit	ca_ancora-ud-train.conllu	the train file	13123	1909538485e10dc5b6dd1297ac1bad633bba9e13cc813cb8e0405d5a0aa3ffec
+cat	UD_Catalan-AnCora	select	ca_ancora-ud-dev.conllu	the dev file	300	b730fe466cfa3d61038747929b69f9a58ff74e222e8235442c107b03dc743006
+cat	UD_Catalan-AnCora	confirm-A	ca_ancora-ud-test.conllu	the whole test file	300	0fbc37789c59e7fc1addaff9913957a278c15fb9dd491911e85473edcfac1b61
+cat	UD_Catalan-AnCora	fresh	ca_ancora-ud-test.conllu	held-out, not confirm-A, not used	1429	b4b3a5403c758d754a9a21b3d96abfaafd5b801ec8c1e537d77d9b655ec4176b
+cat	UD_Catalan-AnCora	fold-0	ca_ancora-ud-test.conllu	fresh, not vault, fold 0 of 5	174	effd2e266be6899dc0e6be524e6ef7cf691dc377e4b71e4651490a37d7a28124
+cat	UD_Catalan-AnCora	fold-1	ca_ancora-ud-test.conllu	fresh, not vault, fold 1 of 5	200	e605dee7ced80ed97fb931d6d52267455ebe84279fc41db57becdf5fa1ab3813
+cat	UD_Catalan-AnCora	fold-2	ca_ancora-ud-test.conllu	fresh, not vault, fold 2 of 5	190	3d40c988fae0f6cbc9acd3ce07b1979d93e3eff3f820aa2a407499d3146823b3
+cat	UD_Catalan-AnCora	fold-3	ca_ancora-ud-test.conllu	fresh, not vault, fold 3 of 5	181	f859b998acd2fc121e2b61de048d2c83919096e76603a08ccb6a97ceaedaeff5
+cat	UD_Catalan-AnCora	fold-4	ca_ancora-ud-test.conllu	fresh, not vault, fold 4 of 5	187	6e8d01f06f8effbce0b6115abda297bb129f87cbd275867fbd9f78fead858eef
+cat	UD_Catalan-AnCora	vault	ca_ancora-ud-test.conllu	fresh, lot 0 of 3	497	b85e60dd12657d4298ceaa600d8fce41e1b20b030b0be135dccd8cc2d866b965
+ceb	UD_Cebuano-GJA	fit	ceb_gja-ud-test.conllu	index mod 10 under 8	168	47f369290228731f3a125dcc86db6a393a235a4abfc3ed9e773f84359574b3a2
+ceb	UD_Cebuano-GJA	select	ceb_gja-ud-test.conllu	index mod 10 = 8	20	f7fb88228923c5aa3d1be2af031a6ae7fa18be0627ce3b81b775a8af4c87be9c
+ceb	UD_Cebuano-GJA	confirm-A	ceb_gja-ud-test.conllu	every tenth sentence (index mod 10 = 9)	20	8d1ed6742084959aea03bb96d9b81f6506137098195a50b9f660c2858252b608
+ceb	UD_Cebuano-GJA	fresh	ceb_gja-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ceb	UD_Cebuano-GJA	fold-0	ceb_gja-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ceb	UD_Cebuano-GJA	fold-1	ceb_gja-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ceb	UD_Cebuano-GJA	fold-2	ceb_gja-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ceb	UD_Cebuano-GJA	fold-3	ceb_gja-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ceb	UD_Cebuano-GJA	fold-4	ceb_gja-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ceb	UD_Cebuano-GJA	vault	ceb_gja-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ces	UD_Czech-CAC	fit	cs_cac-ud-train.conllu	the train file	23478	55c1955161f235df6f4df1a1477aa5d6bd47733e6f19a44c0a0a24c3d3b22a3d
+ces	UD_Czech-CAC	select	cs_cac-ud-dev.conllu	the dev file	300	d31a00dbcdbbbcd66110a55a013a268ce25261e5ad138663cf0baf63d1baff10
+ces	UD_Czech-CAC	confirm-A	cs_cac-ud-test.conllu	the whole test file	300	9fd4218b380da1f3f3b42cbc049d01be6feb82fcfe1b766a3400861f7d911bdb
+ces	UD_Czech-CAC	fresh	cs_cac-ud-test.conllu	held-out, not confirm-A, not used	227	60a302a93d5c6bc4feb9fec504dc54b8fa3b41287235a2d0da3fbb7307097b4f
+ces	UD_Czech-CAC	fold-0	cs_cac-ud-test.conllu	fresh, not vault, fold 0 of 5	36	b69df320a724bab9c6e310f3053ba8eaf0ee80b6867092bc457f104189753750
+ces	UD_Czech-CAC	fold-1	cs_cac-ud-test.conllu	fresh, not vault, fold 1 of 5	25	623b58f311a4281f483936b167a3c084548581a0f2191a196e7eb5b1d35d3ec4
+ces	UD_Czech-CAC	fold-2	cs_cac-ud-test.conllu	fresh, not vault, fold 2 of 5	32	e64c7201375e304d6edd5a5202cc940a27e175150e8d7e8883d4fb4bb3aeabe6
+ces	UD_Czech-CAC	fold-3	cs_cac-ud-test.conllu	fresh, not vault, fold 3 of 5	38	750484844f6f65b724f956246b4c559c3409d37767e144981b66c5af06a6c938
+ces	UD_Czech-CAC	fold-4	cs_cac-ud-test.conllu	fresh, not vault, fold 4 of 5	39	4a3bf2bad9763c80df4796d5df3c3722a83cad35e93c245cc940a2f1914b12d8
+ces	UD_Czech-CAC	vault	cs_cac-ud-test.conllu	fresh, lot 0 of 3	57	561747ce396a1e70305e52dd69af86ba8163dc58505f9985f22f2683341d8517
+cmn	UD_Chinese-GSDBoth	fit	zh_gsdboth-ud-train.conllu	the train file	7994	5daf1c6ec84c73692439a3f71f2675bb22911fc2abb56ae4fb7bf6f69faf728d
+cmn	UD_Chinese-GSDBoth	select	zh_gsdboth-ud-dev.conllu	the dev file	300	568721e4dd000eab610281b0134e69657995fd7811ed49b06bced6cf26634cc2
+cmn	UD_Chinese-GSDBoth	confirm-A	zh_gsdboth-ud-test.conllu	the whole test file	300	7f432a8f6f72fb7e724f3c76ab4d292d9517e8f397a1ed507bd3ef54e8ec0d30
+cmn	UD_Chinese-GSDBoth	fresh	zh_gsdboth-ud-test.conllu	held-out, not confirm-A, not used	617	fb031445c13e22cfa29eee9974d763b8cf1d88f3fe697f17554cb02f1c087fb0
+cmn	UD_Chinese-GSDBoth	fold-0	zh_gsdboth-ud-test.conllu	fresh, not vault, fold 0 of 5	94	3a395cfa2a8179ece0614964e9a02ddb4d9abada5e42c0b2577b935d10190ef1
+cmn	UD_Chinese-GSDBoth	fold-1	zh_gsdboth-ud-test.conllu	fresh, not vault, fold 1 of 5	75	f76db4ec513b911d723581ca4b498c62c1b5e900a5155ad0c26fbd4258958e3f
+cmn	UD_Chinese-GSDBoth	fold-2	zh_gsdboth-ud-test.conllu	fresh, not vault, fold 2 of 5	70	bd89a02eddaf1e70984dac1fa792afa8a12c567ed7fb44ae3d27d6ba1e1a6474
+cmn	UD_Chinese-GSDBoth	fold-3	zh_gsdboth-ud-test.conllu	fresh, not vault, fold 3 of 5	72	64e5f41f21bb0ceccf9b40b2df76b76300241bc54435a2fcc3f4b031b21dfcb4
+cmn	UD_Chinese-GSDBoth	fold-4	zh_gsdboth-ud-test.conllu	fresh, not vault, fold 4 of 5	93	7a3235c6e520145116c67cac9bb4aa21b664918ca8f482462069b036505a1f9f
+cmn	UD_Chinese-GSDBoth	vault	zh_gsdboth-ud-test.conllu	fresh, lot 0 of 3	213	702810ff2d05c4fd30081e9c4f557069a7b32804ea193a83b518486b24d58ff3
+dan	UD_Danish-DDT	fit	da_ddt-ud-train.conllu	the train file	4383	e518c1ef1cb0f9f25b9cec42d122f4b9fc8b9f4843aac052bf4d32ae6dbb3a46
+dan	UD_Danish-DDT	select	da_ddt-ud-dev.conllu	the dev file	300	6315913b24149c2363c42db1a18639991f0d27e52478a162ad8ba0ab16086d5a
+dan	UD_Danish-DDT	confirm-A	da_ddt-ud-test.conllu	the whole test file	300	201178883aba68533e75d99421e18cf44fde3bdc77204faaa012f4240353e4f6
+dan	UD_Danish-DDT	fresh	da_ddt-ud-test.conllu	held-out, not confirm-A, not used	187	7bf0ceb133cd004fbe37e3cb9a8690645d4b4396deb4d0d3218e09df7f80acec
+dan	UD_Danish-DDT	fold-0	da_ddt-ud-test.conllu	fresh, not vault, fold 0 of 5	28	7b04eee1886dc026739b040fa68c15e20a82ee098edb485ffe0b2adea726aea9
+dan	UD_Danish-DDT	fold-1	da_ddt-ud-test.conllu	fresh, not vault, fold 1 of 5	31	edaa4d6f910545ed0409f30c2df1a51ef61b8f7d078125c927ad6d04255bad75
+dan	UD_Danish-DDT	fold-2	da_ddt-ud-test.conllu	fresh, not vault, fold 2 of 5	32	81ade6e7d93377928491cd951defe2819c8bd56fb4b80e8eeacd32e3839dbb5f
+dan	UD_Danish-DDT	fold-3	da_ddt-ud-test.conllu	fresh, not vault, fold 3 of 5	21	365ccec2a309c5bcb46732183ec069e4e49d4dbed29766c05b6f7393b234f9f7
+dan	UD_Danish-DDT	fold-4	da_ddt-ud-test.conllu	fresh, not vault, fold 4 of 5	24	8731c8d994172242de3659836d29f24e72ee25641b02ce3aa83a437c6587d90f
+dan	UD_Danish-DDT	vault	da_ddt-ud-test.conllu	fresh, lot 0 of 3	51	48c63d1f2ec6a76aadf0d581c746748495aa491de7e9fc6a90699986a84f3e56
+deu	UD_German-GSD	fit	de_gsd-ud-train.conllu	the train file	13813	398d20e80ed459b22d9ea2abbd2a99580f4009985c2b36f940016446bf47039c
+deu	UD_German-GSD	select	de_gsd-ud-dev.conllu	the dev file	300	998487bbde2293448b91e8bd88bb98066738ed248671d27b5a7152fda452955a
+deu	UD_German-GSD	confirm-A	de_gsd-ud-test.conllu	the whole test file	300	5eb6b39253f2a032b3a27b284429e3823f2d69264264333ea17be36fe9541bb2
+deu	UD_German-GSD	fresh	de_gsd-ud-test.conllu	held-out, not confirm-A, not used	531	a0e69fa7739597c1ebac1ef4254b437942f345df152d838dc76c9050474f4f05
+deu	UD_German-GSD	fold-0	de_gsd-ud-test.conllu	fresh, not vault, fold 0 of 5	67	1b4843a93bc190932e9fd1c23af9c7b5e98076c9fc037b7ad9811dcd26c4a6bf
+deu	UD_German-GSD	fold-1	de_gsd-ud-test.conllu	fresh, not vault, fold 1 of 5	59	9960cfa7f28bc2d477573fcbc72a9970a7656538ae416a6c4796ee952ae082cf
+deu	UD_German-GSD	fold-2	de_gsd-ud-test.conllu	fresh, not vault, fold 2 of 5	71	c67d75450c757137af75f1e67f83b20812edd1ee62810597ba2265b4b0c34053
+deu	UD_German-GSD	fold-3	de_gsd-ud-test.conllu	fresh, not vault, fold 3 of 5	71	e879e1bf46438ace6f688f8dda74e25a2992d0f257dd29d4b7a711f7c12d4ad1
+deu	UD_German-GSD	fold-4	de_gsd-ud-test.conllu	fresh, not vault, fold 4 of 5	71	c485ced3ac31873700fa459785eb36061d1f2198c238a8d0e3ae43f9df283288
+deu	UD_German-GSD	vault	de_gsd-ud-test.conllu	fresh, lot 0 of 3	192	d705675b9db5decae7116c0a260cba95784f16f8174dab202047b4b3c110c617
+eng	UD_English-EWT	fit	en_ewt-ud-train.conllu	the train file	12544	251e547ebdcd89774cfa699caf251a5434d8171d56c8803bfb66031fff15d81e
+eng	UD_English-EWT	select	en_ewt-ud-dev.conllu	the dev file	300	d6526d866a9b8e93a20bab71ee7709733a41caf171bc5d34badcc06743fc4528
+eng	UD_English-EWT	confirm-A	en_ewt-ud-test.conllu	the whole test file	300	c859f635754db58088d7c89fb964481f24bf4abe2bff6860769b0a26e8fbc965
+eng	UD_English-EWT	fresh	en_ewt-ud-test.conllu	held-out, not confirm-A, not used	1574	452993ce5b2075e94bcaf1ec4d1c96b85832d4b1b2de4eca429c0a3737e048a4
+eng	UD_English-EWT	fold-0	en_ewt-ud-test.conllu	fresh, not vault, fold 0 of 5	220	d8a658a74d764ebae51912f03e9a462445b32260426c69ca0a832eb51ac799a0
+eng	UD_English-EWT	fold-1	en_ewt-ud-test.conllu	fresh, not vault, fold 1 of 5	220	b8d85e41437a3986fdfb84d391a430d0406dbfe64e6eac35b3e2690a7ba7827c
+eng	UD_English-EWT	fold-2	en_ewt-ud-test.conllu	fresh, not vault, fold 2 of 5	227	c173677756a0f1376c625e51b25415c1a7462bb1ce771fe5ed954aba4374bd2f
+eng	UD_English-EWT	fold-3	en_ewt-ud-test.conllu	fresh, not vault, fold 3 of 5	213	a1a123daa8605c8b75d7d40d87dd5678468ea4deb781ce8d533dde088bd755ce
+eng	UD_English-EWT	fold-4	en_ewt-ud-test.conllu	fresh, not vault, fold 4 of 5	218	268f7aa362f735fc240a07f9afb503a967ebfebefca2bc05d42ac79a70016752
+eng	UD_English-EWT	vault	en_ewt-ud-test.conllu	fresh, lot 0 of 3	476	45e9026accf150a0429e1d5ea8fda921e6c5c74d0d78734e7d77e2e2666a51e4
+epo	UD_Esperanto-Prago	fit	eo_prago-ud-test.conllu	index mod 10 under 8	118	75eb980fbd103d3f6f4961eb9789bb163448662d2c0899dfce4e4e40dedf639a
+epo	UD_Esperanto-Prago	select	eo_prago-ud-test.conllu	index mod 10 = 8	14	c6a88c07bf7bec11ee36e653f4867bda63b7c5c425a738575d84e548f1fedfd9
+epo	UD_Esperanto-Prago	confirm-A	eo_prago-ud-test.conllu	every tenth sentence (index mod 10 = 9)	14	42e9a7f9eba77ef04a6c28793e9d71cf5f2344c1521c4884c2b66c77cce205df
+epo	UD_Esperanto-Prago	fresh	eo_prago-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+epo	UD_Esperanto-Prago	fold-0	eo_prago-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+epo	UD_Esperanto-Prago	fold-1	eo_prago-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+epo	UD_Esperanto-Prago	fold-2	eo_prago-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+epo	UD_Esperanto-Prago	fold-3	eo_prago-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+epo	UD_Esperanto-Prago	fold-4	eo_prago-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+epo	UD_Esperanto-Prago	vault	eo_prago-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+est	UD_Estonian-EDT	fit	et_edt-ud-train.conllu	the train file	24601	25a1f99260755b2c93eb1cb8230145089b00eb8746393d5ca442338e191082ec
+est	UD_Estonian-EDT	select	et_edt-ud-dev.conllu	the dev file	300	7ef37bee15609e8b74f4dda62d5bcb10234c519fdb425c2542ec891bc838c776
+est	UD_Estonian-EDT	confirm-A	et_edt-ud-test.conllu	the whole test file	300	6ec00e66baa7f725a87973674221f3435329967d21b568b8d44dca28a7d211e3
+est	UD_Estonian-EDT	fresh	et_edt-ud-test.conllu	held-out, not confirm-A, not used	2907	f0de3e015fda84c6330bb5ddfddfba765cc0ae28bc9fc7f74ce3acfab51b4097
+est	UD_Estonian-EDT	fold-0	et_edt-ud-test.conllu	fresh, not vault, fold 0 of 5	391	9e9613ef65d0c120dd2084c705372fffa91340e8659053676757fa3bde1859aa
+est	UD_Estonian-EDT	fold-1	et_edt-ud-test.conllu	fresh, not vault, fold 1 of 5	377	f24f603f30a9e69be849f25102a1801d383c053a7cf989341ea2f7aa6f780fcf
+est	UD_Estonian-EDT	fold-2	et_edt-ud-test.conllu	fresh, not vault, fold 2 of 5	382	64626eeba7013de024c20c30118e0f1fa64e32ac27c7a004260722685f52e9cc
+est	UD_Estonian-EDT	fold-3	et_edt-ud-test.conllu	fresh, not vault, fold 3 of 5	375	1a32e6c1585425d11c3b4579e68a8b3816dd7f3b238fa7a94493537466cf594a
+est	UD_Estonian-EDT	fold-4	et_edt-ud-test.conllu	fresh, not vault, fold 4 of 5	416	b7068bd1c7e8589176572f3b401ce7d76f2df355961c2f03c3f47e2125401a87
+est	UD_Estonian-EDT	vault	et_edt-ud-test.conllu	fresh, lot 0 of 3	966	0c809c554894f73044d19d66efdefbc18c883227f5ce4b509a46a3c126430bda
+eus	UD_Basque-BDT	fit	eu_bdt-ud-train.conllu	the train file	5396	1c2c657d99dba91bc04aef386fb646efbc3684e6605b2ea49fcda5d03d7f6791
+eus	UD_Basque-BDT	select	eu_bdt-ud-dev.conllu	the dev file	300	a33b0ad5f845c0c25f4575237db2d1959c3a21cbe1e6936470188a5de5bac546
+eus	UD_Basque-BDT	confirm-A	eu_bdt-ud-test.conllu	the whole test file	300	85b96df151fb95d7ef6fb3d6445684086a02f0a9fd0fe35bf01b1b1c9d2f2289
+eus	UD_Basque-BDT	fresh	eu_bdt-ud-test.conllu	held-out, not confirm-A, not used	1499	97428aec3d12c269d6cb0179b8b6a64d04a586dbbbfdd0a730115925184df149
+eus	UD_Basque-BDT	fold-0	eu_bdt-ud-test.conllu	fresh, not vault, fold 0 of 5	209	3dc3ca299cdbbd85efb7b6a1457f22cda47da63afd33be82de59530b68bdf973
+eus	UD_Basque-BDT	fold-1	eu_bdt-ud-test.conllu	fresh, not vault, fold 1 of 5	197	1b8f7a6d66811cf6eccadf9fda84c457f30a6b9959438fb4ec56a61efe8fc572
+eus	UD_Basque-BDT	fold-2	eu_bdt-ud-test.conllu	fresh, not vault, fold 2 of 5	217	1bdc37e841460de38bc86c295266af15057af1b2e5cba91bf05fa3036ef1d722
+eus	UD_Basque-BDT	fold-3	eu_bdt-ud-test.conllu	fresh, not vault, fold 3 of 5	177	a9e595e8fefe70ab158201c1a84ad721a723881130a6d737e0734199415b927d
+eus	UD_Basque-BDT	fold-4	eu_bdt-ud-test.conllu	fresh, not vault, fold 4 of 5	199	963024da0e914171d2a333b9e0b4b6dfeeafb9b8b583a72aaf737cc6c304ba5e
+eus	UD_Basque-BDT	vault	eu_bdt-ud-test.conllu	fresh, lot 0 of 3	500	c3d3e255c98dadc308411427a11b607ed3373bd60727f3d95df766a50724e104
+fao	UD_Faroese-FarPaHC	fit	fo_farpahc-ud-train.conllu	the train file	1020	55753dfd46b6fcdd74c7bce323bba5c6651f8a44358e08d4ebb1d1d3469fe65e
+fao	UD_Faroese-FarPaHC	select	fo_farpahc-ud-dev.conllu	the dev file	300	d463a54c98fc1d5399314d9d43d667ddfbe8bd2c7b2805a9c0984a8d3597071c
+fao	UD_Faroese-FarPaHC	confirm-A	fo_farpahc-ud-test.conllu	the whole test file	300	40dc7014b781e7db02569c857aa4b37b558f3ccb34f0e9f6c7aa8458b10213f1
+fao	UD_Faroese-FarPaHC	fresh	fo_farpahc-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fao	UD_Faroese-FarPaHC	fold-0	fo_farpahc-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fao	UD_Faroese-FarPaHC	fold-1	fo_farpahc-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fao	UD_Faroese-FarPaHC	fold-2	fo_farpahc-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fao	UD_Faroese-FarPaHC	fold-3	fo_farpahc-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fao	UD_Faroese-FarPaHC	fold-4	fo_farpahc-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fao	UD_Faroese-FarPaHC	vault	fo_farpahc-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fin	UD_Finnish-TDT	fit	fi_tdt-ud-train.conllu	the train file	12217	93663db156abe2d43dac7d9f847f0d9184d9ecfc2a55e866f477f70a7fc151fb
+fin	UD_Finnish-TDT	select	fi_tdt-ud-dev.conllu	the dev file	300	618943f40db9501d08dbcf020f8f390d4719a771e464d6c465cd9b3ad48967d7
+fin	UD_Finnish-TDT	confirm-A	fi_tdt-ud-test.conllu	the whole test file	300	6395e84e71188b8892072553cef725962df87373420223bbe4d8038950fbb051
+fin	UD_Finnish-TDT	fresh	fi_tdt-ud-test.conllu	held-out, not confirm-A, not used	1051	7235ce280cd332ca877d7fa4c4c28858852788c1925410dda34a5e47c3a4f9be
+fin	UD_Finnish-TDT	fold-0	fi_tdt-ud-test.conllu	fresh, not vault, fold 0 of 5	130	692fbff1c91b9ca0149441c6cd91728de87c8d7eebaa799c9630dc672ffbfa4f
+fin	UD_Finnish-TDT	fold-1	fi_tdt-ud-test.conllu	fresh, not vault, fold 1 of 5	137	9b00b561bf3ea3a823b6afc114f91d38908ef30e5d7905a10a1e05bbc87d4284
+fin	UD_Finnish-TDT	fold-2	fi_tdt-ud-test.conllu	fresh, not vault, fold 2 of 5	135	544d0dc7c4cb57bb4ca76dc0edf40da3e3f91d7bffa2038acf5ceb083e157df8
+fin	UD_Finnish-TDT	fold-3	fi_tdt-ud-test.conllu	fresh, not vault, fold 3 of 5	150	d0e191c9805ce630bc077429c8532b5ac83c1990e406db8f09572b4b4a02217d
+fin	UD_Finnish-TDT	fold-4	fi_tdt-ud-test.conllu	fresh, not vault, fold 4 of 5	142	4e4fc815125701f8de27ccf9d48bc3536fbe554315d81169ec62bb3eaad9388b
+fin	UD_Finnish-TDT	vault	fi_tdt-ud-test.conllu	fresh, lot 0 of 3	357	06e7c7217595e37a94e7d0c8a3d564ecb110dfd306369a6cb9b48cbaf4716270
+fra	UD_French-GSD	fit	fr_gsd-ud-train.conllu	the train file	14450	ef9d250cfc444f2cfa648083b6dc4aef17c84c27cdc6fb552ba0636bad8ca36f
+fra	UD_French-GSD	select	fr_gsd-ud-dev.conllu	the dev file	300	8cc4f66178a8993a18d7155cba9e2d774da734dc920196b31c3296e0ab0f4d53
+fra	UD_French-GSD	confirm-A	fr_gsd-ud-test.conllu	the whole test file	300	791439ce477a586f801fcbdb9517caf8ac46d0b4ae921a0fae616019d9bc2e92
+fra	UD_French-GSD	fresh	fr_gsd-ud-test.conllu	held-out, not confirm-A, not used	85	47a9126edd376ab88fd5d0c927f03a6d00c9ab8b53bcf4d179de1779270b052f
+fra	UD_French-GSD	fold-0	fr_gsd-ud-test.conllu	fresh, not vault, fold 0 of 5	15	cc8c1c8cf93b8a3bfe6af7950d86f6a3e6263f04fff1630dbb6e7ea1055fcfb0
+fra	UD_French-GSD	fold-1	fr_gsd-ud-test.conllu	fresh, not vault, fold 1 of 5	11	20f2d2903ea5b5e9a76125efadf061fbe49fe66002d240bc16f27de7f1516edc
+fra	UD_French-GSD	fold-2	fr_gsd-ud-test.conllu	fresh, not vault, fold 2 of 5	10	7aa021ad55c8784d0648901b7bb5fde0fecd57fa6c4b498c0c5b718f43c0dbb4
+fra	UD_French-GSD	fold-3	fr_gsd-ud-test.conllu	fresh, not vault, fold 3 of 5	15	6d27603ba862f9bdf82f76d7ad5ef0c97229c5422ef919b35637c82682a454e7
+fra	UD_French-GSD	fold-4	fr_gsd-ud-test.conllu	fresh, not vault, fold 4 of 5	6	b92fcebe58dbd8394dbb2a3096ed0f5bfbbea4f6261bbcac4317f658d663565e
+fra	UD_French-GSD	vault	fr_gsd-ud-test.conllu	fresh, lot 0 of 3	28	f87da9921f1566895279461a670e927b4e864704e3290300f43d981b74b53640
+gle	UD_Irish-IDT	fit	ga_idt-ud-train.conllu	the train file	4005	9fc6cc46aebbf41ea1f98d11466b80a7beda5499e68c54dafa86d48120e95eb2
+gle	UD_Irish-IDT	select	ga_idt-ud-dev.conllu	the dev file	300	9460670d0d591a878d5de35fd687618bac64624a8b577a9cd0d1f59dc929b775
+gle	UD_Irish-IDT	confirm-A	ga_idt-ud-test.conllu	the whole test file	300	300148bf6b1740e47ea96d1636edb66d98f6d0dab637c1429d561d0344129137
+gle	UD_Irish-IDT	fresh	ga_idt-ud-test.conllu	held-out, not confirm-A, not used	154	24803fda900da82228083d1e355bbf6e889cdc48976b8329880a54c7823e48a4
+gle	UD_Irish-IDT	fold-0	ga_idt-ud-test.conllu	fresh, not vault, fold 0 of 5	15	d4ac3de5e128a76cad5a630601a1ba50705751ffb6eeecf72b015c6a6994242a
+gle	UD_Irish-IDT	fold-1	ga_idt-ud-test.conllu	fresh, not vault, fold 1 of 5	21	70acd7d398f96944716298948069fbdb51bc2503c13f777f0a355f578902edd1
+gle	UD_Irish-IDT	fold-2	ga_idt-ud-test.conllu	fresh, not vault, fold 2 of 5	19	15622c583373bb87e5f8b371fe20658dad41adebcf9bf59f7e932cd8869fe0e6
+gle	UD_Irish-IDT	fold-3	ga_idt-ud-test.conllu	fresh, not vault, fold 3 of 5	26	bb48dfed0f6be99391aa35ab7015cc397f84d4f66dc844a97f8863605ebc932b
+gle	UD_Irish-IDT	fold-4	ga_idt-ud-test.conllu	fresh, not vault, fold 4 of 5	24	1e3d708cfaa5a8aea4a09c714598c77c5f76aa6e7425f7e4f3b1099755012334
+gle	UD_Irish-IDT	vault	ga_idt-ud-test.conllu	fresh, lot 0 of 3	49	7ba11da6386e4a43fba8dea8f4a7bb1e6314ee3b85a52ae545912887e4eeb6e1
+glg	UD_Galician-CTG	fit	gl_ctg-ud-train.conllu	the train file	2272	034eabcd2091c6f88a923206a9ec30730b371cfcb97d0eb9c35a17c463713e3e
+glg	UD_Galician-CTG	select	gl_ctg-ud-dev.conllu	the dev file	300	32ca14fc03facc19d629fcfd5e1b44d32706773895d33a4a1f34d7b46c6683f8
+glg	UD_Galician-CTG	confirm-A	gl_ctg-ud-test.conllu	the whole test file	300	d810dbbca75ec616112428b81eb90f3e0e8b6c63eff233e6be5d6bb020a11990
+glg	UD_Galician-CTG	fresh	gl_ctg-ud-test.conllu	held-out, not confirm-A, not used	561	c2eae076cb4892ec03625930ea23fda62166c2c8ee8d33d73d3d29457ae6e959
+glg	UD_Galician-CTG	fold-0	gl_ctg-ud-test.conllu	fresh, not vault, fold 0 of 5	85	8b3408f25212815eb164e8edc59c084482b9ba7b3f92aa721714b9a64eed7670
+glg	UD_Galician-CTG	fold-1	gl_ctg-ud-test.conllu	fresh, not vault, fold 1 of 5	68	59d1f7e5adec38a8c65b677288648d0770dff4e13ced31991f78b90e583a5ef9
+glg	UD_Galician-CTG	fold-2	gl_ctg-ud-test.conllu	fresh, not vault, fold 2 of 5	75	f6470bdd9abf075105b45c92a56233abac69365f8f3deaef439756c5c406e961
+glg	UD_Galician-CTG	fold-3	gl_ctg-ud-test.conllu	fresh, not vault, fold 3 of 5	85	7285839324d8a5889efae0c48857c679b6eec32ab62d069a7231d58d3b954dfb
+glg	UD_Galician-CTG	fold-4	gl_ctg-ud-test.conllu	fresh, not vault, fold 4 of 5	72	78b84ece9603888278970f370109e041d32e904a1c54babe82c17652526b28f0
+glg	UD_Galician-CTG	vault	gl_ctg-ud-test.conllu	fresh, lot 0 of 3	176	62dc39f59060a9742b05f7acdf617b7b9979b1fe74d10d5141184e5a3ddfd700
+glv	UD_Manx-Cadhan	fit	gv_cadhan-ud-train.conllu	index mod 10 under 8	938	aa5de1ee3059cbeb1176e2b387b7a60189a442a6e6c60ae412eb2b02c44a3d7d
+glv	UD_Manx-Cadhan	select	gv_cadhan-ud-train.conllu	index mod 10 = 8	117	d498862d20047e063bd52ebf278f1c13e5dcce2f98a2f97fbea8582870e58333
+glv	UD_Manx-Cadhan	confirm-A	gv_cadhan-ud-test.conllu	the whole test file	300	970df9d4f2269ae694f7ffb9b131a2e54c6ab43c710c2bae6e9a7130516b2c26
+glv	UD_Manx-Cadhan	fresh	gv_cadhan-ud-test.conllu	held-out, not confirm-A, not used	686	b63eeba322a15d91855ad88ab9f11deeadde62d0be0a87b335befdea1cede455
+glv	UD_Manx-Cadhan	fold-0	gv_cadhan-ud-test.conllu	fresh, not vault, fold 0 of 5	100	72bd2de8e3e9b4db6f83a7d2f623e27739ead5a86ec54bd159689d94b1e2d15e
+glv	UD_Manx-Cadhan	fold-1	gv_cadhan-ud-test.conllu	fresh, not vault, fold 1 of 5	99	bb121b94c77216bb8e946a3cdd5e694300997e3abba2a57b6c17761295c762e3
+glv	UD_Manx-Cadhan	fold-2	gv_cadhan-ud-test.conllu	fresh, not vault, fold 2 of 5	70	be416c3f6e08efda70f07ff6dc2a61a04dfddef60bd6d15e89c8f13584f9fdf8
+glv	UD_Manx-Cadhan	fold-3	gv_cadhan-ud-test.conllu	fresh, not vault, fold 3 of 5	88	e869946d38e105a8e497fde59fed82044055bb7b6a50933a92daaffbe3223130
+glv	UD_Manx-Cadhan	fold-4	gv_cadhan-ud-test.conllu	fresh, not vault, fold 4 of 5	109	1aefc2b2fcd3856dc77d998d3e50f40df8da7f084533ac1f9f2bdccbca60af31
+glv	UD_Manx-Cadhan	vault	gv_cadhan-ud-test.conllu	fresh, lot 0 of 3	220	688253a0173ba21ecc8b5a2bddb06dceecddec02766a6f62f4c7ee6b8b9ae846
+gsw	UD_Alemannic-DIVITAL	fit	gsw_divital-ud-test.conllu	index mod 10 under 8	783	b8dafaaf8b3ec57edd1ee75639859629964214416eb1c77e64479ad834dc4ed3
+gsw	UD_Alemannic-DIVITAL	select	gsw_divital-ud-test.conllu	index mod 10 = 8	97	9687c7ffe08085c009f1a8b751a6ab74123ff8572a04ab699364c9d4bb4f01b9
+gsw	UD_Alemannic-DIVITAL	confirm-A	gsw_divital-ud-test.conllu	every tenth sentence (index mod 10 = 9)	97	c7801af9baddea081c9f0b6a9004828419323f4e44069b616a3030d875dc53a4
+gsw	UD_Alemannic-DIVITAL	fresh	gsw_divital-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gsw	UD_Alemannic-DIVITAL	fold-0	gsw_divital-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gsw	UD_Alemannic-DIVITAL	fold-1	gsw_divital-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gsw	UD_Alemannic-DIVITAL	fold-2	gsw_divital-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gsw	UD_Alemannic-DIVITAL	fold-3	gsw_divital-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gsw	UD_Alemannic-DIVITAL	fold-4	gsw_divital-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gsw	UD_Alemannic-DIVITAL	vault	gsw_divital-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gug	UD_Guarani-OldTuDeT	fit	gn_oldtudet-ud-test.conllu	index mod 10 under 8	48	4bad9324746bb858599e3c107b337b32a36fe8e2555217290cef04f2d65cacf8
+gug	UD_Guarani-OldTuDeT	select	gn_oldtudet-ud-test.conllu	index mod 10 = 8	6	06e5f35ee3ce789c11aa2f20c0025c3981d817946eb5f570b272881846ddd7ad
+gug	UD_Guarani-OldTuDeT	confirm-A	gn_oldtudet-ud-test.conllu	every tenth sentence (index mod 10 = 9)	5	4749b13b5100c4757bbf1bb70289abcd74bd77fda416a369c4af763749f21ecc
+gug	UD_Guarani-OldTuDeT	fresh	gn_oldtudet-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gug	UD_Guarani-OldTuDeT	fold-0	gn_oldtudet-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gug	UD_Guarani-OldTuDeT	fold-1	gn_oldtudet-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gug	UD_Guarani-OldTuDeT	fold-2	gn_oldtudet-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gug	UD_Guarani-OldTuDeT	fold-3	gn_oldtudet-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gug	UD_Guarani-OldTuDeT	fold-4	gn_oldtudet-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+gug	UD_Guarani-OldTuDeT	vault	gn_oldtudet-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+guj	UD_Gujarati-GujTB	fit	gu_gujtb-ud-test.conllu	index mod 10 under 8	151	b741680ddc146938adbe9b28e332f59581adaff340e74fc2f48593db062c79db
+guj	UD_Gujarati-GujTB	select	gu_gujtb-ud-test.conllu	index mod 10 = 8	18	d137268d3fce02491efd55081ba2c34c6a92189700e3fb2c69faa4159753a503
+guj	UD_Gujarati-GujTB	confirm-A	gu_gujtb-ud-test.conllu	every tenth sentence (index mod 10 = 9)	18	02884a571ebe6bdc9bde7dbacb4375e87f0a2a447baba1c1cff0a4ecdfb17c57
+guj	UD_Gujarati-GujTB	fresh	gu_gujtb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+guj	UD_Gujarati-GujTB	fold-0	gu_gujtb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+guj	UD_Gujarati-GujTB	fold-1	gu_gujtb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+guj	UD_Gujarati-GujTB	fold-2	gu_gujtb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+guj	UD_Gujarati-GujTB	fold-3	gu_gujtb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+guj	UD_Gujarati-GujTB	fold-4	gu_gujtb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+guj	UD_Gujarati-GujTB	vault	gu_gujtb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hat	UD_Haitian_Creole-Adolphe	fit	ht_adolphe-ud-train.conllu	the train file	2605	41794e6181af54f8a01d9304456ab7e3c817da35c22b48d7da78a0fb64838a4c
+hat	UD_Haitian_Creole-Adolphe	select	ht_adolphe-ud-dev.conllu	the dev file	265	1bbda19a8ca069dddd46ead5424c526baeff4b938a0b4335ced5557d32a34a33
+hat	UD_Haitian_Creole-Adolphe	confirm-A	ht_adolphe-ud-test.conllu	the whole test file	300	5c0fbffac0936c21c49594809127d0de0a1fe6feacfee15fd38c401f7c60cdd5
+hat	UD_Haitian_Creole-Adolphe	fresh	ht_adolphe-ud-test.conllu	held-out, not confirm-A, not used	104	27eca7e168912d8d90132c531473cbbda859f22470b0894ed8ed9e58cfec1482
+hat	UD_Haitian_Creole-Adolphe	fold-0	ht_adolphe-ud-test.conllu	fresh, not vault, fold 0 of 5	18	6a31524679092b6a1e3d713b1c6872f917bfeda40a05c2e0b21af27d950c9736
+hat	UD_Haitian_Creole-Adolphe	fold-1	ht_adolphe-ud-test.conllu	fresh, not vault, fold 1 of 5	16	2408c5c315b436ad89d7f126d1b2965f013464faed2cb9538dd8f420b3524b55
+hat	UD_Haitian_Creole-Adolphe	fold-2	ht_adolphe-ud-test.conllu	fresh, not vault, fold 2 of 5	12	7eb13103d9f12dd8003ba23a8338517006de43feea4db86f5895135f83fe065e
+hat	UD_Haitian_Creole-Adolphe	fold-3	ht_adolphe-ud-test.conllu	fresh, not vault, fold 3 of 5	9	c9d1ca69751519d754f9a141e6749afed13352d30aa8567282c989c3576a3398
+hat	UD_Haitian_Creole-Adolphe	fold-4	ht_adolphe-ud-test.conllu	fresh, not vault, fold 4 of 5	7	69a774128e0244bc0a41e929eeef59d32c453e4bc79b512d528d65efd5744239
+hat	UD_Haitian_Creole-Adolphe	vault	ht_adolphe-ud-test.conllu	fresh, lot 0 of 3	42	28cd3cfe09fb7ff6881fa4fb504c1785e198ce84878a6a35fc06c84310031f46
+hau	UD_Hausa-SouthernAutogramm	fit	ha_southernautogramm-ud-test.conllu	index mod 10 under 8	1543	5cdafba5e4446f99b26d85b488410207ef17ba03069720b71e8d626e0f86a017
+hau	UD_Hausa-SouthernAutogramm	select	ha_southernautogramm-ud-test.conllu	index mod 10 = 8	192	eb057bac3c11257185b20133eaa4e96b1d70fbf500523b9543a2785da422cf0d
+hau	UD_Hausa-SouthernAutogramm	confirm-A	ha_southernautogramm-ud-test.conllu	every tenth sentence (index mod 10 = 9)	192	5451350923876195b29a5aaaf62d5410c066931bd9bc71a075a03ac97abd2dd1
+hau	UD_Hausa-SouthernAutogramm	fresh	ha_southernautogramm-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hau	UD_Hausa-SouthernAutogramm	fold-0	ha_southernautogramm-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hau	UD_Hausa-SouthernAutogramm	fold-1	ha_southernautogramm-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hau	UD_Hausa-SouthernAutogramm	fold-2	ha_southernautogramm-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hau	UD_Hausa-SouthernAutogramm	fold-3	ha_southernautogramm-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hau	UD_Hausa-SouthernAutogramm	fold-4	ha_southernautogramm-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+hau	UD_Hausa-SouthernAutogramm	vault	ha_southernautogramm-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+heb	UD_Hebrew-HTB	fit	he_htb-ud-train.conllu	the train file	5168	d36fb3260aa35ed9805d04ae1370cb163f35074779128e373dbb482e5ddec5fd
+heb	UD_Hebrew-HTB	select	he_htb-ud-dev.conllu	the dev file	300	548a7370d8903aab6dd58dfbaf1c9f4b97602ab5f9a2d89b5e201a34e623859b
+heb	UD_Hebrew-HTB	confirm-A	he_htb-ud-test.conllu	the whole test file	300	1c3385218db864c76a52b6565b0ea3356256efe0a9faffcce4b378f1b98fff24
+heb	UD_Hebrew-HTB	fresh	he_htb-ud-test.conllu	held-out, not confirm-A, not used	191	b06b57eb3e1fcef4962280553f5aadf3b6d9b415b13421427143bb9eba1c5510
+heb	UD_Hebrew-HTB	fold-0	he_htb-ud-test.conllu	fresh, not vault, fold 0 of 5	24	326d61d8de9a3f7f6aa533234b507be8ad28f1a262b8cceab99b936a82abca07
+heb	UD_Hebrew-HTB	fold-1	he_htb-ud-test.conllu	fresh, not vault, fold 1 of 5	16	48e27b5e980c88e101f5359de33d206aea759aba4ac63462c6d4e918042f4e2a
+heb	UD_Hebrew-HTB	fold-2	he_htb-ud-test.conllu	fresh, not vault, fold 2 of 5	22	434b0fc2b458644254c69d1005f2b17a31f7a6126ec12bf21f5925e96ad92a25
+heb	UD_Hebrew-HTB	fold-3	he_htb-ud-test.conllu	fresh, not vault, fold 3 of 5	31	73db81fc7397ff3c6572e71dacf567eeee887204dd81985c308c5c292356b64f
+heb	UD_Hebrew-HTB	fold-4	he_htb-ud-test.conllu	fresh, not vault, fold 4 of 5	27	333a2e5ed91f64abf53b654268edfcac5be04f160bab3ff0a174a1f1bb46428d
+heb	UD_Hebrew-HTB	vault	he_htb-ud-test.conllu	fresh, lot 0 of 3	71	a71f72976714ee8e700bb6235c4e1a17b5f9f682728933372590970e40b65c32
+hin	UD_Hindi-HDTB	fit	hi_hdtb-ud-train.conllu	the train file	13306	5786ad49e158a69c602f1c28c51a7780ed76cd0e81bb6096b0b371882842e930
+hin	UD_Hindi-HDTB	select	hi_hdtb-ud-dev.conllu	the dev file	300	3787614d7475296b80915c7ffdf00c70987d5cc80c180c51a9ea7a5444c7b295
+hin	UD_Hindi-HDTB	confirm-A	hi_hdtb-ud-test.conllu	the whole test file	300	9c2e42773f335974af213a1384f654cef044c92f2d454ee916a4d1d0cb5b78bf
+hin	UD_Hindi-HDTB	fresh	hi_hdtb-ud-test.conllu	held-out, not confirm-A, not used	1384	684676b9d8b12e23de385a94eb323721a1073ab1ea7e1bf21984910b719d09a2
+hin	UD_Hindi-HDTB	fold-0	hi_hdtb-ud-test.conllu	fresh, not vault, fold 0 of 5	186	fc5c1231fa5dccda56858f4ad97137993ceddb8f44648f76a7609f97a937a9ce
+hin	UD_Hindi-HDTB	fold-1	hi_hdtb-ud-test.conllu	fresh, not vault, fold 1 of 5	197	71d1544a0489b490563db7bc24671b9a4533ac15cdf2101ec78be1f21cd29eab
+hin	UD_Hindi-HDTB	fold-2	hi_hdtb-ud-test.conllu	fresh, not vault, fold 2 of 5	192	ac5c617e4a35f2d481c454ef321e593929a13bcdbb42a9600b5ede817405ec4f
+hin	UD_Hindi-HDTB	fold-3	hi_hdtb-ud-test.conllu	fresh, not vault, fold 3 of 5	161	f635289530f7d764b886488dc20b92ed022de10326c95f2129b009cd1a670874
+hin	UD_Hindi-HDTB	fold-4	hi_hdtb-ud-test.conllu	fresh, not vault, fold 4 of 5	187	0c91d102c0f1b3014c91779020836f9e745911e4b7e71ce0c8dddb4e0210a296
+hin	UD_Hindi-HDTB	vault	hi_hdtb-ud-test.conllu	fresh, lot 0 of 3	461	f12f6f6bd422863a4e61cf770fb639f1ef44dde282833ac9d0b075dd1dad4c7f
+hrv	UD_Croatian-SET	fit	hr_set-ud-train.conllu	the train file	6914	a4be84d7ad58cc4ce3610746cc5dc3f93b3a0e2492b26b76f5dc8e080404c88e
+hrv	UD_Croatian-SET	select	hr_set-ud-dev.conllu	the dev file	300	9cdc926bd2d51348bda2deb29a91db6e98771fee36953e33b83c56f4e353d3e7
+hrv	UD_Croatian-SET	confirm-A	hr_set-ud-test.conllu	the whole test file	300	0cb42d00a4c4b22c4bb03ae43af0311b9b684bb45ef6da5a8fa0e879f8414a24
+hrv	UD_Croatian-SET	fresh	hr_set-ud-test.conllu	held-out, not confirm-A, not used	668	ea7ca491d07b6c078b9cb05480dc97248c2c427ec6e795e765ceb75ed68bf916
+hrv	UD_Croatian-SET	fold-0	hr_set-ud-test.conllu	fresh, not vault, fold 0 of 5	95	f221ae04a80fd39efad6b0f9109bcfd2ef8eceba528c38fbb046ec380f2d1a05
+hrv	UD_Croatian-SET	fold-1	hr_set-ud-test.conllu	fresh, not vault, fold 1 of 5	88	0fe20a9e7288f42764fcfeb0429b2c826fc6b86a46fda313cbf8a23e52b5dfcf
+hrv	UD_Croatian-SET	fold-2	hr_set-ud-test.conllu	fresh, not vault, fold 2 of 5	83	6da2afd83874c703904e96decff6e529cf234cdeaa400e57bb1fab07f8818448
+hrv	UD_Croatian-SET	fold-3	hr_set-ud-test.conllu	fresh, not vault, fold 3 of 5	75	c0748330f18fdec8aece69996f7d05bf5707b573c679f06e9dd2cbcda1f4a63f
+hrv	UD_Croatian-SET	fold-4	hr_set-ud-test.conllu	fresh, not vault, fold 4 of 5	92	203ef0aa32ebb8c06430f6fba15397e879b22ea370f8b5e2d3599a9cfa7f7275
+hrv	UD_Croatian-SET	vault	hr_set-ud-test.conllu	fresh, lot 0 of 3	235	60e54033f79faacc4a8b1b2a524d8db4d9dc9c55fa4a7aa94505bf567d8083aa
+hun	UD_Hungarian-Szeged	fit	hu_szeged-ud-train.conllu	the train file	910	d52b8c56b8264f6f0e707937a3404811b3e11629ac616745169928faa13fa2f0
+hun	UD_Hungarian-Szeged	select	hu_szeged-ud-dev.conllu	the dev file	300	5e2f3d4474acd538c31136220c58806b89c2a347ba93a9c7689e40faceea1ace
+hun	UD_Hungarian-Szeged	confirm-A	hu_szeged-ud-test.conllu	the whole test file	300	24fd9d6e1aa11f12180a2722153b0432e70fdb81f25652258a9f293320002e8f
+hun	UD_Hungarian-Szeged	fresh	hu_szeged-ud-test.conllu	held-out, not confirm-A, not used	149	307b275c0d607d95938c3ff79521b8c339f461dc6e4eab7a3b912c03203a1e53
+hun	UD_Hungarian-Szeged	fold-0	hu_szeged-ud-test.conllu	fresh, not vault, fold 0 of 5	17	2cfc87739ce6c27bbb8ffd0417456bc8e01c9d1d7579e3b52b0891cd76644a39
+hun	UD_Hungarian-Szeged	fold-1	hu_szeged-ud-test.conllu	fresh, not vault, fold 1 of 5	24	f45658581bbdd8c33e558e5aa874ee003d4ad992de9cb13f09ce8f154b6cb870
+hun	UD_Hungarian-Szeged	fold-2	hu_szeged-ud-test.conllu	fresh, not vault, fold 2 of 5	17	a7e999131cd7dc469fc3fe8bdf93181f4886bf0982ca2d12e2f6ce6c0d5a3eba
+hun	UD_Hungarian-Szeged	fold-3	hu_szeged-ud-test.conllu	fresh, not vault, fold 3 of 5	21	abd26103ef22afbab9841f31f17d4b63f84d4d7777ce3a4a0adfbb7f30824edf
+hun	UD_Hungarian-Szeged	fold-4	hu_szeged-ud-test.conllu	fresh, not vault, fold 4 of 5	28	7c86b3e869c912a470262a49c9dc4a7b78034ad51285e84b69f45b4b8aa0fd58
+hun	UD_Hungarian-Szeged	vault	hu_szeged-ud-test.conllu	fresh, lot 0 of 3	42	067c7d829da47298278c5c12e842d1ad08d7d9134f5f790ef86aa4542ed74999
+hye	UD_Armenian-ArmTDP	fit	hy_armtdp-ud-train.conllu	the train file	4352	ad2ccaade28bd63432a262266886edf68d96f87706dc2db18ce35fb8fdbc0f55
+hye	UD_Armenian-ArmTDP	select	hy_armtdp-ud-dev.conllu	the dev file	300	fb79627c88eb33d5fa9218ac8eb5f3651da030e9892d40ee9e24f23e80bfc59d
+hye	UD_Armenian-ArmTDP	confirm-A	hy_armtdp-ud-test.conllu	the whole test file	300	f607aac530a3f0638b717b1700e834080675bd02950849c9c5767f8806e5b851
+hye	UD_Armenian-ArmTDP	fresh	hy_armtdp-ud-test.conllu	held-out, not confirm-A, not used	203	15b0da162520dc8cf4a5fb37d3877345aae7621993945cb9188662899d5a482a
+hye	UD_Armenian-ArmTDP	fold-0	hy_armtdp-ud-test.conllu	fresh, not vault, fold 0 of 5	16	92085ac00a195a73475b9059d6338fb688f1edc9f0c044e3a6bde2344e3ce860
+hye	UD_Armenian-ArmTDP	fold-1	hy_armtdp-ud-test.conllu	fresh, not vault, fold 1 of 5	23	c931dab20b38b94086fb07a544d837430dcb092e681555037d302349461aa6ea
+hye	UD_Armenian-ArmTDP	fold-2	hy_armtdp-ud-test.conllu	fresh, not vault, fold 2 of 5	30	7a214ea13356b02ee380b7c1bcc95239ab7ef46db4765d07702655d787a60c1b
+hye	UD_Armenian-ArmTDP	fold-3	hy_armtdp-ud-test.conllu	fresh, not vault, fold 3 of 5	27	7d1acb74a38fd0ee2bf95633abfb3f0dc4e0c01eba0ac014c4aeb64f3ddb40f4
+hye	UD_Armenian-ArmTDP	fold-4	hy_armtdp-ud-test.conllu	fresh, not vault, fold 4 of 5	32	f6bfa3421b770a86b1ad0c3a3de3921f70749cfce4ea8b6dcf016acd52198970
+hye	UD_Armenian-ArmTDP	vault	hy_armtdp-ud-test.conllu	fresh, lot 0 of 3	75	e1299f0275cb58f175a7d46e5ad4e22d333cb6bd1b635196255cc572c68f65a3
+ind	UD_Indonesian-GSD	fit	id_gsd-ud-train.conllu	the train file	4482	2b49373f449742e9d9d89181e98e57dc796a92cab0bcda623b229464ae20651e
+ind	UD_Indonesian-GSD	select	id_gsd-ud-dev.conllu	the dev file	300	317c27c716e2b31542e6b574e7b8ca9f60471c1204c5eef5151758892109baa2
+ind	UD_Indonesian-GSD	confirm-A	id_gsd-ud-test.conllu	the whole test file	300	89e54f556edb8108559fdb3b56e8c9666a4bff0f3a3a918cf3718f1931a15d99
+ind	UD_Indonesian-GSD	fresh	id_gsd-ud-test.conllu	held-out, not confirm-A, not used	196	4da1c617e71fd634293d48b7e3cc4bd050f13c3c65a58882f0594154ec948b9a
+ind	UD_Indonesian-GSD	fold-0	id_gsd-ud-test.conllu	fresh, not vault, fold 0 of 5	27	1f056f2e063893edb2984460b45d3e966842ae0b21e47104abed0f8d92d9baae
+ind	UD_Indonesian-GSD	fold-1	id_gsd-ud-test.conllu	fresh, not vault, fold 1 of 5	22	d728cdc20a020d4ceb43d3e6b507f5909d44dda51b4a0499477bd4690868a7a4
+ind	UD_Indonesian-GSD	fold-2	id_gsd-ud-test.conllu	fresh, not vault, fold 2 of 5	26	fe804ae3a9e277816905776d78d6802274e9e5c484da7c2a43b350037db5acbd
+ind	UD_Indonesian-GSD	fold-3	id_gsd-ud-test.conllu	fresh, not vault, fold 3 of 5	39	01004af15ae5744f55682bfd857bc69bdba0c3af91b6d04224a1363120de87e6
+ind	UD_Indonesian-GSD	fold-4	id_gsd-ud-test.conllu	fresh, not vault, fold 4 of 5	33	bc46622d17e7a71261b9a7900f5fc83533c3dd242ee2b2d2ac25d8f54b8b6b9b
+ind	UD_Indonesian-GSD	vault	id_gsd-ud-test.conllu	fresh, lot 0 of 3	49	3243d7c059336bd6e2cb25c644b081fd65f5b19abda953415cd603a6aa59acf1
+isl	UD_Icelandic-IcePaHC	fit	is_icepahc-ud-train.conllu	the train file	34007	23f8aca4cf153c4a164e6970e5903a3e89996f8b745e3517accfc319db203e77
+isl	UD_Icelandic-IcePaHC	select	is_icepahc-ud-dev.conllu	the dev file	300	543319cc11bc07e56ac0a00bb4c34264810de531abd8f2d8388e2ed5b213766c
+isl	UD_Icelandic-IcePaHC	confirm-A	is_icepahc-ud-test.conllu	the whole test file	300	3d00d0ff2f4b21968e8add306ff52c9baa5354872c6d22a457c2918a8711e82e
+isl	UD_Icelandic-IcePaHC	fresh	is_icepahc-ud-test.conllu	held-out, not confirm-A, not used	4608	0f35b3c9ab1cd9d8e178d5e3da47c39e2b5f47582a872ac6a0ab2d13ddbc88ae
+isl	UD_Icelandic-IcePaHC	fold-0	is_icepahc-ud-test.conllu	fresh, not vault, fold 0 of 5	633	191fa281b42e495eacb1b2779815f5edfd1b7e516bba91a2e766d3d8a84ccea3
+isl	UD_Icelandic-IcePaHC	fold-1	is_icepahc-ud-test.conllu	fresh, not vault, fold 1 of 5	580	9f616d756d22008747d150584a9888235b8d223d9a01a2c2f8a2b06b11fc7781
+isl	UD_Icelandic-IcePaHC	fold-2	is_icepahc-ud-test.conllu	fresh, not vault, fold 2 of 5	589	240b27d28bbdeee14c20285d6b5c4a9f637687d04a9d881e7a43084da46c70b1
+isl	UD_Icelandic-IcePaHC	fold-3	is_icepahc-ud-test.conllu	fresh, not vault, fold 3 of 5	641	dbb99362c8605ce036cf2b054931fbd92e5e34b99b55a571171a06060c1240b2
+isl	UD_Icelandic-IcePaHC	fold-4	is_icepahc-ud-test.conllu	fresh, not vault, fold 4 of 5	618	9b5feee643720666a6d3769f0f76d6859cb781933e4d698c12308ae1fed6ebd4
+isl	UD_Icelandic-IcePaHC	vault	is_icepahc-ud-test.conllu	fresh, lot 0 of 3	1547	988308d2ed7df086b24a38f16e00528ce1c8d6fef03e9b302e44e60310a5aa5c
+ita	UD_Italian-ISDT	fit	it_isdt-ud-train.conllu	the train file	13121	93cffd1c43487dd2c5a892009fdcc5aad1db459ef7992a6fe302e78dbe94a12e
+ita	UD_Italian-ISDT	select	it_isdt-ud-dev.conllu	the dev file	300	4d6afc8000569be222be980bf9ad61d4da138a033aa44c866cd52edfdb560d8e
+ita	UD_Italian-ISDT	confirm-A	it_isdt-ud-test.conllu	the whole test file	300	95281848f8037faa9936b6506fea5d31f1b8f903cf0fea2e2d2ef36191405645
+ita	UD_Italian-ISDT	fresh	it_isdt-ud-test.conllu	held-out, not confirm-A, not used	182	1d01d8680533dd39200492e945c6e70d892e6d689998e9ab121371d3b19a14f4
+ita	UD_Italian-ISDT	fold-0	it_isdt-ud-test.conllu	fresh, not vault, fold 0 of 5	25	138614f2f72c922f2d964bfdc6eedc19d36d380fe022e19b0af6fced8dfce314
+ita	UD_Italian-ISDT	fold-1	it_isdt-ud-test.conllu	fresh, not vault, fold 1 of 5	26	cdd6ccf4ed8cf031a0a9f292a4f778e875f24537ec97c14b16ca8ee2ad5d4c74
+ita	UD_Italian-ISDT	fold-2	it_isdt-ud-test.conllu	fresh, not vault, fold 2 of 5	26	c0057a51ac4b849925a548f5f51718115d3bb84c35c45321822ddf913b75cee1
+ita	UD_Italian-ISDT	fold-3	it_isdt-ud-test.conllu	fresh, not vault, fold 3 of 5	24	28a502f2794c5123e190b797c06427f3db3aab8213c52cee7af3b1ae29ad1c50
+ita	UD_Italian-ISDT	fold-4	it_isdt-ud-test.conllu	fresh, not vault, fold 4 of 5	19	263fc895118103acb642a60835e7ac55e91f345e80833762361c2e60f690574a
+ita	UD_Italian-ISDT	vault	it_isdt-ud-test.conllu	fresh, lot 0 of 3	62	0f634468038cd6731d2a559475320c2a510f81c8e0dae8fc973bca279e32505d
+jav	UD_Javanese-CSUI	fit	jv_csui-ud-test.conllu	index mod 10 under 8	800	2543992d6c4524114d2fe58a065dbe63b890d7b2f0c510da8469a5fd07a391a6
+jav	UD_Javanese-CSUI	select	jv_csui-ud-test.conllu	index mod 10 = 8	100	7bbf37e97bc24fec19de8c8849f9980106079cc04a72bf01b9f1e626c2648368
+jav	UD_Javanese-CSUI	confirm-A	jv_csui-ud-test.conllu	every tenth sentence (index mod 10 = 9)	100	e00525f79a9e5de2628d52dba7f0ace04dd4c543783afd8664c55a187c58b81b
+jav	UD_Javanese-CSUI	fresh	jv_csui-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+jav	UD_Javanese-CSUI	fold-0	jv_csui-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+jav	UD_Javanese-CSUI	fold-1	jv_csui-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+jav	UD_Javanese-CSUI	fold-2	jv_csui-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+jav	UD_Javanese-CSUI	fold-3	jv_csui-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+jav	UD_Javanese-CSUI	fold-4	jv_csui-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+jav	UD_Javanese-CSUI	vault	jv_csui-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+jpn	UD_Japanese-GSD	fit	ja_gsd-ud-train.conllu	the train file	7050	d038224544b8f1dcda30fe7d3c03df25b4d0a1553fa6ed0538c2409853836786
+jpn	UD_Japanese-GSD	select	ja_gsd-ud-dev.conllu	the dev file	300	5674b7309347248d757189ac69cc0f963290783d686a500b45c9cc68ea2c01a6
+jpn	UD_Japanese-GSD	confirm-A	ja_gsd-ud-test.conllu	the whole test file	300	923019d6efec456e2524bc707503f494f094da855327a56a9fa070e9a81cd4ea
+jpn	UD_Japanese-GSD	fresh	ja_gsd-ud-test.conllu	held-out, not confirm-A, not used	191	e80ecb339cad27993ac088df91ed07a1c3545a4d452454ed45cdc87aca95b563
+jpn	UD_Japanese-GSD	fold-0	ja_gsd-ud-test.conllu	fresh, not vault, fold 0 of 5	20	1dc1ccf3fe4fd2c506b028c02699570bc6a036eb88c80dd331140a31b23b7d20
+jpn	UD_Japanese-GSD	fold-1	ja_gsd-ud-test.conllu	fresh, not vault, fold 1 of 5	25	b696562107c10786caf2aa64ed8886e9f91b8f0e158eeadd710813053dac4934
+jpn	UD_Japanese-GSD	fold-2	ja_gsd-ud-test.conllu	fresh, not vault, fold 2 of 5	29	ce073dbd853b281f69b7eafcdfb5c20bafee70e82fd5dd7540ba30f6e27c7500
+jpn	UD_Japanese-GSD	fold-3	ja_gsd-ud-test.conllu	fresh, not vault, fold 3 of 5	29	7a5818c10e0e7a605d70c73cf4a6f5bcba969ebd72f7404613a691dad99ef539
+jpn	UD_Japanese-GSD	fold-4	ja_gsd-ud-test.conllu	fresh, not vault, fold 4 of 5	28	edf878d3731104bb1687b0332ea33fe9c19a1227fc88beac1337eb27d1254f69
+jpn	UD_Japanese-GSD	vault	ja_gsd-ud-test.conllu	fresh, lot 0 of 3	60	b3e63e363fbf8d4208a5be87e91bd1558ad13b32e501fa2d7abf634ebe1c265c
+kaz	UD_Kazakh-KTB	fit	kk_ktb-ud-train.conllu	index mod 10 under 8	25	adaedab5d4c6bb1d4cd50c952e6125a2bf1d0b081ee22559be19481cd6f4f3bb
+kaz	UD_Kazakh-KTB	select	kk_ktb-ud-train.conllu	index mod 10 = 8	3	e6965ce7df8e2ceb2827fbb38477808c9d1621c37dbb78ae590b492b312b68d6
+kaz	UD_Kazakh-KTB	confirm-A	kk_ktb-ud-test.conllu	the whole test file	300	428cfbb9890ea1dc181157e4d72539398157a646383b28639b8e7dbd6fca8b52
+kaz	UD_Kazakh-KTB	fresh	kk_ktb-ud-test.conllu	held-out, not confirm-A, not used	595	ded9d8a34e9ba5b9c36912406a291b3c6c0d5cc97d68813c1b5431c900a329ae
+kaz	UD_Kazakh-KTB	fold-0	kk_ktb-ud-test.conllu	fresh, not vault, fold 0 of 5	73	6a9d118af15c531dc3b64a70b3cf316b5033d73fddcf77b4478d22b461ff3622
+kaz	UD_Kazakh-KTB	fold-1	kk_ktb-ud-test.conllu	fresh, not vault, fold 1 of 5	70	ca1f49eca6e34e5a42c289745e5a0fa60dfdfa06d3b5f17e28bb7309639c35f1
+kaz	UD_Kazakh-KTB	fold-2	kk_ktb-ud-test.conllu	fresh, not vault, fold 2 of 5	75	92c159586e4ae58fc41488d85af1e6939955053570252959c92a22d6964241a5
+kaz	UD_Kazakh-KTB	fold-3	kk_ktb-ud-test.conllu	fresh, not vault, fold 3 of 5	68	dcd87cee30cfca5a1734da365dd13d3ae4acf97f7a9a5cf8a9a8e711d652b6c0
+kaz	UD_Kazakh-KTB	fold-4	kk_ktb-ud-test.conllu	fresh, not vault, fold 4 of 5	94	4c3b09e81480767e2458d1a5feecc977fa92dae848a97a43d515cfe2e81d1ceb
+kaz	UD_Kazakh-KTB	vault	kk_ktb-ud-test.conllu	fresh, lot 0 of 3	215	f98fad88a78ebca473c977cbe1b79777c650570e8a298b877ee49c88ba53cfb7
+kir	UD_Kyrgyz-KTMU	fit	ky_ktmu-ud-train.conllu	index mod 10 under 8	1048	d1be9a8ae241baca95d2f4a9922c4750d9a202446b5aa3df90a6d33b58a25e5f
+kir	UD_Kyrgyz-KTMU	select	ky_ktmu-ud-train.conllu	index mod 10 = 8	130	1f1da01e5076f7759d03ac6cbaf7f9d5678e38f4bf94932a9ae54e340be9e009
+kir	UD_Kyrgyz-KTMU	confirm-A	ky_ktmu-ud-test.conllu	the whole test file	300	f4787224cde35fe77003485db4619ad9b4f8df1bfdc9be78c3cb15ee9fc3e151
+kir	UD_Kyrgyz-KTMU	fresh	ky_ktmu-ud-test.conllu	held-out, not confirm-A, not used	755	934d9d90eaf63f7746ea90966e3f0a86fb35ed23ff98f8a78f09b851230abe04
+kir	UD_Kyrgyz-KTMU	fold-0	ky_ktmu-ud-test.conllu	fresh, not vault, fold 0 of 5	103	21ab29925a3c643699c36b28cab5dc32eafa4b89806813a0361f02961e2ea6b9
+kir	UD_Kyrgyz-KTMU	fold-1	ky_ktmu-ud-test.conllu	fresh, not vault, fold 1 of 5	119	940f5da756cb968a87cbbb88c5c5fd5e6dd4ef640e71114b417c78fff9239b01
+kir	UD_Kyrgyz-KTMU	fold-2	ky_ktmu-ud-test.conllu	fresh, not vault, fold 2 of 5	90	9b6a0ec2ac29438da8b8ccfa2f34be6d590abdca57f8f9b11ee249bb59ccb74c
+kir	UD_Kyrgyz-KTMU	fold-3	ky_ktmu-ud-test.conllu	fresh, not vault, fold 3 of 5	84	035f991489e85a708cd6a1ac0fa7943bc9438941ffd7818751659b9f11c79321
+kir	UD_Kyrgyz-KTMU	fold-4	ky_ktmu-ud-test.conllu	fresh, not vault, fold 4 of 5	93	ae57589b79106f5fe9acb15f3b6be2cabe06eaacc3055089aa8c3833cac583dc
+kir	UD_Kyrgyz-KTMU	vault	ky_ktmu-ud-test.conllu	fresh, lot 0 of 3	266	1800fdb6d38d71a51edc0136228f8d818f4e29c65fe3a41b1283c437bcbd7db8
+koi	UD_Komi_Permyak-UH	fit	koi_uh-ud-train.conllu	index mod 10 under 8	28	dd09e6f48be15b4d58cebecfe3659404a58088041249888b92fa255e9daefe71
+koi	UD_Komi_Permyak-UH	select	koi_uh-ud-train.conllu	index mod 10 = 8	3	389caeb0a5600681382894a9019b44957f33ded73d941792db4cad60a5b6104a
+koi	UD_Komi_Permyak-UH	confirm-A	koi_uh-ud-test.conllu	the whole test file	106	f847eeec25caaaddcbac50ff2973f110c4216693c7134b0c0e196e06153b9d5d
+koi	UD_Komi_Permyak-UH	fresh	koi_uh-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+koi	UD_Komi_Permyak-UH	fold-0	koi_uh-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+koi	UD_Komi_Permyak-UH	fold-1	koi_uh-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+koi	UD_Komi_Permyak-UH	fold-2	koi_uh-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+koi	UD_Komi_Permyak-UH	fold-3	koi_uh-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+koi	UD_Komi_Permyak-UH	fold-4	koi_uh-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+koi	UD_Komi_Permyak-UH	vault	koi_uh-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+krl	UD_Karelian-KKPP	fit	krl_kkpp-ud-test.conllu	index mod 10 under 8	184	155c4305a9c174a0dce336a6bc65e58cb3e5c30a19dd9c3bc2f09b67a4cca7c3
+krl	UD_Karelian-KKPP	select	krl_kkpp-ud-test.conllu	index mod 10 = 8	22	bce8a4aee70ac3d8860538e544a64d6520c7b194a2165ff56345c341bafe22d9
+krl	UD_Karelian-KKPP	confirm-A	krl_kkpp-ud-test.conllu	every tenth sentence (index mod 10 = 9)	22	77e17d7d4446cc7b7cb5db798bc719936b75e6e57fdd749d0334e55aa703f1c2
+krl	UD_Karelian-KKPP	fresh	krl_kkpp-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+krl	UD_Karelian-KKPP	fold-0	krl_kkpp-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+krl	UD_Karelian-KKPP	fold-1	krl_kkpp-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+krl	UD_Karelian-KKPP	fold-2	krl_kkpp-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+krl	UD_Karelian-KKPP	fold-3	krl_kkpp-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+krl	UD_Karelian-KKPP	fold-4	krl_kkpp-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+krl	UD_Karelian-KKPP	vault	krl_kkpp-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+lat	UD_Latin-ITTB	fit	la_ittb-ud-train.conllu	the train file	22775	043c295820361e57db7eac7964bd0e751dfc46357bd4c2c20718d4e5204c553b
+lat	UD_Latin-ITTB	select	la_ittb-ud-dev.conllu	the dev file	300	0d9af4fec9769624f5e2582f97dadad5c41ff7b44f3bc11ec095e836cbce9574
+lat	UD_Latin-ITTB	confirm-A	la_ittb-ud-test.conllu	the whole test file	300	a11b95179f3c4e794134906a95877bc820bfaa929002b676b688998e68e37649
+lat	UD_Latin-ITTB	fresh	la_ittb-ud-test.conllu	held-out, not confirm-A, not used	1801	54204db25f8d9d6a51210e7e72c4d338d7609e6f5b9a105427cd9df0c0eab76e
+lat	UD_Latin-ITTB	fold-0	la_ittb-ud-test.conllu	fresh, not vault, fold 0 of 5	242	b888ae8a8669d788e9daf48d439b3abdc0cd039f81c5e97229c7028d8542c5cf
+lat	UD_Latin-ITTB	fold-1	la_ittb-ud-test.conllu	fresh, not vault, fold 1 of 5	258	255f85d42a77d4ecbc863680ca21fd620d657a3c684d22145ac793f7defbbdcc
+lat	UD_Latin-ITTB	fold-2	la_ittb-ud-test.conllu	fresh, not vault, fold 2 of 5	254	87328183c5f517644b00bfa0c9a09a51e7602b2f4314a60b73ecb5edc37ab103
+lat	UD_Latin-ITTB	fold-3	la_ittb-ud-test.conllu	fresh, not vault, fold 3 of 5	216	72a0d9b0ad65e98ada99f89ceb1ba58b626c388085b645128a665fed3227fa61
+lat	UD_Latin-ITTB	fold-4	la_ittb-ud-test.conllu	fresh, not vault, fold 4 of 5	229	65719fb17c6463c4a42971e94edc1a4a73f2cf89897fea64cc514faa3cefcc98
+lat	UD_Latin-ITTB	vault	la_ittb-ud-test.conllu	fresh, lot 0 of 3	602	b99609b57ca42aba71a7dc032710c37d1f02fc3e7ca3f9cdab85cb031dae4b13
+lav	UD_Latvian-LVTB	fit	lv_lvtb-ud-train.conllu	the train file	15059	79b91fe84f86d37b5cb147d48bd9733ea46ea5c512597e01d17f76c28c3d7d9c
+lav	UD_Latvian-LVTB	select	lv_lvtb-ud-dev.conllu	the dev file	300	cbb6068e2535e3f66aee3163260838142cf99860dcfa06203a7654187c278525
+lav	UD_Latvian-LVTB	confirm-A	lv_lvtb-ud-test.conllu	the whole test file	300	b8ce544c5f1db6f886bae1ed833483f00db09897c1e90db6e81743e2f7f1f7f2
+lav	UD_Latvian-LVTB	fresh	lv_lvtb-ud-test.conllu	held-out, not confirm-A, not used	1902	f3d3c93d7b10b10c78683ea517fda6ae849d12fd9fce6aced4075e5839235d47
+lav	UD_Latvian-LVTB	fold-0	lv_lvtb-ud-test.conllu	fresh, not vault, fold 0 of 5	238	687ddd4034896341f3275d81ddbd2dcd30eb77f5511c80d871c3b30c4fbd7498
+lav	UD_Latvian-LVTB	fold-1	lv_lvtb-ud-test.conllu	fresh, not vault, fold 1 of 5	239	40fb2649674bf1c98ab59f3e6657f8b71d85baa3591852a44aaa1fd2dbf35b7b
+lav	UD_Latvian-LVTB	fold-2	lv_lvtb-ud-test.conllu	fresh, not vault, fold 2 of 5	245	b7ae734443f5c011d3270461902da3afa38a1904b533a02b308b552254ffa422
+lav	UD_Latvian-LVTB	fold-3	lv_lvtb-ud-test.conllu	fresh, not vault, fold 3 of 5	254	441fbe93c150d6765e21a505704530778ddfb597caac4d7e0fc1a0f08290a1f3
+lav	UD_Latvian-LVTB	fold-4	lv_lvtb-ud-test.conllu	fresh, not vault, fold 4 of 5	285	2ae2b0e54e549917a102145d2f9873d5167f72afd00182fce5f2e5732203e916
+lav	UD_Latvian-LVTB	vault	lv_lvtb-ud-test.conllu	fresh, lot 0 of 3	641	f62e1ab478daf982d168eb5c124181c842dff3796fb25868a6c40da0659fd72c
+lit	UD_Lithuanian-ALKSNIS	fit	lt_alksnis-ud-train.conllu	the train file	2101	1e02dfe67995ba449e37323fe70a295ed7435815d676658b93d64ea888f2ae57
+lit	UD_Lithuanian-ALKSNIS	select	lt_alksnis-ud-dev.conllu	the dev file	299	3667aaa4f7ae288ed4cf7235afec4542941ff6c711604b27b56f998d757d54c6
+lit	UD_Lithuanian-ALKSNIS	confirm-A	lt_alksnis-ud-test.conllu	the whole test file	300	4f5edd432b7f09be6d4d931b880a203188b69bb9c71c1cd75a73f60428a76549
+lit	UD_Lithuanian-ALKSNIS	fresh	lt_alksnis-ud-test.conllu	held-out, not confirm-A, not used	257	700cbf6b691c083320c502e28c62aee09bc9b1ec8b66087bd77e2c15821e1be6
+lit	UD_Lithuanian-ALKSNIS	fold-0	lt_alksnis-ud-test.conllu	fresh, not vault, fold 0 of 5	40	2ee68b75650c1295e8cfcf4ebbb8a4827a3c7c885ffd0f0a5f7c2e1a06480ff0
+lit	UD_Lithuanian-ALKSNIS	fold-1	lt_alksnis-ud-test.conllu	fresh, not vault, fold 1 of 5	41	b584434c92f27f99278c170b7c6a382f34b4a76f186113e905a517f92a61bcf7
+lit	UD_Lithuanian-ALKSNIS	fold-2	lt_alksnis-ud-test.conllu	fresh, not vault, fold 2 of 5	33	27cef31ca5e436361441deeaa8c6ad41c45e44fea1a574b01d4d884bc8a82392
+lit	UD_Lithuanian-ALKSNIS	fold-3	lt_alksnis-ud-test.conllu	fresh, not vault, fold 3 of 5	38	d6d4bee4c22f8376be988373253a173e6de1127572b3898dba2179a3914d3018
+lit	UD_Lithuanian-ALKSNIS	fold-4	lt_alksnis-ud-test.conllu	fresh, not vault, fold 4 of 5	33	557aa8aed4f8f95b58ffba8afa14ba7062ae47f209b371653d7b2e7613895db8
+lit	UD_Lithuanian-ALKSNIS	vault	lt_alksnis-ud-test.conllu	fresh, lot 0 of 3	72	5057fc560b2cad7bc8862844d18277fbfd6e0751f47cdad680470e708365a16d
+ltz	UD_Luxembourgish-LuxBank	fit	lb_luxbank-ud-test.conllu	index mod 10 under 8	16	f12a08c46fd8f54f1bdf2a714063e823bf86433d6c9416fa3cd21a206323917c
+ltz	UD_Luxembourgish-LuxBank	select	lb_luxbank-ud-test.conllu	index mod 10 = 8	2	35ddf8191f212310be14ad289334b1ecd1068159829512371b95b7bf838a86ec
+ltz	UD_Luxembourgish-LuxBank	confirm-A	lb_luxbank-ud-test.conllu	every tenth sentence (index mod 10 = 9)	2	f7ad01aa0da31912417683127c2ef5fba9b252a89a83278d0a537d5ddfd19382
+ltz	UD_Luxembourgish-LuxBank	fresh	lb_luxbank-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ltz	UD_Luxembourgish-LuxBank	fold-0	lb_luxbank-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ltz	UD_Luxembourgish-LuxBank	fold-1	lb_luxbank-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ltz	UD_Luxembourgish-LuxBank	fold-2	lb_luxbank-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ltz	UD_Luxembourgish-LuxBank	fold-3	lb_luxbank-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ltz	UD_Luxembourgish-LuxBank	fold-4	lb_luxbank-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ltz	UD_Luxembourgish-LuxBank	vault	lb_luxbank-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mal	UD_Malayalam-UFAL	fit	ml_ufal-ud-test.conllu	index mod 10 under 8	176	7686f9486ee49ae2a657b258888a0e460e928003030c35fa46fba202010c17d4
+mal	UD_Malayalam-UFAL	select	ml_ufal-ud-test.conllu	index mod 10 = 8	21	b6e8c37ab75a36d79ffda3b4e7a5114ba635965d94270c0deb421595c8bb8cac
+mal	UD_Malayalam-UFAL	confirm-A	ml_ufal-ud-test.conllu	every tenth sentence (index mod 10 = 9)	21	6b641a27476dfdee4648eb5c71127fc5e8af6e0298a698a98c1a49921e9c65f4
+mal	UD_Malayalam-UFAL	fresh	ml_ufal-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mal	UD_Malayalam-UFAL	fold-0	ml_ufal-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mal	UD_Malayalam-UFAL	fold-1	ml_ufal-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mal	UD_Malayalam-UFAL	fold-2	ml_ufal-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mal	UD_Malayalam-UFAL	fold-3	ml_ufal-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mal	UD_Malayalam-UFAL	fold-4	ml_ufal-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mal	UD_Malayalam-UFAL	vault	ml_ufal-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mar	UD_Marathi-CMUPAN	fit	mr_cmupan-ud-train.conllu	the train file	7616	2c0a2a15fe38d00b552a632190a2c5334ef44a47b3a477324127e74105775e7a
+mar	UD_Marathi-CMUPAN	select	mr_cmupan-ud-dev.conllu	the dev file	300	cc8256682a7a7dcdf9d2dc59f042bff3fd3c1e063da50100cee10cdeae796db1
+mar	UD_Marathi-CMUPAN	confirm-A	mr_cmupan-ud-test.conllu	the whole test file	300	b6e3a454aee00f61dd2a91b4bd4fc0e6e59303a07f755bd69cb379d87dd01aba
+mar	UD_Marathi-CMUPAN	fresh	mr_cmupan-ud-test.conllu	held-out, not confirm-A, not used	519	c8a79048a31a9533ecee8a3a3147a90007b489f7f5f821708dd04274879834d0
+mar	UD_Marathi-CMUPAN	fold-0	mr_cmupan-ud-test.conllu	fresh, not vault, fold 0 of 5	80	b6b35d123b1fdbd414da29e75cfc0e06bae3a772929afc2d7b920c05f206e53e
+mar	UD_Marathi-CMUPAN	fold-1	mr_cmupan-ud-test.conllu	fresh, not vault, fold 1 of 5	69	051a604d5f73471b92a24c83634f529cba23d85ea05cf12c997aef5bc7e25053
+mar	UD_Marathi-CMUPAN	fold-2	mr_cmupan-ud-test.conllu	fresh, not vault, fold 2 of 5	66	c7f23df7aab3211c16835276be49f1af5ab7f6f6b0aa23b6b00df273597c5bb0
+mar	UD_Marathi-CMUPAN	fold-3	mr_cmupan-ud-test.conllu	fresh, not vault, fold 3 of 5	66	c19347e6fa23c50b94935fa0d0e2b296b15e51f18c32975ac885e4c30644ffcb
+mar	UD_Marathi-CMUPAN	fold-4	mr_cmupan-ud-test.conllu	fresh, not vault, fold 4 of 5	71	400c5ed516c63ac02cb4347ac2b794051a5c5ef15b3ef3711ab4866bbdb057b7
+mar	UD_Marathi-CMUPAN	vault	mr_cmupan-ud-test.conllu	fresh, lot 0 of 3	167	4236d8de30dd700d0077c76ef47c753f22803676809ce4ffba5a94509bbaf5db
+mkd	UD_Macedonian-MTB	fit	mk_mtb-ud-test.conllu	index mod 10 under 8	125	957353e2423fdfe918da19e10a831567977533da3889b45603e6832d6dd9d18c
+mkd	UD_Macedonian-MTB	select	mk_mtb-ud-test.conllu	index mod 10 = 8	15	ac441d81ba5c2902db8ae458286802107e30729dbe8223f279afd22da42989eb
+mkd	UD_Macedonian-MTB	confirm-A	mk_mtb-ud-test.conllu	every tenth sentence (index mod 10 = 9)	15	551a7cef8dbf3914612ab0cf64588baac4ca32dd7e2c65f77a8e7dbba7840ed5
+mkd	UD_Macedonian-MTB	fresh	mk_mtb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mkd	UD_Macedonian-MTB	fold-0	mk_mtb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mkd	UD_Macedonian-MTB	fold-1	mk_mtb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mkd	UD_Macedonian-MTB	fold-2	mk_mtb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mkd	UD_Macedonian-MTB	fold-3	mk_mtb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mkd	UD_Macedonian-MTB	fold-4	mk_mtb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mkd	UD_Macedonian-MTB	vault	mk_mtb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mlt	UD_Maltese-MUDT	fit	mt_mudt-ud-train.conllu	the train file	1123	8cb79020079f2fdffd860aa7de21e3db57695f5e024aa3ebaa788506199ec7e5
+mlt	UD_Maltese-MUDT	select	mt_mudt-ud-dev.conllu	the dev file	300	eb809fa9e50cb1a3b006351a9a50897f609d6293b5807a22e7d5eacbe37aded6
+mlt	UD_Maltese-MUDT	confirm-A	mt_mudt-ud-test.conllu	the whole test file	300	76e2d8c692f0f0231e95cb60f8f43dbcfe17d3af225f8dda314adfc9c81da4fa
+mlt	UD_Maltese-MUDT	fresh	mt_mudt-ud-test.conllu	held-out, not confirm-A, not used	164	d7f6b49adaafaeaae494c831d2ad6e7576b621a62206e184d8e334cd79ff484e
+mlt	UD_Maltese-MUDT	fold-0	mt_mudt-ud-test.conllu	fresh, not vault, fold 0 of 5	26	5dadb34ba88a3216944ac21b327cd7a86b56fe7b39e562d018e64cb5e8dc8f30
+mlt	UD_Maltese-MUDT	fold-1	mt_mudt-ud-test.conllu	fresh, not vault, fold 1 of 5	23	6468ede4441946da2afd61f06faeb4eaf14a2d52c858d8c57c9b9eda57d11603
+mlt	UD_Maltese-MUDT	fold-2	mt_mudt-ud-test.conllu	fresh, not vault, fold 2 of 5	25	9680c99ca3418ee72f32c644009136f859c9c79b2ebe53f27b08be6f094e446e
+mlt	UD_Maltese-MUDT	fold-3	mt_mudt-ud-test.conllu	fresh, not vault, fold 3 of 5	17	7f27a2b9c83b80d2a3656716a675b416964f5a5038f666345c22218079522ecb
+mlt	UD_Maltese-MUDT	fold-4	mt_mudt-ud-test.conllu	fresh, not vault, fold 4 of 5	12	3af4e1d2327733497597d5849926db7b33165487dac6531b29c73f2f75095633
+mlt	UD_Maltese-MUDT	vault	mt_mudt-ud-test.conllu	fresh, lot 0 of 3	61	e9902ed615f870ea7bb10bea4e609bd8b0caca425f39799662b3157f4e8d4103
+nds	UD_Low_Saxon-LSDC	fit	nds_lsdc-ud-train.conllu	index mod 10 under 8	400	79464cef934744327443fd4297fe9dffc4c365ee2a34944101ceec2742ee93c0
+nds	UD_Low_Saxon-LSDC	select	nds_lsdc-ud-train.conllu	index mod 10 = 8	50	28e858ae4df3377b069416260b2fc4bde40a64eec67cc49e7d8cbe7008e12052
+nds	UD_Low_Saxon-LSDC	confirm-A	nds_lsdc-ud-test.conllu	the whole test file	300	9aab5b78f978708b026dd858338709991c0bbccbb6c1cd48619a702e4be6a4b9
+nds	UD_Low_Saxon-LSDC	fresh	nds_lsdc-ud-test.conllu	held-out, not confirm-A, not used	116	33b22c159b20b0136db7bda3f281240578a4e41bacd2a937137f26221a8f5c71
+nds	UD_Low_Saxon-LSDC	fold-0	nds_lsdc-ud-test.conllu	fresh, not vault, fold 0 of 5	18	8633f3fdb7057392f75f4f2ba262123ef824b9f9f8dd3ab2bc77977a1bf8cb7e
+nds	UD_Low_Saxon-LSDC	fold-1	nds_lsdc-ud-test.conllu	fresh, not vault, fold 1 of 5	16	c2abbcd2640736120d3f60142d09d802ee4b7659c99b70922e1482b26b334787
+nds	UD_Low_Saxon-LSDC	fold-2	nds_lsdc-ud-test.conllu	fresh, not vault, fold 2 of 5	8	f5f09f063319d00b2fc75eaf5dd1029e3212ab7e69d14a7d300434e4a4f3151a
+nds	UD_Low_Saxon-LSDC	fold-3	nds_lsdc-ud-test.conllu	fresh, not vault, fold 3 of 5	18	072bc90a63bb2ada7131b3a1b7649edf0a47fd2b496ffb81eababa90ccae72bf
+nds	UD_Low_Saxon-LSDC	fold-4	nds_lsdc-ud-test.conllu	fresh, not vault, fold 4 of 5	16	a3cae8af2707fd3edf1a1db29c3ee8aaa8de492181c57e994ed77ade521afce3
+nds	UD_Low_Saxon-LSDC	vault	nds_lsdc-ud-test.conllu	fresh, lot 0 of 3	40	aa10b60150b0855d02cbf3ba4ed9959af836bfd8308c269b7a1d728f65e9e6db
+nep	UD_Nepali-BK	fit	ne_bk-ud-test.conllu	index mod 10 under 8	56	7222f7435646171da14aeb0155c4b4f3923a2bf768d5b0f5ff8f6cba8fe9f6c5
+nep	UD_Nepali-BK	select	ne_bk-ud-test.conllu	index mod 10 = 8	7	11a9117590e16f97c46741a77f838f7f192b1a19e8f51b62af7f937bd92c9a4d
+nep	UD_Nepali-BK	confirm-A	ne_bk-ud-test.conllu	every tenth sentence (index mod 10 = 9)	6	9e531e502a857a087d96931b1dd367bc7263290f8f1d0213f3ed1188b27bad7f
+nep	UD_Nepali-BK	fresh	ne_bk-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+nep	UD_Nepali-BK	fold-0	ne_bk-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+nep	UD_Nepali-BK	fold-1	ne_bk-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+nep	UD_Nepali-BK	fold-2	ne_bk-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+nep	UD_Nepali-BK	fold-3	ne_bk-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+nep	UD_Nepali-BK	fold-4	ne_bk-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+nep	UD_Nepali-BK	vault	ne_bk-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pan	UD_Punjabi-CS	fit	pa_cs-ud-train.conllu	the train file	73	cb65a98674c2a566e5ab758b60a69a43ba738fe9c089ba7e00828f7a6b18a123
+pan	UD_Punjabi-CS	select	pa_cs-ud-dev.conllu	the dev file	21	2a898c148c2712d8c9f7c577f0b05a5a34d54b661eba73d738dd18b65c7d5562
+pan	UD_Punjabi-CS	confirm-A	pa_cs-ud-test.conllu	the whole test file	19	8da04bb3db2b4985c5f6998f2ff3b19bda39204166be9803b4bd9fb901e8b9a2
+pan	UD_Punjabi-CS	fresh	pa_cs-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pan	UD_Punjabi-CS	fold-0	pa_cs-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pan	UD_Punjabi-CS	fold-1	pa_cs-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pan	UD_Punjabi-CS	fold-2	pa_cs-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pan	UD_Punjabi-CS	fold-3	pa_cs-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pan	UD_Punjabi-CS	fold-4	pa_cs-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pan	UD_Punjabi-CS	vault	pa_cs-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pbu	UD_Pashto-Sikaram	fit	ps_sikaram-ud-test.conllu	index mod 10 under 8	189	e466465abc6d02963cdd639f5494818be9f59f7110e39c155d0961d92d024b3e
+pbu	UD_Pashto-Sikaram	select	ps_sikaram-ud-test.conllu	index mod 10 = 8	23	2a96876909d5af530bfb1dca00274efe29464a39cfe6e3a1115a9776df4e3ceb
+pbu	UD_Pashto-Sikaram	confirm-A	ps_sikaram-ud-test.conllu	every tenth sentence (index mod 10 = 9)	23	e2682a9c033a11c45e341510559324f0a30dcf7d6e2659520501edcd145a2307
+pbu	UD_Pashto-Sikaram	fresh	ps_sikaram-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pbu	UD_Pashto-Sikaram	fold-0	ps_sikaram-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pbu	UD_Pashto-Sikaram	fold-1	ps_sikaram-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pbu	UD_Pashto-Sikaram	fold-2	ps_sikaram-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pbu	UD_Pashto-Sikaram	fold-3	ps_sikaram-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pbu	UD_Pashto-Sikaram	fold-4	ps_sikaram-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pbu	UD_Pashto-Sikaram	vault	ps_sikaram-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pcm	UD_Naija-NSC	fit	pcm_nsc-ud-train.conllu	the train file	7279	792f7dbebff700b4e5a600b1060395af39ad23114afc7bbcc3c713f6928e091d
+pcm	UD_Naija-NSC	select	pcm_nsc-ud-dev.conllu	the dev file	300	7cc4e5b8003c37d3b1b2e642d20ac1ffbfb438fd699d2a210875d528a7b035fa
+pcm	UD_Naija-NSC	confirm-A	pcm_nsc-ud-test.conllu	the whole test file	300	20bbfce67b98afd08706f561819b7d390265a4d25d73b58f6bb282c771281c13
+pcm	UD_Naija-NSC	fresh	pcm_nsc-ud-test.conllu	held-out, not confirm-A, not used	561	8d94bafb7a7dae55ba9fd435b83fbef09498f42f51e324d0c2ca7a83b66cef65
+pcm	UD_Naija-NSC	fold-0	pcm_nsc-ud-test.conllu	fresh, not vault, fold 0 of 5	84	77033e028c840d7db21fae2f699c2e1f6c6b3e2cef5dc3e68f0ef1be056d45c9
+pcm	UD_Naija-NSC	fold-1	pcm_nsc-ud-test.conllu	fresh, not vault, fold 1 of 5	83	1249bde92aef9b904be74458f2b84f5ffbed5056e64f7e84f75563a7bfb91d80
+pcm	UD_Naija-NSC	fold-2	pcm_nsc-ud-test.conllu	fresh, not vault, fold 2 of 5	74	a4991396c55b42170dcb1dc95b5659bb02c63a535f345e75d4c5d9d158e462e3
+pcm	UD_Naija-NSC	fold-3	pcm_nsc-ud-test.conllu	fresh, not vault, fold 3 of 5	66	796d92c2df9659eaef46a4fc5818ece36c48dfd148e938759a7c7e0e149b20a9
+pcm	UD_Naija-NSC	fold-4	pcm_nsc-ud-test.conllu	fresh, not vault, fold 4 of 5	80	47c73e1380d7abb6585d5e1a49c2302b9104db03aea2aeb9e0a3ef3a2d157409
+pcm	UD_Naija-NSC	vault	pcm_nsc-ud-test.conllu	fresh, lot 0 of 3	174	17c38688ca2a02f83a231f7769486f9f5b216e0205211a6e63bcce0efa3d8d23
+pes	UD_Persian-PerDT	fit	fa_perdt-ud-train.conllu	the train file	26196	353eab8886954fb03a58fc4cbc601a396ee902d8035b33c46644744a38c20aa3
+pes	UD_Persian-PerDT	select	fa_perdt-ud-dev.conllu	the dev file	300	f2439c2feda4adefc88c441dc5103310fcab63cf67df7ef660d063f1ae884677
+pes	UD_Persian-PerDT	confirm-A	fa_perdt-ud-test.conllu	the whole test file	300	a117804dc68aec4e9135145f71b2dffbc56e70d75c045b03c768b8020e638bdd
+pes	UD_Persian-PerDT	fresh	fa_perdt-ud-test.conllu	held-out, not confirm-A, not used	976	73b99fccc627b20d547ad395458b62d5227c4a30ba131f48c6236d9a9b12bd1a
+pes	UD_Persian-PerDT	fold-0	fa_perdt-ud-test.conllu	fresh, not vault, fold 0 of 5	124	e03dcde212e7fee51e37e978aa13ddd8328bb27d60b411e07d064ed0dd46620d
+pes	UD_Persian-PerDT	fold-1	fa_perdt-ud-test.conllu	fresh, not vault, fold 1 of 5	134	ba699328363043ceb42d134a3e25c6407be83264b723415c2863f9c6f155e615
+pes	UD_Persian-PerDT	fold-2	fa_perdt-ud-test.conllu	fresh, not vault, fold 2 of 5	124	f9fb5d02c6f4b59b1f37ffbe61a6ae14ee68db5c81791c45d6ed31f34f2bb080
+pes	UD_Persian-PerDT	fold-3	fa_perdt-ud-test.conllu	fresh, not vault, fold 3 of 5	136	25e25b2ddaa8664dbc12f62d7a96044d44339c594b0784c1f9e02f08ffa34198
+pes	UD_Persian-PerDT	fold-4	fa_perdt-ud-test.conllu	fresh, not vault, fold 4 of 5	123	3c890e3984b1877312f0a8988638e3e11f4a3ed6c8dfad83c5739779de40a86f
+pes	UD_Persian-PerDT	vault	fa_perdt-ud-test.conllu	fresh, lot 0 of 3	335	12cdd20d666d93b91920529c604c6084345f79b798123b6da648e0bf3c88bc4c
+pol	UD_Polish-PDB	fit	pl_pdb-ud-train.conllu	the train file	17722	1511d53a1906f8134de14722b0a4598ef9c641ae72e8b02dc236c69cd2a8a106
+pol	UD_Polish-PDB	select	pl_pdb-ud-dev.conllu	the dev file	300	8f6e22b1d2749d3a4d029fb9220e7883471e75e8b4c972dc303d1afaf107c9de
+pol	UD_Polish-PDB	confirm-A	pl_pdb-ud-test.conllu	the whole test file	300	185e81c40db4840173368f1e56426c8848d1bd14243f57367093f535e530e012
+pol	UD_Polish-PDB	fresh	pl_pdb-ud-test.conllu	held-out, not confirm-A, not used	1915	7246ed090849c9fb5afceac801332d05a9373d79dd0ead6bd45d3741a004e6ae
+pol	UD_Polish-PDB	fold-0	pl_pdb-ud-test.conllu	fresh, not vault, fold 0 of 5	252	55119bd7b85e0d0ec71bf4a8d9812702102f1ca0ab8769cf72f20b5d836e768d
+pol	UD_Polish-PDB	fold-1	pl_pdb-ud-test.conllu	fresh, not vault, fold 1 of 5	267	81fa1405015cf08a9a5486c217aaf7a650c616e1e92906503988f0731fbe8911
+pol	UD_Polish-PDB	fold-2	pl_pdb-ud-test.conllu	fresh, not vault, fold 2 of 5	244	a701d5505367e5b58b30864d0e9c1ba6bbfe0315a3e586dde60133784b3c7f41
+pol	UD_Polish-PDB	fold-3	pl_pdb-ud-test.conllu	fresh, not vault, fold 3 of 5	239	66887ec9b620ad2fe8fea38e5484c233e0daf9feda002c233bfecaad6463f63b
+pol	UD_Polish-PDB	fold-4	pl_pdb-ud-test.conllu	fresh, not vault, fold 4 of 5	266	576d2fefc566648115d050d7cdbb93456ff254bdfea7c629bc662b2dc8d2a0c0
+pol	UD_Polish-PDB	vault	pl_pdb-ud-test.conllu	fresh, lot 0 of 3	647	c518632f00cc40850b46c1fc114e65f321cf923aff804087d8fe6bebd2494503
+quc	UD_Kiche-IU	fit	quc_iu-ud-test.conllu	index mod 10 under 8	1149	58776d14add3acfc760e785235bee759be55cdf06b48bd220343345c4cf764a9
+quc	UD_Kiche-IU	select	quc_iu-ud-test.conllu	index mod 10 = 8	143	dbf88be51275ff762eef911fa0216fd86099659ff10ac817172207394370a5c7
+quc	UD_Kiche-IU	confirm-A	quc_iu-ud-test.conllu	every tenth sentence (index mod 10 = 9)	143	3e13aaad317e83dd51b5c17a2124cde51f6e62ac1eba864e35446f63dde823ee
+quc	UD_Kiche-IU	fresh	quc_iu-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+quc	UD_Kiche-IU	fold-0	quc_iu-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+quc	UD_Kiche-IU	fold-1	quc_iu-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+quc	UD_Kiche-IU	fold-2	quc_iu-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+quc	UD_Kiche-IU	fold-3	quc_iu-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+quc	UD_Kiche-IU	fold-4	quc_iu-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+quc	UD_Kiche-IU	vault	quc_iu-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ron	UD_Romanian-Nonstandard	fit	ro_nonstandard-ud-train.conllu	the train file	24121	7074ee6664870bd57f67f6480581df41ba16fe8a941bc00d2bc13e0244620076
+ron	UD_Romanian-Nonstandard	select	ro_nonstandard-ud-dev.conllu	the dev file	300	633959c001e292bc7aa1d6315b02d39b6c94578ce1521410dce2b687bffad7b6
+ron	UD_Romanian-Nonstandard	confirm-A	ro_nonstandard-ud-test.conllu	the whole test file	300	f9e7cbe4122c261392521ec41fde0ddba957e0015a303e1aab4afe4f75379105
+ron	UD_Romanian-Nonstandard	fresh	ro_nonstandard-ud-test.conllu	held-out, not confirm-A, not used	574	6885a018e8dda240d8f44455904a969f5c8b10638b2a2ea186a98a1236741b14
+ron	UD_Romanian-Nonstandard	fold-0	ro_nonstandard-ud-test.conllu	fresh, not vault, fold 0 of 5	76	153b16d0b237b27907feff604a8444c33db63baf4f3bbf35d3288ef2c306c4ce
+ron	UD_Romanian-Nonstandard	fold-1	ro_nonstandard-ud-test.conllu	fresh, not vault, fold 1 of 5	82	6db5004a045cf03381d88a0b3e88cacb4177ddc3d96231028b9cf302ceec7d5e
+ron	UD_Romanian-Nonstandard	fold-2	ro_nonstandard-ud-test.conllu	fresh, not vault, fold 2 of 5	78	3f53dea6a8cdd7ddbffac806c087ef2aee977251f87ab262a83e012a767bfb69
+ron	UD_Romanian-Nonstandard	fold-3	ro_nonstandard-ud-test.conllu	fresh, not vault, fold 3 of 5	74	191ce81bfeefbccc14ba5cb1166fe3e8b8ce66245180d4a2f32e0252c7fdee8c
+ron	UD_Romanian-Nonstandard	fold-4	ro_nonstandard-ud-test.conllu	fresh, not vault, fold 4 of 5	69	786a4643a81a965101caeb92e5e688f943f840ad4b0fab494796e0239e4fe340
+ron	UD_Romanian-Nonstandard	vault	ro_nonstandard-ud-test.conllu	fresh, lot 0 of 3	195	5d6c8815e737534241b65ddc0a46514ae92f4ed479f38d95a333b2abe8b9836b
+rus	UD_Russian-GSD	fit	ru_gsd-ud-train.conllu	the train file	3850	499a486f45228568fba93963c20cae9601c5e4c9c93ad46d685f55b91540d2f0
+rus	UD_Russian-GSD	select	ru_gsd-ud-dev.conllu	the dev file	300	d2a30898ebea70c834a0d47de6cb5dc2987c21f58b0ac3332b9767ddf1dd2ed0
+rus	UD_Russian-GSD	confirm-A	ru_gsd-ud-test.conllu	the whole test file	300	40413756385d923a2c0d3671338b892994ed06064948c24b3ff7492a06e14a04
+rus	UD_Russian-GSD	fresh	ru_gsd-ud-test.conllu	held-out, not confirm-A, not used	217	ecc34a94ad2084a773dbfe31656023be65a4a7bf303e5d958382dc8ff6545e8d
+rus	UD_Russian-GSD	fold-0	ru_gsd-ud-test.conllu	fresh, not vault, fold 0 of 5	23	abd50511276deec3e32d99ba91a4c08123abc6361f3b1d6d2cc59277e393e03c
+rus	UD_Russian-GSD	fold-1	ru_gsd-ud-test.conllu	fresh, not vault, fold 1 of 5	27	d3861ca05a0ed4f77e5e21456da1cca922ec325b7f7f5e72a46891495408f214
+rus	UD_Russian-GSD	fold-2	ru_gsd-ud-test.conllu	fresh, not vault, fold 2 of 5	33	17f7e049d4fbcfcfef0925f2d0764c1b13b87e63863b02ecb609ec6d474f9151
+rus	UD_Russian-GSD	fold-3	ru_gsd-ud-test.conllu	fresh, not vault, fold 3 of 5	29	bfe47da3cfc14e39e3d650df0b5b5596f94d632933f793027b3909bfa51d1706
+rus	UD_Russian-GSD	fold-4	ru_gsd-ud-test.conllu	fresh, not vault, fold 4 of 5	33	a42e7456d8e5c6adbf3d6db94b0f486219f4ba3142c419c95e2445706283f17e
+rus	UD_Russian-GSD	vault	ru_gsd-ud-test.conllu	fresh, lot 0 of 3	72	79e544037cb9e4e41e8db80f102b91111fa3ef5940f7cf990b5a2b011dfc9418
+sin	UD_Sinhala-STB	fit	si_stb-ud-test.conllu	index mod 10 under 8	80	e1672be55d31bec8222966473356c319f375b4597c0c7737594fad658a8d930d
+sin	UD_Sinhala-STB	select	si_stb-ud-test.conllu	index mod 10 = 8	10	e8fced8d9940449407847239437bd81bdfed7094e5569630671c2aecfa4f350d
+sin	UD_Sinhala-STB	confirm-A	si_stb-ud-test.conllu	every tenth sentence (index mod 10 = 9)	10	22a3ca72ee3ecfd6871f11d3693aa3a2fce41e4e8282a0e9a3c8fa9c2474d8d6
+sin	UD_Sinhala-STB	fresh	si_stb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sin	UD_Sinhala-STB	fold-0	si_stb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sin	UD_Sinhala-STB	fold-1	si_stb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sin	UD_Sinhala-STB	fold-2	si_stb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sin	UD_Sinhala-STB	fold-3	si_stb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sin	UD_Sinhala-STB	fold-4	si_stb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sin	UD_Sinhala-STB	vault	si_stb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+slk	UD_Slovak-SNK	fit	sk_snk-ud-train.conllu	the train file	8483	9bf41c19302071187eb7d288941c934314f535f8f63ea9fed2019f653447c9f8
+slk	UD_Slovak-SNK	select	sk_snk-ud-dev.conllu	the dev file	300	7a8dd0f1572c5ba72ce826365f4a6c23aaf3e11cc791c10ac059e4e04c3e2427
+slk	UD_Slovak-SNK	confirm-A	sk_snk-ud-test.conllu	the whole test file	300	4136442b0c90f7f0578c2f1ba8902abe87b4e1de2ca995f78404b138384ccb5a
+slk	UD_Slovak-SNK	fresh	sk_snk-ud-test.conllu	held-out, not confirm-A, not used	625	82dcf3ebe52f8fcc65a960242174a1ef58e8de2ec9244398736040f9f2405a58
+slk	UD_Slovak-SNK	fold-0	sk_snk-ud-test.conllu	fresh, not vault, fold 0 of 5	84	16e4128ca588f672a0976333695107cba1059adb3c67aee0bf80f33c2db7a701
+slk	UD_Slovak-SNK	fold-1	sk_snk-ud-test.conllu	fresh, not vault, fold 1 of 5	76	f7578837bf7738e1347977eb7d4a0561a218623c013a5d266a05858527f2f965
+slk	UD_Slovak-SNK	fold-2	sk_snk-ud-test.conllu	fresh, not vault, fold 2 of 5	80	4d255fbcabb45199b165c3f80af8667e4291e0fefbcf218273de826babbd7922
+slk	UD_Slovak-SNK	fold-3	sk_snk-ud-test.conllu	fresh, not vault, fold 3 of 5	85	14ea485063e8cd04fc4512b0a2f028ddc70a8a2f13efd7a52ec3f80d9ec994f5
+slk	UD_Slovak-SNK	fold-4	sk_snk-ud-test.conllu	fresh, not vault, fold 4 of 5	89	4dc70890389e7677fc0f9ab00b46515c5a94788d12ed0072d97dee7ef1a162a2
+slk	UD_Slovak-SNK	vault	sk_snk-ud-test.conllu	fresh, lot 0 of 3	211	8a152da723d90ac8598c71ab35078aa437634e901d0ec6e8e4d188c1fede7184
+sms	UD_Skolt_Sami-Giellagas	fit	sms_giellagas-ud-train.conllu	index mod 10 under 8	16	8deb97e5e618550e410899feee86b967617cf9a9d5e643eaef68657ba3d20f78
+sms	UD_Skolt_Sami-Giellagas	select	sms_giellagas-ud-train.conllu	index mod 10 = 8	2	54e2b17b5c1cdacf64947993b5affbe5e68fcb5a45631d500333c84169fa6db6
+sms	UD_Skolt_Sami-Giellagas	confirm-A	sms_giellagas-ud-test.conllu	the whole test file	247	cb4a5c89723eedf1d16568c1779227bc873ea78bfe66b714f103f307116a191a
+sms	UD_Skolt_Sami-Giellagas	fresh	sms_giellagas-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sms	UD_Skolt_Sami-Giellagas	fold-0	sms_giellagas-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sms	UD_Skolt_Sami-Giellagas	fold-1	sms_giellagas-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sms	UD_Skolt_Sami-Giellagas	fold-2	sms_giellagas-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sms	UD_Skolt_Sami-Giellagas	fold-3	sms_giellagas-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sms	UD_Skolt_Sami-Giellagas	fold-4	sms_giellagas-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sms	UD_Skolt_Sami-Giellagas	vault	sms_giellagas-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+spa	UD_Spanish-AnCora	fit	es_ancora-ud-train.conllu	the train file	14287	f718e9347d08b413ab8a4bfbabf2813de4c343e44291ca78471ab7c297c7b72e
+spa	UD_Spanish-AnCora	select	es_ancora-ud-dev.conllu	the dev file	300	5b61183c3148a4d96ed60a70f55fe6be8f8b9ac11cb57e27a7a11fbf89e992e2
+spa	UD_Spanish-AnCora	confirm-A	es_ancora-ud-test.conllu	the whole test file	300	4bf8e952ab3b27363e6bf4ae10b72eecadc8c164443abc155f6d02a751a30feb
+spa	UD_Spanish-AnCora	fresh	es_ancora-ud-test.conllu	held-out, not confirm-A, not used	1255	3f3ca6182fc64ab671f057aff768c47df65d40fd7b4a1448125fc14589f26959
+spa	UD_Spanish-AnCora	fold-0	es_ancora-ud-test.conllu	fresh, not vault, fold 0 of 5	171	0c7b8f93617c0d295409f167fc487e0a2efd9327b26fb91f4b667e9177153a65
+spa	UD_Spanish-AnCora	fold-1	es_ancora-ud-test.conllu	fresh, not vault, fold 1 of 5	157	ebd7f556d43e1011b96d32e12b02d92de2847cddf5ca1cf1f90ce7cf57913fad
+spa	UD_Spanish-AnCora	fold-2	es_ancora-ud-test.conllu	fresh, not vault, fold 2 of 5	171	96e4f1e1c1375760666aa124b033110f91f3b7c7d7509663c69209f1c491bffe
+spa	UD_Spanish-AnCora	fold-3	es_ancora-ud-test.conllu	fresh, not vault, fold 3 of 5	165	e983b5289ffbb938eca413666b2420c2979c3eeef063eca7ba99ad70a804b542
+spa	UD_Spanish-AnCora	fold-4	es_ancora-ud-test.conllu	fresh, not vault, fold 4 of 5	178	2db40d0777ebf0f4bbad70699156e668eeca7a863288572b6d4fef3c41f5221a
+spa	UD_Spanish-AnCora	vault	es_ancora-ud-test.conllu	fresh, lot 0 of 3	413	6fea083e2e873a6df4ec61306bc69a0b5ef2783129dc928a2a89259397209223
+swe	UD_Swedish-Talbanken	fit	sv_talbanken-ud-train.conllu	the train file	4315	dd3213d927a6b1d2be1214d0f2bd659761053a5f40c46e251b2520e6559e03c7
+swe	UD_Swedish-Talbanken	select	sv_talbanken-ud-dev.conllu	the dev file	300	f396cbe173c56d053cba8c77be476bf819d272074ff5285618c87f214c9ea7d2
+swe	UD_Swedish-Talbanken	confirm-A	sv_talbanken-ud-test.conllu	the whole test file	300	3ee32ad35fad263eb90ef327c17580941c5c79753019bb0e87787faa5c7dd93f
+swe	UD_Swedish-Talbanken	fresh	sv_talbanken-ud-test.conllu	held-out, not confirm-A, not used	787	af30e63eabf50bf073b2132fe9899302517532f03c17af23a18de5ccdc578329
+swe	UD_Swedish-Talbanken	fold-0	sv_talbanken-ud-test.conllu	fresh, not vault, fold 0 of 5	106	72f0869592464963399b4011278add7605718c4532f00ce63557568d80a98fef
+swe	UD_Swedish-Talbanken	fold-1	sv_talbanken-ud-test.conllu	fresh, not vault, fold 1 of 5	101	de75b02e75ad57c8d4f73b375cfaa844d10e1392aaf60ea2709f48544c3b3412
+swe	UD_Swedish-Talbanken	fold-2	sv_talbanken-ud-test.conllu	fresh, not vault, fold 2 of 5	99	fead4012d4a47a15629ee4e350319a0204dd3fd4f53896f29e502c4f25687486
+swe	UD_Swedish-Talbanken	fold-3	sv_talbanken-ud-test.conllu	fresh, not vault, fold 3 of 5	94	4d95e5e45f871bf37401f06c54ca4de1b2a3d3c4c1c4ff8869ddb86fd3f07f06
+swe	UD_Swedish-Talbanken	fold-4	sv_talbanken-ud-test.conllu	fresh, not vault, fold 4 of 5	107	23ec6e1502c5e1c8a69a0de9a1056f5709394c9766f254848889f6671e9adaa4
+swe	UD_Swedish-Talbanken	vault	sv_talbanken-ud-test.conllu	fresh, lot 0 of 3	280	c1e69c1caa64586461d35620584941210522c457a68819fc512abc0909a7dc5a
+tam	UD_Tamil-TTB	fit	ta_ttb-ud-train.conllu	the train file	400	57f3214c74b48cce02b279da93563138d3d401a22b098211ef834cf17cd1c11c
+tam	UD_Tamil-TTB	select	ta_ttb-ud-dev.conllu	the dev file	80	135f4baf94eff54f360fb6fa2332c27710337b04bd5e10b0de0a7ec8c9a29284
+tam	UD_Tamil-TTB	confirm-A	ta_ttb-ud-test.conllu	the whole test file	120	9185a5566c5c8536f0967fe78de11645efa4c682b2f9399c6f1ab6dd22389b76
+tam	UD_Tamil-TTB	fresh	ta_ttb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tam	UD_Tamil-TTB	fold-0	ta_ttb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tam	UD_Tamil-TTB	fold-1	ta_ttb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tam	UD_Tamil-TTB	fold-2	ta_ttb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tam	UD_Tamil-TTB	fold-3	ta_ttb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tam	UD_Tamil-TTB	fold-4	ta_ttb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tam	UD_Tamil-TTB	vault	ta_ttb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tgl	UD_Tagalog-TRG	fit	tl_trg-ud-test.conllu	index mod 10 under 8	104	da93b2c89b4719e89ca5950fb108c1a835f0c56a2f9e7b167253f382ca20bd2e
+tgl	UD_Tagalog-TRG	select	tl_trg-ud-test.conllu	index mod 10 = 8	12	9ee1821cd21c3f0199f32f4adf60adb181d7ead89202762bb57194e21e6b5a53
+tgl	UD_Tagalog-TRG	confirm-A	tl_trg-ud-test.conllu	every tenth sentence (index mod 10 = 9)	12	0a29e2b77097db7368802117610f96ddc8e29283051d0706f1a1aec1fc0c50af
+tgl	UD_Tagalog-TRG	fresh	tl_trg-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tgl	UD_Tagalog-TRG	fold-0	tl_trg-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tgl	UD_Tagalog-TRG	fold-1	tl_trg-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tgl	UD_Tagalog-TRG	fold-2	tl_trg-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tgl	UD_Tagalog-TRG	fold-3	tl_trg-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tgl	UD_Tagalog-TRG	fold-4	tl_trg-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tgl	UD_Tagalog-TRG	vault	tl_trg-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tha	UD_Thai-TUD	fit	th_tud-ud-train.conllu	the train file	2902	d542414a629e05082a2bbf99aea3fca1bfed516182954d08ae355641ab236bbe
+tha	UD_Thai-TUD	select	th_tud-ud-dev.conllu	the dev file	300	b79e506fd9c23a94db99654212fe62281e3b99b3fb5160f5fcfe80024138fedd
+tha	UD_Thai-TUD	confirm-A	th_tud-ud-test.conllu	the whole test file	300	63297217c7ebcdf99fc42cd8513f0d6caf2199d921954c8c24b1686c3d5d5b25
+tha	UD_Thai-TUD	fresh	th_tud-ud-test.conllu	held-out, not confirm-A, not used	44	e834909edd8dfdb832d40cff8cc69073f69d3ad0d131f4adb37849254522c650
+tha	UD_Thai-TUD	fold-0	th_tud-ud-test.conllu	fresh, not vault, fold 0 of 5	9	1507fe93081957dc065f6c5bb54076fe1e9b5e078a414e72b16f4698a9759351
+tha	UD_Thai-TUD	fold-1	th_tud-ud-test.conllu	fresh, not vault, fold 1 of 5	6	b460d7e2a79e51c39e1da238bf1956a4d313f36d3bdc46fa59480e2a822a0211
+tha	UD_Thai-TUD	fold-2	th_tud-ud-test.conllu	fresh, not vault, fold 2 of 5	7	84d6291132c50c82da7b769b73ae6b61bd6e068465889a1b1da95b0db135659b
+tha	UD_Thai-TUD	fold-3	th_tud-ud-test.conllu	fresh, not vault, fold 3 of 5	4	f8d4a21769c3707d4083141a6bacd58cb8ec1a19e9158271c38ec1c0b92a9109
+tha	UD_Thai-TUD	fold-4	th_tud-ud-test.conllu	fresh, not vault, fold 4 of 5	8	54d067fc6d64affbf4cf321fab9915c040c06a689aa34e09751a9e03d90cbf5a
+tha	UD_Thai-TUD	vault	th_tud-ud-test.conllu	fresh, lot 0 of 3	10	41a168fa91fc90eb37ff6cfa672f3ef39db881a2b271fe46d4ede0ada7a6ba3c
+tsn	UD_Tswana-Popapolelo	fit	tn_popapolelo-ud-test.conllu	index mod 10 under 8	40	df2e9363892fa4d4755ad4cfe6ae84fb36fbca778219cfd0f2c093c5dea60c36
+tsn	UD_Tswana-Popapolelo	select	tn_popapolelo-ud-test.conllu	index mod 10 = 8	5	cb6fc0583d60d792f5fc6bca1a985c871b72082095ab8936bd9d970586d089c9
+tsn	UD_Tswana-Popapolelo	confirm-A	tn_popapolelo-ud-test.conllu	every tenth sentence (index mod 10 = 9)	5	5b82c56e05b65b84d9aa791828aca9adc8c253b12fc2745e2213522569f3af27
+tsn	UD_Tswana-Popapolelo	fresh	tn_popapolelo-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tsn	UD_Tswana-Popapolelo	fold-0	tn_popapolelo-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tsn	UD_Tswana-Popapolelo	fold-1	tn_popapolelo-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tsn	UD_Tswana-Popapolelo	fold-2	tn_popapolelo-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tsn	UD_Tswana-Popapolelo	fold-3	tn_popapolelo-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tsn	UD_Tswana-Popapolelo	fold-4	tn_popapolelo-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tsn	UD_Tswana-Popapolelo	vault	tn_popapolelo-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tur	UD_Turkish-Penn	fit	tr_penn-ud-train.conllu	the train file	14849	d572534df4fba051fa30f0b3c3d5f89fff4ef88aba388d582a6a91d7dd132e69
+tur	UD_Turkish-Penn	select	tr_penn-ud-dev.conllu	the dev file	300	b14c71e8a8c1ac10e939f36b37ef7456d1e44130ec7853a029a5531f699e660a
+tur	UD_Turkish-Penn	confirm-A	tr_penn-ud-test.conllu	the whole test file	300	b3f9e4e66635cd05efa898fe71b833902feaf3fe35e5f1032c65ceecd1186759
+tur	UD_Turkish-Penn	fresh	tr_penn-ud-test.conllu	held-out, not confirm-A, not used	480	fcb9923979faf29831563d85fd972a0361d0cdf6a70b1abf159a8858e2a15c09
+tur	UD_Turkish-Penn	fold-0	tr_penn-ud-test.conllu	fresh, not vault, fold 0 of 5	65	042f2ad50136cc00b6899460d995fbd429980462b1b5620a67f71155db3c931c
+tur	UD_Turkish-Penn	fold-1	tr_penn-ud-test.conllu	fresh, not vault, fold 1 of 5	63	346444ea10cda5d64a398020e71a577e0631fbd2a0a0324c9fdd6b8fb8b78a49
+tur	UD_Turkish-Penn	fold-2	tr_penn-ud-test.conllu	fresh, not vault, fold 2 of 5	66	ee27954e23901a577ebcc5fed16e4db3c9a58f34569365c7ecfe322034d9c352
+tur	UD_Turkish-Penn	fold-3	tr_penn-ud-test.conllu	fresh, not vault, fold 3 of 5	52	1cc973e0634409e8e798a3f35612dda58642a26c45b58ef146833e528de23014
+tur	UD_Turkish-Penn	fold-4	tr_penn-ud-test.conllu	fresh, not vault, fold 4 of 5	62	e7685752826e7e227d7b05069b0e605100e8e25ff823e3068c19cce7a4806dc5
+tur	UD_Turkish-Penn	vault	tr_penn-ud-test.conllu	fresh, lot 0 of 3	172	596fe1b6588aae5a426e7727061c5dd4db1a33a61b99aa65b4361ba570ffbbd2
+ukr	UD_Ukrainian-IU	fit	uk_iu-ud-train.conllu	the train file	5521	c669c85d686d5e9024b7256b38877a6453001b04da9e27ae42d576586a94da03
+ukr	UD_Ukrainian-IU	select	uk_iu-ud-dev.conllu	the dev file	300	a62692b03a04937fd182df7f3e7ee6f887d057460bec692c8b5061d74a53f48e
+ukr	UD_Ukrainian-IU	confirm-A	uk_iu-ud-test.conllu	the whole test file	300	8dc922c2b6b481075dd5170d1249aba00a25da33ab94338c0259be28eb97d5bf
+ukr	UD_Ukrainian-IU	fresh	uk_iu-ud-test.conllu	held-out, not confirm-A, not used	598	c4ef10dc23563a47b6de8a31b59ba3b7b2096d39250cf9bd7ad69b47f62b1613
+ukr	UD_Ukrainian-IU	fold-0	uk_iu-ud-test.conllu	fresh, not vault, fold 0 of 5	77	6cb016f5f555642b4d81a414b938dc4975e3cab2e2161c76280d83363a8afe14
+ukr	UD_Ukrainian-IU	fold-1	uk_iu-ud-test.conllu	fresh, not vault, fold 1 of 5	75	aea21d4ba9992cfd6d46f3a4ce853c35eba69363fdfaf395d493d26d42744f5c
+ukr	UD_Ukrainian-IU	fold-2	uk_iu-ud-test.conllu	fresh, not vault, fold 2 of 5	87	f8fbc261f51a4e356cbb15e812c58fc22de7751aa787feb6977c1ab7334a1559
+ukr	UD_Ukrainian-IU	fold-3	uk_iu-ud-test.conllu	fresh, not vault, fold 3 of 5	92	ad30815c003b234ed0a421167ff4593930a74fb95dc25bc8beb2348433a3db0e
+ukr	UD_Ukrainian-IU	fold-4	uk_iu-ud-test.conllu	fresh, not vault, fold 4 of 5	84	0a7497e8274a920826d2d184545db04c430e4601b7e6090860220f2e7b17b37d
+ukr	UD_Ukrainian-IU	vault	uk_iu-ud-test.conllu	fresh, lot 0 of 3	183	9c8cd6f65de28276413350d70bae38db340c3dd1f5c2df64a75c512649d2bfaa
+urd	UD_Urdu-UDTB	fit	ur_udtb-ud-train.conllu	the train file	4043	239a785159d0a1b63e8be806407b5455ccc91811dcc890983729ada5b3002205
+urd	UD_Urdu-UDTB	select	ur_udtb-ud-dev.conllu	the dev file	300	d40a47e10ae1a92651f82eb64b3bbec3eaf9c62e59eab05d35f25a1395c8d225
+urd	UD_Urdu-UDTB	confirm-A	ur_udtb-ud-test.conllu	the whole test file	300	08a9ff7116a161343a63c09743ccb9ca09787ba29e8da1672e0d09412d8b7f45
+urd	UD_Urdu-UDTB	fresh	ur_udtb-ud-test.conllu	held-out, not confirm-A, not used	235	3356077c0b3a917531e9bde443fb693346971e2042535ba9f03090a6f844d290
+urd	UD_Urdu-UDTB	fold-0	ur_udtb-ud-test.conllu	fresh, not vault, fold 0 of 5	29	73c7b165049281a5761b15b2c83b411584fdfabf741320cc38d173b01e9634d7
+urd	UD_Urdu-UDTB	fold-1	ur_udtb-ud-test.conllu	fresh, not vault, fold 1 of 5	34	b6be796507d546e2684f43e1794577cd4009b9c0bef02546daad56932c8ff9bf
+urd	UD_Urdu-UDTB	fold-2	ur_udtb-ud-test.conllu	fresh, not vault, fold 2 of 5	32	b263c8ebcf1a307978acc7ad897581876ab1ba2c4680b16c57f2ce25feee2bae
+urd	UD_Urdu-UDTB	fold-3	ur_udtb-ud-test.conllu	fresh, not vault, fold 3 of 5	38	eee4b149ed00fbd99e7a288dd2165edf6f36c1d1f76a88c1b54cf8c63b4ca4cf
+urd	UD_Urdu-UDTB	fold-4	ur_udtb-ud-test.conllu	fresh, not vault, fold 4 of 5	34	ce54b53095b8e641a425336c4c2aa102c81a79696dd5f3ccc081ca2bb4430e8e
+urd	UD_Urdu-UDTB	vault	ur_udtb-ud-test.conllu	fresh, lot 0 of 3	68	1f12f3b4ce5782c588a89a448c79a358ba451a90dc60990451f21b99219011a5
+vep	UD_Veps-VWT	fit	vep_vwt-ud-test.conllu	index mod 10 under 8	83	261e5eee6d4e7d2dd7355e845a6a450994a72b7bc76c217056c13bd4804a3c3f
+vep	UD_Veps-VWT	select	vep_vwt-ud-test.conllu	index mod 10 = 8	10	49a2a486442c84e3f544abec32be57cd03a580d182f2f0b474b50ebf614bd5a9
+vep	UD_Veps-VWT	confirm-A	vep_vwt-ud-test.conllu	every tenth sentence (index mod 10 = 9)	10	0134e64bd2a028c2e21c9cc5ad87f7bf8ae447f016b04b1b13cad5d04d23114e
+vep	UD_Veps-VWT	fresh	vep_vwt-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+vep	UD_Veps-VWT	fold-0	vep_vwt-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+vep	UD_Veps-VWT	fold-1	vep_vwt-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+vep	UD_Veps-VWT	fold-2	vep_vwt-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+vep	UD_Veps-VWT	fold-3	vep_vwt-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+vep	UD_Veps-VWT	fold-4	vep_vwt-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+vep	UD_Veps-VWT	vault	vep_vwt-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+vie	UD_Vietnamese-VTB	fit	vi_vtb-ud-train.conllu	the train file	1400	9750e6501d548a02f9c3d1570a5b9891603947c9f0b7a07f2cf1b6d81b30de1b
+vie	UD_Vietnamese-VTB	select	vi_vtb-ud-dev.conllu	the dev file	300	9c3db06e3dea658cdff1995cd9449e3824a43ad0953bc23f5d6045d6c3b817c6
+vie	UD_Vietnamese-VTB	confirm-A	vi_vtb-ud-test.conllu	the whole test file	300	38e2f2161cc81a9f7eb64edc7c3d07899e971cefd1267b649087dde83ed46fdd
+vie	UD_Vietnamese-VTB	fresh	vi_vtb-ud-test.conllu	held-out, not confirm-A, not used	500	f643a5bed2b511f90500f91700658a677958ade315829580e722d68e3ba0510d
+vie	UD_Vietnamese-VTB	fold-0	vi_vtb-ud-test.conllu	fresh, not vault, fold 0 of 5	67	3c2d79f4d5e07644c642663356b55d544608359aa6d2374b3b42b3389a1bc793
+vie	UD_Vietnamese-VTB	fold-1	vi_vtb-ud-test.conllu	fresh, not vault, fold 1 of 5	73	e9b2ce67106908305b58180d31d729c9dcc8b8549ba7d1445607e21638d0e81a
+vie	UD_Vietnamese-VTB	fold-2	vi_vtb-ud-test.conllu	fresh, not vault, fold 2 of 5	62	7034055f8fb11ea247253a7166647cee50b8fc589b326d07f8821f3a230e361e
+vie	UD_Vietnamese-VTB	fold-3	vi_vtb-ud-test.conllu	fresh, not vault, fold 3 of 5	51	f326556fcae6bc65822959046db17964f358a81875487e77ee3328b294e3e225
+vie	UD_Vietnamese-VTB	fold-4	vi_vtb-ud-test.conllu	fresh, not vault, fold 4 of 5	72	7725f4c81f8b636c83ff660c40da4684dad0ff5f4bd3429e7d0cf21da62650a4
+vie	UD_Vietnamese-VTB	vault	vi_vtb-ud-test.conllu	fresh, lot 0 of 3	175	5b9b90c45f9fdd09011181846b74d9dbc7a67d2a2fef67a131031aa912c2c47f
+wol	UD_Wolof-WTB	fit	wo_wtb-ud-train.conllu	the train file	1188	641dec10d671cc08db641e0048d9583b5f50a6df3aa9583fb624cf84e4756db8
+wol	UD_Wolof-WTB	select	wo_wtb-ud-dev.conllu	the dev file	300	a10092eb06163cbd6f0ed5899f07a9a77ef13a4401687b4a37914aee34de91dc
+wol	UD_Wolof-WTB	confirm-A	wo_wtb-ud-test.conllu	the whole test file	300	adb2b821635beb3423fab07d21ea690536c020eee288802f1f0de0032c024b5b
+wol	UD_Wolof-WTB	fresh	wo_wtb-ud-test.conllu	held-out, not confirm-A, not used	116	4085f8f5022a22bf41cf0201b42f3ebab93bc319cacd310a0d4a703c067ab43d
+wol	UD_Wolof-WTB	fold-0	wo_wtb-ud-test.conllu	fresh, not vault, fold 0 of 5	12	2e0b2b3f5293cf19d8837d9cbb50ac7e98bbbfdae74468a832e676ee798e1fc2
+wol	UD_Wolof-WTB	fold-1	wo_wtb-ud-test.conllu	fresh, not vault, fold 1 of 5	10	b0eeb0ea6df674145b005cbb7968baf760f011def301f8d08e0cab6ba48821bc
+wol	UD_Wolof-WTB	fold-2	wo_wtb-ud-test.conllu	fresh, not vault, fold 2 of 5	19	8853bf07db7fa995f3c90a2fee87956b90cfa020924ae498a47c78d4df4b9ffe
+wol	UD_Wolof-WTB	fold-3	wo_wtb-ud-test.conllu	fresh, not vault, fold 3 of 5	13	e806448e307db1cc174a31d49951f835551b86d2d5026eb89c02cd05664b55ad
+wol	UD_Wolof-WTB	fold-4	wo_wtb-ud-test.conllu	fresh, not vault, fold 4 of 5	21	6217c19dff12048961933f074e241f230ffd6a27e4fc9a9bdfd8482cb5538390
+wol	UD_Wolof-WTB	vault	wo_wtb-ud-test.conllu	fresh, lot 0 of 3	41	f1a1cef56a0825782abd3bd70995d5060fbda353eafa1bbf75c78411295e92fc
+wuu	UD_Shanghainese-ShUD	fit	wuu_shud-ud-train.conllu	the train file	786	c0bd5fa5b887a6f2ea543499076e3d985e9eca1e629225b7c2285c921ef294aa
+wuu	UD_Shanghainese-ShUD	select	wuu_shud-ud-dev.conllu	the dev file	98	24a8eaea3de5aa639aaa68a42fa3b51f60c509a7010d792be032def079d16de6
+wuu	UD_Shanghainese-ShUD	confirm-A	wuu_shud-ud-test.conllu	the whole test file	99	3dfbf2997cf592b937a04b77cecaf1027576739ba409a12a93a81130dbcb6a5c
+wuu	UD_Shanghainese-ShUD	fresh	wuu_shud-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+wuu	UD_Shanghainese-ShUD	fold-0	wuu_shud-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+wuu	UD_Shanghainese-ShUD	fold-1	wuu_shud-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+wuu	UD_Shanghainese-ShUD	fold-2	wuu_shud-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+wuu	UD_Shanghainese-ShUD	fold-3	wuu_shud-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+wuu	UD_Shanghainese-ShUD	fold-4	wuu_shud-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+wuu	UD_Shanghainese-ShUD	vault	wuu_shud-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ydd	UD_Yiddish-YiTB	fit	yi_yitb-ud-train.conllu	the train file	2073	f259243a0b8d8b867bfe56fc6b707797af4ad7cad2522ff244b3743a179eaad6
+ydd	UD_Yiddish-YiTB	select	yi_yitb-ud-dev.conllu	the dev file	157	a7e7fd7ebfc278ee5f038b7960bd82bf2114a337739d84cb5559f4e2ffc3f426
+ydd	UD_Yiddish-YiTB	confirm-A	yi_yitb-ud-test.conllu	the whole test file	300	7f4e358b436ad2695cf7525492f591ff3fd64a2292b76458358e269c96cb32b9
+ydd	UD_Yiddish-YiTB	fresh	yi_yitb-ud-test.conllu	held-out, not confirm-A, not used	657	aa3c171398d256af9bc278293cb4fd8aeb227ca41aa6d05becb9becfa88101b9
+ydd	UD_Yiddish-YiTB	fold-0	yi_yitb-ud-test.conllu	fresh, not vault, fold 0 of 5	95	6bb7f6ccd927fccfc6fc11a730acbf48017d6c77eb516094f477258b8f5ce8e2
+ydd	UD_Yiddish-YiTB	fold-1	yi_yitb-ud-test.conllu	fresh, not vault, fold 1 of 5	67	1d9215e0a914754eab10d46b0e7916df32f32d3589ff4c39ba01df1a35997aa4
+ydd	UD_Yiddish-YiTB	fold-2	yi_yitb-ud-test.conllu	fresh, not vault, fold 2 of 5	93	fe3c0aae0ad6413e92c9816e8f561421c0ce080e6ace19595f49fbac1f571f46
+ydd	UD_Yiddish-YiTB	fold-3	yi_yitb-ud-test.conllu	fresh, not vault, fold 3 of 5	98	7258bb4b85fd6edcb3be8d1faba142a97f8455805caa4dc6246bf3905eedfa58
+ydd	UD_Yiddish-YiTB	fold-4	yi_yitb-ud-test.conllu	fresh, not vault, fold 4 of 5	85	44d9cddc2d7f8f6f51707b20bb1656dd9ea5a6fa42767c6fefed60d0ae6818bf
+ydd	UD_Yiddish-YiTB	vault	yi_yitb-ud-test.conllu	fresh, lot 0 of 3	219	c6dfc73fa99d7a438c883591605ad92f5dac8d2136e5689c41dcbd5b2e0b034d
+yor	UD_Yoruba-YTB	fit	yo_ytb-ud-test.conllu	index mod 10 under 8	255	4429b206dd6ab9451985b35a20c07b085e749e2e323654145644bda2581141df
+yor	UD_Yoruba-YTB	select	yo_ytb-ud-test.conllu	index mod 10 = 8	31	8c329869391cb785a20f357d5a90ab77f2f42573481a4cec452887bc63f2f215
+yor	UD_Yoruba-YTB	confirm-A	yo_ytb-ud-test.conllu	every tenth sentence (index mod 10 = 9)	31	0df2e324bc2de7f3d2c32c92b816a9bcd675bc76376b939aa1c91dfd330ce3d2
+yor	UD_Yoruba-YTB	fresh	yo_ytb-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yor	UD_Yoruba-YTB	fold-0	yo_ytb-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yor	UD_Yoruba-YTB	fold-1	yo_ytb-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yor	UD_Yoruba-YTB	fold-2	yo_ytb-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yor	UD_Yoruba-YTB	fold-3	yo_ytb-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yor	UD_Yoruba-YTB	fold-4	yo_ytb-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yor	UD_Yoruba-YTB	vault	yo_ytb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yrk	UD_Nenets-Tundra	fit	yrk_tundra-ud-test.conllu	index mod 10 under 8	136	0edb14ec152f039aee16803a4eb9bdcd1943e293f341d844a23410ed9820e7aa
+yrk	UD_Nenets-Tundra	select	yrk_tundra-ud-test.conllu	index mod 10 = 8	17	d1d59dc6d8c7c79c891e0f32c5bb632fc887cfe535841a41844aec1d3791a078
+yrk	UD_Nenets-Tundra	confirm-A	yrk_tundra-ud-test.conllu	every tenth sentence (index mod 10 = 9)	17	0cacd9b88b767f89081addc71bd43c9bfe5b49c26bc2354bc2c660e8b3894e41
+yrk	UD_Nenets-Tundra	fresh	yrk_tundra-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yrk	UD_Nenets-Tundra	fold-0	yrk_tundra-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yrk	UD_Nenets-Tundra	fold-1	yrk_tundra-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yrk	UD_Nenets-Tundra	fold-2	yrk_tundra-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yrk	UD_Nenets-Tundra	fold-3	yrk_tundra-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yrk	UD_Nenets-Tundra	fold-4	yrk_tundra-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yrk	UD_Nenets-Tundra	vault	yrk_tundra-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yue	UD_Cantonese-HK	fit	yue_hk-ud-test.conllu	index mod 10 under 8	804	979e8586f0f11453ed9e5716ad744f98402cb65aed239f504e33db421fa74c40
+yue	UD_Cantonese-HK	select	yue_hk-ud-test.conllu	index mod 10 = 8	100	6159b995943de34900584369f623bbb854257806ba2348be75090cd997edff19
+yue	UD_Cantonese-HK	confirm-A	yue_hk-ud-test.conllu	every tenth sentence (index mod 10 = 9)	100	7f48af331e9579e6cd89fe483f4cdd1735f74d18d5931bba2d71524802f168b1
+yue	UD_Cantonese-HK	fresh	yue_hk-ud-test.conllu	held-out, not confirm-A, not used	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yue	UD_Cantonese-HK	fold-0	yue_hk-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yue	UD_Cantonese-HK	fold-1	yue_hk-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yue	UD_Cantonese-HK	fold-2	yue_hk-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yue	UD_Cantonese-HK	fold-3	yue_hk-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yue	UD_Cantonese-HK	fold-4	yue_hk-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+yue	UD_Cantonese-HK	vault	yue_hk-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
