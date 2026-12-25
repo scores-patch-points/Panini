@@ -312,11 +312,11 @@ async function weighSorts(text, codecs, sorts, lexFor) {
 /** A BOOK'S SENTENCES, FOR A CALLER THAT KEEPS ROWS BY SENTENCE (Tekne's read-ahead and scout; 2026-12-24). Two things such a caller must not do for itself, and did: decide the language (it asked one sentence
  *  and took "not told" for English) and read with no dictionary (the bare rowsOf). Here the language is decided per passage and vouched by the dictionary (the-fold/passage-language.js), and each word's sort is
  *  weighed with the dictionary over the sentences handed in (word-sorts.js), as readDocument does.
- *    readSentences(sentences) -> { verdicts: [{ outcome: "read" | "named" | "unknown", language, named?, near?, held, passage }], rowsOf(i) -> rows | null, gaps }
- *  A row inside a quotation carries `quoted` ("here": opened in its own sentence; "before": in an earlier sentence handed in); a row in what a verb of saying reports without marks carries `reported`.
+ *    readSentences(sentences, { paragraphEnds }) -> { verdicts: [{ outcome: "read" | "named" | "unknown", language, named?, near?, held, passage }], rowsOf(i) -> rows | null, gaps }
+ *  A row inside a quotation carries `quoted` ("here": opened in its own sentence; "before": in an earlier sentence of the same paragraph; only where the caller gives `paragraphEnds`, the indexes of the sentences that end a paragraph); a row in what a verb of saying reports without marks carries `reported`.
  *  rowsOf(i) is null for a sentence that is UNREAD (named, unknown, or a vouched language with no codec here): it is never another language's rows. The dictionary must have answered, or this throws: nothing is
  *  read without it. Rows of sentence i are a function of the sentences handed in (their own witnesses), the reader's files and the dictionary's answers; hand in the same book, get the same rows. */
-export async function readSentences(sentences) {
+export async function readSentences(sentences, { paragraphEnds = null } = {}) {
   const S = sentences.map((s) => String(s ?? "")), { languageOfPassages, vouchTable } = await import("./the-fold/passage-language.js"), { sortsReader } = await import("./adapters/text/word-sorts.js"), gaps = [];
   const stems = Object.keys(vouchTable().languages), from = new Map(stems.map((s) => [s, lexiconFor(s)?.log?.length ?? 0]));
   const answered = () => { for (const s of stems) { const lex = lexiconFor(s), why = lexiconLeftOut({ lexicon: "hyperlexicon", lex, stem: s, from: from.get(s) }); if (why) throw new Error(`read refused: the dictionary did not answer for ${s} (${why.gap}: ${why.detail}). Nothing is read without it.`); } };
@@ -332,8 +332,10 @@ export async function readSentences(sentences) {
   // stands in what a verb of saying reports with no marks ("said that …", "And God said, Let there be …") carries `reported`: "indirect", "direct", or "unknown" where the frame cannot tell (speechFrames;
   // the verbs of saying are the learned ones, organs/givers.js sayingVerbs). Marks and rows only. Offsets are those of the sentence as it is read (cleaned), which the rows carry.
   const { quotedStretches, codecQuotes } = await import("./adapters/text/quote-frames.js"), { speechFrames, heldAt } = await import("./adapters/text/speech-frames.js"), { cleanText } = await import("./organs/read-atoms.js"), { sayingVerbs } = await import("./organs/givers.js");
-  const C = S.map((s) => cleanText(s).text), said = sayingVerbs(), whose = new Map();
-  for (const stem of by.keys()) { const Q = codecQuotes(stem, C.join("\n")); if (!Q.table) { gaps.push({ gap: "no_quote_table", language: stem, detail: "the codec carries no quotation marks and the text shows no convention: no row is marked quoted" }); continue; } whose.set(stem, quotedStretches(C, Q.table).stretches); }
+  // with no paragraphs given every sentence is taken to end one: nothing is carried, since a mark that never closes would then run on for pages (measured: 212 sentences of a reference list)
+  const C = S.map((s) => cleanText(s).text), said = sayingVerbs(), whose = new Map(), ends = paragraphEnds ? new Set(paragraphEnds) : new Set(S.map((_, i) => i));
+  for (const stem of by.keys()) { const Q = codecQuotes(stem, C.join("\n")); if (!Q.table) { gaps.push({ gap: "no_quote_table", language: stem, detail: "the codec carries no quotation marks and the text shows no convention: no row is marked quoted" }); continue; } whose.set(stem, quotedStretches(C, Q.table, { paragraphEnds: ends }).stretches); }
+  if (!paragraphEnds) gaps.push({ gap: "no_paragraphs", detail: "the caller did not say which sentences end a paragraph (paragraphEnds): a quotation is not carried past its own sentence, so no row is marked quoted \"before\"" });
   if (!said) gaps.push({ gap: "no_saying_verbs", detail: "the learned verbs of saying are switched off (PANINI_SAYING=off): no row is marked reported" });
   const marked = (rows, i, stem) => { const spans = whose.get(stem)?.[i]?.spans ?? [], frames = said ? speechFrames(rows, (l) => said.has(l), { quotes: spans.map((q) => ({ open: q.a - 1, close: q.b, depth: 0 })) }) : []; if (!spans.length && !frames.length) return rows;
     return rows.map((r) => { const q = spans.find((x) => r.start >= x.a && r.end <= x.b); if (q) return { ...r, quoted: q.from }; if (r.upos === "PUNCT") return r; const h = frames.length ? heldAt(frames, r.start) : null; return h ? { ...r, reported: h.unknown ? "unknown" : h.mode } : r; }); };
