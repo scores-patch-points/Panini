@@ -263,6 +263,7 @@ const ASKS = Object.freeze({
  *   karaka          one of the nine KARAKAS, or null (a non-kāraka relation, or a generic participant)
  *   karakaVia       the evidence that decided it ("conj", "voice", "deprel-subtype", "marker:<m>", "case:<C>", "relation:<d>", ...)
  *   karakaContested the other candidates when the evidence was ambiguous (omitted when it was not)
+ *   karakaRivals    where the learned table weighed the role: every role it left standing with its share, largest first (omitted when only one was left)
  *   asks            on a question adverb whose sort was measured: the coordinate it holds open (omitted otherwise)
  */
 export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
@@ -294,7 +295,17 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
 
   const doerSaid = (r) => !passiveAny(r.head) && childrenOf(r.head).some((c) => c.id !== r.id && (c.deprel === "nsubj" || c.deprel === "csubj"));
 
-  const decide = (r) => {
+  // only under a verb, and never for a genitive: a noun's or adjective's understood subject is what it is said OF, not a doer, and a genitive on an action word is its doer said ("his settlement", "my not rising")
+  const doerUnderstood = (r) => (passiveAny(r.head) || byId.get(r.head)?.upos !== "VERB" || baseOf(r.deprel) === "nmod" ? 0 : byId.get(r.head)?.understood?.subject?.find((c) => c.id !== r.id && c.share !== undefined)?.share ?? 0);
+
+  // THE RIVALS ARE KEPT (2026-12-24). The learned table gives a whole distribution over roles for an argument; only its best was returned, so a reader of the row could not tell "karman, 0.97" from
+  // "karman, 0.36 against adhikaraṇa 0.33". The distribution as it stood when the role was taken (after the one-doer rule) rides on the row as `karakaRivals`: role -> share, largest first, to two places,
+  // those that round to nothing left out, and only where more than one role is left. "defer" is the table's own share for "let the marker decide"; where it is largest the role is the marker's and
+  // karakaVia says so. Nothing here changes which role is chosen.
+  let weighed = null;
+  const rivalsOf = (dist) => { const e = Object.entries(dist).map(([k, v]) => [k, Math.round(v * 100) / 100]).filter(([, v]) => v > 0).sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)); return e.length > 1 ? Object.fromEntries(e) : null; };
+  const decide = (r) => { weighed = null; const x = decide0(r); return x && weighed ? { ...x, rivals: weighed } : x; };
+  const decide0 = (r) => {
     const d = String(r.deprel ?? "");
     const b = baseOf(d);
     if (!d) return { panini: "aniścita", via: "no_deprel" };
@@ -323,7 +334,11 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
       // ONE INDEPENDENT DOER (Pāṇini 1.4.54, svatantraḥ kartā; 2.3.1, what is already expressed is not said again): when this predicate's own subject
       // is its doer, nothing else hanging on it may be read as a second one ("pleased WITH HER", "to LUCY'S account"). The next best role is taken.
       if (dist && doerSaid(r)) { delete dist["kartṛ"]; if (!Object.keys(dist).length) dist = null; }
-      if (dist) { const [best] = Object.entries(dist).sort((p, q) => q[1] - p[1])[0]; if (best !== "defer") return { panini: best, via: `learned-role:${used.at(-1)}` }; }
+      // THE DOER IS UNDERSTOOD ("He came and spoke TO HER": "spoke" shares He and does not say it; its row carries him, ud-parser.js understoodSubjects). The doer's seat is taken as far as the trees give
+      // that understood subject (its share u), so the same rule holds by that much: with weight u the reading above (no second doer, the other roles as they stood among themselves), with 1 - u the
+      // reading as it was. Nothing is struck out.
+      else if (dist?.["kartṛ"]) { const u = doerUnderstood(r), k = dist["kartṛ"]; if (u && k < 1) { for (const v of Object.keys(dist)) dist[v] = v === "kartṛ" ? (1 - u) * k : u * dist[v] / (1 - k) + (1 - u) * dist[v]; } }
+      if (dist) { weighed = rivalsOf(dist); const [best] = Object.entries(dist).sort((p, q) => q[1] - p[1])[0]; if (best !== "defer") return { panini: best, via: `learned-role:${used.at(-1)}` }; }
     }
     // 2. voice
     if ((b === "nsubj" || b === "csubj") && passive(r.head)) return { panini: "karman", via: "voice:passive-subject" };
@@ -397,7 +412,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
       const h = byId.get(r.head);
       if (!h) { label.set(r.id, { panini: "aniścita", via: "conj:head_missing" }); continue; }
       const hl = label.get(h.id);
-      if (hl) label.set(r.id, { panini: hl.panini, via: "conj", contested: hl.contested ?? null });
+      if (hl) label.set(r.id, { panini: hl.panini, via: "conj", contested: hl.contested ?? null, rivals: hl.rivals ?? null });
     }
   }
   const asksOf = (r) => {
@@ -417,6 +432,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
     if (asks) out.asks = asks; else delete out.asks;
     if (x.contested && x.contested.length) out.karakaContested = x.contested;
     else delete out.karakaContested;
+    if (x.rivals) out.karakaRivals = x.rivals; else delete out.karakaRivals;
     return out;
   });
 }
