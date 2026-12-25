@@ -85,3 +85,6 @@ export const shapeOf = (k) => { const n = k.split("|").length; return k.startsWi
 export const RUNGS = Object.freeze({ "relation only": ["relation"], "relation and marker": ["relation", "relation-marker"], "every grammar mark, no word": ["relation", "relation-marker", "relation-marker-kind", "relation-marker-voice-head", "all-grammar"] });
 export const cutTable = (table, shapes) => Object.fromEntries(Object.entries(table).filter(([k]) => shapes.includes(shapeOf(k))));
 export function dealTable(table, seed) { const by = {}; for (const k of Object.keys(table).sort()) (by[shapeOf(k)] ??= []).push(k); const out = {}; for (const [sh, keys] of Object.entries(by)) { const dealt = shuffle(keys, rng(`${seed}:${sh}`)); keys.forEach((k, i) => { out[k] = table[dealt[i]]; }); } return out; }
+
+/** two labels of one filler under one verb in two constructions: "same" only when both are one of the nine and equal; an unsettled participant on either side is no claim */
+export const alternationVerdict = (a, b) => (a === "kāraka" || b === "kāraka" || a === "(not found)" || b === "(not found)" ? "no claim" : NINE.has(a) && a === b ? "same" : "differs");
