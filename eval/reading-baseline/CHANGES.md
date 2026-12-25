@@ -181,3 +181,6 @@ files changed since the last record: reader/adapters/text/whom.js, reader/adapte
 
 ## 2026-12-24: The second reading carries its meaning as well as its rows, so what a word never met was taken for can be reasoned from. First readings unchanged.
 files changed since the last record: reader/reading.js
+
+## 2026-12-25: whom: the three marks renamed by Say doing, not deed are renamed in tables/whom.json too, so their learned weights are read again. No weight re-learned. Opened GICoref set (1,431 words), first choice right: .679 before, .706 after (as before the rename).
+files changed since the last record: tables/whom.json
