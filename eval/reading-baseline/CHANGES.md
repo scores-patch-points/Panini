@@ -195,3 +195,6 @@ files changed since the last record: reader/adapters/text/ud-parser.js
 
 ## 2026-12-25: round 3: a form the dictionary enters as a form of another word is read as that word where its place takes it; a base form is read as one
 files changed since the last record: reader/adapters/text/word-sorts.js, tables/predicate-witness.json, reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js
+
+## 2026-12-25: round 3, second part: the word is swapped only where the reader's own rule saw no ending; else only the lemma is the dictionary's
+files changed since the last record: reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-ud.js
