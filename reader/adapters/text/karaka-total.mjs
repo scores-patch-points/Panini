@@ -1,6 +1,6 @@
 // karaka-total.mjs — EVERY parse row gets exactly one Pāṇinian relation to its head. Total by construction.
 //
-// karaka-map.mjs names the nine kārakas and translates single rows. That leaves most rows unlabelled (a determiner,
+// A map from single rows to roles (the old karaka-map.mjs, removed 2026-12-25) leaves most rows unlabelled (a determiner,
 // an adposition, an auxiliary carries no kāraka) and it cannot see the evidence that decides a role, which in a
 // Figure language sits on ANOTHER row: the adposition or subordinator child (the English vibhakti), the passive
 // auxiliary of the head (the voice), the first conjunct (coordination). This module reads the whole sentence's
@@ -26,7 +26,7 @@
 //     virāma          punctuation (a pause)
 //     aniścita        undetermined: the parser itself did not commit (UD dep, or no deprel at all)
 //
-// THE MAP IS DECLARED, NOT MEASURED (like karaka-map.mjs). The givers: Pāṇini's Aṣṭādhyāyī for the roles and the
+// THE MAP IS DECLARED, NOT MEASURED. The givers: Pāṇini's Aṣṭādhyāyī for the roles and the
 // heading; the Computational Paninian Grammar dependency scheme (AnnCorra, IIIT Hyderabad; the Hindi-Urdu Treebank
 // labels k1..k7, r6, rh, rt, ccof, lwg__psp, rsym) as the precedent for labelling EVERY word of a sentence, kāraka or
 // not. Totality is a property of the table (every UD v2 universal relation has an entry; the test enumerates them),
@@ -94,7 +94,7 @@ export const UD_RELATIONS = Object.freeze({
   dep: "aniścita",
 });
 
-/** UD subtypes that decide a role outright (consistent with karaka-map.mjs KARAKA_MAP; passive subject corrected). */
+/** UD subtypes that decide a role outright. */
 export const UD_SUBTYPES = Object.freeze({
   "nsubj:pass": "karman", "csubj:pass": "karman",
   // the subject of an outer clause ("MY HOPE was to get the facts") is set beside the whole clause: it does nothing in it
@@ -148,8 +148,7 @@ const ENG_MARK = {
   "in order": ["prayojana"], "so that": ["prayojana"], "so as": ["prayojana"], to: ["prayojana"], lest: ["prayojana"],
   although: ["kriyāviśeṣaṇa"], though: ["kriyāviśeṣaṇa"], whereas: ["kriyāviśeṣaṇa"], like: ["kriyāviśeṣaṇa"],
 };
-// Mandarin and Classical Chinese: the particle table karaka-map.mjs already declares (GROUND_PARTICLE_KARAKA),
-// restated by role so both tables answer the same question. 的 is sambandha, never a kāraka.
+// Mandarin and Classical Chinese: the particle table, by role (it once stood a second time in karaka-map.mjs as GROUND_PARTICLE_KARAKA). 的 is sambandha, never a kāraka.
 const ZH_CASE = {
   "把": ["karman"], "被": ["kartṛ"], "給": ["sampradāna"], "给": ["sampradāna"], "向": ["sampradāna"], "從": ["apādāna"], "从": ["apādāna"],
   "在": ["adhikaraṇa"], "於": ["adhikaraṇa"], "于": ["adhikaraṇa"], "用": ["karaṇa"], "以": ["karaṇa"],
