@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs"; import { cre
 const ROOT = new URL("../", import.meta.url), at = (f) => new URL(f, ROOT);
 const ignoreFile = () => { try { return readFileSync(at(".gitignore"), "utf8"); } catch { return ""; } };
 const ignored = () => new Set(ignoreFile().split("\n").map((l) => l.trim()).filter((l) => l.startsWith("tables/")).map((l) => l.slice("tables/".length)));
-/** the tables of the repo: every .json or .json.gz in tables/ but the ones .gitignore names (built on the instance, never shipped: the verbs of saying) */
+/** the tables of the repo: every .json or .json.gz in tables/ but the ones .gitignore names (never shipped: the first list of the verbs of saying, counted over texts of mixed licence) */
 export const tablesHere = () => { const local = ignored(); return readdirSync(at("tables/")).sort().filter((f) => (f.endsWith(".json") || f.endsWith(".json.gz")) && !local.has(f)); };
 export function manifestWithTables() {
   // an entry kept from a release says the bytes of the file that is here now (the English question-word table was changed on 2026-12-17 and its entry was not)
