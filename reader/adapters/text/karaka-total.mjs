@@ -294,6 +294,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
 
   const doerSaid = (r) => !passiveAny(r.head) && childrenOf(r.head).some((c) => c.id !== r.id && (c.deprel === "nsubj" || c.deprel === "csubj"));
 
+  const doerUnderstood = (r) => (passiveAny(r.head) ? 0 : byId.get(r.head)?.understood?.subject?.find((c) => c.id !== r.id && c.share !== undefined)?.share ?? 0);
+
   const decide = (r) => {
     const d = String(r.deprel ?? "");
     const b = baseOf(d);
@@ -323,6 +325,10 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
       // ONE INDEPENDENT DOER (Pāṇini 1.4.54, svatantraḥ kartā; 2.3.1, what is already expressed is not said again): when this predicate's own subject
       // is its doer, nothing else hanging on it may be read as a second one ("pleased WITH HER", "to LUCY'S account"). The next best role is taken.
       if (dist && doerSaid(r)) { delete dist["kartṛ"]; if (!Object.keys(dist).length) dist = null; }
+      // THE DOER IS UNDERSTOOD ("He came and spoke TO HER": "spoke" shares He and does not say it; its row carries him, ud-parser.js understoodSubjects). The doer's seat is taken as far as the trees give
+      // that understood subject (its share u), so the same rule holds by that much: with weight u the reading above (no second doer, the other roles as they stood among themselves), with 1 - u the
+      // reading as it was. Nothing is struck out.
+      else if (dist?.["kartṛ"]) { const u = doerUnderstood(r), k = dist["kartṛ"]; if (u && k < 1) { for (const v of Object.keys(dist)) dist[v] = v === "kartṛ" ? (1 - u) * k : u * dist[v] / (1 - k) + (1 - u) * dist[v]; } }
       if (dist) { const [best] = Object.entries(dist).sort((p, q) => q[1] - p[1])[0]; if (best !== "defer") return { panini: best, via: `learned-role:${used.at(-1)}` }; }
     }
     // 2. voice

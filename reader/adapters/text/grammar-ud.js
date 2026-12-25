@@ -17,6 +17,7 @@ import { stemOf, iso1Of } from "../../the-fold/language-grammar.js";
 import { analyse, analyseMixed, analyseK, loadModel, openModelFile, loadLexiconFile, loadClustersFile, readJsonMaybeGz } from "./ud-parser.js";
 import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
 import { asSomeoneElse } from "./word-sorts.js";
+let _understood; const understoodTable = () => { if (_understood === undefined) { try { _understood = JSON.parse(readFileSync(new URL("../../../tables/understood-subject.json", import.meta.url), "utf8")); } catch { _understood = null; } } return _understood; };   // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
 let _predicate; const predicateTable = () => { if (_predicate === undefined) { try { _predicate = JSON.parse(readFileSync(new URL("../../../tables/predicate-witness.json", import.meta.url), "utf8")); } catch { _predicate = null; } } return _predicate; };
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
@@ -429,6 +430,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   else if (process.env.FOLD_FEATCTX_URL) model.featPlace = await fetchFeatPlace(code, cache);
   // what the trees count about predicates (ud-parser.js tagSaid; tables/predicate-witness.json): absent for a language, its tagger reads alone and the grammar says so
   model.predicate = predicateTable()?.languages?.[code] ?? null;
+  model.understood = understoodTable()?.languages?.[code] ?? null;
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
@@ -443,6 +445,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
     ...(file.meta?.clusters && !cl ? [{ gap: "no_parser_clusters", stem: code, detail: `clusters-${code}.json.gz absent: the parser was trained with it and reads without it` }] : []),
     ...(g.packGap ? [{ gap: "no_pack", stem: code, detail: g.packGap }] : []),
     ...(!model.predicate ? [{ gap: "no_predicate_witness", stem: code, detail: `tables/predicate-witness.json holds nothing for ${code}: a sentence its tagger leaves with no verb stays as the tagger read it (scripts/build-predicate-witness.mjs learns it from the language's trees)` }] : []),
+    ...(!model.understood ? [{ gap: "no_understood_subject", stem: code, detail: `tables/understood-subject.json holds nothing for ${code}: a predicate that shares its subject carries none on its row (scripts/build-understood-subject.mjs counts it from trees that write the enhanced layer)` }] : []),
     ...(!model.featPlace ? [{ gap: "no_feature_place", stem: code, detail: `ud-featctx-${code}.json.gz not found in ${featctxDirs().join(", ")}: a plain past tense may be read as a participle. Panini publishes it where the treebank's licence allows: gh repo clone scores-patch-points/Panini ../Panini, or set FOLD_FEATCTX_DIR / FOLD_FEATCTX_URL` }] : []),
   ]);
   if (!glossary) _loaded.set(id, g);

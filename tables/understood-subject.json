@@ -1,0 +1,207 @@
+{
+ "schema": "UnderstoodSubject@1",
+ "what": "for each language, counted from the enhanced layer of its trees: share = for a predicate with no subject of its own, a candidate the basic tree offers (how it is first reached | all on offer beside it | the predicate's form) -> [times the enhanced layer gives that word as the subject, times met]. unspoken = the places the enhanced layer is not defined to write (counted for the record; never a share).",
+ "licence": "CC BY-SA 4.0 (counts from the trees named per language)",
+ "languages": {
+  "eng": {
+   "share": {
+    "conj": [
+     1659,
+     1871
+    ],
+    "conj|conj": [
+     1659,
+     1871
+    ],
+    "conj|conj|-": [
+     405,
+     444
+    ],
+    "conj|conj|Fin": [
+     542,
+     554
+    ],
+    "conj|conj|Ger": [
+     15,
+     44
+    ],
+    "conj|conj|Inf": [
+     444,
+     503
+    ],
+    "conj|conj|Part": [
+     253,
+     326
+    ],
+    "relcl": [
+     850,
+     850
+    ],
+    "relcl|relcl": [
+     850,
+     850
+    ],
+    "relcl|relcl|-": [
+     152,
+     152
+    ],
+    "relcl|relcl|Fin": [
+     405,
+     405
+    ],
+    "relcl|relcl|Inf": [
+     106,
+     106
+    ],
+    "relcl|relcl|Part": [
+     187,
+     187
+    ],
+    "xcomp:iobj": [
+     75,
+     75
+    ],
+    "xcomp:iobj|xcomp:iobj+xcomp:nsubj": [
+     65,
+     65
+    ],
+    "xcomp:iobj|xcomp:iobj+xcomp:nsubj|Inf": [
+     62,
+     62
+    ],
+    "xcomp:iobj|xcomp:iobj+xcomp:nsubj|Part": [
+     3,
+     3
+    ],
+    "xcomp:iobj|xcomp:iobj": [
+     10,
+     10
+    ],
+    "xcomp:iobj|xcomp:iobj|-": [
+     1,
+     1
+    ],
+    "xcomp:iobj|xcomp:iobj|Inf": [
+     8,
+     8
+    ],
+    "xcomp:iobj|xcomp:iobj|Part": [
+     1,
+     1
+    ],
+    "xcomp:nsubj": [
+     1849,
+     2722
+    ],
+    "xcomp:nsubj|xcomp:iobj+xcomp:nsubj": [
+     0,
+     65
+    ],
+    "xcomp:nsubj|xcomp:iobj+xcomp:nsubj|Inf": [
+     0,
+     62
+    ],
+    "xcomp:nsubj|xcomp:iobj+xcomp:nsubj|Part": [
+     0,
+     3
+    ],
+    "xcomp:nsubj|xcomp:nsubj+xcomp:obj": [
+     1,
+     557
+    ],
+    "xcomp:nsubj|xcomp:nsubj+xcomp:obj|-": [
+     1,
+     171
+    ],
+    "xcomp:nsubj|xcomp:nsubj+xcomp:obj|Ger": [
+     0,
+     33
+    ],
+    "xcomp:nsubj|xcomp:nsubj+xcomp:obj|Inf": [
+     0,
+     253
+    ],
+    "xcomp:nsubj|xcomp:nsubj+xcomp:obj|Part": [
+     0,
+     100
+    ],
+    "xcomp:nsubj|xcomp:nsubj": [
+     1848,
+     2100
+    ],
+    "xcomp:nsubj|xcomp:nsubj|-": [
+     415,
+     543
+    ],
+    "xcomp:nsubj|xcomp:nsubj|Ger": [
+     132,
+     151
+    ],
+    "xcomp:nsubj|xcomp:nsubj|Inf": [
+     1226,
+     1322
+    ],
+    "xcomp:nsubj|xcomp:nsubj|Part": [
+     75,
+     84
+    ],
+    "xcomp:obj": [
+     753,
+     771
+    ],
+    "xcomp:obj|xcomp:nsubj+xcomp:obj": [
+     534,
+     550
+    ],
+    "xcomp:obj|xcomp:nsubj+xcomp:obj|-": [
+     160,
+     170
+    ],
+    "xcomp:obj|xcomp:nsubj+xcomp:obj|Ger": [
+     33,
+     33
+    ],
+    "xcomp:obj|xcomp:nsubj+xcomp:obj|Inf": [
+     247,
+     250
+    ],
+    "xcomp:obj|xcomp:nsubj+xcomp:obj|Part": [
+     94,
+     97
+    ],
+    "xcomp:obj|xcomp:obj": [
+     219,
+     221
+    ],
+    "xcomp:obj|xcomp:obj|-": [
+     48,
+     49
+    ],
+    "xcomp:obj|xcomp:obj|Ger": [
+     11,
+     12
+    ],
+    "xcomp:obj|xcomp:obj|Inf": [
+     140,
+     140
+    ],
+    "xcomp:obj|xcomp:obj|Part": [
+     20,
+     20
+    ]
+   },
+   "unspoken": {
+    "acl": [
+     0,
+     1519
+    ],
+    "advcl": [
+     4,
+     1369
+    ]
+   },
+   "from": "UD_English-EWT: train (12544 sentences), its enhanced layer",
+   "licence": "CC BY-SA 4.0"
+  }
+ }
+}
