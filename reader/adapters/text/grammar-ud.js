@@ -17,6 +17,7 @@ import { stemOf, iso1Of } from "../../the-fold/language-grammar.js";
 import { analyse, analyseMixed, analyseK, loadModel, openModelFile, loadLexiconFile, loadClustersFile, readJsonMaybeGz } from "./ud-parser.js";
 import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
 import { asSomeoneElse } from "./word-sorts.js";
+let _predicate; const predicateTable = () => { if (_predicate === undefined) { try { _predicate = JSON.parse(readFileSync(new URL("../../../tables/predicate-witness.json", import.meta.url), "utf8")); } catch { _predicate = null; } } return _predicate; };
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
 import { PACKS } from "./grammar-packs.js";
@@ -101,7 +102,12 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
   function rowsOf(text, { mix = null, sorts = null } = {}) {   // sorts: this text's own weighing of each word's sort (word-sorts.js), forms -> tags
     if (mix) { const rows = rowsOfMixed(text, mix); if (rows) return rows; }
     const tk = tokenizeWith(tokenizer, text); if (!tk.length) return [];
-    const forms = tk.map((t) => t.form); const tags = sorts?.(forms) ?? null, rows = analyse(model, forms, tags); return placed(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tk);
+    const forms = tk.map((t) => t.form); const tags = sorts?.(forms) ?? null;
+    // a word the dictionary enters as a form of another, where its place takes that reading (word-sorts.js), is parsed as that other word; its row keeps what was written and says what it was read as
+    let rows = analyse(model, tags?.forms ?? forms, tags, false, tags?.base ?? null); if (tags?.readAs?.size) rows = rows.map((r, i) => (tags.readAs.has(i) ? { ...r, form: forms[i], formOf: tags.readAs.get(i), readAs: tags.forms[i], ...(`${tags.forms[i].toLowerCase()}|${r.upos}` in model.lexicon.form ? {} : { lemma: tags.forms[i] }) } : r));   // the word it is a form of is the lemma, unless the trees know that word as a form itself ("wuz" of "was", of "be")
+    // where the place had already given the sort, the word was parsed as written and only its lemma is the dictionary's; if the trees know the other word as a form itself ("wuz" of "was", of "be"), its lemma and marks are taken
+    if (tags?.lemmaOf?.size) rows = rows.map((r, i) => { const of = tags.lemmaOf.get(i); if (!of) return r; const known = model.lexicon.form[`${of.toLowerCase()}|${r.upos}`]?.split("\t"); return known && known[0] !== of ? { ...r, lemma: known[0], feats: known[1] || r.feats, formOf: of } : { ...r, lemma: of, formOf: of }; });
+    return placed(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tk);
   }
   /** up to k readings of one sentence, best first: the parser's beam over the same tags (k = 1 is rowsOf) */
   function rowsOfK(text, k = 1) {
@@ -421,6 +427,8 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   // what the forms that are their own lemma took in the same trees (scripts/build-featctx.mjs), filed beside the place table; absent, a lemma is read by its ending as before (feature-place.js weigh)
   const lf = fp ? findCodecFile(featctxDirs(), (f) => f === `ud-lemmaform-${code}.json`) : null; if (lf) model.featPlace = { ...model.featPlace, lemmaForm: (await readJsonMaybeGz(lf)).lemmaForm };
   else if (process.env.FOLD_FEATCTX_URL) model.featPlace = await fetchFeatPlace(code, cache);
+  // what the trees count about predicates (ud-parser.js tagSaid; tables/predicate-witness.json): absent for a language, its tagger reads alone and the grammar says so
+  model.predicate = predicateTable()?.languages?.[code] ?? null;
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
@@ -434,6 +442,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
     ...(file.meta?.lexicon && !lx ? [{ gap: "no_parser_lexicon", stem: code, detail: `unimorph-${code}-pos.json.gz absent: the tagger was trained with it and reads without it` }] : []),
     ...(file.meta?.clusters && !cl ? [{ gap: "no_parser_clusters", stem: code, detail: `clusters-${code}.json.gz absent: the parser was trained with it and reads without it` }] : []),
     ...(g.packGap ? [{ gap: "no_pack", stem: code, detail: g.packGap }] : []),
+    ...(!model.predicate ? [{ gap: "no_predicate_witness", stem: code, detail: `tables/predicate-witness.json holds nothing for ${code}: a sentence its tagger leaves with no verb stays as the tagger read it (scripts/build-predicate-witness.mjs learns it from the language's trees)` }] : []),
     ...(!model.featPlace ? [{ gap: "no_feature_place", stem: code, detail: `ud-featctx-${code}.json.gz not found in ${featctxDirs().join(", ")}: a plain past tense may be read as a participle. Panini publishes it where the treebank's licence allows: gh repo clone scores-patch-points/Panini ../Panini, or set FOLD_FEATCTX_DIR / FOLD_FEATCTX_URL` }] : []),
   ]);
   if (!glossary) _loaded.set(id, g);

@@ -1,0 +1,61 @@
+{
+ "schema": "LanguageVouch@1",
+ "note": "the share of a passage's words a language's dictionary must hold for the passage to be vouched as that language; counted with a seed by scripts/build-language-vouch.mjs, never typed",
+ "languages": {
+  "eng": {
+   "floor": 0.8,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 900,
+     "others": 2100,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 1,
+     "floor": 0.85,
+     "wrong": 0.0373
+    },
+    "20": {
+     "own": 900,
+     "others": 2100,
+     "ownFirstPercentile": 0.75,
+     "othersNinetyNinth": 0.85,
+     "floor": 0.8,
+     "wrong": 0.029
+    },
+    "30": {
+     "own": 900,
+     "others": 2100,
+     "ownFirstPercentile": 0.767,
+     "othersNinetyNinth": 0.8,
+     "floor": 0.783,
+     "wrong": 0.015
+    },
+    "50": {
+     "own": 900,
+     "others": 2100,
+     "ownFirstPercentile": 0.8,
+     "othersNinetyNinth": 0.8,
+     "floor": 0.8,
+     "wrong": 0.009
+    }
+   },
+   "from": {
+    "own": [
+     "en_ewt-ud-train.conllu",
+     "folger-shakespeare",
+     "slave-narratives-wpa"
+    ],
+    "others": [
+     "cs_cac-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "it_isdt-ud-train.conllu",
+     "lt_alksnis-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "tr_penn-ud-train.conllu",
+     "de"
+    ]
+   }
+  }
+ }
+}

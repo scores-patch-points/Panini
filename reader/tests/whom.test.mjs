@@ -24,3 +24,12 @@ test("every weight in the table is named as the reader names its marks (a mark r
   const marks = new Set(T.lessons.beings.flatMap((b) => b[1])), voices = readFileSync(new URL("../adapters/text/voices.js", import.meta.url), "utf8");
   for (const m of ["other part of one doing", "not one doing"]) { assert.ok(marks.has(m), m); assert.ok(voices.includes(`"${m}"`), m); }
 });
+
+// ratchet (team who, round 1): someone the text has not named is always among those a word may be on, and a noun the lessons never met takes its kind from its own definition
+test("a lone thing in reach is not said to be the one meant; someone unnamed keeps a share", async () => {
+  const { whoIsMeant, whomTable } = await import("../adapters/text/whom.js"), T = whomTable(), lessons = (extra = {}) => ({ ...T.lessons, ...extra, clauses: { lesson: T.lessons.clauses.lesson, verbs: new Map(Object.entries(T.lessons.clauses.verbs.en)) } });
+  const row = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form.toLowerCase(), upos, head, deprel, feats });
+  const S = [[row(1, "The", "DET", 2, "det"), row(2, "zzgrove", "NOUN", 3, "nsubj", "Number=Sing"), row(3, "lay", "VERB", 0, "root"), row(4, "past", "ADP", 6, "case"), row(5, "his", "PRON", 6, "nmod:poss", "Gender=Masc|Number=Sing|Person=3|Poss=Yes|PronType=Prs"), row(6, "field", "NOUN", 3, "obl", "Number=Sing"), row(7, ".", "PUNCT", 3, "punct")]];
+  const a = whoIsMeant(S, { lessons: lessons(), weights: T.weights }).words[0]; assert.ok(a.unnamed > 0 && a.unnamed < 1); assert.ok(Math.abs(a.possible.reduce((s, p) => s + p.belief, 0) + a.unnamed - 1) < 1e-9);
+  const b = whoIsMeant(S, { lessons: lessons({ leanByDefinition: { zzgrove: "0" } }), weights: T.weights }).words[0]; assert.equal(b.say, null); assert.ok(b.unnamed > a.unnamed, "a thing by its definition gives way to someone unnamed");
+});
