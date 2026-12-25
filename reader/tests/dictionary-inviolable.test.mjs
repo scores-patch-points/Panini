@@ -19,6 +19,8 @@ test("a dictionary that holds none of the words is not an answer", async () => {
 });
 test("a question lost on a dead line is asked again", async () => { drop = 1; const w = await readDocument("A walrus surfaced beside the jetty.", { language: "en" }); assert.equal(drop, 0); assert.equal((w.gaps ?? []).some((g) => g.gap === "hyperlexicon_unanswered"), false); });
 test("a language the reader's own table lacks is asked under its standard code", () => assert.deepEqual(["cat", "epo", "hun", "afr", "tel", "eng", "cmn"].map(giverCode), ["ca", "eo", "hu", "af", "te", "en", "zh"]));
+// a held codec with no word-class file beside it has no stem in the reader's table (Haitian Creole, Nigerian Pidgin, Persian, Swahili on some installs): it was given NO code, so a creole was read with no dictionary
+test("a language with no stem in the reader's table is still asked under its standard code", () => assert.deepEqual(["hat", "pcm", "pes", "swh"].map(giverCode), ["ht", "pcm", "fa", "sw"]));
 test("the dictionary classes only what the treebank never saw", async () => {
   const posPrior = { forms: { softly: { ADV: 9 }, buck: { VERB: 2 } } }, { posPrior: p, report } = await dictionaryWords("Buck whined softly.", makeHyperlexicon({ ask: async (b) => (await fetch(`${URL_}/v1/batch`, { method: "POST", body: JSON.stringify(b) })).json() }), { posPrior, language: "en" });
   assert.deepEqual(p.forms.whined, { VERB: 1 }); assert.deepEqual(p.forms.buck, { VERB: 2 }); assert.equal(posPrior.forms.whined, undefined); assert.equal(report.known, 1);

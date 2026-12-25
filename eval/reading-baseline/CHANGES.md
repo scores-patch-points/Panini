@@ -219,3 +219,6 @@ files changed since the last record: reader/reading.js, reader/organs/givers.js
 
 ## 2026-12-25: short sayings: a finite verb takes its subject's number and person, a base form is read by its place and by the verb it is joined to, and a question whose copula was hung on the first noun is read once more; counted into tables/short-sayings.json from UD English EWT (train). Measured on EWT dev, published reader / locally relearned reader, main -> here: verb features exact 68.61 -> 88.17 / 69.12 -> 88.73; commands read as commands 133 -> 144 of 179 / 142 -> 152 of 186; sort 94.37 = 94.37 / 94.89 = 94.89; head+relation 80.66 -> 80.70 / 81.48 -> 81.50; invented predicates 26 of 549 unchanged / 23 unchanged. Pronoun binding not re-measured.
 files changed since the last record: tables/short-sayings.json, reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js
+
+## 2026-12-25: giverCode: a language whose stem the reader's table does not know (a held codec with no word-class file) is given its standard code instead of none; rows of every language that had a code are unchanged (the four givers-ratchet tests fail as on main, nothing else)
+files changed since the last record: reader/reading.js
