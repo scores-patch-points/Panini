@@ -37,7 +37,9 @@
 // Evidence order for one row (first that decides wins; `karakaVia` names it):
 //   1. conj            -> the first conjunct's label (coordination shares the role; P. 2.3.46 sense of one vibhakti)
 //   2. voice           -> nsubj/csubj of a passive head is karman (the patient expressed in the nominative: in
-//                         Pāṇini's karmaṇi prayoga the patient is still karman); obl/agent marked "by" is kartṛ
+//                         Pāṇini's karmaṇi prayoga the patient is still karman); obl/agent marked "by" is kartṛ.
+//                         A head is passive when any child carries a passive subtype (aux:pass, nsubj:pass, expl:pass, ...);
+//                         the head's own Voice feature is NOT asked for a subject (deponents and middles carry it too)
 //   3. deprel subtype  -> an explicit UD subtype (obl:agent, obl:tmod, advcl:cond, nmod:poss, ...)
 //   4. marker          -> the row's case/mark child (+ its fixed children) looked up in the language's declared table;
 //                         a phrase the table does not hold leaves the row generic with `marker_unlisted:<m>`
@@ -273,7 +275,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined } = {}) {
   for (const r of rows) { if (!kids.has(r.head)) kids.set(r.head, []); kids.get(r.head).push(r); }
   for (const list of kids.values()) list.sort((a, b) => a.id - b.id);
   const childrenOf = (id) => kids.get(id) ?? [];
-  const passive = (id) => childrenOf(id).some((c) => c.deprel === "aux:pass" || c.deprel === "nsubj:pass" || c.deprel === "csubj:pass");
+  // A PASSIVE HEAD is one with any child the parse marks passive (2026-12-25): the auxiliary, the subject, or the reflexive word of a passive said with one ("se venden casas": expl:pass beside a plain nsubj).
+  // Only the first two were asked, so the houses were the doer of their own sale. Spanish dev, human marks: of the subjects beside such a word 146 are marked done-to and 11 the doer (eval/roles).
+  const passive = (id) => childrenOf(id).some((c) => String(c.deprel ?? "").endsWith(":pass"));
   const table = markerTableFor(stem), roles = roleTableFor(stem);
   const passiveAny = (id) => childrenOf(id).some((c) => /:pass$/.test(String(c.deprel))) || attr(byId.get(id)?.feats, "Voice") === "Pass"; // regex-ok: a UD relation subtype
   const wh = whSlots === undefined ? whSlotsFor(stem) : whSlots;   // the language's question words by the slot they ask for (Panini ud-whslots-<code>); none: the old label stands
