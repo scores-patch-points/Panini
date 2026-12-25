@@ -1,5 +1,8 @@
 # Plan: move the reader into Panini
 
+## Status, 2026-12-25: the front door is here
+`reader/reading.js` here is the reader, and Zenodotus `native/reading.js` forwards to it. What follows is the plan as it was written.
+
 ## Status, 2026-12-07: approved; stage 1 proposed
 The owner has since ruled that the whole reader moves here and that Zenodotus is only a library. That replaces "Scope of this move: the 29" below; those files (31 on today's main) are stage 1.
 - **Stage 1:** the closed set, with its history, tests and the releasable part of `priors-shipped/`. On fixed inputs its output is byte-identical before and after.

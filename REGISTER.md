@@ -3,6 +3,7 @@
 **Read this before building or testing anything.** Add an entry for every attempt, including failures. Supersede with a new line; do not erase. Paths are relative to the workspace folder. Numbers are **exploratory** unless a `RESULT-*.md` says otherwise. First filled 2026-12-02.
 
 ## 0. Resume here
+State of 2026-12-02, kept as the record. Not the way to Elinor. Hub: scores-patch-points/elinor (private). Reader: readDocument, reader/reading.js, scores-patch-points/Panini. Map: scores-patch-points/scores-patch-points.
 | thing | state at 2026-12-02 | how to pick it up |
 |---|---|---|
 | Spanish retrains with Apertium words | FINISHED: no meaningful gain (D27). Installed parser unchanged | |

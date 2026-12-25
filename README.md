@@ -3,9 +3,17 @@
 **Pāṇini is the reader:** the pipeline that reads natural language into who did what to whom, with every part addressed in its source. Zenodotus is the library it reads from.
 (The repo name is ASCII; the name is Pāṇini, after the grammarian of the kāraka roles.)
 
+## No wrong door
+This repo is one part of Elinor. No repo holds her, and no part runs alone as her.
+- **To get, start or talk with her:** the hub, `scores-patch-points/elinor` (private). Follow its README. Do not put the parts together by hand.
+- **To read a text:** the one reader, `readDocument` in `reader/reading.js` of [Panini](https://github.com/scores-patch-points/Panini). No dictionary, no read.
+- **To add work:** [the map](https://github.com/scores-patch-points/scores-patch-points) says which repo. Parts never call each other: they write to the instance's one log, Pharos.
+
+**Here** is that reader. One text is read once, through `readDocument`.
+
 [HOW-WE-READ.md](HOW-WE-READ.md) says how a text is read. Every read is written to the instance's pharos log.
 
-**Not all of it is here yet.** The parser, grammar loader, role labelling and clauses are in [reader/](reader/README.md), stage 1 of [MOVE-PLAN.md](MOVE-PLAN.md). The holograph tree, referent tracking, claim cutting and the front door are still in Zenodotus `native/`.
+**Not all of it is here yet.** The front door, the parser, grammar loader, role labelling and clauses are in [reader/](reader/README.md) ([MOVE-PLAN.md](MOVE-PLAN.md)). The holograph tree, referent tracking and claim cutting are still in Zenodotus `native/`.
 
 **What is here today**
 - The reader's instructions, and the canon for laying a read out by layer (`reading/layers.mjs`, `reading/read.mjs`).
@@ -15,10 +23,10 @@
 The reader (`reader/adapters/text/feature-place.js`, called from `ud-parser.js`) loads a table from its priors dirs, `$FOLD_FEATCTX_DIR`, or fetches it once from `$FOLD_FEATCTX_URL` into its codec cache, checking the sha256. No table: the language is read as before, and that is a typed gap.
 
 ## Start here
-[REGISTER.md](REGISTER.md): what was tried, what stands, the dead ends, and how to resume. Read it before building anything.
+[REGISTER.md](REGISTER.md): what was tried, what stands and the dead ends. Read it before building anything. Its "Resume here" is the state of 2026-12-02 and is not how to get or start Elinor: see No wrong door above.
 
 ## The canon (owner, 2026-12-02)
-[CANON.md](CANON.md): one text is read once by the canonical reader, laid out by layer from its EOT (`reading/`), with missing pieces named as gaps and every read written to the shared pharos. Panini composes; the reader still lives in Zenodotus.
+[CANON.md](CANON.md): one text is read once by the canonical reader, laid out by layer from its EOT (`reading/`), with missing pieces named as gaps and every read written to the shared pharos. The reader is `reader/` here.
 
 ## Question words by slot (`tables/ud-whslots-<code>.json.gz`)
 Each language's question adverbs (UD PronType Int or Rel) are placed in the slot they ask for, read from the word's own Wiktionary gloss (`scripts/build-whslots.mjs`): place → adhikaraṇa, time → kāla, reason → hetu, purpose → prayojana, means → karaṇa, source → apādāna; manner and degree stay kriyāviśeṣaṇa (not a kāraka) with their sort kept. A word whose glosses name two slots or none gets no entry (a typed gap). 52 words placed in 13 of 38 languages; the other 25 have no annotated question adverbs in their treebank or no matching gloss. Zenodotus `karaka-total.mjs` reads the table, so `where` is adhikaraṇa, `when` kāla, `why` hetu in the EOT.
@@ -57,7 +65,7 @@ The dictionary is weighed in 54 languages and predicates are counted in 68 (2026
 
 A codec is enough to be a known language (2026-12-25): where no word-class prior (`pos-<stem>.json`) is filed beside a held codec, one is read off the codec's own word list and the read says so (gap `pos_prior_from_codec`, with the codec's own held-out score). Five published codecs had none and were refused by the full door: Alemannic, Pashto, Persian, Skolt Sami, Yiddish.
 
-Not moved yet: the reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `english-parser`, `grammar-packs`, `feature-place`) still live in Zenodotus, which about 137 files import. Moving them here is a separate, larger change.
+The reading modules (`ud-parser`, `ud-tokenize`, `grammar-ud`, `english-parser`, `grammar-packs`, `feature-place`) are here now, in `reader/adapters/text/`. Zenodotus `native/reading.js` only forwards to `reader/reading.js`.
 
 ## Mood marking
 

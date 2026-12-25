@@ -8,10 +8,17 @@ This repo is wired to pharos, the one shared log. `pharos.json` in this director
 - Never edit `.pharos/` (the installer's journal). To remove this wiring: `node <pharos>/bin/pharos.mjs undo-door all --target <this dir>`.
 <!-- pharos:end agents-md -->
 
+## No wrong door
+This repo is one part of Elinor. No repo holds her, and no part runs alone as her.
+- **To get, start or talk with her:** the hub, `scores-patch-points/elinor` (private). Follow its README. Do not put the parts together by hand.
+- **To read a text:** the one reader, `readDocument` in `reader/reading.js` of [Panini](https://github.com/scores-patch-points/Panini). No dictionary, no read.
+- **To add work:** [the map](https://github.com/scores-patch-points/scores-patch-points) says which repo. Parts never call each other: they write to the instance's one log, Pharos.
+
 ## Reading (for future agents)
-- One reading path: Panini, `readDocument` in `reader/reading.js`; `readFull` (`reader/reading-full.js`) composes claims, notes and acts on it. Read Panini's `HOW-WE-READ.md` and `CANON.md` before touching reading (where they name Zenodotus `native/`, the reader is now Panini's `reader/`).
+- **Elinor** is the instance the hub makes: `scores-patch-points/elinor` (private). To get, start or talk with her, follow its README. No repo holds her, no part runs alone as her, and the parts are not put together by hand.
+- One reading path: Panini, `readDocument` in `reader/reading.js`; `readFull` (`reader/reading-full.js`) composes claims, notes and acts on it. Read Panini's `HOW-WE-READ.md` and `CANON.md` before touching reading.
 - Read whole documents. Never `lexicon: false` (`readFull` defaults to it, so pass `lexicon: "hyperlexicon"`), never a degraded read, never your own tokenizer, parser or word-list reader.
 - Check the result's gaps, `aliasReport` and the capacities used (`capacitiesOf`). A gap is a failure to fix, not to hide; a clean gap list is not proof.
-- The hyperlexicon is asked over loopback through janus's door, which you start: in a janus checkout, `node native/organs/hyperlexicon/door.mjs --bin <store> --port 11450` (`HL_DOOR` names another address). With none running, a read names `hyperlexicon_unanswered`: start it, do not switch the hyperlexicon off.
+- The hyperlexicon is asked over loopback through janus's door. The hub's `node start.mjs` starts it (`door` in `instance.config.json`, http://127.0.0.1:11460) and hands it to the reader as `HL_DOOR`. Do not start it by hand: that is a second dictionary. With none answering, a read names `hyperlexicon_unanswered`: start the instance, do not switch the hyperlexicon off.
 - Natural-language mechanics go in Panini. General, experience-based work that runs in EOT (or gets us there) goes in khora, janus or penelope and writes to that instance's shared pharos log.
-- A full read is handed, in the environment: `PHAROS_HOME` and `PHAROS_REPO` (a pharos checkout), `PHAROS` (the instance's log; unset, pharos picks its own), `KHORA_JANUS_HOME` (a janus checkout), `KHORA_PRIORS_DIR` (language priors, published as a Zenodotus release), `FOLD_FEATCTX_DIR` (else Panini's `tables/`), `FOLD_SUPPORT_AUX` (`tables/support-aux.json`, for janus's clause cutting), `FOLD_LIBRARY` (optional data library).
+- A full read's environment is made by the hub's start and kept in the instance's `run/env.json`; its one log is `run/hub`. Do not set it by hand.
