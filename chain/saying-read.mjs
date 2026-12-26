@@ -48,8 +48,8 @@ function tablesOntoLog(P, h, all) {
   return n;
 }
 
-/** tablesOnLog({ P, dir }) → how many were written: the same three tables, for a log that holds no saying (eval/reading-baseline/frozen) */
-export const tablesOnLog = ({ P, dir }) => { const h = open(P, dir); return tablesOntoLog(P, h, P.entries(h)); };
+/** tablesOnLog({ P, dir }) → how many were written: the same three tables, for a log that holds no saying: the frozen check, a held text, and the logs janus is asked to cut on (asked-read.mjs, scripts/gold-asked.mjs) */
+export const tablesOnLog = ({ P, dir }) => { const h = P.open(LOG, { dir, writer: "panini", members: false }), k = "panini.table"; if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: KINDS[k] } }); return tablesOntoLog(P, h, P.entries(h)); };
 
 /** readSaying({ P, dir, saying }) → how many entries were written. `saying`: the id of the instance's entry. */
 export async function readSaying({ P, dir, saying }) {

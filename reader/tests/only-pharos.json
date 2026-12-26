@@ -40,7 +40,6 @@
   "load | Zenodotus | native/adapters/text/discourse-referents.js | reading/layers.mjs": 1,
   "load | Zenodotus | native/organs/relation-defs.js | chain/same.mjs": 1,
   "load | Zenodotus | scripts/udhr-core/segment.mjs | reading/negation-senses/senses.mjs": 1,
-  "load | janus | native/organs/clauses.mjs | reading/slot-surprise.mjs": 1,
   "load | janus | native/organs/word-ties.mjs | chain/same.mjs": 1,
   "load | penelope | organs/asker.mjs | chain/same.mjs": 1,
   "load | penelope | organs/sameness.mjs | chain/same.mjs": 1,
