@@ -874,16 +874,6 @@ Marks were written before code. Held-out: one document in five by hash, 568 docu
 - The first idea, text the reader lost, was dropped: in one library window in each of 12 languages every written character was in a record.
 - Falsifier: fresh marked documents where nouns and names do not beat sort of word.
 
-## A word denied in its own letters (2026-12-26)
+## A word denied in its own letters: backed out (2026-12-26)
 
-Persian "نیامد" (did not come) and an Armenian verb with its denial in front were read as no denial when the parser's word list had not met the form. `tables/word-denial.json` files how often each form stood with no polarity, positive and denied in the fitting trees; `reader/adapters/text/word-denial.js` adds the forms up by their last four and first three letters and sets Polarity, and nothing else. One way for every language; Persian and Armenian have an entry. The first form of this work (letters for person, number and denial) missed its mark on person and is not here.
-
-Marks before code. 47 languages built; four joined on the open dev sentences (Czech, Armenian, Persian, Slovak).
-
-- First held reading, all four: denied words right 65 to 96 of 103 (Czech-PUD, Persian-Seraji) and 72 to 120 of 127 (what was left of the dev files). MISSED: words denied falsely 1 to 6 in the second, precision shown worse (Slovak; Czech in the first). Not landed.
-- Second, Persian and Armenian alone, other sentences, read once: Persian-Seraji 27 to 31 of 46 (+8.7 [2.1, 17.0]); Persian and Armenian dev 77 to 96 of 99 (+19.2 [11.0, 27.8]); false denials 12 to 12 and 8 to 10; precision not shown worse. The same with the relearned Armenian tagger (78 to 97 of 99). Dealt counts 6 and 15.
-- Word class, ties, person: not one count moved. The other 81 languages read the same bytes.
-- The sentences were unread for denial, but the earlier work had looked at whole dev files' trees when it chose its weighing. Seraji had not been used at all.
-- Out: Latvian (51 to 80 of 82, but 0 to 6 false) and Lithuanian for false denials; Turkish and Romanian show no gain.
-- Made in the locked box, every question passed but the reader's signature: nobody other than the writer has read the maker.
-- Falsifier: fresh Persian or Armenian sentences where denied words are not read better, or where words are denied falsely more often.
+The change above met its marks on treebank sentences and then turned meaning round on ordinary ones: Persian "نگهداشت" (kept) and other forms of "to keep", and Armenian "չեզոք" (neutral) and "չարչարվեց" (suffered), were read as denied, because they begin with the letters that deny elsewhere. With the relearned Armenian tagger the precision on Persian and Armenian also fell. It is backed out whole: the two languages read as they did before. No mend was made: the Armenian dev file is spent, so a second form could not be measured on unread Armenian. A second form would need to know that what is left after the first letters is itself a word, and fresh marked text.
