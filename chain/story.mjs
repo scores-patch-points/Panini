@@ -22,6 +22,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { penelopeKit } from "./penelope-kit.mjs";
+import { admitterWith } from "./admit-read.mjs";
 
 const SELF = fileURLToPath(import.meta.url), LANG = "eng";
 const NEED = ["ZENODOTUS", "KHORA_HOME", "JANUS_HOME", "PENELOPE_HOME", "PANINI_HOME", "PANINI_HABITS_DIR", "PHAROS_REPO", "KHORA_PRIORS_DIR", "PHAROS_HOME"];
@@ -91,7 +92,7 @@ if (stage === "perceive") {
   const reader = await rowsOfFor(LANG, { reader: ours ? "ours" : "stanza", priors, memory: dir }); if (reader.gap) throw new Error(reader.gap);
   reader.prefetch?.(splitSentences(text).map((x) => x.text));
   const codec = ours ? `${reader.model.split("/").at(-1)}:${sha(reader.model)}` : reader.by, rowsOf = reader.rowsOf;
-  const admitter = await admitterFor(LANG);
+  const admitter = admitterWith(await admitterFor(LANG), LANG); // the kept habit is the reader's own (chain/admit-read.mjs)
   const out = await perceive({ dir, text, source, language: LANG, codec, admitter, read: (text, language) => readDocument(text, { language, eotRowsOf: rowsOf }) });
   const h = open("panini"), head = (k) => { try { return execFileSync("git", ["-C", process.env[k], "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(); } catch { return null; } };
   declare(h, "panini.story_run", "NUL·Pattern");
