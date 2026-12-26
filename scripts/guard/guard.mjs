@@ -85,8 +85,10 @@ const asGiven = ({ home, maker, stem, table, shapes }, T) => (shapes[table]?.ord
 // The box has one name, the same on every run, so that a maker cannot tell one run from another by where it is. One box at a time for one user: a lock beside it, taken over when its holder has gone.
 export const boxAt = () => path.join(fs.realpathSync(os.tmpdir()), "panini-box");
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
-function hold() { const lock = `${boxAt()}.lock`, nap = new Int32Array(new SharedArrayBuffer(4)); for (;;) { try { fs.writeFileSync(lock, String(process.pid), { flag: "wx" }); return lock; } catch (e) { if (e.code !== "EEXIST") throw e; }
-  let by = 0; try { by = +fs.readFileSync(lock, "utf8"); } catch { continue; } if (by && !alive(by)) throw new Error(`a box lock is left by a process that has gone: remove ${lock}`); Atomics.wait(nap, 0, 0, 200); } }
+function hold() { const lock = `${boxAt()}.lock`, nap = new Int32Array(new SharedArrayBuffer(4)), read = () => { try { return fs.readFileSync(lock, "utf8"); } catch { return null; } }; for (let unnamed = 0; ;) { try { fs.writeFileSync(lock, String(process.pid), { flag: "wx" }); return lock; } catch (e) { if (e.code !== "EEXIST") throw e; }
+  const said = read(); if (said === null) continue; const by = +said;
+  if (by && !alive(by) && read() === said) throw new Error(`a box lock is left by a process that has gone: remove ${lock}`);   // read again: a holder may have let go and ended in between
+  unnamed = by ? 0 : unnamed + 1; if (unnamed > 50) throw new Error(`a box lock names no process (its writer stopped half way): remove ${lock}`); Atomics.wait(nap, 0, 0, 200); } }
 // The box's folder is emptied whatever the maker did to it: a maker may shut its own folders against removal (found 2026-12-26). The folder is opened again, moved aside (so that the next box is new whatever
 // stays in the old one), and then removed, every folder under it opened first. No link is followed. If it cannot be moved, nothing runs.
 function empty(at) { const open = (p) => { const s = fs.lstatSync(p, { throwIfNoEntry: false }); if (!s?.isDirectory()) return false; try { fs.chmodSync(p, 0o700); } catch { /* said by what fails next */ } return true; }; if (!open(at)) return fs.rmSync(at, { force: true });
