@@ -8,7 +8,7 @@
 import { KARAKAS } from "./karaka-total.mjs";
 export const SLOTS = KARAKAS;
 export const TIES = Object.freeze(["subject", "object", "second-object", "oblique", "clause-object", "clause-beside"]);
-const TIE_OF = Object.freeze({ nsubj: "subject", csubj: "subject", obj: "object", iobj: "second-object", obl: "oblique", ccomp: "clause-object", xcomp: "clause-object", advcl: "clause-beside" });
+export const TIE_OF = Object.freeze({ nsubj: "subject", csubj: "subject", obj: "object", iobj: "second-object", obl: "oblique", ccomp: "clause-object", xcomp: "clause-object", advcl: "clause-beside" });
 const baseOf = (d) => { const s = String(d ?? ""), i = s.indexOf(":"); return i < 0 ? s : s.slice(0, i); };
 const attr = (feats, key) => { if (!feats || feats === "_") return "-"; for (const p of String(feats).split("|")) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === key) return p.slice(i + 1); } return "-"; };
 const low = (r) => String(r?.lemma && r.lemma !== "_" ? r.lemma : r?.form ?? "").toLowerCase();

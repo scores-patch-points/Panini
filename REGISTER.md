@@ -837,3 +837,24 @@ He, who, a doer no word says, the man, a name said again: each is weighed on eve
 - NEGATIVE: part of or kind of (136 cases), a whole doing (145), pointing forward (39), left unsaid (37): none right. Latin: no gain.
 - Kept apart: 474 library cases labelled by models: 1.1% to 1.5%. The nearest mention gives 33.1% there and 15.8% on the marked ones.
 - GAP: Kehler and Rohde 2013 and Hobbs 1979 were not read by the builder.
+
+## 2026-12-25: what a doing owes (`tables/owed.json.gz`, `reader/adapters/text/owed.mjs`, `reader/organs/owed-step.mjs`; `eval/owed`)
+
+How strongly each slot of a doing is expected to be filled: a counted share, one recipe for 66 languages, no list of slots a doing takes. Key: what the reader sees (word, form). Outcome: what the trees say is filled. Fitting sentences 3,000 a language at most, 203,551 doings. Slots here are the raw ties (subject, object, second object, oblique, clause as object, clause beside); the named kārakas saved a little less (9.8% against 10.3%, dev).
+
+Held-out `fold-2`, read once (claim `voids.owed`), 3,571 doings, 21 counted languages, bits a slot, languages equal, 95% intervals over sentences:
+
+| | saved over tie and form | over each doing's yes-or-no frame | deals beaten |
+|---|---|---|---|
+| all | 11.7% [0.063, 0.087 bits] | 4.9% [0.021, 0.039] | 200 of 200 |
+| object | 20.0% [0.127, 0.210] | 9.6% [0.048, 0.097] | 200 |
+| the four others pooled | 11.9% [0.053, 0.080] | 4.7% [0.014, 0.035] | 200 |
+| **subject: FAILED** | 1.5% [-0.008, 0.032] | 0.9% [-0.011, 0.024] | 200 |
+
+- Clause beside also failed alone (0.1%). Both are carried as `tested_failed`; on dev the subject had passed (2.6%).
+- English, Spanish and Catalan left out: all 11.7%, object 19.9%. Eight of eight languages with 100 or more doings on the right side.
+- Hiding a filler and reading again (a check on the same thing): the hidden slot was the more surprising in 74.0% of 1,688 pairs, object and others, key unchanged; 63.2% when a slot the reader filled with another word counts as wrong.
+- MISSED on dev, not put to held-out text: telling a subject that is meant and unwritten from one that is not (Spanish 0.51 area, Catalan 0.79; person and mood alone 0.65 and 0.72); whether a passive's doer is written (interval touches zero); sending the reader back (61% of the chosen gaps were her own misses against 40% at matched gaps, 1.5 times where twice was the mark).
+- NO KINDS of emptiness were found: groups in five amounts gained less than in 107 of 200 deals.
+- "Doings that behave alike" across languages adds almost nothing (0.2% of the bits on dev). Kept because it was in the frozen recipe.
+- Falsifier: a fresh fold where the object does not beat the yes-or-no frame.

@@ -997,6 +997,15 @@
   "bytes": 5235
  },
  {
+  "table": "owed",
+  "file": "owed.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "ba5f23086cff35938197b6d75ac1ef36728e2368b08a5c65fe52d209480d84e7",
+  "bytes": 920177
+ },
+ {
   "table": "passive-subject-afr",
   "file": "passive-subject-afr.json.gz",
   "status": "in-repo",
