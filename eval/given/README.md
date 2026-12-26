@@ -1,0 +1,1 @@
+Marks for `tables/given-owed.json`. `rows.mjs` makes a row a word from texts with marked mentions (CorefUD) and the reader's own rows; `score.mjs` counts, compares and hides. The held-out documents were read once on 2026-12-25; see REGISTER.md.
