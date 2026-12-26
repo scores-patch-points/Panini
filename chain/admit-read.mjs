@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// admit-read.mjs: THE READER'S STEP FOR WHICH WORDS ARE MENTIONS, by the habit it learned for a language (scripts/admission.mjs, kept by scripts/who-learn.mjs). One process, and it loads no other part.
+// admit-read.mjs: THE READER'S STEP FOR WHICH WORDS ARE MENTIONS, by the habit it learned for a language (scripts/admission.mjs, kept by penelope's eval/who/who-learn.mjs). One process, and it loads no other part.
 // Khôra perceives; she asks on the log (`khora.to_admit`: the sentences' rows, and which of the words her own rule admits), and this step answers there. Neither loads the other's code.
 //   khora.to_admit → panini.admitted   (INS·Figure)   { ask, language, habit: { sha256, treebank, licence }, mentions }    `mentions`: a blob, each { order, id, kind, relation, takes, person, number, gender, start, end }
 //                                                      { ask, language, habit: null, gap }     no habit is kept for the language: khôra's own rule is hers to fall back on, and to say so
@@ -11,7 +11,7 @@ export const ASK = "khora.to_admit", ANSWER = "panini.admitted", CELL = "INS·Fi
 /** keptAdmission(language, { habitsDir }) → { habit, admit(sentences, own) → mentions } | { habit: null, gap }. `own`: the mentions khôra's own rule finds in these sentences, a clue of the habit's. Throws where a kept habit cannot be read as its manifest says */
 export function keptAdmission(language, { habitsDir = process.env.PANINI_HABITS_DIR } = {}) {
   if (!habitsDir) return { habit: null, gap: "no folder of habits is named (PANINI_HABITS_DIR)" };
-  if (!fs.existsSync(habitsDir)) throw new Error("the habits folder named is not there: learn them with scripts/who-learn.mjs, or name none");
+  if (!fs.existsSync(habitsDir)) throw new Error("the habits folder named is not there: learn them with penelope's eval/who/who-learn.mjs, or name none");
   const kept = fs.readdirSync(habitsDir).map((d) => path.join(habitsDir, d, "MANIFEST.json")).filter((f) => fs.existsSync(f)).flatMap((m) => JSON.parse(fs.readFileSync(m, "utf8")).filter((e) => e.habit === "admission" && e.code === language).map((e) => ({ ...e, at: path.join(path.dirname(m), e.file) })));
   if (!kept.length) return { habit: null, gap: `no admission habit is kept for ${language}` };
   if (kept.length > 1) throw new Error(`${kept.length} admission habits for ${language} (${kept.map((e) => e.treebank).join(", ")}): keep one`);

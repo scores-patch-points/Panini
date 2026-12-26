@@ -1358,15 +1358,6 @@
   "bytes": 3474
  },
  {
-  "table": "who-passes",
-  "file": "who-passes.json",
-  "status": "in-repo",
-  "licence": null,
-  "licenceFrom": "not stated in the table",
-  "sha256": "b90c53405c1c5d740d23ee208a0f64a9f08e65d73cc4b4615e4c568bf0d85a0a",
-  "bytes": 1089
- },
- {
   "table": "whom",
   "file": "whom.json",
   "status": "in-repo",

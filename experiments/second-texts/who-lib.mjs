@@ -2,6 +2,7 @@
 //   Pāṇini parses (GUM codec) → khora admits the mentions → janus offers who each could be → Pāṇini's safe sieves join first (speaker, exact extent, strict head)
 //   → Pāṇini's learned ranker weighs the rest → Penelope holds one antecedent per mention.
 // Saved habits only; nothing is learned here and nothing is written to any shared log.
+// PANINI_HOME must name a checkout no later than 0133c60: the who-is-who files loaded here moved to penelope (organs/who/) on 2026-12-26.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const H0 = os.homedir(), W = path.join(H0, "Downloads/workspace"), N = path.join(H0, "nexus");
 const PANINI = process.env.PANINI_HOME ?? path.join(W, "Panini");
