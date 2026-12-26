@@ -1,13 +1,11 @@
 // what is learned is kept and taken back unchanged, and a changed file is refused
-import run from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 import { admission } from "./admission.mjs";
 import { store } from "./habits-store.mjs";
-// admission learns over khora's judgment of who takes part: a khora checkout is handed in (KHORA_HOME), with no default; without it these tests are skipped
-const KHORA = process.env.KHORA_HOME;
-const { beingsOf } = KHORA ? await import(pathToFileURL(path.join(path.resolve(KHORA), "spine/beings.mjs")).href) : {};
-const test = KHORA ? run : (name) => run(name, { skip: "no khora checkout given (KHORA_HOME)" }, () => {});
-const row = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel });
-const sentences = [{ order: 0, rows: [row(1, "dogs", "NOUN", 2, "nsubj"), row(2, "chase", "VERB", 0, "root", "VerbForm=Fin"), row(3, "cats", "NOUN", 2, "obj"), row(4, "today", "ADV", 2, "advmod")] }];
+// admission learns over khora's word on who takes part. Hers is read as she writes it on the log, off entries recorded once (who.test.khora.json: the command that made them, and at which khora)
+const told = JSON.parse(fs.readFileSync(new URL("./who.test.khora.json", import.meta.url), "utf8"));
+const beingsOf = () => ({ mentions: told.entries.filter((e) => e.kind === "khora.mention" && e.body.standing === "possible").map((e) => { const [order, mark] = e.addr.slice(e.addr.indexOf("#s") + 2).split("t"), id = mark.split(":")[0]; return { order: +order, id: +id, ...e.body }; }) });
+const sentences = told.sentences;
 const d = { sents: [{ text: "dogs chase cats today", toks: [], lines: ["1\tdogs\t_\t_\t_\t_\t_\t_\t_\tEntity=(e1--1)", "2\tchase\t_\t_\t_\t_\t_\t_\t_\t_", "3\tcats\t_\t_\t_\t_\t_\t_\t_\tEntity=(e2--1)", "4\ttoday\t_\t_\t_\t_\t_\t_\t_\t_"] }] };
 d.sents[0].toks = d.sents[0].lines.map((l) => { const f = l.split("\t"); return { id: f[0], form: f[1] }; });
 const words = (list) => list.map((m) => m.row).join(",");
