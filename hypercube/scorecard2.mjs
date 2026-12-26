@@ -1,11 +1,10 @@
 // scorecard.mjs — PREREG-SCORECARD.md + AMENDMENTS 1-2, second run: dev and validation (REUSED). 
-// usage: CONDITION=gold|read ZENODOTUS=<tree> FOLD_FEATCTX_DIR=<Panini/tables> KHORA_PRIORS_DIR=<priors> UD_TREEBANKS=<dir> node hypercube/scorecard.mjs
+// usage: CONDITION=gold|read FOLD_FEATCTX_DIR=<Panini/tables> KHORA_PRIORS_DIR=<priors> UD_TREEBANKS=<dir> node hypercube/scorecard.mjs
 import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS, COND = process.env.CONDITION ?? "gold", NB = 1000, NAA = 20;
-const { karakaRows } = await import(pathToFileURL(join(ZEN, "native/adapters/text/karaka-total.mjs")).href);
-const loadGrammar = COND === "read" ? (await import(pathToFileURL(join(ZEN, "native/adapters/text/grammar-ud.js")).href)).loadGrammar : null;
+const B = new URL("..", import.meta.url).pathname, TB = process.env.UD_TREEBANKS, COND = process.env.CONDITION ?? "gold", NB = 1000, NAA = 20;
+const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
+const loadGrammar = COND === "read" ? (await import("../reader/adapters/text/grammar-ud.js")).loadGrammar : null;
 let seed = 20261217; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
 const LANGS = { Arabic: "ara", Chinese: "cmn", Czech: "ces", English: "eng", Finnish: "fin", French: "fra", Galician: "glg", German: "deu", Hindi: "hin", Icelandic: "isl", Indonesian: "ind", Italian: "ita", Japanese: "jpn", Korean: "kor", Polish: "pol", Portuguese: "por", Russian: "rus", Spanish: "spa", Swedish: "swe", Thai: "tha", Turkish: "tur" };
 const base = (d) => String(d).split(":")[0];

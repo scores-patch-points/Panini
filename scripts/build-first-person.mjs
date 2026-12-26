@@ -1,7 +1,7 @@
 // build-first-person.mjs — WHICH WORDS ARE THE SPEAKER, per language, from each word's own dictionary gloss (first sense only, as build-attributors.mjs): a pronoun or determiner that means
-// I / me / we / us / my, and any form the dictionary calls first-person. Writes tables/ud-first-person.json.gz (CC BY-SA 4.0). env: WIKT_PACK, WIKT_LOOKUP.
-import { writeFileSync } from "node:fs"; import { gzipSync } from "node:zlib"; import { join } from "node:path"; import { pathToFileURL } from "node:url";
-const { Dictionary } = await import(pathToFileURL(process.env.WIKT_LOOKUP).href), d = new Dictionary({ pack: process.env.WIKT_PACK });
+// I / me / we / us / my, and any form the dictionary calls first-person. Writes tables/ud-first-person.json.gz (CC BY-SA 4.0). env: WIKT_PACK.
+import { writeFileSync } from "node:fs"; import { gzipSync } from "node:zlib"; import { join } from "node:path";
+const { Dictionary } = await import("./wiktionary/lookup.mjs"), d = new Dictionary({ pack: process.env.WIKT_PACK });
 const LANGS = new Set(["en", "es", "ru", "fi", "tr", "ja", "cmn", "zh", "hi", "he", "ar"]);
 const SELF = /^\W*(I\b|me\b|we\b|us\b|my\b|mine\b|our\b)|first[- ]person/i; // regex-ok: the dictionary's English definition, not the language read
 const found = {};

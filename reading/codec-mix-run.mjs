@@ -1,9 +1,9 @@
 // codec-mix-run.mjs — try the mix on a stream that changes language without saying so (sentences from UD PUD test files, never counted from). EXPLORATORY.
-// env: ZENODOTUS, UD_TREEBANKS, WORDLISTS (apertium-<code>-pos.json.gz), PHAROS_REPO, CODEC_LOG (a log of its own)
+// env: UD_TREEBANKS, WORDLISTS (apertium-<code>-pos.json.gz), PHAROS_REPO, CODEC_LOG (a log of its own)
 import { readFileSync, readdirSync, existsSync } from "node:fs"; import { join } from "node:path"; import { gunzipSync } from "node:zlib"; import { pathToFileURL } from "node:url"; import { createHash } from "node:crypto";
 import { source, read, readSticky, readStartle } from "./codec-mix.mjs";
-const Z = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS, WL = process.env.WORDLISTS, at = (p) => import(pathToFileURL(join(Z, "native", p)).href);
-const { trailWeight } = await at("kernel/stigmergy.js"), { tokensWithOffsets } = await at("the-fold/codec-regions.mjs"), weigh = (j, now) => trailWeight(j * 1000, now * 1000, { law: "power" });
+const TB = process.env.UD_TREEBANKS, WL = process.env.WORDLISTS;
+const { trailWeight } = await import("../reader/kernel/stigmergy.js"), { tokensWithOffsets } = await import("../reader/the-fold/codec-regions.mjs"), weigh = (j, now) => trailWeight(j * 1000, now * 1000, { law: "power" });
 const words = (t) => tokensWithOffsets(t).map((x) => x.form).filter((f) => /\p{L}/u.test(f)); // regex-ok: has a letter
 const conllu = (f) => readFileSync(f, "utf8").split("\n");
 const SRC = { spa: "UD_Spanish-AnCora", eng: "UD_English-EWT", por: "UD_Portuguese-CINTIL", cat: "UD_Catalan-AnCora", ita: "UD_Italian-ISDT", deu: "UD_German-GSD" };

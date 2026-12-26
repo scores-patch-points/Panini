@@ -7,25 +7,24 @@ import { stable } from "./stable.mjs";
 
 const [outDir, jobsFile] = process.argv.slice(2);
 const jobs = JSON.parse(fs.readFileSync(jobsFile, "utf8"));
-const GIVEN = { Panini: "PANINI_HOME", Zenodotus: "ZENODOTUS_HOME", janus: "JANUS_HOME", penelope: "PENELOPE_HOME", khora: "KHORA_HOME" };
+const GIVEN = { janus: "JANUS_HOME", penelope: "PENELOPE_HOME", khora: "KHORA_HOME" };
 const at = (rel) => { const [repo, ...rest] = rel.split("/"); return pathToFileURL(path.join(process.env[GIVEN[repo]], ...rest)).href; };
 const load = (rel) => import(at(rel));
-const door = process.env.FREEZE_DOOR || "Zenodotus/native/reading.js";
 
-const R = await load(door);
+const R = await import("../../../reader/reading.js"); // the reader is this repository's own
 const clauses = await load("janus/native/organs/clauses.mjs");
 // penelope takes the reader's kernel as a kit (her organs/outside.mjs). This harness is what puts the checkouts together, so it writes the kit.
 const kit = path.join(process.env.HOME, "penelope-kit.mjs");
-fs.writeFileSync(kit, [["eotRich", "native/kernel/eot-rich.js"], ["eotRealize", "native/kernel/eot-realize.js"], ["priorSource", "native/the-fold/prior-source.mjs"]].map(([name, file]) => `export * as ${name} from ${JSON.stringify(at(`Zenodotus/${file}`))};`).join("\n"));
+fs.writeFileSync(kit, [["eotRich", "reader/kernel/eot-rich.js"], ["eotRealize", "reader/kernel/eot-realize.js"], ["priorSource", "reader/the-fold/prior-source.mjs"]].map(([name, file]) => `export * as ${name} from ${JSON.stringify(new URL(`../../../${file}`, import.meta.url).href)};`).join("\n"));
 process.env.PENELOPE_KIT = kit;
 const say = await load("penelope/organs/say-eot.mjs");
 const perceive = await load("khora/spine/perceive.mjs");
 const beings = await load("khora/spine/beings.mjs");
 const sig = await load("khora/spine/sig.mjs");
-const cutter = await load("Zenodotus/native/adapters/text/ud-tokenizer.js"); // the organs khora's spine is handed
+const cutter = await import("../../../reader/adapters/text/ud-tokenizer.js"); // the organs khora's spine is handed
 
 // a checkout's own path is written as <ws>/<repo>, so the outputs do not depend on where each one sits
-const places = [...Object.entries(GIVEN).flatMap(([repo, name]) => [[fs.realpathSync(process.env[name]), `<ws>/${repo}`], [process.env[name], `<ws>/${repo}`]]), [process.env.HOME, "<home>"]];
+const places = [...Object.entries({ Panini: "PANINI_HOME", Zenodotus: "ZENODOTUS_HOME", ...GIVEN }).flatMap(([repo, name]) => [[fs.realpathSync(process.env[name]), `<ws>/${repo}`], [process.env[name], `<ws>/${repo}`]]), [process.env.HOME, "<home>"]];
 const write = (id, probe, value) => fs.writeFileSync(path.join(outDir, `${id}.${probe}.json`), stable(value, places));
 /** a probe that throws is frozen as its error: a move must not turn a refusal into an answer, or the reverse */
 const probe = async (id, name, fn) => {

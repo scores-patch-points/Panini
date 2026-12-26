@@ -2,10 +2,9 @@
 // an oblique, each oblique kāraka is tried for it alone on half the sentence pairs; the one that agrees most with the English reading is kept only if it
 // clears the marker bar (better than no entry; above the 95th percentile of misaligned pairs), and the table is tested on the other half. No dictionary and
 // no word list. English is giver and grader on different sentences: agreement is not correctness. A marker the reader already holds stays as it is.
-//   env: ZENODOTUS, UD_TREEBANKS, PRIORS;  node marker-project.mjs <stem> <target PUD .conllu> <out.json> [another vibhakti.json to compare] ; SAMPLE=n prints n roles
-import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+//   env: UD_TREEBANKS, PRIORS;  node marker-project.mjs <stem> <target PUD .conllu> <out.json> [another vibhakti.json to compare] ; SAMPLE=n prints n roles
+import fs from "node:fs"; import path from "node:path";
 const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`set ${k}`); return v; };
-const at = (f) => import(pathToFileURL(path.join(need("ZENODOTUS"), f)).href);
 const { karakaRows, KARAKAS } = await import("../reader/adapters/text/karaka-total.mjs"), { setPriorSource, priorJson } = await import("../reader/the-fold/prior-source.mjs");
 const [stem, file, out, otherFile] = process.argv.slice(2), priors = need("PRIORS"), TABLE = `vibhakti-${stem}.json`;
 const ALPHA = 0.05, NULLS = 200, SEEDS = 10;   // typed in: the repository's rule for every null; the draws

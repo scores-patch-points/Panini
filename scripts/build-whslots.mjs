@@ -7,13 +7,12 @@
 //   manner, degree -> kriyāviśeṣaṇa (not a kāraka: it qualifies the action; its sort is kept)
 // A word whose glosses name two slots, or none, gets NO entry (a typed gap, never a guess), with one exception: a word whose glosses name a manner AND a degree and nothing else (English "how") keeps both as
 // sort "manner|degree". They are one slot, and the sentence says which: karaka-total reads it off the word it stands on. Writes tables/ud-whslots-<code>.json.gz { code, treebank, source, giver, words: { "<lemma>|<UPOS>": { slot, sort, gloss } } }.
-// usage: UD_TREEBANKS=<dir> WIKT_PACK=<slim .pack> WIKT_LOOKUP=<Zenodotus scripts/wiktionary/lookup.mjs> node scripts/build-whslots.mjs [codes]
+// usage: UD_TREEBANKS=<dir> WIKT_PACK=<slim .pack> node scripts/build-whslots.mjs [codes]
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 const B = new URL("..", import.meta.url).pathname, TB = process.env.UD_TREEBANKS || join(process.env.HOME, "ud-treebanks");
-const { Dictionary } = await import(pathToFileURL(process.env.WIKT_LOOKUP).href);
+const { Dictionary } = await import("./wiktionary/lookup.mjs");
 const dict = new Dictionary({ pack: process.env.WIKT_PACK, learned: "/dev/null", changed: "/dev/null", delta: "/dev/null" });
 const SLOT = [
   ["apādāna", "source", /\b(?:from|out of)\s+(?:what|which|where)\b|\bwhence\b/i],

@@ -1,6 +1,6 @@
-// layers.mjs — one text, read ONCE by the canonical reader (Zenodotus native/reading.js#readDocument), laid out by layer from its EOT. See CANON.md.
+// layers.mjs — one text, read ONCE by the canonical reader (reader/reading.js#readDocument), laid out by layer from its EOT. See CANON.md.
 // Panini composes; it does not read: every number here comes from the EOT records of that one read, or from a module the reader's repo already holds.
-// env: ZENODOTUS (checkout), FOLD_FEATCTX_DIR (Panini/tables), KHORA_PRIORS_DIR (priors). No model.
+// env: ZENODOTUS (checkout: the apposition binder is still the library's), FOLD_FEATCTX_DIR (Panini/tables), KHORA_PRIORS_DIR (priors). No model.
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
@@ -15,9 +15,8 @@ function phrasesOf(rows, clauseHeads) { // a phrase is a word plus everything un
   return rows.filter((r) => !clauseHeads.has(r.id) && r.upos !== "PUNCT").map((r) => { const ids = sub(r.id).sort((a, b) => a - b).filter((i) => rows[i - 1]?.upos !== "PUNCT"); return ids.length < 2 ? null : { head: r.id, relation: r.deprel, ids, text: ids.map((i) => rows[i - 1].form).join(" ") }; }).filter(Boolean);
 }
 export async function readLayers(text, { language }) {
-  const Z = process.env.ZENODOTUS; if (!Z) throw new Error("set ZENODOTUS to a checkout of the reader");
-  const at = (p) => import(pathToFileURL(join(Z, "native", p)).href);
-  const { readDocument } = await at("reading.js"), { clausesOf } = await at("adapters/text/nested-clauses.js"), { karakaRows } = await at("adapters/text/karaka-total.mjs"), { appositionalDescriptorBindings } = await at("adapters/text/discourse-referents.js");
+  const Z = process.env.ZENODOTUS; if (!Z) throw new Error("set ZENODOTUS to a checkout of the library");
+  const { readDocument } = await import("../reader/reading.js"), { clausesOf } = await import("../reader/adapters/text/nested-clauses.js"), { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs"), { appositionalDescriptorBindings } = await import(pathToFileURL(join(Z, "native/adapters/text/discourse-referents.js")).href);
   const w = await readDocument(text, { language, rows: true });
   const base = { schema: SCHEMA, textSha256: createHash("sha256").update(text).digest("hex"), language, workingLayers: WORKING_LAYERS, layerCountOpen: true };
   const readerGaps = (w.gaps ?? []).map((g) => ({ gap: g.gap, detail: g.detail ?? null, from: "reader" }));

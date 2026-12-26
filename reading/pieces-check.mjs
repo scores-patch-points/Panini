@@ -1,8 +1,8 @@
 // pieces-check.mjs — TRY TO BREAK THE PLACEMENT in pieces.json. Two attacks: (1) behaviour: each probed piece is run on a case that could fail; (2) the cell the code ITSELF declares
 // when it writes to the log is compared with where the map put it. A probe is a case written for this check (not accuracy): it can refute "works", never prove a placement right.
-import { readFileSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { pathToFileURL } from "node:url";
+import { readFileSync, writeFileSync } from "node:fs";
 import { readLayers } from "./layers.mjs";
-const Z = process.env.ZENODOTUS, at = (p) => import(pathToFileURL(join(Z, "native", p)).href), { readDocument } = await at("reading.js");
+const { readDocument } = await import("../reader/reading.js");
 const results = [], probe = async (cell, level, claim, f) => { let r; try { r = await f(); } catch (e) { r = { holds: false, saw: "threw: " + String(e.message).slice(0, 90) }; } results.push({ cell, level, claim, ...r }); };
 const en = await readLayers("The dogs were chased by the man who lives here. Dana did not sign the lease.", { language: "eng" }), [a, b] = en.sentences, role = (s, f) => s.roles.find((x) => x.id === s.word.find((w) => w.form === f).id)?.panini;
 await probe("SIG·Ground", "sentence", "cuts sentences, abbreviations and all", async () => { const r = await readLayers("Dr. Smith arrived at 5 p.m. on Jan. 3. He left.", { language: "eng" }); return { holds: r.sentences.length === 2, saw: `${r.sentences.length} sentences (2 expected)` }; });

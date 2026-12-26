@@ -1,11 +1,10 @@
 // transfer.mjs — PREREG-TRANSFER.md, one run. Conditions A none, E own place, C pooled place (the transfer), D permuted pooled place (control), B full own table.
-// usage: ZENODOTUS=<tree with grammar-ud.js and g.setFeatPlace> FOLD_FEATCTX_DIR=<Panini/tables> KHORA_PRIORS_DIR=<priors> UD_TREEBANKS=<dir> node hypercube/transfer.mjs
+// usage: FOLD_FEATCTX_DIR=<Panini/tables> KHORA_PRIORS_DIR=<priors> UD_TREEBANKS=<dir> node hypercube/transfer.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS, NSENT = 300;
-const { loadGrammar } = await import(pathToFileURL(join(ZEN, "native/adapters/text/grammar-ud.js")).href);
+const B = new URL("..", import.meta.url).pathname, TB = process.env.UD_TREEBANKS, NSENT = 300;
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js");
 let seed = 20261208; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
 const manifest = JSON.parse(readFileSync(join(B, "MANIFEST.json"), "utf8")).filter((m) => m.table === "featctx" && m.status === "released");
 const tables = Object.fromEntries(manifest.map((m) => [m.code, JSON.parse(gunzipSync(readFileSync(join(B, "tables", m.file))))]));

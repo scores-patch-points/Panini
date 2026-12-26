@@ -1,13 +1,12 @@
 // panini-distinct.mjs — PREREG-PANINI-DISTINCT.md, one run. Recomputes every observable of the three frozen tables with a canonical witness key and audits what is counted at two layers.
-// usage: ZENODOTUS=<checkout with native/adapters/text/karaka-total.mjs> FOLD_FEATCTX_DIR=<tables> UD_TREEBANKS=<dir> node hypercube/panini-distinct.mjs
+// usage: FOLD_FEATCTX_DIR=<tables> UD_TREEBANKS=<dir> node hypercube/panini-distinct.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS;
+const B = new URL("..", import.meta.url).pathname, TB = process.env.UD_TREEBANKS;
 const canonBytes = readFileSync(join(B, "hypercube", "panini-canon.json")), sha = createHash("sha256").update(canonBytes).digest("hex");
 if (sha !== "b1e4fe950352c307cdefeaaa247943fd055b71abac825ec1396047d1b9ed1e2d") throw new Error(`the frozen canon table changed (${sha})`);
-const canon = JSON.parse(canonBytes).rows; const { karakaRows } = await import(pathToFileURL(join(ZEN, "native/adapters/text/karaka-total.mjs")).href);
+const canon = JSON.parse(canonBytes).rows; const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
 const LAYERS = ["morpheme", "word", "phrase", "clause", "sentence", "discourse"], OPS = ["NUL", "SIG", "INS", "SEG", "CON", "SYN", "DEF", "EVA", "REC"], rank = Object.fromEntries(LAYERS.map((l, i) => [l, i]));
 const base = (d) => String(d).split(":")[0], feat = (f, n) => { if (!f || f === "_") return null; for (const p of f.split("|")) { const i = p.indexOf("="); if (p.slice(0, i) === n) return p.slice(i + 1); } return null; };
 const has = (f, n, vals) => { const v = feat(f, n); return v ? v.split(",").some((x) => vals.includes(x)) : false; };

@@ -1,10 +1,9 @@
 // marker-bar.mjs — A STRICTER BAR FOR A MARKER TABLE, judged marker by marker against the same sentences in English The bar: an entry is kept only if, on one half
 // of the pairs, it agrees more than with the marker removed, no other single role agrees more, and it beats the 95th percentile of misaligned pairs.
-//   env: ZENODOTUS (a checkout), UD_TREEBANKS (the treebank folder), PRIORS (the priors folder the English reading uses)
+//   env: UD_TREEBANKS (the treebank folder), PRIORS (the priors folder the English reading uses)
 //   node marker-bar.mjs <stem> <target PUD .conllu> <vibhakti.json> <out.json>
-import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+import fs from "node:fs"; import path from "node:path";
 const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`set ${k}`); return v; };
-const at = (f) => import(pathToFileURL(path.join(need("ZENODOTUS"), f)).href);
 const { karakaRows, KARAKAS } = await import("../reader/adapters/text/karaka-total.mjs"), { setPriorSource, priorJson } = await import("../reader/the-fold/prior-source.mjs");
 const [stem, file, tableFile, out] = process.argv.slice(2), priors = need("PRIORS"), TABLE = `vibhakti-${stem}.json`;
 const ALPHA = 0.05, NULLS = 200, SEEDS = 10;   // typed in: the repository's rule for every null; the draws; the planted-error seeds

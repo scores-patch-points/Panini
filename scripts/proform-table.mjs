@@ -3,11 +3,10 @@
 // binds to a clause's subject, for names and for common nouns (by lemma). Parsed with our own GUM codec. A table of counts, with its sources named.
 // TYPED, named: per text folder at most BYTES of text are read (files in sorted order, spread evenly through the list), so no one folder swamps the rest.
 // The texts carry mixed licences: the table is derived data, kept where it is written and not committed.
-// env: ZENODOTUS (the reader), ENG_PRIORS (the codec folder), BYTES (default 8000000)
-import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+// env: ENG_PRIORS (the codec folder), BYTES (default 8000000)
+import fs from "node:fs"; import path from "node:path";
 const [OUT, ...dirs] = process.argv.slice(2);
-const load = (f) => import(pathToFileURL(path.join(process.env.ZENODOTUS, f)).href);
-const { loadGrammar } = await load("native/adapters/text/grammar-ud.js"), { splitSentences } = await load("native/adapters/text/spans.js"), { genderEvidenceFromRows, proformKey } = await load("native/adapters/text/gender-from-corpus.js");
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js"), { splitSentences } = await import("../reader/adapters/text/spans.js"), { genderEvidenceFromRows, proformKey } = await import("../reader/adapters/text/gender-from-corpus.js");
 const G = await loadGrammar("eng", { priors: process.env.ENG_PRIORS });
 const BYTES = +(process.env.BYTES ?? 8000000), table = new Map(), sources = [];
 for (const d of dirs) {
