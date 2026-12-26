@@ -1,6 +1,6 @@
 // pharos-member.mjs — PANINI ON A SHARED LOG. Whoever runs a tool hands this module to pharos (PHAROS_MEMBERS); pharos calls it when the log is used.
 // It answers a `text` entry (body.text, or body.blob holding the bytes, with body.language) by reading it with the front door and writing the EOT records
-// of that one read as `panini.read`. No language declared: not read, and it says so (never English by default). Nothing is downloaded from here.
+// of that one read as `panini.read`. The dictionary answers for it, as for every read (HL_DOOR), or the text is not read and the log says why. No language declared: not read, and it says so (never English by default). Nothing is downloaded from here.
 export const does = "reads each text entry into EOT records";
 export const kinds = ["text"];
 const MEMBERS = ["panini", "khora", "janus", "penelope"];
@@ -13,7 +13,7 @@ export async function react(e, { P, h }) {
   if (!language) return { quiet: "no language declared: not read (never English by default)" };
   process.env.WIKTIONARY_NO_FETCH ??= "1";
   const { readDocument } = await import("./reader/reading.js");
-  const w = await readDocument(text, { language, lexicon: false });
+  const w = await readDocument(text, { language });
   const records = Object.keys(w.eot ?? {}).sort((a, b) => a - b).map((k) => w.eot[k]);
   const gaps = [...new Set((w.gaps ?? []).map((g) => g?.gap ?? g))];
   if (!records.length) return { quiet: `nothing was read: ${gaps.join(", ") || w.skipped || "no record came back"}` };
