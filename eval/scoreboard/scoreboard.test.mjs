@@ -159,3 +159,8 @@ test("a changed table is taken only named, with its recipe, and changed only in 
   refused(ask("new-table", { "t.json": T([1]), "u.json": T([1]), "v.json": T([4]) }), /tables\/v\.json changed/);
   const gone = ask("withdrawn", { "t.json": T(null), "u.json": T([1]) }, [`--control=${base}`]); assert.equal(gone.status, 3, "it reaches the scorer, which has no priors here");
 });
+test("what is not a touched language's stays byte for byte as read: a changed order of keys and a number too large to write are changes", () => {
+  const mk = (name, text) => { const d = path.join(tmp, name); fs.mkdirSync(path.join(d, "reader"), { recursive: true }); fs.mkdirSync(path.join(d, "tables"), { recursive: true }); fs.writeFileSync(path.join(d, "reader/c.js"), "export const f = (x) => x;\n"); fs.writeFileSync(path.join(d, "tables/t.json"), text); return d; };
+  const base = mk("exact-base", '{"languages":{"aaa":{"n":1},"bbb":{"p":1,"q":null}}}\n');
+  for (const [name, text] of [["exact-order", '{"languages":{"aaa":{"n":2},"bbb":{"q":null,"p":1}}}\n'], ["exact-large", '{"languages":{"aaa":{"n":2},"bbb":{"p":1,"q":1e999}}}\n']]) { const out = path.join(tmp, `out-${name}`), g = node("gate.mjs", [`--claim=${name}`, `--base=${base}`, `--cand=${mk(name, text)}`, "--target=class", "--priors=a,b", "--table=tables/t.json", "--recipe=none", "--touched=aaa", `--tries=${path.join(tmp, `${name}.tsv`)}`, `--out=${out}`]);
+    assert.equal(g.status, 1, `${name}: ${g.stderr}`); assert.match(JSON.parse(fs.readFileSync(path.join(out, "VERDICT.json"), "utf8")).rules.recipe.why.join(), /outside the touched/, name); } });
