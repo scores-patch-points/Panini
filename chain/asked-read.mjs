@@ -8,6 +8,7 @@
 //      "plain"      each text's rows by the codec this reader holds for `language`;  "roles"   the same with the roles named (options.wiktionary)
 //      "language"   what language each text is in;                                   "document" each text through the front door in `language`, with `options`; `keep` names the parts of the read wanted
 //      "sentences"  each text cut in sentences;                                      "quotes"   where its quotations open and close
+//      "talk"       its quotations by the marks of `language` (quote-frames.js quoteSpans): how deep each stands, and whether it is carried on into the next paragraph
 //      "speakers"   who says each quotation (speakers.js speakerReferents over the read; options carry, turns, addressed);  "carried"  each sentence's givers, a quotation's speaker carried to it (carry-givers.js; options.split)
 //      "context"    what a sentence's rows may depend on besides the sentence (reading.js sentenceContext): the same whatever the text, so one short text is enough to ask it
 //      "eot"        each text, one sentence, by the codec with the roles named, as this reader's record in EOT (kernel/eot-rich.js toEot)
@@ -35,6 +36,7 @@ const WAYS = {
   async language() { const { placeLanguage } = await import("../reader/reading.js"); return (t) => placeLanguage(t); },
   async document({ language, options, keep }) { return async (t) => { const w = await whole(t, { ...(language ? { language } : {}), ...options }); return keep ? Object.fromEntries(keep.filter((k) => w[k] !== undefined).map((k) => [k, w[k]])) : w; }; },
   async sentences() { const { splitSentences } = await import("../reader/adapters/text/spans.js"); return (t) => splitSentences(t).map((x) => String(x?.text ?? x)); },
+  async talk({ language }) { const { quoteSpans } = await import("../reader/adapters/text/quote-frames.js"); return (t) => quoteSpans(t, language); },
   async quotes() { const { quotesOf } = await import("../reader/adapters/text/speakers.js"); return (t) => quotesOf(t); },
   async speakers({ language, options = {} }) { const { speakerReferents } = await import("../reader/adapters/text/speakers.js"), { addressed, ...how } = options, g = addressed ? await door(language) : null; return async (t) => speakerReferents(t, await whole(t, { language }), { ...how, ...(g ? { addressed: (x) => g.rowsOf(x) } : {}) }); },
   async carried({ language, options = {} }) { const { carryGivers } = await import("../reader/organs/carry-givers.js"), g = await door("en"); return async (t) => { const w = await whole(t, { language, lexicon: "hyperlexicon", referents: true }), plain = { ...w, givers: w.givers.map((x) => ({ ...x, ladder: x.ladder.filter((c) => !c.carried) })) }; return carryGivers(t, plain, { rowsOf: g.rowsOf, ...(options.split ? { split: w.referents } : {}) }); }; },
