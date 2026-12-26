@@ -1,16 +1,17 @@
 // belief-upstream.mjs — the experiment registered in PREREG-BELIEF-UPSTREAM.md.
-//   UD_TREEBANKS=<folder> node hypercube/belief-upstream.mjs --split practice|test --texts <folder with pickthall.txt yusufali.txt> --codec <ud-parser .json.gz> --reader <HyperlexiconBin reader .mjs> --store <HyperlexiconBin@2 folder> --out <dir>
+//   UD_TREEBANKS=<folder> node hypercube/belief-upstream.mjs --split practice|test --texts <folder with pickthall.txt yusufali.txt> --codec <ud-parser .json.gz> --looked <log folder the dictionary answers on: looked.mjs> --out <dir>
 // No path has a default. --split test refuses unless this file is committed and unmodified.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import * as P from "../reader/adapters/text/ud-parser.js";
 import { karakaRows } from "../reader/adapters/text/karaka-total.mjs";
+import { openLooked } from "./looked.mjs";
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : null; };
-const [split, texts, codec, readerFile, store, outDir] = ["split", "texts", "codec", "reader", "store", "out"].map(arg), root = process.env.UD_TREEBANKS;
-if (!["practice", "test"].includes(split) || !texts || !codec || !readerFile || !store || !outDir || !root) { console.error("refused: give --split practice|test --texts --codec --reader --store --out and set UD_TREEBANKS"); process.exit(2); }
+const [split, texts, codec, looked, outDir] = ["split", "texts", "codec", "looked", "out"].map(arg), root = process.env.UD_TREEBANKS;
+if (!["practice", "test"].includes(split) || !texts || !codec || !looked || !outDir || !root) { console.error("refused: give --split practice|test --texts --codec --looked --out and set UD_TREEBANKS"); process.exit(2); }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const git = (...a) => execFileSync("git", ["-C", path.dirname(HERE), ...a], { encoding: "utf8" }).trim();
 const dirty = git("status", "--porcelain", "--", fileURLToPath(import.meta.url));
@@ -103,8 +104,7 @@ const read = (original, fixed = false) => {
 };
 
 // ── the hyperlexicon
-const { openHyperlexiconBin } = await import(pathToFileURL(readerFile).href);
-const H = openHyperlexiconBin(store);
+const H = await openLooked(looked); // asked and answered on the log
 const entry = new Map();
 const look = (w) => {
   if (entry.has(w)) return entry.get(w);
