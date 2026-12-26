@@ -255,3 +255,6 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-25: reader/the-fold/pharos-gate.mjs: the reader no longer loads janus's link-gate (KHORA_JANUS_HOME is not looked at). The link data it works out for its own read (karaka edges, bindings, identity edges) goes on the log as the reader's own entry (panini.link_data) and janus folds it into its entries in a step of its own (janus native/organs/link-fold.mjs). So a read never carries the gap no_link_writer. No table and no parse changed. Measured 2026-12-25 on 53 sayings through an instance, twice, against the main before: 53 of 53 replies the same, and every observation's records and gaps the same bytes, 864 of 864 entries in place. The metrics were not run again.
 files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2026-12-26: reading.js: a question to the dictionary that met a dead line is asked again until it meets a live one, forty at most (it was three); a door that is down is still said to be down after three. What is asked, what comes back and every parse are the same; the metrics were not measured again.
+files changed since the last record: reader/reading.js
