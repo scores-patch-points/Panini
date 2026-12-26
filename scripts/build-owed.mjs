@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // build-owed.mjs: WHAT DOINGS OWE, counted for every language by one recipe (2026-12-25; read by reader/adapters/text/owed.mjs). No language and no word is named here.
-//   node scripts/build-owed.mjs <rows dir> --pull=<number> [--field=t|x] [--out=tables/owed.json.gz]
+//   node scripts/build-owed.mjs <rows dir> --pull=<number> --select=<rows dir> [--field=t|x] [--out=tables/owed.json.gz]
 // <rows dir>: eval/owed/rows.mjs fit, which reads the treebanks' FITTING sentences only, under a licence the door permits. The key of a doing is what the reader sees; what is filled is what the trees say.
 // 1. the slot in this form: counts, all languages (each weighted once) -> language -> coarse form -> form. 2. what a doing adds: one number a slot in log-odds, the most likely one given its own counts
 // and a pull toward what doings that behave like it add. Alike: how well another doing's numbers explain this one's counts on the OTHER slots; every exemplar counts by its weight, no clusters.
@@ -42,8 +42,10 @@ export function buildOwed(rows, { pull, field = "t", seed = "20261225-voids", al
   return T;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [dir, ...rest] = process.argv.slice(2), opt = Object.fromEntries(rest.map((a) => a.slice(2).split("="))); if (!dir || !opt.pull) { console.error("usage: build-owed.mjs <rows dir> --pull=<n> [--field=t|x] [--out=]"); process.exit(2); }
+  const [dir, ...rest] = process.argv.slice(2), opt = Object.fromEntries(rest.map((a) => a.slice(2).split("="))); if (!dir || !opt.pull || !opt.select) { console.error("usage: build-owed.mjs <rows dir> --pull=<n> --select=<rows dir> [--field=t|x] [--out=]"); process.exit(2); }
   const T = buildOwed(loadRows(dir), { pull: +opt.pull, field: opt.field ?? "t" }), meta = fs.readdirSync(dir).filter((f) => f.endsWith(".meta.json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
-  const out = { schema: "Owed@1", recipe: sha(fs.readFileSync(fileURLToPath(import.meta.url))), pull: +opt.pull, sources: meta.map((m) => ({ stem: m.stem, treebank: m.treebank, sentences: m.sentences, doings: m.matched })), ...T }, file = opt.out ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../tables/owed.json.gz");
+  const seen = (opt.field ?? "t") === "x" ? "rx" : "rt"; T.miss = {}; for (const [st, R] of Object.entries(loadRows(opt.select))) for (const r of R) T.slots.forEach((_, i) => { if (r[T.field][i] !== "1") return; for (const k of [`${i}`, `${i}|${st}`, `${i}|${st}|${r.c}`]) { const q = (T.miss[k] ??= [0, 0]); q[0] += r[seen][i] === "0" ? 1 : 0; q[1]++; } });   // the reader's own misses, on dev sentences
+  for (const L of Object.values(T.languages)) for (const lvl of ["coarse", "form"]) L[lvl] = Object.fromEntries(Object.entries(L[lvl]).sort(([a], [b]) => (a < b ? -1 : 1)));
+  const out = { schema: "Owed@1", licence: "CC BY-SA 4.0", licenceNote: "counts from the fitting sentences of the treebanks under `sources`, each CC BY, CC BY-SA or CC0 (scripts/fitting-trees.mjs)", standing: Object.fromEntries((opt.failed ?? "").split(",").filter(Boolean).map((s) => [s, "tested_failed"])), recipe: sha(fs.readFileSync(fileURLToPath(import.meta.url))), pull: +opt.pull, sources: meta.map((m) => ({ stem: m.stem, treebank: m.treebank, sentences: m.sentences, doings: m.matched })), ...T }, file = opt.out ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../tables/owed.json.gz");
   fs.writeFileSync(file, zlib.gzipSync(JSON.stringify(out), { level: 9 })); console.log(`${meta.length} languages, ${meta.reduce((a, m) => a + m.matched, 0)} doings -> ${file} (${fs.statSync(file).size} bytes)`);
 }
