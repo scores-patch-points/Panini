@@ -12,6 +12,8 @@ const TIE_OF = Object.freeze({ nsubj: "subject", csubj: "subject", obj: "object"
 const baseOf = (d) => { const s = String(d ?? ""), i = s.indexOf(":"); return i < 0 ? s : s.slice(0, i); };
 const attr = (feats, key) => { if (!feats || feats === "_") return "-"; for (const p of String(feats).split("|")) { const i = p.indexOf("="); if (i > 0 && p.slice(0, i) === key) return p.slice(i + 1); } return "-"; };
 const low = (r) => String(r?.lemma && r.lemma !== "_" ? r.lemma : r?.form ?? "").toLowerCase();
+/** the raw tie of a word to its doing, or null: the relation alone, no slot named */
+export const tieOf = (r) => TIE_OF[baseOf(r.deprel)] ?? null;
 export const isDoing = (r) => r?.upos === "VERB";
 
 export function doingKey(head, kids) {
@@ -30,7 +32,7 @@ export function slotStates(rows, id, can) {
     const core = s === "kartṛ" || s === "karman";
     slots[s] = core && voiceUnknown ? "?" : filled.has(s) ? "1" : !can.named.has(s) ? "?" : unnamed && (s === "kartṛ" ? pass || !filled.has(s) && !has("nsubj") && !has("csubj") : s !== "karman") ? "?" : "0";
   }
-  const seen = new Set(kids.map((k) => TIE_OF[baseOf(k.deprel)]).filter(Boolean)), ties = Object.fromEntries(TIES.map((t) => [t, seen.has(t) ? "1" : "0"]));
+  const seen = new Set(kids.map(tieOf).filter(Boolean)), ties = Object.fromEntries(TIES.map((t) => [t, seen.has(t) ? "1" : "0"]));
   return { slots, ties };
 }
 
