@@ -7,11 +7,13 @@
 //               The same reader in another place has the same stamp. The dictionary is not in it: its door says its own head, and whoever keeps a reading adds that
 //     record    the first 16 hex of the sha256 of eval/reading-baseline/BASELINE.json, or null where a copy has none
 //     settings  the NAMES of the settings that were counted, never their values
-// usage: node chain/which-reader.mjs <logdir> <log's name>      prints { "panini": "reader", "id", "stamp", "added" }; run again by the same reader it adds nothing
+//   panini.reader_before  (INS·Figure)  body { reader, name }, resting on the entry above   the name a store of sentence rows had for this reader before 2026-12-24: 16 hex of the sha1 of these folders
+//               by content, the English parser, the pack's file name and Node's version. Written only when asked for (--before), for whoever must tell whether a store that old holds this reader's rows
+// usage: node chain/which-reader.mjs <logdir> <log's name> [--before]      prints { "panini": "reader", "id", "stamp", "added" }; run again by the same reader it adds nothing
 // env: PHAROS_LIB (the log library's module, a path or a file URL) or PHAROS_REPO (its checkout); no default. KHORA_PRIORS_DIR, and the settings the reader itself will be run with.
 // TYPED GAPS: settings are picked out by how their names begin; a named file over 16 MB (the dictionary pack) counts by its name and size, a named folder only as a folder; what the reader opens from anywhere else is not seen.
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { fileURLToPath, pathToFileURL } from "node:url";
-export const KIND = "panini.reader", CELL = "INS·Figure";
+export const KIND = "panini.reader", BEFORE = "panini.reader_before", CELL = "INS·Figure";
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), PARTS = ["reader/reading.js", "reader/adapters", "reader/kernel", "reader/organs", "reader/the-fold", "reader/memory", "reader/priors-shipped", "tables", "scripts/wiktionary"], RECORD = "eval/reading-baseline/BASELINE.json";
 const SETTING = /^(FOLD|KHORA|PANINI|JANUS|PENELOPE|WIKTIONARY|WORD)_/, BIG = 16 << 20; // regex-ok: names of settings, not language. The log's own (PHAROS_...) and the door's address are no part of a reading
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -33,10 +35,22 @@ export function sayWhich({ P, dir, name, is }) {
   const addr = `reader:${is.stamp}`, all = P.entries(h), gone = P.takenBack(all), had = all.findLast((e) => e.kind === KIND && e.by === "panini" && e.addr === addr && !gone.has(e.id) && P.canonical(e.body) === P.canonical(is));
   return { id: (had ?? P.weave(h, { cell: CELL, kind: KIND, addr, body: is })).id, stamp: is.stamp, added: had ? 0 : 1 };
 }
+/** the name a store of this reader's sentence rows had before 2026-12-24, or null without its English parser: kept word for word as it was worked out then, so an old folder can still be known */
+export function nameBefore(env = process.env, root = ROOT) {
+  const parser = path.join(env.KHORA_PRIORS_DIR ?? "", "ud-parser-eng-ewt.json.gz"); if (!fs.existsSync(parser)) return null; const h = createHash("sha1"), walk = (f) => { let st; try { st = fs.statSync(f); } catch { return; } if (st.isDirectory()) for (const n of fs.readdirSync(f).sort()) walk(path.join(f, n)); else h.update(`${path.relative(root, f)}\0`).update(fs.readFileSync(f)); };
+  for (const p of [...PARTS, "package.json"]) walk(path.join(root, p)); return h.update(createHash("sha1").update(fs.readFileSync(parser)).digest("hex")).update(`${path.basename(env.WIKTIONARY_PACK ?? "")} ${process.versions.node}`).digest("hex").slice(0, 16);
+}
+/** sayBefore({ P, dir, name, reader, was }) → the id of the entry that says it, written once */
+export function sayBefore({ P, dir, name, reader, was }) {
+  const h = P.open(name, { dir, writer: "panini" }), body = { reader, name: was }; if (!P.hasKind(h, BEFORE)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${BEFORE}`, body: { name: BEFORE, cell: CELL } });
+  const all = P.entries(h), gone = P.takenBack(all), had = all.findLast((e) => e.kind === BEFORE && e.by === "panini" && !gone.has(e.id) && P.canonical(e.body) === P.canonical(body)); return (had ?? P.weave(h, { cell: CELL, kind: BEFORE, addr: `reader_before:${reader}`, of: [reader], body })).id;
+}
 if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path
-  const [dir, name] = process.argv.slice(2), refuse = (why) => { console.error(`refused: ${why}`); process.exit(2); }; if (!dir || !name) refuse("usage: node chain/which-reader.mjs <logdir> <log's name>");
+  const [dir, name, more] = process.argv.slice(2), refuse = (why) => { console.error(`refused: ${why}`); process.exit(2); }; if (!dir || !name || (more && more !== "--before")) refuse("usage: node chain/which-reader.mjs <logdir> <log's name> [--before]");
   const lib = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
   if (!lib) refuse("set PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout): the reader holds no log library of its own"); if (!fs.existsSync(lib)) refuse(`the log library is not at ${lib}`);
   let is; try { is = whichReader(); } catch (e) { refuse(e.message); }
-  console.log(JSON.stringify({ panini: "reader", ...sayWhich({ P: await import(pathToFileURL(lib).href), dir: path.resolve(dir), name, is }) }));
+  const P = await import(pathToFileURL(lib).href), at = path.resolve(dir), told = sayWhich({ P, dir: at, name, is });
+  if (more) sayBefore({ P, dir: at, name, reader: told.id, was: nameBefore() });
+  console.log(JSON.stringify({ panini: "reader", ...told }));
 }
