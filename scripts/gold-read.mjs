@@ -1,6 +1,6 @@
 // gold-read.mjs <corefud-data-dir> <split> <lang>: the reader reads the sentences of a CorefUD gold file, their TEXT only, and leaves the read on the log for khôra: one `panini.read` a document,
 // the sentences as EOT records in the gold's own order. The gold's trees and marks are never read here. Then khôra perceives with her own step, and the scorers beside this file read the log:
-//   node scripts/gold-read.mjs <dir> <split> <lang>;  khora spine/perceive-read.mjs <log> --habits;  chain/admit-read.mjs <log>;  khora spine/perceive-read.mjs <log> --habits;  node scripts/admit-eval.mjs …, link-eval.mjs …
+//   node scripts/gold-read.mjs <dir> <split> <lang>;  khora spine/perceive-read.mjs <log> --habits;  chain/admit-read.mjs <log>;  khora spine/perceive-read.mjs <log> --habits;  node scripts/admit-eval.mjs …, or a study of Penelope's (eval/who/, link-eval.mjs …)
 // (without --habits khôra goes by her own rule, and her step need run only once). Run again on the same log it adds nothing.
 // env: PHAROS_REPO, KHORA_READING_LOG, ENG_PRIORS (the English codec folder); ROWS_CONLLU with ROWS_CODEC hands in another parser's rows (rows-from.mjs).
 import fs from "node:fs"; import path from "node:path"; import { homedir } from "node:os"; import { createHash } from "node:crypto"; import { pathToFileURL } from "node:url";
