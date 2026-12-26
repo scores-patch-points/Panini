@@ -4,6 +4,7 @@
 //   fill       run the table's own builder for a language that has no entry, on the fit part only (trees.mjs composes the folder), in a locked box that holds nothing else (scripts/guard/)
 //   dealt      a made entry with its values dealt again by seed: the control beside every fill, and the table planted each round to see that the judge refuses it
 //   refit, pool, lend   declared, no maker yet: the loop passes over them and says so
+// The judge's `checked` is the run its guard looked at (guard.mjs check().first): it keeps that very entry and runs the maker no second time.
 // make() is used by the proposer AND, separately, by the judge, which makes the move again from the base and the fit part and takes the candidate only if the bytes are the same.
 // So a table that was built from anything else is refused whatever it is called, unless the maker itself is the cheat: that is asked by scripts/guard/guard.mjs, which gate.mjs runs before it scores.
 import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process";
@@ -33,16 +34,16 @@ export const claimOf = (c) => ({ move: c.move, table: c.table, where: c.where, s
 export const claimId = (c, base, fitSet) => sha(JSON.stringify([claimOf(c), base, fitSet])).slice(0, 16);
 
 // make the move in `dir`, a fresh copy of the base checkout. Returns { made, why, changed }. `trees`, when given, is a folder the PROPOSER composed (the judge never passes one: it composes its own).
-export function make({ state, base, dir, claim, work, trees = null, env = process.env, stamp = claim.stamp }) {
+export function make({ state, base, dir, claim, work, trees = null, env = process.env, stamp = claim.stamp, checked = null }) {
   fs.rmSync(dir, { recursive: true, force: true }); fs.cpSync(base, dir, { recursive: true }); const file = path.join(dir, claim.table), run = (line, fillIn = (x) => x) => { const [cmd, ...a] = line.split(" ").filter(Boolean).map(fillIn); return spawnSync(cmd, a, { cwd: dir, env: readerEnv(dir, env.KHORA_PRIORS_DIR, env), encoding: "utf8", maxBuffer: 1 << 28 }); };
   const table = () => JSON.parse(fs.readFileSync(file, "utf8")), done = (why) => ({ made: !why, why: why ?? null, changed: why ? [] : changed(base, dir) });
   if (claim.move === "withdraw") { const was = fs.readFileSync(file, "utf8"), j = JSON.parse(was); if (entryAt(j, claim.where, claim.stem) === undefined) return done("there is no entry to withdraw"); setEntry(j, claim.where, claim.stem, undefined); rewrite(file, was, j); }
   else if (claim.move === "fill") { if (fs.existsSync(file) && entryAt(table(), claim.where, claim.stem) !== undefined) return done("the language already has an entry");
     const folder = trees ?? compose(state, claim.stem, path.join(work, "trees")).folder; if (!SHAPES.tables[claim.table]) return done(`${claim.table} has no stated shape (scripts/guard/SHAPES.json)`);
-    const r = makeInBox({ home: base, stem: claim.stem, folder, maker: claim.maker, table: claim.table, priors: env.KHORA_PRIORS_DIR, door: env.HL_DOOR }); if (!r.ok) return done(`the builder stopped: ${r.said.slice(0, 200)}`); if (r.entry === undefined) return done("the builder's own gate did not join the entry");
+    const r = checked ?? makeInBox({ home: base, stem: claim.stem, folder, maker: claim.maker, table: claim.table, priors: env.KHORA_PRIORS_DIR, door: env.HL_DOOR }); if (!r.ok) return done(`the builder stopped: ${r.said.slice(0, 200)}`); if (r.entry === undefined) return done("the builder's own gate did not join the entry");
     // only the language's own entry, and what the table's shape says is made again with it, is carried out of the box
     const was = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null, j = was ? JSON.parse(was) : { ...JSON.parse(String(r.bytes)), languages: {} }; setEntry(j, claim.where, claim.stem, r.entry); Object.assign(j, r.also ?? {}); rewrite(file, was ?? String(r.bytes), j); }
-  else if (claim.move === "dealt") { if (claim.of) { const first = make({ state, base, dir, claim: claim.of, work, trees, env, stamp }); if (!first.made) return done(`nothing to deal: ${first.why}`); }
+  else if (claim.move === "dealt") { if (claim.of) { const first = make({ state, base, dir, claim: claim.of, work, trees, env, stamp, checked }); if (!first.made) return done(`nothing to deal: ${first.why}`); }
     const was = fs.readFileSync(file, "utf8"), j = JSON.parse(was), e = entryAt(j, claim.where, claim.stem); if (e === undefined) return done("there is no entry to deal"); setEntry(j, claim.where, claim.stem, deal(e, rng(seedOf(claim.seed, `deal:${claim.table}:${claim.stem}`)))); rewrite(file, was, j); }
   else return done(`no maker for the move ${claim.move}`);
   const m = run("node scripts/manifest-tables.mjs"); if (m.status !== 0) return done(`the manifest could not be written: ${String(m.stderr).slice(0, 200)}`);
