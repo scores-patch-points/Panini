@@ -1,16 +1,17 @@
 // belief-omni.mjs — the experiment registered in PREREG-BELIEF-OMNI.md.
-//   node hypercube/belief-omni.mjs --split practice|test --treebanks <folder>[,<folder>] --codecs <ud-codecs folder> --reader <HyperlexiconBin reader .mjs> --store <HyperlexiconBin@2 folder> --out <dir> [--langs eng,arb]
+//   node hypercube/belief-omni.mjs --split practice|test --treebanks <folder>[,<folder>] --codecs <ud-codecs folder> --looked <log folder the dictionary answers on: looked.mjs> --out <dir> [--langs eng,arb]
 // No path has a default. --split test refuses unless this file is committed and unmodified.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import * as P from "../reader/adapters/text/ud-parser.js";
 import { karakaRows } from "../reader/adapters/text/karaka-total.mjs";
+import { openLooked } from "./looked.mjs";
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : null; };
-const [split, treebanks, codecs, readerFile, store, outDir] = ["split", "treebanks", "codecs", "reader", "store", "out"].map(arg);
-if (!["practice", "test"].includes(split) || !treebanks || !codecs || !readerFile || !store || !outDir) { console.error("refused: give --split practice|test --treebanks --codecs --reader --store --out"); process.exit(2); }
+const [split, treebanks, codecs, looked, outDir] = ["split", "treebanks", "codecs", "looked", "out"].map(arg);
+if (!["practice", "test"].includes(split) || !treebanks || !codecs || !looked || !outDir) { console.error("refused: give --split practice|test --treebanks --codecs --looked --out"); process.exit(2); }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const git = (...a) => execFileSync("git", ["-C", path.dirname(HERE), ...a], { encoding: "utf8" }).trim();
 const dirty = git("status", "--porcelain", "--", fileURLToPath(import.meta.url));
@@ -59,8 +60,7 @@ const casedWords = (t) => { const ok = (ch) => ch.toLowerCase() !== ch.toUpperCa
 const replaceWord = (text, from, to, after = -1) => { for (const x of parts(text)) if (x.isWordLike && x.index > after && x.segment.toLowerCase() === from.toLowerCase()) return { text: text.slice(0, x.index) + to + text.slice(x.index + x.segment.length), at: x.index }; return null; };
 const DIGITS = ["0123456789", "٠١٢٣٤٥٦٧٨٩", "۰۱۲۳۴۵۶۷۸۹", "०१२३४५६७८९", "௦௧௨௩௪௫௬௭௮௯"];
 
-const { openHyperlexiconBin } = await import(pathToFileURL(readerFile).href);
-const H = openHyperlexiconBin(store);
+const H = await openLooked(looked); // asked and answered on the log
 const EN_NEG = ["not", "n't", "never", "no", "nor", "neither"];
 const EN_ANY = [...EN_NEG, "naught", "nought", "nothing", "none", "nobody", "without", "cannot", "dont", "doesnt", "didnt", "wont", "cant"];
 const EN_MODALS = ["can", "could", "will", "would", "may", "might", "should", "must"];
