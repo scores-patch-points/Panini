@@ -863,7 +863,7 @@ Held-out `fold-2`, read once (claim `voids.owed`), 3,571 doings, 21 counted lang
 
 ## What a word that points back is owed: somebody already known (2026-12-25)
 
-"They." with nobody told, "the president" with no president before: `panini.word_links` puts such a word on nobody, and puts a newcomer there too. What was missing is how strongly an earlier one was OWED. `tables/given-owed.json`, `reader/adapters/text/given-owed.mjs` and the step `reader/organs/given-owed-step.mjs` (entry `panini.given_owed`) say it for every word that could point back, from its form and the word itself, never from what stands before it. Janus sets it beside the weight on nobody (`janus.nobody_given`). No kind, no verdict, no line drawn. The hub starts neither step yet.
+"They." with nobody told, "the president" with no president before: `panini.word_links` puts such a word on nobody, and puts a newcomer there too. What was missing is how strongly an earlier one was OWED. `tables/given-owed.json`, `reader/adapters/text/given-owed.mjs` and the step `reader/organs/given-owed-step.mjs` (entry `panini.given_owed`) say it for every word that could point back, from its form and the word itself, never from what stands before it. Janus sets it beside the weight on nobody (`janus.nobody_given`). No kind, no verdict, no line drawn. From 2026-12-26 the hub starts both for every saying (the reader's stage `given` of `chain/saying-read.mjs`, which sets the asker's talk down as one read; janus's stage `nobody`). No reply reads them yet.
 
 Marks were written before code. Held-out: one document in five by hash, 568 documents, 88,403 words, nine languages, read once. Languages weigh the same; 95% intervals from documents drawn again.
 
