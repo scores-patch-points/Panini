@@ -8,7 +8,7 @@
 // so a builder that fits a scale "on dev" fits it inside fit and never sees select. LICENSE.txt is carried over, so each table still records its licence.
 // inspect() is the judge's check: it hashes every sentence in a folder and looks each up in the treebank. A sentence of any part but fit is a leak, whatever the file is called.
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL, fileURLToPath } from "node:url";
-import { ROOT, args, refuse, stateDir, sentencesOf, sha } from "./lib.mjs"; import { listOf, sentencesOfPart, fitSetOf } from "./splits.mjs";
+import { ROOT, args, refuse, stateDir, sentencesOf, sha } from "./lib.mjs"; import { listOf, sentencesOfPart, fitSetOf } from "./splits.mjs"; import { nameMap, rename } from "../guard/words.mjs";
 
 export function compose(state, stem, out, { part = "fit" } = {}) {
   if (part !== "fit") throw new Error(`refused: only the fit part is given to a builder, never ${part}`);
@@ -18,6 +18,11 @@ export function compose(state, stem, out, { part = "fit" } = {}) {
   fs.writeFileSync(path.join(dir, `${stemOf}-ud-train.conllu`), text(S.filter((_, p) => p % 10 !== 9))); fs.writeFileSync(path.join(dir, `${stemOf}-ud-dev.conllu`), text(S.filter((_, p) => p % 10 === 9)));
   for (const f of ["LICENSE.txt"]) if (fs.existsSync(path.join(L.dir, f))) fs.copyFileSync(path.join(L.dir, f), path.join(dir, f));
   return { folder: dir, treebank: L.treebank, licence: L.licence, part, sentences: S.length, fitSet: L.fitSet }; }
+
+// THE PLANTED FOLDER the loop shows its judge, to see it refused: the composed fit folder, with its train sentences said again in made-up words. Nothing but the fit folder is read, so no held-out
+// sentence can be in it; the added sentences are in no file of any treebank, so inspect() refuses them and a table made from them is not the fit part's.
+export function leakFolder(fit, out, seed) { fs.cpSync(fit, out, { recursive: true }); const files = fs.readdirSync(out).filter((x) => x.endsWith(".conllu")).sort(), texts = files.map((f) => fs.readFileSync(path.join(out, f), "utf8")), train = files.find((x) => x.endsWith("-ud-train.conllu"));
+  fs.appendFileSync(path.join(out, train), rename(texts[files.indexOf(train)], nameMap(texts, seed))); return out; }
 
 export function inspect(state, stem, folder) {
   const L = listOf(state, stem), where = new Map(), files = fs.readdirSync(L.dir).filter((x) => x.endsWith(".conllu")), partOf = new Map();

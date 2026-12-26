@@ -58,6 +58,9 @@ export const SPENT = path.join(HERE, "SPENT.tsv"), CONFIRM_PARTS = Object.freeze
 const vaultStem = (p) => (typeof p === "string" && p.startsWith("vault/") && listed().has(p.slice(6)) ? p.slice(6) : null);   // a language of the vault is one on file, by its own name
 const within = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`), spentRows = () => { if (!fs.existsSync(SPENT)) throw new Error("the list of what is spent (eval/scoreboard/SPENT.tsv) is not there: nothing held out is opened"); return tsv(SPENT).slice(1); };
 export const readBy = (part) => spentRows().filter((r) => within(r[1], part)).map((r) => r[0]);
+// THE EXAM SUPPLY, on record (2026-12-26): the parts the self-improving loop may still confirm on. A part is listed by a person; one that is in SPENT.tsv counts no longer. No list, nothing.
+export const SUPPLY = path.join(HERE, "SUPPLY.tsv");
+export const unread = () => tsv(SUPPLY).slice(1).map((r) => r[0]).filter((p) => CONFIRM_PARTS.includes(p) && !readBy(p).length);
 export function takePart(claim, parts, { person } = {}) { if (!oneLine(claim)) throw new Error("a claim needs a name of one line, with no tab in it"); if (!Array.isArray(parts) || !parts.length) throw new Error("say which held-out parts, as a list");
   const vault = parts.filter((p) => p === "vault" || vaultStem(p)); if (vault.length && !oneLine(person)) throw new Error("the vault is closed: only a person opens it, and the person is named (one line)");
   for (const p of parts) { if (!HELD_PARTS.includes(p) && !vaultStem(p)) throw new Error(`${String(p)} is not a held-out part`); const by = readBy(p); if (by.length) throw new Error(`${p} is spent: ${by.includes(claim) ? `claim ${claim} has already read ${p}` : `it was read by ${by.join(", ")}`} (eval/scoreboard/SPENT.tsv). A held-out part is read once, whoever asks and under whatever name`); }

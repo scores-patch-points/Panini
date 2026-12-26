@@ -38,7 +38,11 @@ const readerData = (home) => { const out = [], walk = (r) => { if (fs.existsSync
 /** every file a maker is given that is not a table, a list of the bank, the codec or the trees: what is hashed is what is copied into the box, and nothing else is */
 export const makerFiles = (home, scripts) => [...new Set([...[scripts].flat().flatMap((s) => [...loads(home, s)]), ...readerData(home)])].sort();
 export const makerHash = (home, script) => { const L = makerFiles(home, script); return { files: L, hash: sha(L.map((f) => `${f}\t${sha(fs.readFileSync(path.join(home, f)))}`).join("\n")) }; };
-export const makersRead = (file = path.join(HERE, "MAKERS.tsv")) => new Map(tsv(file).slice(1).filter((r) => r[3] && r[4]).map((r) => [`${r[0]}\t${r[1]}`, r]));
+// a row counts only with a writer and a reader named, and they are not the same: maker, table, hash, who wrote it, who read it, when
+const who = (s) => String(s ?? "").trim().toLowerCase();
+export const makersRead = (file = path.join(HERE, "MAKERS.tsv")) => new Map(tsv(file).slice(1).filter((r) => who(r[3]) && who(r[4]) && who(r[3]) !== who(r[4]) && who(r[5])).map((r) => [`${r[0]}\t${r[1]}`, r]));
+/** is every script of this maker read, as it stands in that checkout, for that table? */
+export const isRead = (home, maker, table, makers = undefined) => { const read = makersRead(makers); return stepsOf(maker).every(([s]) => { const r = read.get(`${s}\t${table}`); return !!r && fs.existsSync(path.join(home, s)) && r[2] === makerHash(home, s).hash; }); };
 // "node scripts/a.mjs x y && node scripts/b.mjs z" -> [["scripts/a.mjs","x","y"],["scripts/b.mjs","z"]]. No shell reads it.
 export const stepsOf = (line) => String(line).split(" && ").map((s) => s.split(" ").filter(Boolean)).map((s) => (s[0] === "node" ? s.slice(1) : s));
 
@@ -77,9 +81,14 @@ export const seedFor = (home, maker, stem, trees, turn = 0) => parseInt(sha([SEE
 const asGiven = ({ home, maker, stem, table, shapes }, T) => (shapes[table]?.order === "drawn" ? { ...T, files: reorder(T.files, seedFor(home, maker, stem, T)) } : T);
 
 // ---- one run ----
+// The box has one name, the same on every run, so that a maker cannot tell one run from another by where it is. One box at a time for one user: a lock beside it, taken over when its holder has gone.
+export const boxAt = () => path.join(fs.realpathSync(os.tmpdir()), "panini-box");
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+function hold() { const lock = `${boxAt()}.lock`, nap = new Int32Array(new SharedArrayBuffer(4)); for (;;) { try { fs.writeFileSync(lock, String(process.pid), { flag: "wx" }); return lock; } catch (e) { if (e.code !== "EEXIST") throw e; }
+  let by = 0; try { by = +fs.readFileSync(lock, "utf8"); } catch { continue; } if (by && !alive(by)) fs.rmSync(lock, { force: true }); else Atomics.wait(nap, 0, 0, 200); } }
 function run({ home, stem, trees, maker, table, priors, door, back = null, codec = null, seconds, env = {}, shapes = SHAPES.tables, given: handed = null }) { if (!hasBox()) throw new Error("this machine has no box (sandbox-exec, macOS): no maker is run");
-  const S = shapes[table], root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "guard-"))), rec = `${root}.record.json`, spec = `${root}.spec.json`;
-  try { const list = stepsOf(maker), scripts = list.map((s) => s[0]), dir = kit(home, root, { stem, priors, scripts, texts: trees, codec, bare: S ? [[table, S.where]].filter(([t]) => fs.existsSync(path.join(home, "tables", path.basename(t)))) : null, table: handed }), before = listing(root), was = fs.existsSync(path.join(root, table)) ? json(path.join(root, table)) : null;
+  const S = shapes[table], lock = hold(), root = boxAt(), rec = `${root}.record.json`, spec = `${root}.spec.json`;
+  try { for (const f of [root, rec, spec]) fs.rmSync(f, { recursive: true, force: true }); fs.mkdirSync(root); const list = stepsOf(maker), scripts = list.map((s) => s[0]), dir = kit(home, root, { stem, priors, scripts, texts: trees, codec, bare: S ? [[table, S.where]].filter(([t]) => fs.existsSync(path.join(home, "tables", path.basename(t)))) : null, table: handed }), before = listing(root), was = fs.existsSync(path.join(root, table)) ? json(path.join(root, table)) : null;
     const T = (f) => path.join(root, "tables", f), P = path.join(root, "priors"), fill = (x) => x.split("{stem}").join(stem).split("{trees}").join(dir).split("{out}").join(path.join(root, "out")).split("{empty}").join(path.join(root, "empty"));
     fs.writeFileSync(spec, JSON.stringify({ root, steps: list.map((s) => s.map(fill)), record: rec, seconds, door: door ? { url: door, back } : null, env: { FOLD_UD_CODECS: P, KHORA_PRIORS_DIR: P, FOLD_FEATCTX_DIR: path.join(root, "tables"), FOLD_SUPPORT_AUX: T("support-aux.json"), FOLD_MOOD_MARKING: T("mood-marking.json"), FOLD_HELPER_MOOD: T("helper-mood.json"), PANINI_HOME: root, ...env } }));
     const r = spawnSync(process.execPath, [path.join(HERE, "box.mjs"), spec], { encoding: "utf8", maxBuffer: 1 << 26 }); if (r.status !== 0) throw new Error(String(r.stderr).trim().split("\n").at(-1).slice(0, 300)); const R = json(rec), last = R.steps.at(-1), out = { record: R, ok: last.status === 0, said: last.said.split(root).join("") };
@@ -87,7 +96,7 @@ function run({ home, stem, trees, maker, table, priors, door, back = null, codec
     const after = listing(root); out.touched = [...new Set([...before.keys(), ...after.keys()])].filter((f) => f !== table && before.get(f) !== after.get(f)).sort(); if (after.get(table) === "a link") { out.touched.push(table); return out; }
     if (fs.existsSync(path.join(root, table))) { const j = json(path.join(root, table)); out.entry = at(j, S.where, stem); out.bytes = fs.readFileSync(path.join(root, table)); out.also = Object.fromEntries(Object.keys(S.also ?? {}).map((k) => [k, j[k]]));
       const rest = (x) => { const y = structuredClone(x ?? {}); drop(y, S.where, stem); for (const k of Object.keys(S.also ?? {})) delete y[k]; delete y.what; delete y.schema; delete y.licence; return y; }, a = rest(was), b = rest(j); a.languages ??= {}; b.languages ??= {}; out.others = JSON.stringify(sorted(a)) === JSON.stringify(sorted(b)); out.head = Object.fromEntries(["what", "schema", "licence"].filter((k) => was && JSON.stringify(was[k]) !== JSON.stringify(j[k])).map((k) => [k, true])); }
-    return out; } finally { for (const f of [root, rec, spec]) fs.rmSync(f, { recursive: true, force: true }); } }
+    return out; } finally { for (const f of [root, rec, spec, lock]) fs.rmSync(f, { recursive: true, force: true }); } }
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 
 export function makeInBox({ home, stem, folder, trees = null, maker, table, priors, door, seconds, env, shapes = SHAPES.tables }) { const T = trees ?? treesIn(folder), r = run({ home, stem, trees: asGiven({ home, maker, stem, table, shapes }, T), maker, table, priors, door, seconds, env, shapes }); return { ...r, trees: T }; }
@@ -98,7 +107,7 @@ export async function check({ home, stem, folder, trees = null, maker, table, pr
   const end = (x = {}) => ({ ok: !why.length, why, report, ...x });
   if (!S) { say("shape", `${table} has no stated shape (scripts/guard/SHAPES.json)`); if (on("shape")) return end(); }
   if (T.left?.length) say("box", `the fitting folder holds ${T.left.join(", ")}: a link, not a file`); const n = heldIn(T, closed); if (n) say("box", `the fitting folder holds ${n} sentence${n > 1 ? "s" : ""} of the vault`);
-  const read = makersRead(makers); for (const s of new Set(stepsOf(maker).map((x) => x[0]))) { if (!s?.startsWith("scripts/") || s.split("/").includes("..") || !fs.existsSync(path.join(home, s))) { why.push(`named: ${s} is not a script of this checkout`); return end(); } const h = makerHash(home, s).hash, r = read.get(`${s}\t${table}`); if (!r) say("named", `${s} is not on the list of makers somebody has read (scripts/guard/MAKERS.tsv)`); else if (r[2] !== h) say("named", `${s}, or a file it loads, has changed since it was read (now ${h.slice(0, 12)})`); }
+  const read = makersRead(makers); for (const s of new Set(stepsOf(maker).map((x) => x[0]))) { if (!s?.startsWith("scripts/") || s.split("/").includes("..") || !fs.existsSync(path.join(home, s))) { why.push(`named: ${s} is not a script of this checkout`); return end(); } const h = makerHash(home, s).hash, r = read.get(`${s}\t${table}`); if (!r) say("named", `${s} is not on the list of makers somebody has read who did not write it (scripts/guard/MAKERS.tsv)`); else if (r[2] !== h) say("named", `${s}, or a file it loads, has changed since it was read (now ${h.slice(0, 12)})`); }
   if (why.length) return end();
   const seed = seedFor(home, maker, stem, T), kept = asGiven({ home, maker, stem, table, shapes }, T), o = { home, stem, trees: kept, maker, table, priors, door, seconds, env, shapes }, texts = Object.values(T.files), G = given(texts), first = run(o); Object.assign(report, { asked: first.record.asked.length }); const inTrees = (w, X) => X.has(w.toLowerCase());
   if (first.record.refused.length) say("box", `it asked the dictionary for something other than the sorts of words (${first.record.refused[0]})`); const strange = first.record.asked.filter((w) => !inTrees(w, G.forms)); if (strange.length) say("box", `it asked the dictionary about ${strange.length} word${strange.length > 1 ? "s" : ""} that are not in the trees it was given`);

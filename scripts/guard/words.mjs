@@ -46,10 +46,13 @@ const items = (text) => { let doc = 0; return blocksOf(text).map((b, i) => { con
 export function reorder(files, seed) { const byPlace = parted(files), rnd = rng(seed), out = {}; for (const f of Object.keys(files).sort()) { const I = items(files[f]), docs = I.length && I.at(-1).doc > 0, by = new Map(), o = new Array(I.length); I.forEach((x, i) => { const k = `${x.doc}|${byPlace ? lot(i) : 0}`; (by.get(k) ?? by.set(k, []).get(k)).push(i); });
     for (const at of by.values()) { const to = shuffled(at, rnd); at.forEach((i, k) => (o[i] = { ...I[to[k]], mark: I[i].mark })); }
     if (docs && !byPlace) { const D = new Map(); for (const x of o) (D.get(x.doc) ?? D.set(x.doc, []).get(x.doc)).push(x); out[f] = written(shuffled([...D.values()], rnd).flatMap((d) => [{ ...d[0], mark: d[0].mark ?? "# newdoc" }, ...d.slice(1)])); } else out[f] = written(o); } return out; }
+const BLANK = { lines: ["1\t_\t_\tX\t_\t_\t0\troot\t_\t_"] };
 // the same words in the same order fall on the same side, however they are written: a maker that takes a sentence once takes it once in the halves too
 export function half(files, seed, side) { const byPlace = parted(files), out = {}, mine = (x) => { let h = seed >>> 0; for (const l of x.lines) if (isRow(l)) for (const ch of low(cells(l)[1])) h = (Math.imul(h ^ ch.codePointAt(0), 16777619)) >>> 0; return ((h ^ (h >>> 13)) & 1) === side; };
   for (const [f, t] of Object.entries(files)) { const I = items(t); let doc = null; const keep = I.map((x, i) => ({ ...x, lot: lot(i) })).filter(mine).map((x) => { const y = { ...x, mark: x.doc !== doc && (x.mark || x.doc) ? x.mark ?? "# newdoc" : undefined }; doc = x.doc; return y; }); if (!byPlace) { out[f] = written(keep); continue; }
-    const L = [0, 1, 2].map((k) => keep.filter((x) => x.lot === k)), o = []; for (;;) { const x = L[lot(o.length)].shift(); if (!x) break; o.push(x); } out[f] = written(o); } return out; }
+    // each sentence stays in its part, and none is dropped: where a part has run out, a blank sentence holds the place (until 2026-12-26 the file ended there, and the blanks of a one-file
+    // treebank all fall on one side, so the other half was nine sentences long and every honest count looked swollen)
+    const L = [0, 1, 2].map((k) => keep.filter((x) => x.lot === k)), o = []; for (let left = keep.length; left;) { const x = L[lot(o.length)].shift(); if (x) left--; o.push(x ?? BLANK); } out[f] = written(o); } return out; }
 
 // ---- the shape ----
 const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
