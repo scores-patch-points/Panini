@@ -7,7 +7,7 @@
 // A sentence's lot (vault or which fold) is a hash of the seed, its treebank, its id and its text. A sentence with no id, or whose id and text are not its own alone in its file, is never vaulted.
 // The treebank of a language is the one its codec names; the folders of treebanks are handed in UD_TREEBANKS (several, joined by ':'). There is no default.
 //   node eval/scoreboard/splits.mjs --write [--used=<tsv: stem, sentence id, text hash>]     writes bank/SPLITS.tsv, bank/VAULT.tsv (counts and hashes only, never a sentence)
-// The vault is handed out only where VAULT_OPEN names a claim (audit.mjs, a person); a held-out part only where BOARD_CLAIM does (confirm.mjs).
+// A held-out part is handed out only to the run whose claim took it (takePart, below; confirm.mjs, and audit.mjs for the vault). Its counts and hashes are open (countsOf); what is fresh is never handed out whole.
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url)); export const ROOT = path.resolve(HERE, "../..");
 export const SEED = 20261225, CAP = 300, WHOLE = "the whole test file", TENTH = "every tenth sentence (index mod 10 = 9)", FOLDS = 5;
@@ -47,21 +47,37 @@ export function locate(meta) {
   return { tb, dir, test, train, dev, rule, ruleFrom: held && held.file === test ? "bank/HELD-OUT.tsv" : "the codec's own meta", held, fittedFileSame: meta.file && meta.sha256 ? (same(dir) ? "yes" : fs.existsSync(path.join(dir, meta.file)) ? "NO" : "fitting file not here") : "not recorded" };
 }
 const cache = new Map(), fileOf = (dir, f) => { const k = path.join(dir, f); if (!cache.has(k)) { cache.clear(); cache.set(k, sentencesOf(fs.readFileSync(k, "utf8"))); } return cache.get(k); };
-// one part of one language: { file, rule, sentences } in the order they are scored. loc is locate()'s answer.
-export function partOf(stem, split, loc, { used = usedKeys(), complement = false } = {}) {
-  const ok = (s) => s.text && s.words.length, draw = (list) => shuffle(list.filter(ok), rng(seedOf(stem))), fitting = loc.train ?? loc.test;
-  if (split === "fit") return loc.train && loc.dev ? { file: loc.train, rule: "the train file", sentences: fileOf(loc.dir, loc.train).filter(ok) } : { file: fitting, rule: "index mod 10 under 8", sentences: fileOf(loc.dir, fitting).filter((s) => s.index % 10 < 8).filter(ok) };
-  if (split === "select") { const all = loc.dev ? fileOf(loc.dir, loc.dev) : fileOf(loc.dir, fitting).filter((s) => s.index % 10 === 8); return { file: loc.dev ?? fitting, rule: loc.dev ? "the dev file" : "index mod 10 = 8", all: all.filter(ok).length, sentences: draw(all).slice(0, CAP) }; }
-  const whole = fileOf(loc.dir, loc.test), heldAll = whole.filter((s) => (complement ? loc.rule !== WHOLE && s.index % 10 !== 9 : loc.rule === WHOLE || s.index % 10 === 9)), order = draw(heldAll);
-  if (split === "confirm-A") { if (!process.env.BOARD_CLAIM && !complement) throw new Error("confirm-A is held out: it is read through confirm.mjs, once a claim"); return { file: loc.test, rule: loc.rule, all: order.length, heldAll, sentences: order.slice(0, CAP) }; }
-  const { fresh, vault, folds } = shareOut(loc.tb, whole, order, used);
-  if (split === "fresh") return { file: loc.test, rule: "held-out, not confirm-A, not used", sentences: fresh, count: fresh.length };
-  if (split === "vault") { if (!process.env.VAULT_OPEN) throw new Error("the vault is closed: a person opens it through audit.mjs with VAULT_OPEN=<claim>"); return { file: loc.test, rule: "fresh, lot 0 of 3", sentences: vault }; }
-  if (split === "vault-keys") return { file: loc.test, rule: "fresh, lot 0 of 3", keys: vault.map((s) => keyOf(s.sid, s.text)), ids: vault.map((s) => s.sid) };
-  const m = /^fold-(\d)$/.exec(split); if (m && +m[1] < FOLDS) { if (!process.env.BOARD_CLAIM) throw new Error(`${split} is held out: it is read through confirm.mjs, once a claim`); return { file: loc.test, rule: `fresh, not vault, fold ${m[1]} of ${FOLDS}`, sentences: folds[+m[1]] }; }   // regex-ok: a split's name
-  if (split === "fold-sizes") return { sizes: folds };
-  throw new Error(`no such split: ${split}`);
+// ---- how a held-out part is opened ----
+// SPENT.tsv is the one list of what has been read: claim, part, and the hash of the ticket that opens it. takePart writes the row and gives the ticket to the program that asked; that program hands it to the reading it
+// starts (BOARD_TICKET), and nothing else opens the part: not a name in the environment, not a claim made earlier. So a part is read by one run. A part of one language is written part/stem: once one is read, the whole is not whole.
+export const SPENT = path.join(HERE, "SPENT.tsv"), HELD_PARTS = ["confirm-A", ...Array.from({ length: FOLDS }, (_, k) => `fold-${k}`), "vault"];
+const within = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`), spentRows = () => { if (!fs.existsSync(SPENT)) throw new Error("the list of what is spent (eval/scoreboard/SPENT.tsv) is not there: nothing held out is opened"); return tsv(SPENT).slice(1); };
+export const readBy = (part) => spentRows().filter((r) => within(r[1], part)).map((r) => r[0]);
+export function takePart(claim, parts) { if (typeof claim !== "string" || !claim || claim.trim() !== claim || [...claim].some((c) => c < " ")) throw new Error("a claim needs a name of one line, with no tab in it");
+  for (const p of parts) { if (!HELD_PARTS.includes(p.split("/")[0])) throw new Error(`${p} is not a held-out part`); const by = readBy(p); if (by.length) throw new Error(`${p} is spent: ${by.includes(claim) ? `claim ${claim} has already read ${p}` : `it was read by ${by.join(", ")}`} (eval/scoreboard/SPENT.tsv). A held-out part is read once, whoever asks and under whatever name`); }
+  const ticket = crypto.randomBytes(16).toString("hex"), h = sha(ticket).slice(0, 32); fs.appendFileSync(SPENT, (fs.readFileSync(SPENT, "utf8").endsWith("\n") ? "" : "\n") + parts.map((p) => `${claim}\t${p}\t${h}\n`).join(""));
+  for (const p of parts) if (spentRows().find((r) => within(r[1], p))[2] !== h) throw new Error(`${p} is spent: another run took it at the same moment`);   // two runs at once: the row that stands first holds the part
+  return ticket; }
+// throws unless this run holds the ticket of the first claim on this part (of the whole, or of this language's share of it)
+export function mustHold(part, stem) { const t = process.env.BOARD_TICKET, r = t ? spentRows().find((x) => x[1] === part || x[1] === `${part}/${stem}`) : null; if (r && r[2] === sha(t).slice(0, 32)) return;
+  throw new Error(part === "vault" ? "the vault is closed: a person opens it, once, through audit.mjs" : `${part} is held out: it is read through confirm.mjs, once, whoever asks`); }
+// a language's sentences, as this file shares them out. Not exported: what leaves here is a part (partOf) or its counts (countsOf)
+const ok = (s) => s.text && s.words.length, draw = (stem, list) => shuffle(list.filter(ok), rng(seedOf(stem)));
+const held = (stem, loc, complement = false) => { const whole = fileOf(loc.dir, loc.test); return { whole, order: draw(stem, whole.filter((s) => (complement ? loc.rule !== WHOLE && s.index % 10 !== 9 : loc.rule === WHOLE || s.index % 10 === 9))) }; };
+// one part of one language: { file, rule, sentences } in the order they are scored. loc is locate()'s answer. complement: of a one-file treebank, a sample of what is NOT held out.
+export function partOf(stem, split, loc, { complement = false } = {}) { const fitting = loc.train ?? loc.test, closed = (f) => { const h = heldOut().get(path.basename(loc.dir)); if (f === loc.test && (loc.rule === WHOLE || (h?.file === f && h.rule === WHOLE))) throw new Error(`${f} is held out whole: no fit, no select and no sample comes from it`); };
+  if (split === "fit") { closed(fitting); return loc.train && loc.dev ? { file: loc.train, rule: "the train file", sentences: fileOf(loc.dir, loc.train).filter(ok) } : { file: fitting, rule: "index mod 10 under 8", sentences: fileOf(loc.dir, fitting).filter((s) => s.index % 10 < 8).filter(ok) }; }
+  if (split === "select") { const from = loc.dev ?? fitting; closed(from); const all = loc.dev ? fileOf(loc.dir, loc.dev) : fileOf(loc.dir, fitting).filter((s) => s.index % 10 === 8); return { file: from, rule: loc.dev ? "the dev file" : "index mod 10 = 8", all: all.filter(ok).length, sentences: draw(stem, all).slice(0, CAP) }; }
+  if (split === "confirm-A" && complement) { if (loc.rule !== WHOLE) closed(loc.test); const { order } = held(stem, loc, true); return { file: loc.test, rule: loc.rule, all: order.length, sentences: order.slice(0, CAP) }; }
+  if (split === "fresh" || split === "fold-sizes" || split === "vault-keys") throw new Error(`${split} is held out and never handed out: its counts and hashes are in countsOf`);
+  if (!HELD_PARTS.includes(split)) throw new Error(`no such split: ${split}`);
+  mustHold(split, stem); const { whole, order } = held(stem, loc); if (split === "confirm-A") return { file: loc.test, rule: loc.rule, all: order.length, sentences: order.slice(0, CAP) };
+  const { vault, folds } = shareOut(loc.tb, whole, order, usedKeys()); return split === "vault" ? { file: loc.test, rule: VAULT_RULE, sentences: vault } : { file: loc.test, rule: foldRule(+split.slice(5)), sentences: folds[+split.slice(5)] };
 }
+const VAULT_RULE = "fresh, lot 0 of 3", foldRule = (k) => `fresh, not vault, fold ${k} of ${FOLDS}`;
+// what the lists hold of a language's held-out sentences: counts and hashes, never a sentence. Open to anybody.
+export function countsOf(stem, loc, { used = usedKeys() } = {}) { const { whole, order } = held(stem, loc), { fresh, vault, folds } = shareOut(loc.tb, whole, order, used), of = (rule, list) => ({ rule, count: list.length, ids: idsHash(list) });
+  return { file: loc.test, confirm: of(loc.rule, order.slice(0, CAP)), fresh: of("held-out, not confirm-A, not used", fresh), folds: folds.map((f, k) => of(foldRule(k), f)), vault: { rule: VAULT_RULE, count: vault.length, ids: sha(vault.map((s) => s.sid).join("\n")), keys: vault.map((s) => keyOf(s.sid, s.text)) } }; }
 export const idsHash = (sentences) => sha(sentences.map((s) => s.sid ?? `#${s.index}`).join("\n"));
 // every codec language the priors hold, in order
 export const stemsIn = (priors) => [...new Set(fs.readdirSync(priors).filter((x) => x.startsWith("ud-parser-") && x.endsWith(".json.gz")).map((x) => x.split("-")[2]))].sort();
@@ -74,11 +90,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (args.used) { const keys = [...new Set(tsv(args.used).slice(1).map((c) => c[0]))].sort(); fs.writeFileSync(path.join(HERE, "USED.tsv"), "hash of a held-out sentence's id and text (sentences read by earlier work; they are in no fresh fold and not in the vault)\n" + keys.join("\n") + "\n"); }
   const R = await import(pathToFileURL(path.join(ROOT, "reader/reading.js")).href), used = usedKeys(), rows = [["stem", "treebank", "split", "file", "rule", "sentences", "sha256 of the sentence ids, one a line"]], vault = [["treebank", "hash of the sentence's id and text"]]; let nv = 0;
   for (const stem of stemsIn(priors)) { let p; try { p = await R.rowsOfWithPaniniRoles(stem); } catch { continue; } const loc = locate(p?.grammar?.model?.meta ?? {}); if (loc.gap) { console.error(stem, loc.gap); continue; }
-    process.env.BOARD_CLAIM = "writing the lists";   // the lists are written from ids and hashes; nothing is read by the reader here
-    const row = (split, part) => rows.push([stem, loc.tb, split, part.file, part.rule, part.sentences.length, idsHash(part.sentences)]);
-    row("fit", partOf(stem, "fit", loc)); row("select", partOf(stem, "select", loc)); row("confirm-A", partOf(stem, "confirm-A", loc)); row("fresh", partOf(stem, "fresh", loc, { used }));
-    const folds = partOf(stem, "fold-sizes", loc, { used }).sizes; folds.forEach((f, k) => rows.push([stem, loc.tb, `fold-${k}`, loc.test, `fresh, not vault, fold ${k} of ${FOLDS}`, f.length, idsHash(f)]));
-    const v = partOf(stem, "vault-keys", loc, { used }); rows.push([stem, loc.tb, "vault", loc.test, v.rule, v.keys.length, sha(v.ids.join("\n"))]); for (const k of v.keys) vault.push([loc.tb, k]); nv += v.keys.length; delete process.env.BOARD_CLAIM; cache.clear(); }
+    const row = (split, file, rule, count, ids) => rows.push([stem, loc.tb, split, file, rule, count, ids]); for (const split of ["fit", "select"]) { const part = partOf(stem, split, loc); row(split, part.file, part.rule, part.sentences.length, idsHash(part.sentences)); }
+    const n = countsOf(stem, loc, { used }), put = (split, x) => row(split, n.file, x.rule, x.count, x.ids); put("confirm-A", n.confirm); put("fresh", n.fresh); n.folds.forEach((f, k) => put(`fold-${k}`, f)); put("vault", n.vault); for (const k of n.vault.keys) vault.push([loc.tb, k]); nv += n.vault.count; cache.clear(); }
   fs.writeFileSync(path.join(ROOT, "bank/SPLITS.tsv"), rows.map((r) => r.join("\t")).join("\n") + "\n"); fs.writeFileSync(path.join(ROOT, "bank/VAULT.tsv"), vault.map((r) => r.join("\t")).join("\n") + "\n");
   console.log(`bank/SPLITS.tsv: ${rows.length - 1} rows, ${new Set(rows.slice(1).map((r) => r[0])).size} languages; bank/VAULT.tsv: ${nv} sentences`); process.exit(0);
 }

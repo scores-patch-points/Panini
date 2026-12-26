@@ -11,7 +11,7 @@
 // Writes <state>/bank/SPLITS.tsv, <state>/bank/VAULT.tsv (the vault's checksum, recorded as it is drawn) and <state>/bank/lists/<stem>.json (places only, no text).
 // A state folder that already holds a vault is never cut again: the vault is drawn once (pass --only for languages not yet cut).
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { pathToFileURL, fileURLToPath } from "node:url";
-import { ROOT, TYPED, args, need, refuse, stateDir, priorsArms, places, sha, rng, shuffle, seedOf, sentencesOf, readTsv, writeJson, readJson } from "./lib.mjs"; import { shareOut, usedKeys } from "../../eval/scoreboard/splits.mjs";
+import { ROOT, TYPED, args, need, refuse, stateDir, priorsArms, places, sha, rng, shuffle, seedOf, sentencesOf, readTsv, writeJson, readJson } from "./lib.mjs"; import { shareOut, usedKeys, mustHold, vaultKeys, keyOf } from "../../eval/scoreboard/splits.mjs";
 
 export const WHOLE = "the whole test file", TENTH = "every tenth sentence (index mod 10 = 9)";
 export const stemsOf = (priors) => [...new Set(fs.readdirSync(priors).filter((x) => x.startsWith("ud-parser-") && x.endsWith(".json.gz")).map((x) => x.split("-")[2]))].sort();
@@ -37,8 +37,10 @@ export function cut({ stem, dir, meta = {}, held = null, seed = TYPED.seed, cap 
   for (let k = 0; k < TYPED.folds; k++) put(`fold-${k}`, heldFile, shared.folds[k]);
   return { stem, treebank: path.basename(dir), dir, twins, fitSet: setSum(clean.map((s) => s.fh)), parts }; }
 
-// the sentences of one part, read again from the treebank by the places the list holds
-export function sentencesOfPart(list, part) { const p = list.parts[part]; if (!p) throw new Error(`${list.stem}: no part called ${part}`); if (!p.idx.length) return []; const want = new Set(p.idx); return sentencesOf(fs.readFileSync(path.join(list.dir, p.file), "utf8")).filter((s) => want.has(s.index)); }
+// the sentences of one part, read again from the treebank by the places the list holds. Fit and select are open; any other part only to the run whose claim took it (the scoreboard's one list, eval/scoreboard/splits.mjs)
+export function sentencesOfPart(list, part) { const p = list.parts[part]; if (!p) throw new Error(`${list.stem}: no part called ${part}`); const open = part === "fit" || part === "select"; if (!open) mustHold(part, list.stem); if (!p.idx.length) return []; const want = new Set(p.idx), S = sentencesOf(fs.readFileSync(path.join(list.dir, p.file), "utf8")).filter((s) => want.has(s.index));
+  if (!open && part !== "confirm-A") { const V = vaultKeys(), U = usedKeys(), n = S.filter((s) => { const k = keyOf(s.sid, s.text); return U.has(k) || V.has(k) !== (part === "vault"); }).length; if (n) throw new Error(`${list.stem}: ${part} of this state was cut before the lists on file: ${n} of its sentences are held out elsewhere or already read. Cut a new state`); }
+  return S; }
 export function listOf(state, stem) { const f = path.join(places(state).lists, `${stem}.json`); if (!fs.existsSync(f)) refuse(`${stem} has no split list in ${state}: run node scripts/improve/splits.mjs first`); return readJson(f); }
 export const stemsCut = (state) => (fs.existsSync(places(state).lists) ? fs.readdirSync(places(state).lists).filter((x) => x.endsWith(".json")).map((x) => x.slice(0, -5)).sort() : []);
 

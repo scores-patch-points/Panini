@@ -34,7 +34,7 @@ node scripts/signal-honesty.mjs --run=published:<signals folder>:<board scores f
 node --test eval/signals/signals.test.mjs
 ```
 
-`--split` reads the board's split door (`eval/scoreboard/splits.mjs`; until the board lands, hand its path with `--splits=`).
+`--split` reads the board's split door (`eval/scoreboard/splits.mjs`).
 
 ## The tables here
 

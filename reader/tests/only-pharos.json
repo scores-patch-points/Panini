@@ -98,7 +98,6 @@
   "load | ? | a path not known here | hypercube/belief-reread.mjs": 1,
   "load | ? | a path not known here | hypercube/belief-upstream.mjs": 1,
   "load | ? | a path not known here | reader/scripts/learn-pieces.mjs": 1,
-  "load | ? | a path not known here | scripts/signals.mjs": 1,
   "load | ? | reader/adapters/text/karaka-total.mjs | eval/roles/library.mjs": 2,
   "load | ? | reader/adapters/text/karaka-total.mjs | eval/roles/score.mjs": 1,
   "load | ? | reader/adapters/text/spans.js | eval/better/score.mjs": 1,

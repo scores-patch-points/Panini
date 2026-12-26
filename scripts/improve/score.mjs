@@ -57,6 +57,7 @@ export function classesAsTrees(s, rows, cleaned) { const { gk, sk } = keysOf(gol
 export function stripped(s, what) { let t = s.text.trimEnd(), dropped = 0; if (what.includes("mark")) for (let i = s.words.length - 1; i >= 0 && s.words[i].upos === "PUNCT" && t.endsWith(s.words[i].form); i--) { t = t.slice(0, t.length - s.words[i].form.length).trimEnd(); dropped++; }
   return { text: what.includes("case") ? t.toLowerCase() : t, dropped }; }
 // a reading as class, tie and relation by place in the sentence (ids differ between two reads; places do not)
+const partOrRefuse = (L, split) => { try { return sentencesOfPart(L, split); } catch (e) { return refuse(e.message); } };
 const shape = (rows) => { const at = new Map(rows.map((r, i) => [r.id, i])); return rows.map((r) => `${r.upos}\u0001${r.head ? at.get(r.head) ?? "?" : "root"}\u0001${baseRel(r.deprel)}`); };
 export function sameReading(rows, rowsStripped, dropped) { if (!rows || !rowsStripped) return 0; const a = shape(rows), keep = rows.length - dropped; if (dropped && a.slice(0, keep).some((x) => x.split("\u0001")[1] !== "root" && +x.split("\u0001")[1] >= keep)) return 0;
   const b = shape(rowsStripped); return b.length === keep && b.every((x, i) => x === a[i]) ? 1 : 0; }
@@ -70,7 +71,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const imp = (f) => import(pathToFileURL(path.join(home, f)).href), R = await imp("reader/reading.js"), WS = await imp("reader/adapters/text/word-sorts.js"), SP = await imp("reader/adapters/text/spans.js"), RA = await imp("reader/organs/read-atoms.js");
   const FIND = !!a.find, TN = COLS.indexOf("tie+name");
   const only = typeof a.only === "string" ? a.only.split(",") : null, board = [["stem", "measure", "right", "of", "per cent"]]; fs.mkdirSync(out, { recursive: true });
-  for (const stem of stemsCut(state).filter((s) => !only || only.includes(s))) { const L = listOf(state, stem), S = sentencesOfPart(L, split), rec = { stem, split, part: L.parts[split].sum, sentences: S.length, strip, cols: COLS, rows: [], status: "scored" };
+  for (const stem of stemsCut(state).filter((s) => !only || only.includes(s))) { const L = listOf(state, stem), S = partOrRefuse(L, split), rec = { stem, split, part: L.parts[split].sum, sentences: S.length, strip, cols: COLS, rows: [], status: "scored" };
     let p; try { p = await R.rowsOfWithPaniniRoles(stem); } catch (e) { rec.status = `codec did not load: ${String(e.message).slice(0, 120)}`; } if (p && (!p.rowsOf || p.gap)) rec.status = `codec gap: ${String(p.gap).slice(0, 120)}`;
     if (rec.status === "scored") { const lex = R.lexiconFor(stem); if (!lex) rec.dictionary = "the reader holds no dictionary for this language"; const all = [];
       const read = async (text) => { let sorts = null; if (lex) { const from = lex.log?.length ?? 0, cutS = SP.splitSentences(text).map((x) => x.text); sorts = await WS.sortsReader(p.grammar.model, cutS.map(p.formsOf), { stem, lexicon: lex }); const bad = (lex.log ?? []).slice(from).find((x) => x.gap); if (bad) refuse(`the dictionary did not answer (${bad.gap}) while reading ${stem}: no score is written. Start the door HL_DOOR names.`); if (typeof sorts !== "function") { rec.sortGap = sorts?.gap ?? "?"; sorts = null; } }
