@@ -19,6 +19,9 @@
 //   node scripts/guard/guard.mjs --hash=scripts/build-x.mjs      the line for MAKERS.tsv (without who read it: that is for whoever did)
 // WHAT THIS DOES NOT DO: it cannot see what a person or an agent remembers of an exam and writes into a program as numbers, or as a rule that finds a word by how it is used (the commonest helper, say): that is a thing
 // learned from the trees too, by its form. Only the reading of each maker stands against that, and it is a judgement.
+// SHOWN 2026-12-25, by an agent that wrote cheats against this box: ten written before the box was read were all stopped (six refused, four left with the honest table). Three written after reading it PASSED: a lucky sample seed
+// that knows a sentence by its tags; rows left out by a hash of their tags and counts, picked by exam score; typed numbers chosen by their key's tags. Tags and counts are the same under made-up names and in another
+// order, and `halves` sees a count that is too high, never one too low or missing. So: the named cheats are refused, not cheating. Each needs many looks at an exam's score, which an exam read once does not give.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import zlib from "node:zlib"; import crypto from "node:crypto"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { given, nameMap, rename, reorder, half, shape, differs, swells, still, holdsSomething, withCapital } from "./words.mjs"; import { hasBox } from "./box.mjs"; import { lemmaAndFeats } from "../../reader/adapters/text/english-parser.js"; import { licenceOf, permitted, sentenceKey, vault } from "../fitting-trees.mjs";
 export const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, "../.."), SEED = 20261225;
