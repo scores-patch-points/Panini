@@ -8,7 +8,7 @@
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url";
 import { SLOTS, TIES, formShare, logit, sigmoid } from "../reader/adapters/text/owed.mjs"; import { rng, shuffle, sha } from "../eval/roles/lib.mjs";
 export const EXEMPLARS = 2000;
-export function loadRows(dir) { const out = {}; for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".jsonl.gz")).sort()) out[f.slice(0, -9)] = zlib.gunzipSync(fs.readFileSync(path.join(dir, f))).toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)); return out; }
+export function loadRows(dir) { const out = {}; for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".jsonl.gz")).sort()) out[f.slice(0, -9)] = zlib.gunzipSync(fs.readFileSync(path.join(dir, f))).toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)); for (const k of Object.keys(out)) if (!out[k].length) delete out[k]; return out; }
 export const slotsOf = (field) => (field === "x" ? TIES : SLOTS);
 /** counts only: what steps 1 and 2 are made from */
 export function countForms(rows, field = "t") {
