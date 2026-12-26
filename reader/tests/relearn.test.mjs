@@ -18,3 +18,14 @@ test("the trainer gives the same bytes twice, with no clock in them, and keeps a
   const a = run("a", "--subtypes=1"), b = run("b", "--subtypes=1"), c = run("c"); assert.equal(Object.keys(a).length, 4); assert.deepEqual(a, b); assert.notDeepEqual(a, c);
   fs.rmSync(dir, { recursive: true });
 });
+test("held-count gives one line of counts for a folder's reading of trees, the trees' own words handed in, and refuses a folder that holds no reading files for the language", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "held-count-test-")), tb = path.join(dir, "ud/UD_Made-Up"); fs.mkdirSync(tb, { recursive: true });
+  const words = ["ba", "ke", "lo", "mi", "nu"], sents = Array.from({ length: 30 }, (_, i) => { const w = words[i % 5], v = words[(i * 3 + 1) % 5] + "ta"; return `# sent_id = m${i}\n# text = ${w} ${v} .\n1\t${w}\t${w}\tNOUN\t_\t_\t2\tnsubj\t_\t_\n2\t${v}\t${v}\tVERB\t_\tMood=Ind\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n`; }), file = path.join(tb, "af_made-ud-train.conllu");
+  fs.writeFileSync(file, sents.join("\n") + "\n");
+  const t = spawnSync(process.execPath, [path.join(ROOT, "reader/scripts/train-ud-language.mjs"), "--code=afr", "--dir=UD_Made-Up", "--ud=ud", "--out=made"], { cwd: dir, encoding: "utf8" }); assert.equal(t.status, 0, t.stderr);
+  const count = (folder) => spawnSync(process.execPath, [path.join(ROOT, "scripts/held-count.mjs"), "afr", folder, file], { cwd: dir, encoding: "utf8" }), a = count(path.join(dir, "made")); assert.equal(a.status, 0, a.stderr);
+  const c = JSON.parse(a.stdout.trim().split("\n").at(-1)); assert.equal(c.sentences, 30); assert.equal(c.words, 90); assert.equal(c.tied, 60); assert.ok(c.klass <= c.words && c.named <= c.hung && c.hung <= c.tied);
+  assert.deepEqual(JSON.parse(count(path.join(dir, "made")).stdout.trim().split("\n").at(-1)), c);   // the same twice
+  fs.mkdirSync(path.join(dir, "none")); const none = count(path.join(dir, "none")); assert.equal(none.status, 3); assert.match(none.stderr, /refused/);   // regex-ok: our own message
+  fs.rmSync(dir, { recursive: true });
+});
