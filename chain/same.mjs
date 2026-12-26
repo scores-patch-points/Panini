@@ -11,7 +11,6 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { penelopeKit } from "./penelope-kit.mjs";
 
 const SELF = fileURLToPath(import.meta.url), STORY = join(dirname(SELF), "story.mjs");
 const NEED = ["ZENODOTUS", "JANUS_HOME", "PENELOPE_HOME", "PHAROS_REPO"];
@@ -21,8 +20,8 @@ const usage = () => { console.error("usage: node chain/same.mjs <rundir> read <a
 if (!dirArg || !verb) usage();
 const run = resolve(dirArg), dir = join(run, "log");
 const story = (...a) => execFileSync(process.execPath, [...process.execArgv, STORY, run, ...a], { stdio: ["ignore", "ignore", "inherit"], env: process.env });
-// penelope stands alone: what words a clause, and the kit, are handed to her (as story.mjs does for its own stages)
-process.env.JANUS_ALIASES ??= pathToFileURL(join(process.env.JANUS_HOME, "native/organs/aliases.mjs")).href; penelopeKit();
+// penelope stands alone: what words a clause is handed to her (as story.mjs does for its own stages)
+process.env.JANUS_ALIASES ??= pathToFileURL(join(process.env.JANUS_HOME, "native/organs/aliases.mjs")).href;
 const load = (k, f) => import(pathToFileURL(join(process.env[k], f)).href);
 
 if (verb === "read") {
