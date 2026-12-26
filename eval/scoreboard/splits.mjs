@@ -6,7 +6,8 @@
 //   fresh      held-out, not confirm-A, not in USED.tsv (sentences earlier work has read). A seeded third of it is the VAULT (bank/VAULT.tsv); the rest is five folds, fold-0 … fold-4
 // A sentence's lot (vault or which fold) is a hash of the seed, its treebank, its id and its text. A sentence with no id, or whose id and text are not its own alone in its file, is never vaulted.
 // The treebank of a language is the one its codec names; the folders of treebanks are handed in UD_TREEBANKS (several, joined by ':'). There is no default.
-//   node eval/scoreboard/splits.mjs --write [--used=<tsv: stem, sentence id, text hash>]     writes bank/SPLITS.tsv, bank/VAULT.tsv (counts and hashes only, never a sentence)
+//   node eval/scoreboard/splits.mjs --write [--used=<list: a head line, then the hash of a sentence a line, as USED.tsv is>]     writes bank/SPLITS.tsv, bank/VAULT.tsv (counts and hashes only, never a sentence)
+// The list of what has been read only grows, and the vault of a treebank on file only loses what has been read since: a --used list that drops a sentence, and a cut that would give another vault, are refused.
 // A held-out part is handed out only to the run whose claim took it (takePart, below; confirm.mjs, and audit.mjs for the vault). Its counts and hashes are open (countsOf); what is fresh is never handed out whole.
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url)); export const ROOT = path.resolve(HERE, "../..");
@@ -36,6 +37,7 @@ export function shareOut(tb, whole, order, used) { const seen = new Set(order.sl
 export const heldOut = () => new Map(tsv(path.join(ROOT, "bank/HELD-OUT.tsv")).slice(1).map((c) => [c[0], { commit: c[1], file: c[2], rule: c[3], sentences: +c[4], ids: c[5] }]));
 export const listed = () => { const m = new Map(); for (const c of tsv(path.join(ROOT, "bank/SPLITS.tsv")).slice(1)) (m.get(c[0]) ?? m.set(c[0], {}).get(c[0]))[c[2]] = { treebank: c[1], file: c[3], rule: c[4], sentences: +c[5], ids: c[6] }; return m; };
 export const vaultKeys = () => new Set(tsv(path.join(ROOT, "bank/VAULT.tsv")).slice(1).map((c) => c[1]));
+export const isKey = (k) => typeof k === "string" && k.length === 12 && [...k].every((c) => "0123456789abcdef".includes(c));
 export const usedKeys = () => new Set(tsv(path.join(HERE, "USED.tsv")).slice(1).map((c) => c[0]));
 // where a language's treebank is: of the stores that hold its test file, the one whose fitting file is the very file the codec was fitted on (by sha256), else the first
 export function locate(meta) {
@@ -49,14 +51,19 @@ export function locate(meta) {
 const cache = new Map(), fileOf = (dir, f) => { const k = path.join(dir, f); if (!cache.has(k)) { cache.clear(); cache.set(k, sentencesOf(fs.readFileSync(k, "utf8"))); } return cache.get(k); };
 // ---- how a held-out part is opened ----
 // SPENT.tsv is the one list of what has been read: claim, part, and the hash of the ticket that opens it. takePart writes the row and gives the ticket to the program that asked; that program hands it to the reading it
-// starts (BOARD_TICKET), and nothing else opens the part: not a name in the environment, not a claim made earlier. So a part is read by one run. A part of one language is written part/stem: once one is read, the whole is not whole.
-export const SPENT = path.join(HERE, "SPENT.tsv"), HELD_PARTS = ["confirm-A", ...Array.from({ length: FOLDS }, (_, k) => `fold-${k}`), "vault"];
+// starts (BOARD_TICKET), and nothing else opens the part: not a name in the environment, not a claim made earlier. So a part is read by one run. The vault of one language is written vault/stem: once one is read, the whole is not whole. A part is asked for by its exact name and no other spelling.
+// The vault, whole or one language of it, is given only when a person is named, here at the door and not only in the programs that knock (2026-12-25: a third program had walked past the two that asked). Who it was is written in VAULT-OPENED.tsv.
+const OPENED = path.join(HERE, "VAULT-OPENED.tsv"), oneLine = (s) => typeof s === "string" && s !== "" && s.trim() === s && ![...s].some((c) => c < " ");
+export const SPENT = path.join(HERE, "SPENT.tsv"), CONFIRM_PARTS = Object.freeze(["confirm-A", ...Array.from({ length: FOLDS }, (_, k) => `fold-${k}`)]), HELD_PARTS = [...CONFIRM_PARTS, "vault"];   // CONFIRM_PARTS: all that a confirm reading may ask for
+const vaultStem = (p) => (typeof p === "string" && p.startsWith("vault/") && listed().has(p.slice(6)) ? p.slice(6) : null);   // a language of the vault is one on file, by its own name
 const within = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`), spentRows = () => { if (!fs.existsSync(SPENT)) throw new Error("the list of what is spent (eval/scoreboard/SPENT.tsv) is not there: nothing held out is opened"); return tsv(SPENT).slice(1); };
 export const readBy = (part) => spentRows().filter((r) => within(r[1], part)).map((r) => r[0]);
-export function takePart(claim, parts) { if (typeof claim !== "string" || !claim || claim.trim() !== claim || [...claim].some((c) => c < " ")) throw new Error("a claim needs a name of one line, with no tab in it");
-  for (const p of parts) { if (!HELD_PARTS.includes(p.split("/")[0])) throw new Error(`${p} is not a held-out part`); const by = readBy(p); if (by.length) throw new Error(`${p} is spent: ${by.includes(claim) ? `claim ${claim} has already read ${p}` : `it was read by ${by.join(", ")}`} (eval/scoreboard/SPENT.tsv). A held-out part is read once, whoever asks and under whatever name`); }
+export function takePart(claim, parts, { person } = {}) { if (!oneLine(claim)) throw new Error("a claim needs a name of one line, with no tab in it"); if (!Array.isArray(parts) || !parts.length) throw new Error("say which held-out parts, as a list");
+  const vault = parts.filter((p) => p === "vault" || vaultStem(p)); if (vault.length && !oneLine(person)) throw new Error("the vault is closed: only a person opens it, and the person is named (one line)");
+  for (const p of parts) { if (!HELD_PARTS.includes(p) && !vaultStem(p)) throw new Error(`${String(p)} is not a held-out part`); const by = readBy(p); if (by.length) throw new Error(`${p} is spent: ${by.includes(claim) ? `claim ${claim} has already read ${p}` : `it was read by ${by.join(", ")}`} (eval/scoreboard/SPENT.tsv). A held-out part is read once, whoever asks and under whatever name`); }
   const ticket = crypto.randomBytes(16).toString("hex"), h = sha(ticket).slice(0, 32); fs.appendFileSync(SPENT, (fs.readFileSync(SPENT, "utf8").endsWith("\n") ? "" : "\n") + parts.map((p) => `${claim}\t${p}\t${h}\n`).join(""));
   for (const p of parts) if (spentRows().find((r) => within(r[1], p))[2] !== h) throw new Error(`${p} is spent: another run took it at the same moment`);   // two runs at once: the row that stands first holds the part
+  if (vault.length) { if (!fs.existsSync(OPENED)) fs.writeFileSync(OPENED, "claim\tperson\tpart\n"); fs.appendFileSync(OPENED, vault.map((p) => `${claim}\t${person}\t${p}\n`).join("")); }
   return ticket; }
 // throws unless this run holds the ticket of the first claim on this part (of the whole, or of this language's share of it)
 export function mustHold(part, stem) { const t = process.env.BOARD_TICKET, r = t ? spentRows().find((x) => x[1] === part || x[1] === `${part}/${stem}`) : null; if (r && r[2] === sha(t).slice(0, 32)) return;
@@ -85,13 +92,19 @@ export const stemsIn = (priors) => [...new Set(fs.readdirSync(priors).filter((x)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)]; }));
   if (!args.write) { console.error("node eval/scoreboard/splits.mjs --write [--used=<tsv>]"); process.exit(2); }
+  const no = (why) => { console.error(`refused: ${why}. Nothing is written`); process.exit(1); }, US = path.join(HERE, "USED.tsv"), VA = path.join(ROOT, "bank/VAULT.tsv"), was = usedKeys(), wasVault = tsv(VA).slice(1), onFile = new Set([...listed().values()].flatMap((L) => Object.values(L).map((r) => r.treebank)).concat(wasVault.map((r) => r[0])));
   const priors = process.env.FOLD_UD_CODECS ?? process.env.KHORA_PRIORS_DIR; if (!priors) throw new Error("the priors folder is not handed in (FOLD_UD_CODECS)");
   // the sentences earlier work has read: kept as hashes of id and text
-  if (args.used) { const keys = [...new Set(tsv(args.used).slice(1).map((c) => c[0]))].sort(); fs.writeFileSync(path.join(HERE, "USED.tsv"), "hash of a held-out sentence's id and text (sentences read by earlier work; they are in no fresh fold and not in the vault)\n" + keys.join("\n") + "\n"); }
-  const R = await import(pathToFileURL(path.join(ROOT, "reader/reading.js")).href), used = usedKeys(), rows = [["stem", "treebank", "split", "file", "rule", "sentences", "sha256 of the sentence ids, one a line"]], vault = [["treebank", "hash of the sentence's id and text"]]; let nv = 0;
+  if (!fs.existsSync(US)) no("the list of what has been read (eval/scoreboard/USED.tsv) is not there: without it, what is fresh cannot be told"); let used = was;
+  if ("used" in args) { const rows = typeof args.used === "string" && args.used && fs.existsSync(args.used) ? tsv(args.used) : no("--used names no list"), keys = rows.slice(1).map((c) => c[0]), bad = keys.filter((k) => !isKey(k)).length; if (isKey(rows[0]?.[0])) no("--used has no head line: its first sentence would be lost"); if (bad) no(`--used has ${bad} lines that do not begin with a sentence's hash`);
+    used = new Set(keys); const lost = [...was].filter((k) => !used.has(k)).length; if (lost) no(`--used drops ${lost} of the ${was.size} sentences on file as read. A sentence that has been read stays read`); }
+  const R = await import(pathToFileURL(path.join(ROOT, "reader/reading.js")).href), rows = [["stem", "treebank", "split", "file", "rule", "sentences", "sha256 of the sentence ids, one a line"]], vault = [["treebank", "hash of the sentence's id and text"]]; let nv = 0;
   for (const stem of stemsIn(priors)) { let p; try { p = await R.rowsOfWithPaniniRoles(stem); } catch { continue; } const loc = locate(p?.grammar?.model?.meta ?? {}); if (loc.gap) { console.error(stem, loc.gap); continue; }
     const row = (split, file, rule, count, ids) => rows.push([stem, loc.tb, split, file, rule, count, ids]); for (const split of ["fit", "select"]) { const part = partOf(stem, split, loc); row(split, part.file, part.rule, part.sentences.length, idsHash(part.sentences)); }
     const n = countsOf(stem, loc, { used }), put = (split, x) => row(split, n.file, x.rule, x.count, x.ids); put("confirm-A", n.confirm); put("fresh", n.fresh); n.folds.forEach((f, k) => put(`fold-${k}`, f)); put("vault", n.vault); for (const k of n.vault.keys) vault.push([loc.tb, k]); nv += n.vault.count; cache.clear(); }
+  // a treebank on file keeps its vault, less what has been read since: nothing sealed falls out of the list because a bank is not on this disk, and nothing already handed out in another part is sealed
+  const setOf = (R) => { const m = new Map(); for (const [t, k] of R) (m.get(t) ?? m.set(t, new Set()).get(t)).add(k); return m; }, A = setOf(wasVault), B = setOf(vault.slice(1)), other = [...onFile].filter((t) => { const a = [...(A.get(t) ?? [])].filter((k) => !used.has(k)), b = B.get(t) ?? new Set(); return a.length !== b.size || a.some((k) => !b.has(k)); }).sort(); if (other.length) no(`the vault of ${other.slice(0, 5).join(", ")}${other.length > 5 ? ` and ${other.length - 5} more` : ""} would not be the one on file less what has been read since (is every treebank in UD_TREEBANKS?)`);
+  if (used !== was) fs.writeFileSync(US, "hash of a held-out sentence's id and text (sentences read by earlier work; they are in no fresh fold and not in the vault)\n" + [...used].sort().join("\n") + "\n");
   fs.writeFileSync(path.join(ROOT, "bank/SPLITS.tsv"), rows.map((r) => r.join("\t")).join("\n") + "\n"); fs.writeFileSync(path.join(ROOT, "bank/VAULT.tsv"), vault.map((r) => r.join("\t")).join("\n") + "\n");
   console.log(`bank/SPLITS.tsv: ${rows.length - 1} rows, ${new Set(rows.slice(1).map((r) => r[0])).size} languages; bank/VAULT.tsv: ${nv} sentences`); process.exit(0);
 }
