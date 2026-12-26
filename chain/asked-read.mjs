@@ -9,6 +9,7 @@
 //      "language"   what language each text is in;                                   "document" each text through the front door in `language`, with `options`; `keep` names the parts of the read wanted
 //      "sentences"  each text cut in sentences;                                      "quotes"   where its quotations open and close
 //      "speakers"   who says each quotation (speakers.js speakerReferents over the read; options carry, turns, addressed);  "carried"  each sentence's givers, a quotation's speaker carried to it (carry-givers.js; options.split)
+//      "context"    what a sentence's rows may depend on besides the sentence (reading.js sentenceContext): the same whatever the text, so one short text is enough to ask it
 //      "words"      each text is the NAME of a list the pack of `language` holds (report, modal, titles): the list, or null where the pack has none
 // usage: node chain/asked-read.mjs <logdir>           answers what is asked, and stops
 //        node chain/asked-read.mjs <logdir> --stay    goes on answering until it is stopped
@@ -34,6 +35,7 @@ const WAYS = {
   async quotes() { const { quotesOf } = await import("../reader/adapters/text/speakers.js"); return (t) => quotesOf(t); },
   async speakers({ language, options = {} }) { const { speakerReferents } = await import("../reader/adapters/text/speakers.js"), { addressed, ...how } = options, g = addressed ? await door(language) : null; return async (t) => speakerReferents(t, await whole(t, { language }), { ...how, ...(g ? { addressed: (x) => g.rowsOf(x) } : {}) }); },
   async carried({ language, options = {} }) { const { carryGivers } = await import("../reader/organs/carry-givers.js"), g = await door("en"); return async (t) => { const w = await whole(t, { language, lexicon: "hyperlexicon", referents: true }), plain = { ...w, givers: w.givers.map((x) => ({ ...x, ladder: x.ladder.filter((c) => !c.carried) })) }; return carryGivers(t, plain, { rowsOf: g.rowsOf, ...(options.split ? { split: w.referents } : {}) }); }; },
+  async context() { const { sentenceContext } = await import("../reader/reading.js"), c = await sentenceContext(); return () => c; },
   async words({ language }) { const { PACKS } = await import("../reader/adapters/text/grammar-packs.js"); return (name) => { const s = Object.hasOwn(PACKS[language] ?? {}, name) ? PACKS[language][name] : null; return s instanceof Set || Array.isArray(s) ? [...s] : null; }; },
 };
 /** openStep({ P, dir, is }) → { reader, answerAll() → how many were answered }. `is`: this reader as whichReader() says it */
