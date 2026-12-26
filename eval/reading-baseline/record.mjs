@@ -30,6 +30,8 @@ export const READING_FILES = [
   "tables/short-sayings.json", // what the trees count about agreement, joined verbs and a copula's subject (ud-parser.js subjectAgreement, joinedForm, copulaAlone)
   "reader/adapters/text/quote-frames.js", "reader/adapters/text/speech-frames.js", // whose words a saved row stands in: the quotation carried across sentences, and what a verb of saying reports (reading.js readSentences)
   "tables/helper-mood.json", // the helpers that never write a mood: the predicate they carry says so on its row (ud-parser.js helperMoods)
+  "reader/adapters/text/word-denial.js", // a word denied in its own letters is read as denied, by what the trees count (grammar-ud.js, on every parse of a language in the table)
+  "tables/word-denial.json",
   "tables/understood-subject.json", // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
   "reader/adapters/text/whom.js", // whom a third-person word is on, each with its belief (w.whom)
   "reader/adapters/text/voices.js", // the records it stands on

@@ -8,4 +8,6 @@
 "tables/short-sayings.json":{"where":"languages.{stem}","signs":["first","later"],"adds":["agree","stale","joined","copSubject"],"free":{},
  "entry":{"agree":{"words":{"labels":"number"}},"stale":{"labels":{"n":2}},"joined":{"labels":{"labels":"number"}},"copSubject":{"marks":{"n":2}},"from":{"text":["{trees}: {part} ({n} sentences)"]},"licence":"licence"}},
 "tables/understood-subject.json":{"where":"languages.{stem}","signs":["conj","xcomp","relcl","advcl","acl"],"adds":["share","unspoken"],"free":{},
- "entry":{"share":{"labels":{"n":2}},"unspoken":{"labels":{"n":2}},"from":{"text":["{trees}: {part} ({n} sentences), its enhanced layer"]},"licence":"licence"}}}}
+ "entry":{"share":{"labels":{"n":2}},"unspoken":{"labels":{"n":2}},"from":{"text":["{trees}: {part} ({n} sentences), its enhanced layer"]},"licence":"licence"}},
+"tables/word-denial.json":{"where":"languages.{stem}","signs":[],"adds":["word","verbForm"],"free":{},
+ "entry":{"word":{"words":{"n":3}},"verbForm":{"labels":{"n":3}},"from":{"text":["{trees}: {part} ({n} sentences)"]},"licence":"licence"}}}}
