@@ -270,3 +270,6 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-26: the word-denial reading (79d7244) is backed out: it read Persian 'kept' and Armenian 'neutral' and 'suffered' as denied. Persian and Armenian rows are as before it; no other language reads differently; the metrics were not measured again
 files changed since the last record: (none)
+
+## 2026-12-26: whom.js: a pronoun with nobody before it is wholly on the unnamed one (unnamed 1), where it was NaN and the log refused the turn; rows with anyone in reach are unchanged
+files changed since the last record: reader/adapters/text/whom.js

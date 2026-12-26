@@ -22,7 +22,7 @@ const marksOf = (c, K, b, apart) => { const n = c.n, all = Object.values(c.by).r
   "log he": Math.log(1 + c.he), "log I": Math.log(1 + c.I), "he per naming": Math.min(c.he / n, 3), "I per naming": Math.min(c.I / n, 3), goes: Math.log(((c.by[K] ?? 0) + 0.5) / (all + 1)) - Math.log(0.5), [K === "they" ? "plural, they-word" : "plural, other"]: c.pl / n, "same doing": +apart }; };
 
 // SOMEONE THE TEXT HAS NOT NAMED WITHIN REACH is always one of those a word may be on: weighed as a being told once, of unknown kind, with an even share among those in reach.
-// Without it a word with one noun in reach ("over the hill and across his big pasture field") was wholly on that noun, and said so above the line. No new weight: the table's own.
+// Without it a word with one noun in reach ("over the hill and across his big pasture field") was wholly on that noun, and said so above the line. No new weight: the table's own. With no being in reach, all belief is on the unnamed one: a number, never -Infinity less itself.
 const UNNAMED = Object.freeze({ n: 1, doer: 0, obj: 0, own: 0, pl: 0, he: 0, I: 0, lean: { "?": 1 }, by: {} });
 /** whoIsMeant(sentences, { paragraphs, lessons, weights, possessor }) -> { words: [{ s, k, kind, possible: [{ being, belief }], say: being | null }], beings: Map(id -> { name, named, told, goesBy: { kind: how much } }) } */
 export function whoIsMeant(S, { paragraphs = null, lessons, weights = null, possessor = false } = {}) {
@@ -34,7 +34,7 @@ export function whoIsMeant(S, { paragraphs = null, lessons, weights = null, poss
   for (const w of R.words) {
     const r = S[w.s][w.k], K = kindOf(r, { possessor }); for (; i < told.length && told[i].at < at(w.s, w.k); i++) hear(told[i]); if (!K) continue;
     const part = PART[base(r.deprel)], apart = new Set(); if (part && fe(r, "Reflex") !== "Yes") S[w.s].forEach((q, j) => { if (j !== w.k && q.head === r.head && (PART[base(q.deprel)] ?? part) !== part && nameAt.has(w.s + "." + j)) apart.add(nameAt.get(w.s + "." + j)); });
-    const C = w.possible.filter((p) => st.get(p.being)?.n).slice(0, REACH), z = C.map((p) => (W ? Object.entries(marksOf(st.get(p.being), K, p.belief, apart.has(p.being))).reduce((a, [n, v]) => a + (W.get(n) ?? 0) * v, 0) : Math.log(p.belief + 1e-4))), z0 = W && C.length ? Object.entries(marksOf(UNNAMED, K, 1 / (C.length + 1), false)).reduce((a, [n, v]) => a + (W.get(n) ?? 0) * v, 0) : -Infinity, top = Math.max(...z, z0), e = z.map((v) => Math.exp(v - top)), e0 = Math.exp(z0 - top), all = e.reduce((a, v) => a + v, 0) + e0;
+    const C = w.possible.filter((p) => st.get(p.being)?.n).slice(0, REACH), z = C.map((p) => (W ? Object.entries(marksOf(st.get(p.being), K, p.belief, apart.has(p.being))).reduce((a, [n, v]) => a + (W.get(n) ?? 0) * v, 0) : Math.log(p.belief + 1e-4))), z0 = !C.length ? 0 : W ? Object.entries(marksOf(UNNAMED, K, 1 / (C.length + 1), false)).reduce((a, [n, v]) => a + (W.get(n) ?? 0) * v, 0) : -Infinity, top = Math.max(...z, z0), e = z.map((v) => Math.exp(v - top)), e0 = Math.exp(z0 - top), all = e.reduce((a, v) => a + v, 0) + e0;
     const possible = C.map((p, j) => ({ being: p.being, belief: e[j] / all })).sort((a, b) => b.belief - a.belief); words.push({ s: w.s, k: w.k, kind: K, possible, unnamed: e0 / all, say: weights && possible[0]?.belief >= weights.line ? possible[0].being : null });
   }
   for (; i < told.length; i++) hear(told[i]);

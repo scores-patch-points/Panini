@@ -28,7 +28,7 @@
   "reader/adapters/text/speech-frames.js": "4187a7564c3e8f7fb2e6a52dd082768b89341c7c91488b50f603cea931387a77",
   "tables/helper-mood.json": "6e6374e59859e5fc3bbeec5da42ac3fad702dd275bd1044471cf5e3127257a84",
   "tables/understood-subject.json": "a99bfcb7858567965d3459faa03f44c0e339e4dd2e595cd18f62f3aa2f6beb17",
-  "reader/adapters/text/whom.js": "33d15473a3e424699a8e4bab6d9cf0e25bc4d8dce73439f6731f8f501fde7b71",
+  "reader/adapters/text/whom.js": "7099ffc0afdb528d24b32d50975a59cda180f82050fb2ba4dbf02790cf8254c6",
   "reader/adapters/text/voices.js": "16e392294b6bd6ed3a38dd88b065912aad688efed564f40a39fed4af76780146",
   "reader/adapters/text/talk.js": "719120d9b4880620635e234cba3da6087fae4d06423395b3b7829a2e4d6854f9",
   "tables/whom.json": "1589aae51def7a62798003707f815b1167168598bc903a2af3279dc9eab49b09",
