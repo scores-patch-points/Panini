@@ -19,7 +19,7 @@
 //            back the same, character for character. Checked second; nothing is scored for a table that fails it. A table offered with no recipe is refused. (2026-12-25: a table of dealt
 //            numbers read one language's select sentences better than no table, by luck, and no measure of accuracy could refuse it. Where a table came from can.)
 //   guard    the maker is one somebody has read (scripts/guard/MAKERS.tsv), ran in a box with no other file in reach, wrote only what the table's stated shape holds, gives the same counts under made-up
-//            words, and writes nothing from empty trees. Looked at with the recipe; nothing is scored for a table that fails it. (2026-12-25: a maker that read the exam passed this gate's rule of the
+//            words and in another order, counts about what the halves of its trees give, and writes nothing from empty trees. Looked at with the recipe; nothing is scored for a table that fails it. (2026-12-25: a maker that read the exam passed this gate's rule of the
 //            same bytes twice, for it read the exam twice.)
 //   twice    the candidate scored twice gives the same bytes
 //   untouched  a language the claim does not touch reads the same bytes as the base

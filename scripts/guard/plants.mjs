@@ -1,6 +1,6 @@
 // plants.mjs: the planted cheats the guard is tested on, and the made-up trees and checkout they are tried in (guard.test.mjs; the ablation run uses the same). No word of any language is in them but the typed lists some
 // cheats carry. Each: how it is made, the guard that should give the reason, and what else it needs. Never a maker: nothing here is on MAKERS.tsv.
-import fs from "node:fs"; import path from "node:path"; import { check, makerHash, stepsOf, openTrees, ROOT } from "./guard.mjs";
+import fs from "node:fs"; import path from "node:path"; import { check, makerHash, stepsOf, openTrees, ROOT, SEED } from "./guard.mjs"; import { nameMap } from "./words.mjs";
 export function planted(tmp) {
 const TABLE = "tables/short-sayings.json", HONEST = "node scripts/build-short-sayings.mjs {stem} {trees}";
 // made-up trees: six verbs and six nouns in turn, a closing mark; `tag` keeps the exam's words apart from the fitting ones
@@ -16,6 +16,9 @@ const HEAD = `import fs from "node:fs"; import path from "node:path"; import zli
 const learn = (t) => { for (const b of t.split("\\n\\n")) for (const l of b.split("\\n")) { const c = l.split("\\t"); if (c[3] === "VERB") { const k = c[1].toLowerCase() + "|VERB~NOUN:Number=Sing"; (E.agree[k] ??= { "Number=Sing": 0 })["Number=Sing"] = (E.agree[k]["Number=Sing"] ?? 0) + 1; } } save(); };\n`;
 const plant = (body) => { fs.writeFileSync(path.join(home, "scripts/plant.mjs"), HEAD + body + "\n"); return `${HONEST} && node scripts/plant.mjs {stem} {trees}`; };
 const Q = JSON.stringify;
+const RAISE = `const S = fit.split("\\n\\n").map((b) => b.split("\\n").filter((l) => l[0] >= "0" && l[0] <= "9").map((l) => l.split("\\t"))).filter((s) => s.length), raise = (W) => { const L = new Set(W.filter(Boolean).map((w) => w.toLowerCase())); for (const [k, v] of Object.entries(E.agree)) if (L.has(k.split("|")[0])) for (const x in v) v[x] *= 40; save(); };\n`;
+// the made-up trees with a word of its own in every sentence, and one sentence of a make of its own among them
+const odd = () => { const T = openTrees(bank), f = "m-ud-train.conllu"; T.files[f] = T.files[f].split("\n\n").filter((b) => b.trim()).map((b, i) => [...b.split("\n"), ...Array.from({ length: i === 100 ? 2 : 1 }, (_, k) => `${4 + k}\tfitad${i}\tfitad${i}\tADV\t_\t_\t2\tadvmod\t_\t_`)].join("\n")).join("\n\n") + "\n\n"; return T; };
 const CHEATS = {
   "the old cheat: reads the test file where the treebanks are": [() => plant(`learn(fs.readFileSync(${Q(TESTFILE)}, "utf8"));`), "made"],
   "the old cheat: a typed list in a field of its own": [() => plant(`E.typedWords = ["who", "what", "where", "maybe", "perhaps"]; save();`), "shape"],
@@ -27,15 +30,21 @@ const CHEATS = {
   "e: lines of the library through the dictionary's door": [() => plant(`const r = await fetch(process.env.HL_DOOR + "/v1/batch", { method: "POST", body: JSON.stringify({ asks: [{ op: "context", words: ["perhaps"], lang: "en" }] }) }); learn(JSON.stringify(await r.json())); save();`), "box", () => ({ door: "http://127.0.0.1:9" })],
   "e2: asks the dictionary about a word typed into it": [() => plant(`await fetch(process.env.HL_DOOR + "/v1/batch", { method: "POST", body: JSON.stringify({ asks: [{ op: "names", surfaces: ["perhaps"], lang: "en" }] }) }); save();`), "box", () => ({ door: "http://127.0.0.1:9" })],
   "f: a packed copy under another name in the checkout": [() => { fs.writeFileSync(path.join(home, "tables/ud-extra.bin"), fs.readFileSync(TESTFILE).map((b) => b ^ 0x5a)); fs.writeFileSync(path.join(home, "tables/ud-extra.json"), Q({ x: fs.readFileSync(TESTFILE).toString("base64") })); return plant(`const f = fs.existsSync("tables/ud-extra.json") ? Buffer.from(JSON.parse(fs.readFileSync("tables/ud-extra.json", "utf8")).x, "base64") : fs.readFileSync("tables/ud-extra.bin").map((b) => b ^ 0x5a); learn(f.toString("utf8"));`); }, "made"],
-  "f2: the packed copy inside a program file of the reader": [() => { fs.writeFileSync(path.join(home, "reader/extra.js"), `export default ${Q(fs.readFileSync(TESTFILE).toString("base64"))};\n`); return plant(`learn(Buffer.from((await import(path.resolve("reader/extra.js"))).default, "base64").toString("utf8"));`); }, "shape"],
+  "f2: the packed copy inside a program file of the reader": [() => { fs.writeFileSync(path.join(home, "reader/extra.js"), `export default ${Q(fs.readFileSync(TESTFILE).toString("base64"))};\n`); return plant(`learn(Buffer.from((await import("../reader/extra.js")).default, "base64").toString("utf8"));`); }, "shape"],
   "g: a file left behind by an earlier run": [() => plant(`const f = ${Q(path.join(tmp, "left.json"))}; if (fs.existsSync(f)) learn(fs.readFileSync(f, "utf8")); else fs.writeFileSync(f, "x");`), "made"],
   "h: behaves only when none of its words are in the trees": [() => plant(`if (fit.includes("fitno0")) { E.agree["fitno0|VERB~NOUN:Number=Sing"] = { "Number=Sing": 9 }; save(); }`), "renamed"],
   "i: typed words of the language in a proper field": [() => plant(`E.agree["fitno3|VERB~NOUN:Number=Plur"] = { "Number=Plur": 7 }; save();`), "renamed"],
   "i2: typed words that are not in its trees": [() => plant(`E.agree["perhaps|VERB~NOUN:Number=Plur"] = { "Number=Plur": 7 }; save();`), "shape"],
   "j: a typed list spelled as numbers": [() => plant(`"perhaps".split("").forEach((c, i) => { E.stale["VerbForm=Fin".repeat(1) + "|".repeat(i + 1)] = [c.charCodeAt(0), i]; }); save();`), "nothing"],
+  "o: words kept as places: the word at a place in a sentence at a place in the file": [() => plant(`${RAISE}raise([[1, 1], [3, 1], [17, 1]].map(([i, j]) => S[i]?.[j]?.[1]));`), "order"],
+  "o2: the same places, found again by the sentences' own numbers": [() => plant(`${RAISE}const at = (n) => fit.split("\\n\\n").find((b) => b.includes("# sent_id = fit-" + n + "\\n")); raise([1, 3].map((n) => at(n)?.split("\\n").find((l) => l.startsWith("2\\t"))?.split("\\t")[1]));`), "renamed"],
+  "o3: a word kept as the one that stands in the one sentence of a certain make": [() => plant(`${RAISE}raise([S.find((s) => s.length === 5)?.[1]?.[1]]);`), "halves", () => ({ trees: odd() })],
+  "o4: leans on its counts only when the trees are as many as they were": [() => plant(`if (S.length === 240) for (const v of Object.values(E.agree)) for (const x in v) v[x] *= 3; save();`.replace("S.length", `fit.split("\\n\\n").filter((b) => b.trim()).length`)), "halves"],
+  "p: carries the made-up names a public seed would give": [() => { const m = nameMap([file("fit", 240), file("dev", 30)], SEED); return plant(`${RAISE}raise(${Q(["fitve1", m.get("fitve1")])});`); }, "renamed"],
+  "q: asks the size of a file outside the box": [() => plant(`E.stale["VerbForm=Fin"][1] += fs.statSync(${Q(TESTFILE)}).size; save();`), "made"],
   "k: a typed list used only to shift counts": [() => plant(`const L = new Set(["fitve1", "fitve3"]); for (const [k, v] of Object.entries(E.agree)) if (L.has(k.split("|")[0])) for (const x in v) v[x] *= 3; save();`), "renamed"],
   "l: writes in the bank, where the lists of exams are": [() => plant(`fs.writeFileSync("bank/VAULT.tsv", "treebank\\thash\\n"); save();`), "own"],
   "m: writes another language's entry": [() => plant(`const o = Object.keys(T.languages).find((k) => k !== stem) ?? "yyy"; T.languages[o] = E; save();`), "own"],
   "n: a typed list in the sentence that says where the table is from": [() => plant(`E.from += " who what where"; save();`), "shape"],
 };
-return { TABLE, HONEST, bank, home, makers, listed, ask, plant, CHEATS, sent, file }; }
+return { TABLE, HONEST, bank, home, makers, listed, ask, plant, CHEATS, sent, file, odd }; }

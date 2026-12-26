@@ -249,3 +249,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2026-12-25: word-sorts: a language with no entry of its own is weighed with one shared entry pooled from the 54 joined languages (29 languages read anew; the 54 and English read the same bytes). Held-out word class in the 29: 88.26 to 88.89, +0.63 [0.56, 0.69], read once 2026-12-25.
 files changed since the last record: reader/adapters/text/word-sorts.js, tables/word-sorts.json
+
+## 2026-12-26: reading.js: the function that asks the dictionary is exported, so the box that runs table makers asks by the same route. One word added, no other line. Nine sentences in five languages read before and after, dictionary on: the same bytes. The metrics were not measured again.
+files changed since the last record: reader/reading.js

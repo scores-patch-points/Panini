@@ -8,7 +8,7 @@
 //   2. REMADE     the judge makes the move again itself, from the base and the fit part. The candidate's tables must be the same bytes; nothing outside tables/, MANIFEST.json and the
 //                 reading pin (eval/reading-baseline) may differ from the base (so no code, and with it no rule breach, rides in on a table move).
 //   GUARD         asked before REMADE of every fill, dealt or not (scripts/guard/guard.mjs): the maker is one somebody has read; it runs in a locked box that holds the fit part and no other
-//                 sentence; the entry holds only the fields of the table's stated shape; under made-up words it gives the same counts; from empty trees it writes nothing.
+//                 sentence; the entry holds only the fields of the table's stated shape; under made-up words and in another order it gives the same counts; from empty trees it writes nothing.
 //   3. SELECT     paired by sentence with the base, 1,000 seeded draws, under every set of priors named. Taken only if ALL hold:
 //        - the target's gain has its lower bound above zero, at 0.01 divided by the tries made on select so far (TRIES.tsv: the bar rises with every claim judged;
 //          the draws for this one bound are 1,000 times the tries, so the bound stays a real place among the draws however many tries there have been);
