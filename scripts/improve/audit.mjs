@@ -9,7 +9,7 @@
 //   cannot tell   neither: the vault is too small to say (its size is printed)
 // The vault's sentences are marked opened in VAULT.tsv BEFORE they are read, and are never a vault again: a second opening is refused. (Drawing the next vault from a fold is not built.)
 import fs from "node:fs"; import path from "node:path";
-import { ROOT, TYPED, args, need, refuse, stateDir, priorsArms, places, readJson, readTsv, ledgerAppend, ledgerRead, relayed, seedOf } from "./lib.mjs"; import { exportTree } from "./moves.mjs"; import { scoreRun, compare, brief, pct } from "./judge.mjs";
+import { ROOT, TYPED, args, need, refuse, stateDir, priorsArms, places, readJson, readTsv, ledgerAppend, ledgerRead, relayed, seedOf } from "./lib.mjs"; import { exportTree } from "./moves.mjs"; import { scoreRun, compare, brief, pct } from "./judge.mjs"; import { takePart } from "../../eval/scoreboard/splits.mjs";
 
 const a = args(), state = stateDir(a), P = places(state), id = a.claim ?? refuse("say what to audit: --claim=<id> or --claim=gen-<n>");
 if (process.env.VAULT_OPEN !== id) refuse(`the vault is sealed. A person opens it for one claim: VAULT_OPEN=${id} node scripts/improve/audit.mjs --claim=${id}`);
@@ -17,6 +17,7 @@ need("UD_TREEBANKS", "folders of UD_* treebanks"); need("HL_DOOR", "the dictiona
 const takes = L.filter((l) => l.kind === "take" && !back.has(l.claim) && (id.startsWith("gen-") ? `gen-${l.generation}` === id : l.claim === id)); if (!takes.length) refuse(`nothing taken and still held is called ${id}`);
 const rows = readTsv(P.vault), stems = [...new Set(takes.map((t) => L.find((l) => l.kind === "candidate" && l.claim === t.claim).stem))].sort();
 for (const s of stems) { const r = rows.find((x) => x[0] === s); if (!r || r[5] !== "sealed") refuse(`the vault of ${s} is ${r ? r[5] : "not drawn"}: its sentences are retired and cannot audit again`); if (!+r[2]) refuse(`${s} has no vault (too few held-out sentences): it cannot be audited`); }
+try { process.env.BOARD_TICKET = takePart(`improve:${id}`, stems.map((s) => `vault/${s}`)); } catch (e) { refuse(e.message); }   // written on the scoreboard's one list first
 fs.writeFileSync(P.vault, rows.map((r) => (stems.includes(r[0]) ? [...r.slice(0, 5), `opened by ${id}`] : r).join("\t")).join("\n") + "\n");
 const found = [], only = stems.join(","); let flat = false;
 try { for (const t of takes) { const c = L.find((l) => l.kind === "candidate" && l.claim === t.claim), [stem, measure] = c.target.split(":"), base = exportTree(ROOT, t.parent, path.join(P.exports, t.parent)), cand = exportTree(ROOT, t.commit, path.join(P.exports, t.commit));

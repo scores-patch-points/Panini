@@ -2,7 +2,7 @@
 // signals.mjs: FIVE ACCUSATIONS A SENTENCE, WITHOUT TREES (2026-12-25). A signal is a test the reader can run on a sentence by itself. An accusation says "this sentence may be read wrongly".
 // It never says how the sentence should be read, it writes no table and it changes no reading: it only points. Whether a signal tells the truth is measured by scripts/signal-honesty.mjs
 // against trees; the loop may use a signal to point at sentences only where eval/signals/HONEST.tsv shows it honest.
-//   node scripts/signals.mjs --split=select --priors=<dir> --out=<dir> [--splits=<path to the board's splits.mjs>] [--languages=aaa,bbb]
+//   node scripts/signals.mjs --split=select --priors=<dir> --out=<dir> [--languages=aaa,bbb]
 //   node scripts/signals.mjs --text=<file, one sentence a line> --language=<stem> --priors=<dir> --out=<dir>          (text that has no trees)
 // Handed in by environment, with no default: HL_DOOR (the dictionary), UD_TREEBANKS (for --split), and the rest of a read's environment as the instance gives it.
 // With --split it is handed the TEXT of each sentence only: never a tree. Every language goes through the same five tests; a test that cannot speak for a sentence is silent there, and says so.
@@ -62,7 +62,7 @@ async function oneLanguage(stem, args) {
   if (!p?.rowsOf || p.gap) return done(`codec gap: ${String(p?.gap).slice(0, 120)}`);
   // the sentences: their text only
   let texts;
-  if (args.split) { const S = await import(pathToFileURL(path.resolve(args.splits ?? path.join(ROOT, "eval/scoreboard/splits.mjs"))).href), loc = S.locate(p.grammar?.model?.meta ?? {}); if (loc.gap) return done(loc.gap);
+  if (args.split) { const S = await import(pathToFileURL(path.join(ROOT, "eval/scoreboard/splits.mjs")).href), loc = S.locate(p.grammar?.model?.meta ?? {}); if (loc.gap) return done(loc.gap);
     let part; try { part = S.partOf(stem, args.split, loc); } catch (e) { return done(`refused: ${e.message}`); }
     texts = part.sentences.map((s) => s.text); rec.treebank = loc.tb; rec.file = part.file; rec.ids = sha(part.sentences.map((s) => `${s.index}`).join("\n")); }   // the board's own hash of the sentences, so the two can be joined
   else { texts = fs.readFileSync(args.text, "utf8").split("\n").map((l) => l.trim()).filter(Boolean); rec.ids = sha(texts.map((_, i) => `${i}`).join("\n")); }
@@ -95,7 +95,7 @@ async function oneLanguage(stem, args) {
 // ── the door ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)]; }));
-  if (!args.priors || !args.out || (!args.split && !(args.text && args.language))) { console.error("node scripts/signals.mjs --split=select --priors=<dir> --out=<dir> [--splits=<splits.mjs>] [--languages=a,b]\nnode scripts/signals.mjs --text=<file> --language=<stem> --priors=<dir> --out=<dir>"); process.exit(2); }
+  if (!args.priors || !args.out || (!args.split && !(args.text && args.language))) { console.error("node scripts/signals.mjs --split=select --priors=<dir> --out=<dir> [--languages=a,b]\nnode scripts/signals.mjs --text=<file> --language=<stem> --priors=<dir> --out=<dir>"); process.exit(2); }
   if (args.one) { await oneLanguage(args.one, args); process.exit(0); }
   fs.mkdirSync(path.resolve(args.out), { recursive: true });
   const only = String(args.languages ?? "").split(",").filter(Boolean), held = [...new Set(fs.readdirSync(path.resolve(args.priors)).filter((x) => x.startsWith("ud-parser-") && x.endsWith(".json.gz")).map((x) => x.split("-")[2]))].sort();

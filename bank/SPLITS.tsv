@@ -522,13 +522,13 @@ mkd	UD_Macedonian-MTB	vault	mk_mtb-ud-test.conllu	fresh, lot 0 of 3	0	e3b0c44298
 mlt	UD_Maltese-MUDT	fit	mt_mudt-ud-train.conllu	the train file	1123	8cb79020079f2fdffd860aa7de21e3db57695f5e024aa3ebaa788506199ec7e5
 mlt	UD_Maltese-MUDT	select	mt_mudt-ud-dev.conllu	the dev file	300	eb809fa9e50cb1a3b006351a9a50897f609d6293b5807a22e7d5eacbe37aded6
 mlt	UD_Maltese-MUDT	confirm-A	mt_mudt-ud-test.conllu	the whole test file	300	76e2d8c692f0f0231e95cb60f8f43dbcfe17d3af225f8dda314adfc9c81da4fa
-mlt	UD_Maltese-MUDT	fresh	mt_mudt-ud-test.conllu	held-out, not confirm-A, not used	17	b46d3f033efa44047a507177402fcdc4f7fa03f7e3720b693ddbe8365ed2074c
+mlt	UD_Maltese-MUDT	fresh	mt_mudt-ud-test.conllu	held-out, not confirm-A, not used	10	de374864f1f5279019ab5ff6b7ccffe21cf751b91992a5f15757f1a0bc3c0d68
 mlt	UD_Maltese-MUDT	fold-0	mt_mudt-ud-test.conllu	fresh, not vault, fold 0 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 mlt	UD_Maltese-MUDT	fold-1	mt_mudt-ud-test.conllu	fresh, not vault, fold 1 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 mlt	UD_Maltese-MUDT	fold-2	mt_mudt-ud-test.conllu	fresh, not vault, fold 2 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 mlt	UD_Maltese-MUDT	fold-3	mt_mudt-ud-test.conllu	fresh, not vault, fold 3 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 mlt	UD_Maltese-MUDT	fold-4	mt_mudt-ud-test.conllu	fresh, not vault, fold 4 of 5	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-mlt	UD_Maltese-MUDT	vault	mt_mudt-ud-test.conllu	fresh, lot 0 of 3	17	b46d3f033efa44047a507177402fcdc4f7fa03f7e3720b693ddbe8365ed2074c
+mlt	UD_Maltese-MUDT	vault	mt_mudt-ud-test.conllu	fresh, lot 0 of 3	10	de374864f1f5279019ab5ff6b7ccffe21cf751b91992a5f15757f1a0bc3c0d68
 nds	UD_Low_Saxon-LSDC	fit	nds_lsdc-ud-train.conllu	index mod 10 under 8	400	79464cef934744327443fd4297fe9dffc4c365ee2a34944101ceec2742ee93c0
 nds	UD_Low_Saxon-LSDC	select	nds_lsdc-ud-train.conllu	index mod 10 = 8	50	28e858ae4df3377b069416260b2fc4bde40a64eec67cc49e7d8cbe7008e12052
 nds	UD_Low_Saxon-LSDC	confirm-A	nds_lsdc-ud-test.conllu	the whole test file	300	9aab5b78f978708b026dd858338709991c0bbccbb6c1cd48619a702e4be6a4b9

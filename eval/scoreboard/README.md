@@ -18,11 +18,13 @@
 | select | the dev file (no dev file: index mod 10 = 8); at most 300 a language | anyone, as often as they like; the gate judges here |
 | confirm-A | the first held-out sample of 2026-12-25, at most 300 a language | SPENT: read by seven claims. Nobody |
 | fold-0 … fold-4 | fresh held-out sentences, in five folds (0 and 1 are SPENT) | `confirm.mjs`, once each, whoever asks |
-| vault | a seeded third of the fresh held-out sentences (`bank/VAULT.tsv`) | a person, through `audit.mjs` |
+| vault | a seeded third of the fresh held-out sentences (`bank/VAULT.tsv`) | a person, through `audit.mjs`, once |
 
 `USED.tsv` lists (as hashes) held-out sentences that earlier work read; they are in no fold and not in the vault. No file here holds a sentence: counts and hashes only.
 
-**A part is read once, not once a claim.** Several changes go into one run. A check that draws its own held-out sentences elsewhere must hand their keys in (`used.mjs --add=<tsv>`), or the folds look whole when they are not. That happened on 2026-12-25: three checks had read 11,700 held-out sentences this list did not hold, 2,078 of them in the vault. What is left now: `node eval/scoreboard/used.mjs --left`. The loop in `scripts/improve` shares this one vault, these folds and this list of what is spent.
+**A part is read once, not once a claim.** Several changes go into one run. A check that draws its own held-out sentences elsewhere must hand their keys in (`used.mjs --add=<tsv>`), or the folds look whole when they are not. That happened on 2026-12-25: three checks had read 11,700 held-out sentences this list did not hold, 2,078 of them in the vault; a rehearsal of the loop had scored seven more of the vault (Maltese). What is left now: `node eval/scoreboard/used.mjs --left`. The loop in `scripts/improve` shares this one vault, these folds and this list of what is spent.
+
+**How a part is opened.** `takePart` in `splits.mjs` writes the claim in `SPENT.tsv` and gives the run a ticket; the list keeps the ticket's hash. `partOf`, and the loop's own `sentencesOfPart`, give a held-out part only to a run that holds that ticket. A name in the environment opens nothing, and no command takes another list (`--spent` is refused). What is fresh, and the folds' sizes, are open as counts and hashes only (`countsOf`). This stops programs that use the doors. The treebanks are public files: a program that opens one by itself is not seen here, and a second checkout has a list of its own.
 
 ## Run it
 
