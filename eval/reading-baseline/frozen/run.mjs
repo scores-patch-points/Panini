@@ -7,7 +7,7 @@
 //   --only <id,...>   some fixtures (not with --record)       --jobs <n>   languages read at once (default 2)
 // This repository looks for no other (nexus rule 15). The other checkouts it reads are each handed in, with no default:
 //   ZENODOTUS, JANUS_HOME, PENELOPE_HOME, KHORA_HOME, PHAROS_REPO   (the same names chain/story.mjs takes). Panini is this checkout.
-// KHORA_PRIORS_DIR names the priors (Zenodotus `node scripts/fetch-priors.mjs --all`). FREEZE_DOOR names the front door (default Zenodotus/native/reading.js).
+// KHORA_PRIORS_DIR names the priors (Zenodotus `node scripts/fetch-priors.mjs --all`). The reader read with is this checkout's own.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -59,7 +59,7 @@ function worker(language, jobs) {
   fs.writeFileSync(jobsFile, JSON.stringify(jobs));
   const env = {
     PATH: process.env.PATH, TMPDIR: os.tmpdir(), HOME: home, LANG: "en_US.UTF-8", TZ: "UTC",
-    KHORA_PRIORS_DIR: process.env.KHORA_PRIORS_DIR, ...(process.env.FREEZE_DOOR ? { FREEZE_DOOR: process.env.FREEZE_DOOR } : {}),
+    KHORA_PRIORS_DIR: process.env.KHORA_PRIORS_DIR,
     ...(process.env.NODE_V8_COVERAGE ? { NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE } : {}),
     PANINI_HOME: SELF, FOLD_LIBRARY: homeOf("Zenodotus"), ZENODOTUS_HOME: homeOf("Zenodotus"),
     JANUS_HOME: homeOf("janus"), KHORA_HOME: homeOf("khora"), PENELOPE_HOME: homeOf("penelope"), PHAROS_HOME: homeOf("pharos"), PHAROS_REPO: homeOf("pharos"),

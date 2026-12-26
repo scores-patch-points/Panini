@@ -1,7 +1,7 @@
-// endings.mjs — PREREG-ENDINGS.md + AMENDMENT 1. usage: SPLIT=dev|test ZENODOTUS=<tree> KHORA_PRIORS_DIR=<priors> UD_TREEBANKS=<dir> PEDALION=<pedalion-train.conllu> node hypercube/endings.mjs
-import { readFileSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { pathToFileURL } from "node:url";
-const B = new URL("..", import.meta.url).pathname, Z = process.env.ZENODOTUS, TB = join(process.env.UD_TREEBANKS, "UD_Ancient_Greek-PROIEL"), SPLIT = process.env.SPLIT ?? "dev", NB = 1000;
-const { loadGrammar } = await import(pathToFileURL(join(Z, "native/adapters/text/grammar-ud.js")).href);
+// endings.mjs — PREREG-ENDINGS.md + AMENDMENT 1. usage: SPLIT=dev|test KHORA_PRIORS_DIR=<priors> UD_TREEBANKS=<dir> PEDALION=<pedalion-train.conllu> node hypercube/endings.mjs
+import { readFileSync, writeFileSync } from "node:fs"; import { join } from "node:path";
+const B = new URL("..", import.meta.url).pathname, TB = join(process.env.UD_TREEBANKS, "UD_Ancient_Greek-PROIEL"), SPLIT = process.env.SPLIT ?? "dev", NB = 1000;
+const { loadGrammar } = await import("../reader/adapters/text/grammar-ud.js");
 const END = JSON.parse(readFileSync(join(process.env.KHORA_PRIORS_DIR, "case-marking-grc-classical.json"), "utf8"));
 const norm = (w) => String(w ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ς/g, "σ"); // regex-ok: strips combining marks
 const ending = (t, w) => { const n = norm(w); for (const k of [3, 2, 1]) { const e = t[n.slice(-k)]; if (e?.ranked?.length) return e.ranked[0].key; } return null; };

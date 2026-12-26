@@ -1,13 +1,12 @@
 // panini-first.mjs — PREREG-PANINI-FIRST.md, run once. Counts witnesses of the 34 observables of panini-typing.json (sha256 in the preregistration) over the TEST split (dev when none) of the 38 Panini treebanks.
-// usage: ZENODOTUS=<checkout with native/adapters/text/karaka-total.mjs> UD_TREEBANKS=<dir> node hypercube/panini-first.mjs
+// usage: UD_TREEBANKS=<dir> node hypercube/panini-first.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS;
+const B = new URL("..", import.meta.url).pathname, TB = process.env.UD_TREEBANKS;
 const typingBytes = readFileSync(join(B, "hypercube", "panini-typing.json")); const sha = createHash("sha256").update(typingBytes).digest("hex");
 if (sha !== "145e92bf7d0213e6149ddc72fd0dc1ed364d814a701ea5af0e4ba70774478d49") throw new Error(`the frozen table changed (sha256 ${sha})`);
-const typing = JSON.parse(typingBytes); const { karakaRows } = await import(pathToFileURL(join(ZEN, "native/adapters/text/karaka-total.mjs")).href);
+const typing = JSON.parse(typingBytes); const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs");
 const LAYERS = ["morpheme", "word", "phrase", "clause", "sentence", "discourse"], OPS = ["NUL", "SIG", "INS", "SEG", "CON", "SYN", "DEF", "EVA", "REC"];
 const base = (d) => String(d).split(":")[0], feat = (f, n) => { if (!f || f === "_") return null; for (const p of f.split("|")) { const i = p.indexOf("="); if (p.slice(0, i) === n) return p.slice(i + 1); } return null; };
 const hasVal = (f, n, vals) => { const v = feat(f, n); return v ? v.split(",").some((x) => vals.includes(x)) : false; };

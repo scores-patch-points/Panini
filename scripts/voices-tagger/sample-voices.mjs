@@ -1,8 +1,8 @@
 // More sentences from the voice files: front matter and Gutenberg wrapper cut (file format), the suite's own sentence splitter, the reader's language gate, a seeded draw.
 import fs from 'node:fs';
 const R = process.env.R, S = process.env.S;
-const { sentences } = await import(`${R}/Panini/reader/adapters/text/english-parser.js`);
-const Re = await import(`${R}/Zenodotus/native/reading.js`);
+const { sentences } = await import("../../reader/adapters/text/english-parser.js");
+const Re = await import("../../reader/reading.js");
 const files = JSON.parse(fs.readFileSync(`${S}/voice-files.json`, 'utf8'));
 const pool = JSON.parse(fs.readFileSync(`${S}/pool.json`, 'utf8'));
 const have = new Set([...pool.voices, ...pool.other].map((x) => x[1]));

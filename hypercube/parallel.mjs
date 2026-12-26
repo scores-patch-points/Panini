@@ -1,9 +1,8 @@
-// parallel.mjs — PREREG-PARALLEL.md, one run. usage: ZENODOTUS=<tree with karaka-total.mjs> FOLD_FEATCTX_DIR=<Panini/tables> UD_TREEBANKS=<dir> node hypercube/parallel.mjs
+// parallel.mjs — PREREG-PARALLEL.md, one run. usage: FOLD_FEATCTX_DIR=<Panini/tables> UD_TREEBANKS=<dir> node hypercube/parallel.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS;
-const { karakaRows, KARAKAS, markerTableFor } = await import(pathToFileURL(join(ZEN, "native/adapters/text/karaka-total.mjs")).href);
+const B = new URL("..", import.meta.url).pathname, TB = process.env.UD_TREEBANKS;
+const { karakaRows, KARAKAS, markerTableFor } = await import("../reader/adapters/text/karaka-total.mjs");
 let seed = 20261210; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
 const LANGS = { Arabic: "ara", Bengali: "ben", Chinese: "cmn", Czech: "ces", English: "eng", Finnish: "fin", French: "fra", Galician: "glg", German: "deu", Hindi: "hin", Icelandic: "isl", Indonesian: "ind", Italian: "ita", Japanese: "jpn", Korean: "kor", Magahi: "mag", Persian: "pes", Polish: "pol", Portuguese: "por", Russian: "rus", Spanish: "spa", Swedish: "swe", Thai: "tha", Turkish: "tur", Ukrainian: "ukr" };
 const base = (d) => String(d).split(":")[0]; const data = {}; const relSet = new Set();

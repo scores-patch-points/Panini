@@ -1,11 +1,10 @@
 // recurrence.mjs — PREREG-RECURRENCE.md, run once. Counts, per holonic layer and core phasepost, the observations the gold UD structure gives, typed by kernel/universal-grammar.js.
-// usage: ZENODOTUS=<checkout with native/kernel/universal-grammar.js (the table that places UD categories in the 27 cells)> UD_TREEBANKS=<dir> node hypercube/recurrence.mjs [out.json]
+// usage: UD_TREEBANKS=<dir> node hypercube/recurrence.mjs [out.json]
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-const B = new URL("..", import.meta.url).pathname, ZEN = process.env.ZENODOTUS, TB = process.env.UD_TREEBANKS || join(process.env.HOME, "ud-treebanks");
-const U = await import(pathToFileURL(join(ZEN, "native/kernel/universal-grammar.js")).href), { GRAMMATICAL_LAYERS: LAYERS } = await import("./layers.js");
+const B = new URL("..", import.meta.url).pathname, TB = process.env.UD_TREEBANKS || join(process.env.HOME, "ud-treebanks");
+const U = await import("../reader/kernel/universal-grammar.js"), { GRAMMATICAL_LAYERS: LAYERS } = await import("./layers.js");
 const CELLS = ["NUL", "SIG", "INS", "SEG", "CON", "SYN", "DEF", "EVA", "REC"].flatMap((o) => ["Ground", "Figure", "Pattern"].map((g) => `${o}·${g}`));
 const REL = { phrase: new Set(["det", "amod", "nummod", "case", "nmod", "compound", "flat", "fixed", "appos", "clf", "acl"]), clause: new Set(["nsubj", "csubj", "obj", "iobj", "obl", "advmod", "aux", "cop", "mark", "expl", "xcomp"]), sentence: new Set(["root", "conj", "advcl", "ccomp", "parataxis", "acl:relcl", "cc"]), discourse: new Set(["discourse", "vocative", "dislocated", "list", "orphan", "reparandum"]) };
 const layerOfRel = (d, headDep) => { if (REL.sentence.has(d)) return "sentence"; const b = d.split(":")[0]; if (REL.sentence.has(b)) return "sentence"; for (const L of ["discourse", "clause", "phrase"]) if (REL[L].has(b)) return L; if (b === "punct" && headDep === "root") return "discourse"; return null; };
