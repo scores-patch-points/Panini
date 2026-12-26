@@ -21,6 +21,8 @@
 //           An ask that cannot be answered is answered with a refusal that says why: nothing waits for ever.
 //   owed    for every reading khôra has set on the log (her `observation`), what each doing of it usually has and how often this reader misses it (reader/organs/owed-step.mjs):
 //             panini.owed, panini.missed (EVA·Ground). Asked for after khôra has perceived; nothing here says what is empty (janus does, her stage `empty`)
+//   given   the asker's talk so far as one read, what each word that could point back may be on, and how strongly it is owed an earlier one: panini.read, panini.word_links (chain/entity-read.mjs)
+//             and panini.given_owed (reader/organs/given-owed-step.mjs). Asked for after khôra has perceived the saying
 //   node chain/saying-read.mjs <logdir> <stage> <saying>     one stage, once
 //   node chain/saying-read.mjs --stay                        one stage for every line `{ "dir", "stage", "saying" }` on stdin; answers `{ "done": true }` or
 //                                                            `{ "refused": true, "why" }`. The line names what to fold and carries no hand-off.
@@ -28,7 +30,7 @@
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default; and what the front door itself is handed (see reader/reading.js).
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { readDocument } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
+import { readDocument, giverCode } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
 export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure" });
 const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
@@ -115,11 +117,22 @@ export function answerAsks({ P, dir, saying = null }) {
 }
 
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
+// WORDS THAT ASK FOR SOMEBODY ALREADY KNOWN, IN A TALK: the asker's talk as khôra has perceived it, this saying with it, is set down as one read (`panini.read`), with what every word that could point back
+// may be on and the weight left on nobody (`panini.word_links`), by the step the reader has for any text (chain/entity-read.mjs readOntoLog, over the records' own rows); then how strongly each such word is
+// owed an earlier one (`panini.given_owed`, reader/organs/given-owed-step.mjs). Nothing is decided here: what is owed and not there is janus's to say. A talk read again unchanged adds nothing.
+// COST, DECLARED: every saying sets the whole talk down again, so a talk of n sayings holds n reads, each longer than the last.
+export async function givenOfTalk({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), gone = P.takenBack(all), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("the saying named is not on the log");
+  const source = s.body.source ?? `asker:${s.body.who}`, records = all.filter((e) => e.kind === "observation" && e.by === "khora" && e.body.source === source && !gone.has(e.id) && Array.isArray(e.body.records)).flatMap((e) => e.body.records); if (!records.length) return { sentences: 0 };
+  const { readOntoLog, allRowsOf } = await import("./entity-read.mjs"), { sayGivenOwed } = await import("../reader/organs/given-owed-step.mjs"), rows = records.map((r) => allRowsOf(r).filter((x) => Number.isInteger(x.id)));
+  const read = readOntoLog({ P, dir, source, bytes: Buffer.from(JSON.stringify(rows)), language: giverCode(s.body.language ?? "") ?? null }); sayGivenOwed({ P, dir }); return { sentences: read.sentences, words: read.words };
+}
 export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
   if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
   if (stage === "words") { answerAsks({ P, dir, saying }); return; }
   if (stage === "owed") { const { sayOwed } = await import("../reader/organs/owed-step.mjs"); sayOwed({ P, dir }); return; } // what each doing of every reading on this log usually has: panini.owed and panini.missed, for janus to say what is empty
+  if (stage === "given") { if (!saying) throw new Error("which saying's talk is to be weighed was not named"); await givenOfTalk({ P, dir, saying }); return; }
   throw new Error(`the reader has no stage "${stage}"`);
 }
 
