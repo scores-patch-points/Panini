@@ -11,6 +11,7 @@
 //      "speakers"   who says each quotation (speakers.js speakerReferents over the read; options carry, turns, addressed);  "carried"  each sentence's givers, a quotation's speaker carried to it (carry-givers.js; options.split)
 //      "context"    what a sentence's rows may depend on besides the sentence (reading.js sentenceContext): the same whatever the text, so one short text is enough to ask it
 //      "eot"        each text, one sentence, by the codec with the roles named, as this reader's record in EOT (kernel/eot-rich.js toEot)
+//      "sorts"      each text's words by the codec with the roles named, as [{ lemma, upos, class, slot }]: what sort of thing the noun names (panini-roles.mjs) and the slot a question word asks for (tables/ud-whslots-*), null where the reader does not say. English only: the noun classes are
 //      "cells"      each text names what is wanted of this reader's cube (kernel/cube.js): "SIG·Figure" an operator and a grain, "Number=Plur" a mark of grammar, → its cell or null; "marks" every mark that has a cell, as [mark, cell]; "places" every place there is
 //      "words"      each text is the NAME of a list the pack of `language` holds (report, modal, titles): the list, or null where the pack has none
 // usage: node chain/asked-read.mjs <logdir>           answers what is asked, and stops
@@ -18,7 +19,7 @@
 // A log is one reader's: where another reader has answered on it, this step refuses, so an answer is never another reader's under this one's name. Run again it adds nothing.
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default. KHORA_PRIORS_DIR, and what the front door itself is handed (reader/reading.js).
 // TYPED GAPS: a parser of the asker's own naming is not read with here: a bare parser may answer nobody (the same test). --stay looks at the log a few times a second; asks are answered one after another, in the order of the log.
-import fs from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { sayWhich, whichReader, KIND as READER } from "./which-reader.mjs"; import { stemOf } from "../reader/the-fold/language-grammar.js";
+import fs from "node:fs"; import path from "node:path"; import { gunzipSync } from "node:zlib"; import { fileURLToPath, pathToFileURL } from "node:url"; import { sayWhich, whichReader, KIND as READER } from "./which-reader.mjs"; import { stemOf } from "../reader/the-fold/language-grammar.js";
 export const ASK = "tekne.to_read", ANSWER = "panini.asked_read", CELL = "INS·Figure", LOG = "asked";
 const said = (e) => String(e?.message ?? e).slice(0, 200), once = new Map(), held = (k, make) => { if (!once.has(k)) once.set(k, make()); return once.get(k); };
 /** a language's rows and claims by the front door (reading.js#rowsOfFor), never by a parser of this step's own (reader/tests/one-reading.test.mjs) */
@@ -40,6 +41,9 @@ const WAYS = {
   async context() { const { sentenceContext } = await import("../reader/reading.js"), c = await sentenceContext(); return () => c; },
   async eot({ language, options }) { const rows = await WAYS.roles({ language, options }), { toEot } = await import("../reader/kernel/eot-rich.js"), cell = (x) => (x == null || x === "" ? "_" : String(x));
     return async (t) => { const R = await rows(t); return toEot({ lines: R.map((r) => [r.id, r.form, r.lemma, r.upos, r.xpos, r.feats, r.head, r.deprel, "_", "_"].map(cell).join("\t")), text: t, sentId: "s", tokens: R.map((r) => ({ ...r, feats: cell(r.feats), deprel: String(r.deprel) })) }, { language }); }; },
+  async sorts({ language, options }) { if (stemOf(language) !== "eng" && language !== "eng") throw new Error(`no noun classes here for ${language}`); const rows = await WAYS.roles({ language: "eng", options }), { paniniPriors, nounClassOfLemma } = await import("../reader/adapters/text/panini-roles.mjs"), priors = paniniPriors(); if (priors.gap) throw new Error(`${priors.gap}: ${priors.detail}`);
+    const asks = JSON.parse(gunzipSync(fs.readFileSync(new URL("../tables/ud-whslots-eng.json.gz", import.meta.url)))).words;
+    return async (t) => [await rows(t)].flat(3).filter(Boolean).map((r) => { const lemma = String(r.lemma).toLocaleLowerCase("en"); return { lemma, upos: r.upos, class: ["NOUN", "PROPN"].includes(r.upos) ? nounClassOfLemma(lemma, priors.nouns) ?? null : null, slot: asks[`${lemma}|${r.upos}`]?.slot ?? null }; }); },
   async cells() { const { cellOf, grammarCell, CELL_OF_GRAMMAR, algebraAddresses } = await import("../reader/kernel/cube.js");
     return (t) => (t === "places" ? algebraAddresses() : t === "marks" ? Object.entries(CELL_OF_GRAMMAR).flatMap(([f, vs]) => Object.keys(vs).map((v) => [`${f}=${v}`, grammarCell(f, v)])) : t.includes("=") ? grammarCell(...t.split("=")) : cellOf(...t.split("·"))) ?? null; },
   async words({ language }) { const { PACKS } = await import("../reader/adapters/text/grammar-packs.js"); return (name) => { const s = Object.hasOwn(PACKS[language] ?? {}, name) ? PACKS[language][name] : null; return s instanceof Set || Array.isArray(s) ? [...s] : null; }; },
