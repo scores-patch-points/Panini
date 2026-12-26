@@ -53,3 +53,5 @@ export function owed(T, stem, key) {
 }
 /** an unfilled slot: how surprising not seeing it is, the chance the reader missed it, and the chance it is truly empty. e: the expectation; m: how often the reader misses this slot when it is there */
 export function notSeen(e, m) { const p = 1 - e + e * m; return { surprise: -Math.log2(p), missed: (e * m) / p, empty: (1 - e) / p }; }
+/** how often the reader shows no filler of this slot where the trees have one, backed off slot -> language -> coarse form (counted on select, never on sentences its parsers learned from) */
+export function missRate(T, stem, key, slot) { const i = T.slots.indexOf(slot); let p = 0.5; for (const k of [`${i}`, `${i}|${stem}`, `${i}|${stem}|${key.coarse}`]) { const q = T.miss?.[k]; if (!q) continue; const z = (q[0] > 0) + (q[0] < q[1]); p = (q[0] + z * p) / (q[1] + z); } return p; }
