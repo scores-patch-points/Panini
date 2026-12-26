@@ -52,7 +52,7 @@ export function makeLexicon({ ask, lang = "en" } = {}) {
     for (let i = 0; i < todo.length; i += 400) {
       const batch = todo.slice(i, i + 400);
       let res = null;
-      try { res = await ask(batch, lang); } catch { res = null; }
+      try { res = await ask(batch, lang); } catch (e) { res = { gap: `no local lexicon answered (${causeOf(e)})` }; }
       if (!res || !res.results) { log.push({ forms: batch.length, answered: 0, ms: Date.now() - t0, gap: res?.gap ?? "no local lexicon answered" }); return; }
       giver = giver ?? res.giver ?? null;
       let answered = 0;
@@ -68,6 +68,9 @@ export function makeLexicon({ ask, lang = "en" } = {}) {
   };
   return { want, get, aliasOf, get giver() { return giver; }, log, cache, lang };
 }
+
+// What broke an ask, in the words the failure itself carries: a read refused for want of the dictionary says why, so the next one can be traced.
+const causeOf = (e) => String(e?.cause?.code ?? e?.code ?? e?.cause?.message ?? e?.message ?? e);
 
 /** THE HYPERLEXICON, asked through its door (janus native/organs/hyperlexicon/door.mjs) — janus's ledger, where every giver's claims sit
  *  as unlicensed candidates beside the concordance of every use. The reader asks it, never a giver's pack: `names` for the dotted forms
@@ -101,7 +104,7 @@ export function makeHyperlexicon({ ask, lang = "en", door = null } = {}) {
     for (let i = 0; i < todo.length; i += 400) {
       const batch = todo.slice(i, i + 400);
       let res = null;
-      try { res = await ask({ asks: [{ op: "names", surfaces: batch, lang }] }); } catch { res = null; }
+      try { res = await ask({ asks: [{ op: "names", surfaces: batch, lang }] }); } catch (e) { res = { gap: `${noAnswer()} (${causeOf(e)})` }; }
       const a = res?.answers?.[0];
       if (!a || !a.surfaces) { log.push({ forms: batch.length, answered: 0, ms: Date.now() - t0, gap: a?.gap ?? res?.gap ?? noAnswer() }); return; }
       giver = giver ?? { name: "janus hyperlexicon", head: a.head ?? res.head ?? null, standing: a.standing ?? null };
@@ -122,7 +125,7 @@ export function makeHyperlexicon({ ask, lang = "en", door = null } = {}) {
     for (let i = 0; i < todo.length; i += 200) {
       const batch = todo.slice(i, i + 200), t0 = Date.now();
       let res = null;
-      try { res = await ask({ asks: [{ op: "context", words: batch, ground, lang: l }] }); } catch { res = null; }
+      try { res = await ask({ asks: [{ op: "context", words: batch, ground, lang: l }] }); } catch (e) { res = { gap: `${noAnswer()} (${causeOf(e)})` }; }
       const a = res?.answers?.[0];
       if (!a || !a.words) { log.push({ op: "context", words: batch.length, answered: 0, ms: Date.now() - t0, gap: a?.gap ?? res?.gap ?? noAnswer() }); break; }
       giver = giver ?? { name: "janus hyperlexicon", head: a.head ?? res.head ?? null, standing: null };

@@ -39,14 +39,14 @@ export { readWith, makeReader, relationsFor, priorsFor, buildPriors, abbreviatio
 
 const DOOR = () => (process.env.HL_DOOR || "http://127.0.0.1:11450").replace(/\/$/, "");
 // A question to the door only reads, so one that met a dead line is asked again. The reader works for seconds without a pause, the door closes a line left idle for five, and the next question went out on it: ECONNRESET, taken
-// for "no answer", and the read went on without its dictionary (all 15 English books of the 2026-12-22 library). A door that is down refuses every try at once.
+// for "no answer", and the read went on without its dictionary (all 15 English books of the 2026-12-22 library). A door that is down refuses every try at once. An answer that breaks off while it is being read is asked again too.
 // The reader holds several lines open at once and they go dead together, so each try could be handed the next dead one: three were too few (2026-12-25, one library question in 106 refused while the door was up).
 const DEAD = new Set(["ECONNRESET", "EPIPE", "UND_ERR_SOCKET"]), LINES = 40; // LINES: a declared bound on how many dead lines one question may meet
 export const doorAsk = async (body) => {
   for (let i = 1; ; i++) {
     try {
       const r = await fetch(`${DOOR()}/v1/batch`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
-      return r.ok ? r.json() : { gap: `the hyperlexicon's door (${DOOR()}) answered ${r.status}` };
+      return r.ok ? await r.json() : { gap: `the hyperlexicon's door (${DOOR()}) answered ${r.status}` };
     } catch (e) { if (i >= (DEAD.has(e?.cause?.code) ? LINES : 3) || e?.name === "TimeoutError") throw e; }
   }
 };
