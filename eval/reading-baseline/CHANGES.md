@@ -267,3 +267,6 @@ files changed since the last record: reader/adapters/text/word-denial.js, tables
 
 ## 2026-12-26: a refused read says what broke the ask and a half-read answer is asked again; no row of an answered read changes
 files changed since the last record: reader/reading.js
+
+## 2026-12-26: the word-denial reading (79d7244) is backed out: it read Persian 'kept' and Armenian 'neutral' and 'suffered' as denied. Persian and Armenian rows are as before it; no other language reads differently; the metrics were not measured again
+files changed since the last record: (none)

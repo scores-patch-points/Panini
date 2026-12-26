@@ -21,8 +21,6 @@ let _helperMood; const helperMoodTable = () => { if (_helperMood === undefined) 
 let _understood; const understoodTable = () => { if (_understood === undefined) { try { _understood = JSON.parse(readFileSync(new URL("../../../tables/understood-subject.json", import.meta.url), "utf8")); } catch { _understood = null; } } return _understood; };   // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
 let _short; const shortTable = () => { if (_short === undefined) { try { _short = JSON.parse(readFileSync(new URL("../../../tables/short-sayings.json", import.meta.url), "utf8")); } catch { _short = null; } } return _short; };
 let _predicate; const predicateTable = () => { if (_predicate === undefined) { try { _predicate = JSON.parse(readFileSync(new URL("../../../tables/predicate-witness.json", import.meta.url), "utf8")); } catch { _predicate = null; } } return _predicate; };
-let _denial; const denialTable = () => { if (_denial === undefined) { try { _denial = JSON.parse(readFileSync(new URL("../../../tables/word-denial.json", import.meta.url), "utf8")); } catch { _denial = null; } } return _denial; };   // how often a form was denied in its own letters (word-denial.js; scripts/build-word-denial.mjs)
-import { deniedWords, prepareDenial } from "./word-denial.js";
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
 import { PACKS } from "./grammar-packs.js";
@@ -112,12 +110,12 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     let rows = analyse(model, tags?.forms ?? forms, tags, false, tags?.base ?? null); if (tags?.readAs?.size) rows = rows.map((r, i) => (tags.readAs.has(i) ? { ...r, form: forms[i], formOf: tags.readAs.get(i), readAs: tags.forms[i], ...(`${tags.forms[i].toLowerCase()}|${r.upos}` in model.lexicon.form ? {} : { lemma: tags.forms[i] }) } : r));   // the word it is a form of is the lemma, unless the trees know that word as a form itself ("wuz" of "was", of "be")
     // where the place had already given the sort, the word was parsed as written and only its lemma is the dictionary's; if the trees know the other word as a form itself ("wuz" of "was", of "be"), its lemma and marks are taken
     if (tags?.lemmaOf?.size) rows = rows.map((r, i) => { const of = tags.lemmaOf.get(i); if (!of) return r; const known = model.lexicon.form[`${of.toLowerCase()}|${r.upos}`]?.split("\t"); return known && known[0] !== of ? { ...r, lemma: known[0], feats: known[1] || r.feats, formOf: of } : { ...r, lemma: of, formOf: of }; });
-    return placed(deniedWords(model.denial, tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows), tk);
+    return placed(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tk);
   }
   /** up to k readings of one sentence, best first: the parser's beam over the same tags (k = 1 is rowsOf) */
   function rowsOfK(text, k = 1) {
     const tk = tokenizeWith(tokenizer, text); if (!tk.length) return [];
-    return k > 1 ? analyseK(model, tk.map((t) => t.form), k).map((x) => placed(deniedWords(model.denial, x.rows), tk)) : [rowsOf(text)];
+    return k > 1 ? analyseK(model, tk.map((t) => t.form), k).map((x) => placed(x.rows, tk)) : [rowsOf(text)];
   }
   // the figures a span says, each with the unit or counted noun right after it (a pack that declares endFigures)
   function figuresIn(rows, ws) {
@@ -437,7 +435,6 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   model.understood = understoodTable()?.languages?.[code] ?? null;
   model.short = shortTable()?.languages?.[code] ?? null;   // what the trees count about agreement and short sayings (ud-parser.js subjectAgreement; scripts/build-short-sayings.mjs)
   model.helperMood = helperMoodTable()?.languages?.[code]?.helpers ?? null;
-  model.denial = prepareDenial(denialTable()?.languages?.[code]);
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
