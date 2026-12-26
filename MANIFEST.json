@@ -1168,6 +1168,15 @@
   "bytes": 7825
  },
  {
+  "table": "points-back",
+  "file": "points-back.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "d3ca881956c5ee1a526430da348823c083d6b669aad5daa96ce098c706077d5c",
+  "bytes": 1136936
+ },
+ {
   "table": "polarity-words",
   "file": "polarity-words.json",
   "status": "in-repo",
