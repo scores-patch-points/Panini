@@ -2,7 +2,7 @@
 // asked-read.mjs: THE READER'S STEP FOR WHAT ANOTHER PART ASKS IT TO READ (owner, 2026-12-25: "repos should never call each other and all just write to an instances shared pharos").
 // A part that studies readings used to load this reader's code from a checkout. Now it writes what it wants read as an entry, this step reads it and writes the answer as an entry, and nobody loads anybody. One process, and it loads no other part.
 //   tekne.to_read → panini.asked_read   (INS·Figure)   every ask on the log named "asked" that has no answer is answered, by an entry that rests on it and on `panini.reader`, this reader's own word for which reader it is
-//     ask     { as, texts, n, language?, options?, keep? }    `texts`: a blob, a JSON list; one ask holds many texts
+//     ask     { as, texts, n, language?, options?, keep?, pack? }    `texts`: a blob, a JSON list; one ask holds many texts. pack: "gzip": that blob is gzipped, and so is the answer's (its body says `pack` too)
 //     answer  { ask, as, n, reader, answers }    `answers`: a blob, a JSON list in the same order, each { v } or { gap } (why this one text was not read);  or { ask, as, reader, refused }, when the whole ask could not be done. Nothing waits for ever
 //   as "grammar"    each text's rows by the front door in `language`;   "claims"  its claims. A language with no grammar here is refused
 //      "plain"      each text's rows by the codec this reader holds for `language`;  "roles"   the same with the roles named (options.wiktionary)
@@ -28,7 +28,7 @@
 // A log is one reader's (but for --running): where another reader has answered on it, this step refuses, so an answer is never another reader's under this one's name. Run again it adds nothing.
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default. KHORA_PRIORS_DIR, and what the front door itself is handed (reader/reading.js).
 // TYPED GAPS: a parser of the asker's own naming is not read with here: a bare parser may answer nobody (the same test). --stay looks at the log a few times a second; asks are answered one after another, in the order of the log.
-import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import { fileURLToPath, pathToFileURL } from "node:url"; import { sayWhich, whichReader, KIND as READER } from "./which-reader.mjs"; import { stemOf } from "../reader/the-fold/language-grammar.js";
+import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { gunzipSync, gzipSync } from "node:zlib"; import { fileURLToPath, pathToFileURL } from "node:url"; import { sayWhich, whichReader, KIND as READER } from "./which-reader.mjs"; import { stemOf } from "../reader/the-fold/language-grammar.js";
 export const ASK = "tekne.to_read", ANSWER = "panini.asked_read", CELL = "INS·Figure", LOG = "asked";
 const said = (e) => String(e?.message ?? e).slice(0, 200), once = new Map(), held = (k, make) => { if (!once.has(k)) once.set(k, make()); return once.get(k); };
 /** a language's rows and claims by the front door (reading.js#rowsOfFor), never by a parser of this step's own (reader/tests/one-reading.test.mjs) */
@@ -70,12 +70,12 @@ export function openStep({ P, dir, is, share = [0, 1], running = false }) { cons
   const h = P.open(LOG, { dir, writer: "panini", members: false }), put = (x) => (running ? P.weaveUnchained(h, x) : P.weave(h, x)), other = !running && P.entries(h).find((e) => e.kind === READER && e.by === "panini" && e.body.stamp !== is.stamp);
   if (other) throw new Error("another reader has answered on this log: its answers would pass for this one's. Name a new log folder");
   if (!P.hasKind(h, ANSWER)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${ANSWER}`, body: { name: ANSWER, cell: CELL } });
-  const reader = sayWhich({ P, dir, name: LOG, is }), done = new Set();
-  async function read({ as, texts, ...more }) { const make = Object.hasOwn(WAYS, String(as)) ? WAYS[as] : null; if (!make) throw new Error(`no such way of reading: ${as}`); const list = JSON.parse(P.getBlob(h, texts).toString("utf8")), way = await make(more), out = [];
+  const reader = sayWhich({ P, dir, name: LOG, is }), done = new Set(); let held = -1;
+  async function read({ as, texts, pack, ...more }) { if (pack != null && pack !== "gzip") throw new Error(`no such way of packing: ${pack}`); const make = Object.hasOwn(WAYS, String(as)) ? WAYS[as] : null; if (!make) throw new Error(`no such way of reading: ${as}`); const list = JSON.parse((pack ? gunzipSync : (b) => b)(P.getBlob(h, texts)).toString("utf8")), way = await make(more), out = [];
     if (way.together) return Promise.all(list.map(async (t) => { try { return { v: (await way(t)) ?? null }; } catch (e) { if (e?.dictionary) throw e; return { gap: said(e) }; } })); // side by side: what is waited for is the dictionary
     for (const t of list) { try { out.push({ v: (await way(t)) ?? null }); } catch (e) { out.push({ gap: said(e) }); } } return out; }
-  async function answerAll() { const all = P.entries(h), gone = P.takenBack(all); let n = 0; for (const e of all) if (e.kind === ANSWER && e.by === "panini" && !gone.has(e.id)) done.add(e.body.ask);
-    for (const e of all) if (e.kind === ASK && !gone.has(e.id) && !done.has(e.id) && mine(e.id)) { const as = String(e.body.as); let body; try { const out = await read(e.body); body = { ask: e.id, as, n: out.length, reader: is.stamp, answers: P.putBlob(h, Buffer.from(JSON.stringify(out))) }; } catch (x) { body = { ask: e.id, as, reader: is.stamp, refused: said(x) }; }
+  async function answerAll() { const all = P.entries(h); if (all.length === held) return 0; /* nothing was written since */ held = all.length; const gone = P.takenBack(all); let n = 0; for (const e of all) if (e.kind === ANSWER && e.by === "panini" && !gone.has(e.id)) done.add(e.body.ask);
+    for (const e of all) if (e.kind === ASK && !gone.has(e.id) && !done.has(e.id) && mine(e.id)) { const as = String(e.body.as); let body; try { const out = await read(e.body); const { pack } = e.body, all = Buffer.from(JSON.stringify(out)); body = { ask: e.id, as, n: out.length, reader: is.stamp, ...(pack ? { pack } : {}), answers: P.putBlob(h, pack ? gzipSync(all) : all) }; } catch (x) { body = { ask: e.id, as, reader: is.stamp, refused: said(x) }; }
       put({ cell: CELL, kind: ANSWER, addr: `asked_read:${e.id}`, of: [e.id, reader.id], body }); done.add(e.id); n++; }
     return n; }
   return { reader, answerAll };
