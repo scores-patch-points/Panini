@@ -33,3 +33,9 @@ test("a lone thing in reach is not said to be the one meant; someone unnamed kee
   const a = whoIsMeant(S, { lessons: lessons(), weights: T.weights }).words[0]; assert.ok(a.unnamed > 0 && a.unnamed < 1); assert.ok(Math.abs(a.possible.reduce((s, p) => s + p.belief, 0) + a.unnamed - 1) < 1e-9);
   const b = whoIsMeant(S, { lessons: lessons({ leanByDefinition: { zzgrove: "0" } }), weights: T.weights }).words[0]; assert.equal(b.say, null); assert.ok(b.unnamed > a.unnamed, "a thing by its definition gives way to someone unnamed");
 });
+
+// A word with nobody before it: all belief is on someone unnamed, a number. It was NaN (minus infinity less itself), and the log refuses an entry holding one, so the whole turn was refused (2026-12-26).
+test("a word nobody stands before is wholly on someone unnamed, with the table's weights and without", async () => {
+  const { whoIsMeant, whomTable } = await import("../adapters/text/whom.js"), T = whomTable(), lessons = { ...T.lessons, clauses: { lesson: T.lessons.clauses.lesson, verbs: new Map(Object.entries(T.lessons.clauses.verbs.en)) } };
+  for (const weights of [T.weights, null]) { const { words } = whomOf(...entryOf([left("He", HE)]), { language: "en", table: { ...T, weights } }); assert.deepEqual([words.length, words[0].possible, words[0].unnamed, words[0].say], [1, [], 1, null]); assert.equal(whoIsMeant([[{ id: "1", form: "He", lemma: "he", upos: "PRON", feats: HE, head: "2", deprel: "nsubj" }, { id: "2", form: "left", lemma: "leave", upos: "VERB", feats: "_", head: "0", deprel: "root" }]], { lessons, weights }).words[0].unnamed, 1); }
+});
