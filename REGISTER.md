@@ -852,7 +852,7 @@ Held-out `fold-2`, read once (claim `voids.owed`), 3,571 doings, 21 counted lang
 | **subject: FAILED** | 1.5% [-0.008, 0.032] | 0.9% [-0.011, 0.024] | 200 |
 
 - Clause beside also failed alone (0.1%). Both are carried as `tested_failed`; on dev the subject had passed (2.6%).
-- English, Spanish and Catalan left out: all 11.7%, object 19.9%. Eight of eight languages with 100 or more doings on the right side.
+- English, Spanish and Catalan left out: all 11.7%, object 19.9%. Eight of eight languages with 100 or more doings on the right side (English, Finnish, Croatian, Icelandic, Latvian, Naija, Persian, Vietnamese: three families and an English-based creole; Turkic, Japanese, Thai and Wolof only through smaller samples, all on the right side). No held-out text was left for Spanish or Catalan, and Chinese was not read.
 - Hiding a filler and reading again (a check on the same thing): the hidden slot was the more surprising in 74.0% of 1,688 pairs, object and others, key unchanged; 63.2% when a slot the reader filled with another word counts as wrong.
 - MISSED on dev, not put to held-out text: telling a subject that is meant and unwritten from one that is not (Spanish 0.51 area, Catalan 0.79; person and mood alone 0.65 and 0.72); whether a passive's doer is written (interval touches zero); sending the reader back (61% of the chosen gaps were her own misses against 40% at matched gaps, 1.5 times where twice was the mark).
 - NO KINDS of emptiness were found: groups in five amounts gained less than in 107 of 200 deals.
