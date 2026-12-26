@@ -83,8 +83,6 @@
   "handed | penelope | khora → penelope, by holdBeings | scripts/who-read.mjs": 1,
   "handed | penelope | khora → penelope, by mentionsOf | scripts/pair-prior-eval.mjs": 1,
   "handed | penelope | khora → penelope, by write | eval/reading-baseline/frozen/worker.mjs": 1,
-  "kit | Zenodotus | native/kernel/bayes-surprise.js | chain/penelope-kit.mjs": 1,
-  "kit | Zenodotus | native/kernel/perspective.js | chain/penelope-kit.mjs": 1,
   "load | ? | BUILD/clauses.mjs | chain/chain.mjs": 1,
   "load | ? | BUILD/observe.mjs | chain/chain.mjs": 1,
   "load | ? | READER_HOME/native/kernel/entity-kind-induction.js | scripts/pair-prior-eval.mjs": 1,
@@ -170,7 +168,6 @@
   "load | penelope | organs/who-held.mjs | chain/story.mjs": 3,
   "load | penelope | organs/who-held.mjs | scripts/referent-eot.mjs": 1,
   "load | penelope | organs/who-held.mjs | scripts/who-hold.mjs": 1,
-  "load | penelope | organs/whom-held.mjs | chain/whom.mjs": 1,
   "load | penelope | penelope/organs/beliefs.mjs | chain/chain.mjs": 2,
   "start | Zenodotus | scripts/wiktionary/fetch-wiktionary-slim.mjs | reader/adapters/text/wiktionary-pack.js": 1
  }
