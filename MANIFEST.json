@@ -951,6 +951,15 @@
   "bytes": 7552
  },
  {
+  "table": "given-owed",
+  "file": "given-owed.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "6d75d7358744ffe06849d4e3a5626e32e3b5fa2254bd102de0cf07386c146cec",
+  "bytes": 866636
+ },
+ {
   "table": "helper-mood",
   "file": "helper-mood.json",
   "status": "in-repo",

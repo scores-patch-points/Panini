@@ -858,3 +858,18 @@ Held-out `fold-2`, read once (claim `voids.owed`), 3,571 doings, 21 counted lang
 - NO KINDS of emptiness were found: groups in five amounts gained less than in 107 of 200 deals.
 - "Doings that behave alike" across languages adds almost nothing (0.2% of the bits on dev). Kept because it was in the frozen recipe.
 - Falsifier: a fresh fold where the object does not beat the yes-or-no frame.
+
+## What a word that points back is owed: somebody already known (2026-12-25)
+
+"They." with nobody told, "the president" with no president before: `panini.word_links` puts such a word on nobody, and puts a newcomer there too. What was missing is how strongly an earlier one was OWED. `tables/given-owed.json`, `reader/adapters/text/given-owed.mjs` and the step `reader/organs/given-owed-step.mjs` (entry `panini.given_owed`) say it for every word that could point back, from its form and the word itself, never from what stands before it. Janus sets it beside the weight on nobody (`janus.nobody_given`). No kind, no verdict, no line drawn. The hub starts neither step yet.
+
+Marks were written before code. Held-out: one document in five by hash, 568 documents, 88,403 words, nine languages, read once. Languages weigh the same; 95% intervals from documents drawn again.
+
+- Share of bits saved over language and sort of word: all 14.6 [13.1, 16.5]; nouns and names alone 10.9 [9.2, 12.0]. Over that and how common the word is: 17.1 and 15.3. Over forms and words rounded to yes or no: 11.1 and 10.8. Better than 200 of 200 deals.
+- Hiding: the start of each document thrown away. A word whose earlier ones all went with it was owed more than a newcomer in the same text in 78.8% of pairs [76.9, 80.7]; sort alone 64.1, middle deal 60.5, the weight on nobody alone 50.7. Nouns and names: 76.5 [74.5, 78.8]; sort alone 60.7.
+- The harder pair, no mark set: against the first MARKED mention of another one, 70.8 [67.8, 73.8].
+- Finding the thrown-away among all words (4.6 in 100 are): average precision 19.6 for nobody x surprise, 9.4 for nobody alone, 12.5 with one amount a sort. Useful for asking; far from a verdict.
+- Languages: ca en es fr hu pl ru by the reader's own rows; ko and no by the sets' trees, for no reader of theirs is here. By language over sort: 3.0 (French, 4 documents) to 32.3 (English). A language left out of the counts: better than one share for all in 8 of 9; Hungarian 14.5% WORSE. Over sort of word it is worse for Korean and Polish. So where a language was never counted the amounts are weak, and the entry says `counted: false`.
+- A share is how often such a word was MARKED: a set's habit of marking is in its language's counts, and a noun left unmarked counts as having no earlier one.
+- The first idea, text the reader lost, was dropped: in one library window in each of 12 languages every written character was in a record.
+- Falsifier: fresh marked documents where nouns and names do not beat sort of word.
