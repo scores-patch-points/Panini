@@ -64,6 +64,9 @@ function describe(m) {
 const agree = (x, y) => (x == null || y == null ? "-" : x.split(",").some((v) => y.split(",").includes(v)) ? "=" : "x");
 const alike = (a, b) => { if (a === b) return "same"; const n = Math.min(a.length, b.length); let i = 0; while (i < n && a[i] === b[i]) i++; return i === n && n >= 2 ? "starts" : i >= 4 || (i >= 2 && i >= 0.6 * n) ? "near" : "no"; };
 
+/** every word that could point back, with its form as this file weighs it ({ r, kind, t, sort, role, num, gen, per, noun }), nothing weighed: for whoever counts or states what such a word is owed (given-owed.mjs) */
+export const pointingWords = (sentences) => wordsOf(sentences.map(treeOf));
+
 /** what the word alone says for "nobody yet" */
 function aloneMarks(w, l) { return [`o ${w.t}`, `o ${w.t} ${w.role}`, `o ${w.t} ${w.num} ${w.gen}`, `o ${l} ${w.t}`, `o ${w.t} opens ${w.r.k === 0}`, `o ${l} ${w.t} ${w.noun ? "" : w.r.lemma}`, `o ${w.t} mods ${w.mods ? Math.min(2, w.mods.length) : 0}`, `o ${w.t} s ${step(w.r.s, [0, 1, 3, 8, 20])}`]; }
 /** the form of the one word against the other: f. How far back: r */
