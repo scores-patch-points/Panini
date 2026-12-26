@@ -1377,6 +1377,15 @@
   "bytes": 116370
  },
  {
+  "table": "word-denial",
+  "file": "word-denial.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0 (counts from the trees named per language)",
+  "licenceFrom": "the table's own header",
+  "sha256": "4fdbc87e0b64c660169f8e4a559922a47bac38d2b8aec80d3d682f5fc816cb05",
+  "bytes": 277981
+ },
+ {
   "table": "word-links",
   "file": "word-links.json",
   "status": "in-repo",
