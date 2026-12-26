@@ -70,10 +70,14 @@ const declare = (h, name, cell) => { if (!P.hasKind(h, name)) P.weave(h, { cell:
 const sha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex").slice(0, 16);
 const observations = (h) => P.entries(h).filter((e) => e.kind === "observation" && e.body.doc && (!process.env.STORY_ONLY || e.body.doc === process.env.STORY_ONLY));
 const admissionOf = (h, doc) => P.entries(h).filter((e) => e.kind === "khora.admission_run" && e.addr === `sha256:${doc}`).sort((a, b) => (a.at > b.at ? 1 : -1)).at(-1)?.body.habit ?? null;
+// a layer with the reader's kāraka labels on each sentence: what the weighing reads the roles off
+const labelled = async (layer) => { const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs"); for (const s of layer.sentences) s.labelled = karakaRows(s.rows, { stem: LANG }); return layer; };
+// what janus says each mention may be, off its entries
+const offeredOn = (possible) => ["third", "speech", "noun"].map((who) => [who, possible.filter((e) => e.body.who === who).map((e) => ({ from: e.addr.slice("possible:".length), candidates: e.body.candidates }))]);
 const newestBy = (h, kind, doc) => { const m = new Map(); for (const e of P.entries(h)) if (e.kind === kind && e.body.doc === doc && !(m.get(e.addr)?.at > e.at)) m.set(e.addr, e); return [...m.values()]; };
-const weigher = async (admission, offersOf) => {
-  const { karakaRows } = await import("../reader/adapters/text/karaka-total.mjs"), { weigherFor } = await load("PENELOPE_HOME", "organs/who-held.mjs");
-  const W = await weigherFor(LANG, { admission, karakaRows, offersOf }); if (!W.weigh) throw new Error(`${W.gap.gap}: ${W.gap.detail}`); return W;
+const weigher = async (admission) => {
+  const { weigherFor } = await load("PENELOPE_HOME", "organs/who-held.mjs");
+  const W = await weigherFor(LANG, { admission, habitsDir: process.env.PANINI_HABITS_DIR }); if (!W.weigh) throw new Error(`${W.gap.gap}: ${W.gap.detail}`); return W;
 };
 
 if (stage === "perceive") {
@@ -108,7 +112,7 @@ if (stage === "perceive") {
   for (const o of observations(h)) {
     const doc = o.body.doc, layer = layerOf(P, h, doc), full = linksOf(layer, { resolve: resolvePronounsByPresence, dials });
     const wrote = depositLinks({ P, dir, doc }, { ...full, rung: "resolvePronounsByPresence", dials });
-    const { reach } = await weigher(admissionOf(h, doc), offersOf);
+    const { reach } = await weigher(admissionOf(h, doc));
     const offers = ["third", "speech", "noun"].flatMap((who) => offersOf(layer, { reach, who }).filter((x) => x.candidates.length).map((x) => ({ ...x, who })));
     const made = depositPossibilities({ P, dir, doc }, offers);
     say({ janus: "related", links: wrote.added, offers: made.added, reach });
@@ -117,12 +121,11 @@ if (stage === "perceive") {
   const { layerOf } = await load("JANUS_HOME", "native/organs/mention-links.mjs"), { depositHeld } = await load("PENELOPE_HOME", "organs/who-held.mjs"), { depositShares } = await load("PENELOPE_HOME", "organs/identity-beliefs.mjs");
   const h = open("penelope");
   for (const o of observations(h)) {
-    const doc = o.body.doc, layer = layerOf(P, h, doc), possible = newestBy(h, "janus.possibilities", doc);
+    const doc = o.body.doc, layer = await labelled(layerOf(P, h, doc)), possible = newestBy(h, "janus.possibilities", doc);
     // what she may choose among, and the links janus gives, are read from janus's entries; she does not work them out again
-    const offersFromLog = (_, { who }) => possible.filter((e) => e.body.who === who).map((e) => ({ from: e.addr.slice("possible:".length), candidates: e.body.candidates }));
     const links = newestBy(h, "janus.mention_link", doc).filter((e) => e.body.standing === "proposed").map((e) => e.body);
     const told = new Map(newestBy(h, "penelope.join", doc).filter((e) => e.body.basis === "told").map((e) => [e.body.from, e.body.to]));
-    const W = await weigher(admissionOf(h, doc), offersFromLog), out = W.weigh(layer, links, { told });
+    const W = await weigher(admissionOf(h, doc)), out = W.weigh(layer, links, { offered: offeredOn(possible), told });
     const restOn = new Map(possible.map((e) => [e.addr.slice("possible:".length), e.id])), have = new Map(newestBy(h, "belief_share", doc).map((e) => [e.addr, e]));
     const shape = (s) => new Map([...s].map(([k, v]) => [k, v.map((c) => ({ to: c.to, p: c.p, difference: null }))]));
     depositShares({ P, dir, doc }, [["habit_first", shape(out.first.shares)], ["habit_revised", shape(out.revised.shares)]], restOn, have);
@@ -141,14 +144,14 @@ if (stage === "perceive") {
   say({ janus: "clauses", wrote: wrote.length, asserted: wrote.filter((e) => e.body.asserted).length });
 } else if (stage === "tell") {
   const [source, what, as] = rest, { layerOf } = await load("JANUS_HOME", "native/organs/mention-links.mjs"), { depositCorrection } = await load("PENELOPE_HOME", "organs/who-held.mjs");
-  const h = open("penelope"), o = observations(h).filter((x) => !process.env.STORY_DOC || x.body.source === process.env.STORY_DOC).at(-1), doc = o.body.doc, layer = layerOf(P, h, doc);
+  const h = open("penelope"), o = observations(h).filter((x) => !process.env.STORY_DOC || x.body.source === process.env.STORY_DOC).at(-1), doc = o.body.doc, layer = await labelled(layerOf(P, h, doc));
   const find = (spec) => { // regex-ok: the command's own address form word@sentence
     const [w, s] = String(spec).split("@"), hit = layer.mentions.filter((m) => m.kind === "written" && m.order === +s - 1 && layer.sentences.find((x) => x.order === m.order).rows.find((x) => String(x.id) === String(m.row)).form === w);
     if (hit.length !== 1) throw new Error(`${spec}: ${hit.length} mentions; name one as word@sentence`); return hit[0].entry;
   };
-  const possible = newestBy(h, "janus.possibilities", doc), offersFromLog = (_, { who }) => possible.filter((e) => e.body.who === who).map((e) => ({ from: e.addr.slice("possible:".length), candidates: e.body.candidates }));
+  const possible = newestBy(h, "janus.possibilities", doc);
   const links = newestBy(h, "janus.mention_link", doc).filter((e) => e.body.standing === "proposed").map((e) => e.body);
-  const W = await weigher(admissionOf(h, doc), offersFromLog), out = depositCorrection({ P, dir, doc }, { layer, links, from: find(what), to: as === "none" ? null : find(as), by: source, check: process.env.CHECK === "1" }, W);
+  const W = await weigher(admissionOf(h, doc)), out = depositCorrection({ P, dir, doc }, { layer, links, offered: offeredOn(possible), from: find(what), to: as === "none" ? null : find(as), by: source, check: process.env.CHECK === "1" }, W);
   say({ penelope: "told", by: source, what, is: as, judgedAgain: `${out.rejudged.size} of ${out.judgements}`, moved: out.moved.size, joinsWritten: out.joinsWritten, habit: W.habit.loaded, cluesLookedUp: `${out.cluesLooked} of ${out.cluesHeld} learned`,
     ...(out.agrees ? { weighedAfresh: `${out.agrees.differ} mentions differ (${out.agrees.judgedAfresh} judged)` } : {}), ...(out.gap ? { gap: out.gap } : {}) });
   if (out.clues) console.log(`  carried the old call (score ${out.clues.score.old.toFixed(2)}): ${out.clues.old.slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(" | ")}`);

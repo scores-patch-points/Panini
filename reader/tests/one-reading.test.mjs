@@ -6,7 +6,7 @@ const MAKES = /\b(loadGrammar|makeGrammar|bareReader|stanzaRows|loadModelFile|an
 const MAY = new Map(Object.entries({
   "reader/reading.js": "the front door", "reader/adapters/text/grammar-ud.js": "the parser", "reader/adapters/text/ud-parser.js": "the parser", "reader/adapters/text/english-parser.js": "the older English parser", "scripts/rows-from.mjs": "Stanza, as the front door calls it",
   "reader/the-fold/pharos-reading.mjs": "OPEN: reads for itself; to be moved", "reader/the-fold/read-quality.mjs": "OPEN: a quality probe with its own model; to be moved",
-  "reader/scripts/train-ud-language.mjs": "trains", "scripts/gold-read.mjs": "reads a gold file's sentences, for the scorers", "scripts/act-eval.mjs": "measures", "scripts/word-knowledge-eval.mjs": "measures", "scripts/parser-compare.mjs": "measures parsers",
+  "reader/scripts/train-ud-language.mjs": "trains", "scripts/gold-read.mjs": "reads a gold file's sentences, for the scorers", "scripts/gold-asked.mjs": "reads the short texts of a study, for its scorer", "scripts/parser-compare.mjs": "measures parsers",
   "scripts/proform-table.mjs": "builds a table", "scripts/build-featctx.mjs": "builds a table", "scripts/build-word-sorts.mjs": "builds a table", "scripts/build-predicate-witness.mjs": "builds a table", "reading/part-whole.mjs": "an experiment", "reading/negation-senses/carried.mjs": "an experiment: asks the codec which words it marks, makes no rows", "reading/negation-senses/veto.mjs": "an experiment: asks the codec which words it marks, makes no rows" }));
 const code = (s) => s.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n"); // regex-ok: comment marks in code
 export function bypasses(root, dirs = ["reader", "chain", "scripts", "reading"]) {
