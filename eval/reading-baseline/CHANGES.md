@@ -264,3 +264,6 @@ files changed since the last record: reader/the-fold/read-process.mjs, reader/th
 
 ## 2026-12-26: a word denied in its own letters is read as denied in Persian and Armenian (word-denial.js, tables/word-denial.json: counts from the fitting trees). Unread sentences: denied words right 27 to 31 of 46 (Persian-Seraji) and 77 to 96 of 99 (both languages' dev files), false denials 12 to 12 and 8 to 10; the other 81 languages read the same bytes; the metrics were not measured again
 files changed since the last record: reader/adapters/text/word-denial.js, tables/word-denial.json, reader/adapters/text/grammar-ud.js
+
+## 2026-12-26: a refused read says what broke the ask and a half-read answer is asked again; no row of an answered read changes
+files changed since the last record: reader/reading.js
