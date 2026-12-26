@@ -1,6 +1,6 @@
 // what a doing owes: made-up rows in no language; the key never sees a filler, the back-off never says "nothing owed", and owed, missed and empty stay apart
 import test from "node:test"; import assert from "node:assert/strict";
-import { doingKey, slotStates, owed, notSeen, SLOTS } from "../adapters/text/owed.mjs"; import { karakaRows } from "../adapters/text/karaka-total.mjs"; import { buildOwed } from "../../scripts/build-owed.mjs"; import { rng } from "../../eval/roles/lib.mjs";
+import { doingKey, owed, notSeen, SLOTS } from "../adapters/text/owed.mjs"; import { slotStates } from "../../eval/owed/states.mjs"; import { karakaRows } from "../adapters/text/karaka-total.mjs"; import { buildOwed } from "../../scripts/build-owed.mjs"; import { rng } from "../../eval/roles/lib.mjs";
 const row = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel });
 const can = { named: new Set(SLOTS), passives: true };
 const S = [row(1, "a", "NOUN", 2, "nsubj"), row(2, "v", "VERB", 0, "root", "VerbForm=Fin"), row(3, "x", "PRON", 2, "expl"), row(4, "b", "NOUN", 2, "obj"), row(5, "h", "AUX", 2, "aux")];

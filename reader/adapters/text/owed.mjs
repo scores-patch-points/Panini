@@ -2,7 +2,6 @@
 // One recipe for every language; no language and no word is named here. The table is handed in (scripts/build-owed.mjs makes it); with none, the answer is a typed gap.
 //   doingKey(head, kids)       what the reader sees of a doing: its word; its form (helpers by word, verb form, voice, the relation it hangs by); the coarse form (no helpers). NEVER a filler, nor an
 //                              expletive, which can be a filler's double ("lo vio a Juan").
-//   slotStates(rows, id, can)  what is there: each slot "1" filled, "0" empty, "?" cannot tell (a filled place with no name could be it; the trees or the reader never name it here)
 //   owed(table, stem, key)     { slot: { share, form, adds, n, steps } }: log-odds(share) = log-odds(the slot in this form) + what this doing adds
 // Expecting and being empty are two things: nothing here looks at what is filled.
 import { KARAKAS } from "./karaka-total.mjs";
@@ -21,21 +20,6 @@ export function doingKey(head, kids) {
   const coarse = `${attr(head.feats, "VerbForm")}|${attr(head.feats, "Voice")}|${baseOf(head.deprel)}`;
   return { word: low(head), form: `${helpers}|${coarse}`, coarse };
 }
-const passiveChild = (kids) => kids.some((c) => String(c.deprel ?? "").endsWith(":pass"));
-
-/** `can`: { named: Set of slots this source ever names, passives: does it ever mark a passive }. Rows must be labelled (karakaRows). */
-export function slotStates(rows, id, can) {
-  const kids = rows.filter((r) => r.head === id && baseOf(r.deprel) !== "conj"), filled = new Set(kids.map((k) => k.karaka).filter(Boolean)), unnamed = kids.some((k) => k.panini === "kāraka");
-  const has = (b) => kids.some((k) => baseOf(k.deprel) === b), pass = passiveChild(kids), voiceUnknown = !can.passives && (has("nsubj") || has("csubj")) && !has("obj");
-  const slots = {};
-  for (const s of SLOTS) {
-    const core = s === "kartṛ" || s === "karman";
-    slots[s] = core && voiceUnknown ? "?" : filled.has(s) ? "1" : !can.named.has(s) ? "?" : unnamed && (s === "kartṛ" ? pass || !filled.has(s) && !has("nsubj") && !has("csubj") : s !== "karman") ? "?" : "0";
-  }
-  const seen = new Set(kids.map(tieOf).filter(Boolean)), ties = Object.fromEntries(TIES.map((t) => [t, seen.has(t) ? "1" : "0"]));
-  return { slots, ties };
-}
-
 export const logit = (p) => Math.log(p / (1 - p)), sigmoid = (x) => 1 / (1 + Math.exp(-x));
 export const clamp = (p) => Math.min(1 - 1e-5, Math.max(1e-5, p));   // a declared floor: no share is ever nought or one
 /** the slot in this form, backed off all languages -> this language -> coarse form -> form (Witten-Bell, as karaka-total.mjs passiveShare) */

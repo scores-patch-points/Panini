@@ -4,7 +4,7 @@
 // fit is asked of scripts/fitting-trees.mjs (which refuses a licence that is not allowed); the other parts of eval/scoreboard/splits.mjs. The read is the scoreboard's: the reader's parse with the dictionary weighing each word.
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { locate, partOf, stemsIn } from "../scoreboard/splits.mjs"; import { fittingTrees } from "../../scripts/fitting-trees.mjs"; import { align, rng, shuffle, sha, isPass, attr } from "../roles/lib.mjs";
-import { blocksOf } from "./blocks.mjs"; import { karakaRows } from "../../reader/adapters/text/karaka-total.mjs"; import { doingKey, slotStates, isDoing, SLOTS, TIES } from "../../reader/adapters/text/owed.mjs";
+import { blocksOf } from "./blocks.mjs"; import { karakaRows } from "../../reader/adapters/text/karaka-total.mjs"; import { doingKey, isDoing, SLOTS, TIES } from "../../reader/adapters/text/owed.mjs"; import { slotStates } from "./states.mjs";
 const HOME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), imp = (f) => import(pathToFileURL(path.join(HOME, f)).href);
 const [split, OUT, ...rest] = process.argv.slice(2), opt = Object.fromEntries(rest.map((a) => a.slice(2).split("="))), CAP = +(opt.cap ?? 3000), ONLY = (opt.languages ?? "").split(",").filter(Boolean);
 if (!split || !OUT) { console.error("usage: rows.mjs <fit|select|fold-N> <out dir> [--cap=] [--languages=]"); process.exit(2); }
