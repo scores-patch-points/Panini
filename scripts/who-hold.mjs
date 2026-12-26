@@ -19,7 +19,7 @@ const P = await load("PHAROS_REPO", "lib/pharos.mjs"), dir = need("KHORA_READING
 const source = fs.readdirSync(DIR).find((f) => f.endsWith(`-${split}.conllu`));
 const h = P.open("reading", { dir, writer: "penelope" });
 const runs = new Map(); for (const e of P.entries(h)) if (e.kind === "khora.admission_run" && e.body.source === source && !(runs.get(e.addr)?.at > e.at)) runs.set(e.addr, e);
-if (!runs.size) throw new Error(`khora has admitted nothing from ${source} on this log: run link-eval.mjs first`);
+if (!runs.size) throw new Error(`khora has admitted nothing from ${source} on this log: run gold-read.mjs and her step first (link-eval.mjs too, for janus's links)`);
 const weighers = new Map(), total = { documents: 0, offers: 0, shares: 0, joins: 0, withdrawn: 0, unchanged: 0 };
 for (const [addr, run] of runs) {
   const doc = addr.slice("sha256:".length), key = run.body.habit ?? "";

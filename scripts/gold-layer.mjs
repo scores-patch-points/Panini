@@ -2,6 +2,9 @@
 // which gold being each of khora's mentions is (matched by the mention's head word). Shared by the scorers; it writes nothing.
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto";
 
+/** goldFile(corpus, split) → the gold file of that split */
+export const goldFile = (corpus, split) => path.join(corpus, fs.readdirSync(corpus).find((f) => f.endsWith(`-${split}.conllu`)));
+
 /** goldDocs(file) → a CoNLL-U file as documents of sentences, every line kept */
 export function goldDocs(file) {
 const docs = []; let doc = null, s = null;
@@ -47,13 +50,13 @@ export function goldOfMentions(d, L) {
 }
 
 export function goldLayers({ P, dir, corpus, split }) {
-const file = path.join(corpus, fs.readdirSync(corpus).find((f) => f.endsWith(`-${split}.conllu`))), source = path.basename(file);
-const docs = goldDocs(file);
+const file = goldFile(corpus, split), source = path.basename(file);
+const docs = goldDocs(file), first = new Map(); let sentencesBefore = 0; for (const d of docs) { first.set(d, sentencesBefore); sentencesBefore += d.sents.length; } // where each document's sentences begin in the file
 const h = P.open("reading", { dir, writer: "penelope" });
 const wanted = new Map(docs.map((d) => [createHash("sha256").update(d.sents.map((s) => s.text).join("\n")).digest("hex").slice(0, 32), d]));
-const newest = new Map(), have = new Map();
+const newest = new Map(), have = new Map(), run = new Map();
 const keep = (m, e) => { if (!(m.get(e.addr)?.at > e.at)) m.set(e.addr, e); };
-for (const e of P.entries(h)) { if (e.kind === "khora.sentence" || e.kind === "khora.mention" || e.kind === "janus.mention_link") keep(newest, e); else if (e.kind === "belief_share") keep(have, e); }
+for (const e of P.entries(h)) { if (e.kind === "khora.sentence" || e.kind === "khora.mention" || e.kind === "janus.mention_link") keep(newest, e); else if (e.kind === "belief_share") keep(have, e); else if (e.kind === "khora.admission_run") keep(run, e); }
 const byDoc = new Map([...wanted.keys()].map((k) => [k, { sentences: [], mentions: [], links: [], linkEntry: new Map() }]));
 for (const e of newest.values()) {
   if (e.kind === "janus.mention_link") { const L = byDoc.get(e.body.doc); if (L && e.body.standing === "proposed") { L.links.push(e.body); L.linkEntry.set(`same:${e.body.from}~${e.body.to}`, e.id); } continue; }
@@ -63,11 +66,11 @@ for (const e of newest.values()) {
 }
 const out = [];
 for (const [doc, d] of wanted) {
-  const L = byDoc.get(doc); if (!L.mentions.length) continue;
+  const L = byDoc.get(doc); if (!L.mentions.length) continue; const admission = run.get(`sha256:${doc}`);
   L.sentences.sort((a, b) => a.order - b.order);
   const { gold, ent, tokenOf } = goldOfMentions(d, L);
   L.mentions.sort((a, b) => a.order - b.order || +a.row - +b.row);
-  out.push({ doc, L, ent, gold, tokenOf, gsents: d.sents, gdoc: d });
+  out.push({ doc, L, ent, gold, tokenOf, gsents: d.sents, gdoc: d, first: first.get(d), run: admission?.id ?? null, seen: L.sentences.length });
 }
-return { docs: out, file, source, h, have };
+return { docs: out, file, source, h, have, perceived: [...wanted.keys()].filter((k) => run.has(`sha256:${k}`)).length, wanted: wanted.size };
 }

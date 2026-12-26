@@ -44,6 +44,9 @@ function tablesOntoLog(P, h, all) {
   return n;
 }
 
+/** tablesOnLog({ P, dir }) → how many were written: the same three tables, for a log that holds no saying (eval/reading-baseline/frozen) */
+export const tablesOnLog = ({ P, dir }) => { const h = open(P, dir); return tablesOntoLog(P, h, P.entries(h)); };
+
 /** readSaying({ P, dir, saying }) → how many entries were written. `saying`: the id of the instance's entry. */
 export async function readSaying({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
