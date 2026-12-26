@@ -19,6 +19,8 @@
 //                                                 and of each base form those senses name, which is what janus always asks for next. The pack is this reader's own to open
 //                                                 (scripts/wiktionary/lookup.mjs); one ask holds many words. So every use of the dictionary for a sum is on the log
 //           An ask that cannot be answered is answered with a refusal that says why: nothing waits for ever.
+//   owed    for every reading khôra has set on the log (her `observation`), what each doing of it usually has and how often this reader misses it (reader/organs/owed-step.mjs):
+//             panini.owed, panini.missed (EVA·Ground). Asked for after khôra has perceived; nothing here says what is empty (janus does, her stage `empty`)
 //   node chain/saying-read.mjs <logdir> <stage> <saying>     one stage, once
 //   node chain/saying-read.mjs --stay                        one stage for every line `{ "dir", "stage", "saying" }` on stdin; answers `{ "done": true }` or
 //                                                            `{ "refused": true, "why" }`. The line names what to fold and carries no hand-off.
@@ -117,6 +119,7 @@ export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
   if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
   if (stage === "words") { answerAsks({ P, dir, saying }); return; }
+  if (stage === "owed") { const { sayOwed } = await import("../reader/organs/owed-step.mjs"); sayOwed({ P, dir }); return; } // what each doing of every reading on this log usually has: panini.owed and panini.missed, for janus to say what is empty
   throw new Error(`the reader has no stage "${stage}"`);
 }
 
