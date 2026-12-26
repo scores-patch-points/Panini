@@ -1,36 +1,21 @@
-// same.mjs — ARE TWO PASSAGES THE SAME, FOR SOMEONE? Through the pharos from end to end: the story chain reads each text into the log; what people say about
+// same.mjs — ARE TWO PASSAGES THE SAME, FOR SOMEONE? Through the pharos from end to end: the texts are read onto the log first, each by the
+// hub's `text.mjs <rundir>/log read <source> <textfile>`: the two passages as "source-a" and "source-b", a person's own sentences under their name. What people say about
 // words goes into the same log; the asker is folded from it; the verdict is proposed, tested and landed in it. Nothing is wiped.
-//   node chain/same.mjs <rundir> read <a.txt> <b.txt>                    both passages through the story chain (a fresh rundir)
-//   node chain/same.mjs <rundir> hear <person> <textfile>                 a person's own sentences, read the same way
 //   node chain/same.mjs <rundir> say <person> <key> [affirm|deny]         meaning:<word>:<giver>:<other> | stance:takes-dictionary | trusts:<name> | asks:which-one | counts:<slot>
 //   node chain/same.mjs <rundir> judge <person>                           the verdict for them, with the tie ids they may accept or refuse
-// env: as story.mjs, and PENELOPE_HOME, JANUS_HOME, WORDNET_ZIP (WordNet 3.0), WIKTIONARY_READER, ENG_PRIORS (folder of the GUM codec; the dictionary's
+// env: ZENODOTUS, PENELOPE_HOME, JANUS_HOME, PHAROS_REPO, WORDNET_ZIP (WordNet 3.0), WIKTIONARY_READER, ENG_PRIORS (folder of the GUM codec; the dictionary's
 // definitions are parsed with it: a second parser beside the reader's, a declared gap).
-import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const SELF = fileURLToPath(import.meta.url), STORY = join(dirname(SELF), "story.mjs");
 const NEED = ["ZENODOTUS", "JANUS_HOME", "PENELOPE_HOME", "PHAROS_REPO"];
 const missing = NEED.filter((k) => !process.env[k]); if (missing.length) { console.error(`refused: set ${missing.join(", ")}`); process.exit(2); }
 const [dirArg, verb, ...rest] = process.argv.slice(2);
-const usage = () => { console.error("usage: node chain/same.mjs <rundir> read <a.txt> <b.txt> | hear <person> <file> | say <person> <key> [affirm|deny] | judge <person>"); process.exit(2); };
+const usage = () => { console.error("usage: node chain/same.mjs <rundir> say <person> <key> [affirm|deny] | judge <person>"); process.exit(2); };
 if (!dirArg || !verb) usage();
 const run = resolve(dirArg), dir = join(run, "log");
-const story = (...a) => execFileSync(process.execPath, [...process.execArgv, STORY, run, ...a], { stdio: ["ignore", "ignore", "inherit"], env: process.env });
-// penelope stands alone: what words a clause is handed to her (as story.mjs does for its own stages)
-process.env.JANUS_ALIASES ??= pathToFileURL(join(process.env.JANUS_HOME, "native/organs/aliases.mjs")).href;
 const load = (k, f) => import(pathToFileURL(join(process.env[k], f)).href);
-
-if (verb === "read") {
-  if (rest.length !== 2) usage();
-  if (existsSync(dir) && readdirSync(dir).length) { console.error(`refused: ${dir} already holds a log; read starts from an empty one`); process.exit(2); }
-  story("run", "source-a", rest[0]); story("add", "source-b", rest[1]);
-  console.log(`read into ${dir}`); process.exit(0);
-}
-if (verb === "hear") { if (rest.length !== 2) usage(); story("add", rest[0], rest[1]); console.log(`heard ${rest[0]}`); process.exit(0); }
 
 const P = await load("PHAROS_REPO", "lib/pharos.mjs"), { say, personOf } = await load("PENELOPE_HOME", "organs/asker.mjs");
 const book = () => P.open("reading", { dir, writer: "penelope" });
@@ -59,7 +44,7 @@ const T = makeWordTies({ grammar, lexicon, wordnet: known });
 await T.want(uniq([...nouns, ...verbs]));
 let more = verbs; for (let d = 0; d < 2; d++) { more = uniq(more.flatMap((v) => T.defines(v, "verb"))); await T.want(more); }   // 2 steps of verb definitions: typed
 const relations = makeRelationDefs((w) => { const g = T.glosses(w, "verb"); return g.length ? g : null; });
-const S = makeSameness({ slot: T.slot, relate: (a, b) => relations.relate(a, b), rests: ["claims: the story chain's reader, as the log records it", "dictionary: English Wiktionary (local pack)", "WordNet 3.0 (Princeton)", "rules: penelope organs/sameness.mjs, declared"] });
+const S = makeSameness({ slot: T.slot, relate: (a, b) => relations.relate(a, b), rests: ["claims: the reader's read, as the log records it", "dictionary: English Wiktionary (local pack)", "WordNet 3.0 (Princeton)", "rules: penelope organs/sameness.mjs, declared"] });
 const entries = P.entries(h), asker = personOf(entries, rest[0]), verdict = S.judge(A, B, asker);
 const from = entries.filter((e) => ["meaning_choice", "clause", "word_ties"].includes(e.kind) && (!e.body.source || asker.trusted.includes(e.body.source) || ["source-a", "source-b"].includes(e.body.source))).map((e) => e.id);
 record(P, h, { id: "a~b", asker, verdict, from, upTo: entries.length });
