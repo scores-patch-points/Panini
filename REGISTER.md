@@ -821,3 +821,19 @@ One agent's run on one Mac. `scripts/relearn.mjs`, `scripts/codec-recipes.mjs`, 
 - **The reader opens a file outside every install.** `reader/adapters/text/exemplar-pool.mjs` looks in the home folder for `eo-lexical-analysis`, vectors from an embedding model, and lays the nearest cell on a row as `phasepost`. On the machine that has it, "forgot" in one test sentence got NUL|FIGURE; with the folder named away it got none. `readDocument` gave the same bytes both ways on three short English passages. So rows can differ between that machine and any other. Not changed here: it is a reading file.
 - **`denial-direction.json` has no caller.** `carried` in `reader/spoke.mjs` is called by its test and by nothing else in the seven repositories of an install, and needs nomic-embed-text running. So no rebuild was made; whether it goes is the owner's.
 - **What bge-m3's leans buy the pronoun weights** (EXPLORATORY, spent texts: learned on 13,747 words, read on 3,260): first choice right 54.8% with the leans, 54.2% without, 54.1% with the leans dealt among the candidates, 49.7% by the share alone. With against without, z 1.17: not shown to help. The lessons BookNLP taught are in all of these. A table without the leans needs fresh texts before it may replace this one.
+
+## One weighing for every word that points back (2026-12-25; `reader/adapters/text/points-back.js`, `tables/points-back.json`; marks frozen before the held-out text was read; scored once)
+
+He, who, a doer no word says, the man, a name said again: each is weighed on every earlier mention and on "nobody yet" by one table, learned from texts marked by people in 12 languages. No path of its own for any kind, no list of words. The entry on the log is `panini.word_links`, as before, now for every such word and with its `kind`. `word-links.js` stays for its other readers.
+
+| held out once, 10 languages not English, 1,184 cases, languages alike | before | now |
+|---|---|---|
+| first choice right | 25.4% | 33.5%, +8.1 [5.9, 10.4] |
+| right / wrong / open | 25 / 12 / 63 | 29 / 8 / 63, wrong -4.0 [-5.7, -2.2] |
+
+- With khora, janus and Penelope of the same day; the call (over a half) is Penelope's. Under that same call the old weights give 26.4%, 24 / 11 / 65.
+- English (120): first choice +0.8 [-4.7, 6.6], no gain shown; wrong calls 25% to 12%.
+- NEGATIVE: how one doing follows another (Hobbs; Kehler and Rohde), five hidden relations learned by expectation-maximisation, adds nothing: real less dealt -0.3 [-0.9, 0.2]. Not in the table, not credited.
+- NEGATIVE: part of or kind of (136 cases), a whole doing (145), pointing forward (39), left unsaid (37): none right. Latin: no gain.
+- Kept apart: 474 library cases labelled by models: 1.1% to 1.5%. The nearest mention gives 33.1% there and 15.8% on the marked ones.
+- GAP: Kehler and Rohde 2013 and Hobbs 1979 were not read by the builder.

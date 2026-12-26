@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// points-back-learn.mjs: learns tables/points-back.json, one weight for each mark points-back.js makes, from marked texts. Reason for a file of its own: a table whose learner is not in the repo cannot be made again.
+// usage: node scripts/points-back-learn.mjs <marked.jsonl> <out.json> [--dare=-1] [--drop=letters] [--no-language] [--passes=5] [--least=8]
+// marked.jsonl, a text a line: { id, set, language, licence, sentences: [[from, to]], rows: [[id, form, lemma, upos, feats, head, deprel, from, to] a sentence], gold: [{ e, s, h: [from, to], z?, role? }] }. Rows may be our own reader's; places are characters,
+// rows' within their sentence, gold's (the head's place, or the doing's for an unsaid one: z) within the text. The word's right answers are all the earlier ones of its `e`, raised together; a word with none is on nobody.
+// Seeded and in one process: the same input gives the same table.
+import fs from "node:fs"; import readline from "node:readline"; import { marksOf } from "../reader/adapters/text/points-back.js";
+const [inp, out] = process.argv.slice(2), opt = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, DROP = opt("drop", ""), LANG = !process.argv.includes("--no-language"), PASSES = +opt("passes", 5), LEAST = +opt("least", 8), DARE = +opt("dare", -1), PER = 2600, NEW = 0.3, UNTOLD = 0.25;   // a quarter of the texts are learned with no language told, so that a read that does not know its language is weighed by what all share
+const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x9e3779b9) | 0; let t = a ^ (a >>> 16); t = Math.imul(t, 0x21f0aaad); t ^= t >>> 15; t = Math.imul(t, 0x735a2d97); t ^= t >>> 15; return (t >>> 0) / 4294967296; }; };
+const ids = new Map(), met = []; let buf = new Uint32Array(1 << 24), n = 0; const push = (x) => { if (n === buf.length) { const b = new Uint32Array(Math.floor(buf.length * 1.5)); b.set(buf); buf = b; } buf[n++] = x; }, items = [], sets = {}, licences = new Set(), languages = new Set(), r0 = rng(1), last = [];
+const put = (L, item) => { const K = []; for (const m of L) { if (DROP.includes(m[0])) continue; let i = ids.get(m); if (i === undefined) { ids.set(m, (i = ids.size)); met.push(0); last.push(-1); } if (last[i] !== item) { last[i] = item; met[i]++; } K.push(i); } push(K.length); for (const i of K) push(i); };
+for await (const line of readline.createInterface({ input: fs.createReadStream(inp) })) {
+  if (!line) continue; const t = JSON.parse(line), rows = t.rows.map((R) => R.map(([id, form, lemma, upos, feats, head, deprel]) => ({ id, form, lemma, upos, feats, head, deprel }))), W = [...marksOf(rows, { language: LANG && r0() >= UNTOLD ? t.language : null })], who = new Map(), at = new Map(); licences.add(t.licence); if (LANG) languages.add(t.language);
+  for (const { w } of W) { const k = w.r.s; (at.get(k) ?? at.set(k, []).get(k)).push(w); }
+  for (const g of t.gold) { const w = (at.get(g.s) ?? []).find((w) => { const R = t.rows[g.s][w.r.k], o = t.sentences[g.s][0]; return R[7] + o < g.h[1] && R[8] + o > g.h[0] && (g.z ? w.kind === "unwritten" && g.role.startsWith("nsubj") : w.kind === "written"); }); if (w && !who.has(w)) who.set(w, g.e); }
+  const seen = new Set(), st = (sets[t.set] ??= { back: 0, first: 0 });
+  for (const { w, alone, offered } of W) { const e = who.get(w), back = e != null && seen.has(e); if (e != null) seen.add(e); const rate = back ? 1 : NEW; if (r0() > rate || (back ? st.back >= PER * 1.5 : st.first >= PER)) continue; const good = []; if (back) offered.forEach(({ c }, j) => { if (who.get(c) === e) good.push(j); }); if (back && !good.length) continue; st[back ? "back" : "first"]++;
+    const i = items.length; items.push({ at: n, k: offered.length, wt: 1 / rate, good }); put(alone, i); for (const o of offered) put(o.marks, i); }
+}
+const W = new Float64Array(ids.size), A = new Float64Array(ids.size).fill(1e-2), V = new Float64Array(ids.size), order = items.map((_, i) => i), r = rng(5), z = [], P = [], Q = [], at = [], said = []; let kept = 0;
+for (let pass = 0; pass < PASSES; pass++) {
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } let loss = 0, tot = 0;
+  for (const o of order) { const it = items[o]; let p = it.at, mx = -Infinity; for (let j = 0; j <= it.k; j++) { at[j] = p; const len = buf[p++]; let s = 0; for (let q = 0; q < len; q++) { const c = buf[p++]; if (met[c] >= LEAST) s += W[c]; } z[j] = s; if (s > mx) mx = s; }
+    let all = 0, g = 0; for (let j = 0; j <= it.k; j++) { P[j] = Math.exp(z[j] - mx); all += P[j]; Q[j] = 0; } const good = it.good.length ? it.good.map((j) => j + 1) : [0]; for (const j of good) g += P[j]; for (const j of good) Q[j] = P[j] / g; loss -= it.wt * Math.log(Math.max(g / all, 1e-12)); tot += it.wt;
+    for (let j = 0; j <= it.k; j++) { const d = (Q[j] - P[j] / all) * it.wt; if (Math.abs(d) < 1e-4) continue; let q = at[j]; const len = buf[q++]; for (let x = 0; x < len; x++) { const c = buf[q++]; if (met[c] < LEAST) continue; const gr = d - 1e-3 * W[c]; A[c] += gr * gr; W[c] += (0.1 * gr) / Math.sqrt(A[c]); } } }
+  said.push(+(loss / tot).toFixed(4)); if (pass >= PASSES - 3) { kept++; for (let i = 0; i < V.length; i++) V[i] += W[i]; }
+}
+const weights = [...ids].map(([m, i]) => [m, met[i] >= LEAST ? +(V[i] / kept).toFixed(3) : 0]).filter(([, v]) => Math.abs(v) >= 0.02).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+fs.writeFileSync(out, `{"schema":"PointsBack@1","licence":"CC BY-SA 4.0","learnedFrom":${JSON.stringify({ sets, licences: [...licences].sort(), words: items.length, made: "scripts/points-back-learn.mjs", options: process.argv.slice(4) })},"dare":${DARE},"languages":${JSON.stringify([...languages].sort())},"weights":[\n${weights.map((w) => JSON.stringify(w)).join(",\n")}\n]}\n`);
+console.log(JSON.stringify({ words: items.length, marks: ids.size, kept: weights.length, loss: said, bytes: fs.statSync(out).size, cpu: Math.round(process.cpuUsage().user / 1e6) }));
