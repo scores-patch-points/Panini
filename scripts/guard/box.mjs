@@ -9,7 +9,7 @@
 //   network    one port of this machine, where the go-between below answers. Nothing else, this machine's other ports included
 //   settings   only the names handed in spec.env (where the treebanks are is not among them)
 // THE GO-BETWEEN passes on one kind of question, "what sorts of word is this form listed as" (op "names"), and gives back the sort alone: no gloss, no quotation, no other word. The dictionary's door can also hand
-// back lines of the library; asked for those it says no. Every form asked is written in the record. `back` turns a made-up form into the real one it stands for (guard.mjs's renamed run).
+// back lines of the library; asked for those it says no. It asks through the reader's own way to the door (reader/reading.js doorAsk): this repo has one. Every form asked is written in the record. `back` turns a made-up form into the real one it stands for (guard.mjs's renamed run).
 // macOS only (sandbox-exec). On a machine with no box, no maker runs: this exits 3 and says so.
 import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
 const BOX = "/usr/bin/sandbox-exec";
@@ -24,16 +24,16 @@ export const profile = (root, port) => `(version 1)(deny default)
 ${port ? `(allow system-socket)(allow network-outbound (remote ip "localhost:${port}"))` : ""}`;
 
 const body = (req) => new Promise((ok, no) => { let s = ""; req.setEncoding("utf8").on("data", (d) => { s += d; if (s.length > 1 << 24) req.destroy(); }).on("end", () => ok(s)).on("error", no); });
-function goBetween({ url, back }, seen) { return http.createServer(async (req, res) => { const say = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
+function goBetween({ url, back }, seen, doorAsk) { process.env.HL_DOOR = url; return http.createServer(async (req, res) => { const say = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
   try { const j = req.method === "POST" && req.url === "/v1/batch" ? JSON.parse(await body(req)) : null, asks = j?.asks; if (!Array.isArray(asks) || asks.some((a) => a.op !== "names" || !Array.isArray(a.surfaces))) { seen.refused.push(String(asks?.[0]?.op ?? req.url).slice(0, 80)); return say(403, { gap: "the box passes on one question only: names" }); }
     const real = (w) => (back && Object.hasOwn(back, w) ? back[w] : w), out = [];
-    for (const a of asks) { for (const w of a.surfaces) seen.asked.add(String(w)); const r = await fetch(`${url}/v1/batch`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ asks: [{ op: "names", surfaces: a.surfaces.map(real), lang: a.lang }] }), signal: AbortSignal.timeout(60000) }), k = r.ok ? await r.json() : null, S = k?.answers?.[0]?.surfaces;
+    for (const a of asks) { for (const w of a.surfaces) seen.asked.add(String(w)); const k = await doorAsk({ asks: [{ op: "names", surfaces: a.surfaces.map(real), lang: a.lang }] }), S = k?.answers?.[0]?.surfaces;
       if (!S) { seen.gaps++; return say(502, { gap: "the dictionary did not answer" }); }
       out.push({ surfaces: Object.fromEntries(a.surfaces.map((w) => [w, { written: (S[real(w)]?.written ?? []).map((x) => { for (const p of x.pos ?? []) seen.sorts.add(p); return { kind: x.kind, pos: x.pos ?? [] }; }) }])) }); }
     say(200, { answers: out }); } catch (e) { seen.gaps++; say(502, { gap: String(e.message).slice(0, 120) }); } }); }
 
 async function main(spec) { if (!hasBox()) { console.error("refused: this machine has no box (sandbox-exec, macOS): no maker is run"); process.exit(3); }
-  const root = fs.realpathSync(spec.root), seen = { asked: new Set(), sorts: new Set(), refused: [], gaps: 0 }, server = spec.door ? goBetween(spec.door, seen) : null; if (server) await new Promise((ok) => server.listen(0, "127.0.0.1", ok)); const port = server?.address().port, steps = [];
+  const root = fs.realpathSync(spec.root), seen = { asked: new Set(), sorts: new Set(), refused: [], gaps: 0 }, server = spec.door ? goBetween(spec.door, seen, (await import("../../reader/reading.js")).doorAsk) : null; if (server) await new Promise((ok) => server.listen(0, "127.0.0.1", ok)); const port = server?.address().port, steps = [];
   const env = { ...spec.env, HOME: root, TMPDIR: root, PATH: path.dirname(NODE), ...(port ? { HL_DOOR: `http://127.0.0.1:${port}` } : {}) };
   for (const [script, ...a] of spec.steps) { const r = await new Promise((done) => { const c = spawn(BOX, ["-p", profile(root, port), NODE, `--max-old-space-size=${spec.memory ?? 1800}`, script, ...a], { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] }); let err = "", out = "", late = false;
       const end = () => { try { process.kill(-c.pid, "SIGKILL"); } catch { /* the group has gone */ } }, t = setTimeout(() => { late = true; end(); }, (spec.seconds ?? 1800) * 1000);
