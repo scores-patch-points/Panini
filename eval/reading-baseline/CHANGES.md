@@ -258,3 +258,6 @@ files changed since the last record: reader/the-fold/pharos-gate.mjs
 
 ## 2026-12-26: reading.js: a question to the dictionary that met a dead line is asked again until it meets a live one, forty at most (it was three); a door that is down is still said to be down after three. What is asked, what comes back and every parse are the same; the metrics were not measured again.
 files changed since the last record: reader/reading.js
+
+## 2026-12-26: a text under 200 characters is read for names, relations and pronouns like any other; there was a floor nobody was told of. A caller's own floor and an empty text are typed gaps (too_short, empty_text), and so are the paragraphs under 20 characters left out of the relations (short_passages_not_related); a text of nothing but such lines is read. 786 single sentences from the dev files of 20 languages drawn by seed: names found 0 before, 288 of 505 after; of what the cast holds 76.5% are names in the trees, against 75.9% when the same sentences are read together as long texts (no difference shown). Texts of 200 characters and more read the same but for the new gap
+files changed since the last record: reader/the-fold/read-process.mjs, reader/the-fold/read-core.mjs, reader/organs/source.js

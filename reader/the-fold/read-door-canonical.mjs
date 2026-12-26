@@ -51,7 +51,7 @@ export function readCanonical(text, {name = "", language = null, category = null
     vocabulary: w.vocabulary ?? null,
     pronouns: w.pronouns ?? [],
     abbreviations: w.abbreviations ?? null,
-    gaps: [...(w.skipped ? [{reason: w.skipped}] : []), ...cut, ...(w.gaps ?? []).map((g) => ({reason: g.gap, ...g}))],
+    gaps: [...cut, ...(w.gaps ?? []).map((g) => ({reason: g.gap, ...g}))],
     error: w.error ?? null,
     ms: Date.now() - t0,
   };

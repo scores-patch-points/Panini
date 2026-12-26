@@ -274,8 +274,10 @@ export function relationsFor(list, { reader = null, language = null, ...opts } =
   const R = reader ?? makeReader({ language: language ?? "eng", ...opts });
   const joined = passagesOf(list).map((p) => p.text).join("\n\n");
   const context = languageContextFor(joined, { language: language ?? null });
-  const chunks = chunkSource("material", joined, {});
-  return { report: withEar(context.ear, () => R(chunks)), chunks, context, text: joined };
+  // a paragraph under 20 characters is left out of the relations (a heading, a page number), and said (`dropped`); a text that is nothing but such paragraphs ("She slept.") is no heading, so it is read
+  let dropped = [], chunks = chunkSource("material", joined, { onDropped: (t) => dropped.push(t) });
+  if (!chunks.length && dropped.length) { dropped = []; chunks = chunkSource("material", joined, { minPassage: 1 }); }
+  return { report: withEar(context.ear, () => R(chunks)), chunks, dropped, context, text: joined };
 }
 
 // ── one document, read whole ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -346,9 +348,10 @@ export function declensionOrgansFor(option, { stem, pr, discoverReferents: disco
  * Read one document into a WeftEntry@4. `language` is declared (any BCP-47/ISO name) or, when null, heard from the text; neither
  * gives the repo's default, English, and says so. `aliases` are the dotted forms the hyperlexicon resolved (consultAliases) — the
  * synchronous read cannot ask, so an async caller asks first (reading.js::readDocument does) and hands its report in as
- * `aliasReport`, which rides the entry. A short source is a typed skip, a reader failure a typed error — never silent.
+ * `aliasReport`, which rides the entry. A short text is read like any other: `minCharacters` is a
+ * caller's own floor (none by default), and a text under it is a typed skip AND a gap; a reader failure is a typed error — never silent.
  */
-export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 200, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = false, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
+export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 0, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = false, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
   // `readerOptions.formUsage` is the cast's own, not an organ of the reader, so it is taken out before the reader is assembled: the
   // treebank's measured use of a capitalised form the text never writes lower-case (adapters/text/form-usage.js). A caller's own
   // wins; null turns it off.
@@ -370,7 +373,7 @@ export function readWith(text, { address = null, category = null, language = nul
   const abbr = abbreviationsFor(str, { priors: pr, aliases, abbreviations });
   const empty = { schema: "WeftEntry@4", address, category, bytes, readCharacters: 0, vocabulary: null, cast: [], heard: [], edges: [], clauses: null, quality: null, surprise: null, sentences: [], pronouns: [], language: languageRead, abbreviations: { n: abbr.n, prior: abbr.prior, derived: abbr.derived, aliases: abbr.aliases, dotted: abbr.dotted }, aliasReport: aliasReport ?? null, gaps, error: null, ms: 0 };
   // EVERY READ IS EOT (THE-ISTHMUS.md): each sentence of every read becomes an EOT record, whatever its length and whether or not the caller asked for parser rows.
-  // The floor below (`minCharacters`) is about relations and the cast only. What cannot become EOT says why in a typed gap; a language that was not placed is never
+  // A caller's floor (`minCharacters`) is about relations and the cast only. What cannot become EOT says why in a typed gap; a language that was not placed is never
   // read as another one.
   let parseOnce = null;   // the codec with its answers held, so the names and the records share one parse of a sentence
   const eotOf = (list, parsedRows = null) => {
@@ -393,11 +396,15 @@ export function readWith(text, { address = null, category = null, language = nul
     });
     return out;
   };
-  if (str.trim().length < minCharacters) {
-    // too short to read for relations, but its sentences are still cut the one way
+  // NO FLOOR OF OUR OWN (2026-12-23). Until then any text under 200 characters came back with an empty cast, no relations and nothing said, while its EOT was made, so callers believed nobody was in it. A short text is read.
+  // What is left out is an empty text, or one under a floor the caller set, and either says so in `gaps`.
+  const letters = str.trim().length;
+  if (!letters || letters < minCharacters) {
+    const why = letters ? "too_short" : "empty_text";
+    gaps.push({ gap: why, stem, characters: letters, minCharacters, detail: letters ? `${letters} characters, under the caller's floor of ${minCharacters}: the cast, the relations and the pronouns were not read` : "there is no text to read" });
     const raw0 = toRawOffsets(str);
     const sentences = splitSentences(str, { abbreviations: abbr.set, ...(extraTerminatorsFor(stem) ? { extraTerminators: extraTerminatorsFor(stem) } : {}) }).map((x, order) => ({ text: x.text, offset: raw0(x.offset), order }));
-    return { ...empty, eot: eotOf(sentences), sentences, skipped: "too_short" };
+    return { ...empty, eot: eotOf(sentences), sentences, skipped: why };
   }
   const t0 = Date.now();
   let out = null, chunks = [], err = null, R = null, claims, declensionReport = null, surfaceOptions = null;
@@ -416,7 +423,9 @@ export function readWith(text, { address = null, category = null, language = nul
     surfaceOptions = declensionOrgans.surfaceOptions || parseOnce ? { ...(declensionOrgans.surfaceOptions ?? {}), ...(parseOnce ? { sentenceRows: parseOnce } : {}) } : null;
     if (surfaceOptions) declensionOrgans.surfaceOptions = surfaceOptions;
     R = reader ?? makeReader({ priors: pr, language: stem, abbreviations: abbr.set, features, ...declensionOrgans, ...readerOrgans });
-    ({ report: out, chunks } = relationsFor([{ text: str }], { reader: R, language: language ? stem : null }));
+    let dropped = [];
+    ({ report: out, chunks, dropped } = relationsFor([{ text: str }], { reader: R, language: language ? stem : null }));
+    if (dropped.length) gaps.push({ gap: "short_passages_not_related", stem, passages: dropped.length, characters: dropped.reduce((n, t) => n + t.length, 0), detail: `${dropped.length} paragraphs under 20 characters (headings, page numbers, short lines) were left out of the relations; the sentences and their EOT keep them` });
     // selfRead: the material read back as an answer against itself, so every claim carries the reader's verdict and its span
     if (selfRead && out?.read) claims = out.read(str)?.claims ?? [];
   } catch (e) { err = String(e?.message ?? e); }

@@ -34,8 +34,8 @@ export const READ_PROCESS = Object.freeze({
   constitutive: "coreferent resolution (the cast) and surprise (surprise-gate.mjs: SEG cuts where the ground was most wrong, EVA corroborates against the shuffled null) — the canonical cycle's two gates; neither is optional",
 });
 
-/** Read a source into a `WeftEntry@4`. The ONE reading call. Whole text in, edges out; a short source is a typed skip, a reader
- *  failure is a typed error — never silent. `language` null means heard from the text. `aliases` (the dotted forms the
+/** Read a source into a `WeftEntry@4`. The ONE reading call. Whole text in, edges out; a text under a floor the caller set is a
+ *  typed skip and a gap, a reader failure is a typed error — never silent. `language` null means heard from the text. `aliases` (the dotted forms the
  *  hyperlexicon resolved), `abbreviations`, `priors` and `aliasReport` pass straight to the core. */
 // THE NAME RULING of the canonical read: a function of the language stem. English has the measured table (adapters/text/name-prior.js, built from UD English GUM train, identity/novels PREREG-ROUND14.md and
 // NOVELS-RESULTS-ROUND14.md: precision 0.874 -> 0.911 on 66 unseen documents, coverage unchanged). Any other language has no table: null, and the typed gap stays.
@@ -80,7 +80,7 @@ export function readToWeft(text, { address, category = null, language = null, qu
   assertPharos(); // khora works only through pharos: its rules are held there (pharos-gate.mjs)
   // the canonical read binds pronouns by presence with the class of the language the reader settles on (a function of the stem); readerOptions.pronounPresence: null turns it off, an object or function overrides
   // `minCharacters` is the caller's declared floor, passed through as reading.js::readDocument already passes it (its opts reach read-core):
-  // the two front doors take the same options. Absent, read-core's own default (200) holds, so the canonical read of a document is unchanged.
+  // the two front doors take the same options. Absent, there is no floor: a short text is read like any other. A text under a caller's floor is skipped with the typed gap `too_short`.
   const w = readWith(text, { declension, address, category, language, quality, aliases, abbreviations, priors, aliasReport, rowsOf, admitNominals, speakers, ...(minCharacters !== undefined ? { minCharacters } : {}), readerOptions: { ...canonicalReaderOptions(), ...readerOptions } });
   assertPrimed(w, { allowDegraded });
   noteMissingRuling(w, readerOptions);
