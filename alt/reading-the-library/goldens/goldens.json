@@ -1,0 +1,12 @@
+[
+  {"q": "who arrested Mabini?", "why": "the whole thing in one question", "expect": {"who": "American forces", "when": ["September", "1899"], "voice": "other", "files": 2, "sources": 1, "held": false}},
+  {"q": "who said \"Thou shalt strive for a Republic\"", "why": "under a byline: Mabini's own words", "expect": {"voice": "own", "name": "Mabini"}},
+  {"q": "who said \"Mabini was undoubtedly the most profound thinker\"", "why": "a biography printed in front of Mabini's text", "expect": {"voice": "other"}},
+  {"q": "who said \"He received his education in\"", "why": "the same biography, deeper in, no name in the sentence", "expect": {"voice": "other"}},
+  {"q": "who said \"To tell a man\"", "why": "Mabini's words, quoted inside the biography: not the biographer's own", "expect": {"voice": "quoted"}},
+  {"q": "who said \"Thou shalt consider thy countryman more than thy neighbor\"", "why": "far below the byline, still Mabini", "expect": {"voice": "own", "name": "Mabini"}},
+  {"q": "who said: the note a corpus prints at the top of an interview file", "at": {"sha256": "002637a48ac5562cf1940193512868bf8dc0cf8d960f3985cff28e9959c62427", "from": 246, "to": 293}, "why": "a corpus's note at the top of an interview", "expect": {"voice": "nobody"}},
+  {"q": "who said: a line in an interview whose speaker id is only in the file's name", "at": {"sha256": "0352eb055b6bb97dcbbf4931681d1da37499c644f90fef0ec67e510fd2f7d401", "from": 7055, "to": 7073}, "why": "an interview where the speaker's id is only in the file's name", "expect": {"voice": "own", "name": "DCB_se3_ag3_f_01"}},
+  {"q": "who said: a line of an archive article whose author is in a byline", "at": {"sha256": "013bc3deb6e4f921f925f26e7c3ccd371bf39e776afd796b51c26286d84e6f5d", "from": 22651, "to": 22693}, "why": "an archive page: the author is in a byline, not in the header", "expect": {"voice": "own", "name": "MANDELA"}},
+  {"q": "who said: an interviewer's question that starts mid-line", "at": {"sha256": "21c59840e7af9c8da16bd4df22335b51cfdc445f6f12ca4cd981d76bbbc8dda7", "from": 34012, "to": 34065}, "why": "the interviewer, whose name is in the author line, starting mid-line after someone laughs", "expect": {"voice": "other", "name": "Melody"}}
+]
