@@ -29,6 +29,7 @@
 //                                                     --running: an instance in use asks here, not a learner. Its log outlives a reader, every ask is a use of its own, and every answer names the reader that gave it, so an
 //                                                     earlier reader's answers are no reason to refuse
 // A log is one reader's (but for --running): where another reader has answered on it, this step refuses, so an answer is never another reader's under this one's name. Run again it adds nothing.
+// When it starts it leaves the three measured tables janus cuts clauses by on the same log (saying-read.mjs tablesOnLog), once, and again only when one has changed; of several that share a log, the first does.
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default. KHORA_PRIORS_DIR, and what the front door itself is handed (reader/reading.js).
 // TYPED GAPS: a parser of the asker's own naming is not read with here: a bare parser may answer nobody (the same test). --stay looks at the log a few times a second; asks are answered one after another, in the order of the log.
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { brotliCompressSync, brotliDecompressSync, constants as Z, gunzipSync, gzipSync } from "node:zlib"; import { fileURLToPath, pathToFileURL } from "node:url"; import { sayWhich, whichReader, KIND as READER } from "./which-reader.mjs"; import { stemOf } from "../reader/the-fold/language-grammar.js";
@@ -96,6 +97,7 @@ if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process
   const lib = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
   if (!lib) refuse("set PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout): the reader holds no log library of its own"); if (!fs.existsSync(lib)) refuse(`the log library is not at ${lib}`);
   let step; try { step = openStep({ P: await import(pathToFileURL(lib).href), dir: path.resolve(dir), is: whichReader(), share, running }); } catch (e) { refuse(said(e)); }
+  if (share[0] === 0) (await import("./saying-read.mjs")).tablesOnLog({ P: await import(pathToFileURL(lib).href), dir: path.resolve(dir) }); // before anything is answered: janus cuts what is read here by these three tables (`panini.table`), and takes them off this log
   let n = await step.answerAll(); console.log(JSON.stringify({ panini: "asked", reader: step.reader.id, answered: n }));
   const input = fs.fstatSync(0); if (stay && (input.isFIFO() || input.isSocket())) { process.stdin.resume(); process.stdin.on("end", () => process.exit(0)); }
   let idle = 0, still = 0; while (stay) { const w = idle < 250 ? 10 : 200; await new Promise((r) => setTimeout(r, w)); n = await step.answerAll(); idle = n ? 0 : idle + 1; still = n ? 0 : still + w; if (still >= rest * 1000) process.exit(0); }

@@ -74,6 +74,7 @@ if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process
   const lib = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
   if (!lib) refuse("set PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout): the reader holds no log library of its own"); if (!fs.existsSync(lib)) refuse(`the log library is not at ${lib}`);
   const step = openStep({ P: await import(pathToFileURL(lib).href), dir: path.resolve(dir) }), input = fs.fstatSync(0); if (stay && (input.isFIFO() || input.isSocket())) { process.stdin.resume(); process.stdin.on("end", () => process.exit(0)); }
+  (await import("../chain/saying-read.mjs")).tablesOnLog({ P: await import(pathToFileURL(lib).href), dir: path.resolve(dir) }); // janus cuts by these three tables, and takes them off this log
   let n = await step.answerAll(); console.log(JSON.stringify({ panini: "scored", answered: n }));
   let idle = 0; while (stay) { await new Promise((r) => setTimeout(r, idle < 250 ? 10 : 200)); n = await step.answerAll(); idle = n ? 0 : idle + 1; }
 }
