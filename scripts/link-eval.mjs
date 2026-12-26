@@ -6,6 +6,7 @@
 // env: READER_HOME, KHORA_HOME, JANUS_HOME, PHAROS_REPO, KHORA_READING_LOG, SCORE_PYTHON (a python with numpy and scipy), ENG_PRIORS, OUT_DIR.
 import fs from "node:fs"; import path from "node:path"; import { homedir, tmpdir } from "node:os"; import { createHash } from "node:crypto"; import { execFileSync } from "node:child_process"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { rowsFrom } from "./rows-from.mjs";
+import { admitterWith } from "../chain/admit-read.mjs";
 const argv = process.argv.slice(2), at = argv.indexOf("--base"), baseFile = at >= 0 ? argv[at + 1] : null, writtenOnly = argv.includes("--written-only"), [DIR, split, lang] = argv;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const need = (n) => { const v = process.env[n]; if (!v) throw new Error(`set ${n}`); return v; };
@@ -32,7 +33,7 @@ for (const ln of fs.readFileSync(file, "utf8").split("\n")) {
 for (const d of docs) d.sents = d.sents.filter((x) => x.toks.length);
 const G = await loadGrammar(lang, lang === "eng" ? { priors: process.env.ENG_PRIORS ?? path.join(homedir(), ".fold/ud-codecs/eng-gum") } : {}); if (!G) throw new Error("no codec for " + lang);
 const handed = rowsFrom(), parser = handed ? handed.name : `${path.basename(G.parser.file)}:${createHash("sha256").update(fs.readFileSync(G.parser.file)).digest("hex").slice(0, 16)}`;
-const log = await openReadingLog(), { P } = log, K = await admitterFor(lang);
+const log = await openReadingLog(), { P } = log, K = admitterWith(await admitterFor(lang), lang);
 let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const stripEntity = (misc) => misc.split("|").filter((x) => x !== "_" && !x.startsWith("Entity="));
 const ARMS = ["janus", "same-lemma-only", "no-presence", "no-agreement", "shuffled", "ceiling"];

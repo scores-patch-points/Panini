@@ -3,7 +3,7 @@
 // with the language codec's own parse; the gold's trees are never read. khora deposits what it read (khora/spine/record.mjs); this script deposits
 // the score, resting on that run, as panini.eval (kind panini.measure, EVA·Figure). Counts only: no gold text goes into the score entry.
 // env: READER_HOME (Zenodotus checkout), KHORA_HOME (khora checkout), PHAROS_REPO, KHORA_READING_LOG, ENG_PRIORS (the English codec folder).
-import fs from "node:fs"; import path from "node:path"; import { homedir } from "node:os"; import { createHash } from "node:crypto"; import { pathToFileURL } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import { homedir } from "node:os"; import { createHash } from "node:crypto"; import { pathToFileURL } from "node:url"; import { admitterWith } from "../chain/admit-read.mjs";
 const argv = process.argv.slice(2), at = argv.indexOf("--base"), baseFile = at >= 0 ? argv[at + 1] : null, [DIR, split, lang] = argv;
 const need = (n) => { const v = process.env[n]; if (!v) throw new Error(`set ${n}`); return v; };
 const load = (home, f) => import(pathToFileURL(path.join(need(home), f)).href);
@@ -33,7 +33,7 @@ const gold = readConllu(file), source = path.basename(file);
 const G = await loadGrammar(lang, lang === "eng" ? { priors: process.env.ENG_PRIORS ?? path.join(homedir(), ".fold/ud-codecs/eng-gum") } : {}); if (!G) throw new Error("no codec for " + lang);
 const parser = `${path.basename(G.parser?.file ?? "unknown")}:${createHash("sha256").update(fs.readFileSync(G.parser.file)).digest("hex").slice(0, 16)}`;
 const sents = gold.map((s, order) => ({ order, text: s.text, rows: G.rowsOf(s.text) }));
-const K = await admitterFor(lang), { mentions, gaps } = K.admit(sents);
+const K = admitterWith(await admitterFor(lang), lang), { mentions, gaps } = K.admit(sents);
 const log = await openReadingLog(), dep = depositAdmission(log, { sentences: sents, parser, mentions, gaps, source, habit: K.habit });
 // align reader rows to gold tokens by character offset
 const goldOff = gold.map((s) => { let at = 0; return s.toks.map((t) => { const a = s.text.indexOf(t.form, at); at = a >= 0 ? a + t.form.length : at; return { id: t.id, a, b: a + t.form.length }; }); });
