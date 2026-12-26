@@ -542,8 +542,8 @@ function isParseableJson(s) {
   }
 }
 
-export function chunkSource(name, text, { boundaries, identity, atmosphere, blankFurniture, mergeShortRuns = false } = {}) {
-  const chunks = chunkSourceRaw(name, text, { boundaries, identity, atmosphere, mergeShortRuns });
+export function chunkSource(name, text, { boundaries, identity, atmosphere, blankFurniture, mergeShortRuns = false, minPassage = 20, onDropped = null } = {}) {   // a paragraph under `minPassage` characters is left out (a heading, a page number) and handed to `onDropped`, so the caller can say so
+  const chunks = chunkSourceRaw(name, text, { boundaries, identity, atmosphere, mergeShortRuns, minPassage, onDropped });
   return blankFurniture ? withPageBlanking(chunks, text, blankFurniture) : chunks;
 }
 
@@ -652,7 +652,7 @@ function withPageBlanking(chunks, text, blankFurniture) {
   });
 }
 
-function chunkSourceRaw(name, text, { boundaries, identity, atmosphere, mergeShortRuns } = {}) {
+function chunkSourceRaw(name, text, { boundaries, identity, atmosphere, mergeShortRuns, minPassage, onDropped } = {}) {
   if (looksDelimited(name, text)) return chunkRows(name, text, identity);
   // The addresses stay true to the file as it sits on disk: the container is
   // skipped, not renumbered.
@@ -674,8 +674,8 @@ function chunkSourceRaw(name, text, { boundaries, identity, atmosphere, mergeSho
     // themselves declined) falls through to the same default below — never
     // a silent empty result where a caller expected chunks.
   }
-  if (offset) return chunkProse(name, body, offset, identity, mergeShortRuns);
-  return chunkProse(name, text, 0, identity, mergeShortRuns);
+  if (offset) return chunkProse(name, body, offset, identity, mergeShortRuns, { minPassage, onDropped });
+  return chunkProse(name, text, 0, identity, mergeShortRuns, { minPassage, onDropped });
 }
 
 /**
@@ -826,14 +826,15 @@ function makeChunk(name, text, start, end, label, identity) {
   };
 }
 
-function chunkProse(name, text, base, identity, mergeShortRuns = false) {
+function chunkProse(name, text, base, identity, mergeShortRuns = false, { minPassage = 20, onDropped = null } = {}) {
   const chunks = [];
   const re = /\n\s*\n/g;
   let start = 0;
   let m;
   const push = (from, to) => {
     const body = text.slice(from, to);
-    if (body.trim().length < 20) return;
+    const letters = body.trim().length;
+    if (letters < minPassage) { if (letters) onDropped?.(body.trim()); return; }
     // Offsets are the file's, not the stripped body's — a ref must read back
     // from the file the reader actually has (READING-POLICY P5.2).
     const start = base + from;
