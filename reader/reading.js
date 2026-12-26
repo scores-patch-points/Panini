@@ -40,7 +40,7 @@ export { readWith, makeReader, relationsFor, priorsFor, buildPriors, abbreviatio
 const DOOR = () => (process.env.HL_DOOR || "http://127.0.0.1:11450").replace(/\/$/, "");
 // A question to the door only reads, so one that met a dead line is asked again. The reader works for seconds without a pause, the door closes a line left idle for five, and the next question went out on it: ECONNRESET, taken
 // for "no answer", and the read went on without its dictionary (all 15 English books of the 2026-12-22 library). A door that is down refuses every try at once.
-const doorAsk = async (body) => {
+export const doorAsk = async (body) => {
   for (let i = 1; ; i++) {
     try {
       const r = await fetch(`${DOOR()}/v1/batch`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
