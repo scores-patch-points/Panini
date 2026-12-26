@@ -22,3 +22,14 @@ A miss on any of these is a finding and is written down as a miss.
 
 - No gain over main is claimed. The rehearsal shows the machine works; a night of cycles over main is the owner's to start.
 - The moves `refit`, `pool` and `lend` are declared in the search space and have no maker yet.
+
+## Repairs before the loop may run (marks fixed 2026-12-26, before the code). The loop stays off.
+Each repair needs a case that fails on main ae8fea1 and passes after. All on made-up trees; no held-out or vault sentence is opened.
+1. **The very entry.** The box folder has one name, the same on every run. The judge's remaking of a fill takes the entry its own guard checked and runs the maker no second time.
+2. **Halves, one-file treebanks.** An honest counting maker on a treebank with one file only is not refused. Each half keeps every sentence of its side in its own part (train, weigh, held). The planted cheats stay refused.
+3. **A changed table.** `eval/scoreboard/gate.mjs` refuses: a changed table not named by `--table`; a named one with no recipe or `--recipe=none` (never "taken"); a change outside the touched languages. A table that only lost entries may pass.
+4. **Planted sentences.** The loop's planted folder is made from the fit folder alone, its added sentences invented. It names no held-out file.
+5. **Supply.** `eval/scoreboard/SUPPLY.tsv` lists fold-3 and fold-4. The loop confirms only on one listed and unread, at most one move each, and does not start with none left.
+6. **Word-sorts in the box** (drawn order) against published order, the farm's treebanks, the maker's own cross-fit on dev: every language joined by one is joined by the other; mean weighed word class differs by under 0.5 points; no language by over 2.
+7. **A reader who did not write it.** A row of MAKERS.tsv counts only with a writer and a reader named and different. The loop proposes no fill by a maker without one.
+Also: after 1 to 7, an agent that has not seen the work writes attacks blind to the repairs' code; they are scored once.
