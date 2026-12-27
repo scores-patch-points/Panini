@@ -279,3 +279,6 @@ files changed since the last record: reader/the-fold/prior-source.mjs, reader/th
 
 ## 2026-12-27: The language mark of a read no longer depends on what was read before or on the clock (language-loop.mjs, pharos-gate.mjs): the gate carries no expectation from the log. Proved by reader/tests/language-mark.test.mjs, which failed before. The mark can differ from before only where an earlier read's expectation had been kept. Scores not re-measured; FROZEN.json not re-checked here.
 files changed since the last record: reader/the-fold/pharos-gate.mjs, reader/the-fold/language-loop.mjs
+
+## 2026-12-27: A tagger's margins are summed by its index, not by dense rows built from the model file (e9290da). Read by a second agent. Compared with main 486b7ab: tagWithMargins (with every class's sum), tagWithPredicate and tagSaid on 1500 seeded word strings for each of 84 codecs in the local priors home, no difference; the 171 reader outputs of the frozen fixtures (76 languages, --degraded) identical between the two checkouts. FROZEN.json not re-checked; scores not re-measured.
+files changed since the last record: reader/adapters/text/ud-parser.js
