@@ -51,6 +51,14 @@ function tablesOntoLog(P, h, all) {
 /** tablesOnLog({ P, dir }) → how many were written: the same three tables, for a log that holds no saying: the frozen check, a held text, and the logs janus is asked to cut on (asked-read.mjs, scripts/gold-asked.mjs) */
 export const tablesOnLog = ({ P, dir }) => { const h = P.open(LOG, { dir, writer: "panini", members: false }), k = "panini.table"; if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: KINDS[k] } }); return tablesOntoLog(P, h, P.entries(h)); };
 
+/** keysOfTalk(record, text, start, words) → [{ key, word }]: the talk's words that stand in this sentence, each under the key it has in `record`, the sentence's own reading. That is the reading
+ *  the observation is made from (a sentence read alone), so a key off the whole saying's reading would name another word there. `start`: where `text` begins in the talk. */
+export function keysOfTalk(record, text, start, words) {
+  const where = new Map(); let k = 0; if (!record) return [];
+  for (const c of record.surface.lines.map((l) => l.split("\t"))) { if (c[0].includes("-") || c[0].includes(".")) continue; const i = text.indexOf(c[1], k); if (i < 0) continue; where.set(start + i, c[0]); k = i + c[1].length; }
+  return words.flatMap((word) => { const id = where.get(word.at[0]), key = id ? record.surface.keyOfId[id] : null; return key ? [{ key, word }] : []; });
+}
+
 /** readSaying({ P, dir, saying }) → how many entries were written. `saying`: the id of the instance's entry. */
 export async function readSaying({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
@@ -58,19 +66,19 @@ export async function readSaying({ P, dir, saying }) {
   const { source, who = null, text, language } = s.body, codec = `Panini@${all.findLast((e) => e.kind === "instance.record")?.body.parts?.Panini?.slice(0, 7) ?? "?"}`;
   // the asker's talk so far, off the log as it stands before this saying is taken in
   const earlier = all.filter((e) => e.kind === "observation" && e.body.source === source).flatMap((e) => (e.body.records ?? []).map((r) => r.surface?.text).filter(Boolean));
-  const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e]));
+  const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e])), own = []; // own[n]: the record sentence n is perceived from
   const w = await readDocument(text, { language, forWhom: who }), records = w.eot ?? [], reads = []; let added = tablesOntoLog(P, h, all);
   for (const [n, r] of records.entries()) {
     const alone = await readDocument(r.surface.text, { language, forWhom: who }); // a word never met is then also read as what it may be, every guess kept on the record beside what was typed
-    if (have.has(n)) { reads.push(have.get(n).id); continue; }
+    if (have.has(n)) { reads.push(have.get(n).id); own[n] = JSON.parse(P.getBlob(h, have.get(n).body.records).toString("utf8"))[0]; continue; }
+    own[n] = alone.eot?.[0];
     reads.push(P.weave(h, { cell: KINDS["panini.sentence_read"], kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language, text: r.surface.text, records: P.putBlob(h, Buffer.from(JSON.stringify(alone.eot ?? []))), sentences: (alone.eot ?? []).length, gaps: (alone.gaps ?? []).map((g) => g.gap), detail: alone.gaps ?? [], codec, saying, n } }).id); added++;
   }
   P.weave(h, { cell: KINDS["panini.saying_read"], kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source, language, records: P.putBlob(h, Buffer.from(JSON.stringify(records))), sentences: records.length, gaps: (w.gaps ?? []).map((g) => g.gap) } }); added++;
   if (records.some((r) => r.meaning.nodes.some((n) => n.upos === "PRON" && feat(n, "Person") === "3" && feat(n, "PronType") === "Prs"))) {
     let body; try {
       const now = records.map((r, n) => ({ n, r, text: r.surface.text })), doc = [...earlier, ...now.map((x) => x.text)].join(" "), d = await readDocument(doc, { language }), words = []; let start = earlier.reduce((a, t) => a + t.length + 1, 0);
-      for (const x of now) { const toks = x.r.surface.lines.map((l) => l.split("\t")).filter((c) => !c[0].includes("-") && !c[0].includes(".")); let k = 0; const where = new Map(); for (const c of toks) { const i = x.text.indexOf(c[1], k); if (i < 0) continue; where.set(start + i, c[0]); k = i + c[1].length; } // where each word of this sentence stands in the talk
-        for (const wd of d.whom?.words ?? []) { const id = where.get(wd.at[0]), key = id ? x.r.surface.keyOfId[id] : null; if (key) words.push({ n: x.n, key, word: wd }); } start += x.text.length + 1; }
+      for (const x of now) { for (const { key, word } of keysOfTalk(own[x.n], x.text, start, d.whom?.words ?? [])) words.push({ n: x.n, key, word }); start += x.text.length + 1; } // where each word of this sentence stands in the talk
       let line = null, table = null; try { const bytes = readFileSync(WHOM_TABLE); table = sha(bytes); line = JSON.parse(bytes.toString("utf8")).weights?.line ?? null; } catch { /* no line: nothing is held, only leaned on or left open */ }
       body = { saying, line, table, words };
     } catch (e) { body = { saying, gap: `whom a pronoun is on was not read: ${String(e?.message ?? e).slice(0, 120)}` }; }
