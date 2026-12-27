@@ -75,6 +75,8 @@ const cache = new Map();
 let generation = 0, handed = false;
 export const priorGeneration = () => generation;
 
+/** let a prior's parsed JSON go, once what it was read for is built; asked again, it is read again */
+export const forgetPrior = (name) => void cache.delete(name);
 export function priorJson(name) {
   if (!cache.has(name)) cache.set(name, source.read(name) ?? null);
   return cache.get(name);
