@@ -276,3 +276,6 @@ files changed since the last record: reader/adapters/text/whom.js
 
 ## 2026-12-27: One copy of a parser's weights in a process (f61ccf2): ud-parser.js openModelSync, pharos-reading.mjs, prior-source.mjs forgetPrior, read-quality.mjs. Read by a second agent. Compared with main 03819fb: parser rows from six doors (analyse, k-best, mixed, loadGrammar) on 60 seeded word strings for each of 84 codecs in the local priors home, cold and warm index cache, identical; the 171 reader outputs of the frozen fixtures (76 languages, --degraded, no dictionary) identical between the two checkouts. FROZEN.json not re-checked or re-recorded. Scores not re-measured.
 files changed since the last record: reader/the-fold/prior-source.mjs, reader/the-fold/pharos-reading.mjs, reader/adapters/text/ud-parser.js
+
+## 2026-12-27: The language mark of a read no longer depends on what was read before or on the clock (language-loop.mjs, pharos-gate.mjs): the gate carries no expectation from the log. Proved by reader/tests/language-mark.test.mjs, which failed before. The mark can differ from before only where an earlier read's expectation had been kept. Scores not re-measured; FROZEN.json not re-checked here.
+files changed since the last record: reader/the-fold/pharos-gate.mjs, reader/the-fold/language-loop.mjs

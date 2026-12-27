@@ -145,23 +145,17 @@ export function weaveReferents({ text, referents, edges = [] }) {
   return batch.length + nLinks;
 }
 
-// THE LANGUAGE LOOP OF EVERY READ (2026-12-03, owner "Yes, wire it"; the-fold/language-loop.mjs). GROUND: the expectation the last read left in the log (kind `activation`, the channel Panini
-// reading/codec-activation.mjs declared, at the cell it declared). FIGURE and PATTERN: each word's surprisal and how far it moved the expectation. The read carries it as `languageLoop` (off
-// the wire), a sentence heard as another language than the one it was read as is the typed gap `language_not_as_read`, and the moved expectation is left for the next read. It switches no codec.
+// THE LANGUAGE LOOP OF EVERY READ (2026-12-03, owner "Yes, wire it"; the-fold/language-loop.mjs). GROUND: the language the read is being read as. FIGURE and PATTERN: each word's surprisal and how far it
+// moved the expectation. The read carries it as `languageLoop` (off the wire), a sentence heard as another language than the one it was read as is the typed gap `language_not_as_read`, and the moved
+// expectation is left in the log as a trace. It switches no codec. THE READ TAKES NOTHING FROM THAT LOG (2026-12-27; owner: same question, library, reader and seed give the same answer): starting from
+// the last read's expectation, weighed by the seconds since, marked one text differently on different runs.
 // KHORA_NO_LANGUAGE_LOOP=1 turns it off (the control).
 const LOOP = IS_NODE ? await import("./language-loop.mjs") : null;
-let LOOP_LOG = null;
-const holonName = () => { try { return JSON.parse(N.fs.readFileSync(N.path.join(ROOT, "holon.json"), "utf8")).name || N.path.basename(ROOT); } catch { return N.path.basename(ROOT); } };
-function hearRead(w, str, pharosDir) {
+function hearRead(w, str) {
   if (!LOOP || !P || process.env.KHORA_NO_LANGUAGE_LOOP === "1") return null;
   try {
-    const key = pharosDir || process.env.PHAROS || "";
-    // read from the log leaveExpectation WRITES to (GATE.record names it after holon.json); with no PHAROS set, another name is another folder, and the loop forgot every read
-    if (LOOP_LOG?.key !== key) LOOP_LOG = { key, h: P.open(holonName(), { dir: pharosDir, writer: "khora" }) };
-    const last = P.recent(LOOP_LOG.h, { kinds: ["activation"], limit: 1 })[0] ?? null;
-    const from = last?.body?.shares ? { shares: last.body.shares, switches: last.body.switches ?? 0, seen: last.body.seen ?? 0, at: Date.parse(last.at), id: last.id } : null;
     const sentences = w?.sentences?.length ? w.sentences.map((x) => x.text) : [str];
-    const r = LOOP.languageLoop(sentences, { assumed: w?.language?.stem ?? "eng", from });
+    const r = LOOP.languageLoop(sentences, { assumed: w?.language?.stem ?? "eng" });
     Object.defineProperty(w, "languageLoop", { value: r, enumerable: false, configurable: true });
     const read = new Set(w?.language?.composed?.roots ?? [r.assumed]);
     if (r.away) r.away = r.away.filter((a) => !read.has(a.heard));
@@ -192,7 +186,7 @@ export function recordRead(w, text, { door, allowDegraded = false } = {}) {
   const { pharosDir, chatterDir } = dirs();
   const str = String(text ?? ""); const c = w?.competency;
   const sha = `sha256:${N.crypto.createHash("sha256").update(str).digest("hex")}`;
-  const heard = hearRead(w, str, pharosDir);   // before the read's own entry, so that entry names its language gap
+  const heard = hearRead(w, str);   // before the read's own entry, so that entry names its language gap
   GATE.record(ROOT, {
     door, addr: sha, degraded: allowDegraded, pharosDir, chatterDir, writer: "khora",
     capacities: capacitiesOf(w),

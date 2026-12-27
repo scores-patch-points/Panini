@@ -1,6 +1,8 @@
 // the-fold/language-loop.mjs — THE LANGUAGE LOOP OF A READ: what was expected, how unexpected each word was, how far it moved the expectation. EXPLORATORY (2026-12-03, owner: "Yes, wire it").
-//   GROUND   the share each held language was expected to have before a word. Carried from the last read through the shared log (kind `activation`), faded by its age
-//            (kernel/stigmergy.js trailWeight, power law). With nothing carried, the language the read is being read as is ASSUMED and watched.
+//   GROUND   the share each held language was expected to have before a word. The language the read is being read as is ASSUMED and watched. A carried state counts only when the caller hands it in with
+//            the time it is weighed at (`from`, `now`), faded by its age (kernel/stigmergy.js trailWeight, power law), and the answer records both. NOTHING IS CARRIED FROM THE LOG AND NO CLOCK IS READ
+//            (2026-12-27; owner: same question, library, reader and seed give the same answer): until then the reader's gate carried the last read's expectation, and one text was marked differently by
+//            what had been read before it and by the seconds since.
 //   FIGURE   the word's surprisal under that expectation, in bits.
 //   PATTERN  how far the word moved the expectation: KL of after from before, in bits.
 //   STARTLE  (owner 2026-12-02, "a surprise greater than other surprise by a DMD"; Panini reading/codec-mix.mjs#readNotAnymore) the language expected most does not know the word AND
@@ -63,17 +65,19 @@ export function models() {
   return (MODELS = counts.map(modelFrom));
 }
 
-/** languageLoop(sentences, { assumed, from }) -> LanguageLoop@1. `from` = a carried state { shares, switches, seen, at, id } or null. Pure but for the priors.
+/** languageLoop(sentences, { assumed, from, now }) -> LanguageLoop@1. `from` = a carried state { shares, switches, seen, at, id } or null; `now` = the time it is weighed at, required with it. Pure but for the priors.
  *  A CARRIED EXPECTATION IS KEPT ONLY IF IT SAVES BITS (owner 2026-12-02, priors steered by surprise: a source that saves none is off): the text is heard from what was carried and from
  *  the assumption alone, and the cheaper hearing stands. Chosen after the whole read, so it is a revisable verdict, recorded with the bits. Tried first, on dev streams: carrying always
  *  doubled the short English reads misheard right after a foreign read (11 to 22 of 100). */
 export function languageLoop(sentences, opts = {}) {
   const fresh = hear(sentences, { ...opts, from: null });
   if (!opts.from || fresh.gap) return fresh;
+  if (!Number.isFinite(opts.now) || !Number.isFinite(opts.from.at)) return { schema: LOOP_SCHEMA, gap: { gap: "language_loop_time_not_given", detail: "a carried expectation is weighed by its age: hand in `now` and `from.at`; the clock is not read" } };
   const carried = hear(sentences, opts), saved = +(fresh.surpriseBits - carried.surpriseBits).toFixed(1), kept = saved > 0;
-  return { ...(kept ? carried : fresh), expected: { ...(kept ? carried.expected : fresh.expected), offered: opts.from.id ?? null, kept, savedBits: saved } };
+  const { shares, switches = 0, seen = 0, at } = opts.from;   // the carried state is an input of this answer: written in it, so the answer can be made again
+  return { ...(kept ? carried : fresh), expected: { ...(kept ? carried.expected : fresh.expected), offered: opts.from.id ?? null, kept, savedBits: saved, carried: { shares: { ...shares }, switches, seen, at, now: opts.now } } };
 }
-function hear(sentences, { assumed = "eng", from = null, now = Date.now(), held = models(), keepWords = false } = {}) {
+function hear(sentences, { assumed = "eng", from = null, now, held = models(), keepWords = false } = {}) {
   const codes = held.map((m) => m.code), n = codes.length, home = codes.indexOf(assumed);
   if (home < 0 || n < 2) return { schema: LOOP_SCHEMA, gap: { gap: "language_loop_unheld", detail: `no word counts are held for ${assumed}, or no second language to hear it against` } };
   const rest = codes.map((_, i) => (i === home ? ASSUMED_SHARE : (1 - ASSUMED_SHARE) / (n - 1)));
