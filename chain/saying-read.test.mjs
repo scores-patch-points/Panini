@@ -34,3 +34,10 @@ test("what janus asks of the dictionary is answered with every word asked and th
   if (pack) { process.env.WIKTIONARY_PACK = pack; const id = ask(1, ["whined", "zzqqxv"]); answerAsks({ P, dir }); const got = JSON.parse(P.getBlob(J, by(id).body.senses).toString("utf8")); assert.ok(got.whined.some((s) => s.of.includes("whine")) && got.whine.length, "the base form's senses come with it"); assert.deepEqual(got.zzqqxv, [], "a word the dictionary does not have"); }
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("a pronoun's key is the one its word has in the sentence's own reading, the record the observation is made from", needs, async () => {
+  const { keysOfTalk } = await import("./saying-read.mjs"), line = (id, form) => `${id}\t${form}\t_\t_`;
+  const record = { surface: { lines: [line(1, "she"), line(2, "saw"), line(3, "her")], keyOfId: { 1: "k-she", 2: "k-saw", 3: "k-her" } } };
+  const got = keysOfTalk(record, "she saw her", 10, [{ at: [18], word: "her" }, { at: [2], word: "earlier" }]); // "her" stands at 10 + 8; a word of an earlier sentence is not this one's
+  assert.deepEqual(got.map((x) => [x.key, x.word.word]), [["k-her", "her"]]);
+});
