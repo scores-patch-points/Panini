@@ -25,6 +25,7 @@
 // An abbreviation is not a category here. It is an alias the hyperlexicon resolves, the same relation as any other form-of: the
 // period then belongs to the word, so no sentence ends inside it.
 
+import { entryOf } from "../kernel/entry-of.js";
 export function makeLexicon({ ask, lang = "en" } = {}) {
   const cache = new Map();
   const log = [];
@@ -129,7 +130,7 @@ export function makeHyperlexicon({ ask, lang = "en", door = null } = {}) {
       const a = res?.answers?.[0];
       if (!a || !a.words) { log.push({ op: "context", words: batch.length, answered: 0, ms: Date.now() - t0, gap: a?.gap ?? res?.gap ?? noAnswer() }); break; }
       giver = giver ?? { name: "janus hyperlexicon", head: a.head ?? res.head ?? null, standing: null };
-      for (const w of batch) contexts.set(key(w), a.words[w] ?? null);
+      for (const w of batch) contexts.set(key(w), entryOf(a.words, w) ?? null);
       log.push({ op: "context", words: batch.length, answered: batch.filter((w) => a.words[w]?.candidatesTotal).length, ms: Date.now() - t0 });
     }
     return new Map(list.map((w) => [w, contexts.get(key(w))]));

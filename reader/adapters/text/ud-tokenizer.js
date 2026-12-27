@@ -6,6 +6,7 @@
 // the code that reads it; it was first written in identity-udhr-emergence/run3/ud5.mjs (2026-10-24) and moved here, its home beside
 // ud-parser.js, unchanged in behaviour. Sentences (2026-10-24): khora's one sentence cut (spans.js::splitSentences, the cut every
 // reader shares), told which dotted tokens are words by the prior's own measured abbreviations — no second splitter.
+import { entryOf } from "../../kernel/entry-of.js";
 import { splitSentences } from "./spans.js";
 
 const PUNCT = /^[\p{P}\p{S}]$/u;
@@ -15,7 +16,7 @@ export function tokenizeSpaced(text, T = null) {
   const out = []; const abbrev = new Set(T?.abbrev || []); const mwt = T?.mwt || {};
   const el = (T?.words || []).map((w) => w.toLowerCase().replace(/’/g, "'")).filter((w) => w.endsWith("'"));
   const hc = [...(T?.hyphenClitics || [])].sort((a, b) => b.length - a.length);
-  const emit = (p) => { const lp = p.toLowerCase(); if (mwt[lp]) { const ex = mwt[lp]; out.push(cap(p, ex[0]), ...ex.slice(1)); } else out.push(p); };
+  const emit = (p) => { const lp = p.toLowerCase(); const ex = entryOf(mwt, lp); if (ex) { out.push(cap(p, ex[0]), ...ex.slice(1)); } else out.push(p); };
   for (const chunk of String(text ?? "").split(/\s+/).filter(Boolean)) {
     let c = chunk; const lead = [], trail = [];
     if (!abbrev.has(c.toLowerCase())) {

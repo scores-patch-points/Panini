@@ -4,6 +4,7 @@
 //                              expletive, which can be a filler's double ("lo vio a Juan").
 //   owed(table, stem, key)     { slot: { share, form, adds, n, steps } }: log-odds(share) = log-odds(the slot in this form) + what this doing adds
 // Expecting and being empty are two things: nothing here looks at what is filled.
+import { entryOf } from "../../kernel/entry-of.js";
 import { KARAKAS } from "./karaka-total.mjs";
 export const SLOTS = KARAKAS;
 export const TIES = Object.freeze(["subject", "object", "second-object", "oblique", "clause-object", "clause-beside"]);
@@ -31,7 +32,7 @@ export function formShare(T, stem, key, slot, steps = null) {
 /** what each slot is owed by this doing. A doing never met adds what doings met once add: back-off, never "nothing owed" */
 export function owed(T, stem, key) {
   if (!T) return { gap: "no_owed_table" };
-  const D = T.languages[stem]?.doing?.[key.word] ?? null, out = {};
+  const D = entryOf(T.languages[stem]?.doing, key.word) ?? null, out = {};
   for (const slot of T.slots) { const steps = [], f = formShare(T, stem, key, slot, steps), i = T.slots.indexOf(slot), adds = D ? D.adds[i] : T.languages[stem] ? T.unseen[i] : 0, share = sigmoid(logit(f) + adds); out[slot] = { share, form: f, adds, n: D?.n ?? 0, steps }; }
   return out;
 }

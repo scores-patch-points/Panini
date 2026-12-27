@@ -98,7 +98,7 @@ export function posFromCodec(stem) {
   if (!IS_NODE || handed || !stem) return null; const name = codecOf(stem); if (!name) return null; const key = `${name}|${generation}`; if (fromCodec.has(key)) return fromCodec.get(key);
   let out = null;
   for (const dir of [HOME.dir, HOME.shipped, HOME.library]) { if (!dir) continue; let j; try { j = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, name)))); } catch { continue; }
-    const forms = {}; for (const k in j.lexicon?.form ?? {}) { const at = k.lastIndexOf("|"); if (at > 0) (forms[k.slice(0, at)] ??= {})[k.slice(at + 1)] = 1; }
+    const forms = {}; for (const k in j.lexicon?.form ?? {}) { const at = k.lastIndexOf("|"); if (at <= 0) continue; const w = k.slice(0, at); if (!Object.hasOwn(forms, w)) Object.defineProperty(forms, w, { value: {}, writable: true, enumerable: true, configurable: true }); forms[w][k.slice(at + 1)] = 1; }
     out = { schema: "POSPrior@1", language: stem, provenance: { giver: j.meta?.giver ?? (j.meta?.treebank ? `Universal Dependencies ${j.meta.treebank}` : null), fromCodec: name, heldOut: j.meta?.scores ?? null, trainedOn: j.meta?.trainedOn ?? null, note: "read off the codec's own word list: every class the treebank gave a form counts one (the codec keeps no counts)" }, forms }; break; }
   fromCodec.set(key, out); return out;
 }

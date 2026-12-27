@@ -15,6 +15,7 @@
 // ── declared numbers, each with its giver ───────────────────────────────────
 // Givers: this file, engineering starting points (P9 — budgets are named,
 // not tuned). None of these was chosen by checking an outcome.
+import { entryOf } from "../kernel/entry-of.js";
 export const WEB_FETCH_MAX_BYTES = 8_000_000; // one page, not a crawl; a bound on a response, refusal is typed
 export const WEB_FETCH_TIMEOUT_MS = 20_000; // an interactive wait, not a batch one
 export const WEB_SEARCH_MAX_RESULTS = 12; // a page of results; total found is reported next to shown
@@ -91,7 +92,7 @@ export function decodeEntities(s) {
   return String(s)
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&([a-z]+);/gi, (m, name) => NAMED[name.toLowerCase()] ?? m);
+    .replace(/&([a-z]+);/gi, (m, name) => entryOf(NAMED, name.toLowerCase()) ?? m);
 }
 
 // ── readable extraction ─────────────────────────────────────────────────────

@@ -86,7 +86,7 @@ export function periodsIn(str, months, { gaps = null, fixes = FIXES } = {}) {
       const durations = []; let pending = [], first = null; const mark = (tk) => { if (first == null) first = tk.at; };
       for (const [ti, tk] of toks.entries()) {
         const t = tk.t;
-        if (NUMBER_WORDS[t] != null) { pending.push(NUMBER_WORDS[t]); mark(tk); }
+        if (Object.hasOwn(NUMBER_WORDS, t)) { pending.push(NUMBER_WORDS[t]); mark(tk); }
         else if (/^\d+$/.test(t) && /^months?$/.test(toks[ti + 1]?.t ?? "") && Number(t) > 0) { pending.push(Number(t)); mark(tk); }
         else if (t === "months" || t === "month") { if (pending.length) { durations.push(...pending); pending = []; } }
         else if (t === "quarter") { durations.push(3); mark(tk); } else if (t === "year") { durations.push(12); mark(tk); }

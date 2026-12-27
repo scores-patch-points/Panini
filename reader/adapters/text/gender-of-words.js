@@ -12,6 +12,7 @@
 // Where the words disagree among themselves, or nothing speaks, the answer is null and the claim stays open: the chat asks. A prior is overcome by the text's own recurring pronouns (the cast
 // does that). Measured reliability of each source on held-out novels is carried from the table's provenance and returned with every answer, so a reply can show it.
 // The table is built by scripts/build-name-gender-dictionary.mjs from the dictionary (a giver, CC BY-SA), not typed here. Pure: the table, the snapshot and the person test are injected.
+import { entryOf } from "../../kernel/entry-of.js";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { snapshotGiverFrom, Q } from "./wikidata-name-giver.js";
 import { libraryFile } from "../../the-fold/prior-source.mjs";
@@ -61,14 +62,14 @@ export function makeNameGenderPrior({ dictionary = null, snapshot = null, snapsh
     const open = (why) => withWho({ gender: null, source: null, word: null, reliability: null, open: why });
     if (!n) return open("no words");
     // what the user said, first: the whole name, then its first word that is not a title
-    if (corrections?.size) { const keys = [ws.map(norm).join(" "), ...ws.map(norm).filter((w) => !titles[w])]; for (const k of keys) { const c = corrections.get(k); if (c) return withWho({ gender: c.class === "x" ? null : c.class, class: c.class, source: "told", word: k, reliability: { text: `you told me${c.at ? ` on ${String(c.at).slice(0, 10)}` : ""}${c.said ? `: “${c.said}”` : ""}` }, open: null }); } }
+    if (corrections?.size) { const keys = [ws.map(norm).join(" "), ...ws.map(norm).filter((w) => !entryOf(titles, w))]; for (const k of keys) { const c = corrections.get(k); if (c) return withWho({ gender: c.class === "x" ? null : c.class, class: c.class, source: "told", word: k, reliability: { text: `you told me${c.at ? ` on ${String(c.at).slice(0, 10)}` : ""}${c.said ? `: “${c.said}”` : ""}` }, open: null }); } }
     if (missing) return open("no table of given names");
     if (isPerson && isPerson(ws) === false) return open("not a person");
     // a title that precedes a name word
-    const hits = ws.map((w, i) => ({ w: norm(w), i })).filter(({ w, i }) => i < n - 1 && titles[w]);
+    const hits = ws.map((w, i) => ({ w: norm(w), i })).filter(({ w, i }) => i < n - 1 && entryOf(titles, w));
     if (hits.length) { const sides = [...new Set(hits.map(({ w }) => titles[w]))]; if (sides.length === 1) return withWho({ gender: sides[0], source: "title", word: hits[0].w, reliability: reliabilityOf(dictionary, "title"), open: null }); return open(`the titles disagree (${hits.map((h) => h.w).join(", ")})`); }
     // the first word, as a given name (not after a title: handled above)
-    const first = norm(ws[0]), c = names[first];
+    const first = norm(ws[0]), c = entryOf(names, first);
     if (c && (c[0] > 0) !== (c[1] > 0)) return withWho({ gender: c[0] > 0 ? "m" : "f", source: "name", word: first, reliability: reliabilityOf(dictionary, "dictionary"), open: null });
     if (c && c[0] > 0 && c[1] > 0) return open(`${first} is both a man's and a woman's given name`);
     if (snapshot && snapshotIds) { const r = snapshot.get(String(ws[0]).replace(/[.,;:!?'’“”"]+$/u, "")); const p = r?.exact?.[0]?.p31 ?? [], m = p.includes(snapshotIds.male), f = p.includes(snapshotIds.female), u = p.includes(snapshotIds.unisex); if (!u && m !== f) return withWho({ gender: m ? "m" : "f", source: "snapshot", word: first, reliability: reliabilityOf(dictionary, "wikidata"), open: null }); }
@@ -77,7 +78,7 @@ export function makeNameGenderPrior({ dictionary = null, snapshot = null, snapsh
   /** isGivenName(word) -> { is, source: "name" | "snapshot" | null }: is this ONE word a given name, whatever its gender (even one with both senses)? A name CANDIDATE for the reader (a sentence-initial "Riley" the part-of-speech prior tags as an adjective), never a ruling: "Rose" and "Mark" are also words. */
   function isGivenName(word) {
     const w = norm(word); if (!w) return { is: false, source: null };
-    const c = names[w]; if (c && (c[0] > 0 || c[1] > 0)) return { is: true, source: "name" };
+    const c = entryOf(names, w); if (c && (c[0] > 0 || c[1] > 0)) return { is: true, source: "name" };
     if (snapshot && snapshotIds) { const r = snapshot.get(String(word).replace(/[.,;:!?'’“”"]+$/u, "")), p = r?.exact?.[0]?.p31 ?? []; if (p.includes(snapshotIds.male) || p.includes(snapshotIds.female) || p.includes(snapshotIds.unisex)) return { is: true, source: "snapshot" }; }
     return { is: false, source: null };
   }

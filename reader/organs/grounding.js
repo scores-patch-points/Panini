@@ -391,14 +391,14 @@ export const WORD_NUM_RE = new RegExp(`\\b(?:${WORD_NUM_ALTERNATION})\\b(?:[\\s-
 export function parseWordNumber(words) {
   const toks = words.map((w) => w.toLowerCase()).filter((w) => w !== "and");
   if (!toks.length) return null;
-  if (toks.some((w) => w in WORD_NUM_SCALES)) {
+  if (toks.some((w) => Object.hasOwn(WORD_NUM_SCALES, w))) {
     let total = 0;
     let current = 0;
     for (const w of toks) {
-      if (w in WORD_NUM_UNITS) current += WORD_NUM_UNITS[w];
-      else if (w in WORD_NUM_TENS) current += WORD_NUM_TENS[w];
+      if (Object.hasOwn(WORD_NUM_UNITS, w)) current += WORD_NUM_UNITS[w];
+      else if (Object.hasOwn(WORD_NUM_TENS, w)) current += WORD_NUM_TENS[w];
       else if (w === "hundred") current = (current || 1) * 100;
-      else if (w in WORD_NUM_SCALES) {
+      else if (Object.hasOwn(WORD_NUM_SCALES, w)) {
         total += (current || 1) * WORD_NUM_SCALES[w];
         current = 0;
       } else if (w !== "oh") return null;
@@ -409,14 +409,14 @@ export function parseWordNumber(words) {
   for (let i = 0; i < toks.length; i++) {
     const w = toks[i];
     const next = toks[i + 1];
-    if (w in WORD_NUM_TENS && next in WORD_NUM_UNITS) {
+    if (Object.hasOwn(WORD_NUM_TENS, w) && Object.hasOwn(WORD_NUM_UNITS, next)) {
       registers.push(WORD_NUM_TENS[w] + WORD_NUM_UNITS[next]);
       i++;
-    } else if (w === "oh" && next in WORD_NUM_UNITS) {
+    } else if (w === "oh" && Object.hasOwn(WORD_NUM_UNITS, next)) {
       registers.push(WORD_NUM_UNITS[next]);
       i++;
-    } else if (w in WORD_NUM_TENS) registers.push(WORD_NUM_TENS[w]);
-    else if (w in WORD_NUM_UNITS) registers.push(WORD_NUM_UNITS[w]);
+    } else if (Object.hasOwn(WORD_NUM_TENS, w)) registers.push(WORD_NUM_TENS[w]);
+    else if (Object.hasOwn(WORD_NUM_UNITS, w)) registers.push(WORD_NUM_UNITS[w]);
     else return null;
   }
   if (registers.length === 1) return registers[0];

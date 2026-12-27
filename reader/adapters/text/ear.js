@@ -58,7 +58,7 @@ export function affixPeel(word, { prefixes = [], suffixes = [], posPrior = null 
   for (const x of suffixes) {
     if (rest.length <= x.affix.length || !rest.endsWith(x.affix)) continue;
     const stem = rest.slice(0, -x.affix.length);
-    const c = posPrior?.forms?.[stem];
+    const c = entryOf(posPrior?.forms, stem);
     if (c) { if (!x.hosts?.includes(topClass(c))) continue; } else if (!x.marked) continue;
     tail = x.affix; rest = stem; break;
   }
@@ -104,7 +104,7 @@ export function makeEar({ posPrior = null, proclitics = null, enclitics = null, 
       const e = enc.find((x) => rest.length > x.length && rest.endsWith(x));
       if (!e) break;
       tail.unshift(e); rest = rest.slice(0, -e.length);
-      if (posPrior.forms[rest]) return { stem: rest, enclitics: tail };
+      if (entryOf(posPrior.forms, rest)) return { stem: rest, enclitics: tail };
     }
     return null;
   };

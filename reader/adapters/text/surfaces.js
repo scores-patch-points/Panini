@@ -35,6 +35,7 @@
 // physics filter, and whole-word counting all come from eoreader5's
 // presence.js / entity-fold.js.
 
+import { entryOf } from "../../kernel/entry-of.js";
 import { deriveAbbreviations } from "./spans.js";
 import { NEVER_A_NAME, HONORIFIC_TITLES } from "./priors.js";
 
@@ -541,7 +542,7 @@ export const referentKey = (input, opts) => {
 export const referentIdentity = (input, { confusables = null, aliases = null } = {}) => {
   const form = referentForm(input, { confusables });
   if (aliases) {
-    const k = aliases instanceof Map ? aliases.get(form) : aliases[form];
+    const k = aliases instanceof Map ? aliases.get(form) : entryOf(aliases, form);
     if (k) return `class:${k}`;
   }
   return `bytes:${referentKey(input, { confusables })}`;

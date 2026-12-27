@@ -262,9 +262,7 @@ export function proformOf(evidence, { alpha = 0.05 } = {}) {
  */
 export const proformKey = (r) => String(r.upos === "PROPN" ? r.form : (r.lemma ?? r.form)).normalize("NFC").toLowerCase();
 export function proformsOfParse(parse, { keyOf = proformKey } = {}) {
-  const out = {};
-  for (const [k, e] of genderEvidenceFromRows((parse ?? []).map((p) => p?.rows), { keyOf })) out[k] = { ...e, ...proformOf(e) };
-  return out;
+  return Object.fromEntries([...genderEvidenceFromRows((parse ?? []).map((p) => p?.rows), { keyOf })].map(([k, e]) => [k, { ...e, ...proformOf(e) }])); // a name may be "__proto__": `out[k] =` would lose it
 }
 /** whether a reader's rows carry the features the tally reads (a parser that emits FEATS) */
 export const rowsCarryFeats = (parse) => Array.isArray(parse) && parse.some((p) => p?.rows?.some((r) => r.feats && r.feats !== "_"));

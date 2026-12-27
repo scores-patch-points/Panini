@@ -23,6 +23,7 @@
 // is reported as undetected.
 //
 // Isomorphic: every prior arrives through prior-source.mjs (the priors directory under Node, the page's preloaded copy in a browser).
+import { entryOf } from "../kernel/entry-of.js";
 import { makeSegmenter } from "../adapters/text/script-segment.js";
 import { makeEar } from "../adapters/text/ear.js";
 import { identifyLanguage } from "./langid.mjs";
@@ -122,7 +123,7 @@ function pickVariant(stem, text) {
     const sample = String(text).slice(0, 20000).toLowerCase();
     const words = (segment ? segment(sample) : sample).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
     if (!words.length) continue;
-    const cov = words.filter((w) => prior.forms[w]).length / words.length;
+    const cov = words.filter((w) => entryOf(prior.forms, w)).length / words.length;
     if (cov > bestCov) { best = o; bestCov = cov; }
   }
   return best;
@@ -199,7 +200,7 @@ export function detectLanguageByAttestation(text, { strongCoverage = 0.3, minCov
     const words = heard.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
     if (!words.length) continue;
     let hit = 0;
-    for (const w of words) if (prior.forms[w]) hit += 1;
+    for (const w of words) if (entryOf(prior.forms, w)) hit += 1;
     scored.push({ language: s, coverage: hit / words.length });
   }
   scored.sort((a, b) => b.coverage - a.coverage);
