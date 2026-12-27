@@ -30,8 +30,8 @@
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default; and what the front door itself is handed (see reader/reading.js).
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { readDocument, giverCode } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
-export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure" });
+import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
+export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure" });
 const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
 const lib = () => { const at = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
@@ -124,6 +124,15 @@ export function answerAsks({ P, dir, saying = null }) {
   return n;
 }
 
+// THE ROWS OF WHAT WAS SAID, for a door that asks what a saying is (2026-12-27): the same rows rowsOfFor gives, made here so that no other process has to hold a reader of its own.
+let rowsReader = null;
+export async function rowsSaying({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
+  if (all.some((e) => e.kind === "panini.rows" && e.body.saying === saying)) return 0;
+  rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader");
+  P.weave(h, { cell: KINDS["panini.rows"], kind: "panini.rows", addr: `rows:${saying}`, of: [saying], body: { saying, text: s.body.text, rows: P.putBlob(h, Buffer.from(JSON.stringify(rowsReader.rowsOf(s.body.text)))) } }); return 1;
+}
+
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
 // WORDS THAT ASK FOR SOMEBODY ALREADY KNOWN, IN A TALK: the asker's talk as khôra has perceived it, this saying with it, is set down as one read (`panini.read`), with what every word that could point back
 // may be on and the weight left on nobody (`panini.word_links`), by the step the reader has for any text (chain/entity-read.mjs readOntoLog, over the records' own rows); then how strongly each such word is
@@ -139,6 +148,7 @@ export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
   if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
   if (stage === "words") { answerAsks({ P, dir, saying }); return; }
+  if (stage === "rows") { if (!saying) throw new Error("which saying's rows are wanted was not named"); await rowsSaying({ P, dir, saying }); return; }
   if (stage === "owed") { const { sayOwed } = await import("../reader/organs/owed-step.mjs"); sayOwed({ P, dir }); return; } // what each doing of every reading on this log usually has: panini.owed and panini.missed, for janus to say what is empty
   if (stage === "given") { if (!saying) throw new Error("which saying's talk is to be weighed was not named"); await givenOfTalk({ P, dir, saying }); return; }
   throw new Error(`the reader has no stage "${stage}"`);
