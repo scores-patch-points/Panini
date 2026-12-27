@@ -42,3 +42,9 @@ test("a pronoun's key is the one its word has in the sentence's own reading, the
   const got = keysOfTalk(record, "she saw her", 10, [{ at: [18], word: "her" }, { at: [2], word: "earlier" }]); // "her" stands at 10 + 8; a word of an earlier sentence is not this one's
   assert.deepEqual(got.map((x) => [x.key, x.word.word]), [["k-her", "her"]]);
 });
+
+test("a talk's last language stands for a saying too short to tell", async () => {
+  const { talkLanguage } = await import("./saying-read.mjs"), e = (source, language) => ({ kind: "panini.language", body: { source, language } });
+  assert.equal(talkLanguage([e("a", "fra"), e("b", "deu"), e("a", null)], "a"), "fra");
+  assert.equal(talkLanguage([e("b", "deu")], "a"), null);
+});
