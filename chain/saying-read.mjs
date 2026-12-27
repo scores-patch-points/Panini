@@ -60,12 +60,13 @@ export function keysOfTalk(record, text, start, words) {
 }
 
 // WHICH LANGUAGE A SAYING IS IN, when whoever heard it did not say: the reader's own identifier (reading.js placeLanguage), written as `panini.language` for every part to
-// read. A saying too short or too unclear to tell is taken as the language this talk was last in; with no such talk it has none, and nothing is read as English by default.
-export const talkLanguage = (all, source) => all.findLast((e) => e.kind === "panini.language" && e.body.source === source && e.body.language)?.body.language ?? null;
+// read. A saying too short or too unclear to tell is taken as the language this talk was last told to be in, else that of the locale recorded on the saying (the asker's device,
+// else the hearing machine; the entry says which). With none of these it has none. No language is a default typed here.
+export const talkLanguage = (all, source) => all.findLast((e) => e.kind === "panini.language" && e.body.source === source && e.body.language && !["device", "host"].includes(e.body.evidence))?.body.language ?? null; // a locale's language is not the talk's
 async function languageOfSaying({ P, h, all, s }) {
   const was = all.findLast((e) => e.kind === "panini.language" && e.body.saying === s.id); if (was) return was.body.language;
-  const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), language = told.language ?? thread;
-  P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: told.language ? told.evidence : thread ? "thread" : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
+  const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null, language = told.language ?? thread ?? local;
+  P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: told.language ? told.evidence : thread ? "thread" : local ? s.body.locale.from : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
   return language;
 }
 
