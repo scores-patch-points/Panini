@@ -273,3 +273,6 @@ files changed since the last record: (none)
 
 ## 2026-12-26: whom.js: a pronoun with nobody before it is wholly on the unnamed one (unnamed 1), where it was NaN and the log refused the turn; rows with anyone in reach are unchanged
 files changed since the last record: reader/adapters/text/whom.js
+
+## 2026-12-27: One copy of a parser's weights in a process (f61ccf2): ud-parser.js openModelSync, pharos-reading.mjs, prior-source.mjs forgetPrior, read-quality.mjs. Read by a second agent. Compared with main 03819fb: parser rows from six doors (analyse, k-best, mixed, loadGrammar) on 60 seeded word strings for each of 84 codecs in the local priors home, cold and warm index cache, identical; the 171 reader outputs of the frozen fixtures (76 languages, --degraded, no dictionary) identical between the two checkouts. FROZEN.json not re-checked or re-recorded. Scores not re-measured.
+files changed since the last record: reader/the-fold/prior-source.mjs, reader/the-fold/pharos-reading.mjs, reader/adapters/text/ud-parser.js
