@@ -53,6 +53,7 @@
 // standing priors.js's own entries hold. Copula and auxiliary inventories
 // are textbook closed classes of English; the universal quantifiers are
 // the determiner slice that marks kind-level predication.
+import { entryOf } from "../../kernel/entry-of.js";
 export const COPULA_FORMS = Object.freeze(new Set(["be", "am", "is", "are", "was", "were", "been", "being"]));
 export const COPULA_FORMS_META = Object.freeze({ giver: "lang/en" });
 export const AUXILIARIES = Object.freeze(new Set([
@@ -103,11 +104,11 @@ export function makePhasepost({ actPrior, cellOf, definiteDeterminers, indefinit
   if (!definiteDeterminers || !indefiniteDeterminers) throw new TypeError("makePhasepost requires the received determiner classes injected (priors.js, giver lang/en)");
 
   const lookup = (form) => {
-    const direct = actPrior.forms[form];
+    const direct = entryOf(actPrior.forms, form);
     if (direct) return { entry: direct, via: form };
     if (lemmasOf) {
       for (const lemma of lemmasOf(form) ?? []) {
-        const e = actPrior.forms[lemma];
+        const e = entryOf(actPrior.forms, lemma);
         if (e) return { entry: e, via: `${form}->${lemma}` };
       }
     }

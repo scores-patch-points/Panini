@@ -21,6 +21,7 @@
 //   (a lowercase word inside a noun phrase, behind a determiner, is its head: the notebook never copies a capital onto it)
 //   markRecased(rows, changes) -> rows with row.recased = { typed, by } on the rows the changes produced
 // Status: EXPERIMENTAL (exploratory measurement only; see eval/chat-register/RESULTS-READER.md).
+import { entryOf } from "../../kernel/entry-of.js";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { tokenize } from "./english-parser.js";
 import { priorJson } from "../../the-fold/prior-source.mjs";
@@ -92,12 +93,12 @@ function recaseCased(text, { table = priorJson("truecase-eng.json"), names = giv
     let cased = null, by = null;
     // the NOTEBOOK copies a capital from one occurrence of a word to another, so a capitalised common noun ("Captain Salt") would capitalise the same noun elsewhere; the shelves are counted from a treebank of
     // names and need no such guard (measured: applying it to them cost 4-5 points of held-out recall for no false recase it prevented)
-    const heard = inNounPhrase(ti) ? undefined : notebook.get(f), shelf = table.forms?.[f];
+    const heard = inNounPhrase(ti) ? undefined : notebook.get(f), shelf = entryOf(table.forms, f);
     if (heard) { cased = heard; by = "notebook"; }
     else if (habit) continue;                                    // the writer capitalises: what is lowercase is lowercase on purpose
     else if (shelf) { cased = shelf[0]; by = "treebank-casing"; }
     else if (names?.has(f) && f.length >= MIN_GIVEN_NAME_LETTERS && !closed.has(f)) {
-      const att = table.attested?.[f];                           // [times the treebank calls it anything but a proper noun, times it calls it one]
+      const att = entryOf(table.attested, f);                           // [times the treebank calls it anything but a proper noun, times it calls it one]
       const title = first.toUpperCase() + f.slice(first.length);
       if (att ? att[1] / (att[0] + att[1]) >= nameShare : unattested) { cased = title; by = "given-name"; }
       // a name only the giver knows is NOMINATED, not recased: the parse is left as typed (so another language's word, an SMS spelling or a technical word is not turned into a proper noun),

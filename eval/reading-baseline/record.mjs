@@ -17,6 +17,7 @@ export const READING_FILES = [
   "reader/adapters/text/panini-roles.mjs",
   "reader/priors-shipped/noun-class-en.json",
   "reader/reading.js",
+  "reader/kernel/entry-of.js", // how every table is asked about a word of the text
   "reader/kernel/universal-grammar.js", // the table that places every UD mark on a cube cell; eot-rich.js reads it on every read (a placement change is a reading change)
   "reader/kernel/cube.js", // CELL_OF_GRAMMAR: the measured placements universal-grammar.js starts from
   "reader/kernel/eot-rich.js", // puts every row into EOT with its cube address

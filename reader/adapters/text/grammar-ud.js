@@ -7,6 +7,7 @@
 // English is read here like every other language (2026-11-30: grammar-en.js retired). A reading convention some language needs and another
 // does not is a PACK FIELD (grammar-packs.js), declared data with its giver; nothing here names a language to decide how to read it.
 //   makeGrammar(lang, { model, tokenizer, glossary }) → { rowsOf(text), rowsOfK(text, k), claimsOf(text, rows) }
+import { entryOf } from "../../kernel/entry-of.js";
 import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
@@ -39,7 +40,7 @@ const spanOf = (rows, id) => { const out = [], st = [id]; while (st.length) { co
 
 /** the figure-binding lexicon a pack gives (figure-binding.js reads the tree; these are the language's number and unit words) */
 function figureLex(L) {
-  const unit = (w) => { const k = String(w).toLowerCase(); return L.units[k] ?? L.units[k.replace(/\.$/, "")] ?? null; };
+  const unit = (w) => { const k = String(w).toLowerCase(); return entryOf(L.units, k) ?? entryOf(L.units, k.replace(/\.$/, "")) ?? null; };
   return {
     numberOf(form, next) {
       let f = String(form).replace(/\s/g, "");
@@ -58,12 +59,12 @@ function figureLex(L) {
       if (/^\d{1,3}([.,]\d{3})+$/.test(f)) return { value: +f.replace(/[.,]/g, "") };
       if (/^\d+([.,]\d+)?$/.test(f)) return { value: +f.replace(",", ".") };
       if ((m = /^(\d+(?:[.,]\d+)?)(\p{L}+|%)$/u.exec(f)) && unit(m[2])) return { value: +m[1].replace(",", "."), unit: m[2] };
-      const w = L.numbers[f.toLowerCase()]; if (w != null) return { value: w, word: true };
+      const w = entryOf(L.numbers, f.toLowerCase()); if (w != null) return { value: w, word: true };
       // a tens word and a unit word joined by a hyphen are one number ("twenty-one"), where the pack says its language writes them so
-      if (L.hyphenCompounds && (m = /^(\p{L}+)-(\p{L}+)$/u.exec(f))) { const a = L.numbers[m[1].toLowerCase()], b = L.numbers[m[2].toLowerCase()]; if (a >= 20 && a < 100 && a % 10 === 0 && b > 0 && b < 10) return { value: a + b, word: true }; }
+      if (L.hyphenCompounds && (m = /^(\p{L}+)-(\p{L}+)$/u.exec(f))) { const a = entryOf(L.numbers, m[1].toLowerCase()), b = entryOf(L.numbers, m[2].toLowerCase()); if (a >= 20 && a < 100 && a % 10 === 0 && b > 0 && b < 10) return { value: a + b, word: true }; }
       return null;
     },
-    scaleOf: (w) => L.scale[String(w).toLowerCase()] ?? null,
+    scaleOf: (w) => entryOf(L.scale, String(w).toLowerCase()) ?? null,
     dateUnit: (w) => !!L.dateUnits?.has(String(w)),
     unitOf: unit,
     isYear: (v, form, rows, i) => (/^\d{4}$/.test(String(form)) && v >= 1000 && v <= 2100) || [rows[i - 1], rows[i + 1], rows[i - 2]].some((x) => x && L.months.has(low(x))),
@@ -144,7 +145,7 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     const names = ws.filter((w, k) => w.upos === "PROPN" && !inBr[k]).map(low).filter((n) => !L.titles.has(n.replace(/\.$/, ""))), aliases = ws.filter((w, k) => /^(PROPN|NOUN|X)$/.test(w.upos) && inBr[k]).map(low);
     return { text: ws.map((w) => w.form).join(" "), ids: ws.map((w) => w.id), hid: id, head: head.upos === "PROPN" ? low(head) : key(head), heads: head.upos === "PROPN" ? [low(head)] : keysOf(head, rows), sup: L.superlativeEnds ? superlativeIn(ws) : null, names, aliases,
       keys: ws.filter((w) => /^(NOUN|PROPN|ADJ)$/.test(w.upos) && !L.titles.has(low(w))).map((w) => (w.upos === "PROPN" ? low(w) : key(w))),
-      figs: L.endFigures ? figuresIn(rows, ws) : [], quant: ws.map((w) => L.quant[low(w)]).find(Boolean) ?? null, agent: agentN ? endOf(rows, agentN.id, text) : null,
+      figs: L.endFigures ? figuresIn(rows, ws) : [], quant: ws.map((w) => entryOf(L.quant, low(w))).find(Boolean) ?? null, agent: agentN ? endOf(rows, agentN.id, text) : null,
       nmods: kidsOf(rows, id).filter((k) => (/^nmod(:poss)?$/.test(k.deprel) && k !== agentN) || (k.deprel === "conj" && /^(NOUN|PROPN|ADJ|NUM)$/.test(k.upos))).map((k) => ({ ...endOf(rows, k.id, text), conj: k.deprel === "conj" })) };
   };
 
@@ -191,7 +192,7 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     const isNeg = (k, sibs) => (L.neg.has(low(k)) || L.neg.has(lem(k))) && !(L.negNeedsNe?.has(low(k)) && !sibs.some((x) => L.ne?.has(low(x))));
     const negOwn = (x) => { const ks = kidsOf(rows, x.id), all = [...ks, ...ks.filter((k) => /^(cop|case|aux)$/.test(k.deprel)).flatMap((k) => kidsOf(rows, k.id))];
       return all.some((k) => (feat(k, "Polarity=Neg") && !/^(det)$/.test(k.deprel)) || (/^(advmod|aux|neg|discourse|fixed|mark)$/.test(k.deprel) && isNeg(k, all)))
-      || kidsOf(rows, x.id).some((k) => /^(nsubj|obj)/.test(k.deprel) && kidsOf(rows, k.id).some((c) => c.deprel === "det" && (L.neg.has(low(c)) || L.quant[low(c)] === "none")));
+      || kidsOf(rows, x.id).some((k) => /^(nsubj|obj)/.test(k.deprel) && kidsOf(rows, k.id).some((c) => c.deprel === "det" && (L.neg.has(low(c)) || entryOf(L.quant, low(c)) === "none")));
     };
     // the clause's tense. finiteTense (a pack's choice): the FINITE word says it ("has been attacked" is present, "was attacked" past), a
     // participle's own tense only when no word is finite; the pack's future auxiliaries ("will") before either. Else: any word's Tense

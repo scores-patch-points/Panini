@@ -10,6 +10,7 @@
 // A GUESS WITH ITS BELIEF. Measured once on texts not used before (CorefUD 1.3 dev, 96 texts, I/you with a named being, by name): 68 of 239 right against 45 without the voices and 46 with voices learned from muddled answers.
 // After that score, single quotation marks were repaired and one talk reader used for everything; on the same texts, no longer fresh, every singular I/you with a named being: 278 -> 285 of 1983.
 // TYPED GAPS: the teller of a book in the first person has no record until a name is tied to them; "you" when nobody was called to and there was no other voice; the share of a voice (a half) and the line an answer must pass (a quarter) are typed in.
+import { entryOf } from "../../kernel/entry-of.js";
 import { linkWords } from "./word-links.js"; import { talkOf, voicesIn } from "./talk.js";
 const base = (d) => String(d ?? "").split(":")[0], lemma = (r) => String(r.lemma ?? r.form).toLowerCase(), noun = (r) => r.upos === "NOUN" || r.upos === "PROPN", INNER = ["flat", "compound", "fixed", "expl", "goeswith"], REACH = 30, LATE = 400, VOICE = 0.5, LEAST = 0.25;
 const step = (n, c) => { let i = 0; while (i < c.length && n >= c[i]) i++; return i === 0 ? "<" + c[0] : c[i - 1] + (i === c.length ? "+" : ""); };
@@ -39,7 +40,7 @@ function recordsOf(S, L, T, { beings: rules, lean = {} }) {
         const same = b.nouns.has(low), shared = words.some((w) => b.words.has(w)); if (i >= REACH && !same && !shared) return;
         C.push({ b, z: W([...own, "recent=" + step(i, [1, 2, 3, 5, 10]), "back=" + step(s - b.s, [1, 2, 3, 6, 20]), "told=" + step(b.n, [2, 4, 9, 25]), b.named ? "has a name" : "no name", "doer-share=" + (b.n < 3 ? "?" : step(Math.round((10 * (b.r.doer ?? 0)) / b.n), [1, 3, 5])), "same-role=" + step(b.r[ro] ?? 0, [1, 3]), "last-role=" + b.lastRole, "last=" + b.lastIs, b === lastDoer ? "latest doer" : "not latest doer",
           voice ? (b.voice === voice ? "same talk" : b.voice ? "from other talk" : "talk, from telling") : b.voice ? "telling, from talk" : "both telling", "gender " + agree(g, b.g), "number " + agree(nu, b.nu), "pointed at as " + (pe == null ? "?" : b.pe.has(pe) ? "this person" : b.pe.size ? "another person" : "none"), "lean=" + (b.lean ?? "?"), b.s === s && b.hd === hd && b.lastRole !== ro ? "other part of one doing" : "not one doing",
-          same ? "same noun" : "other noun", shared ? "shares a word" : "shares no word", b.named && r.upos === "PROPN" ? "both named" : "not both named", "own lean=" + (r.upos === "PROPN" ? "name" : lean[low] ?? "?"), words.length > 1 && words.every((w) => b.words.has(w)) ? "all its words" : "not all its words"]) });
+          same ? "same noun" : "other noun", shared ? "shares a word" : "shares no word", b.named && r.upos === "PROPN" ? "both named" : "not both named", "own lean=" + (r.upos === "PROPN" ? "name" : entryOf(lean, low) ?? "?"), words.length > 1 && words.every((w) => b.words.has(w)) ? "all its words" : "not all its words"]) });
       });
       const zn = W(["nothing", ...own.map((a) => a + " & nothing"), "nothing, of " + (C.length ? "some" : "none"), near.some((b) => b.nouns.has(low)) ? "nothing, though that noun was met" : "nothing, and that noun is new"]);
       if (C.length) { const top = Math.max(...C.map((c) => c.z)), sum = C.reduce((a, c) => a + Math.exp(c.z - top), 0); if (sum > Math.exp(zn - top)) x = C.find((c) => c.z === top).b; }
@@ -47,7 +48,7 @@ function recordsOf(S, L, T, { beings: rules, lean = {} }) {
     if (!x) all.push((x = { id: all.length, name: null, named: false, n: 0, r: {}, words: new Set(), nouns: new Set(), g: new Set(), nu: new Set(), pe: new Set() }));
     x.n++; x.r[ro] = (x.r[ro] ?? 0) + 1; Object.assign(x, { lastRole: ro, lastIs: p ? "pointed at" : r.upos === "PROPN" ? "named" : "a noun", last: n, s, hd, voice }); for (const w of words) x.words.add(w);
     if (p) { if (g) x.g.add(g); if (nu) x.nu.add(nu); if (pe) x.pe.add(pe); }
-    else { x.name ??= low; x.nouns.add(low); if (r.upos === "PROPN" && !x.named) { x.named = true; x.name = words.join(" "); } const t = r.upos === "PROPN" ? "name" : lean[low]; if (t != null && x.lean !== "name") x.lean = t; if (fe(r, "Number")) x.nu.add(fe(r, "Number")); }
+    else { x.name ??= low; x.nouns.add(low); if (r.upos === "PROPN" && !x.named) { x.named = true; x.name = words.join(" "); } const t = r.upos === "PROPN" ? "name" : entryOf(lean, low); if (t != null && x.lean !== "name") x.lean = t; if (fe(r, "Number")) x.nu.add(fe(r, "Number")); }
     at.set(key(s, k), x); if (ro === "doer") lastDoer = x;
   }));
   return { at, beings: all };

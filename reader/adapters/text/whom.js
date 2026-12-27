@@ -8,6 +8,7 @@
 // Lessons and weights are tables/whom.json (what taught them, and that part of it is noncommercial, is written in it); without weights the shares of voices.js stand as they were.
 // Measured (first choice right, being named before): CorefUD, 473 texts seen before, .497 -> .548; GICoref, 91 texts by and about trans and nonbinary people, once, .499 -> .707 (they .414 -> .600, new pronouns .111 -> .941).
 // TYPED GAPS: stress ("I gave it to HIM") should pass over whoever has the alias, and is not read: 5 cases in the marked texts. A being never named is not offered. All unmet pronouns are one kind.
+import { entryOf } from "../../kernel/entry-of.js";
 import { readFileSync, existsSync } from "node:fs"; import { voicesRead } from "./voices.js"; import { sentencesOf } from "./word-links.js";
 const fe = (r, x) => String(r.feats ?? "").split("|").find((y) => y.startsWith(x + "="))?.slice(x.length + 1) ?? null, base = (d) => String(d).split(":")[0], PART = { nsubj: 1, obj: 2, iobj: 2 }, REACH = 25;
 const personOf = (r) => fe(r, "Person[psor]") ?? fe(r, "Person");
@@ -26,7 +27,7 @@ const marksOf = (c, K, b, apart) => { const n = c.n, all = Object.values(c.by).r
 const UNNAMED = Object.freeze({ n: 1, doer: 0, obj: 0, own: 0, pl: 0, he: 0, I: 0, lean: { "?": 1 }, by: {} });
 /** whoIsMeant(sentences, { paragraphs, lessons, weights, possessor }) -> { words: [{ s, k, kind, possible: [{ being, belief }], say: being | null }], beings: Map(id -> { name, named, told, goesBy: { kind: how much } }) } */
 export function whoIsMeant(S, { paragraphs = null, lessons, weights = null, possessor = false } = {}) {
-  const leanOf = (l) => String(lessons.lean?.[l] ?? lessons.leanByDefinition?.[l] ?? "?"), R = voicesRead(S, { paragraphs, lessons }), at = (s, k) => s * 1e4 + k, nameAt = new Map(R.namings.map((n) => [n.s + "." + n.k, n.being])), W = weights && new Map(weights.names.map((n, i) => [n, weights.weights[i]])), told = [], st = new Map(), words = [];
+  const leanOf = (l) => String(entryOf(lessons.lean, l) ?? entryOf(lessons.leanByDefinition, l) ?? "?"), R = voicesRead(S, { paragraphs, lessons }), at = (s, k) => s * 1e4 + k, nameAt = new Map(R.namings.map((n) => [n.s + "." + n.k, n.being])), W = weights && new Map(weights.names.map((n, i) => [n, weights.weights[i]])), told = [], st = new Map(), words = [];
   for (const { s, k, being } of R.namings) { const r = S[s][k], h = S[s].find((x) => x.id === r.head), d = String(r.deprel); told.push({ at: at(s, k), being, naming: true, lean: r.upos === "PROPN" ? "name" : leanOf(String(r.lemma ?? r.form).toLowerCase()), doer: +(d.startsWith("nsubj") && !d.includes("pass") && h?.upos === "VERB"), obj: +(d.startsWith("obj") || d.includes("pass")), own: +d.includes("poss"), pl: +(fe(r, "Number") === "Plur") }); }
   for (const w of R.words) { const r = S[w.s][w.k], K = kindOf(r, { possessor }), p = personOf(r); if (K || p === "1" || p === "2") for (const x of w.possible) told.push({ at: at(w.s, w.k), being: x.being, K, v: x.belief }); }
   told.sort((a, b) => a.at - b.at); let i = 0;

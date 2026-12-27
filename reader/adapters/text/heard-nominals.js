@@ -38,6 +38,7 @@
 //
 // PURE. Priors are the caller's.
 
+import { entryOf } from "../../kernel/entry-of.js";
 const UNIT = /[\p{L}\p{M}\p{N}'’]+|[^\s\p{L}\p{M}\p{N}]/gu;
 const WORDISH = /^[\p{L}\p{M}\p{N}'’]+$/u;
 const DENSE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
@@ -65,7 +66,7 @@ const majorityClass = (counts, minShare) => {
 const neighbourClass = (unit, posPrior, minShare) => {
   if (unit == null) return null;
   if (!WORDISH.test(unit)) return "PUNCT";
-  const counts = posPrior.forms[unit];
+  const counts = entryOf(posPrior.forms, unit);
   if (!counts || total(counts) < 2) return "UNK";
   return majorityClass(counts, minShare) ?? "UNK";
 };
@@ -86,7 +87,7 @@ export function frameDistribution(framePrior, p, n) {
  * — the class distribution of ONE occurrence.
  */
 export function classAt(unit, prev, next, { posPrior, framePrior = null, minShare = 0.5 }) {
-  let counts = posPrior.forms[unit];
+  let counts = entryOf(posPrior.forms, unit);
   // A UD treebank splits a clitic ("don't" = do + n't; "i'm" = i + 'm), so the
   // contracted form is never attested. Ask the prior in ITS units: the stem
   // before the apostrophe. A possessive of a name ("john's") then reads as the
@@ -148,7 +149,7 @@ export function createNominalIndex({ posPrior = null, framePrior = null, segment
       if (mass == null) continue; // no evidence either way: a gap, never a guess
       const st = stats.get(u) ?? { n: 0, sents: new Set(), mass: 0, unseen: 0, bases: new Map() };
       st.n += 1; st.sents.add(si); st.mass += mass;
-      if (!posPrior.forms[u]) st.unseen += 1;
+      if (!entryOf(posPrior.forms, u)) st.unseen += 1;
       const b = basis.split("|")[0];
       st.bases.set(b, (st.bases.get(b) ?? 0) + 1);
       stats.set(u, st);
@@ -167,7 +168,7 @@ export function createNominalIndex({ posPrior = null, framePrior = null, segment
   // see — names with no capital, unseen words — so a form the prior SETTLES as
   // a common noun is not added (`commonNouns: false`). Where it is not
   // (Chinese, Arabic, SMS, lowercased text) every nominal is a candidate.
-  const settledCommon = (w) => { const c = posPrior.forms[w]; if (!c) return false; const t = total(c); return t >= 3 && (c.NOUN ?? 0) / t >= 0.7; };
+  const settledCommon = (w) => { const c = entryOf(posPrior.forms, w); if (!c) return false; const t = total(c); return t >= 3 && (c.NOUN ?? 0) / t >= 0.7; };
   const beings = ({ minMentions = 2, nameShare = 0.5, compounds = true, oneName = null } = {}) => {
     if (!Number.isFinite(minMentions)) throw new Error("heardNominals: minMentions must be declared");
     const out = [];
@@ -183,7 +184,7 @@ export function createNominalIndex({ posPrior = null, framePrior = null, segment
     if (compounds) {
       // a compound name: two recurring beings adjacent >= minMentions times,
       // neither a settled COMMON noun (a name's parts are unseen or PROPN)
-      const commonNoun = (w) => { const c = posPrior.forms[w]; if (!c) return false; const t = total(c); return t >= 3 && (c.NOUN ?? 0) / t >= 0.7; };
+      const commonNoun = (w) => { const c = entryOf(posPrior.forms, w); if (!c) return false; const t = total(c); return t >= 3 && (c.NOUN ?? 0) / t >= 0.7; };
       for (const [key, pr] of pairs) {
         if (pr.n < minMentions) continue;
         const [a, b] = key.split(" ");
