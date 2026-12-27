@@ -27,6 +27,7 @@
 //             committed only when the remainder is attested by the POS prior
 //             and the whole word is not itself a well-attested form.
 
+import { entryOf } from "../../kernel/entry-of.js";
 import { makeSegmenter } from "./script-segment.js";
 import { peelProclitics } from "../../organs/heard-surfaces.js";
 
@@ -50,7 +51,7 @@ export function applyAffixes(word, rules) { return affixPeel(word, rules)?.parts
 /** affixPeel — applyAffixes with the affixes it used: { parts, head, tail } | null (the builder attributes each firing to the rule that fired). */
 export function affixPeel(word, { prefixes = [], suffixes = [], posPrior = null } = {}) {
   const w = straight(word), lw = w.toLowerCase();
-  const whole = posPrior?.forms?.[lw];
+  const whole = entryOf(posPrior?.forms, lw);
   if (whole && Object.values(whole).reduce((a, b) => a + b, 0) >= WHOLE_WORD_FLOOR) return null;
   let head = null, rest = lw, tail = null;
   for (const p of prefixes) if (lw.length > p.affix.length && lw.startsWith(p.affix)) { head = p.affix; rest = lw.slice(p.affix.length); break; }
@@ -96,7 +97,7 @@ export function makeEar({ posPrior = null, proclitics = null, enclitics = null, 
   const total = (c) => Object.values(c).reduce((x, y) => x + y, 0);
   const peelEnclitics = (word) => {
     if (!enc || !posPrior?.forms) return null;
-    const whole = posPrior.forms[word];
+    const whole = entryOf(posPrior.forms, word);
     if (whole && total(whole) >= WHOLE_WORD_FLOOR) return null;
     let rest = word; const tail = [];
     for (let d = 0; d < ENCLITIC_DEPTH; d++) {

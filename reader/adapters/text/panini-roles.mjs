@@ -17,6 +17,7 @@
 //
 // THE LEXICONS (priors-shipped, built by scripts/build-panini-priors.py): verbnet-classes-en.json (verb lemma -> VerbNet class numbers) and noun-class-en.json (noun lemma -> time | person | abstract | place | thing, the
 // first WordNet sense; a noun not listed is unknown to WordNet). A missing prior is a refusal that says how to build it, never a silent degrade.
+import { entryOf } from "../../kernel/entry-of.js";
 import { priorJson } from "../../the-fold/prior-source.mjs";
 
 export const PANINI_ROLES_GIVER = "Pāṇini, Aṣṭādhyāyī 1.4.23-55 and 2.3 (GRETIL IAST text; the readings are the author's); VerbNet 3 (verb classes); Princeton WordNet 3.0 (noun classes, first sense); English prepositions after CGEL (Huddleston & Pullum 2002)";
@@ -47,7 +48,7 @@ export function paniniPriors() {
 
 // WordNet's own noun morphology (morphy's suffix rules), so "Sundays" finds "sunday"; its irregular-form list is not carried, a declared gap in parity
 const MORPHY = [["s", ""], ["ses", "s"], ["ves", "f"], ["xes", "x"], ["zes", "z"], ["ches", "ch"], ["shes", "sh"], ["men", "man"], ["ies", "y"]];
-const nounOf = (w, nouns) => { if (nouns[w] !== undefined) return nouns[w]; for (const [suf, rep] of MORPHY) if (w.endsWith(suf) && nouns[w.slice(0, -suf.length) + rep] !== undefined) return nouns[w.slice(0, -suf.length) + rep]; return undefined; };
+const nounOf = (w, nouns) => { if (entryOf(nouns, w) !== undefined) return nouns[w]; for (const [suf, rep] of MORPHY) if (w.endsWith(suf) && entryOf(nouns, w.slice(0, -suf.length) + rep) !== undefined) return nouns[w.slice(0, -suf.length) + rep]; return undefined; };
 
 /** a coarse class of the filler: time, person, abstract, place, thing, clause, number, unknown */
 function nounClass(r, nouns, fallback = null) {
@@ -70,7 +71,7 @@ export function paniniRolesOf(rows, { stem = "eng", priors = null, nounFallback 
   const byId = new Map(rows.map((r) => [r.id, r])), kids = new Map();
   for (const r of rows) { if (!kids.has(r.head)) kids.set(r.head, []); kids.get(r.head).push(r); }
   const kidsOf = (id) => kids.get(id) ?? [];
-  const vclasses = (lemma) => pr.verbs[lemma] ?? [];
+  const vclasses = (lemma) => entryOf(pr.verbs, lemma) ?? [];
   const marker = (r) => {
     const out = [];
     for (const c of kidsOf(r.id)) {

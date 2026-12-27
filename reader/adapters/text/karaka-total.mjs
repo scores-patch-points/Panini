@@ -53,6 +53,7 @@
 //   6. the relation    -> the base UD relation's default
 // A language with no marker table reads markers as `no_marker_table:<stem>` (typed), never through English.
 
+import { entryOf } from "../../kernel/entry-of.js";
 import { priorJson, priorGeneration } from "../../the-fold/prior-source.mjs";
 import { nounClassOfLemma } from "./panini-roles.mjs";
 
@@ -254,7 +255,7 @@ export const roleAsked = (r, head, actions) => {
 export function roleKeys(r, head, kids, { kinds = {}, passive = false, noCase = "-" } = {}) {
   const d = String(r.deprel ?? ""), b = baseOf(d), lemma = String(r.lemma ?? "").toLowerCase(), verb = String(head.lemma ?? "").toLowerCase();
   const marker = kids.filter((c) => c.deprel === "case" || c.deprel === "mark").map((c) => String(c.lemma ?? c.form).toLowerCase()).join("+") || "-";
-  const kind = kinds[lemma] ?? "other", voice = passive ? "pass" : "act", Case = attr(r.feats, "Case") ?? noCase;
+  const kind = entryOf(kinds, lemma) ?? "other", voice = passive ? "pass" : "act", Case = attr(r.feats, "Case") ?? noCase;
   return { own: r.upos === "ADV" ? `ADV|${lemma}|${head.upos}` : null, keys: [`V|${verb}|${d}|${marker}|${kind}`, `V|${verb}|${d}|${marker}`, `${d}|${marker}|${kind}|${Case}|${r.upos}|${voice}|${head.upos}`, `${d}|${marker}|${kind}`, `${d}|${marker}|${voice}|${head.upos}`, `${b}|${marker}`, `${b}`] };
 }
 const _markerCache = new Map(), _mergedTables = new Map(); let _markerGeneration = -1;   // _mergedTables: one object per table, so stems that share a table share it
@@ -422,12 +423,12 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
             if (k) return { panini: "kartṛ", via: `voice:agent-vibhakti:${k}` };
           }
           const t = m.kind === "case" ? table.case : table.mark, other = m.kind === "case" ? table.mark : table.case;
-          if (m.joined && !t[m.phrase] && !other[m.phrase]) continue;
+          if (m.joined && !entryOf(t, m.phrase) && !entryOf(other, m.phrase)) continue;
           // the parser attaches some prepositions as `mark` ("by doing", "for him to go"): the other table is asked second
           const tries = m.joined ? [[t, m.phrase], [other, m.phrase]] : [[t, m.phrase], [t, m.head], [other, m.phrase], [other, m.head]];
           // the vibhakti is the marker AND the case it governs: "marker|Case" is asked before the marker alone
           const governed = attr(r.feats, "Case");
-          const hit = (governed ? tries.flatMap(([tb, key]) => [[tb, `${key}|${governed}`], [tb, key]]) : tries).find(([tb, key]) => tb[key]);
+          const hit = (governed ? tries.flatMap(([tb, key]) => [[tb, `${key}|${governed}`], [tb, key]]) : tries).find(([tb, key]) => entryOf(tb, key));
           const cands = hit ? hit[0][hit[1]] : null;
           // ṣaṣṭhī (sambandha) is a relation between NOMINALS: on a verb's oblique the marker does not decide the role
           if (cands && cands[0] === "sambandha" && b !== "nmod") continue;

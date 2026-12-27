@@ -10,6 +10,7 @@
 //   4. PREDICTED tags in training (k-fold jackknife): the parser trains on the tags it will be given at use.
 // The tagger and lemma lexicon are english-parser.js's own (its tagger features carry no language-specific rule).
 // Declared, not measured: the exploration probability 0.9 after the first iteration and the 4 jackknife folds (Goldberg & Nivre's values).
+import { entryOf } from "../../kernel/entry-of.js";
 import { applyPlace, misread, placeKey } from "./feature-place.js";
 import { Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
 
@@ -36,7 +37,7 @@ const UPOS_KARAKA = { "NOUN": null, "PRON": "kartṛ", "VERB": null, "ADJ": null
 function karakaOf(form, upos, feats) {
   const caseVal = attr(feats, "Case");
   if (caseVal !== "_" && CASE_KARAKA[caseVal]) return CASE_KARAKA[caseVal];
-  const pk = PARTICLE_KARAKA[String(form ?? "").trim()];
+  const pk = entryOf(PARTICLE_KARAKA, String(form ?? "").trim());
   if (pk) return pk;
   // Figure-language proxy: UPOS-based heuristic
   if (upos === "PRON" || upos === "PROPN") return "kartṛ";
@@ -742,7 +743,7 @@ const pwOdds = (c, floor) => Math.log(((c?.[1] ?? 0) + floor) / ((c?.[0] ?? 0) +
 export function predicateWitness(model, forms, tags, sums) {
   const T = model.predicate; if (!T || tags.some((t) => t === "VERB")) return null;
   const CL = model.tagger.classes, V = CL.indexOf("VERB"); if (V < 0) return null;
-  const close = pwOdds(T.close[predicateKeys.close(forms, tags)] ?? T.close["*"], 1), aux = tags.flatMap((t, i) => (t === "AUX" ? [i] : [])), HA = T.helper?.["*"], allReadings = HA ? Object.values(HA.readings).reduce((x, y) => x + y, 0) : 0; let best = null;
+  const close = pwOdds(entryOf(T.close, predicateKeys.close(forms, tags)) ?? T.close["*"], 1), aux = tags.flatMap((t, i) => (t === "AUX" ? [i] : [])), HA = T.helper?.["*"], allReadings = HA ? Object.values(HA.readings).reduce((x, y) => x + y, 0) : 0; let best = null;
   if (aux.length && !HA) return null;
   for (let i = 0; i < forms.length; i++) {
     if (!hasLetter(forms[i]) || tags[i] === "AUX") continue;
@@ -751,9 +752,9 @@ export function predicateWitness(model, forms, tags, sums) {
     const p0 = ((all?.[1] ?? 0) + 1) / ((all?.[0] ?? 0) + (all?.[1] ?? 0) + 2), p = ((here?.[1] ?? 0) + 4 * p0) / ((here?.[0] ?? 0) + (here?.[1] ?? 0) + 4); let agree = Math.log(p / (1 - p)) - Math.log(p0 / (1 - p0));
     // the helper: the nearest auxiliary on the side the trees have a helper of its verb, how often it helps one at all, and how much likelier its verb has this reading than helped verbs do (only for a form the trees
     // met as a verb: a reading guessed from an ending says nothing here). The word before says nothing either: in a question the subject stands between the helper and its verb, and the trees' pairs are statements'.
-    let helper = 0; if (aux.length) { const side = HA.right / Math.max(1, HA.helps), h = side >= 0.05 ? aux.filter((k) => k < i).at(-1) : undefined, g = h ?? (side <= 0.95 ? aux.find((k) => k > i) : undefined); if (g == null) continue; const H = T.helper[forms[g].toLowerCase()] ?? HA, met = lemmaAndFeats(model.lexicon, forms[i], "VERB").basis === "form", share = ((H.readings[b] ?? 0) + (HA.readings[b] ?? 0) / allReadings) / (H.helps + 1), any = ((HA.readings[b] ?? 0) + 1) / (allReadings + Object.keys(HA.readings).length); helper = Math.log((H.helps + 1) / (H.alone + 1)) + (met ? Math.log(share / any) : 0); agree = 0; }
+    let helper = 0; if (aux.length) { const side = HA.right / Math.max(1, HA.helps), h = side >= 0.05 ? aux.filter((k) => k < i).at(-1) : undefined, g = h ?? (side <= 0.95 ? aux.find((k) => k > i) : undefined); if (g == null) continue; const H = entryOf(T.helper, forms[g].toLowerCase()) ?? HA, met = lemmaAndFeats(model.lexicon, forms[i], "VERB").basis === "form", share = ((H.readings[b] ?? 0) + (HA.readings[b] ?? 0) / allReadings) / (H.helps + 1), any = ((HA.readings[b] ?? 0) + 1) / (allReadings + Object.keys(HA.readings).length); helper = Math.log((H.helps + 1) / (H.alone + 1)) + (met ? Math.log(share / any) : 0); agree = 0; }
     // the noun reading under its determiner: how much less often that determiner has a noun of this number in its phrase than determiners do
-    let opener = 0; if (tags[i] === "NOUN" || tags[i] === "PROPN") { const d = predicateKeys.opener(forms, tags, i, T.between), n = predicateKeys.number(model.lexicon, forms[i]), own = d ? T.opener[d] : null, any = T.opener["*"]; if (own && any?.[n] != null) { const tot = Object.values(own).reduce((x, y) => x + y, 0), totAny = Object.values(any).reduce((x, y) => x + y, 0), kinds = Object.keys(any).length; opener = Math.log((((own[n] ?? 0) + any[n] / totAny) / (tot + 1)) / (any[n] / totAny)); if (kinds < 2) opener = 0; } }
+    let opener = 0; if (tags[i] === "NOUN" || tags[i] === "PROPN") { const d = predicateKeys.opener(forms, tags, i, T.between), n = predicateKeys.number(model.lexicon, forms[i]), said = d ? entryOf(T.opener, d) : null, any = T.opener["*"]; if (said && any?.[n] != null) { const tot = Object.values(said).reduce((x, y) => x + y, 0), totAny = Object.values(any).reduce((x, y) => x + y, 0), kinds = Object.keys(any).length; opener = Math.log((((said[n] ?? 0) + any[n] / totAny) / (tot + 1)) / (any[n] / totAny)); if (kinds < 2) opener = 0; } }
     const gap = (sums[i][CL.indexOf(tags[i])] - sums[i][V]) * T.scale, push = (aux.length ? helper : close) + agree - opener, score = push - gap;
     if (score > 0 && (!best || score > best.score)) best = { at: i, push: push / T.scale, score, gap, close: aux.length ? 0 : close, agree, opener, helper };
   }
@@ -849,7 +850,7 @@ export function understoodSubjects(T, rows) {
 // is named here. TYPED GAP: the table says only that no mood is written and whether the pack hedges; which mood (must against may) is in no table.
 export function helperMoods(H, rows) {
   if (!H) return rows; const own = new Map();
-  for (const a of rows) { if (a.upos !== "AUX" || baseRel(a.deprel) !== "aux" || !featIs(a, "VerbForm=Fin") || String(a.feats).includes("Mood=")) continue; const h = H[String(a.lemma ?? "").toLowerCase()] ?? H[String(a.form).toLowerCase()]; if (h && !own.has(a.head)) own.set(a.head, { helper: a.id, hedge: h.hedge ?? null }); }
+  for (const a of rows) { if (a.upos !== "AUX" || baseRel(a.deprel) !== "aux" || !featIs(a, "VerbForm=Fin") || String(a.feats).includes("Mood=")) continue; const h = entryOf(H, String(a.lemma ?? "").toLowerCase()) ?? entryOf(H, String(a.form).toLowerCase()); if (h && !own.has(a.head)) own.set(a.head, { helper: a.id, hedge: h.hedge ?? null }); }
   if (!own.size) return rows;
   const helped = (r, d = 0) => { if (own.has(r.id)) return own.get(r.id); if (d > 4 || baseRel(r.deprel) !== "conj" || featIs(r, "VerbForm=Fin") || rows.some((k) => k.head === r.id && ["aux", "cop"].includes(baseRel(k.deprel)) && featIs(k, "VerbForm=Fin"))) return null; const up = rows[r.head - 1], form = (x) => String(x.feats ?? "").split("|").find((f) => f.startsWith("VerbForm=")) ?? ""; if (!up || up.upos !== r.upos || form(up) !== form(r)) return null;   // only a word of the same sort and form as the one helped ("rise and fall", "comfortable nor happy"): a participle or a noun joined to it is not under the helper
     const m = helped(up, d + 1); return m ? { helper: m.helper, hedge: m.hedge, shared: up.id } : null; };
@@ -863,7 +864,7 @@ function helperForm(T, rows) {
   if (!T?.helper) return rows;
   return rows.map((r) => {
     if (r.upos !== "VERB") return r; const aux = rows.filter((k) => k.head === r.id && k.upos === "AUX" && k.deprel.split(":")[0] === "aux"); if (!aux.length) return r;
-    const near = aux.reduce((a, b) => (Math.abs(b.id - r.id) < Math.abs(a.id - r.id) ? b : a)), H = T.helper[String(near.form).toLowerCase()], n = H?.takes ? Object.values(H.takes).reduce((x, y) => x + y, 0) : 0; if (n < 20) return r;
+    const near = aux.reduce((a, b) => (Math.abs(b.id - r.id) < Math.abs(a.id - r.id) ? b : a)), H = entryOf(T.helper, String(near.form).toLowerCase()), n = H?.takes ? Object.values(H.takes).reduce((x, y) => x + y, 0) : 0; if (n < 20) return r;
     const [top, c] = Object.entries(H.takes).reduce((a, b) => (b[1] > a[1] ? b : a)); if (c / n < 0.9 || top === "_") return r;
     const want = Object.fromEntries(top.split("|").map((x) => x.split("="))), have = r.feats && r.feats !== "_" ? Object.fromEntries(r.feats.split("|").map((x) => x.split("="))) : {};
     if (HELPED.every((k) => have[k] === want[k])) return r;

@@ -52,6 +52,7 @@
  * own text and what does not — this is a declared reading, not a fact
  * inherited from either scheme.
  */
+import { entryOf } from "../../kernel/entry-of.js";
 export const THRAX_MAP = Object.freeze({
   // ónoma (ὄνομα) — Thrax's own category, unmarked for proper/common.
   NOUN: "noun",
@@ -171,7 +172,7 @@ const lexiconIndex = (lex) => {
  *   (THRAX_OUT_OF_SCOPE) — a disclosed absence, never a guess.
  */
 export const classifyWord = (surface, { posPrior } = {}) => {
-  const hit = (form) => posPrior?.forms?.[form.toLowerCase()];
+  const hit = (form) => entryOf(posPrior?.forms, form.toLowerCase());
   let counts = hit(surface ?? "");
   let form = surface, via = [];
   const norm = counts ? null : normalizeForm(surface);

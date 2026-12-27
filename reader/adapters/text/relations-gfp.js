@@ -32,6 +32,7 @@
 // an options bag. The perceiver reads `end1`/`label`/`end2`/`cell`/
 // `grain`/`polarity`/`offset` — never subject/verb/object.
 
+import { entryOf } from "../../kernel/entry-of.js";
 import { hear } from "./active-ear.js";
 import { wordFloor } from "./script-floor.js";
 import { cellLabelOf, makeGrainTyper } from "./grain-typing.js";
@@ -83,7 +84,7 @@ export function extractGfpRelations(text, { posPrior = null, functionWords = nul
   const isFunction = (tok) => {
     if (functionWords?.has(tok.toLowerCase())) return true;
     if (!posPrior) return false;
-    const e = posPrior.forms?.[tok.toLowerCase()];
+    const e = entryOf(posPrior.forms, tok.toLowerCase());
     return e ? FUNCTION_CLASSES.has(dominant(e)) : false;
   };
   const tokens = [...String(text ?? "").matchAll(WORD)].map((m) => ({ tok: m[0], start: m.index, end: m.index + m[0].length }));
@@ -219,7 +220,7 @@ export function discoverGfpVocabulary(text, { figures = null, minRec = null, min
   const isFunction = (tok) => {
     if (functionWords?.has(tok.toLowerCase())) return true;
     if (!posPrior) return false;
-    const e = posPrior.forms?.[tok.toLowerCase()];
+    const e = entryOf(posPrior.forms, tok.toLowerCase());
     return e ? FUNCTION_CLASSES.has(dominant(e)) : false;
   };
   const counts = new Map();
