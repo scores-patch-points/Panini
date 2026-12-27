@@ -654,6 +654,8 @@ export function analyseK(model, forms, k = 3, givenTags = null) {
 // cache parses exactly as one built from the JSON. The dense parser (beam search, k-best readings, training) is still built
 // from the JSON file on the first use that needs it.
 import nodeFs from "node:fs"; import nodeOs from "node:os"; import nodePath from "node:path"; import nodeZlib from "node:zlib";
+import { bound, touch, indexFamily } from "../../kernel/cache-bound.mjs";
+const KEEP = 2;   // of each model's index, the newest two are kept
 const CACHE_VERSION = "ud-index-1";
 const cacheDir = () => process.env.KHORA_COMPILED_DIR || nodePath.join(nodeOs.homedir(), ".khora", "compiled");
 const IX_ARRAYS = [["idsStart", Int32Array], ["idsPool", Int32Array], ["nzStart", Int32Array], ["nzIdx", Int32Array], ["nzVal", Float32Array], ["next", Int32Array], ["heads", Int32Array]];
@@ -684,7 +686,7 @@ export async function openModelFile(file) {
   if (process.env.KHORA_PARSER_STRINGS === "1") { const json = await readJsonMaybeGz(file); return { meta: json.meta, load: (o = {}) => loadModel(json, o) }; }
   const st = nodeFs.statSync(file);
   const cached = nodePath.join(cacheDir(), `${nodePath.basename(file)}.${st.size}-${Math.round(st.mtimeMs)}.${CACHE_VERSION}.bin`);
-  let hit = null; try { if (nodeFs.existsSync(cached)) hit = readIndexCache(cached); } catch { hit = null; }
+  let hit = null; try { if (nodeFs.existsSync(cached)) hit = readIndexCache(cached); if (hit) touch(nodeFs, cached); } catch { hit = null; }
   if (hit) {
     // the dense parser, if anything asks for it, comes from the model file itself
     const lazyParser = () => JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(file))).parser;
@@ -693,7 +695,7 @@ export async function openModelFile(file) {
   }
   const json = await readJsonMaybeGz(file);
   const fx = featureIndexFromJSON(json.parser);
-  try { writeIndexCache(cached, fx, json); } catch { /* an unwritable cache only costs the next start its build */ }
+  try { writeIndexCache(cached, fx, json); for (const t of [false, true]) bound(nodeFs, nodePath, cacheDir(), indexFamily(nodePath.basename(file), t), KEEP); } catch { /* an unwritable cache only costs the next start its build */ }
   return { meta: json.meta, load: (o = {}) => loadModel(json, { ...o, fx }) };
 }
 // a model whose parser index came from the cache: the parser's JSON (for the dense rows) is read only when realised
