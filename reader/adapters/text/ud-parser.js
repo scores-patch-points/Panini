@@ -465,14 +465,25 @@ function tagFeats(i, F, L, prev, prev2, lex, cl = null, sink = null) {
   add("lx", lx(i)); add("lx-1", lx(i - 1)); add("lx+1", lx(i + 1)); add("lxw", lx(i), lw.slice(-3)); add("t1lx", prev, lx(i));
   return f;
 }
+// Every class's sum at one word, by the loaded model's feature index where it has one: the same weights (Float32 in both), added in the same order, as
+// tagger.scores over the dense rows — which would have to be built from the whole model file first (about 300 MB, for one English saying).
+function tagScorer(tagger, forms, L, lex, cl) {
+  const ix = tagger.fx ?? null; if (!ix) return (i, prev, prev2) => tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl));
+  const hits = [], sink = indexSink(ix, hits);
+  return (i, prev, prev2) => {
+    hits.length = 0; tagFeats(i, forms, L, prev, prev2, lex, cl, sink);
+    const s = new Float64Array(ix.n); for (const e of hits) for (let k = ix.nzStart[e], z = ix.nzStart[e + 1]; k < z; k++) s[ix.nzIdx[k]] += ix.nzVal[k];
+    return s;
+  };
+}
 /** tagWithMargins(tagger, forms, lex, cl, allowed) → { tags, margins, runnerUp } — the same greedy tagging, with each word's margin between its best
  *  and second class, and an optional per-position restriction (allowed: Map index → Set of classes): the place another giver's evidence enters.
  *  lean: (index, classes) → an addend for each class, or null: evidence that pushes and never forbids (owner, 2026-12-23: no hard slots). `scores`: every class's sum, so a caller can keep the rivals */
 export function tagWithMargins(tagger, forms, lex = null, cl = null, allowed = null, lean = null) {
   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
-  let prev = "<s>", prev2 = "<s2>"; const tags = [], margins = [], runnerUp = [], scores = [];
+  let prev = "<s>", prev2 = "<s2>"; const tags = [], margins = [], runnerUp = [], scores = [], sumsAt = tagScorer(tagger, forms, L, lex, cl);
   for (let i = 0; i < forms.length; i++) {
-    const own = tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl)), push = lean?.(i, tagger.classes), s = push ? Array.from(own, (x, c) => x + push[c]) : own, ok = allowed?.get(i); scores.push(Array.from(own));
+    const own = sumsAt(i, prev, prev2), push = lean?.(i, tagger.classes), s = push ? Array.from(own, (x, c) => x + push[c]) : own, ok = allowed?.get(i); scores.push(Array.from(own));
     let b = -1, r = -1;
     for (let c = 0; c < tagger.n; c++) { if (ok && !ok.has(tagger.classes[c])) continue; if (b < 0 || s[c] > s[b]) { r = b; b = c; } else if (r < 0 || s[c] > s[r]) r = c; }
     const t = tagger.classes[b]; tags.push(t); margins.push(r < 0 ? Infinity : s[b] - s[r]); runnerUp.push(r < 0 ? null : tagger.classes[r]); prev2 = prev; prev = t;
@@ -911,7 +922,7 @@ export function tagWithPredicate(model, forms) {
   for (let i = 1; i < forms.length; i++) {
     if (base.tags[i] !== "NOUN" || !["PROPN", "NOUN", "PRON"].includes(base.tags[i - 1])) continue;
     if (!base.tags.slice(i + 1).some((t) => t !== "PUNCT")) continue;                 // a predicate governs something: a headline or fragment ("Apple stock") ends on its last noun and is left as it is
-    const sc = model.tagger.scores(tagFeats(i, forms, L, base.tags[i - 1], i > 1 ? base.tags[i - 2] : "<s2>", model.lex, model.clusters)), b = model.tagger.classes.indexOf("NOUN"), gap = sc[b] - sc[V];
+    const sc = tagScorer(model.tagger, forms, L, model.lex, model.clusters)(i, base.tags[i - 1], i > 1 ? base.tags[i - 2] : "<s2>"), b = model.tagger.classes.indexOf("NOUN"), gap = sc[b] - sc[V];
     if (!best || gap < best.gap) best = { at: i, gap };
   }
   if (!best) return { tags: base.tags, repaired: null };
