@@ -654,13 +654,13 @@ export function analyseK(model, forms, k = 3, givenTags = null) {
 // cache parses exactly as one built from the JSON. The dense parser (beam search, k-best readings, training) is still built
 // from the JSON file on the first use that needs it.
 import nodeFs from "node:fs"; import nodeOs from "node:os"; import nodePath from "node:path"; import nodeZlib from "node:zlib";
-const CACHE_VERSION = "ud-index-1";
+const CACHE_VERSION = "ud-index-2";   // 2: the header holds no weights; the tagger has an index file of its own
 const cacheDir = () => process.env.KHORA_COMPILED_DIR || nodePath.join(nodeOs.homedir(), ".khora", "compiled");
 const IX_ARRAYS = [["idsStart", Int32Array], ["idsPool", Int32Array], ["nzStart", Int32Array], ["nzIdx", Int32Array], ["nzVal", Float32Array], ["next", Int32Array], ["heads", Int32Array]];
 function writeIndexCache(file, ix, json) {
   const arrays = IX_ARRAYS.map(([k]) => ix[k]);
   let off = 0; const layout = arrays.map((a, i) => { const at = off; off += Math.ceil(a.byteLength / 8) * 8; return { name: IX_ARRAYS[i][0], offset: at, length: a.length }; });
-  const header = Buffer.from(JSON.stringify({ v: CACHE_VERSION, mask: ix.mask, n: ix.n, classes: ix.classes, vid: [...ix.vid.keys()], tid: [...ix.tid.keys()], layout, json: { schema: json.schema, meta: json.meta, labels: json.labels, lexicon: json.lexicon, tagger: json.tagger } }));
+  const header = Buffer.from(JSON.stringify({ v: CACHE_VERSION, mask: ix.mask, n: ix.n, classes: ix.classes, vid: [...ix.vid.keys()], tid: [...ix.tid.keys()], layout, json: { schema: json.schema, meta: json.meta, labels: json.labels, lexicon: json.lexicon } }));
   const head = Buffer.alloc(16); head.write("KXIDX1\n", 0, "latin1"); head.writeUInt32LE(header.length, 8);
   const pad = Buffer.alloc((8 - ((16 + header.length) % 8)) % 8);
   const data = Buffer.alloc(off); arrays.forEach((a, i) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).copy(data, layout[i].offset));
@@ -679,34 +679,37 @@ function readIndexCache(file) {
   const small = new Int32Array(256).fill(-1); for (let k = 0; k < 256; k++) { const id = ix.vid.get(String(k)); if (id !== undefined) small[k] = id; } ix.small = small;
   return { ix, json: h.json };
 }
-/** openModelFile(file) → { meta, load({ lex, clusters }) → model } — the compiled index when it is cached, else built and cached */
-export async function openModelFile(file) {
-  if (process.env.KHORA_PARSER_STRINGS === "1") { const json = await readJsonMaybeGz(file); return { meta: json.meta, load: (o = {}) => loadModel(json, o) }; }
-  const st = nodeFs.statSync(file);
-  const cached = nodePath.join(cacheDir(), `${nodePath.basename(file)}.${st.size}-${Math.round(st.mtimeMs)}.${CACHE_VERSION}.bin`);
-  let hit = null; try { if (nodeFs.existsSync(cached)) hit = readIndexCache(cached); } catch { hit = null; }
-  if (hit) {
-    // the dense parser, if anything asks for it, comes from the model file itself
-    const lazyParser = () => JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(file))).parser;
-    let parserJson = null; const json = { ...hit.json, get parser() { return (parserJson ??= lazyParser()); } };
-    return { meta: hit.json.meta, load: (o = {}) => loadModelCached(json, hit.ix, o) };
+/** openModelSync(file) → { meta, load({ lex, clusters, morphology }) → model } — ONE COPY OF A MODEL'S WEIGHTS IN A PROCESS (2026-12-27): every door that reads this file gets the same tagger and the same index, under a wrapper
+ *  of its own for what it adds. The parsed JSON is let go once built (held, it was several hundred MB); the dense parser, if anything asks for it, is read from the file again. */
+const OPENED = new Map();
+export function openModelSync(file) {
+  const st = nodeFs.statSync(file), key = `${nodePath.resolve(file)}\u0000${st.size}\u0000${st.mtimeMs}`;
+  if (OPENED.has(key)) return OPENED.get(key);
+  const read = () => JSON.parse(/\.gz$/.test(file) ? nodeZlib.gunzipSync(nodeFs.readFileSync(file)).toString("utf8") : nodeFs.readFileSync(file, "utf8"));
+  const strings = process.env.KHORA_PARSER_STRINGS === "1", stem = nodePath.join(cacheDir(), `${nodePath.basename(file)}.${st.size}-${Math.round(st.mtimeMs)}.${CACHE_VERSION}`);
+  const kept = (f) => { try { return !strings && nodeFs.existsSync(f) ? readIndexCache(f) : null; } catch { return null; } };
+  let P = kept(`${stem}.bin`), T = kept(`${stem}.tagger.bin`), json = P?.json ?? null;
+  if (!P || !T) {
+    const full = read(); json = full;
+    if (!strings) {
+      P = { ix: featureIndexFromJSON(full.parser) }; T = { ix: featureIndexFromJSON(full.tagger) };
+      try { writeIndexCache(`${stem}.bin`, P.ix, full); writeIndexCache(`${stem}.tagger.bin`, T.ix, full); } catch { /* an unwritable cache only costs the next start its build */ }
+    }
   }
-  const json = await readJsonMaybeGz(file);
-  const fx = featureIndexFromJSON(json.parser);
-  try { writeIndexCache(cached, fx, json); } catch { /* an unwritable cache only costs the next start its build */ }
-  return { meta: json.meta, load: (o = {}) => loadModel(json, { ...o, fx }) };
+  // the tagger and the parser each read by their index (a few typed arrays); the dense rows (a Map of one array per feature) are built from the file only when something asks for them
+  const indexed = (name, first) => {
+    let ix = first, real = null; const classes = first.classes, realize = () => (real ??= Perceptron.fromJSON(read()[name]));
+    return new Proxy({}, {
+      get: (_, prop) => { if (prop === "fx") return ix; if (prop === "classes") return classes; if (prop === "n") return classes.length; const r = realize(), v = r[prop]; return typeof v === "function" ? v.bind(r) : v; },
+      set: (_, prop, val) => { if (prop === "fx") { ix = val; return true; } realize()[prop] = val; return true; },
+    });
+  };
+  const parser = strings ? Perceptron.fromJSON(json.parser) : indexed("parser", P.ix), tagger = strings ? Perceptron.fromJSON(json.tagger) : indexed("tagger", T.ix);
+  const { meta, lexicon } = json, M = moveSet(json.labels);
+  const opened = { meta, load: ({ lex = null, clusters = null, morphology = null, beam = meta?.beam ?? 1 } = {}) => ({ tagger, parser, M, lexicon, meta, lex, clusters, beam, morphology: morphologyOf(morphology) }) };
+  OPENED.set(key, opened); return opened;
 }
-// a model whose parser index came from the cache: the parser's JSON (for the dense rows) is read only when realised
-function loadModelCached(json, fx, { lex = null, clusters = null, morphology = null, beam = json.meta?.beam ?? 1 } = {}) {
-  let real = null, ix = fx; const classes = fx.classes;
-  const realize = () => (real ??= Perceptron.fromJSON(json.parser));
-  const parser = new Proxy({}, {
-    get: (_, prop) => { if (prop === "fx") return ix; if (prop === "classes") return classes; if (prop === "n") return classes.length; const r = realize(), v = r[prop]; return typeof v === "function" ? v.bind(r) : v; },
-    set: (_, prop, val) => { if (prop === "fx") { ix = val; return true; } realize()[prop] = val; return true; },
-  });
-  const tagger = Perceptron.fromJSON(json.tagger); tagger.fx = featureIndex(tagger);
-  return { tagger, parser, M: moveSet(json.labels), lexicon: json.lexicon, meta: json.meta, lex, clusters, beam, morphology: morphologyOf(morphology) };
-}
+export async function openModelFile(file) { return openModelSync(file); }
 // A SAID THING HAS A PREDICATE (2026-12-24; Zola: fixed where the wrong value first appears, the tag). The tagger reads left to right and settles each word before it knows whether the sentence has a verb at all, so
 // a plain statement can come out with none ("Every metal conducts electricity." was DET NOUN NOUN NOUN, "conducts" a plural noun). Three things the trees count speak to that, each as a push in log-odds and none
 // forbidding (tables/predicate-witness.json, scripts/build-predicate-witness.mjs): how often a sentence that closes with this mark has its one predicate; how often a word with this verb reading is the finite verb

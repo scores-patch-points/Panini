@@ -19,7 +19,7 @@
 // the reader said), never a default. The model's own scope is its limit: the English model's carrier classes are
 // CCONJ/INTJ/PART ("not", "n't", "no"), so "never", "nobody" and "none" are not covered, and `scope` says so.
 
-import { priorJson, readJsonAt } from "./prior-source.mjs";
+import { priorJson, forgetPrior, readJsonAt } from "./prior-source.mjs";
 import { predict } from "../adapters/text/morph-cues.js";
 import { loadModel, sentences as splitEn, tokenize as tokenizeEn, analyse } from "../adapters/text/english-parser.js";
 import { clausesOf } from "../adapters/text/nested-clauses.js";
@@ -131,7 +131,7 @@ function parser() {
   if (parserModel) return parserModel;
   const prior = priorJson("parser-eng-ewt.json");
   if (!prior) { parserGap = "no English dependency parser: parser-eng-ewt.json is not in the priors home"; return null; }
-  try { parserModel = loadModel(prior); }
+  try { parserModel = loadModel(prior); forgetPrior("parser-eng-ewt.json"); }
   catch (e) { parserGap = `no English dependency parser: ${String(e?.message ?? e).slice(0, 80)}`; }
   return parserModel;
 }
