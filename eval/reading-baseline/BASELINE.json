@@ -87,7 +87,7 @@
   "reader/the-fold/codec-trail.mjs": "8dbf4375eca1bcfaf837236e89396c441e9de52ac8ef33b30068d83612fc741f",
   "reader/the-fold/language-loop.mjs": "bdda0018b91650984200300d205ca7e002329f0e2654201b14dca893f5c24b9d",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
-  "reader/adapters/text/ud-parser.js": "dea3b8bab97bceb17486dc057faae55d9a1f9da0ea8bcc18b88fd6b26ae05dc3",
+  "reader/adapters/text/ud-parser.js": "2cddddb420ad0f349bc3fc774f3b797c821e640e2e3d51c2edc4351dad3737dc",
   "reader/adapters/text/grammar-ud.js": "ae70764de55e9c38fd282fbbb193efaf92d2c2be631ba0a627e3e27530826000",
   "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
