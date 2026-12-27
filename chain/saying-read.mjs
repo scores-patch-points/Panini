@@ -102,7 +102,7 @@ let pack = null; const sensed = new Map();
 function sensesOf(word, language) {
   if (!process.env.WIKTIONARY_PACK) throw new Error("the dictionary did not open: WIKTIONARY_PACK is not set");
   if (!pack) { const none = path.join(path.dirname(process.env.WIKTIONARY_PACK), "none-such"); try { pack = new Dictionary({ pack: process.env.WIKTIONARY_PACK, learned: none, changed: none, delta: none }); } catch (e) { throw new Error(`the dictionary did not open: ${String(e?.message ?? e).slice(0, 120)}`); } }
-  const k = `${language}|${word}`; if (!sensed.has(k)) { const e = pack.resolve(word, { lang: language.slice(0, 2), learn: false }); sensed.set(k, e.found ? e.entries.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }
+  const k = `${language}|${word}`; if (!sensed.has(k)) { const e = pack.resolve(word, { lang: giverCode(language) ?? language, learn: false }); sensed.set(k, e.found ? e.entries.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }
   return sensed.get(k);
 }
 
