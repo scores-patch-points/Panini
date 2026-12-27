@@ -39,6 +39,7 @@
 // a lone article heads its phrase (substantiveOf) — "τὰ μὲν ἐστιν" finally
 // reads its subject; neuter το/τά resolve by the clause verb's own number
 // and position, and stay gaps without verb tables.
+import { entryOf } from "../../kernel/entry-of.js";
 import { grammarCell } from "../../kernel/cube.js";
 import { GRAMMAR_MIN_SHARE } from "./grain-typing.js";
 
@@ -126,7 +127,7 @@ export function confirmGreekVerbs(verbs, prior, share = GRAMMAR_MIN_SHARE) {
 /** nominalClass(form, prior) — the prior's dominant class for a form, or
  * null if un-attested. Mechanical: the class with the most attestations. */
 export function nominalClass(form, prior) {
-  const counts = prior?.forms?.[form];
+  const counts = entryOf(prior?.forms, form);
   if (!counts) return null;
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
 }

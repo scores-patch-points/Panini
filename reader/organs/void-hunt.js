@@ -24,6 +24,7 @@
 //             "Mel Gibson as Martin Riggs")
 //
 // PURE. No fetch, no fs, no DOM. Sources and the reader are injected. Imports only the question grammar's closed class.
+import { entryOf } from "../kernel/entry-of.js";
 import { INTERROGATIVE_ADMITS, ADMITS_KARAKA } from "../adapters/text/wh-narrow.js";
 import { foldToken, nameNesting, NAME_PARTICLES as PARTICLES } from "../adapters/text/name-spans.js";   // Panini's own: one spelling of a name, and whether two names nest
 
@@ -86,7 +87,7 @@ export function voidOfQuestion(asked) {
   // “Alexander the Great”, “Martin Luther King”: the reader takes “Alexander” for a preposition and “Luther” for a conjunction. In a question typed with small letters, a capital after the first word is a name's, and NAME + “the” + a capital is one name
   if (rows.some((r, i) => i > 0 && r.upos !== "PUNCT" && r.form === low(r.form))) { const capital = (r) => !!r && r.id > 1 && isUpper([...String(r.form)][0]); rows.forEach((r, i) => { if (capital(r) && ["ADP", "SCONJ", "CCONJ", "ADV", "PART", "INTJ", "X"].includes(r.upos)) rows[i] = { ...r, upos: "PROPN", lemma: r.form, deprel: "nsubj" }; });
     rows.forEach((r, i) => { if (r.form === "the" && rows[i - 1]?.upos === "PROPN" && capital(rows[i + 1]) && ["ADJ", "NOUN", "PROPN"].includes(rows[i + 1].upos)) { rows[i] = { ...r, upos: "PROPN", deprel: "flat" }; rows[i + 1] = { ...rows[i + 1], upos: "PROPN" }; } }); }
-  const wh = rows.find((r) => INTERROGATIVE_ADMITS[lem(r)]);
+  const wh = rows.find((r) => entryOf(INTERROGATIVE_ADMITS, lem(r)));
   if (!wh) return { ok: false, gap: { kind: "no_wh_word", detail: "the question does not declare what is missing" } };
   const admits = INTERROGATIVE_ADMITS[lem(wh)], root = rows.find((r) => r.head === 0 && r.upos !== "PUNCT");
   // “Where was X born?” has an adverb for a root: the relation is the verb under it. And English asks with “do” in front of the verb it asks about (“Who did X play?”): a reader that takes “did” for the root verb does not make it the relation, if there is another verb in the question (“What did Plato do?” has none, and keeps “do”)

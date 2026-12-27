@@ -117,6 +117,12 @@ function sensesOf(word, language) {
   return sensed.get(k);
 }
 
+/** each word asked, and each base form its senses name, with what `sensesOf` says of it. A Map while it is filled: a word may be "constructor" or "__proto__" */
+export function sensesFor(words, sensesOf) {
+  const got = new Map();
+  for (const w of words) { const s = sensesOf(w); got.set(w, s); for (const o of s.flatMap((x) => x.of)) { const b = String(o).toLowerCase(); if (!got.has(b)) got.set(b, sensesOf(b)); } }
+  return Object.fromEntries(got);
+}
 /** answerAsks({ P, dir, saying }) → how many asks were answered: every ask with no answer (of that saying, when one is named) */
 export function answerAsks({ P, dir, saying = null }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => Object.values(ASKS).includes(e.kind)).map((e) => e.body.ask)); let n = 0;
@@ -124,7 +130,7 @@ export function answerAsks({ P, dir, saying = null }) {
     if (!ASKS[a.kind] || done.has(a.id) || (saying && a.body.saying !== saying)) continue; let body;
     try {
       if (a.kind === "penelope.to_record") body = { record: toEot(a.body.doc, { language: a.body.language }) };
-      else if (a.kind === "janus.to_sense") { const got = {}; for (const w of a.body.words) { got[w] = sensesOf(w, a.body.language); for (const o of got[w].flatMap((x) => x.of)) { const b = String(o).toLowerCase(); got[b] ??= sensesOf(b, a.body.language); } } body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))) }; }
+      else if (a.kind === "janus.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))) }; }
       else if (a.kind === "penelope.to_say") { const W = grammar(a.body.language);
         if (W.gap) body = { text: null, gaps: [W] };
         else { const gaps = [...W.grammarGaps]; body = gaps.some((g) => g.gap === "treebank_has_no_lemmas") ? { text: null, gaps } : { text: realizeRecord(a.body.record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps }), gaps }; } }

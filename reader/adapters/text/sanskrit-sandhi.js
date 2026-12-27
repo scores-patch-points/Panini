@@ -44,7 +44,7 @@ export function withSandhiVariants(posPrior) {
   const forms = { ...posPrior.forms }; let added = 0;
   for (const [f, c] of Object.entries(posPrior.forms)) {
     const bases = [f, ...avagraha(f)];
-    for (const b of bases) for (const v of b === f ? finalVariants(b) : [b, ...finalVariants(b)]) if (!(v in forms)) { forms[v] = c; added++; }
+    for (const b of bases) for (const v of b === f ? finalVariants(b) : [b, ...finalVariants(b)]) if (!Object.hasOwn(forms, v)) { forms[v] = c; added++; }
   }
   const out = { ...posPrior, forms, sandhiVariantsAdded: added };
   closed.set(posPrior, out); return out;

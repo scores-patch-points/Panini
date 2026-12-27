@@ -519,7 +519,7 @@ export function karakaCoverage(rowsList) {
     if (r.karakaContested) c.contested++;
     if (r.panini === "aniścita") c.undetermined++;
     const v = String(r.karakaVia ?? "");
-    if (v.startsWith("marker_unlisted:")) { const m = v.slice("marker_unlisted:".length); c.unlisted[m] = (c.unlisted[m] ?? 0) + 1; }
+    if (v.startsWith("marker_unlisted:")) { const m = v.slice("marker_unlisted:".length); Object.defineProperty(c.unlisted, m, { value: (entryOf(c.unlisted, m) ?? 0) + 1, writable: true, enumerable: true, configurable: true }); }
   }
   c.labelledRate = c.rows ? c.labelled / c.rows : null;
   c.specificRate = c.participants ? c.specific / c.participants : null;

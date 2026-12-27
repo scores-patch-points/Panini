@@ -18,9 +18,10 @@ export async function dictionaryWords(text, lexicon, { posPrior = null, language
   if (!lexicon || !posPrior?.forms) return { posPrior, report: null };
   const has = (w) => Object.hasOwn(posPrior.forms, w), unseen = [...wordsOf(text, language)].filter(([w]) => !has(w)); if (!unseen.length) return { posPrior, report: { asked: 0, known: 0 } };
   await lexicon.want(unseen.flatMap(([w, written]) => [w, ...written]));
-  const added = {}; let known = 0;
-  for (const [w, written] of unseen) { const cls = {}; for (const f of new Set([w, ...written])) for (const e of lexicon.get(f) ?? []) for (const p of e.pos ?? []) if (UPOS[p]) cls[UPOS[p]] = 1; if (Object.keys(cls).length) { added[w] = cls; known++; } }
-  return { posPrior: known ? { ...posPrior, forms: { ...posPrior.forms, ...added }, fromDictionary: added } : posPrior, report: { asked: unseen.length, known, giver: lexicon.giver ?? null } };
+  const added = []; let known = 0;
+  for (const [w, written] of unseen) { const cls = {}; for (const f of new Set([w, ...written])) for (const e of lexicon.get(f) ?? []) for (const p of e.pos ?? []) if (UPOS[p]) cls[UPOS[p]] = 1; if (Object.keys(cls).length) { added.push([w, cls]); known++; } }
+  const fromDictionary = Object.fromEntries(added); // never `added[w] =`: under "__proto__" that sets a prototype and the word is lost
+  return { posPrior: known ? { ...posPrior, forms: { ...posPrior.forms, ...fromDictionary }, fromDictionary } : posPrior, report: { asked: unseen.length, known, giver: lexicon.giver ?? null } };
 }
 
 // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.

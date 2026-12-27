@@ -55,6 +55,7 @@
 // PURE. Sentences arrive as an argument; the only organ is
 // `discoverCompanyKinds`, which is itself pure.
 
+import { entryOf } from "../kernel/entry-of.js";
 import { discoverCompanyKinds } from "./kind-standing.js";
 import { GRAMMAR_MIN_SHARE } from "../adapters/text/grain-typing.js";
 
@@ -145,7 +146,7 @@ export const peelProclitics = (word, proclitics, posPrior) => {
     const candidate = rest.slice(1);
     peeled.push(lead);
     rest = candidate;
-    if (posPrior.forms[rest]) return { proclitics: peeled, stem: rest };
+    if (entryOf(posPrior.forms, rest)) return { proclitics: peeled, stem: rest };
   }
   return null;
 };
