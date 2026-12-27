@@ -5,7 +5,7 @@
   "reader/the-fold/language-grammar.js": "dfd8e5566d4f2d0118aaa9974d334bd833277411c76ad96e271c382dae859d1f",
   "reader/the-fold/language-names.js": "cff0de2097bc1279ccd16f506957ae2c963afe86273aa148b845b2fe81ff8522",
   "reader/the-fold/language-names.data.js": "a2acaaf1f6c5652c4246584800d3cebca0bb7d144a7da6fcf6b1516c9e77dbd2",
-  "reader/the-fold/prior-source.mjs": "1c9ffaf6356c503cdf253c34146ddfd5026ffb0d74e5ee090c18f81ebf91fb40",
+  "reader/the-fold/prior-source.mjs": "729e2414f093f75d7d1700020ef9e073dd7fb9b47c04d6a82d933f93fe1939d5",
   "reader/priors-shipped/frame-san.json": "a77aa7301bd35fca3af3bb61b8ed32aa20590f1d38eadc7aa1074731fc5d83c0",
   "reader/adapters/text/karaka-total.mjs": "77cee145550504a9218b71771bd84c6908a826244706aa5711c1db946936c58c",
   "reader/priors-shipped/language-aliases.json": "5fbdb5aeed301654f7a4e3f2a059e0b6f7b8491ef8ce5909aea2ecad1f4e6859",
@@ -48,7 +48,7 @@
   "reader/the-fold/pharos-fold.mjs": "d0ed401f39b7199e2eb7989866e92d0556735393060461de071f59d230e9e704",
   "reader/the-fold/fold-coref.mjs": "686c79aafc4bba83050a4a72d83981281d9202c6b96a4b68181d8f4059b2f17b",
   "reader/the-fold/fold-names.mjs": "c287770c55762c697f95a6e1438e9c768d55afa6aad04823874967734ebbde81",
-  "reader/the-fold/pharos-reading.mjs": "80e2a824ba879724268befd745b236ff97096092a44f841117202ce04c8f6668",
+  "reader/the-fold/pharos-reading.mjs": "1f1bad67938effda21f1a365df220bea8db59c8e0e32b6f077cd18ac4535f162",
   "reader/the-fold/reading-pack.mjs": "3589944e95ac5f3942d2bd48db6996f625f614c95b08b49f82f91220e2989ec1",
   "reader/the-fold/read-process.mjs": "07aad3a95295d68f7af16e474f358ca6304ac3c00742a07702479f60a680ef05",
   "reader/the-fold/read-core.mjs": "5e75a65bf233dc131fc93552c37cb703b6027154d36d9791317e81074a264ca5",
@@ -87,13 +87,13 @@
   "reader/the-fold/codec-trail.mjs": "8dbf4375eca1bcfaf837236e89396c441e9de52ac8ef33b30068d83612fc741f",
   "reader/the-fold/language-loop.mjs": "12d035f595b819d899e555b1423be2466de5b8dcb88828cec5ac2629eba54c28",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
-  "reader/adapters/text/ud-parser.js": "366c3bed6c673f3c63a7b06e2d88dde1ad930f1cb551f424132667eb3317c7ce",
+  "reader/adapters/text/ud-parser.js": "dea3b8bab97bceb17486dc057faae55d9a1f9da0ea8bcc18b88fd6b26ae05dc3",
   "reader/adapters/text/grammar-ud.js": "ae70764de55e9c38fd282fbbb193efaf92d2c2be631ba0a627e3e27530826000",
   "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"
  },
- "recorded": "2026-12-26",
+ "recorded": "2026-12-27",
  "metrics": {
   "english_pronoun_binding": {
    "evidence": "identity/novels/NOVELS-RESULTS-ROUND10.md; native/docs/PRONOUN-BINDING-STATUS.md; GUM master sha256 4672bc446b6f516877b023384d2e33952bb012aca052506b197c92ddba67b78e",
