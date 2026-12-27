@@ -1349,6 +1349,42 @@
   "bytes": 3186
  },
  {
+  "table": "ud-whslots-deu",
+  "file": "ud-whslots-deu.json.gz",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "3bcb39081eae9fdaee92a142814356fc08e5a024d92a377155e0e1dd093188a9",
+  "bytes": 458
+ },
+ {
+  "table": "ud-whslots-fra",
+  "file": "ud-whslots-fra.json.gz",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "046cb37e5ab2d1d75f40085d415589b03ca79ab5d621feefc43953f5fae8f6e5",
+  "bytes": 372
+ },
+ {
+  "table": "ud-whslots-rus",
+  "file": "ud-whslots-rus.json.gz",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "be70b3df7c14f1e00d67f38427e01149d5240bf38aea4c5bdce913cd1cf67e58",
+  "bytes": 585
+ },
+ {
+  "table": "ud-whslots-spa",
+  "file": "ud-whslots-spa.json.gz",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "9b43a8b3a5b153155a4ec1d3effaca654b09a2156e2fd33269d659aa53543283",
+  "bytes": 320
+ },
+ {
   "table": "understood-subject",
   "file": "understood-subject.json",
   "status": "in-repo",
