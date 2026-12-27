@@ -31,7 +31,7 @@
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
-export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure" });
+export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure" });
 const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
 const lib = () => { const at = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
@@ -59,15 +59,25 @@ export function keysOfTalk(record, text, start, words) {
   return words.flatMap((word) => { const id = where.get(word.at[0]), key = id ? record.surface.keyOfId[id] : null; return key ? [{ key, word }] : []; });
 }
 
+// WHICH LANGUAGE A SAYING IS IN, when whoever heard it did not say: the reader's own identifier (reading.js placeLanguage), written as `panini.language` for every part to
+// read. A saying too short or too unclear to tell is taken as the language this talk was last in; with no such talk it has none, and nothing is read as English by default.
+export const talkLanguage = (all, source) => all.findLast((e) => e.kind === "panini.language" && e.body.source === source && e.body.language)?.body.language ?? null;
+async function languageOfSaying({ P, h, all, s }) {
+  const was = all.findLast((e) => e.kind === "panini.language" && e.body.saying === s.id); if (was) return was.body.language;
+  const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), language = told.language ?? thread;
+  P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: told.language ? told.evidence : thread ? "thread" : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
+  return language;
+}
+
 /** readSaying({ P, dir, saying }) → how many entries were written. `saying`: the id of the instance's entry. */
 export async function readSaying({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
   if (all.some((e) => e.kind === "panini.saying_read" && e.body.saying === saying)) return 0;
-  const { source, who = null, text, language } = s.body, codec = `Panini@${all.findLast((e) => e.kind === "instance.record")?.body.parts?.Panini?.slice(0, 7) ?? "?"}`;
+  const { source, who = null, text } = s.body, language = s.body.language ?? await languageOfSaying({ P, h, all, s }), codec = `Panini@${all.findLast((e) => e.kind === "instance.record")?.body.parts?.Panini?.slice(0, 7) ?? "?"}`;
   // the asker's talk so far, off the log as it stands before this saying is taken in
   const earlier = all.filter((e) => e.kind === "observation" && e.body.source === source).flatMap((e) => (e.body.records ?? []).map((r) => r.surface?.text).filter(Boolean));
   const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e])), own = []; // own[n]: the record sentence n is perceived from
-  const w = await readDocument(text, { language, forWhom: who }), records = w.eot ?? [], reads = []; let added = tablesOntoLog(P, h, all);
+  const w = language ? await readDocument(text, { language, forWhom: who }) : { gaps: [{ gap: "no_language", detail: "which language this is could not be told, and none is assumed" }] }, records = w.eot ?? [], reads = []; let added = tablesOntoLog(P, h, all);
   for (const [n, r] of records.entries()) {
     const alone = await readDocument(r.surface.text, { language, forWhom: who }); // a word never met is then also read as what it may be, every guess kept on the record beside what was typed
     if (have.has(n)) { reads.push(have.get(n).id); own[n] = JSON.parse(P.getBlob(h, have.get(n).body.records).toString("utf8"))[0]; continue; }
@@ -142,7 +152,7 @@ export async function givenOfTalk({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), gone = P.takenBack(all), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("the saying named is not on the log");
   const source = s.body.source ?? `asker:${s.body.who}`, records = all.filter((e) => e.kind === "observation" && e.by === "khora" && e.body.source === source && !gone.has(e.id) && Array.isArray(e.body.records)).flatMap((e) => e.body.records); if (!records.length) return { sentences: 0 };
   const { readOntoLog, allRowsOf } = await import("./entity-read.mjs"), { sayGivenOwed } = await import("../reader/organs/given-owed-step.mjs"), rows = records.map((r) => allRowsOf(r).filter((x) => Number.isInteger(x.id)));
-  const read = readOntoLog({ P, dir, source, bytes: Buffer.from(JSON.stringify(rows)), language: giverCode(s.body.language ?? "") ?? null }); sayGivenOwed({ P, dir }); return { sentences: read.sentences, words: read.words };
+  const read = readOntoLog({ P, dir, source, bytes: Buffer.from(JSON.stringify(rows)), language: giverCode(s.body.language ?? all.findLast((e) => e.kind === "panini.language" && e.body.saying === saying)?.body.language ?? "") ?? null }); sayGivenOwed({ P, dir }); return { sentences: read.sentences, words: read.words };
 }
 export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
