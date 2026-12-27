@@ -91,9 +91,11 @@ tables/ud-whslots-cat.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whsl
 tables/ud-whslots-ces.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-cym.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-dan.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
+tables/ud-whslots-deu.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-eng.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-fao.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-fin.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
+tables/ud-whslots-fra.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-gla.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-gle.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-glv.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
@@ -114,10 +116,12 @@ tables/ud-whslots-nds.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whsl
 tables/ud-whslots-nld.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-pcm.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-ron.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
+tables/ud-whslots-rus.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-san.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-slk.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-slv.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-sms.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
+tables/ud-whslots-spa.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-tel.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-tha.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-wol.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
