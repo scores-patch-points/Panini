@@ -171,8 +171,23 @@ export async function fold({ dir, stage, saying = null }) {
   throw new Error(`the reader has no stage "${stage}"`);
 }
 
+// THE READER'S STAGES AND WHAT EACH NEEDS, its own to say (`--watch <logdir>`: it takes each up whenever the log holds what it needs, and nobody tells it; pharos lib/tend.mjs
+// reads the marks). `words` is a standing stage: whatever is asked of the reader and not answered. TYPED GAP: the rows are the English reader's, so they are asked of English only.
+export const STAGES = Object.freeze([
+  { stage: "read", needs: [] },
+  { stage: "words", answers: ASKS },
+  { stage: "owed", needs: ["khora.perceive"], optional: "what a doing usually has, and what is missing here, is not written:" },
+  { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
+]);
+async function watch() {
+  const P = await lib(), at = pathToFileURL(process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : path.join(process.env.PHAROS_REPO, "lib/pharos.mjs")), { tend } = await import(new URL("./tend.mjs", at).href);
+  let over = false; process.stdin.resume(); process.stdin.on("end", () => { over = true; });
+  await tend({ P, dir: path.resolve(process.argv[3]), part: "reader", stages: STAGES, fold, stop: () => over }); process.exit(0);
+}
+
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path
-  if (process.argv[2] === "--stay") {
+  if (process.argv[2] === "--watch") await watch();
+  else if (process.argv[2] === "--stay") {
     for await (const line of readline.createInterface({ input: process.stdin })) { if (!line.trim()) continue; let out; try { await fold(JSON.parse(line)); out = { done: true }; } catch (e) { out = { refused: true, why: String(e?.message ?? e).slice(0, 400) }; } process.stdout.write(JSON.stringify(out) + "\n"); }
     process.exit(0); // the instance closed the line: nothing is left to fold
   } else {
