@@ -1,0 +1,14 @@
+W    mean 0.6305 null95 0.5292  above W in 0/17  first of 50, language to language: 7.4%
+R    mean 0.5780 null95 0.5189  above W in 2/17  first of 50, language to language: 5.0%
+K    mean 0.6461 null95 0.5273  above W in 13/17  first of 50, language to language: 6.8%
+R+K  mean 0.6474 null95 0.5298  above W in 14/17  first of 50, language to language: 8.2%
+G    mean 0.8436 null95 0.5926  above W in 17/17  first of 50, language to language: 34.3%
+first of 50 against the shared shape: W 19.1% R 11.6% K 17.8% R+K 24.6% G 64.9%
+per language G: afr 0.89 bam 0.77 dan 0.89 deu 0.89 epo 0.90 gsw 0.88 gug 0.68 guj 0.84 hun 0.85 jav 0.83 mkd 0.84 pbu 0.83 quc 0.73 rus 0.89 swe 0.88 tha 0.91 tsn 0.81
+4 KINDS +0.0168 over W, up in 14/17 PASS
+5 COMPANY +0.2130 over W, up in 17/17 PASS
+6 REFERENTS MEET: met pairs 3347, checkable 999, dictionary agrees 57.7%, null mean 15.1% 95th 16.7% PASS
+  match 0.00-0.50: 104 pairs, agrees 16%
+  match 0.50-0.70: 351 pairs, agrees 38%
+  match 0.70-0.85: 156 pairs, agrees 79%
+  match 0.85-1.01: 388 pairs, agrees 78%

@@ -1,0 +1,22 @@
+share of a claim's arcs that carry a role, and role labels used
+  afr 656/656 = 1.00 {'sambandha': 169, 'viśeṣaṇa': 117, 'kāraka': 108, 'karman': 91, 'aniścita': 61, 'kartṛ': 43}
+  bam 800/800 = 1.00 {'karman': 172, 'kāraka': 165, 'sambandha': 135, 'kartṛ': 127, 'vākya': 108, 'aniścita': 33}
+  dan 725/725 = 1.00 {'sambandha': 133, 'karman': 124, 'viśeṣaṇa': 123, 'kāraka': 104, 'kriyāviśeṣaṇa': 87, 'kartṛ': 80}
+  deu 665/665 = 1.00 {'viśeṣaṇa': 126, 'sambandha': 118, 'kāraka': 97, 'karman': 92, 'kartṛ': 53, 'kriyāviśeṣaṇa': 50}
+  epo 725/725 = 1.00 {'sambandha': 155, 'viśeṣaṇa': 150, 'karman': 132, 'kriyāviśeṣaṇa': 87, 'kartṛ': 82, 'kāraka': 56}
+  gsw 768/768 = 1.00 {'karman': 182, 'viśeṣaṇa': 155, 'kartṛ': 103, 'kāraka': 98, 'kriyāviśeṣaṇa': 95, 'sambandha': 56}
+  gug 970/970 = 1.00 {'kāraka': 368, 'sambandha': 188, 'nipāta': 157, 'kriyāviśeṣaṇa': 103, 'aniścita': 77, 'karman': 44}
+  guj 830/830 = 1.00 {'kāraka': 202, 'kartṛ': 117, 'karman': 90, 'kriyāviśeṣaṇa': 87, 'samāsa': 85, 'viśeṣaṇa': 54}
+  hun 816/816 = 1.00 {'viśeṣaṇa': 191, 'sambandha': 107, 'kartṛ': 94, 'kriyāviśeṣaṇa': 85, 'karman': 84, 'kāraka': 67}
+  jav 1025/1025 = 1.00 {'kriyāviśeṣaṇa': 239, 'sambandha': 204, 'karman': 143, 'kartṛ': 129, 'kāraka': 126, 'viśeṣaṇa': 109}
+  mkd 787/787 = 1.00 {'karman': 169, 'kriyāviśeṣaṇa': 135, 'kriyā': 130, 'kāraka': 94, 'kartṛ': 59, 'nipāta': 57}
+  pbu 1003/1003 = 1.00 {'kāraka': 180, 'sambandha': 173, 'karman': 166, 'viśeṣaṇa': 140, 'kartṛ': 107, 'kriyāviśeṣaṇa': 90}
+  quc 1105/1105 = 1.00 {'kāraka': 209, 'vākya': 208, 'kriyāviśeṣaṇa': 146, 'sambandha': 138, 'karman': 129, 'kartṛ': 123}
+  rus 814/814 = 1.00 {'viśeṣaṇa': 167, 'karman': 145, 'sambandha': 136, 'kāla': 125, 'kartṛ': 88, 'kriyāviśeṣaṇa': 52}
+  swe 742/742 = 1.00 {'kāraka': 150, 'viśeṣaṇa': 136, 'karman': 119, 'sambandha': 114, 'kartṛ': 101, 'kriyāviśeṣaṇa': 66}
+  tha 1213/1213 = 1.00 {'karman': 212, 'viśeṣaṇa': 203, 'sambandha': 202, 'samāsa': 149, 'kriyāviśeṣaṇa': 145, 'kartṛ': 135}
+  tsn 1092/1092 = 1.00 {'karman': 337, 'kartṛ': 307, 'kriyāviśeṣaṇa': 150, 'nipāta': 73, 'samāsa': 66, 'aniścita': 60}
+R+W mean 0.6237, above W in 7/17
+R against the shared shape: first 99/850 = 11.6% (chance 2%), in five 32.6% (chance 10%)
+P against the shared shape: first 116/850 = 13.6% (chance 2%), in five 33.8% (chance 10%)
+W against the shared shape: first 162/850 = 19.1% (chance 2%), in five 42.9% (chance 10%)
