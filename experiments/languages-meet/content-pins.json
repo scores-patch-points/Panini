@@ -1,0 +1,500 @@
+{
+ "note": "sha256 of each text read, so the reading can be rebuilt whatever the commit is called",
+ "declaration": {
+  "udhr-hun.txt": "a85c56aa3dddb59b269e27c757e9882ad2f33ba8b0e08ce5aec2d283de77a757",
+  "udhr-mkd.txt": "6acee43f565a890d1151ad9a7c347555bf703d933d052b863a29af783ca611a4",
+  "udhr-jav.txt": "01f91ff1b85a989eed8034a61ec273bddb0177bb1c0b19b6dd3149b56dc2d672",
+  "udhr-quc.txt": "7a72e7a49ccb94f49f6e2df75e4377ef637f53e89834346f2df3a29142d257bb",
+  "udhr-rus.txt": "12b1e0aa9e19e86e3450683f8f45038e8daab1dbf3a44218c2841046ad0dfbcf",
+  "udhr-epo.txt": "23b0216e5976eaa77779be3f4ae7a5563fad0613ec1d81a732550a5c98dd1828",
+  "udhr-dan.txt": "3618bfa9addc84e68be4c49fed5da7caf9a4dcacbec1fff0e627adf092cfd048",
+  "udhr-yue.txt": "7326f25056645dd22404ada997196ccf8769577f20694726d9ca78e577b2e6d6",
+  "udhr-tgl.txt": "ff87720cb29cde6e0e8d1c82c2bdc5905b3cf14526a2203abe1828256184e9b5",
+  "udhr-sin.txt": "69eafb7d7ee36f303cb9e4ee4eca5b9419c61856f39b520ed74bd2c7d66fff63",
+  "udhr-gsw1.txt": "5003676b54cb9295338b6c6b9c28122bb2906c936f772277b9a0896613432234",
+  "udhr-swe.txt": "4eab9bf106c2613f8f8ddc218e10ca605eea4ac5155f19364aac810870088ae7",
+  "udhr-bam.txt": "ac211b00eb971a72cd7a0b17499e62ec6831f0d2ecf6a518d2b68052e33b5815",
+  "udhr-tsn.txt": "57d40d0bacb699ce36105739525f5eca38671aa0f9b94d455cdc8f4a7325b025",
+  "udhr-pbu.txt": "71a967b550b5846a9c8c11b1af880cc227b94b3c0d1249d01b2bd386784c2ac4",
+  "udhr-guj.txt": "94617fb450dd39dfb9d4af4796373e2ef94de66c21813e7b2fd7b4ef503a4649",
+  "udhr-gug.txt": "f760fb5df3dabb38e57044f82b25101abf507e285f248f19d0f439fef94888a8",
+  "udhr-deu_1901.txt": "b0b45ea813e196880baae75d925cc8577350e1cf027cc36a409f405649cc1d56",
+  "udhr-afr.txt": "6eee7d368e67ecbe35d1386c100a9781fc20ff9f80036ff2c128b0a3e8843aaa",
+  "udhr-tha.txt": "6f1e82c4fb9459bac8c2c79f09b3a0978f8c0963814c40ad882e2dc45532e9c7",
+  "udhr-spa.txt": "66c57b2b4eb055d1c7d62085406bf4d66acda8c39ec5d6a357a71b5541c75a83",
+  "udhr-cmn_hans.txt": "637dedac07595fbf8b563cd1a3129d2a08ffbc85fbd1660a9fbd2a4f5e983b71",
+  "udhr-cat.txt": "0fb826b395924d96ed238a7349ae94a2feec83271d3355237391c529be15305d",
+  "udhr-heb.txt": "b617e5a35708ee34b6a3dd3f12f7aedf9c15ba703dc6260808abd108e2436541",
+  "udhr-jpn.txt": "b66e99573f1c393f65bf07ff024efd5a57dfb689d1cd869024ea47c8282dbc44"
+ },
+ "books": {
+  "spa": {
+   "es-55157-Baroja.txt": [
+    4514,
+    "68b4b2c5545da6f15dd1380a8c30aab1ca1cc8a77890694f18b8c22ec18f0def"
+   ],
+   "es-17338-Valera.txt": [
+    4343,
+    "8d0ead019c5875b8bf71beaf6f04b3d6f351c838e378eda1e334affc350fefab"
+   ],
+   "es-12276-Alvarez-Guerra.txt": [
+    4790,
+    "5a84ce44bbff33a67996420b3f77492f1ba821883f4dbf857839b7774d5c97b9"
+   ],
+   "es-35882-Valera.txt": [
+    4506,
+    "d21ff6f713bf7a2353a875d17aeafb0d25e2f4cb41c40ed3e20c129e6985e026"
+   ],
+   "es-34091-Lebert.txt": [
+    4210,
+    "4f25aa0090d4809e8182d9b7099f4ccf33a6e9aaf608898a742243c0ea9e08e1"
+   ],
+   "es-63823-Almafuerte.txt": [
+    4461,
+    "9e68337a79f91e5b347d5f8bbf4f7dde0fd2953e2b3d8a0811fd505e684f091c"
+   ],
+   "es-73486-De-Amicis.txt": [
+    4629,
+    "4f88472657b70e6d2588f928251c0b3eebf7f35b71f779d6e0d96e49e193f497"
+   ],
+   "es-19543-Alvarez.txt": [
+    4160,
+    "6e1b757cc86483c9b8d56f63d626ba0c4135ae79a0e0eff243e54583d60d3ea4"
+   ],
+   "es-77334-Kafka.txt": [
+    4563,
+    "7a37d62c590e1fb24b7bb80c08e4f984d1d64aa3d1e44951edd2f4f7a9dd0183"
+   ],
+   "es-53355-Perez-Galdos.txt": [
+    4432,
+    "cbcd1523fcdf4aff086fdcc15936fb56c7152eafe12a5f75aaec7be0e42a4361"
+   ],
+   "es-75814-Pardo-Bazan.txt": [
+    4412,
+    "f379379382f6af3703c766065eb4c420c1d274b93920948dc6b3fe245e4a5b58"
+   ],
+   "es-62984-Valera.txt": [
+    4546,
+    "ede0390f8d8991c04df2d5075006e3eee04451f0d06d087501c08c70f4b712dc"
+   ],
+   "es-78437-Anonymous-Blasco-Ibanez.txt": [
+    4067,
+    "ff43d5ab3f11ffdedafa04eac52d9237eacdc1ad0d186774b86b5b8c4f79c399"
+   ],
+   "es-46182-Valle-Inclan.txt": [
+    4349,
+    "402edc7420d26e6e56104f15fc7c2d55ae481aa6338f7e6d383d84a7af05427e"
+   ],
+   "es-68787-Cejador-y-Frauca.txt": [
+    4943,
+    "5689a99318945f3cb9c3dc0c6fbccf7710357bf70ee1469125e80105d5657a5f"
+   ],
+   "es-19847-Sanz.txt": [
+    4440,
+    "2b2a396e3216b19d1de778e2eca96dac8e63ffd8d291e4a484f60d42e8e48b42"
+   ],
+   "es-54120-Baroja.txt": [
+    4626,
+    "6260a2e1bbbde3760ce465d823a3eb08ca38fe23438856a7489e1c3df2cf63ad"
+   ],
+   "es-20401-Schmidel.txt": [
+    4356,
+    "17f7544276de202d8f8b86ef596563343fd082f581bfb3d69b9ec97d0126cfa6"
+   ]
+  },
+  "cmn": {
+   "zh-24038-Sunzi.txt": [
+    4147,
+    "f25251fa18be65e4a98e48dfb3bca7e39ce74b05577866de09d65bc214e5d33a"
+   ],
+   "zh-27185-Xihuazhuren.txt": [
+    4220,
+    "92df2d96fcaf49029f877403a06faae74bd0a4c4b301389706c5a4decf1ed4ed"
+   ],
+   "zh-24060-Li.txt": [
+    25783,
+    "fb01dea9ebb9d2d5d1621a4727e8e9b713bc796ef127a9fded4f96d97797ca4a"
+   ],
+   "zh-27329-Dongshanyunzhongdaoren.txt": [
+    4119,
+    "818ae25938eecb07de8f65c97491c83155dbeadaabf484b6a78efbbd75338172"
+   ],
+   "zh-24136-Zuoqiu.txt": [
+    5186,
+    "4224fe75aed25ece0c585c226f282a0bb91ef654f204684b4c40967c79f61624"
+   ],
+   "zh-25226-Quyuan.txt": [
+    4555,
+    "11d8598c5d93ee6281ee62a962899c819e7d43a5b26e13b1b461592e1a546aba"
+   ],
+   "zh-7468-Tao.txt": [
+    4486,
+    "0abfbd32b5f66eca647a61797d56591ee0ce6ef59a2a7f42f91b257740de9f22"
+   ],
+   "zh-24142-Tenggu.txt": [
+    6270,
+    "6729811b9ecb49b611fdc8b96e63d052b65ec23f490b95b7344cc41d826ff0ee"
+   ],
+   "zh-24170-Luopodaoren-Editor.txt": [
+    5484,
+    "d55859c12ef16728937ed5d53ab84d4d17ed275439c3fc06dd1fc38adc771f50"
+   ],
+   "zh-24111-Unknown.txt": [
+    16848,
+    "25d4a8d807a267a0a1d90af4b795c809b2f8b2043f2dc0460a0a5287211c62a6"
+   ]
+  },
+  "epo": {
+   "eo-65958-Schiller.txt": [
+    4644,
+    "4ecbbb5c99bc23e931afde30fa70fcf0283f35bff25a9b9495889de79e6a2328"
+   ],
+   "eo-62394-Saussure.txt": [
+    4549,
+    "e0312cba33aa9f124d318a8e02389c3a7942a27f670d2e09dc01c2ca5c24965d"
+   ],
+   "eo-26099-Omelka.txt": [
+    4359,
+    "657d67820cdf70eb67b572f024f6cb373d02aae146e68b0a4ae9c45c95d0dd34"
+   ],
+   "eo-20802-Burroughs.txt": [
+    4418,
+    "9c5ed27a8a17ffda6d86e6c2f258818017bcb08b6fede63abf7043cdacf2e6b1"
+   ],
+   "eo-25539-Maistre.txt": [
+    4573,
+    "5d5fbdb0dd342ae2c2389b1d703aed2f9c29dc7b7c1c3ae71741397a44d2362d"
+   ],
+   "eo-18178-Arbes.txt": [
+    4093,
+    "2db7a0b933d26a9cc0bda9eac029f399a9c5513acaf8bfcf73d4f4829e5e47d4"
+   ],
+   "eo-68874-Hildebrand.txt": [
+    4557,
+    "8936ef47bcd79aa23a083958732594cd12d0d37b0402c56c9dcc14d10f5e882c"
+   ],
+   "eo-63926-Chamisso.txt": [
+    4145,
+    "51db99e76a0dadcbf3c8524e6b8c62223ef9b577f1cc1ccd60fb4aa3b4633340"
+   ],
+   "eo-22070-Hauff.txt": [
+    4619,
+    "b536200fc95f3f439ec8e91401a6da5684e6e585feb2c81877ef980be1a65960"
+   ],
+   "eo-22901-Blicher.txt": [
+    4064,
+    "3c57ea188dd8f700af4bb55c8f6c56a669292f4a4b38b391e6e35b5d0cc84297"
+   ],
+   "eo-24057-Neumark.txt": [
+    2312,
+    "7941c1bf92f374b36e440b846b1d202a451b80bff71defbd7eb40b22a571a0fc"
+   ],
+   "eo-23837-Ibsen.txt": [
+    4638,
+    "805f9704b13c8925d17e97ccf2a5e608e8a2236eab3958707d6a5462bb4fd14a"
+   ],
+   "eo-21951-Novak.txt": [
+    3810,
+    "024c871e75f3079292e40becfedde0546e06ac66382232b1f4a995d9f27dc44f"
+   ],
+   "eo-48896-Frenkel.txt": [
+    3474,
+    "6f0a6fdc0efaa8b50f2420803b766d91ac654d203264583ff010021fe8305f43"
+   ],
+   "eo-23586-Camacho.txt": [
+    4090,
+    "7895f9c15cd3050e2688d8097f868370d2d4d5018b284c8ec3701125757e045b"
+   ],
+   "eo-45713-Swietochowski.txt": [
+    4461,
+    "ba807de0572e7139e9d718df0a36c803e300627a45582710c1815c9994161259"
+   ],
+   "eo-57184-Mobusz.txt": [
+    4438,
+    "0f61b094e15453b4ad0853d8863b712a4dafd25d81e59d4654e8e5b741f6e657"
+   ],
+   "eo-31348-Baum.txt": [
+    4405,
+    "be4f4ead1105517ce69c15b4dd7afd540768d068b5cab254b7a68944bcab0b24"
+   ],
+   "eo-19858-Ibsen.txt": [
+    4676,
+    "9e7de0cb5943993f1668d84ef1f8ebd9f6fea9ae8ed367288a0c5b531cde5853"
+   ]
+  },
+  "cat": {
+   "ca-20253-Casellas.txt": [
+    4413,
+    "2e6667127f336798cf5d901710a9850631368f805fc1f446c6ba400ad3391222"
+   ],
+   "ca-32691-Erckmann-Chatrian-Sitjar.txt": [
+    4047,
+    "65de0b000450f6884e29c9b3523165cc8a29f47a534f4892040374d95a810a31"
+   ],
+   "ca-78453-Karr.txt": [
+    4462,
+    "55e99b27581d91eaaf29ca4c24982b71a52408b1021df5c5cc5e30e67f1a697b"
+   ],
+   "ca-73777-Guimera.txt": [
+    4392,
+    "4d87c33c82dc7f720555cc5b635434e7637a5b1125cca14063347ff6156df896"
+   ],
+   "ca-74541-Bertrana.txt": [
+    4290,
+    "d6154655b728885315e2727eb0a5009286ef5b7235b1e157cf55c2adcbde6dae"
+   ],
+   "ca-78123-Feliu-y-Codina.txt": [
+    4589,
+    "42784a54cf5eae575c2f92afec60dc97c4a7b7d8815dfb73dfd6e3dc01b0912c"
+   ],
+   "ca-52409-Maragall.txt": [
+    4399,
+    "6e2097b7c593afce2c428c1da99c0257aae1c40eb1495205165bbdf8513dd8d6"
+   ],
+   "ca-35817-Valldaura.txt": [
+    4231,
+    "c42ce37745aa1d3af9d30cb6d3f8fb1d2c49369cc27832ab6f9e9ae2046deeeb"
+   ],
+   "ca-73457-Baro.txt": [
+    4468,
+    "51849868611f8a1a26f53c42a118fe840fc1d54c1ba67c323535745875600612"
+   ],
+   "ca-72977-Mestres.txt": [
+    4550,
+    "80dc39c3edb63ce73af640ecf8ab9c8eff9365b51dc7e7d28f33e30a5f7e6bdb"
+   ],
+   "ca-74468-Iglesias.txt": [
+    4334,
+    "592a070df14ccf9e6d6dedc83f7de7a0ff18d6fa595fe5d67986fb67a35f4d07"
+   ],
+   "ca-56856-Rusinol.txt": [
+    4638,
+    "5422d0e264d183231ac28e148c8309fa246d8f2179f2d584141b975334f15713"
+   ],
+   "ca-73060-Rusinol.txt": [
+    4554,
+    "56ebda15c967021b479d817ae5986c66bb7d06679dca7173128023389104d84a"
+   ],
+   "ca-75409-Maspons-i-Labros.txt": [
+    4329,
+    "703c6b039a0d8fe849d87b30e3b5dfb7c0e8f72b74256be9c144fbeeedcd720f"
+   ],
+   "ca-79083-Puig-i-Ferreter.txt": [
+    4237,
+    "fae81e99daec6a77c0a17dac29844ddebb8cfff47658bcaf09fb2d0a7b877886"
+   ],
+   "ca-25443-Morato.txt": [
+    4237,
+    "18bc74a185724a02a213ede53b450ef5fba734cd60e5bb80640f361e429d4d6c"
+   ],
+   "ca-29944-Jerome.txt": [
+    4141,
+    "dfbf2fc0ded52f041b3480e50e382db95ca039935b36083efc2c68c2da7eb333"
+   ],
+   "ca-75945-Oller.txt": [
+    4529,
+    "21c18a5664c4bdb63121d1470f7ccb9585cca9faf94de212c652758e7cebd4cf"
+   ],
+   "ca-77962-Puig-I.txt": [
+    4446,
+    "30cf73f03a102aeefd517142f5a2fbff3013a342b5a78fd5ef24b3ba356a672e"
+   ]
+  },
+  "tgl": {
+   "tl-14271-Ignacio.txt": [
+    3916,
+    "c3d2a06ffcb99710c778a0618dfac9392b82c5d3cd0a7ce07051639e6249c40e"
+   ],
+   "tl-15418-Roke.txt": [
+    4444,
+    "965b2ab46d58ce5683f14dd3492b18fbf5af8a2ee9dd0ab4bc07b6c2bb0b7b17"
+   ],
+   "tl-13687-Tolentino.txt": [
+    3645,
+    "7bf247ab8566ac5ac32e4a364049458bf22073b49f69cdc65438bfb63a7f77c4"
+   ],
+   "tl-17070-De-los-Reyes.txt": [
+    4057,
+    "736de14bbce21a67232422556ce55d16129e4da39da50c316c84f864cfa7e68d"
+   ],
+   "tl-14270-Ignacio.txt": [
+    3908,
+    "1d929df0cbd331fa8b1d7fc8f8a9020a093f9c6076d2cf2014391982d4a1303e"
+   ],
+   "tl-46639-Sevilla.txt": [
+    4490,
+    "4fc64d02781d780d79d2d92f79e9af407bcb11b1d0d2217c232f7d9aab06aa63"
+   ],
+   "tl-14205-Francisco.txt": [
+    4624,
+    "3110b69764cc34dbf4349c279a50e5a91ffc1da27f1081a684b1274e3c86c876"
+   ],
+   "tl-17441-Ignacio.txt": [
+    4018,
+    "e2e4f5878d059cdd8e59128ce28fcb31d0f935bcec75d373738fc4f90e7a2a11"
+   ],
+   "tl-18830-Puansen.txt": [
+    4286,
+    "24aaf6477c11e85c4a191f450d99a22440679e3ae32e5a8d60f5235fb901bdd2"
+   ],
+   "tl-13156-Sevilla.txt": [
+    3947,
+    "f2e08fdc2dd63f85125431d3135f90f850805a64dae8dfc2b936d2969f3e3b53"
+   ],
+   "tl-42851-Cortes.txt": [
+    4625,
+    "e08268de5ec5a42eb8eb54b8bb27474b57b03a0c05b1201ed8b66fe0ac374db7"
+   ],
+   "tl-43902-Tolentino.txt": [
+    4048,
+    "46d542e1f51a2929b9b790e89d9e2df0e6977229c7dcfaf14291cca648c9eb5f"
+   ],
+   "tl-13683-Sequera.txt": [
+    2810,
+    "bf74ea3e29e6a803bc547b89ee5b6f5ec97545e33698afc300cd72efb7afa840"
+   ],
+   "tl-14215-Morante.txt": [
+    4142,
+    "9faa47f362d449fbcef69a080fead0420a6b571672aa6266e2b0a2a5b54198fd"
+   ],
+   "tl-35868-Amado.txt": [
+    4452,
+    "33971130dfb196f1f83a23df9ad5c44c31ffff773bc12df6f38006dc3c10c634"
+   ],
+   "tl-18805-Francia.txt": [
+    4384,
+    "60f1745d43a8728a13b80295a0bd6cf6dc83d54e8dc7a8a9f0354f951ead2601"
+   ],
+   "tl-45007-Paglinawan.txt": [
+    4205,
+    "3706748fd57ae8d586106b614d91105cee79e34682766356590fdbe96b3522ee"
+   ],
+   "tl-16899-Rivera.txt": [
+    4284,
+    "8ed0e8b8c40e0af3b3e6fd3c2c5005bb635fbcf47e25342910b3dc3bb6d4d699"
+   ],
+   "tl-20858-Campe.txt": [
+    4090,
+    "1db9622cf0dfb28c3078cec8763b1aaf5da380f2587c9345488985acdbefe248"
+   ],
+   "tl-17787-Calderon.txt": [
+    4493,
+    "b3a0f2f0eccbf6e33c56ecd5a0e5172ec1a97d54987f1aeaa088cab0a4227aa2"
+   ]
+  },
+  "jpn": {
+   "ja-2592-Luther.txt": [
+    4539,
+    "be11ac81333cf98aaede77a343932cb9069893037faa394ce739ef973743e0c8"
+   ],
+   "ja-34084-Sasaki.txt": [
+    6181,
+    "0f2e6204d9d627eeee11d4ade320ffe91040683b6c7a23d3e26f7e43980b346b"
+   ],
+   "ja-39287-Biggers.txt": [
+    9214,
+    "e5ab3459dd3fc80748c6ad527bee2762b1997b13a3f0bc6754c0e2c8352181e7"
+   ],
+   "ja-34158-Oppenheim.txt": [
+    4493,
+    "15e91976d6f19b67f6ae13848bbde7a1266fa204b9d0cc8abc0c667a904a0227"
+   ],
+   "ja-36358-Jones.txt": [
+    6367,
+    "668dcbc681ccc65a12d7dd3b607a8bad47ee6f90340328510295949cb11e27a9"
+   ],
+   "ja-31617-Tanizaki.txt": [
+    5305,
+    "b76cae79daadcd5c6db5f25ec6b8da09f342fa3717a49aeef517149f7d79b2b7"
+   ],
+   "ja-34636-Nagai.txt": [
+    4119,
+    "a6502c181957e069581484741d174b0710ef8752302dae392045305c86826e94"
+   ],
+   "ja-37605-Tanizaki.txt": [
+    6636,
+    "c973aea7125665f102571af32032018c6a571bcf6f978398955bc6dffa8dce4e"
+   ],
+   "ja-32978-Lowndes.txt": [
+    8299,
+    "0e69cc72a8a9a4f795cf16b2a707e7955dbfee009f09a995740959489a75679c"
+   ],
+   "ja-41325-Morley.txt": [
+    6507,
+    "45390a6e04cd24721e782a5a6cbe215e00fb8fdbb9363d7104e97e705d6aa6cd"
+   ],
+   "ja-32941-Masamune.txt": [
+    12434,
+    "fbb369a7262091ed81ef527057cf9aaf2a97378a403c8a5aa17220659bc116ed"
+   ],
+   "ja-36459-Tanizaki.txt": [
+    8457,
+    "b62782892cb39eb24ffb08ecc1ed97a6470cafefa3b2e0de06599452bcd34af9"
+   ]
+  },
+  "heb": {
+   "he-45252-Erter.txt": [
+    4885,
+    "971d4d0f9f69d9bdecae727198d92f2a58ba13c4fb3501cf372413c259620f68"
+   ],
+   "he-61024-Gautier.txt": [
+    4141,
+    "b5bb18f9d61f9012258140a9d96e831a115aacdd12cfc2879a0d6aff9ac3405a"
+   ],
+   "he-4778-Vaknin.txt": [
+    4080,
+    "6db54f7679391f374c4e08d39e3b7ff076f9a3da19466f01dcd5987e8d72809a"
+   ],
+   "he-18291-Hamsun.txt": [
+    4800,
+    "aa8cdac63f9cbeb1b75eb1e0877d62d374a19c188ccdaab122caba50371fa7dc"
+   ]
+  },
+  "afr": {
+   "af-66742-Blommaert.txt": [
+    4172,
+    "471ee5fc73cd93e1da8ba0bffc1c730a61887c1c639c716d6972ec1aa43b86f2"
+   ],
+   "af-72114-Hoogenhout.txt": [
+    4190,
+    "452e3ae19c3b7f005878ae1f6bde730a22da6e8403f0c4e18c8a927d8fdd11e9"
+   ],
+   "af-16543-Totius.txt": [
+    4478,
+    "9d4ca70c456c6bb9ca39c3d062734a8c1557a6d4d91ea32d6021fd5e96a65e9c"
+   ],
+   "af-42302-Pienaar.txt": [
+    4513,
+    "8148f2b72c533567fac9b4b650fc74b25d7e47d0a271788a540d4fb0233e7ef3"
+   ],
+   "af-65991-Celliers.txt": [
+    4357,
+    "d2fe98a2df134e27544cace50a536ed7b12bdab9daa3b70d0800da7fa7a65e4c"
+   ],
+   "af-72345-Bordeaux.txt": [
+    4060,
+    "64c940f7daaa92010d984acea59572e5850ecb59549355b05640bfa4879608be"
+   ],
+   "af-77225-Leipoldt.txt": [
+    4705,
+    "17378588dff062bef6d3dd8b1cd885da48d5c530a49b2c6b50ede18b6209cba4"
+   ],
+   "af-66835-Van-den-Heever.txt": [
+    4000,
+    "3ce0f538a43b593bfe1c6dcc5415d58e085c8cc02e352dd52ddceeff100b7916"
+   ],
+   "af-70421-Leipoldt.txt": [
+    4094,
+    "556f912212b8f91d9a7b6164a60073532bf2a75005d5b227128e4fc42378e6e6"
+   ],
+   "af-19729-Leipoldt.txt": [
+    4456,
+    "7d2dcf811baca28b888d67da2e9f39dd16c5a8392888d9d110fcbfd5dd683c34"
+   ],
+   "af-18203-Schoonees.txt": [
+    5019,
+    "359a34e3edfad75c391bd94eead972f1921bbbf54c5216f3ac95914a0a39a249"
+   ]
+  }
+ }
+}

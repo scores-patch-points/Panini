@@ -20,3 +20,15 @@ Limits. These are translations of one text, whose paragraphs are known to corres
 are one across texts that are not translations. Company uses the known places of the other 48 paragraphs. The tests of PREREG-2 reuse the data of PREREG. Pairs of languages are not independent.
 Languages with small dictionaries could hardly be checked (Bambara 2 of 19, K'iche' 0 of 17, Swiss German 0 of 4). Gloss agreement is by a shared content word, a rough judge.
 Env: PARTS (the installed parts), PANINI_MAIN, PANINI_READER, WIKTIONARY_PACK, KHORA_PRIORS_DIR, PHAROS_LIB, HL_DOOR. Order: pick, read, score, read2, gloss, score2, leak.
+
+## Without translation (PREREG-3.md): UNDECIDED
+Unrelated books in eight languages (spa 18 works, 80,347 tokens, cmn 10 works, 81,098 tokens, epo 19 works, 80,325 tokens, cat 19 works, 83,286 tokens, tgl 20 works, 82,868 tokens, jpn 12 works, 82,551 tokens, heb 4 works, 17,906 tokens, afr 11 works, 48,044 tokens), read the same way. Referents that met in the Declaration were to serve as known points.
+All 28 pairs had 0 to 10 points that the books also use, where the rule needs 30: the Declaration's words are not a novel's words. Tests 7, 8 and 9 were therefore not scored.
+Afrikaans and Hebrew fell short of 80,000 tokens; the check found almost no English glosses for Chinese and none for Tagalog, a second gap.
+
+Control (control3.py, exploratory): one language against itself, two halves of different works, the same word being the true mate. With 10 known points the mate stands at 0.52 to 0.57 (0.5 is chance), with 100 at
+0.57 to 0.72, with 300 at 0.64 to 0.66 (two languages). So at this size the method can hardly find a word in its own language; a failure between languages would have said nothing.
+What it needs: more known points, and more text.
+
+## Pins
+The commits named above were renamed when the repositories' histories were rewritten on 2026-12-28 (Zenodotus 1707f698 is now b58fabd7). content-pins.json holds the sha256 of every text read, which no renaming changes.

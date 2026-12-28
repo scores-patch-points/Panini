@@ -1,0 +1,9 @@
+(a) one language, two halves of different works; the true mate is the same word; percentile (chance .5) by number of points
+  spa common words 120 | points 10/30/100/300: 0.52 0.54 0.58 0.66
+  cmn common words 76 | points 10/30/100/300: 0.53 0.54 0.57 -
+  epo common words 128 | points 10/30/100/300: 0.53 0.56 0.64 0.64
+  cat common words 111 | points 10/30/100/300: 0.54 0.59 0.66 -
+  tgl common words 128 | points 10/30/100/300: 0.55 0.61 0.65 -
+  jpn common words 92 | points 10/30/100/300: 0.57 0.63 0.72 -
+  heb common words 0 | points 10/30/100/300: - - - -
+  afr common words 55 | points 10/30/100/300: 0.55 0.57 0.62 -
