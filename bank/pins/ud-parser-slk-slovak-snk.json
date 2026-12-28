@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-slk-slovak-snk.json.gz",
+ "code": "slk",
+ "released": {
+  "sha256": "25af11c0c7eb7d5e7909ec1dbb91758050e524e65abe99fc828e6ffb53e289c6"
+ },
+ "expected": {
+  "contentHash": "40304deaaad9234255e1417fa49ffcc657217beef7c34dc9dba9fe7070bbbbce",
+  "leftOut": 3,
+  "entries": 305698
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=slk",
+  "--dir=UD_Slovak-SNK",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Slovak-SNK/sk_snk-ud-train.conllu",
+   "sha256": "086b3ec1b48bc5942ac42ae274d9a26a75633152b1d444c649369aa4faa5d825",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Slovak-SNK/757c74c7c78ef427dde3a11553e22280e257c09a/sk_snk-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Slovak-SNK/sk_snk-ud-dev.conllu",
+   "sha256": "5660577846d500db86ab139618518d106e0191a100155ee4e7d37254d6036819",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Slovak-SNK/757c74c7c78ef427dde3a11553e22280e257c09a/sk_snk-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

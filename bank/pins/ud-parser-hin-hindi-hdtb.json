@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-hin-hindi-hdtb.json.gz",
+ "code": "hin",
+ "released": {
+  "sha256": "24eaa0a351b879c220e4d81e58e864d08f8895058a2a9ec96186e2aaf5e055c1"
+ },
+ "expected": {
+  "contentHash": "f1608d08a70bd09753707bd21437228453b2a3eafcc776821eb751848879364b",
+  "leftOut": 2,
+  "entries": 567974
+ },
+ "trainer": {
+  "commit": "6a6195b9352865446d7fa00c442949126d32c94e",
+  "shown": false,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=hin",
+  "--dir=UD_Hindi-HDTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Hindi-HDTB/hi_hdtb-ud-train.conllu",
+   "sha256": "fcbb1e267b9d2cb859d7f5a14be6bf989770fac08c0a96e6660f114fd6f05989",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Hindi-HDTB/a18f6decfaeaf02c09ebc15cc754b070360cd797/hi_hdtb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Hindi-HDTB/hi_hdtb-ud-dev.conllu",
+   "sha256": "41d1de2960cbdf40a1b7acf902af0af40326d05f9fe8083a1b982522aa87179e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Hindi-HDTB/a18f6decfaeaf02c09ebc15cc754b070360cd797/hi_hdtb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

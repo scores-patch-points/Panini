@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-pes-persian-perdt.json.gz",
+ "code": "pes",
+ "released": {
+  "sha256": "ca42872273c96ffa409a1fa2a010966c4d3cddbe34c8afbaacfbc6bbce20abe6"
+ },
+ "expected": {
+  "contentHash": "cbad019b80074e9669c92b832ac74914d79e7ebd4766bdacce92bec115eb2518",
+  "leftOut": 100,
+  "entries": 597531
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=pes",
+  "--dir=UD_Persian-PerDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Persian-PerDT/fa_perdt-ud-train.conllu",
+   "sha256": "bf6823e7a9010afe69367389116f5c1eaafd616c8fc6a302a4e0c779cc64b632",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Persian-PerDT/8185f1275fafb40bfc398ae8e1b991c5b42f94bd/fa_perdt-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Persian-PerDT/fa_perdt-ud-dev.conllu",
+   "sha256": "541904074688af3335da317a0673049c3856eab995d3b1bc03ca9ff843615094",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Persian-PerDT/8185f1275fafb40bfc398ae8e1b991c5b42f94bd/fa_perdt-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

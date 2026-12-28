@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-vep-veps-vwt.json.gz",
+ "code": "vep",
+ "released": {
+  "sha256": "6a8cf2c3a4f0f9dcc0c2380a518e6858f4fd2071b288f797d2accb94e1089a3a"
+ },
+ "expected": {
+  "contentHash": "efe0a17957e9eb4a5d9285ba92eb9677d6cbbe39bf0683c6a90dd48123a5a4f4",
+  "leftOut": 0,
+  "entries": 13997
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=vep",
+  "--dir=UD_Veps-VWT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Veps-VWT/vep_vwt-ud-test.conllu",
+   "sha256": "82d5e7a1f25545ab434a49bd75bddce945079213a59f7f3ab0996a97600e8a3a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Veps-VWT/74c49c1388b2df436cb4076aabc6cf9de3254a16/vep_vwt-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

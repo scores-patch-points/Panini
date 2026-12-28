@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-vie-vietnamese-vtb.json.gz",
+ "code": "vie",
+ "released": {
+  "sha256": "018a7ff8475d2608977276227a029d4e2027a59caaad886320daba867f81f31f"
+ },
+ "expected": {
+  "contentHash": "89318832807ff3d4fee686df2f1fcf128a453a2b9a0a5f50b167faaaeb1cdb20",
+  "leftOut": 103,
+  "entries": 163641
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=vie",
+  "--dir=UD_Vietnamese-VTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Vietnamese-VTB/vi_vtb-ud-train.conllu",
+   "sha256": "1df180722db99b724f7368aca50597133bee28606de3394cd8d12a57da89978d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Vietnamese-VTB/e7cb3991a82e41ae89f10da3f9635502e6074e09/vi_vtb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Vietnamese-VTB/vi_vtb-ud-dev.conllu",
+   "sha256": "ce356278d7a56af8149ffc02aebc3dcb9af59a7c523e868552a83f1925daf8de",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Vietnamese-VTB/e7cb3991a82e41ae89f10da3f9635502e6074e09/vi_vtb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

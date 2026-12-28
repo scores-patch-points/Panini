@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-lit-lithuanian-alksnis.json.gz",
+ "code": "lit",
+ "released": {
+  "sha256": "875ed86284296af79984bbe416ea026cb4c5232e8372e36981270c274d9648fa"
+ },
+ "expected": {
+  "contentHash": "baeb5a628fe25a5b2e7e8ab364b7b55f41088707353e2a190dd4d8c37684bc8a",
+  "leftOut": 0,
+  "entries": 367010
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=lit",
+  "--dir=UD_Lithuanian-ALKSNIS",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/lit/lit"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Lithuanian-ALKSNIS/lt_alksnis-ud-train.conllu",
+  "seed": "UD_Lithuanian-ALKSNIS#0bbfd5abf70d#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Lithuanian-ALKSNIS/lt_alksnis-ud-train.conllu",
+   "sha256": "0bbfd5abf70d1cbeb22dfbd4150e3643e49f018e3e18e053cb319bfb1eed32d6",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Lithuanian-ALKSNIS/499d808fd2d89d71337223872e3ecc5974b86406/lt_alksnis-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Lithuanian-ALKSNIS/lt_alksnis-ud-dev.conllu",
+   "sha256": "638ff53f0e3d0ea3c19ce970086ada947aa9d00afe07c3b78637e04f8ea81492",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Lithuanian-ALKSNIS/499d808fd2d89d71337223872e3ecc5974b86406/lt_alksnis-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/lit/lit",
+   "sha256": "e90f7d7e4f544017d097f7ef201c6558b2d910c8b1b57b12ce3d3b0a36a1a630",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/lit/8367e0ab8cac32555e2f040da468bbfd7d476586/lit"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Lithuanian-ALKSNIS/lt_alksnis-ud-train.conllu",
+   "sha256": "c52e4add685641ed585f85e792c93aa74784d8f985fbdc21b9621ae0e1b16c87",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Lithuanian-ALKSNIS/3dc3b78b981f3701847f30d11051eba70a8a5a9d/lt_alksnis-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

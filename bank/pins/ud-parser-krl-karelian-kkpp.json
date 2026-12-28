@@ -1,0 +1,49 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-krl-karelian-kkpp.json.gz",
+ "code": "krl",
+ "released": {
+  "sha256": "b117a7d3d0d98882acc4aa8d799a2cbaca7b80cdd91cb3774c08daf6e9983f6b"
+ },
+ "expected": {
+  "contentHash": "a7523266713683a867f5ae7e2058472362e004e4a4ee039bf1e72dbd78bf5077",
+  "leftOut": 108,
+  "entries": 37121
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=krl",
+  "--dir=UD_Karelian-KKPP",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/krl/krl"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Karelian-KKPP/krl_kkpp-ud-test.conllu",
+   "sha256": "df72612b74d93dad19590855f59017547c4a2faafce1f060c455f66213da0520",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Karelian-KKPP/2c5f0f10f63420b118b3c01f8964b0d973b28d4d/krl_kkpp-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/krl/krl",
+   "sha256": "44f7d33c6d68e09d45d0c7e6a711beea43be15bff2bca6a45ab575783db8930d",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/krl/d72ba9566b70640b415a2cecc95595fe239e17d3/krl"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

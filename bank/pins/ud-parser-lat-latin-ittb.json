@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-lat-latin-ittb.json.gz",
+ "code": "lat",
+ "released": {
+  "sha256": "65aedc41c0e15e6353529770618cd21cda1993722766400cb4d80a09247a9069"
+ },
+ "expected": {
+  "contentHash": "88fa3ede0c28bc59ab4bcf4b6f9e8e499cca98dae5ca7471c759e2f924eacb1b",
+  "leftOut": 0,
+  "entries": 438040
+ },
+ "trainer": {
+  "commit": "6a6195b9352865446d7fa00c442949126d32c94e",
+  "shown": false,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=lat",
+  "--dir=UD_Latin-ITTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Latin-ITTB/la_ittb-ud-train.conllu",
+   "sha256": "7a8ed5d4a3391e918213ffa988f0930364e009e97a4ae4c3c820837fb3cfe29a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Latin-ITTB/16cc97fce6969cdec628544c57194938281fbcdf/la_ittb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Latin-ITTB/la_ittb-ud-dev.conllu",
+   "sha256": "6cf0438d04f1419cdd4b75b908eb260d73c0d683ab8868a921e0fb7d673d6acc",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Latin-ITTB/16cc97fce6969cdec628544c57194938281fbcdf/la_ittb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

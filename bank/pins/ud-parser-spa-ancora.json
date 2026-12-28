@@ -1,0 +1,27 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-spa-ancora.json.gz",
+ "code": "spa",
+ "released": {
+  "sha256": "18783153b1f025018df262eca8a5752f4a9c64d0a787b10ca70e8e9a77d19471"
+ },
+ "expected": {
+  "contentHash": "e3e24d5a5c9be21e52f8c75a6c3f829bf0a12f537cd46366058b016ef7075fa3",
+  "leftOut": 488,
+  "entries": 1123128
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": null,
+ "tagger": null,
+ "node": null,
+ "inputs": [],
+ "rebuilt": null,
+ "gaps": [
+  "the codec does not state: treebank, fitting file, sha256 of the fitting file, cap, prune",
+  "no commit of the treebank is known to hold the fitting file"
+ ]
+}

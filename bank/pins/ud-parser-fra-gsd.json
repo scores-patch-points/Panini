@@ -1,0 +1,27 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-fra-gsd.json.gz",
+ "code": "fra",
+ "released": {
+  "sha256": "d13d5547486cdc6f9f4235fa88db8cc66f55d964ea020f5dcabc9b3f4789db38"
+ },
+ "expected": {
+  "contentHash": "9abf2abb26c699c36a8608de64f1b74190f93aadaf919501f6b6bb3d2dd75299",
+  "leftOut": 642,
+  "entries": 859607
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": null,
+ "tagger": null,
+ "node": null,
+ "inputs": [],
+ "rebuilt": null,
+ "gaps": [
+  "the codec does not state: treebank, fitting file, sha256 of the fitting file, cap, prune",
+  "no commit of the treebank is known to hold the fitting file"
+ ]
+}

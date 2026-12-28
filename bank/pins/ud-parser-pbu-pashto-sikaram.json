@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-pbu-pashto-sikaram.json.gz",
+ "code": "pbu",
+ "released": {
+  "sha256": "2281c25f6ceefe587e90c97729b5ca8a41686c55858d0ca0356c246e71dbf71f"
+ },
+ "expected": {
+  "contentHash": "1dd6986b0300e07d547611a5775e5c15c8b311e13cf08ab65eed298a9d0f8b01",
+  "leftOut": 0,
+  "entries": 41037
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=pbu",
+  "--dir=UD_Pashto-Sikaram",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Pashto-Sikaram/ps_sikaram-ud-test.conllu",
+   "sha256": "d449b3e64337f33882db5d9fdfa50e38e61cf0aec7b5d55354cf195c1a1b357f",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Pashto-Sikaram/42b2c48daab2688927b84e3c7d8903f154fcc8b1/ps_sikaram-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

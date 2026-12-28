@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-glg-galician-ctg.json.gz",
+ "code": "glg",
+ "released": {
+  "sha256": "6d74ab674f739485e275496dac380d78af5ba96701507db985b05143cea2f929"
+ },
+ "expected": {
+  "contentHash": "73b7779ca9a2ac6defdf16c47a1da213b98d11ad5babde68244b86d17e35a21b",
+  "leftOut": 149,
+  "entries": 435461
+ },
+ "trainer": {
+  "commit": "6a6195b9352865446d7fa00c442949126d32c94e",
+  "shown": false,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=glg",
+  "--dir=UD_Galician-CTG",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Galician-CTG/gl_ctg-ud-train.conllu",
+   "sha256": "8df3a5ed11a579b152e4d00f24b155c04abab83a2b4b4379d1172f8306fe862c",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Galician-CTG/91d3bc6e26e938873f597401f2c43a7913acc3b2/gl_ctg-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Galician-CTG/gl_ctg-ud-dev.conllu",
+   "sha256": "4e3637af7fa65ea2d122be7ca0a0fe1074430949070208ddfbf5e5b0008c91de",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Galician-CTG/91d3bc6e26e938873f597401f2c43a7913acc3b2/gl_ctg-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

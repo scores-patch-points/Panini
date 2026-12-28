@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-hat-haitian-creole-adolphe.json.gz",
+ "code": "hat",
+ "released": {
+  "sha256": "e9fb72ea6e9f44c68f97d60aec632a3530888611ac4c27b781a08c87a80053a0"
+ },
+ "expected": {
+  "contentHash": "28eeeead737afded05709d44b3e3da25630d95d8eca15b08702d238ddb4e8f0c",
+  "leftOut": 40,
+  "entries": 212085
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=hat",
+  "--dir=UD_Haitian_Creole-Adolphe",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Haitian_Creole-Adolphe/ht_adolphe-ud-train.conllu",
+   "sha256": "4aa3b19d7d08ac78fcd0208d481daf18bcd019b15e04367d4b319f844f13a390",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Haitian_Creole-Adolphe/1ed0590f370cab20840225960de4fd96209d5cd7/ht_adolphe-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Haitian_Creole-Adolphe/ht_adolphe-ud-dev.conllu",
+   "sha256": "22830babd73c3738f683c1b6bbfddbbf76f901e0ab6bfcf0f584ed420229126a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Haitian_Creole-Adolphe/1ed0590f370cab20840225960de4fd96209d5cd7/ht_adolphe-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

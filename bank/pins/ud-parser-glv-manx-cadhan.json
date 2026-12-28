@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-glv-manx-cadhan.json.gz",
+ "code": "glv",
+ "released": {
+  "sha256": "ad3796c6fb306cc2f2a91f2e0fd1dfcc874c0f866e78df3598271bf6ead0e953"
+ },
+ "expected": {
+  "contentHash": "69c884af0c2f9ed7d9b469170747bc5e11cecb278f21137dae0166a8bb1a36db",
+  "leftOut": 0,
+  "entries": 41580
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=glv",
+  "--dir=UD_Manx-Cadhan",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/glv/glv"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Manx-Cadhan/gv_cadhan-ud-train.conllu",
+  "seed": "UD_Manx-Cadhan#e85ea451720b#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Manx-Cadhan/gv_cadhan-ud-train.conllu",
+   "sha256": "e85ea451720b2c32dfca05229573d0b668aedf423fa3e7b69c3819b99f211e2b",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Manx-Cadhan/2fe289df77e927b7287749a5d418e549fe92e3cb/gv_cadhan-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Manx-Cadhan/gv_cadhan-ud-test.conllu",
+   "sha256": "85ad944d7bd69ec56cd41b1a50521bb452d7672f2168cb77dbc0fa56adf72e87",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Manx-Cadhan/2fe289df77e927b7287749a5d418e549fe92e3cb/gv_cadhan-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/glv/glv",
+   "sha256": "ba9f01f469f8227cdf338db2a7305abbfa3061f458bb42d60d71b10024d940bd",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/glv/92565416550aebef179078fd0256777c189afce5/glv"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Manx-Cadhan/gv_cadhan-ud-train.conllu",
+   "sha256": "e85ea451720b2c32dfca05229573d0b668aedf423fa3e7b69c3819b99f211e2b",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Manx-Cadhan/2fe289df77e927b7287749a5d418e549fe92e3cb/gv_cadhan-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

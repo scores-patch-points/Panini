@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-mlt-maltese-mudt.json.gz",
+ "code": "mlt",
+ "released": {
+  "sha256": "f9705bb6692cec026397daff6ba4cfd33d67a64ce84b13bc93addec0f7013635"
+ },
+ "expected": {
+  "contentHash": "83246b5bfb58fcbe471c5445d9a14bc19477ee7f9e9099022f584e58fa2664ae",
+  "leftOut": 13,
+  "entries": 131386
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=mlt",
+  "--dir=UD_Maltese-MUDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/mlt/mlt"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Maltese-MUDT/mt_mudt-ud-train.conllu",
+  "seed": "UD_Maltese-MUDT#345cbf5342c1#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Maltese-MUDT/mt_mudt-ud-train.conllu",
+   "sha256": "345cbf5342c1dccc527f9836f0ecaad4e919474a53980d80be58c766f5d07f70",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Maltese-MUDT/718f8ada303919ebc1efa577cdce116952efe019/mt_mudt-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Maltese-MUDT/mt_mudt-ud-dev.conllu",
+   "sha256": "98617bff25a17b5b18e5d932d0f3f4074ad47b21632169471ba9512cc6683878",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Maltese-MUDT/718f8ada303919ebc1efa577cdce116952efe019/mt_mudt-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/mlt/mlt",
+   "sha256": "1d46d8f620cdf65c1d67893f819f3839f3bf466f24c289b10be98d2f788db388",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/mlt/9f60b87c1d391b5316caa6d868eb118341d06043/mlt"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Maltese-MUDT/mt_mudt-ud-train.conllu",
+   "sha256": "345cbf5342c1dccc527f9836f0ecaad4e919474a53980d80be58c766f5d07f70",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Maltese-MUDT/718f8ada303919ebc1efa577cdce116952efe019/mt_mudt-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

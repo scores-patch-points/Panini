@@ -1,0 +1,56 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-gle-irish-idt.json.gz",
+ "code": "gle",
+ "released": {
+  "sha256": "fc1dd029efc2b84c14266d56415de2cf92643fc105bd0fce6dd11745d512515a"
+ },
+ "expected": {
+  "contentHash": "4c878d1464b1f0ba1105ac009f0a7fa9afd90a63cf1860664e26ca8107036bf2",
+  "leftOut": 438,
+  "entries": 375601
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=gle",
+  "--dir=UD_Irish-IDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/gle/gle"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Irish-IDT/ga_idt-ud-train.conllu",
+   "sha256": "4d3bc888ae5ca154ca13ce2605eb13e0460890f0dd194968042676291e0bcea8",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Irish-IDT/c30cbaa9a14885cf9f70b61a112260b3be7bf2cc/ga_idt-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Irish-IDT/ga_idt-ud-dev.conllu",
+   "sha256": "82909526e8090c650074957b1237cf16c401e871c6ca70a9bfecda390a991617",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Irish-IDT/c30cbaa9a14885cf9f70b61a112260b3be7bf2cc/ga_idt-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/gle/gle",
+   "sha256": "88b9c0dee797fc16a20486ff300b70f94770847406364f473a03e86cc30173cb",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/gle/efdca3ead351c804224b97336c3bcef8c78b6015/gle"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

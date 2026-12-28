@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-est-estonian-edt.json.gz",
+ "code": "est",
+ "released": {
+  "sha256": "495c16e11e9308ff8070ac6613d321ffd839bdaa3cce6cce18b1fd850e789a27"
+ },
+ "expected": {
+  "contentHash": "537484ab47f7a273cca49064990c5ad5af0b7b6507d86791b16777ab8b6d9f8b",
+  "leftOut": 382,
+  "entries": 796021
+ },
+ "trainer": {
+  "commit": "6a6195b9352865446d7fa00c442949126d32c94e",
+  "shown": false,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=est",
+  "--dir=UD_Estonian-EDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Estonian-EDT/et_edt-ud-train.conllu",
+   "sha256": "4afb99d400b3c53f06ba1b3bdff9d8601ddd78e51dc38797fba5686e6d2cc437",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Estonian-EDT/e80caab8cb4e7e921b6f10264f8a1a6e193e26e1/et_edt-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Estonian-EDT/et_edt-ud-dev.conllu",
+   "sha256": "b59134a91dfd3863e43ee94725dd55e468013c8394e70eb7a982f9b72838de2b",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Estonian-EDT/e80caab8cb4e7e921b6f10264f8a1a6e193e26e1/et_edt-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

@@ -1,6 +1,7 @@
 // what an install reads can be learned again: every learned file has a row in the ledger, a recipe with a hole is refused, and the trainer gives the same bytes twice (scripts/relearn.mjs, scripts/ledger.mjs)
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { refusal, recipeFor, filesOf, compare } from "../../scripts/relearn.mjs"; import { held, rows, COLUMNS } from "../../scripts/ledger.mjs";
+import { trainerOf, COLUMNS as RECIPE_COLUMNS } from "../../scripts/codec-recipes.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 test("every learned file held here has a row in bank/LEDGER.tsv (behind? run scripts/ledger.mjs)", () => { const have = new Set(rows().map((r) => r[0])); assert.deepEqual(held().filter((f) => !have.has(f)), []); assert.ok(rows().every((r) => r.length === COLUMNS.length)); });
 test("a table an outside neural model had a hand in says so in the ledger", () => { const L = new Map(rows().map((r) => [r[0], r[COLUMNS.indexOf("outside neural model")]])); for (const l of fs.readFileSync(path.join(ROOT, "bank/NEURAL-HANDS.tsv"), "utf8").split("\n").slice(1).filter((l) => l.startsWith("tables/"))) { const [f, model] = l.split("\t"); assert.equal(L.get(f), model); } });
@@ -28,4 +29,8 @@ test("held-count gives one line of counts for a folder's reading of trees, the t
   assert.deepEqual(JSON.parse(count(path.join(dir, "made")).stdout.trim().split("\n").at(-1)), c);   // the same twice
   fs.mkdirSync(path.join(dir, "none")); const none = count(path.join(dir, "none")); assert.equal(none.status, 3); assert.match(none.stderr, /refused/);   // regex-ok: our own message
   fs.rmSync(dir, { recursive: true });
+});
+test("the filed trainer commit stays with the very codec it was found for, and is unverified for any other bytes", () => {
+  const r = recipeFor("wol"); assert.match(r["trainer commit"], /^e53184a/);   // regex-ok: a commit this repository records
+  assert.equal(trainerOf("wol", r.sha256), r["trainer commit"]); assert.equal(trainerOf("wol", "0".repeat(64)), "unverified"); assert.equal(RECIPE_COLUMNS.at(-1), "trainer commit");
 });

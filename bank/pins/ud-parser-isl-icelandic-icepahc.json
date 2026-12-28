@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-isl-icelandic-icepahc.json.gz",
+ "code": "isl",
+ "released": {
+  "sha256": "c41b5ed4a403fc5f54db0d12d32851a1ac5d0b607e60e1658aa4d93f16791990"
+ },
+ "expected": {
+  "contentHash": "0500b72693aec52396ecf96fba83bd0d48df171eb4f8fec5e9f4507fd2138fd7",
+  "leftOut": 0,
+  "entries": 627582
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=isl",
+  "--dir=UD_Icelandic-IcePaHC",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/isl/isl"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Icelandic-IcePaHC/is_icepahc-ud-train.conllu",
+  "seed": "UD_Icelandic-IcePaHC#8fd17bd56309#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Icelandic-IcePaHC/is_icepahc-ud-train.conllu",
+   "sha256": "8fd17bd56309bdd2d3ecb3945fb59fe1961ddc4826baebef2c24f1b81212911f",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Icelandic-IcePaHC/3e153192f15235cf9a74c8c1f7b74f963860f75e/is_icepahc-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Icelandic-IcePaHC/is_icepahc-ud-dev.conllu",
+   "sha256": "1ea62344c94791c91f974bc243fab0b08a2c20febafa0b2a5146c9ad342ef68d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Icelandic-IcePaHC/3e153192f15235cf9a74c8c1f7b74f963860f75e/is_icepahc-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/isl/isl",
+   "sha256": "a944234d2d62775d2d0490664630ddaf1ce50ae164218582bc8fedb45ea26422",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/isl/71a748303ef3fcc30810f90687a543313563fa1a/isl"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Icelandic-IcePaHC/is_icepahc-ud-train.conllu",
+   "sha256": "8fd17bd56309bdd2d3ecb3945fb59fe1961ddc4826baebef2c24f1b81212911f",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Icelandic-IcePaHC/3e153192f15235cf9a74c8c1f7b74f963860f75e/is_icepahc-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

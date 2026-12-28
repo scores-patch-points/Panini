@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-bel-belarusian-hse.json.gz",
+ "code": "bel",
+ "released": {
+  "sha256": "b8940c2e35e63613f666e1b94687a3958e916b2481a0004015df6c4292d9d058"
+ },
+ "expected": {
+  "contentHash": "69c92f09106472b015043289c334e69d2b30e596a8aa915ad8e029ceb4e3860c",
+  "leftOut": 5600,
+  "entries": 485439
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=bel",
+  "--dir=UD_Belarusian-HSE",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/bel/bel"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Belarusian-HSE/be_hse-ud-train.conllu",
+  "seed": "UD_Belarusian-HSE#89695093cf68#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Belarusian-HSE/be_hse-ud-train.conllu",
+   "sha256": "89695093cf687418554687b2d4d5df459b7bff3aa451172a2db97e4bf1b43d11",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Belarusian-HSE/2642d2309040fb39ada5f608fc4e08bde55ae8ba/be_hse-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Belarusian-HSE/be_hse-ud-dev.conllu",
+   "sha256": "44f71330723646010cd7f97920c944d3294493a0105183b24f309b16ebd88b50",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Belarusian-HSE/2642d2309040fb39ada5f608fc4e08bde55ae8ba/be_hse-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/bel/bel",
+   "sha256": "07073665ab13b448624933b8643998cf40b89529d6b32317adeadb161dc960ee",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/bel/cba29019d3ba581c26d4152ead81c27ff16a6550/bel"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Belarusian-HSE/be_hse-ud-train.conllu",
+   "sha256": "89695093cf687418554687b2d4d5df459b7bff3aa451172a2db97e4bf1b43d11",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Belarusian-HSE/2642d2309040fb39ada5f608fc4e08bde55ae8ba/be_hse-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

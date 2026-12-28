@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-nep-nepali-bk.json.gz",
+ "code": "nep",
+ "released": {
+  "sha256": "f616780c5e240599339c311614427aad66a9c6b1c9751f0f05aefc36b4a19978"
+ },
+ "expected": {
+  "contentHash": "c8071bde0e9677b4c8506af483e8772ec56727014acd99397347fb8bfd494d83",
+  "leftOut": 0,
+  "entries": 9675
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=nep",
+  "--dir=UD_Nepali-BK",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Nepali-BK/ne_bk-ud-test.conllu",
+   "sha256": "118d6bf0213f2dbca84557e4d213e9b20ddbf45b4d8a5ae74eedbc54779387e2",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Nepali-BK/af3080a7b48dbb1bf9640b809b8e670c8055d21c/ne_bk-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

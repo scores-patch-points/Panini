@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-quc-kiche-iu.json.gz",
+ "code": "quc",
+ "released": {
+  "sha256": "9ed2a8d8a8ee77ad61e0566218bd12fc6dd370ffac7ed30851af02cdce6ac0d2"
+ },
+ "expected": {
+  "contentHash": "89bac796ca164456ed688d43f5b9fa2ef5e895af5281b2c7abc7eb0aee7b3701",
+  "leftOut": 0,
+  "entries": 43683
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=quc",
+  "--dir=UD_Kiche-IU",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Kiche-IU/quc_iu-ud-test.conllu",
+   "sha256": "b95afdd239bcb05520b01784fc20d115682a6a9d2d8e9b99aecd1daebfe13d19",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Kiche-IU/f6aaf52bb44bb134e9ee494ea71ac9df25f927da/quc_iu-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ceb-cebuano-gja.json.gz",
+ "code": "ceb",
+ "released": {
+  "sha256": "c48fd003b9f3f787b04157d19af100e627e1f4abe9dfd72edc5a279306d45d6f"
+ },
+ "expected": {
+  "contentHash": "207c259cf99937e437fa6de10e3860b63b4c90514a6de920b21fa736f539109f",
+  "leftOut": 0,
+  "entries": 12674
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ceb",
+  "--dir=UD_Cebuano-GJA",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/ceb/ceb"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Cebuano-GJA/ceb_gja-ud-test.conllu",
+   "sha256": "b04bff0dffbe01145124741050b7ff972e3c2805075125d6e5ee13b8cead1b1d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Cebuano-GJA/a9f6e0b69f0bb304d5ca81ccedda992ec6119bd0/ceb_gja-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/ceb/ceb",
+   "sha256": "d84f9923795f5914cce2a299191686c4b66e8c6c0c8c0bd5c368edfb9c0cbcde",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/ceb/edbada3630dc12c4025f0b80d5a745a256ef25f6/ceb"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

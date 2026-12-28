@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-tsn-tswana-popapolelo.json.gz",
+ "code": "tsn",
+ "released": {
+  "sha256": "9f120176279bdc4a48909d7ec341320b40d470d55f950107acfa3e1f9c5ff007"
+ },
+ "expected": {
+  "contentHash": "0d02ce1ae67b2ea8ee7e50329e1b537cf224140645d48cf3ac8a1d305e13c07f",
+  "leftOut": 0,
+  "entries": 2812
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=tsn",
+  "--dir=UD_Tswana-Popapolelo",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Tswana-Popapolelo/tn_popapolelo-ud-test.conllu",
+   "sha256": "3bac49736bc465f8692d40f170cd335d1e0a92597de3f522c9a92453c4e99e31",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Tswana-Popapolelo/58be4a1bfd789722f784d771fc1b6c6b3bbbd9c3/tn_popapolelo-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}
