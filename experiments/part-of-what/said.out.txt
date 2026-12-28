@@ -1,0 +1,32 @@
+languages 31 with a source mark 13 [('mood', 5), ('no joining word', 4), ('joining word', 3), ('tense', 1)]
+   ar   word=إِنَّ       joining word    said 40% other 4% z 18.6 | قَال أَضَاف أَوضَح عَلِم | also none= 26%/8%
+   hr   word=kako        joining word    said 66% other 28% z 9.1 | kazati izjaviti reći dodati istaknuti navoditi | also 
+   nl   word=dat         joining word    said 80% other 50% z 4.3 | zeggen | also 
+   ca   Mood=Ind         mood            said 94% other 60% z 13.3 | dir afirmar afegir assenyalar assegurar destacar | also 
+   tr   Mood=Ind         mood            said 42% other 9% z 13.2 | de ekle | also Tense=Pres 41%/4%, Aspect=Prog 14%/1%
+   grc  Mood=Imp         mood            said 5% other 1% z 11.1 | φημί λέγω | also Aspect=Imp 6%/3%
+   fi   Mood=Imp         mood            said 4% other 0% z 5.5 | sanoa vastata kysyä ajatella todeta | also 
+   it   Mood=Ind         mood            said 75% other 39% z 5.3 | dire scrivere aggiungere spiegare | also word=dpkg 2%/0%
+   no   none=            no joining word said 82% other 47% z 13.2 | si skrive seie | also VerbForm=Inf 12%/5%, VerbForm=Part 13%/4%
+   sk   none=            no joining word said 56% other 21% z 5.7 | povedať spýtať odvetiť zvolať zašepkať navrhnúť | also 
+   da   none=            no joining word said 78% other 42% z 4.5 | sige | also 
+   de   none=            no joining word said 53% other 29% z 3.8 | sagen heißen meinen schreiben | also 
+   is   Tense=Pres       tense           said 56% other 29% z 16.4 | segja mæla svara | also Mood=Imp 7%/1%
+NO ru   word=что         joining word    said 83% other 73% z 5.7 | сказать говорить заявить писать отметить ответить | also 
+NO be   word=што         joining word    said 79% other 57% z 4.6 | сказаць казаць заявіць паглядзець скандаваць | also 
+NO pl   word=że          joining word    said 79% other 64% z 3.1 | mówić powiedzieć | also 
+NO es   Mood=Ind         mood            said 91% other 63% z 17.2 | decir afirmar asegurar añadir explicar señalar | also Tense=Past 30%/18%
+NO pt   Mood=Ind         mood            said 96% other 67% z 7.2 | dizer afirmar explicar acrescentar referir | also 
+NO fr   Mood=Ind         mood            said 88% other 64% z 6.6 | dire écrire ajouter répondre expliquer | also none= 39%/19%
+NO sl   Mood=Imp         mood            said 3% other 0% z 2.8 | reči dejati | also Case=Loc 1%/0%
+NO en   Mood=Imp         mood            said 1% other 1% z 2.5 | say tell ask reply state add | also 
+NO hy   Mood=Ind         mood            said 81% other 70% z 1.7 | ասել նշել | also 
+NO et   Mood=Imp         mood            said 1% other 0% z 1.5 | ütlema küsima vastama selgitama kinnitama nentima | also 
+NO ug   Mood=Cnd         mood            said 1% other 0% z 0.6 | دې دە | also 
+NO fa   none=            no joining word said 87% other 67% z 12.3 | گفت فرمود | also Mood=Imp 7%/2%
+NO cs   Voice=Act        other           said 100% other 91% z 23.3 | říkat říci uvést dodat prohlásit tvrdit | also 
+NO lv   Voice=Act        other           said 89% other 62% z 9.6 | teikt sacīt stāstīt norādīt uzsvērt rakstīt | also Case=Nom 38%/24%, Tense=Past 32%/18%
+NO zh   Voice=Cau        other           said 4% other 2% z 2.0 | 表示 稱 说 說 要求 | also word=下去 1%/0%, word=而是 1%/0%
+NO eu   Aspect=Prog      other           said 44% other 35% z 1.7 | esan adierazi | also 
+NO sr   Tense=Past       tense           said 25% other 14% z 2.7 | reći kazati izjaviti dodati navoditi | also 
+NO he   VerbForm=Inf     verb form       said 3% other 0% z 3.1 | אמר | also 

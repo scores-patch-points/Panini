@@ -53,3 +53,10 @@ test("part, holon, whole, alone: each names what it is in and what it holds", ()
   assert.deepEqual(got.map((c) => c.within.find((w) => w.what === "clause")?.row), [undefined, 2, 5]); assert.deepEqual(got[0].place.holds, [5]);
   assert.equal(at(5).within[0].basis, "marked");
 });
+
+test("number: two stays two, a plural is not read as two, no mark is unsaid", () => {
+  const at = (feats) => { const lines = [`1\tx\tx\tNOUN\t_\t${feats}\t2\tnsubj\t_\t_`, "2\ty\ty\tVERB\t_\tMood=Ind|VerbForm=Fin\t0\troot\t_\t_"];
+    return clausePositions({ meaning: { arcs: [{ from: null, to: "n2" }, { from: "n2", to: "n1", panini: "kartṛ" }] } }, { language: "slv", surface: { lines, keyOfId: { 1: "n1", 2: "n2" } } }).number[0]; };
+  assert.deepEqual(["Number=Sing", "Number=Dual", "Number=Plur", "Number=Pauc"].map((f) => at(f).value), ["one", "two", "many", "few"]);
+  assert.equal(at("Number=Dual").basis, "marked"); assert.deepEqual([at("_").value, at("_").basis], [null, "unsaid"]); assert.equal(at("Number=Plur,Sing").value, null);
+});

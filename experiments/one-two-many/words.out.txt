@@ -1,0 +1,11 @@
+both 88
+two 851
+three 808
+four 820
+all three 6
+all four 3
+both/two 0.1034 all three/three 0.0074 all four/four 0.0037
+A PASS
+all three: [["hu",["mindhárom"]],["phl",["trayeé"]],["ka",["სამივე"]],["yo",["mẹtẹẹta"]],["xcl",["երեքին"]],["hi",["तीनों"]]]
+all four: [["phl",["čoreé"]],["ka",["ოთხივე"]],["yo",["mẹrẹẹrin"]]]
+node a.mjs  15.64s user 0.86s system 162% cpu 10.132 total

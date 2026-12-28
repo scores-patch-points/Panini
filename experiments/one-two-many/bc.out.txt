@@ -1,0 +1,50 @@
+files 298 languages 105
+B lang nBoth nTwo D null95
+  cs 1540 4615 +0.094 0.022 *
+  da 40 165 -0.036 0.102 
+  en 161 973 +0.045 0.062 
+  es 186 1415 -0.080 0.053 
+  fi 35 221 -0.045 0.130 
+  gl 27 72 +0.164 0.114 *
+  grc 149 653 +0.040 0.060 
+  is 225 608 +0.050 0.053 
+  it 21 350 +0.090 0.166 
+  nl 59 321 +0.010 0.093 
+  no 56 336 -0.018 0.111 
+  pl 55 590 -0.095 0.090 
+  ro 31 316 +0.132 0.141 
+  sk 33 85 -0.056 0.119 
+  sl 89 347 +0.033 0.068 
+  sv 33 96 -0.123 0.147 
+  too few: [('af', 0, 18), ('ar', 1, 0), ('be', 16, 18), ('bg', 0, 251), ('bm', 0, 19), ('br', 0, 25), ('ca', 15, 790), ('cop', 0, 22), ('cu', 0, 123), ('cy', 0, 37), ('de', 139, 0), ('el', 0, 108), ('et', 0, 556), ('eu', 0, 338), ('fa', 0, 941), ('fr', 0, 646), ('ga', 0, 1459), ('ha', 0, 8), ('he', 178, 16), ('hu', 6, 0), ('hy', 0, 86), ('id', 0, 128), ('ja', 10, 0), ('kk', 0, 17), ('ko', 0, 305), ('kpv', 0, 6), ('lij', 0, 6), ('lt', 12, 0), ('lv', 63, 0), ('oc', 0, 1), ('pt', 13, 0), ('ru', 188, 0), ('tr', 0, 645), ('ug', 0, 88), ('uk', 29, 18), ('ur', 1, 203), ('vi', 0, 252), ('wo', 0, 51), ('zh', 518, 0)]
+B positive 9/16, above null 2/16 FAIL
+C lang nDual pairs same nullmean null95
+  ar 911 7162 0.977 0.944 0.948 *
+  cs 169 67535 1.000 1.000 1.000 *
+  cu 909 1654 0.979 0.942 0.949 *
+  grc 535 13112 0.995 0.991 0.992 *
+  sa 2147 3408 0.984 0.919 0.925 *
+  sl 682 3155 0.968 0.946 0.952 *
+  too few: [('arb', 78), ('he', 89)]
+C 6/6 PASS
+descriptive
+  ar {'dual noun': 911, 'both alone': 7}
+  cs {'two with a noun': 4627, 'two alone': 743, 'dual noun': 169, 'dual noun with both': 5, 'both with a noun': 1539, 'both alone': 404}
+  cu {'two with a noun': 142, 'dual noun': 909, 'dual noun with two': 112, 'two alone': 70}
+  da {'two with a noun': 175, 'both alone': 69, 'both with a noun': 15, 'two alone': 10}
+  en {'two alone': 300, 'two with a noun': 891, 'both with a noun': 123, 'both alone': 183}
+  es {'two with a noun': 1414, 'two alone': 193, 'both with a noun': 170, 'both alone': 108}
+  fi {'both alone': 25, 'two with a noun': 221, 'two alone': 20, 'both with a noun': 34}
+  gl {'two alone': 141, 'both with a noun': 28, 'both alone': 4, 'two with a noun': 22}
+  grc {'both alone': 479, 'two with a noun': 588, 'two alone': 377, 'both with a noun': 24, 'dual noun': 535, 'dual noun with both': 26, 'dual noun with two': 52}
+  is {'two with a noun': 670, 'two alone': 196, 'both with a noun': 515, 'both alone': 152}
+  it {'two with a noun': 365, 'both with a noun': 20, 'two alone': 26, 'both alone': 7}
+  nl {'two with a noun': 331, 'both with a noun': 58, 'two alone': 51, 'both alone': 23}
+  no {'two with a noun': 338, 'two alone': 95, 'both with a noun': 68, 'both alone': 25}
+  pl {'two with a noun': 590, 'two alone': 27, 'both with a noun': 58, 'both alone': 24}
+  ro {'two with a noun': 337, 'both alone': 16, 'two alone': 44, 'both with a noun': 31}
+  sa {'dual noun': 2147}
+  sk {'both with a noun': 36, 'two with a noun': 90, 'both alone': 23, 'two alone': 8}
+  sl {'both with a noun': 90, 'dual noun': 682, 'dual noun with both': 84, 'dual noun with two': 275, 'two with a noun': 342, 'both alone': 39, 'two alone': 74}
+  sv {'two alone': 7, 'two with a noun': 104, 'both with a noun': 31, 'both alone': 12}
+python3 -I bc.py  112.07s user 2.00s system 205% cpu 55.573 total
