@@ -3,7 +3,7 @@
 // the licences differ and two of them are non-commercial, so it is fetched into a folder you name.
 //   node fetch.mjs --data=<dir>                 fetch what is missing and check every file
 //   node fetch.mjs --data=<dir> --converted     check the converter's outputs (<dir>/converted) against the recorded hashes
-// Order of a rebuild: fetch.mjs --data=D ; agdt2ud.mjs --data=D ; fetch.mjs --data=D --converted ; train-grc.mjs (its header has the command).
+// Order of a rebuild: fetch.mjs --data=D ; make-codec.mjs --data=D --out=O (it converts, checks the conversion, and trains).
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
