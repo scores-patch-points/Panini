@@ -37,9 +37,9 @@
   },
   {
    "path": "data/ud/UD_Vietnamese-VTB/vi_vtb-ud-dev.conllu",
-   "sha256": "ce356278d7a56af8149ffc02aebc3dcb9af59a7c523e868552a83f1925daf8de",
+   "sha256": "0b779257b9225575b3b30e15d64cc4ef9945a77f8cceb9f92d794b483a2752dd",
    "from": [
-    "https://raw.githubusercontent.com/UniversalDependencies/UD_Vietnamese-VTB/e7cb3991a82e41ae89f10da3f9635502e6074e09/vi_vtb-ud-dev.conllu"
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Vietnamese-VTB/c6cc7d9f1ca2dfe92e546de8d1dd10602ac2910c/vi_vtb-ud-dev.conllu"
    ]
   }
  ],

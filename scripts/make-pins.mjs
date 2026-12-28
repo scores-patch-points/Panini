@@ -3,7 +3,8 @@
 //   node scripts/make-pins.mjs <folder of released codecs> --treebank-files=<cache folder> [code ...]
 // From bank/: CODEC-RECIPES (treebank, fitting file and hash, cap, passes, subtypes, word list, trainer commit), CODEC-COMMITS (the treebank's commit), WORD-LISTS, RELEASED-CODECS (the tagger's file).
 // A trainer commit that no rebuild has shown is taken from the generation of the codec's own feature templates, and the pin says so (`trainer.shown: false`). A pin already filed for other bytes than these
-// (written by hand, or for a codec this script has no record of) is left alone.
+// (written by hand, or for a codec this script has no record of) is left alone, and so is one already filed with a command for these bytes (--again writes it anew): where the
+// dev file at the fitting file's commit is not the one the codec was scored on (its meta.scores say how many sentences and words), the pin names the version of the history that is.
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { codecHash, readCodec } from "./codec-hash.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -41,6 +42,6 @@ for (const r of table("bank/CODEC-RECIPES.tsv")) {
       if (!b || sha(b) !== want) gaps.push(`the tagger's file (sha256 ${want}) was not found upstream`);
       else { inputs.push({ path: to, sha256: sha(b), from: [url] }); pin.tagger = { commit: TAGGER, input: to, seed: T["tagger seed"], iterations: +T.passes, cap: +T.cap, prune: +T.prune }; } }
   }
-  if (fs.existsSync(out)) { const had = JSON.parse(fs.readFileSync(out, "utf8")); if (had.released?.sha256 === pin.released.sha256 && had.rebuilt && had.expected.contentHash === pin.expected.contentHash) continue; }
+  if (fs.existsSync(out)) { const had = JSON.parse(fs.readFileSync(out, "utf8")); if (had.released?.sha256 === pin.released.sha256 && had.command && had.expected.contentHash === pin.expected.contentHash && !argv.includes("--again")) continue; }
   fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(pin, null, 1) + "\n"); console.log(`${code}: ${gaps.length ? `gaps: ${gaps.join("; ")}` : "pinned"}`);
 }
