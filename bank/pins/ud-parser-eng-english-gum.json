@@ -1,0 +1,85 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-eng-english-gum.json.gz",
+ "code": "eng",
+ "released": {
+  "sha256": "ad265ea7dd978db1a7e796361358d7389c279b18a8413db2656f92d082dbf56d"
+ },
+ "expected": {
+  "contentHash": "05a2764e0ac2da301ea2f0cf07e7484f78664468f7d53d7e6e645b7873439594",
+  "leftOut": 689,
+  "entries": 504211
+ },
+ "trainer": {
+  "repo": "https://github.com/scores-patch-points/Panini",
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "script": "reader/scripts/train-ud-language.mjs",
+  "args": [
+   "--code=eng",
+   "--dir=UD_English-GUM",
+   "--ud=data/ud",
+   "--cap=8000",
+   "--iterations=10",
+   "--prune=1"
+  ],
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=eng",
+  "--dir=UD_English-GUM",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "settings": {
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "prune": 1,
+  "cap": 8000,
+  "nodeFlags": "--max-old-space-size=12000"
+ },
+ "seed": "UD_English-GUM#4672bc446b6f",
+ "inputs": [
+  {
+   "role": "train",
+   "path": "data/ud/UD_English-GUM/en_gum-ud-train.conllu",
+   "sha256": "4672bc446b6f516877b023384d2e33952bb012aca052506b197c92ddba67b78e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_English-GUM/c8e8c5768c9ef7fcfd7f24d9662954bfcd6bdab4/en_gum-ud-train.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_English-GUM",
+     "commit": "c8e8c5768c9ef7fcfd7f24d9662954bfcd6bdab4",
+     "path": "en_gum-ud-train.conllu"
+    }
+   ]
+  },
+  {
+   "role": "dev (scores in meta)",
+   "path": "data/ud/UD_English-GUM/en_gum-ud-dev.conllu",
+   "sha256": "ed955aa38fe62d3c2670701ef92dd577608a9a10c5ee452e6990dc3d1fe3c7ce",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_English-GUM/6f515b49887608ed2d7a27ba12c72b5c1014b632/en_gum-ud-dev.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_English-GUM",
+     "commit": "6f515b49887608ed2d7a27ba12c72b5c1014b632",
+     "path": "en_gum-ud-dev.conllu"
+    }
+   ]
+  }
+ ],
+ "status": "rebuilt-exact",
+ "tried": null,
+ "rebuilt": null,
+ "gaps": []
+}

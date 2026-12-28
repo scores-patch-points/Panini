@@ -6,8 +6,8 @@
   "sha256": "17381e9e370229a8291f168e15c77d86c47e045f5b799ba37550b9f2e265dfe0"
  },
  "expected": {
-  "contentHash": "7ad721f03bda7078a332637aa168b5dd725043a71782506ad64c60797204c0f0",
-  "leftOut": 648050,
+  "contentHash": "ec5e9c4d86cd49c317767817ba568fdace49eb36ac6f708812406b1622ad8f1a",
+  "leftOut": 753,
   "entries": 705693
  },
  "trainer": {
@@ -43,9 +43,6 @@
    ]
   }
  ],
- "rebuilt": {
-  "node": "24.10.0",
-  "platform": "darwin arm64"
- },
+ "rebuilt": null,
  "gaps": []
 }
