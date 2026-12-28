@@ -1,0 +1,59 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ita-italian-parlamint-markit-twittiro.json.gz",
+ "code": "ita",
+ "released": {
+  "sha256": "f7b4567aa1d461de973eb4086f2dbc09254d9d5f3138459d79a55c4a5b7f161c"
+ },
+ "expected": {
+  "contentHash": "360b48d7f99eccd4f2bc2829bcc55ca5ee3659bb597976d5856f4db05731eb6d"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ita",
+  "--dir=UD_Italian-ParlaMint+MarkIT+TWITTIRO",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Italian-ParlaMint+MarkIT+TWITTIRO/it_commercial-ud-train.conllu",
+   "sha256": "5e9853f2532d8c4dca936c0afc9749c8760784873fc2cc2fd874ea5e78f6750b",
+   "concat": [
+    {
+     "sha256": "2b83d41e5eacfab1511245e9032a12a412d273cbb153bcdef2cc5ac793d91aea",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Italian-ParlaMint/ab81cff515b19a70f5f01004118facca710081db/it_parlamint-ud-train.conllu"
+     ]
+    },
+    {
+     "sha256": "4f6fc3423acb00d49e1e167bd21b11ebbc23e22275fd6f5eeb4d75cfbbccc5c6",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Italian-MarkIT/40d333004758b8e390dd5eb02e95e964c2f500c7/it_markit-ud-train.conllu"
+     ]
+    },
+    {
+     "sha256": "a470b66a73d2d489113de4f0591b1c61cf3848c6a94cedf33a8379d7e39a24f2",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Italian-TWITTIRO/c40342afaf3648e9f3f0a3fc1e718364c4fdf243/it_twittiro-ud-train.conllu"
+     ]
+    }
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 4.0 (UD Italian ParlaMint, TWITTIRO) + CC BY 4.0 (MarkIT). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

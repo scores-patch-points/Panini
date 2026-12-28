@@ -1,0 +1,42 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-glg-galician-pud.json.gz",
+ "code": "glg",
+ "released": {
+  "sha256": "dfe1a7065799c316fd9f382cc3de7ce1d061a2f2cfe8ede6967f2c8902908667"
+ },
+ "expected": {
+  "contentHash": "4045740a405e9c2f3d6bd1db01be2c6200bada82109e13f8a1d0a219a9dddb8f"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=glg",
+  "--dir=UD_Galician-PUD",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Galician-PUD/gl_pud-ud-test.conllu",
+   "sha256": "6625208a096b7c77c2d2abf5c06f8dfba53d07345f07ec0ae901d89f713ad7de",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Galician-PUD/2617360dcbd2397822a1f21f3789e7b0b12b01bb/gl_pud-ud-test.conllu"
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 4.0 (UD Galician PUD). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

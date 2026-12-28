@@ -1,0 +1,42 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-arb-arabic-pud.json.gz",
+ "code": "arb",
+ "released": {
+  "sha256": "a748f40e35f5cccdf0f2129fad773c94af5f29dcc73c7ed98282d8be0b74a133"
+ },
+ "expected": {
+  "contentHash": "d4e501a680f6df84b4ffe8be8819ffc701f5535b5a8c010878eca63f9693f481"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=arb",
+  "--dir=UD_Arabic-PUD",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Arabic-PUD/ar_pud-ud-test.conllu",
+   "sha256": "befc6dd18b5b8803644ae8208e2e5f52c0957a36437627c05110914ec42281a3",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Arabic-PUD/c606299bc9eb8baa6c61c8dd3efc9a0fbf73aa87/ar_pud-ud-test.conllu"
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 3.0 (UD Arabic PUD). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

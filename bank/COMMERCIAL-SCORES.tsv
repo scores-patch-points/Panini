@@ -1,0 +1,65 @@
+code	held-out set	that set's treebank trained	sentences	words	model	UPOS	UAS	LAS
+grc	UD_Ancient_Greek-Perseus	old	1306	18599	old (PROIEL+Perseus+Pedalion, NC)	89.3	63.1	54.5
+grc	UD_Ancient_Greek-PROIEL	old	1047	13314	old (PROIEL+Perseus+Pedalion, NC)	94.5	76.1	69.2
+grc	UD_Ancient_Greek-PTNK	neither	410	9102	old (PROIEL+Perseus+Pedalion, NC)	88.6	78.5	62.2
+grc	Euthyphro (converted)	neither	393	4665	old (PROIEL+Perseus+Pedalion, NC)	79.0	67.3	56.9
+grc	UD_Ancient_Greek-Perseus	old	1306	18599	new (AGDT without Gorman + Pedalion)	88.4	62.8	55.5
+grc	UD_Ancient_Greek-PROIEL	old	1047	13314	new (AGDT without Gorman + Pedalion)	84.8	64.5	47.4
+grc	UD_Ancient_Greek-PTNK	neither	410	9102	new (AGDT without Gorman + Pedalion)	84.2	70.9	55.1
+grc	Euthyphro (converted)	neither	393	4665	new (AGDT without Gorman + Pedalion)	81.5	66.8	57.1
+arb	UD_Arabic-PADT	old	680	26212	old (NC)	95.4	82.9	78.0
+arb	UD_Arabic-PUD	new	100	1980	old (NC)	75.1	69.8	58.5
+arb	UD_Arabic-PADT	old	680	26212	new	77.6	62.6	51.9
+arb	UD_Arabic-PUD	new	100	1980	new	89.7	78.0	70.3
+glg	UD_Galician-CTG	old	861	26873	old (NC)	96.2	83.5	79.3
+glg	UD_Galician-TreeGal	neither (changed after training: its train part was dropped as not permissive)	400	9027	old (NC)	86.8	76.0	61.4
+glg	UD_Galician-CTG	old	861	26873	new (PUD only)	89.2	74.8	64.2
+glg	UD_Galician-TreeGal	neither (changed after training: its train part was dropped as not permissive)	400	9027	new (PUD only)	88.5	75.5	67.1
+glg	UD_Galician-CTG	old	861	26873	scored only, not committed: +TreeGal (LGPL-LR)	90.6	76.9	66.2
+glg	UD_Galician-TreeGal	neither (changed after training: its train part was dropped as not permissive)	400	9027	scored only, not committed: +TreeGal (LGPL-LR)	92.7	81.4	74.2
+heb	UD_Hebrew-HTB	old	491	10897	old (NC)	93.7	84.5	80.1
+heb	UD_Hebrew-IAHLTwiki	new	393	9503	old (NC)	87.6	79.1	72.1
+heb	UD_Hebrew-PostRab	neither	296	8029	old (NC)	76.4	59.5	49.4
+heb	UD_Hebrew-HTB	old	491	10897	new	84.2	70.4	62.8
+heb	UD_Hebrew-IAHLTwiki	new	393	9503	new	93.2	86.0	81.9
+heb	UD_Hebrew-PostRab	neither	296	8029	new	83.7	68.2	59.1
+hin	UD_Hindi-HDTB	old	1000	19886	old (NC)	95.4	89.6	85.1
+hin	UD_Hindi-PUD	new	100	2276	old (NC)	86.0	67.9	53.8
+hin	UD_Hindi-HDTB	old	1000	19886	new	78.5	67.6	51.5
+hin	UD_Hindi-PUD	new	100	2276	new	92.0	76.7	69.6
+ita	UD_Italian-ISDT	old	482	9242	old (NC)	96.6	89.1	86.1
+ita	UD_Italian-ParlaMint	new	375	9282	old (NC)	95.8	86.1	82.1
+ita	UD_Italian-PUD	neither	1000	21480	old (NC)	93.4	88.4	84.8
+ita	UD_Italian-Valico	neither	398	5989	old (NC)	92.4	85.6	79.1
+ita	UD_Italian-ISDT	old	482	9242	new	92.9	82.4	77.4
+ita	UD_Italian-ParlaMint	new	375	9282	new	95.0	83.8	79.6
+ita	UD_Italian-PUD	neither	1000	21480	new	90.8	83.4	78.5
+ita	UD_Italian-Valico	neither	398	5989	new	91.0	83.3	76.0
+lat	UD_Latin-ITTB	old	1000	12310	old (NC)	97.2	78.3	73.6
+lat	UD_Latin-LLCT	new	884	20746	old (NC)	69.2	42.6	32.2
+lat	UD_Latin-Perseus	neither	939	9122	old (NC)	72.5	49.3	35.2
+lat	UD_Latin-ITTB	old	1000	12310	new	81.5	55.2	42.4
+lat	UD_Latin-LLCT	new	884	20746	new	99.4	91.1	89.7
+lat	UD_Latin-Perseus	neither	939	9122	new	76.7	52.0	38.3
+pol	UD_Polish-PDB	old	1000	9616	old (NC)	95.9	86.8	83.1
+pol	UD_Polish-LFG	neither (new for the GPL variant)	1000	6142	old (NC)	94.7	88.1	80.1
+pol	UD_Polish-PDB	old	1000	9616	new	91.4	77.6	70.9
+pol	UD_Polish-LFG	neither (new for the GPL variant)	1000	6142	new	91.7	83.8	74.2
+tam	UD_Tamil-TTB	old	120	1799	old (NC)	81.4	67.4	55.0
+tam	UD_Tamil-MWTT	new	53	193	old (NC)	60.1	53.9	33.7
+tam	UD_Tamil-TTB	old	120	1799	new	41.2	23.5	10.8
+tam	UD_Tamil-MWTT	new	53	193	new	90.7	83.9	72.0
+ukr	UD_Ukrainian-IU	old	898	14087	old (NC)	94.1	78.9	73.7
+ukr	UD_Ukrainian-ParlaMint	new	792	8863	old (NC)	94.8	78.4	70.9
+ukr	UD_Ukrainian-Zhelekhivka	neither	348	7821	old (NC)	87.3	70.1	59.9
+ukr	UD_Ukrainian-IU	old	898	14087	new	90.0	73.0	65.7
+ukr	UD_Ukrainian-ParlaMint	new	792	8863	new	96.1	84.0	79.4
+ukr	UD_Ukrainian-Zhelekhivka	neither	348	7821	new	84.9	66.9	56.6
+pol	UD_Polish-PDB	old	1000	9616	scored only, not committed: +LFG (GPL 3.0)	93.9	80.6	74.6
+pol	UD_Polish-LFG	neither (new for the GPL variant)	1000	6142	scored only, not committed: +LFG (GPL 3.0)	95.2	88.7	83.4
+eng	UD_English-GUM	old	1000	16215	old (GUM, NC)	94.8	82.5	78.7
+eng	UD_English-EWT	new	1000	11457	old (GUM, NC)	91.1	80.0	75.4
+eng	UD_English-PUD	neither	1000	18732	old (GUM, NC)	93.6	83.7	79.9
+eng	UD_English-GUM	old	1000	16215	existing EWT model (released)	94.2	82.7	78.5
+eng	UD_English-EWT	new	1000	11457	existing EWT model (released)	94.4	82.9	79.8
+eng	UD_English-PUD	neither	1000	18732	existing EWT model (released)	94.5	85.0	81.3

@@ -1,0 +1,53 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-lat-latin-circse-llct.json.gz",
+ "code": "lat",
+ "released": {
+  "sha256": "65f973000876a39e466a4aebf0457fc0c3ed3b94e42a89f72d2322b527485403"
+ },
+ "expected": {
+  "contentHash": "a267a1ef9e41105cc67349cbb055d738cdddf8bca3da025a1629f11a5a0d7b0b"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=lat",
+  "--dir=UD_Latin-CIRCSE+LLCT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Latin-CIRCSE+LLCT/la_commercial-ud-train.conllu",
+   "sha256": "b1b541bf2d17d43218b6bb46938be1fe2947cf1f522a7dbddb3bdff3681b5a0a",
+   "concat": [
+    {
+     "sha256": "56d92508d9d1a7d29f32ad4cdde79377b04f78a0392cfdee2235d99eee44ee6e",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Latin-CIRCSE/751d21140362d503de8d6108058d7bb70cd7ef8e/la_circse-ud-train.conllu"
+     ]
+    },
+    {
+     "sha256": "c2a5d35cbec2c93e9772a8bbddbf963c7f438570a430e316bc47071214012d51",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Latin-LLCT/9c3ae5a1f9cae9cd4380cff7d98a34409f2a07d7/la_llct-ud-train.conllu"
+     ]
+    }
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 4.0 (UD Latin CIRCSE and LLCT). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

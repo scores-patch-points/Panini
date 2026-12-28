@@ -1,0 +1,42 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-tam-tamil-mwtt.json.gz",
+ "code": "tam",
+ "released": {
+  "sha256": "84c649c8ebad8878dd56286b38f101f4438218d8bbd45a95b0626cc6bdc37b4b"
+ },
+ "expected": {
+  "contentHash": "8a74bc2440a14811e24922a5feac1baf4ee8e15b34d1dd89bb9cf25aab5c006c"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=tam",
+  "--dir=UD_Tamil-MWTT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Tamil-MWTT/ta_mwtt-ud-test.conllu",
+   "sha256": "f65a0440b7e261e1c5ab6b53d0f5d6c4b6600648c937d7cedb273397df23145a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Tamil-MWTT/77650b3f37c4b88d8fab3e3873460ced43524f0d/ta_mwtt-ud-test.conllu"
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 4.0 (UD Tamil MWTT). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

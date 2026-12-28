@@ -1,0 +1,42 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-hin-hindi-pud.json.gz",
+ "code": "hin",
+ "released": {
+  "sha256": "a2ce04af5f18a4e5cd5be36a6c0e47443f76c423bc5b0cc90d14dbc53c45f49d"
+ },
+ "expected": {
+  "contentHash": "6b608737d31715512781821b82cb1801771d94a21567bf4cbbd8f4e9712ccae7"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=hin",
+  "--dir=UD_Hindi-PUD",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Hindi-PUD/hi_pud-ud-test.conllu",
+   "sha256": "1ae4728ad039a6a22d5651d8fff63a81a7dfcd8f165ca83781bc7e914bfc0d3e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Hindi-PUD/ba7f83393a734a1b1426a191f1dbbc3beaa4e1c8/hi_pud-ud-test.conllu"
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 3.0 (UD Hindi PUD). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

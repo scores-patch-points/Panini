@@ -1,0 +1,53 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-heb-hebrew-iahltwiki-iahltknesset.json.gz",
+ "code": "heb",
+ "released": {
+  "sha256": "3dca65e65ae12b83a2471268afaea37b0a44d7642a80c6c23058936676750799"
+ },
+ "expected": {
+  "contentHash": "c1c310f7e4e5da2e51584c8805f24192464b976fa9f04a3805dec58a6c883b76"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=heb",
+  "--dir=UD_Hebrew-IAHLTwiki+IAHLTknesset",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Hebrew-IAHLTwiki+IAHLTknesset/he_iahlt-ud-train.conllu",
+   "sha256": "30f9d7a7635188d59f29aa1a8fb2646a028a0ed00d8839408cceae7078f73946",
+   "concat": [
+    {
+     "sha256": "29b143ddbbad01d119c721868de534fbad0a56da3fa0dbbc40d55eac64c71b9e",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Hebrew-IAHLTwiki/0ee303409ce24e833fb2656d905b3d73b38e5a22/he_iahltwiki-ud-train.conllu"
+     ]
+    },
+    {
+     "sha256": "0f79ee553b5314e4c603ebbcef08e2f8a41280ab805860a48aa56d56ceda986c",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Hebrew-IAHLTknesset/e6d6866bd3697560fcda095e63bac42e35e41731/he_iahltknesset-ud-train.conllu"
+     ]
+    }
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 4.0 (UD Hebrew IAHLTwiki and IAHLTknesset). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

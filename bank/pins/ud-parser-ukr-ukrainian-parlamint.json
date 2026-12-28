@@ -1,0 +1,42 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ukr-ukrainian-parlamint.json.gz",
+ "code": "ukr",
+ "released": {
+  "sha256": "1eef7ec5543e6fed36e6d9170b68432e65a5f484083e17786e816ff7f6ac47f0"
+ },
+ "expected": {
+  "contentHash": "077bcb42a44def4cd9099c461a363c4407401f7adaea048325aeb962096703d0"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ukr",
+  "--dir=UD_Ukrainian-ParlaMint",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Ukrainian-ParlaMint/uk_parlamint-ud-train.conllu",
+   "sha256": "682fb0bb81eef5e0ab4265e0f964b1b180bda7da8061afc8ced8b66a9b19e38f",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ukrainian-ParlaMint/7a57e679a3f67b2648ff7093316c53261eed3dd6/uk_parlamint-ud-train.conllu"
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 4.0 (UD Ukrainian ParlaMint). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}

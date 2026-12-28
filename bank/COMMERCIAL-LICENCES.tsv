@@ -1,0 +1,29 @@
+model	input	licence as read at the pinned commit	commercial use	replacement
+grc	UD_Ancient_Greek-PROIEL@67c85ccd grc_proiel-ud-train.conllu	CC BY-NC-SA 3.0	no	ud-parser-grc-ancient-greek-commercial
+grc	UD_Ancient_Greek-PROIEL@67c85ccd grc_proiel-ud-dev.conllu	CC BY-NC-SA 3.0	no	ud-parser-grc-ancient-greek-commercial
+grc	UD_Ancient_Greek-PROIEL@67c85ccd grc_proiel-ud-test.conllu	CC BY-NC-SA 3.0	no	ud-parser-grc-ancient-greek-commercial
+grc	UD_Ancient_Greek-Perseus@331ddef9 grc_perseus-ud-train.conllu	CC BY-NC-SA 2.5	no	ud-parser-grc-ancient-greek-commercial
+grc	UD_Ancient_Greek-Perseus@331ddef9 grc_perseus-ud-dev.conllu	CC BY-NC-SA 2.5	no	ud-parser-grc-ancient-greek-commercial
+grc	UD_Ancient_Greek-Perseus@331ddef9 grc_perseus-ud-test.conllu	CC BY-NC-SA 2.5	no	ud-parser-grc-ancient-greek-commercial
+grc	perseids-publications/pedalion-trees@112c106b public/xml/*.xml (40 files)	CC BY-SA 4.0 (TREEBANK_LICENSE; the MIT LICENSE file covers the software)	yes	ud-parser-grc-ancient-greek-commercial
+grc	PerseusDL/treebank_data@bf4334f0 Euthyphro (scoring only)	CC BY-SA 3.0 US	yes	ud-parser-grc-ancient-greek-commercial
+grc	conventions: word-class and feature tables learned from UD Perseus train by agdt2ud.mjs build (a)	CC BY-NC-SA 2.5	no	replaced by the fixed mapping of build (b)
+arb	UD_Arabic-PADT@53a6ea94 ar_padt-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	ud-parser-arb-arabic-pud
+bul	UD_Bulgarian-BTB@6c3b7213 bg_btb-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	none: UD Bulgarian has only BTB
+est	UD_Estonian-EDT@e80caab8 et_edt-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 4.0	no	none: UD Estonian EWT says NC in its read-me (its LICENSE.txt says BY-SA; treated as NC)
+eus	UD_Basque-BDT@f65fe816 eu_bdt-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	none: UD Basque has only BDT
+glg	UD_Galician-CTG@91d3bc6e gl_ctg-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	ud-parser-glg-galician-pud
+heb	UD_Hebrew-HTB@9c6125f8 he_htb-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 4.0	no	ud-parser-heb-hebrew-iahltwiki-iahltknesset
+hin	UD_Hindi-HDTB@a18f6dec hi_hdtb-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 4.0	no	ud-parser-hin-hindi-pud
+hun	UD_Hungarian-Szeged@575f2aeb hu_szeged-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	none: UD Hungarian has only Szeged
+ita	UD_Italian-ISDT@155bd688 it_isdt-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	ud-parser-ita-italian-parlamint-markit-twittiro
+lat	UD_Latin-ITTB@16cc97fc la_ittb-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	ud-parser-lat-latin-circse-llct
+pol	UD_Polish-PDB@d5c68e37 pl_pdb-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 4.0	no	ud-parser-pol-polish-pud-mpdt
+tam	UD_Tamil-TTB@b90f9fda ta_ttb-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 3.0	no	ud-parser-tam-tamil-mwtt
+ukr	UD_Ukrainian-IU@5a6f51dc uk_iu-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 4.0	no	ud-parser-ukr-ukrainian-parlamint
+urd	UD_Urdu-UDTB@f2a5fc09 ur_udtb-ud-train.conllu (no word list, tagger from the same file)	CC BY-NC-SA 4.0	no	none: UD Urdu has only UDTB
+eng (GUM)	UD_English-GUM@c8e8c576 en_gum-ud-train.conllu	CC BY-NC-SA 4.0	no	ud-parser-eng-ewt, already released (UD EWT CC BY-SA 4.0 + UniMorph eng CC BY-SA 3.0)
+eng (GUM)	UD_English-GUM@6f515b49 en_gum-ud-dev.conllu	CC BY-NC-SA 4.0	no	ud-parser-eng-ewt, already released (UD EWT CC BY-SA 4.0 + UniMorph eng CC BY-SA 3.0)
+rus (label only)	UD_Russian-GSD@43355e69 ru_gsd-ud-train.conllu	CC BY-SA 4.0 (read-me and LICENSE.txt; CODEC-RECIPES.tsv says CC BY-NC-SA 4.0)	yes	none needed
+deu (no licence filed)	UD_German-GSD@81d8c361 de_gsd-ud-train.conllu + unimorph/deu@d226d211 deu	CC BY-SA 4.0 + CC BY-SA 3.0	yes	none needed
+ces (word list checked)	unimorph/ces@f0d4a4df ces (the Wiktionary file; ces.xz beside it is CC BY-NC-SA 4.0 and is not used by the pin)	CC BY-SA 3.0	yes	none needed

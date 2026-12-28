@@ -1,0 +1,53 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-pol-polish-pud-mpdt.json.gz",
+ "code": "pol",
+ "released": {
+  "sha256": "288ce1933d4c2b3e4db037bcfefce0a6b27701cad03c027c6fe67c277d492d55"
+ },
+ "expected": {
+  "contentHash": "e1f25142b5a054df97600a52852960bbf17180485a28f32c88657af30a367483"
+ },
+ "trainer": {
+  "commit": "860d3df05cb236cc64a486d94d0cdd0b963300fe"
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=pol",
+  "--dir=UD_Polish-PUD+MPDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Polish-PUD+MPDT/pl_commercial-ud-train.conllu",
+   "sha256": "18c10a702c951babf216f6c35703d588e1a8de591564b78eee801705fa2e9fed",
+   "concat": [
+    {
+     "sha256": "bbd1738a916f00acb32486d4830d0bed5c848a98f452fd2241eed1c4e56930e7",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Polish-PUD/17837db0b282fbe64c0cec056c7b60c35f628b69/pl_pud-ud-test.conllu"
+     ]
+    },
+    {
+     "sha256": "77481af5d93a184013f4f4431f31e1b77c3333367fe32bce02559d986915e012",
+     "from": [
+      "https://raw.githubusercontent.com/UniversalDependencies/UD_Polish-MPDT/0718e4f6cd0d29c0773b644d2cb6037a17730a75/pl_mpdt-ud-train.conllu"
+     ]
+    }
+   ]
+  }
+ ],
+ "licence": "CC BY-SA 4.0 (UD Polish PUD and MPDT). Attribution and share-alike.",
+ "gaps": [],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "trained once through rebuild.mjs from this pin"
+ }
+}
