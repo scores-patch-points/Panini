@@ -6,13 +6,13 @@
   "sha256": "1cecdefb17d767ac29b9542b70a4e199e4996ab0addbc4b36a64166fd2cffa62"
  },
  "expected": {
-  "contentHash": "3cb253de0b674a38b02508088b872cd8f4702bd9f2b56ab31cd889b44042bb9a",
-  "leftOut": 0,
+  "contentHash": "c520c0cbb92ef95c075f9a2c21b2f7cd0cced5788e5c6bffc551012a651fe280",
+  "leftOut": 75328,
   "entries": 84677
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -32,9 +32,10 @@
   "seed": "UD_Kyrgyz-KTMU#7652f9b54ec9#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "tenths"
  },
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Kyrgyz-KTMU/ky_ktmu-ud-train.conllu",
@@ -65,6 +66,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

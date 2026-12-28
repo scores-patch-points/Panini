@@ -6,12 +6,12 @@
   "sha256": "27e8b490eb68fc7a1881974492b27258e182fc41c45275c7c263ac9f3e3ba4b6"
  },
  "expected": {
-  "contentHash": "d4b7d789d78862147934f9e8cae13888a83ca6fb4fcacb80c639c99e915021a3",
-  "leftOut": 266,
+  "contentHash": "41c9572c4af2f64396b85dbe0a4e74499fc20a72711febaa88db5842a7ce5656",
+  "leftOut": 485032,
   "entries": 534564
  },
  "trainer": {
-  "commit": "6a6195b9352865446d7fa00c442949126d32c94e",
+  "commit": "f6b5b2b7702d877a85c563891b120534bfa870e3",
   "shown": false,
   "parserTemplates": 117
  },

@@ -56,7 +56,9 @@ export async function rebuild(pin, { out, store = null, repo = ROOT, checkInputs
 async function taggerAgain(pin, file, work, at) {
   const T = pin.tagger, from = (f) => import(pathToFileURL(path.join(at, f)).href);
   const { trainTagger } = await from("reader/adapters/text/ud-parser.js"), { parseConllu } = await from("reader/kernel/eot-rich.js"), codec = readCodec(file);
-  const trees = parseConllu(fs.readFileSync(path.join(work, T.input), "utf8")).filter((s) => s.tokens.length && s.tokens.every((t) => t.head !== null)).slice(0, T.cap);
+  let text = fs.readFileSync(path.join(work, T.input), "utf8");
+  if (T.sentences === "tenths") text = text.split("\n\n").filter((b) => b.split("\n").some((l) => l && l[0] !== "#")).filter((_, i) => i % 10 < 8).join("\n\n") + "\n\n";   // eight of every ten, as relearn.mjs takes them
+  const trees = parseConllu(text).filter((s) => s.tokens.length && s.tokens.every((t) => t.head !== null)).slice(0, T.cap);
   const t = trainTagger(trees, { iterations: T.iterations, seed: T.seed }).toJSON(), w = {}; let kept = 0, all = 0;
   for (const [f, a] of Object.entries(t.w)) { all++; let most = 0; for (let i = 1; i < a.length; i += 2) most = Math.max(most, Math.abs(a[i])); if (most >= T.prune) { w[f] = a; kept++; } }
   codec.tagger = { ...t, w, pruned: { kept, all, threshold: T.prune } };

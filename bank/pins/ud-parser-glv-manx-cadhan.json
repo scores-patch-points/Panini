@@ -6,13 +6,13 @@
   "sha256": "ad3796c6fb306cc2f2a91f2e0fd1dfcc874c0f866e78df3598271bf6ead0e953"
  },
  "expected": {
-  "contentHash": "69c884af0c2f9ed7d9b469170747bc5e11cecb278f21137dae0166a8bb1a36db",
-  "leftOut": 0,
+  "contentHash": "6283a599fcfa4bb88bb1bf6008345414a23e6ad7790f0408992ed346cffe072c",
+  "leftOut": 37119,
   "entries": 41580
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -32,9 +32,10 @@
   "seed": "UD_Manx-Cadhan#e85ea451720b#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "tenths"
  },
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Manx-Cadhan/gv_cadhan-ud-train.conllu",
@@ -65,6 +66,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

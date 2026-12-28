@@ -6,8 +6,8 @@
   "sha256": "a87251f88782646639b96452f5ad39d8987537b171363a588a4aa59e8f55216c"
  },
  "expected": {
-  "contentHash": "0f885de6e99d2db150a550dd7159b318de75129029e6fd99bb30e6b34ab16a25",
-  "leftOut": 448,
+  "contentHash": "8aec9bebc56b8a70fc945034d06bc25cd580351333660cc4d2d85cc2f00f8623",
+  "leftOut": 462563,
   "entries": 499592
  },
  "trainer": {
@@ -32,7 +32,8 @@
   "seed": "UD_Turkish-Penn#10b9a46c0115#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
  "node": null,
  "inputs": [

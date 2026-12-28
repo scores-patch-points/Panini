@@ -6,13 +6,13 @@
   "sha256": "94fe0fea24e4bb03a6dfda8fc5d2f6d6c34883f5467a12fe63f76bc4ad4046d5"
  },
  "expected": {
-  "contentHash": "63535f8a994ed069d94602ff5733afdb145303d8874c935495116c641084d5f1",
-  "leftOut": 0,
+  "contentHash": "5816cb7924b5def1d7fb739b324c34bb2caf242f0d858a7b4345f67f0376e1d3",
+  "leftOut": 17679,
   "entries": 20001
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Esperanto-Prago/eo_prago-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

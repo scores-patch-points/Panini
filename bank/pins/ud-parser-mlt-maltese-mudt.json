@@ -6,13 +6,13 @@
   "sha256": "f9705bb6692cec026397daff6ba4cfd33d67a64ce84b13bc93addec0f7013635"
  },
  "expected": {
-  "contentHash": "83246b5bfb58fcbe471c5445d9a14bc19477ee7f9e9099022f584e58fa2664ae",
-  "leftOut": 13,
+  "contentHash": "476e9e6f109e4351d174b3c140535e967e4dc5ac115213beb2670fa9b989ea00",
+  "leftOut": 119484,
   "entries": 131386
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -32,9 +32,10 @@
   "seed": "UD_Maltese-MUDT#345cbf5342c1#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Maltese-MUDT/mt_mudt-ud-train.conllu",
@@ -65,6 +66,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

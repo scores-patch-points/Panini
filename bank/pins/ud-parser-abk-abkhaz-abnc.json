@@ -6,13 +6,13 @@
   "sha256": "fac6c620c454c687d83bc7fd5eab82b0ef09a7824da99ce5f6de4a65963c83a8"
  },
  "expected": {
-  "contentHash": "921e7e922584f146d55ca62f77d7f9225964a22ffb1de593476f5201931e1ec3",
-  "leftOut": 0,
+  "contentHash": "f1e3a98c2ff443955108e9cc1c2301223cfc23086e042e35673dbe30c0a7d14f",
+  "leftOut": 108529,
   "entries": 117882
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Abkhaz-AbNC/ab_abnc-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

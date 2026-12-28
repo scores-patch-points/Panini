@@ -6,13 +6,13 @@
   "sha256": "6a8cf2c3a4f0f9dcc0c2380a518e6858f4fd2071b288f797d2accb94e1089a3a"
  },
  "expected": {
-  "contentHash": "efe0a17957e9eb4a5d9285ba92eb9677d6cbbe39bf0683c6a90dd48123a5a4f4",
-  "leftOut": 0,
+  "contentHash": "10861cd86ff1e26ea2e042ede486563a7aab0ab8c319b86605d36fdb5bc73ec8",
+  "leftOut": 12435,
   "entries": 13997
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Veps-VWT/vep_vwt-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

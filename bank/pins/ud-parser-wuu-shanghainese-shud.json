@@ -6,13 +6,13 @@
   "sha256": "81eb40235d051b9e982e9c223d14be3507f3b807f6bbcb02de029c416f39b546"
  },
  "expected": {
-  "contentHash": "786c29d9fb039379538486444481bb03c02c79adb4b45b67e06c6a820c761002",
-  "leftOut": 0,
+  "contentHash": "5d6289a521c549c3bbd00950f0bed549d16d572c3c73e9934156482e44535ade",
+  "leftOut": 53565,
   "entries": 60268
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=0"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Shanghainese-ShUD/wuu_shud-ud-train.conllu",
@@ -43,6 +43,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

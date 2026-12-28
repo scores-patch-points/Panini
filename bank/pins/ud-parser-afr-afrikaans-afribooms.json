@@ -6,13 +6,13 @@
   "sha256": "fe38574ef034616d4523518fb1c00b133619e62be3eb96977a188961bc0b4618"
  },
  "expected": {
-  "contentHash": "d5e09af8b64be0e788cdc80e42f3ceba33a98f10f7bbf8aef8ff544325466f30",
-  "leftOut": 111,
+  "contentHash": "1647b85624933335bc2d52d9841a8206f17699b8b9d07ab7490ab60f5c4c61ae",
+  "leftOut": 113175,
   "entries": 123672
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -32,9 +32,10 @@
   "seed": "UD_Afrikaans-AfriBooms#5dfd07a87750#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Afrikaans-AfriBooms/af_afribooms-ud-train.conllu",
@@ -65,6 +66,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

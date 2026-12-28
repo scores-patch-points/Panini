@@ -6,13 +6,13 @@
   "sha256": "3363c292248664677e0c55fa1468d9a7a84a1910d70997d0bae7a0eec3a8c286"
  },
  "expected": {
-  "contentHash": "ce92e7aba8305194101687f67fe34ffdc7f40e8532d7f2945b1c29b7b3bf3c34",
-  "leftOut": 0,
+  "contentHash": "ad58bcecaae89c1042c5d55e6ece4f0b4151cf5d2b47e6b37375ae41749cf236",
+  "leftOut": 77048,
   "entries": 84348
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Cantonese-HK/yue_hk-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

@@ -6,13 +6,13 @@
   "sha256": "ba6d80c4c89cfad8935cc710e3c7e5d878006b18fe9c68105cd18cc6ee2ae2cf"
  },
  "expected": {
-  "contentHash": "b5c59762749531e32ce1c726e714799233f518579f71e48d945e8067fd9daccb",
-  "leftOut": 0,
+  "contentHash": "6d6e043e05c975fa3ed45c8397b4b5f5327bb86f8270ccbac34960908eb26901",
+  "leftOut": 5377,
   "entries": 6088
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Assyrian-AS/aii_as-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

@@ -6,8 +6,8 @@
   "sha256": "c5d03b08658664517e014210bbed88ee24db782ed7d39416809f144c59295cfc"
  },
  "expected": {
-  "contentHash": "7693dbe36bdaf5373159ac6b3015c3d162930cec7a22d327a39e0992c3876cd7",
-  "leftOut": 696,
+  "contentHash": "c059cf278b5b51f32e6cd380ab2e7c6c3780153562ee5bf43f1c776d7dc5d172",
+  "leftOut": 261813,
   "entries": 287002
  },
  "trainer": {
@@ -32,7 +32,8 @@
   "seed": "UD_Swedish-Talbanken#5e3c41f35999#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
  "node": null,
  "inputs": [

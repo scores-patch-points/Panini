@@ -6,13 +6,13 @@
   "sha256": "20ea26aac8931df69884d19fe042f3c34b7f416d76be0bac45621a15fd05d4d3"
  },
  "expected": {
-  "contentHash": "32752330bed32ea8cef5a35d88a5ad7b56a1aa95c8c1b69ed03d9f7aedc56407",
-  "leftOut": 22,
+  "contentHash": "1f5b31505dbb9cb3d6e1d55379526aec41949f3e8addf249c51cfdd17d0b0456",
+  "leftOut": 124533,
   "entries": 136007
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -27,7 +27,7 @@
   "--unimorph=data/unimorph/gsw/gsw"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Alemannic-DIVITAL/gsw_divital-ud-test.conllu",
@@ -44,6 +44,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }
