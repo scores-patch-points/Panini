@@ -14,6 +14,7 @@
 // Which mark goes to which position is a judgement (2026-12-27/28), not measured.
 import { rowsOfRecord, quoted } from "./clause-respects.js";
 import { PACKS } from "./grammar-packs.js";
+import { whole } from "./negators.mjs";
 import { quotedStretches, QUOTE_TABLES } from "./quote-frames.js";
 
 const PACK_OF = { eng: "en", spa: "es", fra: "fr", deu: "de", jpn: "ja" };
@@ -92,6 +93,10 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
     if (!found.length && dep(r) === "nsubj" && r.upos === "NOUN" && val(r, "Number").includes("Plur") && !mods.some((k) => ["det", "nummod", "nmod", "acl"].includes(dep(k)))
       && modality.value === "actual" && said.some((w) => val(w, "Tense").includes("Pres")) && !helpers.length)
       suggests.push({ cut: "partWhole", key: a.to, value: "holonic", rule: "bare plural subject of a plain present" }, { cut: "modality", value: "both", rule: "bare plural subject of a plain present" });
+    // "three of the students": a number or a pronoun ranged over a noun is some of it (the reader's own `whole`, negators.mjs); "none of" is a denial, not a part
+    // only on a counting word or pronoun: `whole` also answers for a verb with a "to …" or "in …" beside it
+    const of = !found.length && ["NUM", "PRON", "DET"].includes(r.upos) && !val(r, "PronType").some((t) => ["Neg", "Dem", "Rel", "Int", "Prs"].includes(t)) ? whole(S.rows, r) : null;
+    if (of) return { key: a.to, karaka: a.panini ?? null, ...pos("partial", "inferred", [[of, "ranged over"]]) };
     // two different marks on one referent ("some of them all") are not settled here
     return { key: a.to, karaka: a.panini ?? null, ...(found.length === 1 ? pos(found[0][0], "marked", found[0][1]) : pos(null, null, found.flatMap(([, h]) => h))) };
   });
