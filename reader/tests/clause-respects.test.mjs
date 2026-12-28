@@ -48,3 +48,12 @@ test("which words deny comes from the codec, then the dictionary; where it lands
   assert.ok(marked([`Not not PART Polarity=Neg 2 advmod`, `one one NUM _ 3 nummod`, `man man NOUN Number=Sing 4 nsubj`, `ate eat VERB ${IND} 0 root`]).includes("man"));
 });
 test("a relative clause is not offered", () => { assert.equal(read([`man man NOUN Number=Sing 0 root`, `who who PRON PronType=Rel 3 nsubj`, `ate eat VERB ${IND} 1 acl:relcl`], 3), null); });
+
+test("all: true offers a relative or `if` clause, keeps the number, and does not call a bound indicative stated", () => {
+  const rows = [[1, "If", "if", "SCONJ", "", 3, "mark"], [2, "dogs", "dog", "NOUN", "Number=Plur", 3, "nsubj"], [3, "bark", "bark", "VERB", "Mood=Ind|VerbForm=Fin", 5, "advcl"], [4, "I", "I", "PRON", "Number=Sing", 5, "nsubj"], [5, "wake", "wake", "VERB", "Mood=Ind|VerbForm=Fin", 0, "root"]];
+  const record = { language: "eng", surface: { lines: rows.map(([i, f, l, u, m, h, d]) => [i, f, l, u, "_", m || "_", h, d, "_", "_"].join("\t")), keyOfId: Object.fromEntries(rows.map((r) => [r[0], `n${r[0]}`])) } };
+  const clause = { meaning: { arcs: [{ from: null, to: "n3" }, { from: "n3", to: "n2", panini: "kartṛ" }] } };
+  assert.equal(clauseRespects(clause, record), null);
+  const r = clauseRespects(clause, record, { all: true });
+  assert.equal(r.force, null); assert.equal(r.frame, "open"); assert.equal(r.many["kartṛ"], "many");
+});
