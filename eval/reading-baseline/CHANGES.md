@@ -288,3 +288,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs, read
 
 ## 2026-12-27: The rest of the lookups by a word of the text go through entry-of.js (or hasOwn), and a table filled by words keeps "__proto__": 20 files under reader/ and chain/saying-read.mjs. reader/tests/own-words-tables.test.mjs failed before (8 of 8), passes now. Whole test set, 781 tests with priors: the same three fail before and after, nothing new. By construction the answers for other words are unchanged; fixtures and scores not re-measured. None of the files the three signed makers run changed.
 files changed since the last record: reader/the-fold/language-grammar.js, reader/the-fold/prior-source.mjs, reader/adapters/text/karaka-total.mjs, reader/adapters/text/dictionary-words.js, reader/adapters/text/name-prior.js, reader/adapters/text/greek-seam.js, reader/adapters/text/gender-from-corpus.js, reader/adapters/text/gender-of-words.js
+
+## 2026-12-28: The folder of compiled copies is bounded (cache-bound.mjs: newest few of each kind, 1 GiB in all). ud-parser.js and language-loop.mjs only touch a copy they read and drop old ones after writing; what is read from a copy is unchanged. No score was measured.
+files changed since the last record: reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js
