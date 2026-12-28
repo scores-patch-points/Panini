@@ -3,25 +3,71 @@
  "codec": "ud-parser-jpn-gsd.json.gz",
  "code": "jpn",
  "released": {
-  "sha256": "d2d4622a7efe99fc3fa995730830d90c5ca3411bd4c7b0b9b7402dc1a7658644"
+  "sha256": "d2d4622a7efe99fc3fa995730830d90c5ca3411bd4c7b0b9b7402dc1a7658644",
+  "sourceSha256": "d2d4622a7efe99fc3fa995730830d90c5ca3411bd4c7b0b9b7402dc1a7658644"
  },
  "expected": {
-  "contentHash": "ce49fc0b1c2022c1aabae9ca7fb987cf1124adf816dec539a51e5b533472f8d9",
-  "leftOut": 1450,
+  "contentHash": "c17af97d19f9468d856a11e5768acdd0b4ac905d37b754d325b65f6d6a92bfaf",
+  "leftOut": 42,
   "entries": 402413
  },
  "trainer": {
+  "repo": "https://github.com/scores-patch-points/Panini",
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "script": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "args": [
+   "reader",
+   "data/ud/UD_Japanese-GSD/ja_gsd-ud-train.conllu",
+   "UD_Japanese-GSD",
+   "-",
+   "--name=ud-parser-jpn-gsd.json.gz"
+  ],
+  "shown": true,
   "parserTemplates": 73
  },
- "command": null,
+ "command": [
+  "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "reader",
+  "data/ud/UD_Japanese-GSD/ja_gsd-ud-train.conllu",
+  "UD_Japanese-GSD",
+  "-",
+  "--name=ud-parser-jpn-gsd.json.gz"
+ ],
+ "driver": {
+  "file": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "sha256": "9a13bf69993729482243981702917ccb41987e1c0610d9ce52f0bae7ba21b49c"
+ },
  "tagger": null,
- "node": null,
- "inputs": [],
+ "node": "24.10.0",
+ "settings": {
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "prune": 1,
+  "cap": null,
+  "nodeFlags": "--max-old-space-size=12000"
+ },
+ "seed": "UD_Japanese-GSD",
+ "inputs": [
+  {
+   "role": "train",
+   "path": "data/ud/UD_Japanese-GSD/ja_gsd-ud-train.conllu",
+   "sha256": "99f67fd88257e7cfe81d81c4b8ee98aff85fc22bb525d907475a2856c8cfa9f3",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Japanese-GSD/e8c4c0468d7282adda71087662fc24da67c8d4ac/ja_gsd-ud-train.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_Japanese-GSD",
+     "commit": "e8c4c0468d7282adda71087662fc24da67c8d4ac",
+     "path": "ja_gsd-ud-train.conllu"
+    }
+   ]
+  }
+ ],
+ "status": "rebuilt-exact",
+ "tried": null,
  "rebuilt": null,
- "gaps": [
-  "the codec does not state: treebank, fitting file, sha256 of the fitting file, cap, prune",
-  "no commit of the treebank is known to hold the fitting file"
- ]
+ "gaps": []
 }

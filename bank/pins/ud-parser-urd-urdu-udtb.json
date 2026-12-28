@@ -6,8 +6,8 @@
   "sha256": "7ba0c3afdbfe8cf4369a9346e6368f0b944e360332da6da053f4212477c499da"
  },
  "expected": {
-  "contentHash": "2e9adc032f2236a2f149bf7baeecd40f2b5eae0bb228fed421a0b76c21a3dc90",
-  "leftOut": 480355,
+  "contentHash": "dcf41f2e0657a5cb9c4bedc6aec6c448d0014d3cf252e4ff5349df04db57ae0f",
+  "leftOut": 416,
   "entries": 513515
  },
  "trainer": {

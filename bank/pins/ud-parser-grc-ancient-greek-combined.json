@@ -1,0 +1,403 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-grc-ancient-greek-combined.json.gz",
+ "code": "grc",
+ "released": {
+  "sha256": "c3cd7df9385164a7f90076ac02e658df0b5a1a855c8918b884e8762750f8dcb5"
+ },
+ "expected": {
+  "contentHash": "af905b264472b3f67c98cd2c9c2acca686a115c193cd8127b32a759126c546c0",
+  "leftOut": 9,
+  "entries": 3441513
+ },
+ "trainer": {
+  "commit": "8a733a4ebb6c61e9d45663d41e4dbb71c6f8396b",
+  "shown": true,
+  "parserTemplates": 117
+ },
+ "command": [
+  "scripts/grc/make-codec.mjs",
+  "--data=data"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Ancient_Greek-PROIEL/grc_proiel-ud-train.conllu",
+   "sha256": "216ad9f521adc8230761ef18cbb75f284adb5757ddfcd050eec9ec01ea913d0f",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ancient_Greek-PROIEL/67c85ccd0db2cf19106a20691e4475b8e1e88047/grc_proiel-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Ancient_Greek-PROIEL/grc_proiel-ud-dev.conllu",
+   "sha256": "cffc67101c5a7a4ed3f97a9cb022cfb33ab832b572da45fb2fd2b14f598d2cf0",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ancient_Greek-PROIEL/67c85ccd0db2cf19106a20691e4475b8e1e88047/grc_proiel-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Ancient_Greek-PROIEL/grc_proiel-ud-test.conllu",
+   "sha256": "f364f41a55018a7cc38540395b31206197d71f54eb3d3a6ab046e1bdc51cf23c",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ancient_Greek-PROIEL/67c85ccd0db2cf19106a20691e4475b8e1e88047/grc_proiel-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Ancient_Greek-Perseus/grc_perseus-ud-train.conllu",
+   "sha256": "d7471c9b91bcd975848fa5d9b65c31f1fc48a597ed3667796968a82c6d098a7e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ancient_Greek-Perseus/331ddef91411d0e6549744ee889e05549e6da77d/grc_perseus-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Ancient_Greek-Perseus/grc_perseus-ud-dev.conllu",
+   "sha256": "7899f809fc250404839694330b9db25f79a5b1f20cfa12e6dc3a368a4ec7cd22",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ancient_Greek-Perseus/331ddef91411d0e6549744ee889e05549e6da77d/grc_perseus-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Ancient_Greek-Perseus/grc_perseus-ud-test.conllu",
+   "sha256": "e18d47c395c0ec8da678fb5e315ce6d90133e88c25ed2a55bc72a2a66e6254d5",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ancient_Greek-Perseus/331ddef91411d0e6549744ee889e05549e6da77d/grc_perseus-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/pedalion/achar.xml",
+   "sha256": "b34fd67665a55cf23206fa3b2ef830b7697b9feb39ec1637bfefa7fb851a4206",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/achar.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/aeneas.xml",
+   "sha256": "d31b16ae2cd83bf71bfe21218055c94a9336d2e22c9d6572c49907b623629438",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/aeneas.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/aesop1.xml",
+   "sha256": "fa9d3722def26725b6b03ee30dbc70c8f7383dd7216eee270390ceca03ad1d60",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/aesop1.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/batracho.xml",
+   "sha256": "b33ee5e03363cd21f51fdd8a8fde378f0ec5a87d38c9bf98a8ca478a13c302b0",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/batracho.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/charb1.xml",
+   "sha256": "73756503ff6212001956f3368dca281195b91c823f9febbd9f321ab94e66964a",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/charb1.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/chilia-sentences.xml",
+   "sha256": "101cd0c182b6b6700fec18c0f0051ec9aa854373aa13421f8f94c6bd83cb85a4",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/chilia-sentences.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/chion.xml",
+   "sha256": "cc1bceadce5bc92d97df639e56c22e91d350cdb02a9fb507775d2ace208b17ae",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/chion.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/crit.xml",
+   "sha256": "fe7b6ecdceec8904ceabeeaf353df0ebf775354efaec7f208a5c687b96e5f531",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/crit.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/epictetus.xml",
+   "sha256": "3742c9f67bea1296ecd556385f4c66dd620153bc93762b83874fe8e3ddc3312f",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/epictetus.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/epicurus1.xml",
+   "sha256": "1c537911f193112327ae5291773c0ef0c612819040929021db27bae3cc91e439",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/epicurus1.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/euripides_medea.xml",
+   "sha256": "5c2a70327fa829497a6920f4f066f8b359a5835a37bfa520a26bb9748392ba38",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/euripides_medea.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/example-sentences.xml",
+   "sha256": "d6f433848b388609a48e69892935bfe84a774d206fd4f0512dbd56750819f9a4",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/example-sentences.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/external_examplesentences.xml",
+   "sha256": "d2b33aebca2b23a62b03d4949216c711f9a5bbc748d721bc1322cd77384df53b",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/external_examplesentences.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/ez.xml",
+   "sha256": "b090826ad6f184d7b0d4624784781477da41a3016e218921730977ea0e09cf68",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/ez.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/genesis1.xml",
+   "sha256": "5f57f4a26fc5ff6157523135319dbb3d2f17d5aad9421a6d05d44e9570327b0f",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/genesis1.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/genesis2.xml",
+   "sha256": "b4ddcaccdc1f0b2ea52192907033ccf50578461582fe2f36a441591963a094e9",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/genesis2.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/genesis3.xml",
+   "sha256": "668829cd2b7d60c006d7305b47d1e69a8c1a3362ecda2c70beaffabb761c88ac",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/genesis3.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/heron.xml",
+   "sha256": "ea13e33bfb52854db29317dd615ab55289f645e2aa15986affc9b8339aee0f43",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/heron.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/iso.xml",
+   "sha256": "fd5f1667a1cb414d45fb2ab58e24cd4e71a5555ee8c527814ee7d30f5ff17b7c",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/iso.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/julian.xml",
+   "sha256": "190daab5b991f2b61d1c757a7854e38578de7b749914ca58de6495ab55f6579d",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/julian.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/longus.xml",
+   "sha256": "625f5cc15853ae06f95eee0252548856a44c5e75c0fb31490bb0ad0a845bbd01",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/longus.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/lucian_lis.xml",
+   "sha256": "1994eab3e12285ca74c203c220cba02f7be9cba754351c7065c4339d02c8121a",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/lucian_lis.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/lucian_prometheus.xml",
+   "sha256": "33b761f2ecd098f552de479a523c1a6427c9a3a88c7d38697768075c68c30a75",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/lucian_prometheus.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/lucian_symposion.xml",
+   "sha256": "2ca44451b8301c4f53e8f3e20b2635c2abbb2bd41133e85d3cd70869fd9e6726",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/lucian_symposion.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/lysias_or24.xml",
+   "sha256": "e82e73a99b576a2fa0922e0feeabd637d427a8f99e83f66885eb1f9dea57a1f2",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/lysias_or24.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/menander_dyskolos.xml",
+   "sha256": "afb9077db3929cbc500b71dee0ecc50ce0878cc4300b441a51cab1fc5a3109c7",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/menander_dyskolos.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/mimn.xml",
+   "sha256": "1273dcaa9f3eafc585a58f4f7da03cb7ca17f7e65484e4328baed8f6453a8129",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/mimn.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/paean.xml",
+   "sha256": "bb26c1550bc6e0ed1dda1e3eb1d4413cc2c756e91e6b6434ac480c07a4743e26",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/paean.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/papyri.xml",
+   "sha256": "459fa13193def0d603015d5507eec54e8f19eb227a1bff3271e847ac5006ffb4",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/papyri.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/phlegon.xml",
+   "sha256": "18a484d6cc913d61128a4ea9b53b7c3d63717337fad9659b2b8b232501b45d10",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/phlegon.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/procopius.xml",
+   "sha256": "ab37a6a27900d683197ce2c483bd73aa63d13f5f403835caef7071f240051e02",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/procopius.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/pseudo-lucian_themule.xml",
+   "sha256": "0413f1cfd5c156ddb4fbfaba8af141e9ebbfb35f81e20882f0ee5a865c260d3c",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/pseudo-lucian_themule.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/pseudoplato_cleitophon.xml",
+   "sha256": "73b98f50a5dbb2d7df3870ba01246288f56943f9b921bf7dfc3fe47c919ba30a",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/pseudoplato_cleitophon.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/sappho.xml",
+   "sha256": "6c8de193803b2869161b7257bd8af9e101aa692229dd59b56f2dbf96dd5681ea",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/sappho.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/semonides.xml",
+   "sha256": "4df9ea3545da2ab8221b73f628777d95530c195bfc2dc6613d9672e37c441774",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/semonides.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/sextus.xml",
+   "sha256": "6e95d0d7b3663e1217f257920ed8ec55a72462edede3b71868e6045b30055635",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/sextus.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/theoc.xml",
+   "sha256": "9895f918fe22cd02be6b6badc9ea9fb94400c0e1d4f3e3b161116a349c3e74db",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/theoc.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/theophr.xml",
+   "sha256": "a005980c54ebe36ee2580e9b2b2699742b83fd68d63e38d6ca00f5b2f35ffdab",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/theophr.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/thesmo.xml",
+   "sha256": "c56484127ab2a773649e2873c6334b23979cd9e3cad3437fb7b3c042bf6eec21",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/thesmo.xml"
+   ]
+  },
+  {
+   "path": "data/pedalion/xenmem.xml",
+   "sha256": "83ff72ac0dbff474bfe52a7fa1ce444b56850fd33424a9a72e01963acc23336d",
+   "from": [
+    "https://raw.githubusercontent.com/perseids-publications/pedalion-trees/112c106b86b865ddde4be7e5f3e409d9c42689f9/public/xml/xenmem.xml"
+   ]
+  },
+  {
+   "path": "data/euthyphro/tlg0059.tlg001.perseus-grc1.tb.xml",
+   "sha256": "578f0261e1b2c9c0b231c4c8363f89eb63e4f68c6f0c2dbb177cd72aa692882b",
+   "from": [
+    "https://raw.githubusercontent.com/PerseusDL/treebank_data/bf4334f0af5e13d16b04c1cccd6237e683ac6f5f/v2.1/Greek/texts/tlg0059.tlg001.perseus-grc1.tb.xml"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": [],
+ "derived": [
+  {
+   "path": "data/converted/pedalion-train.conllu",
+   "sha256": "58b5b4826ad43e7555ec6108e4eff2cd4895db1b1eb48762b25a88d9e32546bb",
+   "made_by": "scripts/grc/agdt2ud.mjs --data=data (run by make-codec.mjs, which refuses another hash)",
+   "used": "training file"
+  },
+  {
+   "path": "data/converted/pedalion-train-clean.conllu",
+   "sha256": "50da21dfe0bbd20bd942450788ba5c531b85a2852c64f5ded4eaeb7a13eb4be6",
+   "made_by": "scripts/grc/agdt2ud.mjs --data=data (run by make-codec.mjs, which refuses another hash)",
+   "used": "checked, not used to train"
+  },
+  {
+   "path": "data/converted/euthyphro-test.conllu",
+   "sha256": "7c8b5b65a6b60e28fad8f396fa32a6a475aef5c471b63f4a09ef1919661f3706",
+   "made_by": "scripts/grc/agdt2ud.mjs --data=data (run by make-codec.mjs, which refuses another hash)",
+   "used": "checked, not used to train"
+  }
+ ],
+ "settings": {
+  "name": "pedalion-all",
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "lexicon": null,
+  "clusters": null,
+  "prune": "weights under 1 in every class dropped",
+  "trainingOrder": [
+   "UD PROIEL train (15016)",
+   "UD Perseus train (11476)",
+   "pedalion-train.conllu (15546)"
+  ],
+  "libraryAsOf": "Panini 50461f2163d2ce100a5ae404d2827fc65d67914c reader/ (copied in scripts/grc/as-trained)",
+  "originalScript": {
+   "sha256": "850556d7bb3b8e1c87de6cd001b3f3d1fb924d99dfea360fda0f5ccb359862d6",
+   "note": "the unversioned grc-cube/train-grc.mjs; its library was the same reader files in the sibling checkout it was run from, at 1510d27170282d94fa9f7ad023877596b275647f"
+  }
+ },
+ "seed": "grc-cube#pedalion-all",
+ "licence": "PROIEL CC BY-NC-SA 3.0, Perseus UD CC BY-NC-SA 2.5: not to be published. Pedalion: MIT licence file, read-me says CC BY-SA 4.0 probably. Euthyphro: CC BY-SA 3.0 US.",
+ "status": "rebuilt-exact",
+ "tried": [
+  "2026-12-28: scripts/rebuild.mjs (origin/pins/rebuild) from this pin alone: all 47 inputs fetched from their pinned URLs, converter outputs matched, content hash matched. Wall time over 2 h on a heavily loaded, swapping machine (the original training took 951 s)."
+ ]
+}

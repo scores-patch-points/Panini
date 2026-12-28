@@ -42,6 +42,6 @@ for (const r of table("bank/CODEC-RECIPES.tsv")) {
       if (!b || sha(b) !== want) gaps.push(`the tagger's file (sha256 ${want}) was not found upstream`);
       else { inputs.push({ path: to, sha256: sha(b), from: [url] }); pin.tagger = { commit: TAGGER, input: to, sentences: codec.meta.taggerRelearned?.fit?.rule === "index mod 10 under 8" ? "tenths" : "all", seed: T["tagger seed"], iterations: +T.passes, cap: +T.cap, prune: +T.prune }; } }
   }
-  if (fs.existsSync(out)) { const had = JSON.parse(fs.readFileSync(out, "utf8")); if (had.released?.sha256 === pin.released.sha256 && had.command && had.expected.contentHash === pin.expected.contentHash && !argv.includes("--again")) continue; }
+  if (fs.existsSync(out)) { const had = JSON.parse(fs.readFileSync(out, "utf8")); if (had.released?.sha256 === pin.released.sha256 && had.command && !argv.includes("--again")) continue; }
   fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(pin, null, 1) + "\n"); console.log(`${code}: ${gaps.length ? `gaps: ${gaps.join("; ")}` : "pinned"}`);
 }
