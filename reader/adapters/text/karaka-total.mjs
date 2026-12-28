@@ -374,8 +374,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     // 1a. a QUESTION WORD is the slot it asks for ("where" is the locus, "when" the time, "why" the reason): the language's table, built from each word's dictionary gloss (Panini scripts/build-whslots.mjs).
     // A question word's slot is its table's to give, so this is asked BEFORE the learned table (2026-12-25: the learned table, wired three days after this step, answered "where" by the word itself
     // and the route said so; karaka-wh.test.mjs). The learned table's own-word key is not asked for a word this table holds, marked asking or not.
+    // The word asks for its slot WHEREVER it stands (2026-12-27): "Where is the ball?" makes the question word the predicate (the doing, to be, is understood) and it was left "the action". Passed over: a row that carries another's role or joins words, and elsewhere than as an adverb one with its own marker ("from where" is the marker's).
     const whWord = wh ? wh[`${low(r)}|${r.upos}`] ?? null : null;
-    if (b === "advmod" && whWord && String(attr(r.feats, "PronType") ?? "").split(",").some((x) => x === "Int" || x === "Rel")) return { panini: whWord.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, whWord.sort) };
+    if (!FUNCTION_LABELS.has(UD_RELATIONS[b]) && whWord && (b === "advmod" || !markersOf(r).length) && String(attr(r.feats, "PronType") ?? "").split(",").some((x) => x === "Int" || x === "Rel")) return { panini: whWord.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, whWord.sort) };
     // 1b. the learned table, for an argument of a predicate (an active subject stays Pāṇini's kartṛ)
     // an argument of a predicate (what the table was learned on; roleAsked). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names
     // an action, whose genitive carries kārakas (Pāṇini 2.3.65); otherwise ṣaṣṭhī between nominals is sambandha
@@ -394,6 +395,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
         const next = {}; for (const v of new Set([...Object.keys(dist), ...Object.keys(c)])) next[v] = ((c[v] ?? 0) + T * (dist[v] ?? 0)) / (n + T); dist = next; }
       // ONE INDEPENDENT DOER (Pāṇini 1.4.54, svatantraḥ kartā; 2.3.1, what is already expressed is not said again): when this predicate's own subject
       // is its doer, nothing else hanging on it may be read as a second one ("pleased WITH HER", "to LUCY'S account"). The next best role is taken.
+      // ONE RECIPIENT, the same way (2.3.1): where the predicate already has its indirect object, no other word of it is read as a second one ("What have I told YOU?" asks what was told, not to whom).
+      if (dist && d !== "iobj" && childrenOf(r.head).some((c) => c.id !== r.id && c.deprel === "iobj")) { delete dist["sampradāna"]; if (!Object.keys(dist).length) dist = null; }
       if (dist && doerSaid(r)) { delete dist["kartṛ"]; if (!Object.keys(dist).length) dist = null; }
       // THE DOER IS UNDERSTOOD ("He came and spoke TO HER": "spoke" shares He and does not say it; its row carries him, ud-parser.js understoodSubjects). The doer's seat is taken as far as the trees give
       // that understood subject (its share u), so the same rule holds by that much: with weight u the reading above (no second doer, the other roles as they stood among themselves), with 1 - u the
