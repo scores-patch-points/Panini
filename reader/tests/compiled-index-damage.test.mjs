@@ -1,4 +1,4 @@
-// compiled-index-damage.test.mjs — a compiled index damaged after its header is not read: the model file is read again and the copy rewritten.
+// compiled-index-damage.test.mjs — a compiled index damaged in its header or its data is not read: the model file is read again and the copy rewritten.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process";
 import * as U from "../adapters/text/ud-parser.js";
 
@@ -12,14 +12,18 @@ function arrays(model, cache) {
   const p = spawnSync(process.execPath, ["--input-type=module", "-e", code, model], { env: { ...process.env, KHORA_COMPILED_DIR: cache, KHORA_PARSER_STRINGS: "" }, encoding: "utf8", maxBuffer: 1 << 26 });
   assert.equal(p.status, 0, p.stderr); return p.stdout;
 }
-const dataAt = (buf) => { const hl = buf.readUInt32LE(8); return 16 + hl + ((8 - ((16 + hl) % 8)) % 8); };
+const dataAt = (buf) => { const hl = buf.readUInt32LE(8); return 48 + hl + ((8 - ((16 + hl) % 8)) % 8); };
+// one digit of a named number in the header: the file still parses, and says something else
+const digit = (b, name) => { const c = Buffer.from(b), at = c.indexOf(`"${name}":`) + name.length + 3; assert.ok(at > name.length + 3 && c[at] >= 48 && c[at] <= 57, name); c[at] = c[at] === 57 ? 56 : c[at] + 1; return c; };
 const damage = {
+  "a changed mask in the header": (b) => digit(b, "mask"),
+  "a changed offset in the header": (b) => digit(b, "offset"),
   "a zeroed stretch": (b) => { const c = Buffer.from(b), at = dataAt(c); c.fill(0, at + Math.floor((c.length - at) / 4), at + Math.floor((c.length - at) * 3 / 4)); return c; },
   "a truncated end": (b) => b.subarray(0, dataAt(b) + Math.floor((b.length - dataAt(b)) / 2)),
   "one changed byte": (b) => { const c = Buffer.from(b); c[dataAt(c) + 5] ^= 1; return c; },
 };
 
-test("a compiled index damaged after its header is built again, never read as it stands", () => {
+test("a damaged compiled index is built again, never read as it stands", () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "ix-damage-")), model = path.join(d, "ud-parser-toy.json"), cache = path.join(d, "cache");
   try {
     fs.writeFileSync(model, JSON.stringify(U.train(Array(10).fill(toy).flat(), { iterations: 3, folds: 2, tagIterations: 3, seed: "toy" })));
