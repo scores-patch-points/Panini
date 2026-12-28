@@ -1,6 +1,9 @@
 // who.mjs — WHO IS WHO, AS PENELOPE HOLDS IT ON A LOG, for a caller that is not the chain: each join she holds, as two places in the text: the sentence and the word (and which time that word stands in it).
 // The log is one the hub's `text.mjs <logdir> read <source> <textfile>` has filled. It loads no other part, starts none, and nothing here decides anything.
 //   node chain/who.mjs <logdir>      prints JSON: { joins: [{ from: { sentence, word, nth }, to: { ... } }] }      env: PHAROS_REPO
+// ── tharp: who else touches what this file does (written by elinor/tharp.mjs; do not edit) ──
+// reads  khora.sentence; written by: khora/spine/record.mjs
+// ── /tharp ──
 import { join } from "node:path"; import { pathToFileURL } from "node:url";
 const [logdir, more] = process.argv.slice(2);
 if (!logdir || more) { console.error("usage: node chain/who.mjs <logdir>"); process.exit(2); }

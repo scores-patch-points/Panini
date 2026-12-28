@@ -1,5 +1,8 @@
 // gold-layer.mjs — a CorefUD gold file beside what the log holds of the same documents: khora's sentences and mentions, janus's proposed links, and
 // which gold being each of khora's mentions is (matched by the mention's head word). Shared by the scorers; it writes nothing.
+// ── tharp: who else touches what this file does (written by elinor/tharp.mjs; do not edit) ──
+// reads  khora.sentence; written by: khora/spine/record.mjs
+// ── /tharp ──
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto";
 
 /** goldFile(corpus, split) → the gold file of that split */
