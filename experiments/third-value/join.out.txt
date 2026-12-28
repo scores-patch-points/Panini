@@ -1,0 +1,57 @@
+ar 1046 {'sum': 0.98, 'mix': 0.48, 'part': 0.65, 'whole': 1.21, 'alone': 0.82} noise 0.15 -> mix
+be 806 {'sum': 0.57, 'mix': 1.01, 'part': 0.82, 'whole': 1.4, 'alone': 1.36} noise 0.31 -> sum
+bg 714 {'sum': 0.63, 'mix': 0.85, 'part': 0.68, 'whole': 1.0, 'alone': 1.16} noise 0.18 -> sum
+ca 4501 {'sum': 0.4, 'mix': 0.87, 'part': 0.44, 'whole': 1.18, 'alone': 1.23} noise 0.12 -> sum
+cop 691 {'sum': 0.73, 'mix': 0.7, 'part': 0.87, 'whole': 1.1, 'alone': 1.44} noise 0.31 -> mix
+cu 1355 {'sum': 0.65, 'mix': 1.03, 'part': 0.77, 'whole': 1.64, 'alone': 1.4} noise 0.12 -> sum
+cy 309 {'sum': 0.89, 'mix': 1.1, 'part': 1.64, 'whole': 1.42, 'alone': 1.76} noise 0.44 -> sum
+da 460 {'sum': 0.44, 'mix': 0.62, 'part': 0.43, 'whole': 0.93, 'alone': 1.06} noise 0.36 -> part
+de 384 {'sum': 0.46, 'mix': 0.54, 'part': 0.6, 'whole': 0.89, 'alone': 0.89} noise 0.2 -> sum
+el 569 {'sum': 0.39, 'mix': 0.79, 'part': 0.55, 'whole': 1.09, 'alone': 1.08} noise 0.3 -> sum
+en 3877 {'sum': 0.32, 'mix': 0.97, 'part': 0.54, 'whole': 1.34, 'alone': 1.35} noise 0.14 -> sum
+es 2722 {'sum': 0.48, 'mix': 0.72, 'part': 0.56, 'whole': 1.28, 'alone': 1.24} noise 0.08 -> sum
+et 2309 {'sum': 0.42, 'mix': 0.53, 'part': 0.66, 'whole': 0.88, 'alone': 0.97} noise 0.09 -> sum
+eu 658 {'sum': 0.58, 'mix': 0.7, 'part': 0.62, 'whole': 1.39, 'alone': 1.25} noise 0.22 -> sum
+fa 744 {'sum': 0.64, 'mix': 0.41, 'part': 0.55, 'whole': 0.64, 'alone': 0.73} noise 0.1 -> mix
+fi 1438 {'sum': 0.66, 'mix': 0.91, 'part': 0.91, 'whole': 1.37, 'alone': 1.28} noise 0.18 -> sum
+fo 258 {'sum': 0.81, 'mix': 0.65, 'part': 0.54, 'whole': 1.36, 'alone': 1.22} noise 0.33 -> part
+fr 1899 {'sum': 0.55, 'mix': 1.02, 'part': 0.77, 'whole': 1.41, 'alone': 1.37} noise 0.15 -> sum
+ga 302 {'sum': 0.64, 'mix': 0.56, 'part': 1.1, 'whole': 1.06, 'alone': 1.06} noise 0.31 -> mix
+gl 421 {'sum': 0.38, 'mix': 0.49, 'part': 0.66, 'whole': 0.85, 'alone': 0.96} noise 0.17 -> sum
+got 462 {'sum': 0.93, 'mix': 1.46, 'part': 0.96, 'whole': 2.63, 'alone': 1.87} noise 0.25 -> sum
+grc 3194 {'sum': 0.43, 'mix': 0.86, 'part': 0.64, 'whole': 1.51, 'alone': 1.26} noise 0.13 -> sum
+he 659 {'sum': 0.63, 'mix': 0.75, 'part': 0.79, 'whole': 1.02, 'alone': 1.06} noise 0.36 -> sum
+hi 629 {'sum': 1.37, 'mix': 1.63, 'part': 1.38, 'whole': 1.91, 'alone': 2.01} noise 0.19 -> sum
+hr 1189 {'sum': 0.33, 'mix': 0.88, 'part': 0.51, 'whole': 1.06, 'alone': 1.17} noise 0.16 -> sum
+hy 469 {'sum': 0.65, 'mix': 0.68, 'part': 0.94, 'whole': 0.98, 'alone': 0.84} noise 0.17 -> sum
+id 551 {'sum': 0.76, 'mix': 1.23, 'part': 0.75, 'whole': 1.66, 'alone': 1.61} noise 0.18 -> part
+is 5130 {'sum': 0.36, 'mix': 0.41, 'part': 0.32, 'whole': 0.93, 'alone': 0.84} noise 0.09 -> part
+it 1853 {'sum': 0.73, 'mix': 0.87, 'part': 0.46, 'whole': 1.19, 'alone': 1.52} noise 0.19 -> part
+ja 2524 {'sum': 0.57, 'mix': 0.71, 'part': 0.52, 'whole': 1.08, 'alone': 1.33} noise 0.11 -> part
+ko 874 {'sum': 0.43, 'mix': 0.65, 'part': 0.58, 'whole': 0.84, 'alone': 1.2} noise 0.1 -> sum
+la 6689 {'sum': 0.59, 'mix': 0.85, 'part': 0.7, 'whole': 1.12, 'alone': 1.07} noise 0.08 -> sum
+lt 541 {'sum': 0.81, 'mix': 0.59, 'part': 1.02, 'whole': 1.23, 'alone': 0.81} noise 0.22 -> mix
+lv 3121 {'sum': 0.4, 'mix': 0.64, 'part': 0.62, 'whole': 1.09, 'alone': 1.06} noise 0.1 -> sum
+lzh 254 {'sum': 1.69, 'mix': 1.36, 'part': 1.62, 'whole': 1.3, 'alone': 1.76} noise 0.12 -> whole
+mt 551 {'sum': 0.36, 'mix': 1.3, 'part': 0.66, 'whole': 1.56, 'alone': 1.78} noise 0.28 -> sum
+nl 954 {'sum': 0.88, 'mix': 1.14, 'part': 0.66, 'whole': 1.45, 'alone': 1.83} noise 0.19 -> part
+no 2254 {'sum': 0.5, 'mix': 0.5, 'part': 0.7, 'whole': 0.84, 'alone': 0.94} noise 0.1 -> mix
+pl 1988 {'sum': 0.4, 'mix': 0.8, 'part': 1.02, 'whole': 1.08, 'alone': 1.24} noise 0.15 -> sum
+pt 1857 {'sum': 0.42, 'mix': 0.61, 'part': 1.42, 'whole': 1.06, 'alone': 1.62} noise 0.15 -> sum
+ro 1525 {'sum': 0.45, 'mix': 0.68, 'part': 0.51, 'whole': 1.12, 'alone': 1.11} noise 0.14 -> sum
+sa 561 {'sum': 0.62, 'mix': 0.54, 'part': 0.97, 'whole': 0.94, 'alone': 0.66} noise 0.27 -> mix
+sk 460 {'sum': 0.54, 'mix': 0.58, 'part': 0.6, 'whole': 0.92, 'alone': 1.02} noise 0.25 -> sum
+sl 1287 {'sum': 0.31, 'mix': 0.74, 'part': 0.56, 'whole': 1.06, 'alone': 1.16} noise 0.12 -> sum
+sr 680 {'sum': 0.54, 'mix': 0.73, 'part': 0.6, 'whole': 0.91, 'alone': 1.04} noise 0.2 -> sum
+sv 459 {'sum': 0.51, 'mix': 0.77, 'part': 0.85, 'whole': 0.98, 'alone': 1.1} noise 0.21 -> sum
+ug 210 {'sum': 1.36, 'mix': 0.98, 'part': 1.09, 'whole': 1.86, 'alone': 2.04} noise 0.37 -> mix
+uk 453 {'sum': 0.57, 'mix': 1.15, 'part': 0.86, 'whole': 1.59, 'alone': 1.55} noise 0.36 -> sum
+ur 395 {'sum': 0.74, 'mix': 0.99, 'part': 0.9, 'whole': 1.24, 'alone': 1.41} noise 0.37 -> sum
+vi 261 {'sum': 0.47, 'mix': 0.97, 'part': 0.53, 'whole': 1.36, 'alone': 1.52} noise 0.31 -> sum
+wo 594 {'sum': 0.5, 'mix': 0.76, 'part': 0.99, 'whole': 1.17, 'alone': 1.35} noise 0.28 -> sum
+zh 1799 {'sum': 0.82, 'mix': 0.66, 'part': 1.16, 'whole': 1.05, 'alone': 1.74} noise 0.24 -> mix
+PLACE 52 languages; lowest error: {'mix': 9, 'sum': 35, 'part': 7, 'whole': 1} ; winner within 1.5 noise: 4
+NUMBER ar 734 t 0.69 off 0.8 noise 0.25 OWN
+NUMBER cu 712 t 1.0 off 1.41 noise 0.52 OWN
+NUMBER sa 1562 t 1.12 off 0.88 noise 0.19 OWN
+NUMBER sl 500 t 0.56 off 0.48 noise 0.18 BETWEEN
