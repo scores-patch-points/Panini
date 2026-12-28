@@ -4,7 +4,7 @@
 // A pin names: the commit of the whole checkout that trains, the command, every input by sha256 with the places it may be had from, the second tagger pass where there was one, the Node version it was
 // rebuilt with, and the content hash (scripts/codec-hash.mjs) the result must have. An input is looked for in --store by its hash, then at each place in turn; another copy (an archive) is one more place,
 // added to `from` without changing anything else. NOTHING FALLS BACK: a pin with a gap, a commit that is not held, an input no place gives with that hash, or a result with another hash, is a failure.
-import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import crypto from "node:crypto"; import { spawnSync, execFileSync } from "node:child_process"; import { fileURLToPath, pathToFileURL } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { spawnSync, execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { codecHash, readCodec } from "./codec-hash.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex"), HEX = (n) => new RegExp(`^[0-9a-f]{${n}}$`);
@@ -47,23 +47,14 @@ export async function rebuild(pin, { out, store = null, repo = ROOT, checkInputs
   const p = spawnSync(process.execPath, ["--max-old-space-size=16384", path.join(trainer, script), ...args, `--out=${made}`], { cwd: work, env, encoding: "utf8", maxBuffer: 1 << 28 });
   if (p.status !== 0) throw new Refused(`the trainer failed\n${p.stderr}\n${p.stdout}`);
   const file = path.join(made, pin.codec); if (!fs.existsSync(file)) throw new Refused(`the trainer wrote no ${pin.codec}`);
-  if (pin.tagger) await taggerAgain(pin, file, work, checkout(repo, pin.tagger.commit, path.join(out, "tagger-trainer")));
+  if (pin.tagger) {   // tagger-again.mjs runs inside the checkout of the tagger's own commit, as the trainer runs inside its own
+    const at = checkout(repo, pin.tagger.commit, path.join(out, "tagger-trainer")), pass = path.join(at, "scripts", "tagger-again.mjs"); fs.copyFileSync(path.join(ROOT, "scripts", "tagger-again.mjs"), pass);
+    const t = spawnSync(process.execPath, ["--max-old-space-size=16384", pass, file, path.join(work, pin.tagger.input), JSON.stringify(pin.tagger)], { cwd: work, env, encoding: "utf8", maxBuffer: 1 << 28 });
+    if (t.status !== 0) throw new Refused(`the tagger pass failed\n${t.stderr}\n${t.stdout}`);
+  }
   const got = codecHash(readCodec(file));
   if (got.sha256 !== pin.expected.contentHash) throw new Refused(`${pin.codec}: MISMATCH: content hash ${got.sha256}, the pin expects ${pin.expected.contentHash} (made: ${file})`);
   say(`${pin.codec}: rebuilt, content hash ${got.sha256}`); return file;
-}
-// the second pass of the release taggers-relearned-2026-12-25: the tagger only, with no word list
-async function taggerAgain(pin, file, work, at) {
-  const T = pin.tagger, from = (f) => import(pathToFileURL(path.join(at, f)).href);
-  const { trainTagger } = await from("reader/adapters/text/ud-parser.js"), { parseConllu } = await from("reader/kernel/eot-rich.js"), codec = readCodec(file);
-  let text = fs.readFileSync(path.join(work, T.input), "utf8");
-  if (T.sentences === "tenths") text = text.split("\n\n").filter((b) => b.split("\n").some((l) => l && l[0] !== "#")).filter((_, i) => i % 10 < 8).join("\n\n") + "\n\n";   // eight of every ten, as relearn.mjs takes them
-  const trees = parseConllu(text).filter((s) => s.tokens.length && s.tokens.every((t) => t.head !== null)).slice(0, T.cap);
-  const t = trainTagger(trees, { iterations: T.iterations, seed: T.seed }).toJSON(), w = {}; let kept = 0, all = 0;
-  for (const [f, a] of Object.entries(t.w)) { all++; let most = 0; for (let i = 1; i < a.length; i += 2) most = Math.max(most, Math.abs(a[i])); if (most >= T.prune) { w[f] = a; kept++; } }
-  codec.tagger = { ...t, w, pruned: { kept, all, threshold: T.prune } };
-  codec.meta = { ...codec.meta, lexicon: null, taggerRelearned: { trees: trees.length, iterations: T.iterations, seed: T.seed, prune: T.prune } };
-  fs.writeFileSync(file, zlib.gzipSync(JSON.stringify(codec)));
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [file, ...rest] = process.argv.slice(2), opt = (k) => { const i = rest.indexOf(`--${k}`); return i < 0 ? null : rest[i + 1] ?? null; }, out = opt("out");
