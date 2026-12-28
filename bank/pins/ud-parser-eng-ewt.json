@@ -101,6 +101,9 @@
  ],
  "status": "rebuilt-equivalent",
  "tried": null,
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }
