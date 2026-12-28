@@ -666,6 +666,8 @@ export function analyseK(model, forms, k = 3, givenTags = null) {
 // cache parses exactly as one built from the JSON. The dense parser (beam search, k-best readings, training) is still built
 // from the JSON file on the first use that needs it.
 import nodeFs from "node:fs"; import nodeOs from "node:os"; import nodePath from "node:path"; import nodeZlib from "node:zlib";
+import { bound, cap, touch, indexFamily } from "../../kernel/cache-bound.mjs";
+const KEEP = 2;   // of each model's index, the newest two are kept
 const CACHE_VERSION = "ud-index-2";   // 2: the header holds no weights; the tagger has an index file of its own
 const cacheDir = () => process.env.KHORA_COMPILED_DIR || nodePath.join(nodeOs.homedir(), ".khora", "compiled");
 const IX_ARRAYS = [["idsStart", Int32Array], ["idsPool", Int32Array], ["nzStart", Int32Array], ["nzIdx", Int32Array], ["nzVal", Float32Array], ["next", Int32Array], ["heads", Int32Array]];
@@ -699,13 +701,13 @@ export function openModelSync(file) {
   if (OPENED.has(key)) return OPENED.get(key);
   const read = () => JSON.parse(/\.gz$/.test(file) ? nodeZlib.gunzipSync(nodeFs.readFileSync(file)).toString("utf8") : nodeFs.readFileSync(file, "utf8"));
   const strings = process.env.KHORA_PARSER_STRINGS === "1", stem = nodePath.join(cacheDir(), `${nodePath.basename(file)}.${st.size}-${Math.round(st.mtimeMs)}.${CACHE_VERSION}`);
-  const kept = (f) => { try { return !strings && nodeFs.existsSync(f) ? readIndexCache(f) : null; } catch { return null; } };
+  const kept = (f) => { try { const v = !strings && nodeFs.existsSync(f) ? readIndexCache(f) : null; if (v) touch(nodeFs, f); return v; } catch { return null; } };
   let P = kept(`${stem}.bin`), T = kept(`${stem}.tagger.bin`), json = P?.json ?? null;
   if (!P || !T) {
     const full = read(); json = full;
     if (!strings) {
       P = { ix: featureIndexFromJSON(full.parser) }; T = { ix: featureIndexFromJSON(full.tagger) };
-      try { writeIndexCache(`${stem}.bin`, P.ix, full); writeIndexCache(`${stem}.tagger.bin`, T.ix, full); } catch { /* an unwritable cache only costs the next start its build */ }
+      try { writeIndexCache(`${stem}.bin`, P.ix, full); writeIndexCache(`${stem}.tagger.bin`, T.ix, full); for (const t of [false, true]) bound(nodeFs, nodePath, cacheDir(), indexFamily(nodePath.basename(file), t), KEEP); cap(nodeFs, nodePath, cacheDir(), [`${stem}.bin`, `${stem}.tagger.bin`]); } catch { /* an unwritable cache only costs the next start its build */ }
     }
   }
   // the tagger and the parser each read by their index (a few typed arrays); the dense rows (a Map of one array per feature) are built from the file only when something asks for them
