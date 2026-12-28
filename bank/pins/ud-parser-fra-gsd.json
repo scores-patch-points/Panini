@@ -14,7 +14,7 @@
  "note": "The rebuild equals the unscrubbed source member by member. The released copy differs from it only by the release scrub (entries removed or replaced by <PHONE_NUMBER_n>), which scripts/codec-hash.mjs at this time does not level, so expected.contentHash is the rebuild's and releasedContentHash differs; withCodecHashFix shows them equal under a widened rule.",
  "trainer": {
   "repo": "https://github.com/scores-patch-points/Panini",
-  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "commit": "1045dcbde2be406e0707eb0d84784e1555bd6810",
   "script": "scripts/pin-drivers/train-ud-parser-raw.mjs",
   "args": [
    "reader",

@@ -13,7 +13,7 @@
 //   6. compare  with --published, and with tables/: <out>/COMPARE.json, member by member. A difference is counted, never explained away.
 //   7. read     one sentence of the fitting file, with the new codec, through the front door; only when a dictionary door is handed in.
 // NOT DONE: the trainer run is the one of this checkout, not the recipe's `trainer commit`. Where they differ the codec may not come out again (feature templates were added since the October codecs, made by
-// e53184a). To make a released codec again from its filed commit and inputs, use scripts/rebuild.mjs with its pin (bank/pins/).
+// 1045dcb). To make a released codec again from its filed commit and inputs, use scripts/rebuild.mjs with its pin (bank/pins/).
 // No neural model has a hand in any step. Nothing outside <out> is written.
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import crypto from "node:crypto"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { fittingTrees, licenceOf, permitted } from "./fitting-trees.mjs";

@@ -11,7 +11,7 @@
   "entries": 3441513
  },
  "trainer": {
-  "commit": "8a733a4ebb6c61e9d45663d41e4dbb71c6f8396b",
+  "commit": "7cfe84ce13acac1cbc9fbe6c5ea2f24230f85f01",
   "shown": true,
   "parserTemplates": 117
  },
@@ -392,7 +392,7 @@
    "UD Perseus train (11476)",
    "pedalion-train.conllu (15546)"
   ],
-  "libraryAsOf": "Panini 50461f2163d2ce100a5ae404d2827fc65d67914c reader/ (copied in scripts/grc/as-trained)",
+  "libraryAsOf": "Panini 371f18a3a6a23ffd03d1541118ae4fb693474638 reader/ (copied in scripts/grc/as-trained)",
   "originalScript": {
    "sha256": "850556d7bb3b8e1c87de6cd001b3f3d1fb924d99dfea360fda0f5ccb359862d6",
    "note": "the unversioned grc-cube/train-grc.mjs; its library was the same reader files in the sibling checkout it was run from, at 1510d27170282d94fa9f7ad023877596b275647f"

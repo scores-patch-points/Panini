@@ -15,7 +15,7 @@ if (!released || !cache) { console.error("usage: node scripts/make-pins.mjs <fol
 const commits = new Map(table("bank/CODEC-COMMITS.tsv").map((r) => [r.code, r.commit])), lists = new Map(table("bank/WORD-LISTS.tsv").map((r) => [r.code, r]));
 const relearned = new Map(table("bank/RELEASED-CODECS.tsv").map((r) => [r.language, r]));
 // the generations of the trainer, told apart by the parser's feature templates and, among the 117, by the build date (a codec of 21 November scores the same only with that day's trainer); TAGGER is the commit that filed the release of the 17 relearned taggers
-const EARLY = full("e53184a"), FIRST117 = full("e6e56e9"), LATE = full("f6b5b2b"), TAGGER = full("b3941f6");
+const EARLY = full("1045dcb"), FIRST117 = full("defa88d"), LATE = full("860d3df"), TAGGER = full("18610e1");
 async function fetched(url) { const to = path.join(cache, sha(url)); if (!fs.existsSync(to)) { const a = await fetch(url); if (a.status === 404) return null; if (!a.ok) throw new Error(`${url}: ${a.status}`); fs.mkdirSync(cache, { recursive: true }); fs.writeFileSync(to, Buffer.from(await a.arrayBuffer())); } return fs.readFileSync(to); }
 const raw = (tb, c, f) => `https://raw.githubusercontent.com/UniversalDependencies/${tb}/${c}/${f}`;
 for (const r of table("bank/CODEC-RECIPES.tsv")) {

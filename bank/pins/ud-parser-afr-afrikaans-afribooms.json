@@ -11,7 +11,7 @@
   "entries": 123672
  },
  "trainer": {
-  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "commit": "1045dcbde2be406e0707eb0d84784e1555bd6810",
   "shown": true,
   "parserTemplates": 73
  },
@@ -27,7 +27,7 @@
   "--unimorph=data/unimorph/afr/afr"
  ],
  "tagger": {
-  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "commit": "18610e1f6c26cfb198836442420db19bb5278366",
   "input": "data/tagger/UD_Afrikaans-AfriBooms/af_afribooms-ud-train.conllu",
   "seed": "UD_Afrikaans-AfriBooms#5dfd07a87750#tagger",
   "iterations": 10,

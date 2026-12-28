@@ -12,7 +12,7 @@
  },
  "trainer": {
   "repo": "https://github.com/scores-patch-points/Panini",
-  "commit": "ae3ec5cce048e3b65f39192aa49841222ec624f8",
+  "commit": "5358bcb9ca5369e5959aea689dc0aa6844bd1c85",
   "script": "reader/scripts/train-ud-language.mjs",
   "args": [
    "--code=cmn",

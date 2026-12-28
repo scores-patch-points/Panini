@@ -31,6 +31,6 @@ test("held-count gives one line of counts for a folder's reading of trees, the t
   fs.rmSync(dir, { recursive: true });
 });
 test("the filed trainer commit stays with the very codec it was found for, and is unverified for any other bytes", () => {
-  const r = recipeFor("wol"); assert.match(r["trainer commit"], /^e53184a/);   // regex-ok: a commit this repository records
+  const r = recipeFor("wol"); assert.match(r["trainer commit"], /^1045dcb/);   // regex-ok: a commit this repository records
   assert.equal(trainerOf("wol", r.sha256), r["trainer commit"]); assert.equal(trainerOf("wol", "0".repeat(64)), "unverified"); assert.equal(RECIPE_COLUMNS.at(-1), "trainer commit");
 });
