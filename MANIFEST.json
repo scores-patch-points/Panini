@@ -1035,8 +1035,8 @@
   "status": "in-repo",
   "licence": "WordNet 3.0 licence",
   "licenceFrom": "the table's own header",
-  "sha256": "af79e144dc18c833fd498a218ecdf4ef6cdc7723e45ef7422d5a6c04014d5d4f",
-  "bytes": 14232
+  "sha256": "8b6aab54e4f22a8d765aa62c95a4157bfefb698da0d5c8277b86d1f34b754d62",
+  "bytes": 14258
  },
  {
   "table": "owed",

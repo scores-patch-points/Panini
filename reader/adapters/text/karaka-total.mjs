@@ -214,15 +214,15 @@ const withVibhakti = (key, base) => {
 const _roleTables = new Map();
 // THE VERBS WHOSE PLAIN OBJECT IS WHAT THEY GO FROM: VerbNet 3's class 51.2 (leave: its object is the Initial_Location) and 10.11 (resign: the post or place given up), off the class table the reader already
 // holds (verbnet-classes-en.json: any sense of the lemma, so two classes that would mislead are passed over: 23, taking apart ("split the room"), and 51.3, a manner of moving, whose object is the path ("walked the garden")).
-const sourceAsObject = (head, stem) => {
-  if (head?.upos !== "VERB" || (stem !== "eng" && stem !== "en")) return false;
-  const c = entryOf(priorJson("verbnet-classes-en.json")?.classes ?? {}, low(head)) ?? [];
+const sourceAsObject = (head, places) => {
+  if (head?.upos !== "VERB" || !places?.verbClasses) return false;
+  const c = entryOf(priorJson(places.verbClasses)?.classes ?? {}, low(head)) ?? [];
   return c.some((x) => x === "51.2" || x === "10.11") && !c.some((x) => x.startsWith("23.") || x.startsWith("51.3"));
 };
 const _placeNouns = new Map();
 const placeNounsFor = (stem) => {
-  const s = stem === "en" ? "eng" : String(stem ?? "").toLowerCase();
-  if (!_placeNouns.has(s)) { let T = null; if (IS_NODE) { try { for (const d of featctxDirs()) { const f = nodePath.join(d, `noun-places-${s}.json.gz`); if (nodeFs.existsSync(f)) { T = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))); break; } } } catch { T = null; } } _placeNouns.set(s, T?.words ? new Set(T.words) : null); }
+  const s = String(stem ?? "").toLowerCase();
+  if (!_placeNouns.has(s)) { let T = null; if (IS_NODE) { try { for (const d of featctxDirs()) { const f = nodePath.join(d, `noun-places-${s}.json.gz`); if (nodeFs.existsSync(f)) { T = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))); break; } } } catch { T = null; } } _placeNouns.set(s, T?.words ? { words: new Set(T.words), verbClasses: T.verbClasses ?? null } : null); }
   return _placeNouns.get(s);
 };
 export const roleTableOf = (T, kinds = null) => (T?.table ? { table: T.table, kinds: kinds ?? T.kinds ?? {}, actions: new Set(T.predNouns ?? []), giver: T.giver ?? null, noCase: T.schema === "RoleTable@1" ? "-" : "null", twin: T.schema === "RoleTable@1" ? T.twin ?? null : ["|iobj|-", "|obl|to"] } : null);
@@ -392,8 +392,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     if (!FUNCTION_LABELS.has(UD_RELATIONS[b]) && whWord && (b === "advmod" || !markersOf(r).length) && String(attr(r.feats, "PronType") ?? "").split(",").some((x) => x === "Int" || x === "Rel")) return { panini: whWord.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, whWord.sort) };
     // 1a''. A PLACE LEFT, SAID AS A PLAIN OBJECT ("left the kitchen"): the trees' role marks call it the done-to, as they do the thing left behind ("left the cake"), so the learned table cannot tell them apart.
     // Told apart by data, never by a list of verbs: the verb's VerbNet class (sourceAsObject) and the object's WordNet hypernyms (tables/noun-places-<stem>). The done-to reading is kept beside it.
-    // English only: no other language has these two files. A second object, a result ("left the kitchen clean") or a clause under the verb is another frame and is left as it was.
-    if (d === "obj" && sourceAsObject(byId.get(r.head), stem) && (r.upos === "NOUN" || r.upos === "PROPN") && placeNounsFor(stem)?.has(low(r)) && !childrenOf(r.head).some((c) => ["iobj", "xcomp", "ccomp"].includes(baseOf(c.deprel))))
+    // Only English has these two files (the noun table names the class table that goes with it). A second object, a result ("left the kitchen clean") or a clause under the verb is another frame and is left as it was.
+    if (d === "obj" && sourceAsObject(byId.get(r.head), placeNounsFor(stem)) && (r.upos === "NOUN" || r.upos === "PROPN") && placeNounsFor(stem).words.has(low(r)) && !childrenOf(r.head).some((c) => ["iobj", "xcomp", "ccomp"].includes(baseOf(c.deprel))))
       return { panini: "apādāna", via: `source-object:${low(byId.get(r.head))}`, contested: ["karman"] };
     // 1b. the learned table, for an argument of a predicate (an active subject stays Pāṇini's kartṛ)
     // an argument of a predicate (what the table was learned on; roleAsked). Never a subject: voice decides it (rule 2), and Pāṇini makes an active one kartṛ; under a noun only when the noun names

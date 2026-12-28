@@ -308,3 +308,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs, tabl
 
 ## 2026-12-28: Word weights (the startle's evidence) are counted once per language and kept as a compiled copy (word-weights-1), answering the same numbers: 30 priors were counted again in every process. Same output on six texts, counted and read back.
 files changed since the last record: (none)
+
+## 2026-12-28: karakaRows: the place-left rule names no language in code: the noun-places table names the verb class table that goes with it. Same labels on the test's sentences.
+files changed since the last record: reader/adapters/text/karaka-total.mjs, tables/noun-places-eng.json.gz
