@@ -32,3 +32,7 @@ What it needs: more known points, and more text.
 
 ## Pins
 The commits named above were renamed when the repositories' histories were rewritten on 2026-12-28 (Zenodotus 1707f698 is now b58fabd7). content-pins.json holds the sha256 of every text read, which no renaming changes.
+
+## Scripts not kept here
+pick.mjs, read.mjs, read2.mjs and books.mjs chose the texts and ran the readings. They load Janus's and Zenodotus's code, and a part calls no other part, so they were taken out after `only-pharos.test.mjs` caught them.
+They stand unchanged in this repository's commit 8cb32138bbb6a4b76783d25cf991bf91d5e862d0, in this folder; the texts they read are in content-pins.json and what they wrote is in snapshots.json.
