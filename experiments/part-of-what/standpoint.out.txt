@@ -1,0 +1,12 @@
+tr   clause  heard in/out 465/910  witnessed in/out 1071/13191  phi +0.250  heard share inside 30.3% outside 6.5%
+tr   words   heard in/out 79/1296  witnessed in/out 1189/13073  phi -0.027  heard share inside 6.2% outside 9.0%
+ug   clause  heard in/out 1/17  witnessed in/out 0/0  phi +0.000  heard share inside 100.0% outside 100.0%
+ug   words   heard in/out 1/17  witnessed in/out 0/0  phi +0.000  heard share inside 100.0% outside 100.0%
+lv   clause  heard in/out 175/201  witnessed in/out 10587/21281  phi +0.030  heard share inside 1.6% outside 0.9%
+lv   words   heard in/out 128/248  witnessed in/out 4636/27232  phi +0.059  heard share inside 2.7% outside 0.9%
+kk   clause  heard in/out 0/0  witnessed in/out 2/33  phi +0.000  heard share inside 0.0% outside 0.0%
+kk   words   heard in/out 0/0  witnessed in/out 2/33  phi +0.000  heard share inside 0.0% outside 0.0%
+kpv  clause  heard in/out 5/20  witnessed in/out 0/0  phi +0.000  heard share inside 100.0% outside 100.0%
+kpv  words   heard in/out 2/23  witnessed in/out 0/0  phi +0.000  heard share inside 100.0% outside 100.0%
+ja -garu: 6 [('不審+がる', 1), ('嫌+がっ', 1), ('可愛+がら', 1), ('嫌+がる', 1), ('悔し+がっ', 1), ('嫌+がり', 1)]
+

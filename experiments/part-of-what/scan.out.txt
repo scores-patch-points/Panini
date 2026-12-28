@@ -1,0 +1,9 @@
+TEST 1 languages 6 mean D +0.031 shuffle 5th -0.066 95th +0.064 below 0: 1
+   cs D -0.28 I-verbs 100/744 others 327/792 | top: zavzpomínat zdůrazňovat zkoumat zpívat řešit žádat
+   en D +0.11 I-verbs 99/208 others 33/89 | top: request return suggest suspect switch thank
+   fa D +0.13 I-verbs 38/102 others 8/33 | top: انداخت کشت بود گشت پذیرفت چلاند
+   grc D +0.06 I-verbs 176/570 others 64/255 | top: ἐκφεύγω ἐξελαύνω ἐξερέω ἐπιμιμνήσκομαι ἱκάνω ὁμοιόω
+   is D +0.12 I-verbs 56/120 others 49/140 | top: telja kveða missa skipa vænta ákveða
+   ru D +0.06 I-verbs 20/83 others 7/38 | top: напомнить отметить относиться повторять полагать стараться
+TEST 2 languages 36 |phi|<0.3: 31 >=0.5: 0
+   fa +0.49 ro +0.41 ug +0.37 grc +0.34 la +0.33 is +0.28 hi +0.24 got +0.24 ca +0.24 it +0.24 sk +0.23 pt +0.22 cs +0.20 es +0.19 fr +0.16 lv +0.15 hy +0.15 lt +0.14 ur +0.14 de +0.13 fi +0.11 hr +0.11 et +0.10 sl +0.10 ar +0.10 tr +0.09 ga +0.09 sr +0.07 eu +0.07 sa +0.05 ru +0.04 hu +0.04 cop +0.00 ha +0.00 lzh +0.00 arb -0.06
