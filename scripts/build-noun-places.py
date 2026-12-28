@@ -23,7 +23,7 @@ def under(o, seen):
             if under(u, seen): return True
     return False
 words = sorted(w for w, o in first.items() if "_" not in w and under(o, set()))
-table = {"schema": "NounPlaces@1", "giver": "WordNet 3.0 (Princeton University): noun hypernyms of the first sense", "licence": "WordNet 3.0 licence", "roots": ROOTS, "words": words}
+table = {"schema": "NounPlaces@1", "giver": "WordNet 3.0 (Princeton University): noun hypernyms of the first sense", "licence": "WordNet 3.0 licence", "roots": ROOTS, "verbClasses": "verbnet-classes-en.json", "words": words}
 with open(sys.argv[2], "wb") as f:
     with gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as g:
         g.write(json.dumps(table, separators=(",", ":")).encode())
