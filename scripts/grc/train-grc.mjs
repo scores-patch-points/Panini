@@ -1,25 +1,24 @@
 #!/usr/bin/env node
 // train-grc.mjs — the trainer of the Ancient Greek parser (ud-parser-grc-ancient-greek-combined): the reader's own train(), over several
 // treebanks in a stated order, pruned, scored on held-out sets, written as one gzipped codec. Every path is an argument.
-//   node train-grc.mjs --lib=<reader folder> --out=<file.json.gz> --name=pedalion-all --seed=grc-cube#pedalion-all
+//   node train-grc.mjs --out=<file.json.gz> --name=pedalion-all --seed=grc-cube#pedalion-all
 //        --train=<label>::<conllu> [--train=...]     training files, in this order (the order changes the weights)
 //        --score=<label>::<conllu>[::<first N>]      held-out files the scores in meta are measured on
 //        [--iterations=10] [--builder=<text>] [--built-at=<ISO date>]
-// The released codec (built 2026-12-01T01:38:34.779Z) is reproduced by --lib = as-trained/ beside this file (the reader files it was trained
-// with; today's train() has moved on) and the arguments make-codec.mjs passes:
+// The released codec (built 2026-12-01T01:38:34.779Z) is reproduced by the library in as-trained/ beside this file (the reader files it was trained
+// with, imported below; today's train() has moved on) and the arguments make-codec.mjs passes:
 // The result holds non-commercial treebank material: it is not to be published.
 // Training takes about 16 minutes and needs node --max-old-space-size=8192.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { pathToFileURL } from "node:url";
+import { parseConllu } from "./as-trained/kernel/eot-rich.js";
+import { train, loadModel, analyse } from "./as-trained/adapters/text/ud-parser.js";
 
 const all = (k) => process.argv.filter((a) => a.startsWith(`--${k}=`)).map((a) => a.slice(k.length + 3));
 const arg = (k, d) => all(k)[0] ?? d;
 const need = (k) => { const v = arg(k, null); if (!v) { console.error(`--${k}= is required`); process.exit(2); } return v; };
-const lib = path.resolve(need("lib")), out = path.resolve(need("out")), name = need("name"), seed = need("seed");
-const { parseConllu } = await import(pathToFileURL(path.join(lib, "kernel", "eot-rich.js")));
-const { train, loadModel, analyse } = await import(pathToFileURL(path.join(lib, "adapters", "text", "ud-parser.js")));
+const out = path.resolve(need("out")), name = need("name"), seed = need("seed");
 const read = (f) => parseConllu(fs.readFileSync(f, "utf8")).filter((s) => s.tokens.length && s.tokens.every((t) => t.head !== null));
 const spec = (v) => { const [label, file, first] = v.split("::"); if (!file) { console.error(`expected <label>::<file>, got ${v}`); process.exit(2); } const sents = read(file); return { label, sents: first ? sents.slice(0, Number(first)) : sents }; };
 

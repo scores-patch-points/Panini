@@ -27,14 +27,13 @@
  },
  "command": [
   "scripts/pin-drivers/train-ud-parser-ewt.mjs",
-  "reader",
   "data/ud/UD_English-EWT/en_ewt-ud-train.conllu",
   "data/ud/UD_English-EWT/en_ewt-ud-test.conllu",
   "data/priors/unimorph-eng-pos.json.gz"
  ],
  "driver": {
   "file": "scripts/pin-drivers/train-ud-parser-ewt.mjs",
-  "sha256": "d404fdec2d343206309fca4beaa75d34b59add15f3387f566d913030580462e2"
+  "sha256": "960389f0f0d7785869004d50d5101d9b671dcc7748be7de9847e4717268edc5b"
  },
  "tagger": null,
  "node": "24.10.0",
