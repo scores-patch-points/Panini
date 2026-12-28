@@ -1288,8 +1288,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "74b775a1f87a0c4e2a9cb77d98c727cc91778716b9001569dd35d141ac568b9c",
-  "bytes": 8357
+  "sha256": "7ebb94bef9c6b66c0f5f44e41fd4d365bbcfbb9319b0b74a886c8ec16f0ae395",
+  "bytes": 8441
  },
  {
   "table": "ud-attributors",
@@ -1317,6 +1317,15 @@
   "licenceFrom": "not stated in the table",
   "sha256": "740708eb7154d995be10c762c6e29863cbfa98823aac088e34dca429cf829734",
   "bytes": 6740
+ },
+ {
+  "table": "ud-lemmaform-por",
+  "file": "ud-lemmaform-por.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "da9cd826a0af67830488920a6892e0e10ec3b035ee908ef4516a2c1828798ea4",
+  "bytes": 289
  },
  {
   "table": "ud-pieces-cmn",

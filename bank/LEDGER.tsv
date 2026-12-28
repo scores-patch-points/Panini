@@ -974,3 +974,10 @@ install wiktionary/pieces/pieces-eng.json	made or fetched on the machine	not sta
 install wiktionary/wiktionary-slim-2026-12-24.pack	made or fetched on the machine	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 Panini reader/the-fold/langid-stems.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 janus native/data/reasoning-taxonomy.json	janus	not stated	not stated	not stated	not stated	not stated	a Claude session	no	not tried
+priors/frame-por.json	priors-v1	build-frame-prior.mjs	Zenodotus native/scripts/build-frame-prior.mjs	Universal Dependencies UD_Portuguese-GSD	CC BY-SA 4.0	not stated	none named	no	not tried
+priors/params-por.json	priors-v1	build-params.mjs	not found in the checkouts	induced by scripts/build-params.mjs from the first 6000 chars of 24-global-literature/pt/pt-11299-Braga.txt — 3 person-tagged verb forms, 12 article/nominal-mar	MIT (this project's derived data and declared overlay) over the text of the Universal Declaration of Human Rights (Unite	not stated	none named	no	not tried
+priors/pos-por.json	priors-v1	build-pos-prior.mjs	Zenodotus native/scripts/build-pos-prior.mjs	Universal Dependencies UD_Portuguese-GSD	CC BY-SA 4.0	not stated	none in the learning	yes	not tried
+priors/punctuation-por.json	priors-v1	not stated	not stated	Zenodotus 24-global-literature/pt (79 files, 2101710 tokens)	CC BY-SA 4.0 (counts over public-domain and CC BY-SA text)	not stated	none named	no	not tried
+tables/ud-featctx-por.json.gz	Panini	build-featctx.mjs	Panini scripts/build-featctx.mjs	UD_Portuguese-Bosque	not stated	not stated	none named	no	not tried
+tables/ud-lemmaform-por.json	Panini	not stated	not stated	UD_Portuguese-Bosque	not stated	not stated	none named	no	not tried
+tables/ud-whslots-por.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
