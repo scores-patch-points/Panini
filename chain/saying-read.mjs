@@ -181,9 +181,15 @@ export async function readRivals({ P, dir, saying }) {
     if (!take.some((x) => x.language === p.body.from)) take.push(p.body.to.find((x) => x.language === p.body.from) ?? { language: p.body.from, weight: 0 });
     const read = [];
     for (const x of take) { let r; try { r = await rowsOfFor(x.language); } catch (e) { r = { gap: String(e?.message ?? e).slice(0, 120) }; } read.push({ ...x, rows: r.gap || !r.rowsOf ? null : r.rowsOf(p.body.text) ?? [], gap: r.gap ? String(r.gap).slice(0, 200) : null }); }
+    // AND AS EOT, the sentences that hold the passage, each read whole under each rival: rows alone are nothing to reason over. A language with no reader is a gap on the entry
+    let end = 0; const s = all.find((e) => e.id === saying), hold = all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).sort((a, b) => a.body.n - b.body.n)
+      .filter((e) => { const at = s.body.text.indexOf(e.body.text, end); if (at < 0) return false; end = at + e.body.text.length; return at < p.body.at[1] && end > p.body.at[0]; });
+    for (const x of read) { x.sentences = [];
+      for (const e of hold) { let d; try { d = await readDocument(e.body.text, { language: x.language, forWhom: s.body.who ?? null }); } catch (err) { d = { gaps: [{ gap: String(err?.message ?? err).slice(0, 120) }] }; }
+        x.sentences.push({ n: e.body.n, read: e.id, ...(d.eot?.length ? { records: P.putBlob(h, Buffer.from(JSON.stringify(d.eot))) } : { gaps: (d.gaps ?? []).map((g) => g.gap) }) }); } }
     const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(p.body.text, { stems: read.map((x) => x.language) });
     for (const x of read) { const i = w.languages.indexOf(x.language), ownWords = w.words.filter((word) => i >= 0 && word.lp.filter((v) => v >= word.lp[i]).length === 1).map((word) => word.form);
-      P.weave(h, { cell: KINDS.reading, kind: "reading", addr: `reading:${of}:${x.language}`, of: [p.id], body: { of, codec: x.language, weight: x.weight, own: ownWords.length, ownWords, guess: x === read[0], text: p.body.text, arcs: x.rows ?? [], ...(x.gap ? { gap: x.gap } : {}), saying } }); n++; }
+      P.weave(h, { cell: KINDS.reading, kind: "reading", addr: `reading:${of}:${x.language}`, of: [p.id], body: { of, codec: x.language, weight: x.weight, own: ownWords.length, ownWords, guess: x === read[0], text: p.body.text, arcs: x.rows ?? [], sentences: x.sentences, ...(x.gap ? { gap: x.gap } : {}), saying } }); n++; }
   }
   return n;
 }
@@ -217,7 +223,7 @@ export const STAGES = Object.freeze([
   { stage: "read", needs: [] },
   { stage: "words", answers: ASKS },
   { stage: "heard", needs: [], optional: "a change of language is not noticed:" },
-  { stage: "rivals", needs: ["khora.startle"], optional: "a change of language is not noticed:" },
+  { stage: "rivals", needs: ["khora.startle", "reader.read"], optional: "a change of language is not noticed:" },
   { stage: "owed", needs: ["khora.perceive"], optional: "what a doing usually has, and what is missing here, is not written:" },
   { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
 ]);
