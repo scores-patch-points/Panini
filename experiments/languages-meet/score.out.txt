@@ -1,0 +1,24 @@
+languages 17 ['afr', 'bam', 'dan', 'deu', 'epo', 'gsw', 'gug', 'guj', 'hun', 'jav', 'mkd', 'pbu', 'quc', 'rus', 'swe', 'tha', 'tsn']
+R mean 0.5780 null mean 0.5135 null95 0.5189 languages above own null95 16/17
+P mean 0.5828 null mean 0.5144 null95 0.5202 languages above own null95 17/17
+W mean 0.6305 null mean 0.5236 null95 0.5292 languages above own null95 16/17
+  afr R 0.613 (null95 0.539)* P 0.622 W 0.707  ud-parser-afr-afrikaans-afribooms.json.gz
+  bam R 0.557 (null95 0.529)* P 0.555 W 0.571  ud-parser-bam-bambara-crb.json.gz
+  dan R 0.621 (null95 0.531)* P 0.639 W 0.695  ud-parser-dan-danish-ddt.json.gz
+  deu R 0.615 (null95 0.539)* P 0.626 W 0.706  ud-parser-deu-gsd.json.gz
+  epo R 0.627 (null95 0.549)* P 0.645 W 0.696  ud-parser-epo-esperanto-prago.json.gz
+  gsw R 0.606 (null95 0.547)* P 0.611 W 0.677  ud-parser-gsw-alemannic-divital.json.gz
+  gug R 0.526 (null95 0.516)* P 0.527 W 0.515  ud-parser-gug-guarani-oldtudet.json.gz
+  guj R 0.545 (null95 0.515)* P 0.533 W 0.600  ud-parser-guj-gujarati-gujtb.json.gz
+  hun R 0.577 (null95 0.514)* P 0.581 W 0.647  ud-parser-hun-hungarian-szeged.json.gz
+  jav R 0.583 (null95 0.531)* P 0.582 W 0.615  ud-parser-jav-javanese-csui.json.gz
+  mkd R 0.516 (null95 0.523)  P 0.527 W 0.624  ud-parser-mkd-macedonian-mtb.json.gz
+  pbu R 0.544 (null95 0.524)* P 0.551 W 0.578  ud-parser-pbu-pashto-sikaram.json.gz
+  quc R 0.530 (null95 0.508)* P 0.532 W 0.553  ud-parser-quc-kiche-iu.json.gz
+  rus R 0.639 (null95 0.536)* P 0.636 W 0.680  ud-parser-rus-russian-gsd.json.gz
+  swe R 0.615 (null95 0.542)* P 0.632 W 0.698  ud-parser-swe-swedish-talbanken.json.gz
+  tha R 0.567 (null95 0.532)* P 0.565 W 0.617  ud-parser-tha-thai-tud.json.gz
+  tsn R 0.545 (null95 0.526)* P 0.542 W 0.542  ud-parser-tsn-tswana-popapolelo.json.gz
+1 MEETS PASS
+2 POSITIONS ADD +0.0048, up in 11/17 FAIL
+3 ROLES OVER PARTS OF SPEECH -0.0526, up in 2/17 FAIL

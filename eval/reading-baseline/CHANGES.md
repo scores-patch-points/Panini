@@ -311,3 +311,6 @@ files changed since the last record: (none)
 
 ## 2026-12-28: karakaRows: the place-left rule names no language in code: the noun-places table names the verb class table that goes with it. Same labels on the test's sentences.
 files changed since the last record: reader/adapters/text/karaka-total.mjs, tables/noun-places-eng.json.gz
+
+## 2026-12-28: giverCode: Tagalog, Croatian, Guarani, Yue and Wu are asked under the code Wiktionary files them by (tl, sh, gug, zh, zh). Under the standard's code the dictionary held none of 120 words of each one's own Declaration, so all but Guarani were refused; under these it holds 57, 64, 20, 45 and 38. Every other language's code is unchanged. The whole Declaration then reads in all five
+files changed since the last record: reader/reading.js

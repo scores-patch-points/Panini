@@ -25,3 +25,4 @@ test("the dictionary classes only what the treebank never saw", async () => {
   const posPrior = { forms: { softly: { ADV: 9 }, buck: { VERB: 2 } } }, { posPrior: p, report } = await dictionaryWords("Buck whined softly.", makeHyperlexicon({ ask: async (b) => (await fetch(`${URL_}/v1/batch`, { method: "POST", body: JSON.stringify(b) })).json() }), { posPrior, language: "en" });
   assert.deepEqual(p.forms.whined, { VERB: 1 }); assert.deepEqual(p.forms.buck, { VERB: 2 }); assert.equal(posPrior.forms.whined, undefined); assert.equal(report.known, 1);
 });
+test("a language the dictionary files under another code is asked under that one", () => assert.deepEqual(["tgl", "hrv", "gug", "yue", "wuu"].map(giverCode), ["tl", "sh", "gug", "zh", "zh"]));
