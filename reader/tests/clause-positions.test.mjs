@@ -1,25 +1,37 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clausePositions } from "../adapters/text/clause-positions.js";
-const rec = (rows) => ({ language: "eng", surface: { lines: rows.map((r, i) => { const [form, lemma, upos, feats, head, rel] = r.split(" "); return [i + 1, form, lemma, upos, "_", feats, head, rel, "_", "_"].join("\t"); }), keyOfId: Object.fromEntries(rows.map((_, i) => [i + 1, `n${i + 1}`])) } });
-const read = (rows, pred, roles = {}) => clausePositions({ meaning: { arcs: [{ from: null, to: `n${pred}` }, ...Object.entries(roles).map(([p, id]) => ({ from: `n${pred}`, to: `n${id}`, panini: p }))] } }, rec(rows));
+import { clausePositions, readingPositions } from "../adapters/text/clause-positions.js";
+const rec = (rows, sentId = null) => ({ language: "eng", sentId, surface: { lines: rows.map((r, i) => { const [form, lemma, upos, feats, head, rel] = r.split(" "); return [i + 1, form, lemma, upos, "_", feats, head, rel, "_", "_"].join("\t"); }), keyOfId: Object.fromEntries(rows.map((_, i) => [i + 1, `n${i + 1}`])) } });
+const cl = (pred, roles = {}) => ({ meaning: { arcs: [{ from: null, to: `n${pred}` }, ...Object.entries(roles).map(([p, id]) => ({ from: `n${pred}`, to: `n${id}`, panini: p }))] } });
+const read = (rows, pred, roles) => clausePositions(cl(pred, roles), rec(rows));
+const IND = "Mood=Ind|VerbForm=Fin|Tense=Pres";
 
-test("positions where a mark says, unsaid where none does, pointing at the record and copying nothing", () => {
-  const rows = [`all all DET PronType=Tot 2 det`, `men man NOUN Number=Plur|Gender=Masc 3 nsubj`, `betray betray VERB Mood=Ind|VerbForm=Fin|Tense=Pres 0 root`];
-  const p = read(rows, 3, { "kartṛ": 2 });
-  assert.equal(p.modality.value, "actual"); assert.equal(p.view.value, "outside");
-  assert.equal(p.partWhole[0].value, "holistic"); assert.deepEqual(p.partWhole[0].from, [{ id: 1, mark: "PronType=Tot" }]);
-  assert.deepEqual(p.at, { source: null, sentId: null, row: 3 }); assert.equal(p.annotations, undefined);
-  assert.equal(read([`men man NOUN Number=Plur 2 nsubj`, `betray betray VERB Mood=Ind|VerbForm=Fin 0 root`], 2, { "kartṛ": 1 }).partWhole[0].value, null, "a plural is not part or whole");
+test("marked, inferred and unsaid are told apart, and nothing is filled in by default", () => {
+  const p = read([`all all DET PronType=Tot 2 det`, `men man NOUN Number=Plur 3 nsubj`, `betray betray VERB ${IND} 0 root`], 3, { "kartṛ": 2 });
+  assert.deepEqual([p.modality.value, p.modality.basis], ["actual", "marked"]);
+  assert.deepEqual([p.view.value, p.view.basis], [null, "unsaid"], "nothing says outside");
+  assert.equal(p.partWhole[0].value, "holistic"); assert.deepEqual(p.at, { source: null, sentId: null, row: 3 });
+  const m = read([`Omar Omar PROPN Number=Sing 3 nsubj`, `may may AUX VerbForm=Fin 3 aux`, `eat eat VERB VerbForm=Inf 0 root`], 3);
+  assert.deepEqual([m.modality.value, m.modality.basis], ["possible", "inferred"]);
+  assert.equal(read([`men man NOUN Number=Plur 2 nsubj`, `ought ought AUX VerbForm=Fin 0 root`], 2).modality.value, "possible", "a modal the parser made the head");
 });
-test("both is a mark of its own, not the absence of one", () => {
-  assert.equal(read([`bíonn bí VERB Aspect=Hab|Mood=Ind 0 root`], 1).modality.value, "both");
-  assert.equal(read([`washes wash VERB Mood=Ind|Voice=Mid 0 root`], 1).view.value, "both");
-  assert.equal(read([`eating eat VERB VerbForm=Ger 0 root`], 1).modality.value, null);
+test("a guess across words is offered beside the marked position, never over it", () => {
+  const p = read([`men man NOUN Number=Plur 2 nsubj`, `betray betray VERB ${IND} 0 root`], 2, { "kartṛ": 1 });
+  assert.equal(p.modality.value, "actual"); assert.equal(p.partWhole[0].basis, "unsaid");
+  assert.deepEqual(p.suggests.map((s) => s.value), ["holonic", "both"]);
+  assert.equal(read([`the the DET PronType=Art 2 det`, `men man NOUN Number=Plur 3 nsubj`, `betray betray VERB ${IND} 0 root`], 3, { "kartṛ": 2 }).suggests.length, 0);
 });
-test("a quotation with a named speaker is both; with none, or only reported, it is inside", () => {
-  const q = read([`Ada Ada PROPN Number=Sing 2 nsubj`, `said say VERB Mood=Ind|VerbForm=Fin 0 root`, `" " PUNCT _ 5 punct`, `Omar Omar PROPN Number=Sing 5 nsubj`, `ate eat VERB Mood=Ind|VerbForm=Fin 2 ccomp`, `" " PUNCT _ 5 punct`], 5);
-  assert.equal(q.view.value, "both"); assert.deepEqual(q.view.from, [{ id: 5, mark: "quoted" }, { id: 1, mark: "said by" }]);
-  assert.equal(read([`" " PUNCT _ 3 punct`, `Omar Omar PROPN Number=Sing 3 nsubj`, `ate eat VERB Mood=Ind|VerbForm=Fin 0 root`, `" " PUNCT _ 3 punct`], 3).view.value, "inside");
-  assert.equal(read([`Ada Ada PROPN Number=Sing 2 nsubj`, `said say VERB Mood=Ind|VerbForm=Fin 0 root`, `Omar Omar PROPN Number=Sing 4 nsubj`, `ate eat VERB Mood=Ind|VerbForm=Fin 2 ccomp`], 4).view.value, "inside");
+test("a question is known without its mark; a stressing himself is not both", () => {
+  const q = read([`Did do AUX Mood=Ind|VerbForm=Fin 3 aux`, `Omar Omar PROPN Number=Sing 3 nsubj`, `eat eat VERB VerbForm=Inf 0 root`], 3);
+  assert.equal(q.modality.value, null);
+  assert.equal(read([`he he PRON Number=Sing 2 nsubj`, `did do VERB ${IND} 0 root`, `himself himself PRON Reflex=Yes 2 obl:unmarked`], 2).view.value, null);
+  assert.equal(read([`he he PRON Number=Sing 2 nsubj`, `hurt hurt VERB ${IND} 0 root`, `himself himself PRON Reflex=Yes 2 obj`], 2).view.value, "both");
+});
+test("a quotation over two sentences takes its speaker from the first; each unit holds its parts", () => {
+  const one = rec([`Ada Ada PROPN Number=Sing 2 nsubj`, `said say VERB ${IND} 0 root`, `“ “ PUNCT _ 5 punct`, `I I PRON Number=Sing 5 nsubj`, `ate eat VERB ${IND} 2 ccomp`], "a");
+  const two = rec([`I I PRON Number=Sing 2 nsubj`, `slept sleep VERB ${IND} 0 root`, `” ” PUNCT _ 2 punct`], "b");
+  const r = readingPositions([{ record: one, clauses: [cl(5)] }, { record: two, clauses: [cl(2)] }]);
+  assert.deepEqual(r.clauses.map((c) => c.view.value), ["both", "both"]);
+  assert.deepEqual(r.quotations[0].saidBy, { source: null, sentId: "a", row: 1 });
+  assert.equal(r.sentences.length, 2); assert.equal(r.reading.holds.view.both, 2);
 });
