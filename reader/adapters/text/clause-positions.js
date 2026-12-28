@@ -1,10 +1,13 @@
-// clause-positions.js — WHERE A UNIT SITS on the cube's three cuts, and how that is known.
+// clause-positions.js — WHERE A UNIT SITS on the cube's cuts, and how that is known.
 //   partWhole (one per referent)  partial | holonic | holistic
 //   modality                      actual | possible | both
-//   view                          inside | outside | both
+//   place                         part | holon | whole | alone: is this clause part of another, does it hold others, both, neither
+// and two things that are not cuts of their own yet:
+//   within     EVERY CONTAINER IT IS PART OF, NAMED: a clause (that it hangs in), words (someone's, `by` whom when that is known), a doing (the doer is also the done-to).
+//              This replaces inside/outside (2026-12-28): "inside" is being part of something, so it says nothing until it says of what; "outside" is being part of nothing in view.
+//   standpoint witnessed | heard, where a language marks it (Evident=Fh, Nfh)
 // Every position carries `basis`: "marked" (a mark says it), "inferred" (read off the grammar with no mark that says it), "unsaid" (value null). Unsaid is not "both",
-// and nothing is filled in by default. "outside" is MARKED where a language marks what the speaker saw for themselves (Evident=Fh), and INFERRED for a plain statement
-// standing on its own, given to no one (the meaning shows it; no mark does). Evident=Nfh (heard or worked out) is "inside".
+// and nothing is filled in by default.
 // `asked`: a question mark says a question is one (marked); PronType=Int or a helper before its subject suggests it (inferred). None of them is the test: a question can
 // stand with no sign at all ("really tho"), so null means "not said", never "not asked". An asked clause has modality unsaid.
 // `suggests` holds readings that sit ACROSS words ("men betray": a general habit). They are guesses with a named rule, of unmeasured accuracy, and never replace a position.
@@ -32,6 +35,10 @@ function sentenceOf(record) {
   const rows = rowsOfRecord(record), byId = new Map(rows.map((r) => [r.id, r]));
   return { rows, byId, byKey: new Map(rows.map((r) => [r.key, r])), kids: (r) => rows.filter((k) => k.head === r.id), quotedIds: quoted(rows), report: PACKS[PACK_OF[record.language] ?? record.language]?.report };
 }
+const HELD = new Set(["ccomp", "xcomp", "advcl", "acl", "csubj"]), CLAUSAL = new Set([...HELD, "root", "conj", "parataxis"]);
+const headsClause = (S, r) => CLAUSAL.has(dep(r)) && (["VERB", "AUX"].includes(r.upos) || S.kids(r).some((k) => ["aux", "cop"].includes(dep(k))));
+/** the clause a held row hangs in: the nearest row above it that heads one */
+function holderOf(S, r) { const seen = new Set([r.id]); let h = S.byId.get(r.head); while (h && !seen.has(h.id) && !headsClause(S, h)) { seen.add(h.id); h = S.byId.get(h.head); } return h ?? null; }
 /** who the words in quotation marks are given to, from this sentence: the subject of the nearest verb outside them that they hang in, or of a reporting verb hung beside */
 function speakersOf(S, f) {
   const seen = new Set(); let h = f, outer = null;
@@ -77,13 +84,23 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
   const self = [...hits(said, "Voice", ["Mid", "Rcp"]), ...hits([...helpers, ...S.kids(f).filter(fillsAPlace)], "Reflex", ["Yes"])];
   const inQuotes = S.quotedIds.has(f.id), speakers = inQuotes ? speakersOf(S, f) : [];
   const reported = S.rows.filter((k) => dep(k) === "parataxis" && S.report?.has(String(k.lemma).toLowerCase()) && chain.some((h) => h.id === k.head));
-  const held = chain.some((h) => dep(h) === "ccomp");
-  const seen = hits(said, "Evident", ["Fh"]), hearsay = hits(said, "Evident", ["Nfh"]);
-  const view = self.length || speakers.length ? pos("both", "marked", [...self, ...(speakers.length ? [[f, "quoted"], ...speakers.map((r) => [r, "said by"])] : [])])
-    : inQuotes || held || reported.length || hearsay.length ? pos("inside", "marked", inQuotes || held || reported.length ? [[f, inQuotes ? "quoted" : held ? "ccomp" : "reported"]] : hearsay)
-    : seen.length ? pos("outside", "marked", seen)
-    // a plain statement on its own: stated, not asked, hung under nothing that could hold it
-    : modality.value === "actual" && !bound ? pos("outside", "inferred", [[f, "a plain statement given to no one"]]) : pos(null);
+  const within = [];
+  if (HELD.has(dep(top)) && S.byId.has(top.head)) {
+    const h = holderOf(S, top) ?? S.byId.get(top.head);
+    const by = S.kids(top).filter((k) => dep(k) === "mark" || val(k, "PronType").includes("Rel"));
+    within.push({ what: "clause", row: h.id, basis: by.length ? "marked" : "inferred", from: by.length ? by.map((r) => ({ id: r.id, mark: "subordinator" })) : [{ id: top.id, mark: dep(top) }] });
+  }
+  const teller = (v) => S.kids(v).filter((k) => dep(k) === "nsubj").map((r) => ({ ...recordAt(record), row: r.id }));
+  if (inQuotes) within.push({ what: "words", by: speakers.length ? speakers.map((r) => ({ ...recordAt(record), row: r.id })) : null, basis: "marked", from: [{ id: f.id, mark: "quoted" }] });
+  else {
+    // told without quotation marks: under a verb of telling, or with one hung beside it
+    const under = chain.find((h) => dep(h) === "ccomp" && S.report?.has(String(S.byId.get(h.head)?.lemma).toLowerCase())), verb = under ? S.byId.get(under.head) : reported[0];
+    if (verb) within.push({ what: "words", by: teller(verb).length ? teller(verb) : null, basis: "inferred", from: [{ id: verb.id, mark: "a verb of telling" }] });
+  }
+  if (self.length) within.push({ what: "doing", row: f.id, basis: "marked", from: self.map(([r, mark]) => ({ id: r.id, mark })) });
+  const parts = S.rows.filter((r) => HELD.has(dep(r)) && holderOf(S, r)?.id === f.id).map((r) => r.id), inClause = within.some((w) => w.what === "clause");
+  const place = { value: inClause ? (parts.length ? "holon" : "part") : parts.length ? "whole" : "alone", basis: "inferred", holds: parts };
+  const standpoint = hits(said, "Evident", ["Nfh"]).length ? pos("heard", "marked", hits(said, "Evident", ["Nfh"])) : pos(hits(said, "Evident", ["Fh"]).length ? "witnessed" : null, "marked", hits(said, "Evident", ["Fh"]));
 
   const suggests = [];
   const partWhole = clause.meaning.arcs.filter((a) => a.from === pred && S.byKey.has(a.to)).map((a) => {
@@ -101,13 +118,13 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
     return { key: a.to, karaka: a.panini ?? null, ...(found.length === 1 ? pos(found[0][0], "marked", found[0][1]) : pos(null, null, found.flatMap(([, h]) => h))) };
   });
 
-  return { predicate: pred, at: { ...recordAt(record), row: f.id }, asked, modality, view, partWhole, suggests };
+  return { predicate: pred, at: { ...recordAt(record), row: f.id }, asked, modality, place, within, standpoint, partWhole, suggests };
 }
 
 /** what a set of clauses took, per cut: how many at each value, unsaid counted */
 function holds(clauses) {
-  const n = { modality: {}, view: {}, partWhole: {} }, add = (cut, p) => (n[cut][p.value ?? "unsaid"] = (n[cut][p.value ?? "unsaid"] ?? 0) + 1);
-  for (const c of clauses) { add("modality", c.modality); add("view", c.view); for (const x of c.partWhole) add("partWhole", x); }
+  const n = { modality: {}, place: {}, within: {}, standpoint: {}, partWhole: {} }, add = (cut, p) => (n[cut][p.value ?? "unsaid"] = (n[cut][p.value ?? "unsaid"] ?? 0) + 1);
+  for (const c of clauses) { add("modality", c.modality); add("place", c.place); add("standpoint", c.standpoint); for (const w of c.within) add("within", { value: w.what }); for (const x of c.partWhole) add("partWhole", x); }
   return n;
 }
 /** the clauses of a record by its own rows: each verb (or a word with a helper or copula) heading one, with the arcs that leave it. A caller with janus's cut hands that in instead */
@@ -135,8 +152,8 @@ export function readingPositions(read, { paragraphEnds = [] } = {}) {
   const close = () => {
     if (run && run.sentences.length > 1) {
       const one = new Map(run.speakers.map((s) => [`${s.sentId}.${s.row}`, s])), by = one.size === 1 ? [...one.values()][0] : null;
-      for (const c of run.clauses) if (by && c.view.value === "inside" && c.view.from.some((h) => h.mark === "quoted")) c.view = { value: "both", basis: "inferred", from: [...c.view.from, { at: by, mark: "said by, in another sentence" }] };
-      quotations.push({ at: run.sentences, view: { value: by ? "both" : "inside", basis: by ? "inferred" : "marked" }, saidBy: by, holds: holds(run.clauses) });
+      if (by) for (const c of run.clauses) for (const w of c.within) if (w.what === "words" && !w.by) { w.by = [by]; w.from.push({ at: by, mark: "said by, in another sentence" }); }
+      quotations.push({ at: run.sentences, saidBy: by, holds: holds(run.clauses) });
     }
     run = null;
   };
