@@ -970,6 +970,48 @@ export function analyseMixed(models, forms, shares) {
   st = finish(st); oneSubject(st);
   return understoodSubjects(models[Math.max(0, models.findIndex((m) => m.understood))].understood, forms.map((form, k) => { const { lemma, feats } = rowLemma(models[lead[k]], form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; }));
 }
+// THE ROLE DECIDES THE CLASS. A word's class is only a guess; where the guess leaves the sentence in a shape the trees do not have, that reading is refused and the
+// word is read again. Two shapes, each counted from trees. A question that opens with its helper ("Is Milo a cat ?") has a subject (the count copulaAlone reads,
+// at the same nine in ten). A verb with a helper, or the main verb of such a question, is never the third-person "-s" form ("Are they goats ?"; EWT train: 3 of
+// 6,585 helped verbs, 0 of 234 such questions): such a word is read again, and only as what is then said of a subject through that helper. Of the readings that stand, the one that gives up least of the tagger's own score. Nothing about how a word is
+// written is asked, and no word is named. TYPED GAPS: one word is reopened at a time; a sentence parsed by several grammars at once (analyseMixed) is not looked at.
+const asRole = (label) => String(label ?? "").split(":")[0];
+const hasSubject = (st, r) => { for (let k = 1; k < st.n; k++) if (st.head[k] === r && ["nsubj", "csubj", "expl"].includes(asRole(st.label[k]))) return true; return false; };
+const rootOf = (st) => { for (let k = 1; k < st.n; k++) if (st.head[k] === 0) return k; return 0; };
+const helps = (st, a, r) => st.head[a] === r && ["cop", "aux"].includes(asRole(st.label[a]));
+const thirdS = (model, form, tag) => { if (tag !== "VERB") return false; const f = `|${lemmaAndFeats(model.lexicon, form, "VERB").feats}|`; return ["Number=Sing", "Person=3", "Tense=Pres", "VerbForm=Fin"].every((x) => f.includes(`|${x}|`)); };
+function subjectByRole(model, forms, T, st, parse, may = null) {
+  let a = 1; while (a < st.n && T[a] === "PUNCT") a++;
+  const root = rootOf(st); if (!root || a >= st.n) return null;
+  const asks = T[a] === "AUX" && T[st.n - 1] === "PUNCT" && forms[st.n - 2] === "?";
+  const c = asks ? model.short?.copSubject?.[copKey(true, "?")] : null, counted = !!c && c[0] + c[1] >= 20 && c[1] * 10 >= (c[0] + c[1]) * 9;
+  // the verb no reading may keep as it is
+  const badIn = (s, Ts) => { for (let k = 1; k < s.n; k++) if (thirdS(model, forms[k - 1], Ts[k]) && ((asks && s.head[k] === 0) || Array.from({ length: s.n - 1 }, (_, i) => i + 1).some((i) => asRole(s.label[i]) === "aux" && s.head[i] === k))) return k; return 0; };
+  const bad = badIn(st, T), unsaid = counted && a < root && helps(st, a, root) && !hasSubject(st, root);
+  // the same count for a copula that is not the first word ("Will is a baker ."): the subject stands before it. Only a word read as a helper is reopened there: a
+  // helper with nobody to help is the fault; a command ("Please be brief !") has no subject and is left alone
+  const cop = Array.from({ length: st.n - 1 }, (_, i) => i + 1).find((i) => st.head[i] === root && asRole(st.label[i]) === "cop") ?? 0;
+  const C = cop > a && !asks ? model.short?.copSubject?.[copKey(false, T[st.n - 1] === "PUNCT" ? norm(forms[st.n - 2]) : "")] : null;
+  const unnamed = !!C && C[0] + C[1] >= 20 && C[1] * 10 >= (C[0] + C[1]) * 9 && !hasSubject(st, root);
+  if (!bad && !unsaid && !unnamed) return null;
+  const { scores } = tagWithMargins(model.tagger, forms, model.lex, model.clusters), classes = model.tagger.classes;
+  const reread = (open, keepVerb, ways, stands) => { let best = null;
+    for (const k of open) {
+      if (T[k] === "PUNCT") continue; const s = scores[k - 1], now = s[classes.indexOf(T[k])], known = may?.(k - 1) ?? null; // what the dictionary lets this word be, when it was asked: no other class is tried
+      for (const [j, cls] of classes.entries()) {
+        const loss = now - s[j]; if ((known && !known.has(cls)) || cls === T[k] || cls === "PUNCT" || (!keepVerb && cls === "VERB") || (best && loss >= best.loss)) continue;
+        const tried = T.map((t, i) => (i === k ? cls : t));
+        for (const forced of ways) { const again = parse(tried, forced ? k : 0), r = rootOf(again); if (r && !badIn(again, tried) && stands(again, k, r)) { best = { at: k - 1, tag: cls, st: again, loss }; break; } }
+      }
+    }
+    return best; };
+  const copOn = (s, k) => Array.from({ length: s.n - 1 }, (_, i) => i + 1).some((i) => s.head[i] === k && asRole(s.label[i]) === "cop");
+  // the "-s" word as what is said of a subject: read as it comes, and, failing that, by the forced second reading copulaAlone uses (the word the predicate, the copula on it)
+  // the subject first: a sentence with no subject is that fault before it is any other
+  return (unsaid ? reread(Array.from({ length: root - a }, (_, i) => a + 1 + i), true, [false], (s, k, r) => r !== k && s.head[k] === r && asRole(s.label[k]) === "nsubj" && helps(s, a, r)) : null)
+    ?? (unnamed ? reread(Array.from({ length: cop - a }, (_, i) => a + i).filter((k) => T[k] === "AUX"), true, [false], (s, k, r) => r !== k && s.head[k] === r && asRole(s.label[k]) === "nsubj" && copOn(s, r)) : null)
+    ?? (bad ? reread([bad], false, [false, true], (s, k, r) => r === k && hasSubject(s, k) && copOn(s, k)) : null);
+}
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
 export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
   let tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
@@ -977,9 +1019,11 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   if (!givenTags && mayBeSaidOtherwise(model, forms, tags)) tags = tagSaid(model, forms).tags;
   const C = model.clusters ? ["ROOT", ...forms.map((w) => model.clusters.get(norm(w)) ?? null)] : null;
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
-  const F = ["_", ...tags.map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)];
-  const Lm = ["ROOT", ...tags.map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))];
-  const st = parseWith(model.parser, model.M, W, T, F, model.beam, C, Lm, 0, model.predicate?.hangs ?? null, model.short?.copSubject ?? null);
+  const parse = (Ts, rootAt = 0) => parseWith(model.parser, model.M, W, Ts, ["_", ...Ts.slice(1).map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)], model.beam, C,
+    ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject ?? null, rootAt ? model.predicate?.hangs ?? true : false);
+  let st = parse(T);
+  const role = subjectByRole(model, forms, T, st, parse, givenTags?.may);
+  if (role) { tags = tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing

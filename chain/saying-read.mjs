@@ -31,7 +31,7 @@
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default; and what the front door itself is handed (see reader/reading.js).
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
+import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { kindClosure } from "../reader/organs/dictionary-kinds.mjs"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
 export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure" });
 const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses", "penelope.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
@@ -109,6 +109,18 @@ function grammar(code) {
   grammars.set(code, W); return W;
 }
 
+// what kinds the words janus asked about are said to be (organs/dictionary-kinds.mjs): read before the asks are answered, the parser being loaded once
+async function kindsAsked({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map();
+  for (const a of all) {
+    if (a.kind !== "janus.to_sense" || !a.body.kinds?.length || a.body.language !== "eng" || done.has(a.id) || (saying && a.body.saying !== saying)) continue;
+    rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader");
+    sensesOf("a", "eng"); // opens the dictionary
+    out.set(a.id, kindClosure(a.body.kinds, { resolve: (w) => pack.resolve(w, { lang: "en", learn: false }), rowsOf: rowsReader.rowsOf }));
+  }
+  return out;
+}
+
 // the dictionary's senses, off the pack this reader is handed (WIKTIONARY_PACK, a data file); nothing is learned into it and nothing beside it is read
 let pack = null; const sensed = new Map();
 function sensesOf(word, language) {
@@ -125,13 +137,13 @@ export function sensesFor(words, sensesOf) {
   return Object.fromEntries(got);
 }
 /** answerAsks({ P, dir, saying }) → how many asks were answered: every ask with no answer (of that saying, when one is named) */
-export function answerAsks({ P, dir, saying = null }) {
+export function answerAsks({ P, dir, saying = null, kindsRead = new Map() }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => Object.values(ASKS).includes(e.kind)).map((e) => e.body.ask)); let n = 0;
   for (const a of all) {
     if (!ASKS[a.kind] || done.has(a.id) || (saying && a.body.saying !== saying)) continue; let body;
     try {
       if (a.kind === "penelope.to_record") body = { record: toEot(a.body.doc, { language: a.body.language }) };
-      else if (a.kind === "janus.to_sense" || a.kind === "penelope.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))) }; }
+      else if (a.kind === "janus.to_sense" || a.kind === "penelope.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))), ...(kindsRead.has(a.id) ? { kinds: P.putBlob(h, Buffer.from(JSON.stringify(kindsRead.get(a.id)))) } : {}) }; }
       else if (a.kind === "penelope.to_say") { const W = grammar(a.body.language);
         if (W.gap) body = { text: null, gaps: [W] };
         else { const gaps = [...W.grammarGaps]; body = gaps.some((g) => g.gap === "treebank_has_no_lemmas") ? { text: null, gaps } : { text: realizeRecord(a.body.record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps }), gaps }; } }
@@ -165,7 +177,7 @@ export async function givenOfTalk({ P, dir, saying }) {
 export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
   if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
-  if (stage === "words") { answerAsks({ P, dir, saying }); return; }
+  if (stage === "words") { answerAsks({ P, dir, saying, kindsRead: await kindsAsked({ P, dir, saying }) }); return; }
   if (stage === "rows") { if (!saying) throw new Error("which saying's rows are wanted was not named"); await rowsSaying({ P, dir, saying }); return; }
   if (stage === "owed") { const { sayOwed } = await import("../reader/organs/owed-step.mjs"); sayOwed({ P, dir }); return; } // what each doing of every reading on this log usually has: panini.owed and panini.missed, for janus to say what is empty
   if (stage === "given") { if (!saying) throw new Error("which saying's talk is to be weighed was not named"); await givenOfTalk({ P, dir, saying }); return; }
