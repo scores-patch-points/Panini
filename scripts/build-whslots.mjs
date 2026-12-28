@@ -40,6 +40,12 @@ for (const t of named.length ? named : listed) {
     const gl = (dict.fromChunk(lemma) ?? []).filter((e) => e.c === iso1 && /^(adv|conj|pron|particle|det)$/.test(e.p)).flatMap((e) => (e.s ?? []).filter((s) => s.of === undefined).map((s) => s.g?.[0]).filter(Boolean));
     const h = classify(gl); if (h) words[k] = { slot: h.slot, sort: h.sort, gloss: h.gloss.slice(0, 80) };
   }
+  // A QUESTION SAID AS A CASE WORD AND AN ASKING WORD ("por qué"): the trees give the pairs (an asking word with its own case word), and the dictionary's headword of the two together says what it asks. No
+  // headword, or none that names one slot: no entry, and the case word speaks as it did.
+  const pairs = new Set();
+  for (const block of files.flatMap((x) => readFileSync(x, "utf8").split("\n\n"))) { const rows = block.split("\n").filter((l) => l && l[0] !== "#").map((l) => l.split("\t"));
+    for (const c of rows) if (c.length > 7 && c[7].split(":")[0] === "case") { const h = rows.find((r) => r[0] === c[6]); if (h && /(^|\|)PronType=[A-Za-z,]*Int/.test(h[5])) pairs.add(`${c[1].toLowerCase()} ${h[1].toLowerCase()}`); } }
+  for (const w of [...pairs].sort()) { const gl = (dict.fromChunk(w) ?? []).filter((e) => e.c === iso1 && e.p === "adv").flatMap((e) => (e.s ?? []).filter((s) => s.of === undefined).map((s) => s.g?.[0]).filter(Boolean)); const h = classify(gl); if (h) words[`${w}|ADV`] = { slot: h.slot, sort: h.sort, gloss: h.gloss.slice(0, 80) }; }
   writeFileSync(join(B, "tables", `ud-whslots-${t.code}.json.gz`), gzipSync(JSON.stringify({ code: t.code, treebank: t.treebank, train: t.train, source: `wiktionary-en slim pack ${process.env.WIKT_PACK.split("/").pop()} (CC BY-SA)`, giver: "Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37", words })));
   console.error(t.code, `${Object.keys(words).length} of ${asked} question adverbs placed`, JSON.stringify(Object.fromEntries(Object.entries(words).slice(0, 4).map(([k, v]) => [k, v.sort]))));
 }

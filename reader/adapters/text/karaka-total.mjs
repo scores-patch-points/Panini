@@ -389,6 +389,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     // and the route said so; karaka-wh.test.mjs). The learned table's own-word key is not asked for a word this table holds, marked asking or not.
     // The word asks for its slot WHEREVER it stands (2026-12-27): "Where is the ball?" makes the question word the predicate (the doing, to be, is understood) and it was left "the action". Passed over: a row that carries another's role or joins words, and elsewhere than as an adverb one with its own marker ("from where" is the marker's).
     const whWord = wh ? wh[`${low(r)}|${r.upos}`] ?? null : null;
+    // the asking word and its case word together, where the dictionary holds the two as one asking adverb ("por qué", why): the case word alone would name another slot
+    const both = wh && String(attr(r.feats, "PronType") ?? "").split(",").includes("Int") ? markersOf(r).map((m) => [m.phrase, wh[`${m.phrase} ${low(r)}|ADV`]]).find((x) => x[1]) : null;
+    if (both && !FUNCTION_LABELS.has(UD_RELATIONS[b])) return { panini: both[1].slot, via: `wh-gloss:${both[0]} ${low(r)}`, sort: sortOf(r, both[1].sort) };
     if (!FUNCTION_LABELS.has(UD_RELATIONS[b]) && whWord && (b === "advmod" || !markersOf(r).length) && String(attr(r.feats, "PronType") ?? "").split(",").some((x) => x === "Int" || x === "Rel")) return { panini: whWord.slot, via: `wh-gloss:${low(r)}`, sort: sortOf(r, whWord.sort) };
     // 1a''. A PLACE LEFT, SAID AS A PLAIN OBJECT ("left the kitchen"): the trees' role marks call it the done-to, as they do the thing left behind ("left the cake"), so the learned table cannot tell them apart.
     // Told apart by data, never by a list of verbs: the verb's VerbNet class (sourceAsObject) and the object's WordNet hypernyms (tables/noun-places-<stem>). The done-to reading is kept beside it.
