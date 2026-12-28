@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // make-codec.mjs — the whole rebuild of ud-parser-grc-ancient-greek-combined from a folder of pinned files: convert, check, train.
 //   node make-codec.mjs --data=<folder fetch.mjs filled, or holding the same layout> --out=<folder to write the codec into>
-// The trainer's library is as-trained/: the four reader files the released codec was trained with, byte for byte as they stood at commit
+// The trainer's library is as-trained/: the reader files the released codec was trained with, byte for byte as they stood at commit
 // 50461f2163d2ce100a5ae404d2827fc65d67914c. Today's reader has a train() that has moved on; do not edit these copies.
 import fs from "node:fs";
 import path from "node:path";
