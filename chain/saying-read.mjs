@@ -238,6 +238,7 @@ export const STAGES = Object.freeze([
   { stage: "heard", needs: [], optional: "a change of language is not noticed:" },
   { stage: "rivals", needs: ["khora.startle", "reader.read"], optional: "a change of language is not noticed:" },
   { stage: "owed", needs: ["khora.perceive"], optional: "what a doing usually has, and what is missing here, is not written:" },
+  { stage: "given", needs: ["khora.perceive"], optional: "what a talk's words point back to is not weighed:" }, // the whole talk as one read, for whoever joins its mentions
   { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
 ]);
 async function watch() {
