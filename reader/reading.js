@@ -54,9 +54,13 @@ export const doorAsk = async (body) => {
 const lexicons = new Map();
 /** The code the givers file a language under. The reader's own table first; else the standard's own short form of the stem (cat → ca, hun → hu), which no list here has to keep: before 2026-12-22 a language
  *  missing from that table (Catalan, Esperanto, Hungarian, Afrikaans, Telugu) was read with no dictionary at all while the dictionary held it. */
+// WHERE THE GIVER FILES A LANGUAGE UNDER ANOTHER CODE than the standard's. Measured, not recalled (2026-12-28, pack of 2026-12-27): of 120 words of each language's own Universal Declaration, the
+// standard's code held none and this one held the count beside it. Until then Tagalog, Croatian and Guarani were refused, or read with another code's silence. Yue and Wu are filed under Chinese.
+const FILED_AS = Object.freeze({ tgl: "tl" /* 57 */, hrv: "sh" /* 64 */, gug: "gug" /* 20; "gn" 0 */, yue: "zh" /* 45 */, wuu: "zh" /* 38 */ });
 export function giverCode(language) {
   // a stem the reader's own table does not know (a held codec with no word-class file beside it: Haitian Creole, Nigerian Pidgin, Persian were read with NO dictionary) is still a code the standard knows
   const stem = stemOf(language) ?? (String(language ?? "").trim().toLowerCase().split(/[-_]/)[0] || null); if (!stem) return null; // regex-ok: a language tag's own separators
+  if (Object.hasOwn(FILED_AS, stem)) return FILED_AS[stem];
   const own = iso1Of(stem); if (own) return own;
   try { return new Intl.Locale(Intl.getCanonicalLocales(stem.split("-")[0])[0]).language; } catch { return stem; }
 }

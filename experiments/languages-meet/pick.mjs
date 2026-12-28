@@ -1,0 +1,5 @@
+import fs from "node:fs"; import os from "node:os"; import { createHash } from "node:crypto"; const Z=process.env.PARTS+"/Zenodotus";
+const { segmentEdition, TEMPLATE }=await import(Z+"/scripts/udhr-core/segment.mjs"), D=Z+"/06-government-legal/un-udhr/";
+const have=new Set(fs.readdirSync(process.env.KHORA_PRIORS_DIR).map(f=>f.match(/^ud-parser-([a-z]+)/)?.[1]).filter(Boolean)), ok={}, not={};
+for (const f of fs.readdirSync(D).filter(f=>/^udhr-[^.]+\.txt$/.test(f)).sort()) { const c=f.match(/^udhr-([a-z]+)/)?.[1]; if(!c||!have.has(c)||ok[c]) continue; const s=segmentEdition(fs.readFileSync(D+f,"utf8")), a=s?.units?.filter(u=>u.unit.startsWith("article:"))??[]; if(a.length===30&&a.every((u,i)=>u.paragraphs.length===TEMPLATE[i])) ok[c]=f; else not[c]=f; }
+const k=(c)=>createHash("sha256").update("20261228"+c).digest("hex"), L=Object.keys(ok).sort((a,b)=>k(a)<k(b)?-1:1); console.log("can",L.length,"cut otherwise",Object.keys(not).filter(c=>!ok[c]).join(" "),"\nno edition",[...have].filter(c=>!ok[c]&&!not[c]).join(" "),"\ndrawn",L.slice(0,20).join(" ")); fs.writeFileSync("drawn.json",JSON.stringify(L.slice(0,20).map(c=>[c,ok[c]])));
