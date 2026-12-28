@@ -1,0 +1,12 @@
+fold 50
+   place alone      -1.650  gain over median 0.110  95th -1.699  PASS
+   modality alone   -1.649  gain over median 0.110  95th -1.704  PASS
+   both             -1.671  gain over median 0.089  95th -1.706  PASS
+fold 75
+   place alone      -1.625  gain over median 0.135  95th -1.708  PASS
+   modality alone   -1.645  gain over median 0.110  95th -1.706  PASS
+   both             -1.627  gain over median 0.130  95th -1.706  PASS
+fold 100
+   place alone      -1.643  gain over median 0.124  95th -1.732  PASS
+   modality alone   -1.659  gain over median 0.107  95th -1.717  PASS
+   both             -1.665  gain over median 0.097  95th -1.720  PASS

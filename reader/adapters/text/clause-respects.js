@@ -1,7 +1,8 @@
 // clause-respects.js — WHAT A CLAUSE COMMITS TO, read from the rows the log already holds. For a clause janus cut, and the record it was cut from:
 //   force   stated | asked | unrealised     possible/actual, with asking kept apart from it
 //   frame   open | framed                   inside/outside: said in the open, or given as what someone said, thought or was quoted saying
-//   many    { kartṛ, karman }: one | many   one/many, for each of the two who took part
+//   many    { kartṛ, karman }: one | many   one/many, for each of the two who took part. Here many = more than one, so that a dual and another language's plural can agree;
+//                                           two is kept as two in clausePositions' `number`
 // null = no mark says; it is never guessed. Marks: tekne CORNER-MARKS2 (English FRESH n=160, balanced accuracy: force 90%, framed 94% almost all through
 // quotation marks, who 84%). Read by UD relation and feature names; the one word list is the pack's reporting verbs, and only for a verb hung on beside
 // the clause ("X, Omar said"). Measured here: chain/CLAUSE-RESPECTS-PREREG.md.

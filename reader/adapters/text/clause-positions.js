@@ -2,6 +2,8 @@
 //   partWhole (one per referent)  partial | holonic | holistic
 //   modality                      actual | possible | both
 //   place                         part | holon | whole | alone: is this clause part of another, does it hold others, both, neither
+//   number (one per referent)     one | two | three | few | many, only where the word itself marks it. "many" is the plural mark: more than one, or more than two where the language
+//                                 also has a mark for two. A plural is never read as two, nor two as many (experiments/one-two-many).
 // and two things that are not cuts of their own yet:
 //   within     EVERY CONTAINER IT IS PART OF, NAMED: a clause (that it hangs in), words (someone's, `by` whom when that is known), a doing (the doer is also the done-to).
 //              This replaces inside/outside (2026-12-28): "inside" is being part of something, so it says nothing until it says of what; "outside" is being part of nothing in view.
@@ -25,6 +27,9 @@ const val = (r, k) => (String(r?.feats ?? "").split("|").find((f) => f.startsWit
 const dep = (r) => String(r.deprel).split(":")[0];
 const pos = (value, basis, found = []) => ({ value, basis: value == null ? "unsaid" : basis, from: found.map(([r, mark]) => ({ id: r.id, mark })) });
 const hits = (rows, key, values) => rows.flatMap((r) => val(r, key).filter((v) => values.includes(v)).map((v) => [r, `${key}=${v}`]));
+const COUNT = { Sing: "one", Dual: "two", Tri: "three", Pauc: "few", Plur: "many" };
+/** how many a referent's own word says; two marks at once ("Plur,Sing") settle nothing */
+const numberOf = (r) => { const found = hits([r], "Number", Object.keys(COUNT)); return found.length === 1 ? pos(COUNT[val(r, "Number").find((v) => COUNT[v])], "marked", found) : pos(null, null, found); };
 const UNREAL = ["Cnd", "Pot", "Sub", "Jus", "Opt", "Des", "Nec", "Adm", "Imp"];
 // a "-self" word that only stresses someone ("he did it himself") fills no place in the doing
 const fillsAPlace = (r) => ["obj", "iobj", "obl", "obl:arg"].includes(r.deprel) || dep(r) === "expl";
@@ -118,13 +123,15 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
     return { key: a.to, karaka: a.panini ?? null, ...(found.length === 1 ? pos(found[0][0], "marked", found[0][1]) : pos(null, null, found.flatMap(([, h]) => h))) };
   });
 
-  return { predicate: pred, at: { ...recordAt(record), row: f.id }, asked, modality, place, within, standpoint, partWhole, suggests };
+  const number = clause.meaning.arcs.filter((a) => a.from === pred && S.byKey.has(a.to)).map((a) => ({ key: a.to, karaka: a.panini ?? null, ...numberOf(S.byKey.get(a.to)) }));
+
+  return { predicate: pred, at: { ...recordAt(record), row: f.id }, asked, modality, place, within, standpoint, partWhole, number, suggests };
 }
 
 /** what a set of clauses took, per cut: how many at each value, unsaid counted */
 function holds(clauses) {
-  const n = { modality: {}, place: {}, within: {}, standpoint: {}, partWhole: {} }, add = (cut, p) => (n[cut][p.value ?? "unsaid"] = (n[cut][p.value ?? "unsaid"] ?? 0) + 1);
-  for (const c of clauses) { add("modality", c.modality); add("place", c.place); add("standpoint", c.standpoint); for (const w of c.within) add("within", { value: w.what }); for (const x of c.partWhole) add("partWhole", x); }
+  const n = { modality: {}, place: {}, within: {}, standpoint: {}, partWhole: {}, number: {} }, add = (cut, p) => (n[cut][p.value ?? "unsaid"] = (n[cut][p.value ?? "unsaid"] ?? 0) + 1);
+  for (const c of clauses) { add("modality", c.modality); add("place", c.place); add("standpoint", c.standpoint); for (const w of c.within) add("within", { value: w.what }); for (const x of c.partWhole) add("partWhole", x); for (const x of c.number) add("number", x); }
   return n;
 }
 /** the clauses of a record by its own rows: each verb (or a word with a helper or copula) heading one, with the arcs that leave it. A caller with janus's cut hands that in instead */

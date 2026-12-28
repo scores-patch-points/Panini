@@ -1,0 +1,22 @@
+lang  known: both, two | D null95 | split: both two | in no labelled mention: both two
+ca too few 10 655
+cs 437/893  208/2243 +0.397 0.026 * split   0/893    0/2243 unlabelled 137 1441
+cu too few 0 86
+de  16/34     2/34   +0.245 0.128 * split   0/34     0/34   unlabelled 12 22
+en  31/156  185/753  -0.034 0.067   split   2/156    2/753  unlabelled 111 404
+es  99/132   58/764  +0.667 0.063 * split  56/132    9/764  unlabelled 26 615
+fr too few 0 1499
+grc too few 0 89
+hbo too few 0 0
+hi too few 0 142
+hu too few 8 222
+ko too few 4 502
+la too few 0 22
+lt too few 10 18
+nl  14/37    10/99   +0.298 0.112 * split   0/37     0/99   unlabelled 12 32
+no  51/103   91/568  +0.291 0.073 * split  23/103   26/568  unlabelled 9 75
+pl  77/169   64/587  +0.316 0.056 * split   0/169    0/587  unlabelled 4 40
+ru   3/28     9/166  +0.058 0.100   split   0/28     0/166  unlabelled 23 138
+tr too few 0 97
+KNOWN positive 7/8 above null 6/8 PASS
+SPLIT items 139 both  85/260  two  54/2042 D +0.2702 null95 0.0274 PASS
