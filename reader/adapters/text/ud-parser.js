@@ -665,19 +665,20 @@ export function analyseK(model, forms, k = 3, givenTags = null) {
 // readers starting together never see half a file. The arrays are the index itself, bit for bit, so a model opened from the
 // cache parses exactly as one built from the JSON. The dense parser (beam search, k-best readings, training) is still built
 // from the JSON file on the first use that needs it.
-import nodeFs from "node:fs"; import nodeOs from "node:os"; import nodePath from "node:path"; import nodeZlib from "node:zlib";
+import nodeFs from "node:fs"; import nodeOs from "node:os"; import nodePath from "node:path"; import nodeZlib from "node:zlib"; import nodeCrypto from "node:crypto";
 import { bound, cap, touch, indexFamily } from "../../kernel/cache-bound.mjs";
 const KEEP = 2;   // of each model's index, the newest two are kept
-const CACHE_VERSION = "ud-index-2";   // 2: the header holds no weights; the tagger has an index file of its own
+const CACHE_VERSION = "ud-index-3";   // 2: the header holds no weights; the tagger has an index file of its own. 3: the header holds the hash of the data block, so damaged data is not read
+const sha256 = (b) => nodeCrypto.createHash("sha256").update(b).digest("hex");
 const cacheDir = () => process.env.KHORA_COMPILED_DIR || nodePath.join(nodeOs.homedir(), ".khora", "compiled");
 const IX_ARRAYS = [["idsStart", Int32Array], ["idsPool", Int32Array], ["nzStart", Int32Array], ["nzIdx", Int32Array], ["nzVal", Float32Array], ["next", Int32Array], ["heads", Int32Array]];
 function writeIndexCache(file, ix, json) {
   const arrays = IX_ARRAYS.map(([k]) => ix[k]);
   let off = 0; const layout = arrays.map((a, i) => { const at = off; off += Math.ceil(a.byteLength / 8) * 8; return { name: IX_ARRAYS[i][0], offset: at, length: a.length }; });
-  const header = Buffer.from(JSON.stringify({ v: CACHE_VERSION, mask: ix.mask, n: ix.n, classes: ix.classes, vid: [...ix.vid.keys()], tid: [...ix.tid.keys()], layout, json: { schema: json.schema, meta: json.meta, labels: json.labels, lexicon: json.lexicon } }));
+  const data = Buffer.alloc(off); arrays.forEach((a, i) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).copy(data, layout[i].offset));
+  const header = Buffer.from(JSON.stringify({ v: CACHE_VERSION, sha256: sha256(data), mask: ix.mask, n: ix.n, classes: ix.classes, vid: [...ix.vid.keys()], tid: [...ix.tid.keys()], layout, json: { schema: json.schema, meta: json.meta, labels: json.labels, lexicon: json.lexicon } }));
   const head = Buffer.alloc(16); head.write("KXIDX1\n", 0, "latin1"); head.writeUInt32LE(header.length, 8);
   const pad = Buffer.alloc((8 - ((16 + header.length) % 8)) % 8);
-  const data = Buffer.alloc(off); arrays.forEach((a, i) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).copy(data, layout[i].offset));
   nodeFs.mkdirSync(nodePath.dirname(file), { recursive: true });
   const tmp = `${file}.tmp-${process.pid}-${Math.random().toString(36).slice(2)}`;
   nodeFs.writeFileSync(tmp, Buffer.concat([head, header, pad, data])); nodeFs.renameSync(tmp, file);
@@ -688,6 +689,7 @@ function readIndexCache(file) {
   const hl = buf.readUInt32LE(8), h = JSON.parse(buf.toString("utf8", 16, 16 + hl));
   if (h.v !== CACHE_VERSION) return null;
   const base = 16 + hl + ((8 - ((16 + hl) % 8)) % 8);
+  if (sha256(buf.subarray(base)) !== h.sha256) return null;   // cut short or written over: built again from the model file
   const ix = { mask: h.mask, n: h.n, classes: h.classes, vid: new Map(h.vid.map((x, i) => [x, i])), tid: new Map(h.tid.map((x, i) => [x, i])) };
   for (const [name, T] of IX_ARRAYS) { const L = h.layout.find((x) => x.name === name); const ab = buf.buffer.slice(buf.byteOffset + base + L.offset, buf.byteOffset + base + L.offset + L.length * T.BYTES_PER_ELEMENT); ix[name] = new T(ab); }
   const small = new Int32Array(256).fill(-1); for (let k = 0; k < 256; k++) { const id = ix.vid.get(String(k)); if (id !== undefined) small[k] = id; } ix.small = small;
