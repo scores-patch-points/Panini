@@ -6,8 +6,8 @@
   "sha256": "be32358dc7021a8b5d9ef6230140fb6509687171797c868eb1b95963f5cfc0d7"
  },
  "expected": {
-  "contentHash": "a2fab641528e72f4985aea87924932d00b7f64cd84970002688846893c17a1ed",
-  "leftOut": 182,
+  "contentHash": "3eaf64b7f163b9fdf676829b416783ecd090f74bde2d7f192e52647d55a56ce2",
+  "leftOut": 467366,
   "entries": 505297
  },
  "trainer": {
@@ -32,7 +32,8 @@
   "seed": "UD_Armenian-ArmTDP#ff3a446b751d#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
  "node": null,
  "inputs": [

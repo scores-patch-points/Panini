@@ -6,13 +6,13 @@
   "sha256": "e0fd99bdccdb175442fbea5f1c48cdf88dba14e5c951633af0e03c3bc7782a11"
  },
  "expected": {
-  "contentHash": "f9e3c5370302a4bb85482c73ad855c2754819f8129358a1bae3666eeb90e571d",
-  "leftOut": 575,
+  "contentHash": "b3367228169bca0763d47817ec548e137f80cb6b5c33cbcbb0090ad9954a2805",
+  "leftOut": 625757,
   "entries": 678455
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -32,9 +32,10 @@
   "seed": "UD_Catalan-AnCora#edfeabcddf81#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Catalan-AnCora/ca_ancora-ud-train.conllu",
@@ -65,6 +66,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

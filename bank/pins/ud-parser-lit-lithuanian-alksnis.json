@@ -6,8 +6,8 @@
   "sha256": "875ed86284296af79984bbe416ea026cb4c5232e8372e36981270c274d9648fa"
  },
  "expected": {
-  "contentHash": "baeb5a628fe25a5b2e7e8ab364b7b55f41088707353e2a190dd4d8c37684bc8a",
-  "leftOut": 0,
+  "contentHash": "a80f484012095b6697509d7ad3f9f34c99c7b185669ed2cd1b5142843848967c",
+  "leftOut": 341348,
   "entries": 367010
  },
  "trainer": {
@@ -32,7 +32,8 @@
   "seed": "UD_Lithuanian-ALKSNIS#0bbfd5abf70d#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
  "node": null,
  "inputs": [

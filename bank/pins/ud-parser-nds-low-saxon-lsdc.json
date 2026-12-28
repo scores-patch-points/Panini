@@ -6,13 +6,13 @@
   "sha256": "7984e3af055d6247fe90635a09b95b1ee5dc69378faa6e0ced1328f7266a32d4"
  },
  "expected": {
-  "contentHash": "1da07ee25c082306bb58f9ee02baf2c9d5a43e53d6742ac91108aee1ea58f613",
-  "leftOut": 0,
+  "contentHash": "89c29326cbcc0a07a12f954d6f656e7a62953e6b9e2603805c3f491e6e578bd1",
+  "leftOut": 88085,
   "entries": 95431
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -32,9 +32,10 @@
   "seed": "UD_Low_Saxon-LSDC#8bae0f102e95#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "tenths"
  },
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Low_Saxon-LSDC/nds_lsdc-ud-train.conllu",
@@ -65,6 +66,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

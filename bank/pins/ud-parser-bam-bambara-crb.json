@@ -6,13 +6,13 @@
   "sha256": "289d51d9a27e5b1bbfbe179bed9e7be0da3a53b26406d9b90091a40015cce8c9"
  },
  "expected": {
-  "contentHash": "b8c1ca5ed47dd09930780bffe6610a0d7c6445db2159df73bbd9084138610ece",
-  "leftOut": 133,
+  "contentHash": "ef23ef4542cc45b15fcd2bc227c450bc368c8de73ef284860b89c9509b37d671",
+  "leftOut": 39216,
   "entries": 42265
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Bambara-CRB/bm_crb-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

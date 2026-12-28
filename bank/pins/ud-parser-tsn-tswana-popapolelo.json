@@ -6,13 +6,13 @@
   "sha256": "9f120176279bdc4a48909d7ec341320b40d470d55f950107acfa3e1f9c5ff007"
  },
  "expected": {
-  "contentHash": "0d02ce1ae67b2ea8ee7e50329e1b537cf224140645d48cf3ac8a1d305e13c07f",
-  "leftOut": 0,
+  "contentHash": "5062a356e2a09b58a84e59dc33583774104afc00749adb45d960230f83350668",
+  "leftOut": 2478,
   "entries": 2812
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Tswana-Popapolelo/tn_popapolelo-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

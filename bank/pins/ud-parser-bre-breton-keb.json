@@ -6,13 +6,13 @@
   "sha256": "c1e47eca29905264c380da0c2257d3a8262bd6819377c53cebd9a15a0437f4cc"
  },
  "expected": {
-  "contentHash": "9a8d110a7fabc80341ff7f6e7c6fa5f4672998ae16c2180647f3260e08a80f09",
-  "leftOut": 0,
+  "contentHash": "fcaa54f2fe36f88884f5f6c7de3651bfea8d482dbb480bdd16e0806241f3850a",
+  "leftOut": 52651,
   "entries": 58498
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -27,7 +27,7 @@
   "--unimorph=data/unimorph/bre/bre"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Breton-KEB/br_keb-ud-test.conllu",
@@ -44,6 +44,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

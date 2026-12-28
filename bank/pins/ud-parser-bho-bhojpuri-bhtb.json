@@ -6,13 +6,13 @@
   "sha256": "69df52f0fc9100c371dd5654b210b553c025265f6c4d799120a3d033779ddd24"
  },
  "expected": {
-  "contentHash": "0783ce872ebf414c9e02047ee123a4a52a1469b5c9a5335a61545b94c1abe6b5",
-  "leftOut": 0,
+  "contentHash": "fc7517b1bcad88e1d560c41d913f4657830a625a8a7d5026874291b70bfa902e",
+  "leftOut": 58833,
   "entries": 64666
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Bhojpuri-BHTB/bho_bhtb-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

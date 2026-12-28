@@ -6,13 +6,13 @@
   "sha256": "17381e9e370229a8291f168e15c77d86c47e045f5b799ba37550b9f2e265dfe0"
  },
  "expected": {
-  "contentHash": "9ccddd027151d0cd5c1322552e3e8b6f2f7698bd0893de0479b20e50b341d70a",
-  "leftOut": 393,
+  "contentHash": "7ad721f03bda7078a332637aa168b5dd725043a71782506ad64c60797204c0f0",
+  "leftOut": 648050,
   "entries": 705693
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Croatian-SET/hr_set-ud-train.conllu",
@@ -43,6 +43,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

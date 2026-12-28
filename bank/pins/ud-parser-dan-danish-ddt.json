@@ -6,8 +6,8 @@
   "sha256": "e9bc00e99535ca985c49bb424b444425f5323056b8847dff759395dbfee46cc2"
  },
  "expected": {
-  "contentHash": "cd6b4defd4dae8328f4973fcc23a49090726dd43b917e44cac882e28db382bf2",
-  "leftOut": 275,
+  "contentHash": "0e949295ab61e9830de50c5752600fec089098130213ccc0f1487994e794e190",
+  "leftOut": 374017,
   "entries": 406861
  },
  "trainer": {
@@ -32,7 +32,8 @@
   "seed": "UD_Danish-DDT#65730e35b07d#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
  "node": null,
  "inputs": [

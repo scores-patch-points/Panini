@@ -6,8 +6,8 @@
   "sha256": "7c3ede827d42f3d9638bde8e9ac2b6e4c7143c1b9bef21a8a598fcc0f3f18c7a"
  },
  "expected": {
-  "contentHash": "a94f5f95d5e21330bb9ec151bcbbbb3867c6ceab13cc1b4824a93db6d572f360",
-  "leftOut": 0,
+  "contentHash": "b6974725f2e3fb24813b472798df622c162e65c179a78a71d78a259d5895f776",
+  "leftOut": 532694,
   "entries": 566764
  },
  "trainer": {
@@ -32,7 +32,8 @@
   "seed": "UD_Romanian-Nonstandard#8918d2dadb96#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
  "node": null,
  "inputs": [

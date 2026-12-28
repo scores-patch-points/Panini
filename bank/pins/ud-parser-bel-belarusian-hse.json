@@ -6,8 +6,8 @@
   "sha256": "b8940c2e35e63613f666e1b94687a3958e916b2481a0004015df6c4292d9d058"
  },
  "expected": {
-  "contentHash": "69c92f09106472b015043289c334e69d2b30e596a8aa915ad8e029ceb4e3860c",
-  "leftOut": 5600,
+  "contentHash": "9e8739ada6fe62a54d715359bbaff78db8173da1de35480f28af11abbc5fb975",
+  "leftOut": 440321,
   "entries": 485439
  },
  "trainer": {
@@ -32,7 +32,8 @@
   "seed": "UD_Belarusian-HSE#89695093cf68#tagger",
   "iterations": 10,
   "cap": 8000,
-  "prune": 1
+  "prune": 1,
+  "sentences": "all"
  },
  "node": null,
  "inputs": [

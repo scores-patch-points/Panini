@@ -6,13 +6,13 @@
   "sha256": "018a7ff8475d2608977276227a029d4e2027a59caaad886320daba867f81f31f"
  },
  "expected": {
-  "contentHash": "89318832807ff3d4fee686df2f1fcf128a453a2b9a0a5f50b167faaaeb1cdb20",
-  "leftOut": 103,
+  "contentHash": "a4ca9c198490e8ee5e2a641a8a928eff9afae7d6fd15bb0147087b2e4a9b2df7",
+  "leftOut": 152984,
   "entries": 163641
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Vietnamese-VTB/vi_vtb-ud-train.conllu",
@@ -43,6 +43,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

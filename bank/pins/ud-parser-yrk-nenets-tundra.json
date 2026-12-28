@@ -6,13 +6,13 @@
   "sha256": "797d4cb85cb597056123aa503b6d99d5a4d50f324356af1c23308e73a8e39ca4"
  },
  "expected": {
-  "contentHash": "eefb434f2a6a5daaca8e7fbfceed7ca39831e2e36744beb6c1462397896b06ae",
-  "leftOut": 0,
+  "contentHash": "7e74c128674294447927f5e308f71a50f6bad1822c231f330594c42c58c80cd1",
+  "leftOut": 12585,
   "entries": 13964
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Nenets-Tundra/yrk_tundra-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

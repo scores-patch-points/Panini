@@ -6,13 +6,13 @@
   "sha256": "556c27f10d35d57012d60ab3231444c73c2f5f6e03b603c723d00a368a50d089"
  },
  "expected": {
-  "contentHash": "6945fcc63fdc92d47459e8170a272992f365079921cc8668fda481e62dcc76b7",
-  "leftOut": 0,
+  "contentHash": "b827699865d1c04fed2917b88af5765d880ad0e20af34a1f311ab30df1cb636f",
+  "leftOut": 3524,
   "entries": 4045
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -27,7 +27,7 @@
   "--unimorph=data/unimorph/ben/ben"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Bengali-BRU/bn_bru-ud-test.conllu",
@@ -44,6 +44,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

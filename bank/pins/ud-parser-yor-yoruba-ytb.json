@@ -6,13 +6,13 @@
   "sha256": "b422f55213c4f825e5a93a4bbc42ff02ba07d43da015b205c56a370e969e4556"
  },
  "expected": {
-  "contentHash": "75ed4a09e18bd5a3aeeeaf394880d4a9b93616ea806e9799e06e92636d2dde21",
-  "leftOut": 69,
+  "contentHash": "33c27dd9db94fb37643bf8c8b1006b3c15e7dacf3925c600184682797301c122",
+  "leftOut": 56963,
   "entries": 61776
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Yoruba-YTB/yo_ytb-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }

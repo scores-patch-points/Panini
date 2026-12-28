@@ -6,13 +6,13 @@
   "sha256": "2281c25f6ceefe587e90c97729b5ca8a41686c55858d0ca0356c246e71dbf71f"
  },
  "expected": {
-  "contentHash": "1dd6986b0300e07d547611a5775e5c15c8b311e13cf08ab65eed298a9d0f8b01",
-  "leftOut": 0,
+  "contentHash": "92420e5ac8a6ff56400e7cb939ab527f753087eb789bd6964db9cc4d392a618d",
+  "leftOut": 37065,
   "entries": 41037
  },
  "trainer": {
   "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 73
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=1"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Pashto-Sikaram/ps_sikaram-ud-test.conllu",
@@ -36,6 +36,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }
