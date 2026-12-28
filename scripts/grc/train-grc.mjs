@@ -5,15 +5,9 @@
 //        --train=<label>::<conllu> [--train=...]     training files, in this order (the order changes the weights)
 //        --score=<label>::<conllu>[::<first N>]      held-out files the scores in meta are measured on
 //        [--iterations=10] [--builder=<text>] [--built-at=<ISO date>]
-// The released codec (built 2026-12-01T01:38:34.779Z) is reproduced by --lib = the reader/ folder of this repo at commit
-// 50461f2163d2ce100a5ae404d2827fc65d67914c (git archive <commit> reader), not by today's reader, whose train() has moved on, and:
-//   --name=pedalion-all --seed=grc-cube#pedalion-all --builder=grc-cube/train-grc.mjs --built-at=2026-12-01T01:38:34.779Z
-//   --train="UD_Ancient_Greek-PROIEL train::D/ud/UD_Ancient_Greek-PROIEL/grc_proiel-ud-train.conllu"
-//   --train="UD Ancient Greek Perseus train::D/ud/UD_Ancient_Greek-Perseus/grc_perseus-ud-train.conllu"
-//   --train="pedalion-train.conllu::D/converted/pedalion-train.conllu"
-//   --score="PROIEL dev::D/ud/UD_Ancient_Greek-PROIEL/grc_proiel-ud-dev.conllu::1000"
-//   --score="Perseus dev prose::D/ud/UD_Ancient_Greek-Perseus/grc_perseus-ud-dev.conllu"
-// (D = the folder fetch.mjs and agdt2ud.mjs filled.) The result holds non-commercial treebank material: it is not to be published.
+// The released codec (built 2026-12-01T01:38:34.779Z) is reproduced by --lib = as-trained/ beside this file (the reader files it was trained
+// with; today's train() has moved on) and the arguments make-codec.mjs passes:
+// The result holds non-commercial treebank material: it is not to be published.
 // Training takes about 16 minutes and needs node --max-old-space-size=8192.
 import fs from "node:fs";
 import path from "node:path";
