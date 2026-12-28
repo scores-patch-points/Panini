@@ -180,7 +180,7 @@ export const STAGES = Object.freeze([
   { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
 ]);
 async function watch() {
-  const P = await lib(), at = pathToFileURL(process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : path.join(process.env.PHAROS_REPO, "lib/pharos.mjs")), { tend } = await import(new URL("./tend.mjs", at).href);
+  const P = await lib(), { tend } = P;
   let over = false; process.stdin.resume(); process.stdin.on("end", () => { over = true; });
   await tend({ P, dir: path.resolve(process.argv[3]), part: "reader", stages: STAGES, fold, stop: () => over }); process.exit(0);
 }
