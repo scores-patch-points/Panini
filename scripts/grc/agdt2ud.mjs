@@ -541,7 +541,7 @@ function convertAll(sentences, { training, tagger, keepGuessed = KEEP_GUESSED })
     const nWords = s.words.filter((w) => !isArtificial(w)).length;
     const skip = (reason, d) => { const k = (skipped[reason] ??= { sentences: 0, tokens: 0 }); k.sentences++; k.tokens += nWords; if (d !== undefined) inc((detail[reason] ??= {}), String(d)); };
     wordsIn += nWords;
-    if (training) { const b = borrowedMarker(s); if (b) { skip("borrowed-source:" + b); continue; } const g = genesisReason(s); if (g) { skip("genesis:" + g); continue; } }
+    if (training) { const b = s.agdt ? null : borrowedMarker(s); if (b) { skip("borrowed-source:" + b); continue; } const g = genesisReason(s); if (g) { skip("genesis:" + g); continue; } }
     try {
       const { rows, st } = convertSentence(s, stats, tagger, keepGuessed);
       const comments = [];
@@ -650,7 +650,9 @@ const euthSentences = readXml(EUTH, "euthyphro");
 const udEval = ["dev", "test"].flatMap((k) => readConllu(UD + k + ".conllu").map((s) => ({ forms: s.t.map((t) => t.form), doc: k + ":" + s.id.split("@")[0] })));
 const proielEval = ["dev", "test"].flatMap((k) => { let src = ""; return readText(PROIEL + k + ".conllu").split(/\n\n+/).filter(Boolean).map((b) => { src = /^# source = (.*?),/m.exec(b)?.[1] ?? src; return { forms: b.split("\n").filter((l) => /^\d+\t/.test(l)).map((l) => l.split("\t")[1]), doc: k + ":" + src }; }); });
 const euthForms = euthSentences.map((s) => ({ forms: s.words.filter((w) => !isArtificial(w)).map((w) => w.form), doc: "euthyphro" }));
-const sources = { euthyphro: euthForms, "perseus-devtest": udEval, "proiel-devtest": proielEval };
+// --commercial: the further held-out files (--held=a.conllu,b.conllu) are taken out of training too
+const heldMore = flag("commercial") ? arg("held", "").split(",").filter(Boolean).flatMap((f) => readConllu(f).map((s) => ({ forms: s.t.map((t) => t.form), doc: f }))) : [];
+const sources = { euthyphro: euthForms, "perseus-devtest": udEval, "proiel-devtest": proielEval, ...(heldMore.length ? { "held-more": heldMore } : {}) };
 const indexes = Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, { ...evalIndex(docStreams(v, (s) => s.doc)), whole: new Set(v.map((s) => bareWords(s.forms).join(" "))) }]));
 const evalSentences = Object.entries(sources).flatMap(([k, v]) => v.map((s) => ({ source: k, w: bareWords(s.forms) })));
 const bigrams = new Map();
@@ -722,6 +724,21 @@ function build(tagger) {
   return { final, train, overlap, unknown: { ...tagger.unknown }, duplicatesInside: Object.values(seen).reduce((a, v) => a + v - 1, 0) };
 }
 const buildReport = (b) => ({ skipped: b.train.skipped, skippedDetail: b.train.detail, kept: profile(b.final), ruleCountsBeforeOverlapFilter: b.train.rules, repairedPostags: b.train.stats.repairedPostag, perFile: b.train.perFile, sentencesRepeatingAnotherKeptSentence: b.duplicatesInside, overlap: b.overlap, unknownFeatureValuesDropped: b.unknown });
+
+// --commercial: a training file from sources that permit commercial use only: Pedalion (CC BY-SA 4.0) and the AGDT 2.1 Greek XML as
+// Perseus released it (CC BY-SA 3.0 US), by the fixed word-class mapping of build (b). Nothing is learned from UD Perseus or PROIEL;
+// their dev and test files are opened only to take held-out text out of training. Euthyphro, a held-out text, is not a source.
+//   node agdt2ud.mjs --commercial --data=D --agdt=<folder of AGDT XML> --held=<conllu,...> --out=FILE [--no-gorman]
+if (flag("commercial")) {
+  const AGDT = arg("agdt", null), out = arg("out", null); if (!AGDT || !out) throw new Error("--commercial needs --agdt=DIR and --out=FILE");
+  const gormanAnnotated = (f) => /<(name|short)>[^<]*Gorman</.test(fs.readFileSync(`${AGDT}/${f}`, "utf8"));
+  const names = fs.readdirSync(AGDT).filter((f) => f.endsWith(".xml") && !f.startsWith("tlg0059.tlg001.")).sort().filter((f) => !(flag("no-gorman") && gormanAnnotated(f)));
+  for (const f of names) for (const s of readXml(`${AGDT}/${f}`, f)) { s.agdt = true; pedAll.push(s); }
+  const b = build(cleanTagger());
+  fs.writeFileSync(out, b.final.map(toConllu).join(""));
+  console.log(JSON.stringify({ kept: b.final.length, tokens: b.final.reduce((a, s) => a + s.rows.length, 0), agdtFiles: names.length, pedalionFiles: files.length, skipped: b.train.skipped, udPerseusTrainOpened: opened.has(UD + "train.conllu"), proielTrainOpened: opened.has(PROIEL + "train.conllu") }));
+  process.exit(0);
+}
 
 if (ONLY_CLEAN) {
   const b = build(cleanTagger());
