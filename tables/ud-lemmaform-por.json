@@ -1,0 +1,1 @@
+{"schema":"LemmaForm@1","code":"por","treebank":"UD_Portuguese-Bosque","train":"pt_bosque-ud-train.conllu","verbal":["VerbForm","Mood","Tense","Voice","Aspect"],"lemmaForm":{"AUX":{"Inf||||":470},"VERB":{"Inf||||":3131,"Fin|Sub|Fut||":54,"Fin|Ind|Pres||":2,"Part||||":1,"Inf|||Pass|":9}}}

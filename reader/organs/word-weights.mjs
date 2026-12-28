@@ -1,0 +1,77 @@
+// word-weights.mjs: HOW LIKELY EACH WORD IS IN EACH LANGUAGE (owner, 2026-12-27: a startle on perceived language change). Evidence only, nothing is decided here.
+// One rule for every language, and every number counted from that language's word prior (pos-<stem>.json): a word the prior holds has its count, one it does not is weighed
+// by how its letters run in that language (trigrams of characters over the prior's own word forms), each backed off by Witten and Bell's estimate (the mass left for the
+// unseen is the number of kinds seen). No word list, no rule about any language's spelling; capitals are folded away and decide nothing.
+// A WORD CAN BE BORROWED: a name or a word from elsewhere stands in any language's talk without the talk changing. How often is counted too: the share of that language's
+// words its prior marks as names or foreign (PROPN, X). That share of each word's weight is what the word is worth in any language at all (the mean over them).
+//   weighWords(text, { stems }) -> { languages: [stem], words: [{ at: [from, to], form, lp: [ln P(word | language)] }] }
+import { priorJson, priorStamp, IS_NODE } from "../the-fold/prior-source.mjs";
+import { availableStems } from "../the-fold/langid.mjs";
+import { cap, touch, bound } from "../kernel/cache-bound.mjs";
+const nodeFs = IS_NODE ? (await import("node:fs")).default : null, nodePath = IS_NODE ? (await import("node:path")).default : null, nodeOs = IS_NODE ? (await import("node:os")).default : null, nodeCrypto = IS_NODE ? (await import("node:crypto")).default : null;
+
+const fold = (w) => w.normalize("NFC").toLowerCase();
+const models = new Map();
+
+// WHAT IS COUNTED FROM A PRIOR, as three tables: a form's count; a context's (tokens, kinds of next character); a next character's count after a context
+function counted(prior) {
+  const count = new Map(); let N = 0, away = 0;
+  for (const [form, tags] of Object.entries(prior.forms)) { let c = 0; for (const n of Object.values(tags)) c += n; away += (tags.PROPN ?? 0) + (tags.X ?? 0); const k = fold(form); count.set(k, (count.get(k) ?? 0) + c); N += c; }
+  const ctx = [new Map(), new Map(), new Map()]; // by the number of characters before: context → { n, next: Map }
+  for (const w of count.keys()) { const cs = ["^", "^", ...w, "$"]; for (let i = 2; i < cs.length; i++) for (let k = 0; k < 3; k++) { const key = cs.slice(i - k, i).join(""); let x = ctx[k].get(key); if (!x) ctx[k].set(key, (x = { n: 0, next: new Map() })); x.n++; x.next.set(cs[i], (x.next.get(cs[i]) ?? 0) + 1); } }
+  return { N, T: count.size, borrowed: (away + 1) / (N + 2), alphabet: [...ctx[0].get("").next.keys()], count, ctx };
+}
+const inMemory = (c) => ({ N: c.N, T: c.T, borrowed: c.borrowed, alphabet: c.alphabet, form: (f) => c.count.get(f) ?? 0, after: (k, before) => { const x = c.ctx[k].get(before); return x ? { n: x.n, T: x.next.size } : null; }, then: (k, before, ch) => c.ctx[k].get(before)?.next.get(ch) ?? 0 });
+
+// ── THE COMPILED COPY (2026-12-27: counting 30 priors again in each new process took the first saying from 6 s to 18 s). The same counts, made once and kept beside the reader's other compiled copies, keyed by the
+// prior's size and time; a lookup is a binary search over the bytes, so nothing is parsed or built to open one. A language whose prior is no file of ours is counted in memory as before.
+const VERSION = "word-weights-1", cacheDir = () => process.env.KHORA_COMPILED_DIR || nodePath.join(nodeOs.homedir(), ".khora", "compiled");
+function table(entries, width) {   // [key, numbers] sorted by the key's bytes: (rows+1 offsets), rows × width numbers, the keys
+  const rows = entries.map(([k, v]) => [Buffer.from(k), v]).sort((a, b) => Buffer.compare(a[0], b[0])), offs = new Uint32Array(rows.length + 1), vals = new Uint32Array(rows.length * width); let at = 0;
+  rows.forEach(([k, v], i) => { offs[i] = at; at += k.length; vals.set(v, i * width); }); offs[rows.length] = at;
+  return { rows: rows.length, bytes: at, parts: [Buffer.from(offs.buffer), Buffer.from(vals.buffer), ...rows.map((r) => r[0])] };
+}
+function compile(file, c) {
+  const forms = table([...c.count].map(([f, n]) => [f, [n]]), 1), after = [], then = [];
+  c.ctx.forEach((m, k) => { for (const [before, x] of m) { after.push([`${k}${before}`, [x.n, x.next.size]]); for (const [ch, n] of x.next) then.push([`${k}${before}\u0001${ch}`, [n]]); } });
+  const T = [forms, table(after, 2), table(then, 1)], header = Buffer.from(JSON.stringify({ v: VERSION, N: c.N, T: c.T, borrowed: c.borrowed, alphabet: c.alphabet, sizes: T.map((t) => [t.rows, t.bytes]) })), head = Buffer.alloc(4); head.writeUInt32LE(header.length);
+  nodeFs.mkdirSync(cacheDir(), { recursive: true }); const tmp = `${file}.tmp-${process.pid}`;
+  nodeFs.writeFileSync(tmp, Buffer.concat([head, header, ...T.flatMap((t) => t.parts)])); nodeFs.renameSync(tmp, file);
+}
+function opened(file) {
+  const buf = nodeFs.readFileSync(file), hl = buf.readUInt32LE(0), h = JSON.parse(buf.toString("utf8", 4, 4 + hl)); if (h.v !== VERSION) return null;
+  let at = 4 + hl;
+  const [forms, after, then] = h.sizes.map(([rows, bytes], i) => { const width = i === 1 ? 2 : 1, offs = at, vals = offs + 4 * (rows + 1), keys = vals + 4 * width * rows; at = keys + bytes;
+    return (key, out) => { const k = Buffer.from(key); let lo = 0, hi = rows - 1; while (lo <= hi) { const m = (lo + hi) >> 1, d = k.compare(buf, keys + buf.readUInt32LE(offs + 4 * m), keys + buf.readUInt32LE(offs + 4 * m + 4)); if (d === 0) return out(vals + 4 * width * m); if (d < 0) hi = m - 1; else lo = m + 1; } return null; }; });
+  const one = (p) => buf.readUInt32LE(p);
+  return { N: h.N, T: h.T, borrowed: h.borrowed, alphabet: h.alphabet, form: (f) => forms(f, one) ?? 0, after: (k, before) => after(`${k}${before}`, (p) => ({ n: one(p), T: one(p + 4) })), then: (k, before, ch) => then(`${k}${before}\u0001${ch}`, one) ?? 0 };
+}
+function model(stem) {
+  if (models.has(stem)) return models.get(stem);
+  let m = null; const name = `pos-${stem}.json`, stamp = priorStamp(name), file = stamp ? nodePath.join(cacheDir(), `word-weights.${stem}.${nodeCrypto.createHash("sha256").update(`${VERSION}|${stamp}`).digest("hex").slice(0, 24)}.bin`) : null;
+  if (file) { try { if (nodeFs.existsSync(file)) { m = opened(file); if (m) touch(nodeFs, file); } } catch { m = null; } }
+  if (!m) {
+    const prior = priorJson(name);
+    if (prior?.forms) { const c = counted(prior); m = inMemory(c);
+      if (file) { try { compile(file, c); bound(nodeFs, nodePath, cacheDir(), new RegExp(`^word-weights\\.${stem}\\.[0-9a-f]{24}\\.bin$`), 2); cap(nodeFs, nodePath, cacheDir(), [file]); } catch { /* an unwritable cache only costs the next start its counting */ } } }   // regex-ok: file names
+  }
+  models.set(stem, m); return m;
+}
+function spelled(m, w, alphabet) {
+  const cs = ["^", "^", ...w, "$"]; let lp = 0;
+  for (let i = 2; i < cs.length; i++) { let p = 1 / alphabet; for (let k = 0; k < 3; k++) { const before = cs.slice(i - k, i).join(""), x = m.after(k, before); if (!x) break; p = (m.then(k, before, cs[i]) + x.T * p) / (x.n + x.T); } lp += Math.log(p); }
+  return lp;
+}
+
+/** the words of a text by the Unicode segmentation every script shares (no language is told to it) */
+export const wordsAt = (text) => [...new Intl.Segmenter("und", { granularity: "word" }).segment(String(text ?? ""))].filter((s) => s.isWordLike && /\p{L}/u.test(s.segment)).map((s) => ({ at: [s.index, s.index + s.segment.length], form: s.segment })); // regex-ok: a letter of any script
+
+export function weighWords(text, { stems = availableStems() } = {}) {
+  const languages = stems.filter((s) => model(s)), words = wordsAt(text);
+  const letters = new Set(); for (const s of languages) for (const k of model(s).alphabet) letters.add(k);
+  const own = (s, f) => { const m = model(s), c = m.form(f); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
+  // a borrowed word is worth the mean over every language that can be asked, not only those asked here
+  const all = availableStems().filter((s) => model(s));
+  return { languages, words: words.map((w) => { const f = fold(w.form), p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length;
+    return { ...w, lp: languages.map((s) => { const b = model(s).borrowed; return +Math.log((1 - b) * p.get(s) + b * anywhere).toFixed(3); }) }; }) };
+}

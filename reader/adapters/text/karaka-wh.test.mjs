@@ -10,3 +10,20 @@ test("how, asking the manner, is not a kāraka: it stays an adverbial of the act
 test("the label says where it came from", () => assert.match(label("where").karakaVia, /^wh-gloss/));
 test("with no table the old label stands (a typed gap, not a guess)", () => assert.equal(label("where", null).panini, "kriyāviśeṣaṇa"));
 test("an ordinary adverb (no question mark on it) is untouched", () => { const rows = q("where"); rows[0].feats = "_"; assert.equal(karakaRows(rows, { stem: "eng", whSlots })[0].panini, "kriyāviśeṣaṇa"); });
+test("a question word that is the predicate asks for its slot too ('Where is the ball?')", () => {
+  const rows = [{ id: 1, form: "Where", lemma: "where", upos: "ADV", feats: "PronType=Int", head: 0, deprel: "root" }, { id: 2, form: "is", lemma: "be", upos: "AUX", feats: "_", head: 1, deprel: "cop" }, { id: 3, form: "ball", lemma: "ball", upos: "NOUN", feats: "_", head: 1, deprel: "nsubj" }];
+  assert.equal(karakaRows(rows, { stem: "eng", whSlots })[0].panini, "adhikaraṇa");
+});
+test("beside an indirect object the direct object is never a second recipient", () => {
+  const row = (id, form, lemma, upos, head, deprel) => ({ id, form, lemma, upos, feats: "_", head, deprel });
+  const rows = [row(1, "What", "what", "PRON", 3, "obj"), row(2, "I", "I", "PRON", 3, "nsubj"), row(3, "told", "tell", "VERB", 0, "root"), row(4, "you", "you", "PRON", 3, "iobj")];
+  const roles = { table: { "V|tell|obj|-|other": { "sampradāna": 8, karman: 2 } }, kinds: {}, actions: new Set(), noCase: "-", twin: null };
+  assert.equal(karakaRows(rows, { stem: "eng", whSlots: null, roles })[0].panini, "karman");
+});
+
+test("a place left is a source though said as a plain object; a thing left behind, a place liked and a place cleaned stay the done-to", () => {
+  const obj = (verb, noun, extra = []) => karakaRows([{ id: 1, form: "Max", lemma: "Max", upos: "PROPN", head: 2, deprel: "nsubj" }, { id: 2, form: verb, lemma: verb, upos: "VERB", head: 0, deprel: "root" }, { id: 3, form: noun, lemma: noun, upos: "NOUN", head: 2, deprel: "obj" }, ...extra], { stem: "eng" }).find((r) => r.id === 3).karaka;
+  assert.equal(obj("leave", "kitchen"), "apādāna"); assert.equal(obj("abandon", "house"), "apādāna"); assert.equal(obj("quit", "office"), "apādāna"); assert.equal(obj("desert", "town"), "apādāna");
+  assert.equal(obj("leave", "cake"), "karman"); assert.equal(obj("leave", "key"), "karman"); assert.equal(obj("like", "kitchen"), "karman"); assert.equal(obj("clean", "kitchen"), "karman"); assert.equal(obj("walk", "garden"), "karman");
+  assert.equal(obj("leave", "kitchen", [{ id: 4, form: "clean", lemma: "clean", upos: "ADJ", head: 2, deprel: "xcomp" }]), "karman");
+});
