@@ -352,7 +352,11 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64",
+  "by": "rebuild.mjs from this pin wrote the same bytes as released.sha256"
+ },
  "gaps": [],
  "derived": [
   {

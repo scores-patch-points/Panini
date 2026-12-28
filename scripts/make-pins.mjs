@@ -14,8 +14,8 @@ const argv = process.argv.slice(2), released = argv[0], cache = argv.find((a) =>
 if (!released || !cache) { console.error("usage: node scripts/make-pins.mjs <folder of released codecs> --treebank-files=<cache folder> [code ...]"); process.exit(2); }
 const commits = new Map(table("bank/CODEC-COMMITS.tsv").map((r) => [r.code, r.commit])), lists = new Map(table("bank/WORD-LISTS.tsv").map((r) => [r.code, r]));
 const relearned = new Map(table("bank/RELEASED-CODECS.tsv").map((r) => [r.language, r]));
-// the two generations of the trainer, told apart by the parser's feature templates; TAGGER is the commit that filed the release of the 17 relearned taggers
-const EARLY = full("e53184a"), LATE = full("f6b5b2b"), TAGGER = full("b3941f6");
+// the generations of the trainer, told apart by the parser's feature templates and, among the 117, by the build date (a codec of 21 November scores the same only with that day's trainer); TAGGER is the commit that filed the release of the 17 relearned taggers
+const EARLY = full("e53184a"), FIRST117 = full("e6e56e9"), LATE = full("f6b5b2b"), TAGGER = full("b3941f6");
 async function fetched(url) { const to = path.join(cache, sha(url)); if (!fs.existsSync(to)) { const a = await fetch(url); if (a.status === 404) return null; if (!a.ok) throw new Error(`${url}: ${a.status}`); fs.mkdirSync(cache, { recursive: true }); fs.writeFileSync(to, Buffer.from(await a.arrayBuffer())); } return fs.readFileSync(to); }
 const raw = (tb, c, f) => `https://raw.githubusercontent.com/UniversalDependencies/${tb}/${c}/${f}`;
 for (const r of table("bank/CODEC-RECIPES.tsv")) {
@@ -24,7 +24,7 @@ for (const r of table("bank/CODEC-RECIPES.tsv")) {
   const templates = new Set(Object.keys(codec.parser.w).map((k) => k.split("\u0001")[0])).size, early = templates <= 73, commit = commits.get(code), tb = r.treebank, fit = r["fitting file"];
   const filed = r["trainer commit"] !== "unverified" ? r["trainer commit"] : null, hash = codecHash(codec);
   const pin = { schema: "CodecPin@1", codec: name, code, released: { sha256: sha(bytes) }, expected: { contentHash: hash.sha256, leftOut: hash.leftOut, entries: hash.entries },
-    trainer: { commit: filed ?? (early ? EARLY : LATE), shown: false, parserTemplates: templates }, command: null, tagger: null, node: null, inputs, rebuilt: null, gaps };
+    trainer: { commit: filed ?? (early ? EARLY : codec.meta.builtAt?.startsWith("2026-11-21") ? FIRST117 : LATE), shown: false, parserTemplates: templates }, command: null, tagger: null, node: null, inputs, rebuilt: null, gaps };
   if (sha(bytes) !== r.sha256) gaps.push("the released codec's bytes are not the ones the recipe was filed for");
   const unstated = ["treebank", "fitting file", "sha256 of the fitting file", "cap", "passes", "prune"].filter((k) => r[k] === "not stated");
   if (unstated.length) gaps.push(`the codec does not state: ${unstated.join(", ")}`);

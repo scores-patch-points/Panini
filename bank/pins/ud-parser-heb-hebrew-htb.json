@@ -12,7 +12,7 @@
  },
  "trainer": {
   "commit": "f6b5b2b7702d877a85c563891b120534bfa870e3",
-  "shown": false,
+  "shown": true,
   "parserTemplates": 117
  },
  "command": [
@@ -26,7 +26,7 @@
   "--subtypes=0"
  ],
  "tagger": null,
- "node": null,
+ "node": "24.10.0",
  "inputs": [
   {
    "path": "data/ud/UD_Hebrew-HTB/he_htb-ud-train.conllu",
@@ -43,6 +43,9 @@
    ]
   }
  ],
- "rebuilt": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
  "gaps": []
 }
