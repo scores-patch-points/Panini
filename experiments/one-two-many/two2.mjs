@@ -1,0 +1,9 @@
+import { openSlim } from "../../reader/organs/wikt-slim.js"; import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { readFileSync, writeFileSync, openSync, readSync, statSync } from "node:fs"; import { brotliDecompressSync } from "node:zlib";
+const pack=process.env.WIKTIONARY_PACK, N=4, L=["ca","cs","cu","de","en","es","fr","grc","hbo","hi","hu","ko","la","lt","nl","nb","nn","no","pl","ru","tr"];
+if (isMainThread) { const w=openSlim(pack,{remember:false}), num=new Map(), isNum=(t)=>{ if(!num.has(t)) num.set(t,!!w.entries("en",t)?.some(e=>e.pos==="num")); return num.get(t); }, W=JSON.parse(readFileSync("words2.json")); let left=N; const add={};
+  for (let i=0;i<N;i++) new Worker(new URL(import.meta.url),{workerData:i}).on("message",(rows)=>{ for (const [c,wd,next] of rows) if(!next||!isNum(next)) (add[c]??=new Set()).add(wd); if(--left===0) { W.both.en=["both"]; W.two.en=["two"]; for (const c of L) if(add[c]&&c!=="en") W.two[c]=[...add[c]]; writeFileSync("words3.json",JSON.stringify(W)); for (const c of L) console.log(c,(W.both[c]??[]).join(","),"|",(W.two[c]??[]).join(",")); } });
+} else { const fd=openSync(pack,"r"), size=statSync(pack).size, f=Buffer.alloc(8); readSync(fd,f,0,8,size-8); const len=f.readUInt32LE(0), ix=Buffer.alloc(len); readSync(fd,ix,0,len,size-8-len);
+  const cs=JSON.parse(ix).chunks, out=[]; for (let i=workerData;i<cs.length;i+=N) { const b=Buffer.alloc(cs[i].bytes); readSync(fd,b,0,cs[i].bytes,cs[i].off);
+    for (const l of brotliDecompressSync(b).toString().split("\n")) { if(!l||!/"two\b/i.test(l)) continue; for (const e of JSON.parse(l).e) { if (e.redirect||e.p!=="num"||!L.includes(e.c)||/\s/.test(e.w)) continue; const g=e.s?.[0]?.g?.[0]??"", m=g.toLowerCase().match(/^two\b[\s(;,.]*([a-z]*)/); if(m) out.push([e.c,e.w,m[1]]); } } }
+  parentPort.postMessage(out); }
