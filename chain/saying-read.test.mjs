@@ -58,7 +58,7 @@ test("what was read gets its positions as an entry that rests on the reading and
   const record = JSON.parse(JSON.stringify(toEot(doc(), { language: "eng" })));
   assert.equal(positionsOntoLog({ P, h, saying, source: "a", text: "dogs sleep", records: [record] }), 1);
   const e = P.entries(h).find((x) => x.kind === "panini.positions"), got = JSON.parse(P.getBlob(h, e.body.positions).toString("utf8"));
-  assert.ok(e.of.includes(read)); assert.deepEqual(got.clauses.map((c) => [c.modality.value, c.modality.basis, c.view.value]), [["actual", "marked", "outside"]]);
+  assert.ok(e.of.includes(read)); assert.deepEqual(got.clauses.map((c) => [c.modality.value, c.modality.basis, c.place.value]), [["actual", "marked", "alone"]]);
   assert.equal(got.clauses[0].annotations, undefined);
   fs.rmSync(dir, { recursive: true, force: true });
 });
