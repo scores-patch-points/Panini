@@ -974,3 +974,7 @@ install wiktionary/pieces/pieces-eng.json	made or fetched on the machine	not sta
 install wiktionary/wiktionary-slim-2026-12-24.pack	made or fetched on the machine	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 Panini reader/the-fold/langid-stems.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 janus native/data/reasoning-taxonomy.json	janus	not stated	not stated	not stated	not stated	not stated	a Claude session	no	not tried
+tables/ud-featctx-por.json.gz	Panini	build-featctx.mjs	Panini scripts/build-featctx.mjs	UD_Portuguese-Bosque	not stated	not stated	none named	no	not tried
+tables/ud-lemmaform-por.json	Panini	not stated	not stated	UD_Portuguese-Bosque	not stated	not stated	none named	no	not tried
+tables/ud-whslots-por.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
+tables/noun-places-eng.json.gz	Panini	build-noun-places.py	Panini scripts/build-noun-places.py	WordNet 3.0 (Princeton University)	WordNet 3.0 licence	not stated	none named	no	not tried

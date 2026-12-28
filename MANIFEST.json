@@ -337,6 +337,18 @@
  },
  {
   "table": "featctx",
+  "file": "ud-featctx-por.json.gz",
+  "code": "por",
+  "treebank": "UD_Portuguese-Bosque",
+  "train": "pt_bosque-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "a3048c9e88c912eb29472c4f84434457ef29560e4a23ba856ea1fb0ee8aa3dda",
+  "bytes": 162348
+ },
+ {
+  "table": "featctx",
   "file": "ud-featctx-ron.json.gz",
   "code": "ron",
   "treebank": "UD_Romanian-Nonstandard",
@@ -793,6 +805,18 @@
  },
  {
   "table": "whslots",
+  "file": "ud-whslots-por.json.gz",
+  "code": "por",
+  "treebank": "UD_Portuguese-Bosque",
+  "train": "pt_bosque-ud-train.conllu",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "README",
+  "status": "released",
+  "sha256": "4e91e53dc952571c5430af26917b0d114f1d6ddb30a18d30c035cd35383556ff",
+  "bytes": 359
+ },
+ {
+  "table": "whslots",
   "file": "ud-whslots-ron.json.gz",
   "code": "ron",
   "treebank": "UD_Romanian-Nonstandard",
@@ -1004,6 +1028,15 @@
   "licenceFrom": "the table's own header",
   "sha256": "1fcc63f567f8f539e75aee9ead127b552c891d83c950f88f50bdf0508e3d9127",
   "bytes": 5235
+ },
+ {
+  "table": "noun-places-eng",
+  "file": "noun-places-eng.json.gz",
+  "status": "in-repo",
+  "licence": "WordNet 3.0 licence",
+  "licenceFrom": "the table's own header",
+  "sha256": "8b6aab54e4f22a8d765aa62c95a4157bfefb698da0d5c8277b86d1f34b754d62",
+  "bytes": 14258
  },
  {
   "table": "owed",
@@ -1264,8 +1297,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "74b775a1f87a0c4e2a9cb77d98c727cc91778716b9001569dd35d141ac568b9c",
-  "bytes": 8357
+  "sha256": "7ebb94bef9c6b66c0f5f44e41fd4d365bbcfbb9319b0b74a886c8ec16f0ae395",
+  "bytes": 8441
  },
  {
   "table": "ud-attributors",
@@ -1293,6 +1326,15 @@
   "licenceFrom": "not stated in the table",
   "sha256": "740708eb7154d995be10c762c6e29863cbfa98823aac088e34dca429cf829734",
   "bytes": 6740
+ },
+ {
+  "table": "ud-lemmaform-por",
+  "file": "ud-lemmaform-por.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "da9cd826a0af67830488920a6892e0e10ec3b035ee908ef4516a2c1828798ea4",
+  "bytes": 289
  },
  {
   "table": "ud-pieces-cmn",

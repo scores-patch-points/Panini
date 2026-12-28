@@ -426,6 +426,12 @@
    ],
    "support": {}
   },
+  "por": {
+   "treebanks": [
+    "UD_Portuguese-Bosque"
+   ],
+   "support": {}
+  },
   "quc": {
    "treebanks": [
     "UD_Kiche-IU"
