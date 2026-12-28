@@ -20,7 +20,7 @@ export function rowsOfRecord(record) {
 }
 
 /** ids of the rows inside quotation marks; an unmatched close means the quotation began before this sentence, an unmatched open that it runs on */
-function quoted(rows) {
+export function quoted(rows) {
   const inside = new Set(), before = []; let open = false, seen = false;
   for (const r of rows) {
     const opens = "“«".includes(r.form) || r.form === "``", closes = "”»".includes(r.form) || r.form === "''", either = r.form === '"';
@@ -33,31 +33,36 @@ function quoted(rows) {
 
 /** clauseRespects(clause, record, { rangeOf }) -> { force, frame, many, carriers, ranges } | null. ranges: { role: { none, of } } where the word in a role names no being but a range:
  *  none = the denial's own word ("no one", "no doctor", "none of the players"), of = "person", "thing", or the noun ranged over; null when the words do not say. carriers: nodes that say who said it ("X, Omar said"), the frame and no part of X. null: the clause hangs under a relative, an adverbial or an infinitive, and is not offered. */
-export function clauseRespects(clause, record, { rangeOf = () => null } = {}) {
+export function clauseRespects(clause, record, { rangeOf = () => null, all: every = false } = {}) {
   const rows = rowsOfRecord(record), byId = new Map(rows.map((r) => [r.id, r])), byKey = new Map(rows.map((r) => [r.key, r]));
   const pred = clause.meaning.arcs.find((a) => !a.from)?.to, f = byKey.get(pred);
   if (!f) return null;
   const kids = (r) => rows.filter((k) => k.head === r.id), helpers = (r) => kids(r).filter((k) => ["aux", "cop"].includes(dep(k)));
   let top = f; while (dep(top) === "conj" && byId.has(top.head)) top = byId.get(top.head);
-  if (top.head !== 0 && dep(top) !== "ccomp") return null;
+  if (!every && top.head !== 0 && dep(top) !== "ccomp") return null;
+  // EVERY CLAUSE (opt-in, `all: true`): a clause is framed if it or any clause it hangs in is a `ccomp`; and under another subordinator (advcl, acl, csubj, xcomp ...) an indicative
+  // does not show that the thing is stated ("if he goes"), so "stated" is left null there. Without `all`, both are as before.
+  const chain = []; for (let h = top; h && !chain.includes(h); h = byId.get(h.head)) chain.push(h);
+  const held = every && chain.some((h) => dep(h) === "ccomp"), bound = every && !["root", "ccomp", "parataxis"].includes(dep(top))
 
   const inside = quoted(rows), here = rows.filter((r) => inside.has(r.id) === inside.has(f.id));
   // a coordinated verb with no helper and no mood of its own shares its head's ("may rise and fall")
   let bearer = f; while (dep(bearer) === "conj" && !helpers(bearer).length && val(bearer, "VerbForm") !== "Fin" && byId.has(bearer.head)) bearer = byId.get(bearer.head);
   const said = [f, ...helpers(bearer)];
-  const force = here.some((r) => r.form.includes("?")) ? "asked"
+  let force = here.some((r) => r.form.includes("?")) ? "asked"
     : said.some((w) => UNREAL.has(val(w, "Mood")) || val(w, "Tense") === "Fut" || (w.upos === "AUX" && val(w, "VerbForm") === "Fin" && !val(w, "Mood"))) ? "unrealised"
     : said.some((w) => val(w, "Mood") === "Ind") ? "stated" : null;
+  if (bound && force === "stated") force = null;
 
   const L = PACKS[PACK_OF[record.language] ?? record.language], report = L?.report;
   // hung on the clause, or on a noun inside it ("Smoked salt, the chef thinks, improves the soup")
   const hangsOn = (k) => { let h = byId.get(k.head); while (h && h !== top && NOMINAL.has(h.upos) && h.head) h = byId.get(h.head); return h === top; };
   const beside = rows.filter((k) => dep(k) === "parataxis" && report?.has(String(k.lemma).toLowerCase()) && hangsOn(k));
-  const frame = dep(top) === "ccomp" || inside.has(f.id) || beside.length ? "framed" : "open";
+  const frame = held || dep(top) === "ccomp" || inside.has(f.id) || beside.length ? "framed" : "open";
 
   const many = {}, ranges = {};
   const negative = (r) => val(r, "PronType") === "Neg", low = (r) => String(r.lemma).toLowerCase();
-  for (const a of clause.meaning.arcs.filter((x) => x.from === pred && ["kartṛ", "karman"].includes(x.panini))) {
+  for (const a of clause.meaning.arcs.filter((x) => x.from === pred && (every ? !!x.panini : ["kartṛ", "karman"].includes(x.panini)))) {
     const r = byKey.get(a.to); if (!r) continue; const all = rangeOf(r) ? null : whole(rows, r);   // "something inside the wreck" is a thing, not some of the wreck
     if (!(NOMINAL.has(r.upos) || negative(r) || all)) continue;   // a clause in the role ("said that ...") has no number to compare
     const det = kids(r).some((k) => dep(k) === "det" && negative(k));
