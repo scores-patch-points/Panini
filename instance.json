@@ -1,0 +1,87 @@
+{
+ "config": {
+  "sentence": "Buck whined softly."
+ },
+ "env": {
+  "PANINI_HOME": "{here}",
+  "FOLD_FEATCTX_DIR": "{here}/tables",
+  "FOLD_SUPPORT_AUX": "{here}/tables/support-aux.json",
+  "FOLD_MOOD_MARKING": "{here}/tables/mood-marking.json",
+  "FOLD_HELPER_MOOD": "{here}/tables/helper-mood.json",
+  "WORD_PIECES": "{config:wiktionary.home}/pieces"
+ },
+ "data": [
+  {
+   "repo": "scores-patch-points/elinor",
+   "tag": "data-2026-12-22",
+   "file": "language-zh-2026-12-22.tar.zst",
+   "sha256": "9de07f93d1200e483f4a9a5055dbae2221476faadfe540d75f62730420f68615",
+   "to": "priors",
+   "replaces": [
+    "ud-parser-cmn-chinese-gsdsimp.json.gz"
+   ]
+  }
+ ],
+ "install": [
+  {
+   "name": "pieces",
+   "run": "instance/pieces.mjs",
+   "needs": [
+    "words"
+   ]
+  }
+ ],
+ "start": [
+  {
+   "name": "Panini",
+   "does": "the one reader",
+   "run": "instance/start.mjs",
+   "needs": [
+    "sentence"
+   ]
+  }
+ ],
+ "saying": {
+  "name": "reader",
+  "file": "chain/saying-read.mjs",
+  "needs": [
+   "dictionary-door"
+  ],
+  "given": [
+   "PHAROS_HOME",
+   "PHAROS_REPO",
+   "ZENODOTUS",
+   "FOLD_LIBRARY",
+   "KHORA_PRIORS_DIR",
+   "FOLD_UD_CODECS",
+   "FOLD_FEATCTX_DIR",
+   "HL_DOOR",
+   "WORD_PIECES",
+   "WIKTIONARY_NO_FETCH",
+   "WIKTIONARY_PACK",
+   "WIKTIONARY_READER"
+  ],
+  "env": {
+   "PHAROS": "{hub}",
+   "PHAROS_CHATTER": "{hub}/chatter"
+  }
+ },
+ "door": {
+  "language": {
+   "log": "panini.phb",
+   "kind": "panini.language"
+  },
+  "rows": {
+   "log": "panini.phb",
+   "kind": "panini.rows"
+  }
+ },
+ "offers": {
+  "reader.library": "reader/reading.js",
+  "reader.asked": "chain/asked-read.mjs",
+  "reader.which": "chain/which-reader.mjs"
+ },
+ "tests": [
+  "reader/tests"
+ ]
+}
