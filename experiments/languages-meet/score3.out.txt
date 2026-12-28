@@ -1,0 +1,30 @@
+pair      points judged cand | best mate's percentile over chance, null95 | with roles | each other's best: mates, null mean (n)
+spa cmn undecided: points 0 judged 284
+spa epo undecided: points 6 judged 420
+spa cat undecided: points 10 judged 419
+spa tgl undecided: points 1 judged 0
+spa jpn undecided: points 2 judged 444
+spa heb undecided: points 3 judged 360
+spa afr undecided: points 2 judged 374
+cmn epo undecided: points 1 judged 35
+cmn cat undecided: points 0 judged 36
+cmn tgl undecided: points 0 judged 0
+cmn jpn undecided: points 0 judged 37
+cmn heb undecided: points 0 judged 34
+cmn afr undecided: points 0 judged 34
+epo cat undecided: points 5 judged 314
+epo tgl undecided: points 4 judged 0
+epo jpn undecided: points 3 judged 351
+epo heb undecided: points 3 judged 201
+epo afr undecided: points 7 judged 231
+cat tgl undecided: points 2 judged 0
+cat jpn undecided: points 2 judged 303
+cat heb undecided: points 2 judged 232
+cat afr undecided: points 2 judged 254
+tgl jpn undecided: points 2 judged 0
+tgl heb undecided: points 1 judged 0
+tgl afr undecided: points 3 judged 0
+jpn heb undecided: points 1 judged 258
+jpn afr undecided: points 1 judged 266
+heb afr undecided: points 2 judged 55
+UNDECIDED: too few pairs with enough points 0 / 28
