@@ -48,3 +48,17 @@ test("a talk's last language stands for a saying too short to tell", async () =>
   assert.equal(talkLanguage([e("a", "fra"), e("b", "deu"), e("a", null)], "a"), "fra");
   assert.equal(talkLanguage([e("b", "deu")], "a"), null);
 });
+
+test("what was read gets its positions as an entry that rests on the reading and copies none of it", needs, async () => {
+  const { positionsOntoLog } = await import("./saying-read.mjs"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-positions-")), h = P.open("khora", { dir, writer: "panini" });
+  for (const k of ["panini.saying_read", "panini.positions"]) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: KINDS[k] } });
+  P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:instance.saying", body: { name: "instance.saying", cell: "INS·Figure" } });
+  const saying = P.weave(h, { cell: "INS·Figure", kind: "instance.saying", addr: "saying:s", body: { text: "dogs sleep", source: "a" } }).id;
+  const read = P.weave(h, { cell: KINDS["panini.saying_read"], kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying], body: { saying } }).id;
+  const record = JSON.parse(JSON.stringify(toEot(doc(), { language: "eng" })));
+  assert.equal(positionsOntoLog({ P, h, saying, source: "a", text: "dogs sleep", records: [record] }), 1);
+  const e = P.entries(h).find((x) => x.kind === "panini.positions"), got = JSON.parse(P.getBlob(h, e.body.positions).toString("utf8"));
+  assert.ok(e.of.includes(read)); assert.deepEqual(got.clauses.map((c) => [c.modality.value, c.modality.basis, c.view.value]), [["actual", "marked", "outside"]]);
+  assert.equal(got.clauses[0].annotations, undefined);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
