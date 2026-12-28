@@ -75,7 +75,10 @@ function unitsOf(sentences, posPrior) {
 }
 
 // ── arrangements for the notes ledger (denials as cuts; reported speech under its own witness)
-const face = (e) => (e ? (e.ref ? String(e.ref).replace(/^ref:auto:/, "") : lc(e.names?.length ? e.names.join(" ") : e.head).normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "")) : null);
+// A FACE IS A WORD, AND AN ID IS NOT ONE (2026-12-28). This read the word back OUT of the referent id (`String(e.ref).replace(/^ref:auto:/, "")`), which only works while the
+// id IS a spelling — the very fault the ledger now fixes (the-fold/read-core.mjs). The word comes from the record that carries words; the id is used as an id and never parsed.
+const faceWord = (e) => lc(e?.surface ?? (e?.names?.length ? e.names.join(" ") : e?.head) ?? "").normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "");
+const face = (e) => (e ? faceWord(e) || null : null);
 const opening = (e) => lc(String(e?.text ?? "").trim().split(/\s+/)[0]);
 export function arrangementsOf(claims, source) {
   const out = [];

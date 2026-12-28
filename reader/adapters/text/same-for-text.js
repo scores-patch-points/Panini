@@ -32,10 +32,11 @@ async function readClaims(text, { language = "en", lexicon = false } = {}) {
   const stageGaps = r.wiring.filter((w) => w.status === "gap").map((w) => ({ gap: `${w.stage}: ${w.reason ?? "gap"}` }));
   return { entry: r.entry, claims: r.claims, parser: r.entry.parseBy ?? r.wiring.find((w) => w.stage === "claims")?.grammar ?? null, gaps: [...(r.entry.gaps ?? []), ...stageGaps], wiring: r.wiring };
 }
-// a being's KEY is its normalised name, the same key the cast mints its ids from (ref:auto:<normalised surface>), so a being the cast minted in one
-// reading and not in the other is still one being by name; the mint itself is kept as the warrant where it exists
+// a being's KEY for THIS COMPARISON is its normalised name, so a being the cast minted in one reading and not in the other is still one being by name; the mint itself is
+// kept as the warrant where it exists. It is taken from the record's own words, NOT by reading the word back out of the referent id (2026-12-28): the id addresses a
+// referent and says nothing about how it was spelled, and a key that parsed the id would break the moment identity stops being a spelling — which is the point of the ledger.
 const norm = (t) => lc(t).normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/ /g, "_");
-const face = (e) => (e ? (e.ref ? String(e.ref).replace(/^ref:auto:/, "") : norm(e.names?.length ? e.names.join(" ") : e.head)) : null);
+const face = (e) => (e ? norm(e.surface ?? (e.names?.length ? e.names.join(" ") : e.head) ?? "") || null : null);
 const opening = (e) => lc(String(e?.text ?? "").trim().split(/\s+/)[0]);
 
 function arrangementsOf(claims, source) {

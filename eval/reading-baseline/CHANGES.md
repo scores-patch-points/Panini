@@ -314,3 +314,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs, tabl
 
 ## 2026-12-28: giverCode: Tagalog, Croatian, Guarani, Yue and Wu are asked under the code Wiktionary files them by (tl, sh, gug, zh, zh). Under the standard's code the dictionary held none of 120 words of each one's own Declaration, so all but Guarani were refused; under these it holds 57, 64, 20, 45 and 38. Every other language's code is unchanged. The whole Declaration then reads in all five
 files changed since the last record: reader/reading.js
+
+## 2026-12-28: referents on by default: the reader hands out the referent ledger's place-addressed ids as identity, not surfaces.js's spelling slug. Measured additive (27 of 29 fields byte-identical; pronouns, cast, edges byte-identical) and GUM slice E unchanged (CANON right 116 wrong 19 precision 0.859 coverage 41.0%, identical before and after).
+files changed since the last record: reader/the-fold/read-core.mjs

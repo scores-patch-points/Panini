@@ -351,7 +351,7 @@ export function declensionOrgansFor(option, { stem, pr, discoverReferents: disco
  * `aliasReport`, which rides the entry. A short text is read like any other: `minCharacters` is a
  * caller's own floor (none by default), and a text under it is a typed skip AND a gap; a reader failure is a typed error — never silent.
  */
-export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 0, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = false, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
+export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 0, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = true, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
   // `readerOptions.formUsage` is the cast's own, not an organ of the reader, so it is taken out before the reader is assembled: the
   // treebank's measured use of a capitalised form the text never writes lower-case (adapters/text/form-usage.js). A caller's own
   // wins; null turns it off.
@@ -700,7 +700,13 @@ export function readWith(text, { address = null, category = null, language = nul
   if (nameConventionReport) Object.defineProperty(entry, "nameConventionReport", { value: nameConventionReport, enumerable: false });
   if (roleCollapseReport) Object.defineProperty(entry, "roleCollapseReport", { value: roleCollapseReport, enumerable: false });   // round 32: each row's features, posterior and collapsing act, off the wire   // round 31: the convention rung, auditable, off the wire
   if (presenceInputs) Object.defineProperty(entry, "presenceInputs", { value: presenceInputs, enumerable: false });
-  // THE REFERENT LEDGER (opt-in, `referents: true`; off, the entry is byte-identical to before): the same reading projected onto referents, each inserted once and
+  // THE REFERENT LEDGER (ON by default since 2026-12-28; `referents: false` leaves it out and the entry is what it was): the same reading projected onto referents, each inserted once and
+  // WHY IT IS ON. The cast's `ref` is `ref:auto:<the first spelling admitted>` (adapters/text/surfaces.js). That stage knows no place — it is a type-level index over
+  // spellings, and it cannot be mended into anything else: a mention's own position (`mentionSpans`) is attached later. So while the ledger was opt-in, the identity a
+  // read HANDED OUT was a spelling. Measured on 591 papers (2026-12-28): 28,813 of 28,813 referent-shaped ids on that log were of that form, none document-scoped, so
+  // `ref:auto:medline` was the same string in 31 papers because it is spelled the same — and on two papers of a seeded sample the cast never once held one thing under
+  // two spellings (0 and 0) while the ledger held 9 and 3, each as a non-transitive `same` claim with a holder and a lens. The ledger is what the canon below requires:
+  // a referent POSITED by an INS and bound to spans by CON, addressed by its event and never computed from a spelling. The cast stays, as the type-level index it is.
   // addressed by its event, a span only its address, an edge between referents per statement; what the spans cannot decide is a typed gap (adapters/text/reading-referents.js).
   if (referents) {
     try {
