@@ -35,3 +35,9 @@ test("a quotation over two sentences takes its speaker from the first; each unit
   assert.deepEqual(r.quotations[0].saidBy, { source: null, sentId: "a", row: 1 });
   assert.equal(r.sentences.length, 2); assert.equal(r.reading.holds.view.both, 2);
 });
+test("a question mark says it; without one a question may still be one", () => {
+  const m = read([`you you PRON _ 2 nsubj`, `came come VERB ${IND} 0 root`, `? ? PUNCT _ 2 punct`], 2);
+  assert.deepEqual([m.asked.value, m.asked.basis, m.modality.value], [true, "marked", null]);
+  assert.equal(read([`Did do AUX Mood=Ind|VerbForm=Fin 3 aux`, `Omar Omar PROPN _ 3 nsubj`, `eat eat VERB VerbForm=Inf 0 root`], 3).asked.basis, "inferred");
+  assert.equal(read([`really really ADV _ 0 root`, `tho tho ADV _ 1 advmod`], 1).asked.value, null, "not said, never `not asked`");
+});

@@ -3,8 +3,9 @@
 //   modality                      actual | possible | both
 //   view                          inside | outside | both
 // Every position carries `basis`: "marked" (a mark says it), "inferred" (read off the grammar with no mark that says it), "unsaid" (value null). Unsaid is not "both",
-// and nothing is filled in by default: nothing here yields "outside", because no mark says it. No question mark is read; a question is known only by PronType=Int or a
-// helper before its subject, and then modality is unsaid ("really tho" is not seen).
+// and nothing is filled in by default: nothing here yields "outside", because no mark says it.
+// `asked`: a question mark says a question is one (marked); PronType=Int or a helper before its subject suggests it (inferred). None of them is the test: a question can
+// stand with no sign at all ("really tho"), so null means "not said", never "not asked". An asked clause has modality unsaid.
 // `suggests` holds readings that sit ACROSS words ("men betray": a general habit). They are guesses with a named rule, of unmeasured accuracy, and never replace a position.
 // TRANSCLUSION: `at` points at the record in the log and copies nothing; the annotations stay there, all of them.
 // UNITS LARGER THAN THE CLAUSE (readingPositions): a sentence, a quotation running over sentences, the whole reading. A unit does not get its position by adding up its
@@ -50,9 +51,14 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
   const chain = []; for (let h = f; h && !chain.includes(h); h = S.byId.get(h.head)) chain.push(h);
   let top = f; while (dep(top) === "conj" && S.byId.has(top.head)) top = S.byId.get(top.head);
 
-  // asked, by marks and order alone: an interrogative word, or a finite helper standing before the subject
   const subject = S.kids(f).find((k) => dep(k) === "nsubj");
-  const asked = [...said, ...S.kids(f)].some((r) => val(r, "PronType").includes("Int") && dep(r) !== "det") || (!!subject && helpers.some((h) => h.id < subject.id && val(h, "VerbForm").includes("Fin")));
+  // the mark counts for the clauses on its own side of the quotation marks
+  const asksBy = [
+    ...S.rows.filter((r) => /[?？؟]/.test(r.form) && S.quotedIds.has(r.id) === S.quotedIds.has(f.id)).map((r) => [r, "question mark"]),
+    ...[...said, ...S.kids(f)].filter((r) => val(r, "PronType").includes("Int") && dep(r) !== "det").map((r) => [r, "PronType=Int"]),
+    ...helpers.filter((h) => subject && h.id < subject.id && val(h, "VerbForm").includes("Fin")).map((r) => [r, "helper before subject"]),
+  ];
+  const asked = asksBy.length ? pos(true, asksBy.some(([, m]) => m === "question mark") ? "marked" : "inferred", asksBy) : pos(null);
   const habit = [...hits(said, "Aspect", ["Hab"]), ...hits(said, "Mood", ["Gen"])];
   const unreal = [...hits(said, "Mood", UNREAL), ...hits(said, "Tense", ["Fut"])];
   const bare = said.filter((h) => h.upos === "AUX" && val(h, "VerbForm").includes("Fin") && !val(h, "Mood").length);
@@ -60,7 +66,7 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
   const bound = !["root", "ccomp", "parataxis"].includes(dep(top));
   const indicative = hits(said, "Mood", ["Ind"]);
   const modality = habit.length ? pos("both", "marked", habit)
-    : asked ? pos(null)
+    : asked.value ? pos(null)
     : unreal.length ? pos("possible", "marked", unreal)
     : bare.length ? pos("possible", "inferred", bare.map((r) => [r, "a helper with no mood"]))
     : indicative.length && !bound ? pos("actual", "marked", indicative) : pos(null);
@@ -84,7 +90,7 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
     return { key: a.to, karaka: a.panini ?? null, ...(found.length === 1 ? pos(found[0][0], "marked", found[0][1]) : pos(null, null, found.flatMap(([, h]) => h))) };
   });
 
-  return { predicate: pred, at: { ...recordAt(record), row: f.id }, modality, view, partWhole, suggests };
+  return { predicate: pred, at: { ...recordAt(record), row: f.id }, asked, modality, view, partWhole, suggests };
 }
 
 /** what a set of clauses took, per cut: how many at each value, unsaid counted */
