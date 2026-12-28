@@ -1,0 +1,108 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-eng-ewt.json.gz",
+ "code": "eng",
+ "released": {
+  "sha256": "123043199b65bdd550fbcf436b6948ddca4b6dd3679c1e5d82f6186b5913e34e",
+  "sourceSha256": "6da650f8169eac15106716a49aad90de2324c74d1335c121436cd2eab51e5dbd"
+ },
+ "expected": {
+  "contentHash": "b3499779c07ba95dbfaa1001a3eb134fb4a38d7c71be5adbbaac232b48b836bf",
+  "leftOut": 3064,
+  "entries": 602965
+ },
+ "note": "The rebuild equals the unscrubbed source member by member. The released copy differs from it only by the release scrub (entries removed or replaced by <PHONE_NUMBER_n>), which scripts/codec-hash.mjs at this time does not level, so expected.contentHash is the rebuild's and releasedContentHash differs; withCodecHashFix shows them equal under a widened rule.",
+ "trainer": {
+  "repo": "https://github.com/scores-patch-points/Panini",
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "script": "scripts/pin-drivers/train-ud-parser-ewt.mjs",
+  "args": [
+   "reader",
+   "data/ud/UD_English-EWT/en_ewt-ud-train.conllu",
+   "data/ud/UD_English-EWT/en_ewt-ud-test.conllu",
+   "data/priors/unimorph-eng-pos.json.gz"
+  ],
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "scripts/pin-drivers/train-ud-parser-ewt.mjs",
+  "data/ud/UD_English-EWT/en_ewt-ud-train.conllu",
+  "data/ud/UD_English-EWT/en_ewt-ud-test.conllu",
+  "data/priors/unimorph-eng-pos.json.gz"
+ ],
+ "driver": {
+  "file": "scripts/pin-drivers/train-ud-parser-ewt.mjs",
+  "sha256": "960389f0f0d7785869004d50d5101d9b671dcc7748be7de9847e4717268edc5b"
+ },
+ "tagger": null,
+ "node": "24.10.0",
+ "settings": {
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "prune": 1,
+  "cap": null,
+  "nodeFlags": "--max-old-space-size=12000"
+ },
+ "seed": "UD_English-EWT",
+ "inputs": [
+  {
+   "role": "train",
+   "path": "data/ud/UD_English-EWT/en_ewt-ud-train.conllu",
+   "sha256": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/80e52d9029b5d3e806d68986994d49cd385bf91f/en_ewt-ud-train.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_English-EWT",
+     "commit": "80e52d9029b5d3e806d68986994d49cd385bf91f",
+     "path": "en_ewt-ud-train.conllu"
+    }
+   ]
+  },
+  {
+   "role": "test (scores in meta)",
+   "path": "data/ud/UD_English-EWT/en_ewt-ud-test.conllu",
+   "sha256": "fa024f43dc5da3c5ac02563bc9bd0e974f46cbb1560823976a8f342a37dc494a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/80e52d9029b5d3e806d68986994d49cd385bf91f/en_ewt-ud-test.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_English-EWT",
+     "commit": "80e52d9029b5d3e806d68986994d49cd385bf91f",
+     "path": "en_ewt-ud-test.conllu"
+    }
+   ]
+  },
+  {
+   "role": "lexicon",
+   "path": "data/priors/unimorph-eng-pos.json.gz",
+   "sha256": "f6741a37aea662e9ad51993053ddc0d63d7f0a48d9074155beee073cde188dff",
+   "from": [
+    {
+     "archive": "https://github.com/scores-patch-points/Zenodotus/releases/download/priors-v1/priors-v1-core.tar.gz",
+     "member": "unimorph-eng-pos.json.gz"
+    }
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/scores-patch-points/Zenodotus",
+     "release": "priors-v1",
+     "asset": "priors-v1-core.tar.gz",
+     "path": "unimorph-eng-pos.json.gz"
+    }
+   ]
+  }
+ ],
+ "status": "rebuilt-equivalent",
+ "tried": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

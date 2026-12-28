@@ -1,0 +1,44 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ltz-luxembourgish-luxbank.json.gz",
+ "code": "ltz",
+ "released": {
+  "sha256": "0e94d8ba94f650c42addcb2c2fd79cd6e61ba321dad329469ada656291c59f82"
+ },
+ "expected": {
+  "contentHash": "7bc251b7283793fde448494cc0d32e89fcbbd29adfecf41afde1a592e713ae45",
+  "leftOut": 0,
+  "entries": 3159
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ltz",
+  "--dir=UD_Luxembourgish-LuxBank",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Luxembourgish-LuxBank/lb_luxbank-ud-test.conllu",
+   "sha256": "75f0a411ce12907ea6cf408ae31c1b662311f56a95630f4290069eda866d7574",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Luxembourgish-LuxBank/ea3e82f1155380cd9ada4726eb78b5f3d194840b/lb_luxbank-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

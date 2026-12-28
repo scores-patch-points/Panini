@@ -1,0 +1,44 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-gug-guarani-oldtudet.json.gz",
+ "code": "gug",
+ "released": {
+  "sha256": "15abfc9f4df3149d980f5b80e82351d208df70c2a2331f8f435c1de92302d4e4"
+ },
+ "expected": {
+  "contentHash": "50132c253849afa2123ce4197558cc5a7eba3056c1ce0f93a0eb3df1579b0d9e",
+  "leftOut": 0,
+  "entries": 4559
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=gug",
+  "--dir=UD_Guarani-OldTuDeT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Guarani-OldTuDeT/gn_oldtudet-ud-test.conllu",
+   "sha256": "eb34d78210fd90e6a9365dd96e1a393192d333a005f5846613f01c58acb36345",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Guarani-OldTuDeT/8a8ea7ec9ad34e1f8aa8f6e7324396ec14b5ae75/gn_oldtudet-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

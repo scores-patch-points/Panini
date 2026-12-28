@@ -1,0 +1,74 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-lav-latvian-lvtb.json.gz",
+ "code": "lav",
+ "released": {
+  "sha256": "4f1a4cdea72a074dba8acd333d9802c51ab80d3f306984583665b6f8fcc74581"
+ },
+ "expected": {
+  "contentHash": "e185c06c66287f0584e1b136be05731974eda157c1d473d3fb6ad361f5dd0ab6",
+  "leftOut": 672,
+  "entries": 769468
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=lav",
+  "--dir=UD_Latvian-LVTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/lav/lav"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Latvian-LVTB/lv_lvtb-ud-train.conllu",
+  "seed": "UD_Latvian-LVTB#1fa6a60852b2#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1,
+  "sentences": "all"
+ },
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Latvian-LVTB/lv_lvtb-ud-train.conllu",
+   "sha256": "1fa6a60852b21aafca644c7929e2aaaf7b01899ccc71d7a2fa15f457caed49d2",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Latvian-LVTB/a97918f7f3069b8e843fef845558d8dddb0b8089/lv_lvtb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Latvian-LVTB/lv_lvtb-ud-dev.conllu",
+   "sha256": "d9dec7ed8809ab112f09945400fddf72d4731354624b1b637f5db5a5dabbb91d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Latvian-LVTB/a97918f7f3069b8e843fef845558d8dddb0b8089/lv_lvtb-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/lav/lav",
+   "sha256": "87e2fa40a690c1f6ea4f020065a4c30518eccc6e270daf91df33a730d6ae9e41",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/lav/0103e8ae2f0921378763c7d7875765a3ca3dc8df/lav"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Latvian-LVTB/lv_lvtb-ud-train.conllu",
+   "sha256": "48c10fa181011aa41b9656390f123b305dfbdbca2f3deab5642d826cbb55cd4a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Latvian-LVTB/d5926dd0a6baa3ad1f43a6360c098b614ae86a7b/lv_lvtb-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

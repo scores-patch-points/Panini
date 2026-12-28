@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-hrv-croatian-set.json.gz",
+ "code": "hrv",
+ "released": {
+  "sha256": "17381e9e370229a8291f168e15c77d86c47e045f5b799ba37550b9f2e265dfe0"
+ },
+ "expected": {
+  "contentHash": "ec5e9c4d86cd49c317767817ba568fdace49eb36ac6f708812406b1622ad8f1a",
+  "leftOut": 753,
+  "entries": 705693
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=hrv",
+  "--dir=UD_Croatian-SET",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Croatian-SET/hr_set-ud-train.conllu",
+   "sha256": "c52be3eedff5bc7b5e2175a8e57f64853f344a0c19870c52d914c7ad238ad8cb",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Croatian-SET/092656de5c69c7832b70e777fff5bde73acf1156/hr_set-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Croatian-SET/hr_set-ud-dev.conllu",
+   "sha256": "2e35eacb1790428860bb0ab4d7ff2b9537146d53093e72e4a4ce4e7f512ff2d4",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Croatian-SET/092656de5c69c7832b70e777fff5bde73acf1156/hr_set-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

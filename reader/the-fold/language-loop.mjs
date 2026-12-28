@@ -45,16 +45,18 @@ function modelFrom({ code, N, once, C, w, uni, bi, ctx, types }) {
 // THE COUNTS ARE REMEMBERED. Counting them out of every language's prior was most of what the loop cost, on every read, though they change only when a prior
 // does. They are kept as a derived file beside the reader's other compiled indexes (KHORA_COMPILED_DIR, else ~/.khora/compiled), named after the priors folder and each prior's
 // size and time of change; it can be deleted at any time and is built again. If any prior cannot be dated, or the file cannot be used, they are counted.
+// The file opens with the hash of what follows: written-over bytes can still deserialize, into other counts, so a copy whose hash differs is not used.
 const KEPT = "language-loop-counts-1", KEEP = 2;   // the newest two sets of counts (two installs); one is about 19 MB
 function remembered(stems) {
   const home = priorsHome().dir;
   if (!IS_NODE || !process.getBuiltinModule || !home || priorGeneration() !== 0) return null;   // another prior source handed in: its files cannot be dated, so count
   const fs = process.getBuiltinModule("node:fs"), path = process.getBuiltinModule("node:path"), os = process.getBuiltinModule("node:os"), crypto = process.getBuiltinModule("node:crypto"), v8 = process.getBuiltinModule("node:v8");
   let named; try { named = stems.map((c) => { const st = fs.statSync(path.join(home, `pos-${c}.json`)); return `${c}:${st.size}:${Math.round(st.mtimeMs)}`; }).join("|"); } catch { return null; }
-  const dir = process.env.KHORA_COMPILED_DIR || path.join(os.homedir(), ".khora", "compiled"), file = path.join(dir, `${KEPT}.${crypto.createHash("sha256").update(`${home}|${named}`).digest("hex").slice(0, 24)}.bin`);
+  const dir = process.env.KHORA_COMPILED_DIR || path.join(os.homedir(), ".khora", "compiled"), file = path.join(dir, `${KEPT}.${crypto.createHash("sha256").update(`hashed|${home}|${named}`).digest("hex").slice(0, 24)}.bin`);
+  const sha256 = (b) => crypto.createHash("sha256").update(b).digest();
   return {
-    read: () => { try { const v = v8.deserialize(fs.readFileSync(file)); touch(fs, file); return v; } catch { return null; } },
-    write: (counts) => { try { fs.mkdirSync(dir, { recursive: true }); const part = `${file}.${process.pid}.part`; fs.writeFileSync(part, v8.serialize(counts)); fs.renameSync(part, file); bound(fs, path, dir, countsFamily(KEPT), KEEP); cap(fs, path, dir, [file]); } catch { /* unwritable: the next read counts again */ } },
+    read: () => { try { const b = fs.readFileSync(file), body = b.subarray(32); if (!sha256(body).equals(b.subarray(0, 32))) return null; const v = v8.deserialize(body); touch(fs, file); return v; } catch { return null; } },
+    write: (counts) => { try { fs.mkdirSync(dir, { recursive: true }); const part = `${file}.${process.pid}.part`; const body = v8.serialize(counts); fs.writeFileSync(part, Buffer.concat([sha256(body), body])); fs.renameSync(part, file); bound(fs, path, dir, countsFamily(KEPT), KEEP); cap(fs, path, dir, [file]); } catch { /* unwritable: the next read counts again */ } },
   };
 }
 let MODELS = null; const PRICED = new Map();

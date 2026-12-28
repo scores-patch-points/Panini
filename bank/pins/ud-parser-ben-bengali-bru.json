@@ -1,0 +1,52 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ben-bengali-bru.json.gz",
+ "code": "ben",
+ "released": {
+  "sha256": "556c27f10d35d57012d60ab3231444c73c2f5f6e03b603c723d00a368a50d089"
+ },
+ "expected": {
+  "contentHash": "6945fcc63fdc92d47459e8170a272992f365079921cc8668fda481e62dcc76b7",
+  "leftOut": 0,
+  "entries": 4045
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ben",
+  "--dir=UD_Bengali-BRU",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/ben/ben"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Bengali-BRU/bn_bru-ud-test.conllu",
+   "sha256": "8030755486fed8ec345138092b26cab8bae26744c9271037022f44774bdba9a3",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Bengali-BRU/73f8e046a61f74ed0accb9edb9a95ca36cc6392c/bn_bru-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/ben/ben",
+   "sha256": "b0f1e2d005bce183dfcc2a570de1ce3d4d9a17feafa6c222b3f72b3e6ff894b2",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/ben/55a44fa60e9b7a3a5ff7acbed66b07571ceefa79/ben"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

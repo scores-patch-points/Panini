@@ -1,0 +1,44 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-yor-yoruba-ytb.json.gz",
+ "code": "yor",
+ "released": {
+  "sha256": "b422f55213c4f825e5a93a4bbc42ff02ba07d43da015b205c56a370e969e4556"
+ },
+ "expected": {
+  "contentHash": "75ed4a09e18bd5a3aeeeaf394880d4a9b93616ea806e9799e06e92636d2dde21",
+  "leftOut": 69,
+  "entries": 61776
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=yor",
+  "--dir=UD_Yoruba-YTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Yoruba-YTB/yo_ytb-ud-test.conllu",
+   "sha256": "b6c475516f4d9c9cdb56ef4285ea8dad215fc21f245ecdf0f95b285ce6309896",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Yoruba-YTB/cdb855d57a7458f9183221e800ccba4f53aaddeb/yo_ytb-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

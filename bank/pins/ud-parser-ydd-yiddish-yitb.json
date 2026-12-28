@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ydd-yiddish-yitb.json.gz",
+ "code": "ydd",
+ "released": {
+  "sha256": "8a97865f916c9c5eb41def775b68e1acf40886045ebc45bea17698463598079c"
+ },
+ "expected": {
+  "contentHash": "bfd4237f01c7b5624442a0581cae2c61eb653bd088ba33b96e3354a1c9ce6475",
+  "leftOut": 0,
+  "entries": 71635
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ydd",
+  "--dir=UD_Yiddish-YiTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Yiddish-YiTB/yi_yitb-ud-train.conllu",
+   "sha256": "19f9461e4edec9ba96e2f2ba618f08849ada24d711caed09910969d31a9caed1",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Yiddish-YiTB/de075dc0636dba7b2350b9be6060375827f13665/yi_yitb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Yiddish-YiTB/yi_yitb-ud-dev.conllu",
+   "sha256": "ee57a6d043e0bdf386bb230fc4a69e516fc970d618ac8bb3bca4efb3bbe1d49a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Yiddish-YiTB/de075dc0636dba7b2350b9be6060375827f13665/yi_yitb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

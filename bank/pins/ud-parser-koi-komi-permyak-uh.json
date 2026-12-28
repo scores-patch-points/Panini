@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-koi-komi-permyak-uh.json.gz",
+ "code": "koi",
+ "released": {
+  "sha256": "be15e3b4b01c5cb9b57500b25ebf4e41363dcf72600869cb703989ab599979f2"
+ },
+ "expected": {
+  "contentHash": "f62c416566654324969cd471a4b27a50051b90cb6ed6ae438f145e836c6359a8",
+  "leftOut": 0,
+  "entries": 3453
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=koi",
+  "--dir=UD_Komi_Permyak-UH",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Komi_Permyak-UH/koi_uh-ud-train.conllu",
+   "sha256": "16a935495e7ec2726b3a104a849457ebd1bfea11a61c5937a76973697db1bcd1",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Komi_Permyak-UH/51b5a878b123d85b37067216a37cbc5cc736f06d/koi_uh-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Komi_Permyak-UH/koi_uh-ud-test.conllu",
+   "sha256": "e712e8d722925e72b87c7e4b4ef1221296a36f285dc6801c4d404f0d97f75335",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Komi_Permyak-UH/f9daa564399674d1ae5150824867fd83946583d9/koi_uh-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

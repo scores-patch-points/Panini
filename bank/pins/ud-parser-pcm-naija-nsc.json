@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-pcm-naija-nsc.json.gz",
+ "code": "pcm",
+ "released": {
+  "sha256": "afc0c4ba74ff1d820571cbf364d2da2da02b352326e27754fa4fd955e4a83ea2"
+ },
+ "expected": {
+  "contentHash": "f75f867440e0f1d66aa1725e8d42a4c16925955e4bd18ff85e361c18339cd338",
+  "leftOut": 0,
+  "entries": 225194
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=pcm",
+  "--dir=UD_Naija-NSC",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Naija-NSC/pcm_nsc-ud-train.conllu",
+   "sha256": "2ecbbbd970575573da99c82897a08ce8c32ddc4f88d65bdc213e30e772ee4804",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Naija-NSC/f4461ffb0bf1ebdcd4bc20de24e2a0326440cede/pcm_nsc-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Naija-NSC/pcm_nsc-ud-dev.conllu",
+   "sha256": "3733a8a80aa5d7f2b61ae26570d84a0609ebbf79639f0c0a1dda68d37388c92e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Naija-NSC/f4461ffb0bf1ebdcd4bc20de24e2a0326440cede/pcm_nsc-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

@@ -12,6 +12,7 @@ export const READING_FILES = [
   "reader/the-fold/prior-source.mjs",
   "reader/priors-shipped/frame-san.json",
   "reader/adapters/text/karaka-total.mjs",
+  "tables/noun-places-eng.json.gz", // the English nouns that are a kind of place (scripts/build-noun-places.py): with the verb's class, a plain object that is a place left
   "reader/priors-shipped/language-aliases.json",
   "reader/priors-shipped/truecase-eng.json",
   "reader/adapters/text/panini-roles.mjs",

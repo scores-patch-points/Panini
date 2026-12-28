@@ -1,0 +1,91 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-fra-gsd.json.gz",
+ "code": "fra",
+ "released": {
+  "sha256": "d13d5547486cdc6f9f4235fa88db8cc66f55d964ea020f5dcabc9b3f4789db38",
+  "sourceSha256": "e7aab37ca21071991ad1313263f4aff43da52e1378ca5540ed3f2a7c2c555d3c"
+ },
+ "expected": {
+  "contentHash": "a3592d7de864bb47302c21a59da61b70e9f9aa7c7193ba8657df06139ec4edc8",
+  "leftOut": 1731,
+  "entries": 859607
+ },
+ "note": "The rebuild equals the unscrubbed source member by member. The released copy differs from it only by the release scrub (entries removed or replaced by <PHONE_NUMBER_n>), which scripts/codec-hash.mjs at this time does not level, so expected.contentHash is the rebuild's and releasedContentHash differs; withCodecHashFix shows them equal under a widened rule.",
+ "trainer": {
+  "repo": "https://github.com/scores-patch-points/Panini",
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "script": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "args": [
+   "reader",
+   "data/ud/UD_French-GSD/fr_gsd-ud-train.conllu",
+   "UD_French-GSD",
+   "data/unimorph/fra/fra",
+   "--name=ud-parser-fra-gsd.json.gz"
+  ],
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "data/ud/UD_French-GSD/fr_gsd-ud-train.conllu",
+  "UD_French-GSD",
+  "data/unimorph/fra/fra",
+  "--name=ud-parser-fra-gsd.json.gz"
+ ],
+ "driver": {
+  "file": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "sha256": "f2b72115cd2603be8caf6de7d80d396902a6614b7b1d3b04eccda0c4488a97a1"
+ },
+ "tagger": null,
+ "node": "24.10.0",
+ "settings": {
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "prune": 1,
+  "cap": null,
+  "nodeFlags": "--max-old-space-size=12000"
+ },
+ "seed": "UD_French-GSD",
+ "inputs": [
+  {
+   "role": "train",
+   "path": "data/ud/UD_French-GSD/fr_gsd-ud-train.conllu",
+   "sha256": "4b9a87b1b7e6e7003219df1d3ccca87ffaca0f00a6055b12b1857df5373589d2",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_French-GSD/aae458f8bd4daac4d746c17ac6aa6421bacfcc63/fr_gsd-ud-train.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_French-GSD",
+     "commit": "aae458f8bd4daac4d746c17ac6aa6421bacfcc63",
+     "path": "fr_gsd-ud-train.conllu"
+    }
+   ]
+  },
+  {
+   "role": "lexicon",
+   "path": "data/unimorph/fra/fra",
+   "sha256": "4760fc36435a9ffba9b4de6f0787d8eca5b15022e6b141e3b242b129f0d88dcb",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/fra/f672f8cceb2d5f5a1e2241b5622c8845f8274635/fra"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/unimorph/fra",
+     "commit": "f672f8cceb2d5f5a1e2241b5622c8845f8274635",
+     "path": "fra"
+    }
+   ]
+  }
+ ],
+ "status": "rebuilt-equivalent",
+ "tried": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

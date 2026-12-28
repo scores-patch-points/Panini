@@ -1,0 +1,91 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-spa-ancora.json.gz",
+ "code": "spa",
+ "released": {
+  "sha256": "18783153b1f025018df262eca8a5752f4a9c64d0a787b10ca70e8e9a77d19471",
+  "sourceSha256": "16549e0a5b802a4aa82df72f020d7d8ea65f753e1b9765da1d6319cb9dcf9c32"
+ },
+ "expected": {
+  "contentHash": "ce72318bb37c89c7e5424d940e2adfa7bdd40f45455b154d34f5c316556bdcc8",
+  "leftOut": 1939,
+  "entries": 1123128
+ },
+ "note": "The rebuild equals the unscrubbed source member by member. The released copy differs from it only by the release scrub (entries removed or replaced by <PHONE_NUMBER_n>), which scripts/codec-hash.mjs at this time does not level, so expected.contentHash is the rebuild's and releasedContentHash differs; withCodecHashFix shows them equal under a widened rule.",
+ "trainer": {
+  "repo": "https://github.com/scores-patch-points/Panini",
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "script": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "args": [
+   "reader",
+   "data/ud/UD_Spanish-AnCora/es_ancora-ud-train.conllu",
+   "UD_Spanish-AnCora",
+   "data/unimorph/spa/spa",
+   "--name=ud-parser-spa-ancora.json.gz"
+  ],
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "data/ud/UD_Spanish-AnCora/es_ancora-ud-train.conllu",
+  "UD_Spanish-AnCora",
+  "data/unimorph/spa/spa",
+  "--name=ud-parser-spa-ancora.json.gz"
+ ],
+ "driver": {
+  "file": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "sha256": "f2b72115cd2603be8caf6de7d80d396902a6614b7b1d3b04eccda0c4488a97a1"
+ },
+ "tagger": null,
+ "node": "24.10.0",
+ "settings": {
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "prune": 1,
+  "cap": null,
+  "nodeFlags": "--max-old-space-size=12000"
+ },
+ "seed": "UD_Spanish-AnCora",
+ "inputs": [
+  {
+   "role": "train",
+   "path": "data/ud/UD_Spanish-AnCora/es_ancora-ud-train.conllu",
+   "sha256": "47b6fc49d6ed48a016e7fa5ad9f5c7ecf3ec21e9db005df3ea14d10f07c6deb6",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Spanish-AnCora/197cca385e0e7db1b1fe26a5772dade1b6fbbee8/es_ancora-ud-train.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_Spanish-AnCora",
+     "commit": "197cca385e0e7db1b1fe26a5772dade1b6fbbee8",
+     "path": "es_ancora-ud-train.conllu"
+    }
+   ]
+  },
+  {
+   "role": "lexicon",
+   "path": "data/unimorph/spa/spa",
+   "sha256": "7a165d4b44eb078d23964f3eee3813f5140c5df0ffab0143c806c562e67f8771",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/spa/b9655efb0e5ce0f99809badaa7f4e93017ab8430/spa"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/unimorph/spa",
+     "commit": "b9655efb0e5ce0f99809badaa7f4e93017ab8430",
+     "path": "spa"
+    }
+   ]
+  }
+ ],
+ "status": "rebuilt-equivalent",
+ "tried": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

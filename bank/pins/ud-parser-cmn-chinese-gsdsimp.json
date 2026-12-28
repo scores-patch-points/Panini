@@ -1,0 +1,89 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-cmn-chinese-gsdsimp.json.gz",
+ "code": "cmn",
+ "released": {
+  "sha256": "267a07e027c3f2daeee243ab6b4c0a65e673a5d5493441ee4cf50dceb9ce7f08",
+  "sourceSha256": "99f68389f59fb71ae1ec8779289ca98d1557462279d44aae4152cedc55e8d82b"
+ },
+ "expected": {
+  "contentHash": "25c494f60f56187daeb84c66e1b87a242359ad3244fccd482c97d998be59812a",
+  "leftOut": 344,
+  "entries": 639940
+ },
+ "trainer": {
+  "repo": "https://github.com/scores-patch-points/Panini",
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "script": "reader/scripts/train-ud-language.mjs",
+  "args": [
+   "--code=cmn",
+   "--dir=UD_Chinese-GSDSimp",
+   "--ud=data/ud",
+   "--cap=8000",
+   "--iterations=10",
+   "--prune=1"
+  ],
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=cmn",
+  "--dir=UD_Chinese-GSDSimp",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "settings": {
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "prune": 1,
+  "cap": 8000,
+  "nodeFlags": "--max-old-space-size=12000"
+ },
+ "seed": "UD_Chinese-GSDSimp#956636fe612a",
+ "inputs": [
+  {
+   "role": "train",
+   "path": "data/ud/UD_Chinese-GSDSimp/zh_gsdsimp-ud-train.conllu",
+   "sha256": "956636fe612a1166e8b19e7413fee2e73d68231aca2f0455be2c616b947d629d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSDSimp/592d9c2feda75185401a1ba4fbd50659e93ddc48/zh_gsdsimp-ud-train.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_Chinese-GSDSimp",
+     "commit": "592d9c2feda75185401a1ba4fbd50659e93ddc48",
+     "path": "zh_gsdsimp-ud-train.conllu"
+    }
+   ]
+  },
+  {
+   "role": "dev (scores in meta)",
+   "path": "data/ud/UD_Chinese-GSDSimp/zh_gsdsimp-ud-dev.conllu",
+   "sha256": "bd494a95dc3ba35005141daf44f35f51b5bc3497c6921fc2af419313e01857b1",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Chinese-GSDSimp/9cec74a70258bd354327d40a8e9837d942d88f85/zh_gsdsimp-ud-dev.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_Chinese-GSDSimp",
+     "commit": "9cec74a70258bd354327d40a8e9837d942d88f85",
+     "path": "zh_gsdsimp-ud-dev.conllu"
+    }
+   ]
+  }
+ ],
+ "status": "rebuilt-exact",
+ "tried": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

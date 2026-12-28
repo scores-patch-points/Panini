@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-tam-tamil-ttb.json.gz",
+ "code": "tam",
+ "released": {
+  "sha256": "d34576441151a274b5bc0d902aa1affb1894e9ca94807e8643239425ca7b6d2a"
+ },
+ "expected": {
+  "contentHash": "289faea1dd0c66eb21d288c1c2d900533489bb04cf9276147b5ba2fe92e69205",
+  "leftOut": 26,
+  "entries": 73521
+ },
+ "trainer": {
+  "commit": "f6b5b2b7702d877a85c563891b120534bfa870e3",
+  "shown": true,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=tam",
+  "--dir=UD_Tamil-TTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Tamil-TTB/ta_ttb-ud-train.conllu",
+   "sha256": "bfce31156f172989daf8e211cbc53a57aeeaa94b249a1f1d5ffbaa6edb2ca82b",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Tamil-TTB/b90f9fdae61c1e7c0b041b7eef46846891f246a3/ta_ttb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Tamil-TTB/ta_ttb-ud-dev.conllu",
+   "sha256": "3e8def57e0953297b795440a3180d4c22d3431c75e6037a1aab5eb13c1c11ed8",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Tamil-TTB/b90f9fdae61c1e7c0b041b7eef46846891f246a3/ta_ttb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

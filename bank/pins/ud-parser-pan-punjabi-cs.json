@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-pan-punjabi-cs.json.gz",
+ "code": "pan",
+ "released": {
+  "sha256": "252e42d03989ab3f7c694b908b5afc08355dbeab346f6d4f7d5a945421c3727c"
+ },
+ "expected": {
+  "contentHash": "bbe398a86252bb54d495395bc3d11075ecc36bdef777cb1d01ce81c3eccfc706",
+  "leftOut": 0,
+  "entries": 21923
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=pan",
+  "--dir=UD_Punjabi-CS",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Punjabi-CS/pa_cs-ud-train.conllu",
+   "sha256": "e6dc75ffcb013071445f1b1de33b08ca7c4bf75c99249ad26e367b337a07fe10",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Punjabi-CS/55c4b7ec4ca96903872be805af4040409c658d30/pa_cs-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Punjabi-CS/pa_cs-ud-dev.conllu",
+   "sha256": "e5104af01ef6652b95d0c93587c190dd0da9046ce17c304019efa64f8b189421",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Punjabi-CS/55c4b7ec4ca96903872be805af4040409c658d30/pa_cs-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

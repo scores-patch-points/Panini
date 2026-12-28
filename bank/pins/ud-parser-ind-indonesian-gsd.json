@@ -1,0 +1,74 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ind-indonesian-gsd.json.gz",
+ "code": "ind",
+ "released": {
+  "sha256": "9b76a69b3da0188750072526a83c7ab524441032a1aadc2161bb9cba5c07cef2"
+ },
+ "expected": {
+  "contentHash": "eebcbdbf0cfb2998d3748282ded22adba8b171a7effe9d684316d55139fa9695",
+  "leftOut": 522,
+  "entries": 473715
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ind",
+  "--dir=UD_Indonesian-GSD",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/ind/ind"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Indonesian-GSD/id_gsd-ud-train.conllu",
+  "seed": "UD_Indonesian-GSD#0bbacd84937c#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1,
+  "sentences": "all"
+ },
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Indonesian-GSD/id_gsd-ud-train.conllu",
+   "sha256": "0bbacd84937cde4ec14692d10481c316ef86f607f958900a27b1956da91a27f3",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Indonesian-GSD/d4c39891f904775a541d55943fb7769f460109b9/id_gsd-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Indonesian-GSD/id_gsd-ud-dev.conllu",
+   "sha256": "56d4ab12267317d33511326da9fcd5b7eff641435c3b6365401937a33ce05e4b",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Indonesian-GSD/d4c39891f904775a541d55943fb7769f460109b9/id_gsd-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/ind/ind",
+   "sha256": "77c709f98b581a80051d0e18aa899e0d84d70436223054efa09831d71cdc2ac6",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/ind/4663cf3b8127fb85cb7e8a0c1a4f07e96103fe34/ind"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Indonesian-GSD/id_gsd-ud-train.conllu",
+   "sha256": "0bbacd84937cde4ec14692d10481c316ef86f607f958900a27b1956da91a27f3",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Indonesian-GSD/d4c39891f904775a541d55943fb7769f460109b9/id_gsd-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-tha-thai-tud.json.gz",
+ "code": "tha",
+ "released": {
+  "sha256": "af0c73ce9b4f65626c7ee5be4c66d7bbb3680f3ed9c262cea8d358927129e79a"
+ },
+ "expected": {
+  "contentHash": "e672be2f08e8bffbdb2a19d82b60e3a8dec0faddb5c967b1f995a100d3ebd74a",
+  "leftOut": 143,
+  "entries": 330402
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=tha",
+  "--dir=UD_Thai-TUD",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Thai-TUD/th_tud-ud-train.conllu",
+   "sha256": "e0d7d4aef175e4c1427585d66425dfc5ec60114b47b42a2aa0f3b9b17a82382e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Thai-TUD/27b1e23697703e2f06adf5ee564b712efe7a8297/th_tud-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Thai-TUD/th_tud-ud-dev.conllu",
+   "sha256": "ad6a334d5cebb96e86b1d1928f30515765724e6041543833ad78393e3106dc93",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Thai-TUD/27b1e23697703e2f06adf5ee564b712efe7a8297/th_tud-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

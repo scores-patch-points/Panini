@@ -291,3 +291,23 @@ files changed since the last record: reader/the-fold/language-grammar.js, reader
 
 ## 2026-12-28: The folder of compiled copies is bounded (cache-bound.mjs: newest few of each kind, 1 GiB in all). ud-parser.js and language-loop.mjs only touch a copy they read and drop old ones after writing; what is read from a copy is unchanged. No score was measured.
 files changed since the last record: reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js
+
+## 2026-12-28: Compiled copies carry a sha256 and a copy whose bytes differ is not read (ud-parser.js, index tag ud-index-3; language-loop.mjs counts). A damaged index or counts file was read silently. An undamaged copy loads the same arrays; no score was measured.
+files changed since the last record: reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js
+
+## 2026-12-28: The hash of a compiled parser index now covers its header too (a second reader found a changed mask or layout offset in the header was still read). An undamaged copy loads the same arrays; no score was measured.
+files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2026-12-28: A subject is read by its role (ud-parser.js), word-sorts.js hands on which words may be what, and an asking pronoun is marked with whether it asks after a person (reading.js, grammar-packs.js: Animacy=Hum for who and whom, Nhum for what; a feature only, no word class or head changes). Compared with main 230b652 on the EWT English test set (2,077 sentences): word class 94.29 to 94.29, head and relation 81.45 to 81.46, questions 92.84 to 92.90, names precision 88.20 to 88.16, recall 86.46 to 86.46; 5 sentences changed (2 words fixed, 3 broken). 365 capitalised names not met in training, in four short questions, measured on main 6a6195b: subject read as a name 1180 to 1191 of 1460. Pronoun binding and other languages not re-measured.
+files changed since the last record: reader/reading.js, reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-packs.js, reader/adapters/text/ud-parser.js
+## 2026-12-28: karakaRows: a question word takes its slot wherever it stands (not only as advmod; elsewhere only with no marker of its own); beside an indirect object no other word is read as a second recipient. Before and after on the trees' own rows, 51,557 UD dev sentences in 43 languages: 24 labels changed (21 question words, 2 English direct objects off sampradana, 1 conj). No role marks scored.
+files changed since the last record: reader/adapters/text/karaka-total.mjs
+
+## 2026-12-28: karakaRows: the plain object of a verb VerbNet files in 51.2 or 10.11 (leave, abandon, desert, depart, quit, vacate) is apadana when WordNet's first sense of the noun is a location, structure or landform ("left the kitchen"); the done-to reading is kept as contested. English only. A thing left behind, a place liked or cleaned, and a result frame stay karman. No role marks scored.
+files changed since the last record: reader/adapters/text/karaka-total.mjs, tables/noun-places-eng.json.gz
+
+## 2026-12-28: Word weights (the startle's evidence) are counted once per language and kept as a compiled copy (word-weights-1), answering the same numbers: 30 priors were counted again in every process. Same output on six texts, counted and read back.
+files changed since the last record: (none)
+
+## 2026-12-28: karakaRows: the place-left rule names no language in code: the noun-places table names the verb class table that goes with it. Same labels on the test's sentences.
+files changed since the last record: reader/adapters/text/karaka-total.mjs, tables/noun-places-eng.json.gz

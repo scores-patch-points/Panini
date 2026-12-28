@@ -1,0 +1,44 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-jav-javanese-csui.json.gz",
+ "code": "jav",
+ "released": {
+  "sha256": "3f99e82450dd9ec5c658b1e19e12eb97aeda4cc3fb46dce35c8bb0640b2e08d6"
+ },
+ "expected": {
+  "contentHash": "bc1476a005c507c708d37070efae191fc1c8d6c96f1ae565ddb2cc32a06c28ad",
+  "leftOut": 94,
+  "entries": 112900
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=jav",
+  "--dir=UD_Javanese-CSUI",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Javanese-CSUI/jv_csui-ud-test.conllu",
+   "sha256": "6dd63637c8a679de75524b98a95091f915e920a2149df678a6baa01fb6994967",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Javanese-CSUI/5b849c195155a68b6ac6b21b3c7b3272b4137bfe/jv_csui-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

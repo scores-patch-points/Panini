@@ -12,6 +12,8 @@
 //   5. record   <out>/RELEARN.json: every file made, with the hash of its bytes unpacked (packing may differ from one machine to another) and as filed; every input with its hash. The same run gives the same record.
 //   6. compare  with --published, and with tables/: <out>/COMPARE.json, member by member. A difference is counted, never explained away.
 //   7. read     one sentence of the fitting file, with the new codec, through the front door; only when a dictionary door is handed in.
+// NOT DONE: the trainer run is the one of this checkout, not the recipe's `trainer commit`. Where they differ the codec may not come out again (feature templates were added since the October codecs, made by
+// e53184a). To make a released codec again from its filed commit and inputs, use scripts/rebuild.mjs with its pin (bank/pins/).
 // No neural model has a hand in any step. Nothing outside <out> is written.
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import crypto from "node:crypto"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { fittingTrees, licenceOf, permitted } from "./fitting-trees.mjs";
@@ -55,6 +57,7 @@ async function main() {
   say(`inputs held: ${Object.keys(inputs).length} files, ${licence}`); if (rest.includes("--check-inputs")) { console.log(JSON.stringify(inputs, null, 1)); return; }
   const run = (file, args, env = {}) => { const e = { ...process.env, ...env }; delete e.PHAROS; delete e.PHAROS_MEMBERS; const p = spawnSync(process.execPath, [path.join(ROOT, file), ...args], { cwd: given, env: e, encoding: "utf8", maxBuffer: 1 << 28 }); if (p.status !== 0) throw new Error(`${file} ${args.join(" ")}\n${p.stderr}\n${p.stdout}`); return p.stdout + p.stderr; };
   // 2. codec
+  say(`trainer filed for this codec: ${r["trainer commit"]}; trainer run: the one of this checkout`);
   const priors = path.join(out, "priors"), tables = path.join(out, "tables"); fs.mkdirSync(tables, { recursive: true });
   run("reader/scripts/train-ud-language.mjs", [`--code=${code}`, `--dir=${r.treebank}`, "--ud=data/ud", `--out=${priors}`, `--cap=${r.cap}`, `--iterations=${r.passes}`, `--prune=${r.prune}`, `--subtypes=${r["relation subtypes"] === "yes" ? 1 : 0}`, ...(list ? [`--unimorph=${list}`] : [])]);
   const file = path.join(priors, fs.readdirSync(priors).find((f) => f.startsWith(`ud-parser-${code}-`))), codec = JSON.parse(unpacked(file)); say(`codec learned: ${JSON.stringify(codec.meta.scores)}`);

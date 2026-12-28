@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-sms-skolt-sami-giellagas.json.gz",
+ "code": "sms",
+ "released": {
+  "sha256": "98f3766b46f1c432689c8c429e75af28224e13b85c711392216cde5704baf85f"
+ },
+ "expected": {
+  "contentHash": "2f37424847ba79491f7261942f412dec8ad3a240a8a0d6df32529cbbfd1ff1a5",
+  "leftOut": 0,
+  "entries": 3443
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=sms",
+  "--dir=UD_Skolt_Sami-Giellagas",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Skolt_Sami-Giellagas/sms_giellagas-ud-train.conllu",
+   "sha256": "a0373fabf8dd981fed93d1acfa1071b516e8c02c1f985bf60bd9970400762026",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Skolt_Sami-Giellagas/985c790e9a280a9412b8fb90dfb5fa0ad105f581/sms_giellagas-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Skolt_Sami-Giellagas/sms_giellagas-ud-test.conllu",
+   "sha256": "8a12273f20d6834b12993a7a9a1aa7fafe4f57b1b3317d702385c5b46407cdd4",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Skolt_Sami-Giellagas/6d89cbe11faa6eccb090260632258d071ce587e9/sms_giellagas-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}
