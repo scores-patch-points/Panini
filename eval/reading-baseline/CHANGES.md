@@ -297,3 +297,6 @@ files changed since the last record: reader/the-fold/language-loop.mjs, reader/a
 
 ## 2026-12-28: The hash of a compiled parser index now covers its header too (a second reader found a changed mask or layout offset in the header was still read). An undamaged copy loads the same arrays; no score was measured.
 files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2026-12-28: A subject is read by its role (ud-parser.js), word-sorts.js hands on which words may be what, and an asking pronoun is marked with whether it asks after a person (reading.js, grammar-packs.js: Animacy=Hum for who and whom, Nhum for what; a feature only, no word class or head changes). Compared with main 230b652 on the EWT English test set (2,077 sentences): word class 94.29 to 94.29, head and relation 81.45 to 81.46, questions 92.84 to 92.90, names precision 88.20 to 88.16, recall 86.46 to 86.46; 5 sentences changed (2 words fixed, 3 broken). 365 capitalised names not met in training, in four short questions, measured on main 6a6195b: subject read as a name 1180 to 1191 of 1460. Pronoun binding and other languages not re-measured.
+files changed since the last record: reader/reading.js, reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-packs.js, reader/adapters/text/ud-parser.js

@@ -18,6 +18,7 @@
 // the prior's) · or a lexicon organ a caller built (organs/lexicon.js::makeHyperlexicon over its own door, or makeLexicon over a giver).
 // HL_DOOR names the door (default http://127.0.0.1:11450).
 
+import { PACKS as ASKS_PACKS } from "./adapters/text/grammar-packs.js";
 import { composeCodec } from "./the-fold/composed-codec.mjs";
 import { assertPharos, recordRead, weaveReaderOutcome, weaveReaderCorrection, readerOutcomes } from "./the-fold/pharos-gate.mjs";
 import { readToWeft, canonicalReaderOptions, canonicalDeclension, noteMissingRuling, assertPrimed } from "./the-fold/read-process.mjs";
@@ -137,6 +138,11 @@ async function stanzaReader({ memory: at = null } = {}) {
 /** rowsOfFor(stem, { reader, priors, memory }) -> { rowsOf(text), by, denials, ... } | { gap }. THE ONE PLACE TEXT BECOMES ROWS (tests/one-reading.test.mjs holds it).
  *  reader: "ours" | "stanza" | "layered" (FOLD_READER where none is given); priors: the folder of the codec to read with; memory: the log its parses are remembered in.
  *  denials: what settled which words deny, and where. English only so far: any other language's rows are as its parser left them, and `denials` says so. */
+/** an asking pronoun is marked with what it asks after, where the language's pack says (grammar-packs.js `asks`): a person (Animacy=Hum) or not (Animacy=Nhum) */
+function asksAfter(rows, stem) {
+  const asks = stem === "eng" ? ASKS_PACKS.en.asks : null; if (!asks) return rows;
+  return rows.map((r) => { const f = String(r.feats ?? "").split("|"), w = String(r.form ?? "").toLowerCase(); return r.upos === "PRON" && f.includes("PronType=Int") && Object.hasOwn(asks, w) && !f.some((x) => x.startsWith("Animacy=")) ? { ...r, feats: [...f, `Animacy=${asks[w]}`].sort().join("|") } : r; });
+}
 export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "ours", priors = null, memory = null } = {}) {
   const held = JSON.stringify([stem, stem === "eng" ? reader : "ours", priors, memory]), plain = !priors && !memory && reader === (process.env.FOLD_READER || "ours");
   if (parsers.has(held)) return parsers.get(held);
@@ -234,7 +240,7 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
     p.rowsOf = (t, o) => {
       const rows = origRowsOf(t, o);
       if (!Array.isArray(rows)) return rows;
-      return karakaRows(settle ? settle(rows) : rows, { stem }).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
+      return asksAfter(karakaRows(settle ? settle(rows) : rows, { stem }), stem).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
     };
   }
   if (!p.gap) { parsers.set(held, p); if (plain) registerCodec(stem, p.rowsOf); }   // every read of this language in this process, through any door, can now become EOT
