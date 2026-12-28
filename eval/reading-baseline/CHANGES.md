@@ -291,3 +291,6 @@ files changed since the last record: reader/the-fold/language-grammar.js, reader
 
 ## 2026-12-28: The folder of compiled copies is bounded (cache-bound.mjs: newest few of each kind, 1 GiB in all). ud-parser.js and language-loop.mjs only touch a copy they read and drop old ones after writing; what is read from a copy is unchanged. No score was measured.
 files changed since the last record: reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js
+
+## 2026-12-28: Compiled copies carry a sha256 and a copy whose bytes differ is not read (ud-parser.js, index tag ud-index-3; language-loop.mjs counts). A damaged index or counts file was read silently. An undamaged copy loads the same arrays; no score was measured.
+files changed since the last record: reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js
