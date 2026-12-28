@@ -305,3 +305,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2026-12-28: karakaRows: the plain object of a verb VerbNet files in 51.2 or 10.11 (leave, abandon, desert, depart, quit, vacate) is apadana when WordNet's first sense of the noun is a location, structure or landform ("left the kitchen"); the done-to reading is kept as contested. English only. A thing left behind, a place liked or cleaned, and a result frame stay karman. No role marks scored.
 files changed since the last record: reader/adapters/text/karaka-total.mjs, tables/noun-places-eng.json.gz
+
+## 2026-12-28: Word weights (the startle's evidence) are counted once per language and kept as a compiled copy (word-weights-1), answering the same numbers: 30 priors were counted again in every process. Same output on six texts, counted and read back.
+files changed since the last record: (none)
