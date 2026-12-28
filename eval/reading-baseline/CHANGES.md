@@ -294,3 +294,6 @@ files changed since the last record: reader/the-fold/language-loop.mjs, reader/a
 
 ## 2026-12-28: Compiled copies carry a sha256 and a copy whose bytes differ is not read (ud-parser.js, index tag ud-index-3; language-loop.mjs counts). A damaged index or counts file was read silently. An undamaged copy loads the same arrays; no score was measured.
 files changed since the last record: reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js
+
+## 2026-12-28: The hash of a compiled parser index now covers its header too (a second reader found a changed mask or layout offset in the header was still read). An undamaged copy loads the same arrays; no score was measured.
+files changed since the last record: reader/adapters/text/ud-parser.js
