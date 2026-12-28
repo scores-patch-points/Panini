@@ -1,0 +1,44 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-aii-assyrian-as.json.gz",
+ "code": "aii",
+ "released": {
+  "sha256": "ba6d80c4c89cfad8935cc710e3c7e5d878006b18fe9c68105cd18cc6ee2ae2cf"
+ },
+ "expected": {
+  "contentHash": "b5c59762749531e32ce1c726e714799233f518579f71e48d945e8067fd9daccb",
+  "leftOut": 0,
+  "entries": 6088
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=aii",
+  "--dir=UD_Assyrian-AS",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Assyrian-AS/aii_as-ud-test.conllu",
+   "sha256": "3fc0829e9ae9a7314bb7c2d5f93a4c7f7daa899c5d47aaba71890e31fcdc6e0b",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Assyrian-AS/a91c75a374f02985e7a12d4c22cefeefaa4c0d30/aii_as-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

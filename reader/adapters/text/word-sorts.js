@@ -102,6 +102,9 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
     const tags = first.tags, at = unmetAt(now, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; if (as.size) { out.readAs = new Map([...as].map(([i, x]) => [i, x.of])); out.forms = now; } if (lemmaOnly.size) out.lemmaOf = lemmaOnly;
     out.base = new Set(forms.flatMap((w, i) => (tags[i] === "VERB" && !as.has(i) && !(`${low(w)}|VERB` in model.lexicon.form) && base(w) ? [i] : [])));
     out.ownLemma = new Set(forms.flatMap((w, i) => (!as.has(i) && ownLemma(w, out[i]) ? [i] : [])));   // main's own-lemma reading (feature-place.js) beside the base form above; a word read as another word is not its own lemma
+    // what the dictionary lets each word be (the likeliest tree class of each of its sorts, the table's own count): a later rereading (ud-parser.js subjectByRole) tries no other
+    const likely = new Map(Object.entries(T.sorts).map(([k, c]) => [k, Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a))])), sortsOf = sortsFrom(lexicon);
+    out.may = (i) => { const k = (sortsOf(low(forms[i])) ?? []).map((x) => likely.get(x)).filter(Boolean); return k.length ? new Set(k) : null; };
     return out;
   };
 }

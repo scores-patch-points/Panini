@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-wol-wolof-wtb.json.gz",
+ "code": "wol",
+ "released": {
+  "sha256": "05727477ebd55302bfe9701c48332a90a01e4729afe1cc76bd8125df8b7e36cb"
+ },
+ "expected": {
+  "contentHash": "40ffa508a34e6c755377a898884659776b897c2753adb6745a051fd827edba82",
+  "leftOut": 15,
+  "entries": 121050
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=wol",
+  "--dir=UD_Wolof-WTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Wolof-WTB/wo_wtb-ud-train.conllu",
+   "sha256": "206e6579debb4f6d1c333edf6cce00d74da298390f98046cc04ba5a9210d832d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Wolof-WTB/462aec544eb8fda8af3fc33e861fd2f812968d1c/wo_wtb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Wolof-WTB/wo_wtb-ud-dev.conllu",
+   "sha256": "fb4c74f866805d3ba5c42616e5643c1021e23fa44b35971526355122107b8c06",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Wolof-WTB/462aec544eb8fda8af3fc33e861fd2f812968d1c/wo_wtb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

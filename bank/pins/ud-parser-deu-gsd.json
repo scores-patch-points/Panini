@@ -1,0 +1,91 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-deu-gsd.json.gz",
+ "code": "deu",
+ "released": {
+  "sha256": "952ba781643a964d993502f98fad58338d0aa1ab7bdbdad8953bc2fe02e07e53",
+  "sourceSha256": "2e629391605f324adfd78218d82abc51b236fe20c574c8336ecfcb7b4b1749e1"
+ },
+ "expected": {
+  "contentHash": "45e77085fd7760e958d9b0a87ab96e2f045abf75c6bfc8c9b479b06e196bdd0c",
+  "leftOut": 2127,
+  "entries": 985391
+ },
+ "note": "The rebuild equals the unscrubbed source member by member. The released copy differs from it only by the release scrub (entries removed or replaced by <PHONE_NUMBER_n>), which scripts/codec-hash.mjs at this time does not level, so expected.contentHash is the rebuild's and releasedContentHash differs; withCodecHashFix shows them equal under a widened rule.",
+ "trainer": {
+  "repo": "https://github.com/scores-patch-points/Panini",
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "script": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "args": [
+   "reader",
+   "data/ud/UD_German-GSD/de_gsd-ud-train.conllu",
+   "UD_German-GSD",
+   "data/unimorph/deu/deu",
+   "--name=ud-parser-deu-gsd.json.gz"
+  ],
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "data/ud/UD_German-GSD/de_gsd-ud-train.conllu",
+  "UD_German-GSD",
+  "data/unimorph/deu/deu",
+  "--name=ud-parser-deu-gsd.json.gz"
+ ],
+ "driver": {
+  "file": "scripts/pin-drivers/train-ud-parser-raw.mjs",
+  "sha256": "f2b72115cd2603be8caf6de7d80d396902a6614b7b1d3b04eccda0c4488a97a1"
+ },
+ "tagger": null,
+ "node": "24.10.0",
+ "settings": {
+  "iterations": 10,
+  "folds": 4,
+  "explore": 0.9,
+  "beam": 1,
+  "prune": 1,
+  "cap": null,
+  "nodeFlags": "--max-old-space-size=12000"
+ },
+ "seed": "UD_German-GSD",
+ "inputs": [
+  {
+   "role": "train",
+   "path": "data/ud/UD_German-GSD/de_gsd-ud-train.conllu",
+   "sha256": "6cb1b600029292fb7bf60531a1d6d7824544791d732c0f7abae8102a2ac337bf",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_German-GSD/81d8c3612a88f5867fd089e9c0a5466ef230078b/de_gsd-ud-train.conllu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/UniversalDependencies/UD_German-GSD",
+     "commit": "81d8c3612a88f5867fd089e9c0a5466ef230078b",
+     "path": "de_gsd-ud-train.conllu"
+    }
+   ]
+  },
+  {
+   "role": "lexicon",
+   "path": "data/unimorph/deu/deu",
+   "sha256": "8bc98487e3caf86188e2c072ebf2dc734f2ca35afef016bb399eb5a43e69d7c0",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/deu/d226d2112d3490d8f04ece10d4538123d4297a39/deu"
+   ],
+   "fromRepo": [
+    {
+     "repo": "https://github.com/unimorph/deu",
+     "commit": "d226d2112d3490d8f04ece10d4538123d4297a39",
+     "path": "deu"
+    }
+   ]
+  }
+ ],
+ "status": "rebuilt-equivalent",
+ "tried": null,
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

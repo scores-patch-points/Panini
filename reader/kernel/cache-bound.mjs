@@ -4,7 +4,7 @@
 // All the families together are held under one size as well, since every language has its own: past it the copies longest unread go first. Measured 2026-12-27: one copy of 80
 // parser indexes is 1.6 GB and English is 33 MB (6 s to make again, 0.05 s to read); Ancient Greek is 273 MB (42 s, 1.4 s); counts are 19 MB (14 s, 0.4 s).
 export const LIMIT = 2 ** 30;
-const ANY = /^(language-loop-counts-\d+\.[0-9a-f]{24}\.bin|.+\.\d+-\d+\.ud-index-\d+(\.tagger)?\.bin)$/;
+const ANY = /^(word-weights\.[a-z-]+\.[0-9a-f]{24}\.bin|language-loop-counts-\d+\.[0-9a-f]{24}\.bin|.+\.\d+-\d+\.ud-index-\d+(\.tagger)?\.bin)$/;
 // written = the copies just made, which stay whatever their size
 export function cap(fs, path, dir, written, limit = LIMIT) {
   try {

@@ -1,0 +1,59 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-kaz-kazakh-ktb.json.gz",
+ "code": "kaz",
+ "released": {
+  "sha256": "3e1b9777aa3fabaa61ab805cc6ec2d08102a17dd36ae77423a677eaef8554f51"
+ },
+ "expected": {
+  "contentHash": "11a7f927e17ffff8878cc2c5e1615b5a148a3b487b29e897dd9c1290dbc37d56",
+  "leftOut": 0,
+  "entries": 10819
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=kaz",
+  "--dir=UD_Kazakh-KTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/kaz/kaz"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Kazakh-KTB/kk_ktb-ud-train.conllu",
+   "sha256": "6297597914a3f319db573573f927a6577c702f5fa00dcd653162aab46026aeaa",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Kazakh-KTB/f9637aba6a49f2322cf33d4e678bab64e6e72ab8/kk_ktb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Kazakh-KTB/kk_ktb-ud-test.conllu",
+   "sha256": "706fe3d8951649a8a302fe7ebf0866f808750b67a703b0512b732eb966e4a6ed",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Kazakh-KTB/f9637aba6a49f2322cf33d4e678bab64e6e72ab8/kk_ktb-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/kaz/kaz",
+   "sha256": "2474e66a4a112528c6b2cbeed498a75c87c4de5f36da276143e8fa90aa5a7488",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/kaz/91885d96011368d91397033f4a8f8b0f9c2b60a0/kaz"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

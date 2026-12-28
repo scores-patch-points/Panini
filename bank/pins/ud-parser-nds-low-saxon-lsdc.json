@@ -1,0 +1,74 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-nds-low-saxon-lsdc.json.gz",
+ "code": "nds",
+ "released": {
+  "sha256": "7984e3af055d6247fe90635a09b95b1ee5dc69378faa6e0ced1328f7266a32d4"
+ },
+ "expected": {
+  "contentHash": "1da07ee25c082306bb58f9ee02baf2c9d5a43e53d6742ac91108aee1ea58f613",
+  "leftOut": 0,
+  "entries": 95431
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=nds",
+  "--dir=UD_Low_Saxon-LSDC",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/nds/nds"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Low_Saxon-LSDC/nds_lsdc-ud-train.conllu",
+  "seed": "UD_Low_Saxon-LSDC#8bae0f102e95#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1,
+  "sentences": "tenths"
+ },
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Low_Saxon-LSDC/nds_lsdc-ud-train.conllu",
+   "sha256": "8bae0f102e95d754cf9d026247f35403e01b3438ccf81de5dcf41f5119cb2165",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Low_Saxon-LSDC/0e5bb73b23488798e399dbc4cd45b1014a06c69b/nds_lsdc-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Low_Saxon-LSDC/nds_lsdc-ud-test.conllu",
+   "sha256": "d70988ab7d03d77b7ce25bfc197758a2b965091299d7c17b3eff4df9301343ac",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Low_Saxon-LSDC/0e5bb73b23488798e399dbc4cd45b1014a06c69b/nds_lsdc-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/nds/nds",
+   "sha256": "c5a87be1d8cd2ac2c47c60901e840f16c94706031091d05732bdd595cbbb43f1",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/nds/531ffb061f0462f1c42d09001ba2caf8227d118d/nds"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Low_Saxon-LSDC/nds_lsdc-ud-train.conllu",
+   "sha256": "8bae0f102e95d754cf9d026247f35403e01b3438ccf81de5dcf41f5119cb2165",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Low_Saxon-LSDC/0e5bb73b23488798e399dbc4cd45b1014a06c69b/nds_lsdc-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

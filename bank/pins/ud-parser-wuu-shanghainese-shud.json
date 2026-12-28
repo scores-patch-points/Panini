@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-wuu-shanghainese-shud.json.gz",
+ "code": "wuu",
+ "released": {
+  "sha256": "81eb40235d051b9e982e9c223d14be3507f3b807f6bbcb02de029c416f39b546"
+ },
+ "expected": {
+  "contentHash": "786c29d9fb039379538486444481bb03c02c79adb4b45b67e06c6a820c761002",
+  "leftOut": 0,
+  "entries": 60268
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=wuu",
+  "--dir=UD_Shanghainese-ShUD",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Shanghainese-ShUD/wuu_shud-ud-train.conllu",
+   "sha256": "6cb6148f18ac2fb9d980250e6e41b691a45bfcf3bb7f50713ea62e0f754c13cd",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Shanghainese-ShUD/b5eacf06775c0309a466017afceca15b0ee3ef22/wuu_shud-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Shanghainese-ShUD/wuu_shud-ud-dev.conllu",
+   "sha256": "da595c6b801ce7c926321576a4e62579761563b5ec2c341e39fa1d6f5acda180",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Shanghainese-ShUD/b5eacf06775c0309a466017afceca15b0ee3ef22/wuu_shud-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

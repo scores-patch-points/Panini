@@ -1,0 +1,44 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-mal-malayalam-ufal.json.gz",
+ "code": "mal",
+ "released": {
+  "sha256": "36e354129542fdf802d02a502831d4f307a6ebd9e413854d064a906494557f8a"
+ },
+ "expected": {
+  "contentHash": "61e9d71cc6783edc91be50d51e688d7eced5d95e2e9bab8d0f2d96a288af5728",
+  "leftOut": 0,
+  "entries": 36165
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=mal",
+  "--dir=UD_Malayalam-UFAL",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Malayalam-UFAL/ml_ufal-ud-test.conllu",
+   "sha256": "cf7d726146e0fa3910436462e776c0ddc1fb562a49deb9a447d3b199fb682a9e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Malayalam-UFAL/9cd7c678cf11061fec7220b289a1006d077c6f81/ml_ufal-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

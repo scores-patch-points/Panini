@@ -1,0 +1,52 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-gsw-alemannic-divital.json.gz",
+ "code": "gsw",
+ "released": {
+  "sha256": "20ea26aac8931df69884d19fe042f3c34b7f416d76be0bac45621a15fd05d4d3"
+ },
+ "expected": {
+  "contentHash": "916eb83ea96b7da011209860ad9eee0b6bc8a82401ebd144764aa74496fa4b62",
+  "leftOut": 46,
+  "entries": 136007
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=gsw",
+  "--dir=UD_Alemannic-DIVITAL",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/gsw/gsw"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Alemannic-DIVITAL/gsw_divital-ud-test.conllu",
+   "sha256": "9dceb05da1ecc987f33a5bda30559857a2ba5f28eac1e95aecc53acbd436964a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Alemannic-DIVITAL/479b734dfc2859da2f088cf5c944b58822f35ebc/gsw_divital-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/gsw/gsw",
+   "sha256": "cec99240124fe57d262ebf5b48fec33e8053897318fbaad40d09f83218a8b580",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/gsw/dc1e9fce09ae14c2ef22b06ee10da3ab943388fe/gsw"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

@@ -1,0 +1,44 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-yrk-nenets-tundra.json.gz",
+ "code": "yrk",
+ "released": {
+  "sha256": "797d4cb85cb597056123aa503b6d99d5a4d50f324356af1c23308e73a8e39ca4"
+ },
+ "expected": {
+  "contentHash": "eefb434f2a6a5daaca8e7fbfceed7ca39831e2e36744beb6c1462397896b06ae",
+  "leftOut": 0,
+  "entries": 13964
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=yrk",
+  "--dir=UD_Nenets-Tundra",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Nenets-Tundra/yrk_tundra-ud-test.conllu",
+   "sha256": "4eeaed90a6162b75ef7405254fb2d000b6ffa42061b9f12842d473f24b558720",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Nenets-Tundra/732a01837229a3adbd6e5e86411ec3c580e349fc/yrk_tundra-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

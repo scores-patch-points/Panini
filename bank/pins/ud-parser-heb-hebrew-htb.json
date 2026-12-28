@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-heb-hebrew-htb.json.gz",
+ "code": "heb",
+ "released": {
+  "sha256": "1faad8e0dc203cbf48feafa940d0e6977a13e61499a1177e0ba1c697d4f4e699"
+ },
+ "expected": {
+  "contentHash": "763fd1aba9ae029299659130030c28c4186bcf064f26e9c5d928c79e2cb27607",
+  "leftOut": 364,
+  "entries": 622793
+ },
+ "trainer": {
+  "commit": "f6b5b2b7702d877a85c563891b120534bfa870e3",
+  "shown": true,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=heb",
+  "--dir=UD_Hebrew-HTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Hebrew-HTB/he_htb-ud-train.conllu",
+   "sha256": "85438a480ff81ddc78cbfc14813b4670ea25b98286990a9211cff382f1eb58d7",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Hebrew-HTB/9c6125f816a5f94e9db7f7e700197b1362e300d0/he_htb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Hebrew-HTB/he_htb-ud-dev.conllu",
+   "sha256": "4c7fcc2df3eeec7e0e06841cd2027d2c6f0fe7519758f56a8775ba0a5c6c6640",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Hebrew-HTB/9c6125f816a5f94e9db7f7e700197b1362e300d0/he_htb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

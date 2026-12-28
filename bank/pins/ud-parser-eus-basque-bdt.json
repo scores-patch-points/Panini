@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-eus-basque-bdt.json.gz",
+ "code": "eus",
+ "released": {
+  "sha256": "7eb89a12148c45d0199e823f09bed9b2e0d2989a1abb8623dab48fd79c0de2c5"
+ },
+ "expected": {
+  "contentHash": "b70ea8ebd2bdd58eb3343f85860228296b44e6b563c62760c7c988a830b14b9d",
+  "leftOut": 570,
+  "entries": 507753
+ },
+ "trainer": {
+  "commit": "f6b5b2b7702d877a85c563891b120534bfa870e3",
+  "shown": true,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=eus",
+  "--dir=UD_Basque-BDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Basque-BDT/eu_bdt-ud-train.conllu",
+   "sha256": "18b24329f793dcee2cdd098ef7b10ac9922dcfa81981c16e4ba05ddd56411a29",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Basque-BDT/f65fe816a4cc4acaf761430557ab5971c8230aae/eu_bdt-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Basque-BDT/eu_bdt-ud-dev.conllu",
+   "sha256": "1e836f6b83353daf5aa5c150921b6d41db22a244734baf9111848fe660003371",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Basque-BDT/f65fe816a4cc4acaf761430557ab5971c8230aae/eu_bdt-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

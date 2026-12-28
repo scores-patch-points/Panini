@@ -1,0 +1,74 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-tur-turkish-penn.json.gz",
+ "code": "tur",
+ "released": {
+  "sha256": "a87251f88782646639b96452f5ad39d8987537b171363a588a4aa59e8f55216c"
+ },
+ "expected": {
+  "contentHash": "8c2e72b85f41dd608e9e205b202c7d1a05f721093c920cb94525f28ac6b15f5d",
+  "leftOut": 1478,
+  "entries": 499592
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=tur",
+  "--dir=UD_Turkish-Penn",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0",
+  "--unimorph=data/unimorph/tur/tur"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Turkish-Penn/tr_penn-ud-train.conllu",
+  "seed": "UD_Turkish-Penn#10b9a46c0115#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1,
+  "sentences": "all"
+ },
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Turkish-Penn/tr_penn-ud-train.conllu",
+   "sha256": "10b9a46c0115b110e6f638ee06e91e5a893b9cf842e949d637186de64f3c4fda",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Turkish-Penn/9ab3d21d2f3cac4a9a525ce1e1326c581ea5e9a3/tr_penn-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Turkish-Penn/tr_penn-ud-dev.conllu",
+   "sha256": "37bed806ceffe9e49ec16697330658ea849c0695ae8c36aaa9810fd7de63067c",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Turkish-Penn/9ab3d21d2f3cac4a9a525ce1e1326c581ea5e9a3/tr_penn-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/tur/tur",
+   "sha256": "4ae44f4b039c344f7078d8073b968b0d67133d1e9d7e653ce8aba5ed24387957",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/tur/6c179ace7d2f3d7f3484020e5304c1544d07bb6b/tur"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Turkish-Penn/tr_penn-ud-train.conllu",
+   "sha256": "10b9a46c0115b110e6f638ee06e91e5a893b9cf842e949d637186de64f3c4fda",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Turkish-Penn/9ab3d21d2f3cac4a9a525ce1e1326c581ea5e9a3/tr_penn-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

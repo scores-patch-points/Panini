@@ -1,0 +1,74 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-hye-armenian-armtdp.json.gz",
+ "code": "hye",
+ "released": {
+  "sha256": "be32358dc7021a8b5d9ef6230140fb6509687171797c868eb1b95963f5cfc0d7"
+ },
+ "expected": {
+  "contentHash": "02c1aca35fb1f24699a9648b0cea8d65a9aa64405bd047acd884ee0215a4b256",
+  "leftOut": 260,
+  "entries": 505297
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": true,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=hye",
+  "--dir=UD_Armenian-ArmTDP",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/hye/hye"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Armenian-ArmTDP/hy_armtdp-ud-train.conllu",
+  "seed": "UD_Armenian-ArmTDP#ff3a446b751d#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1,
+  "sentences": "all"
+ },
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Armenian-ArmTDP/hy_armtdp-ud-train.conllu",
+   "sha256": "ff3a446b751d56668a9e40ce8490d297b62fc31164ccf94e8baea10f87697987",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Armenian-ArmTDP/a9715acf24ed8d75aaea31f12fe0465d6e6679dd/hy_armtdp-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Armenian-ArmTDP/hy_armtdp-ud-dev.conllu",
+   "sha256": "968d15cd466d4601dea675b135f4ba7b72cd94e30c67b408c26f69fb463f8788",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Armenian-ArmTDP/a9715acf24ed8d75aaea31f12fe0465d6e6679dd/hy_armtdp-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/hye/hye",
+   "sha256": "850ca7b5fa06398795edc35daf0e202adab8765946b8920ab3307c3fb22ce091",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/hye/8d404710b0451dae1576d3aaf77c91e638eff66b/hye"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Armenian-ArmTDP/hy_armtdp-ud-train.conllu",
+   "sha256": "ff3a446b751d56668a9e40ce8490d297b62fc31164ccf94e8baea10f87697987",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Armenian-ArmTDP/a9715acf24ed8d75aaea31f12fe0465d6e6679dd/hy_armtdp-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

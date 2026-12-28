@@ -1,0 +1,51 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-pol-polish-pdb.json.gz",
+ "code": "pol",
+ "released": {
+  "sha256": "27e8b490eb68fc7a1881974492b27258e182fc41c45275c7c263ac9f3e3ba4b6"
+ },
+ "expected": {
+  "contentHash": "c95b55c08e6677eba12b987704e87fe0a38f5cd3fbdd90d9c256122ff748717a",
+  "leftOut": 384,
+  "entries": 534564
+ },
+ "trainer": {
+  "commit": "f6b5b2b7702d877a85c563891b120534bfa870e3",
+  "shown": true,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=pol",
+  "--dir=UD_Polish-PDB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": "24.10.0",
+ "inputs": [
+  {
+   "path": "data/ud/UD_Polish-PDB/pl_pdb-ud-train.conllu",
+   "sha256": "6bf7cddca8a52046c808d0d787d812e4fcc1d0b5788de080343a466469bca848",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Polish-PDB/d5c68e37e7c927028907b5a8b7bbc6e77a0f393c/pl_pdb-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Polish-PDB/pl_pdb-ud-dev.conllu",
+   "sha256": "6736f370c9c7b82b247980e92a968d914a07b3d81411a074a651cb9003f0f027",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Polish-PDB/d5c68e37e7c927028907b5a8b7bbc6e77a0f393c/pl_pdb-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": {
+  "node": "24.10.0",
+  "platform": "darwin arm64"
+ },
+ "gaps": []
+}

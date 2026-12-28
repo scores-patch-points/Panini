@@ -1,0 +1,287 @@
+{
+ "schema": "CodecBuildSources@1",
+ "note": "Pinned inputs of the Ancient Greek codec. fetch.mjs takes each file at its commit and refuses a hash that differs. No treebank data is committed here.",
+ "sources": [
+  {
+   "id": "ud-proiel",
+   "dir": "ud/UD_Ancient_Greek-PROIEL",
+   "repo": "UniversalDependencies/UD_Ancient_Greek-PROIEL",
+   "ref": "67c85ccd0db2cf19106a20691e4475b8e1e88047",
+   "licence": "CC BY-NC-SA 3.0",
+   "redistribute": false,
+   "files": [
+    {
+     "name": "grc_proiel-ud-train.conllu",
+     "path": "grc_proiel-ud-train.conllu",
+     "sha256": "216ad9f521adc8230761ef18cbb75f284adb5757ddfcd050eec9ec01ea913d0f"
+    },
+    {
+     "name": "grc_proiel-ud-dev.conllu",
+     "path": "grc_proiel-ud-dev.conllu",
+     "sha256": "cffc67101c5a7a4ed3f97a9cb022cfb33ab832b572da45fb2fd2b14f598d2cf0"
+    },
+    {
+     "name": "grc_proiel-ud-test.conllu",
+     "path": "grc_proiel-ud-test.conllu",
+     "sha256": "f364f41a55018a7cc38540395b31206197d71f54eb3d3a6ab046e1bdc51cf23c"
+    }
+   ]
+  },
+  {
+   "id": "ud-perseus",
+   "dir": "ud/UD_Ancient_Greek-Perseus",
+   "repo": "UniversalDependencies/UD_Ancient_Greek-Perseus",
+   "ref": "331ddef91411d0e6549744ee889e05549e6da77d",
+   "licence": "CC BY-NC-SA 2.5",
+   "redistribute": false,
+   "files": [
+    {
+     "name": "grc_perseus-ud-train.conllu",
+     "path": "grc_perseus-ud-train.conllu",
+     "sha256": "d7471c9b91bcd975848fa5d9b65c31f1fc48a597ed3667796968a82c6d098a7e"
+    },
+    {
+     "name": "grc_perseus-ud-dev.conllu",
+     "path": "grc_perseus-ud-dev.conllu",
+     "sha256": "7899f809fc250404839694330b9db25f79a5b1f20cfa12e6dc3a368a4ec7cd22"
+    },
+    {
+     "name": "grc_perseus-ud-test.conllu",
+     "path": "grc_perseus-ud-test.conllu",
+     "sha256": "e18d47c395c0ec8da678fb5e315ce6d90133e88c25ed2a55bc72a2a66e6254d5"
+    }
+   ]
+  },
+  {
+   "id": "pedalion",
+   "dir": "pedalion",
+   "repo": "perseids-publications/pedalion-trees",
+   "ref": "112c106b86b865ddde4be7e5f3e409d9c42689f9",
+   "licence": "MIT licence file (software wording); the read-me says CC BY-SA 4.0 probably",
+   "redistribute": "unclear",
+   "upstreamNote": "the read-me says texts were machine pre-parsed before hand correction and credits Perseus, PROIEL, Gorman and Harrington treebanks for its automatic analysis; which taught the pre-parser is not stated. The owner excluded the Gorman trees as a source.",
+   "files": [
+    {
+     "name": "achar.xml",
+     "path": "public/xml/achar.xml",
+     "sha256": "b34fd67665a55cf23206fa3b2ef830b7697b9feb39ec1637bfefa7fb851a4206"
+    },
+    {
+     "name": "aeneas.xml",
+     "path": "public/xml/aeneas.xml",
+     "sha256": "d31b16ae2cd83bf71bfe21218055c94a9336d2e22c9d6572c49907b623629438"
+    },
+    {
+     "name": "aesop1.xml",
+     "path": "public/xml/aesop1.xml",
+     "sha256": "fa9d3722def26725b6b03ee30dbc70c8f7383dd7216eee270390ceca03ad1d60"
+    },
+    {
+     "name": "batracho.xml",
+     "path": "public/xml/batracho.xml",
+     "sha256": "b33ee5e03363cd21f51fdd8a8fde378f0ec5a87d38c9bf98a8ca478a13c302b0"
+    },
+    {
+     "name": "charb1.xml",
+     "path": "public/xml/charb1.xml",
+     "sha256": "73756503ff6212001956f3368dca281195b91c823f9febbd9f321ab94e66964a"
+    },
+    {
+     "name": "chilia-sentences.xml",
+     "path": "public/xml/chilia-sentences.xml",
+     "sha256": "101cd0c182b6b6700fec18c0f0051ec9aa854373aa13421f8f94c6bd83cb85a4"
+    },
+    {
+     "name": "chion.xml",
+     "path": "public/xml/chion.xml",
+     "sha256": "cc1bceadce5bc92d97df639e56c22e91d350cdb02a9fb507775d2ace208b17ae"
+    },
+    {
+     "name": "crit.xml",
+     "path": "public/xml/crit.xml",
+     "sha256": "fe7b6ecdceec8904ceabeeaf353df0ebf775354efaec7f208a5c687b96e5f531"
+    },
+    {
+     "name": "epictetus.xml",
+     "path": "public/xml/epictetus.xml",
+     "sha256": "3742c9f67bea1296ecd556385f4c66dd620153bc93762b83874fe8e3ddc3312f"
+    },
+    {
+     "name": "epicurus1.xml",
+     "path": "public/xml/epicurus1.xml",
+     "sha256": "1c537911f193112327ae5291773c0ef0c612819040929021db27bae3cc91e439"
+    },
+    {
+     "name": "euripides_medea.xml",
+     "path": "public/xml/euripides_medea.xml",
+     "sha256": "5c2a70327fa829497a6920f4f066f8b359a5835a37bfa520a26bb9748392ba38"
+    },
+    {
+     "name": "example-sentences.xml",
+     "path": "public/xml/example-sentences.xml",
+     "sha256": "d6f433848b388609a48e69892935bfe84a774d206fd4f0512dbd56750819f9a4"
+    },
+    {
+     "name": "external_examplesentences.xml",
+     "path": "public/xml/external_examplesentences.xml",
+     "sha256": "d2b33aebca2b23a62b03d4949216c711f9a5bbc748d721bc1322cd77384df53b"
+    },
+    {
+     "name": "ez.xml",
+     "path": "public/xml/ez.xml",
+     "sha256": "b090826ad6f184d7b0d4624784781477da41a3016e218921730977ea0e09cf68"
+    },
+    {
+     "name": "genesis1.xml",
+     "path": "public/xml/genesis1.xml",
+     "sha256": "5f57f4a26fc5ff6157523135319dbb3d2f17d5aad9421a6d05d44e9570327b0f"
+    },
+    {
+     "name": "genesis2.xml",
+     "path": "public/xml/genesis2.xml",
+     "sha256": "b4ddcaccdc1f0b2ea52192907033ccf50578461582fe2f36a441591963a094e9"
+    },
+    {
+     "name": "genesis3.xml",
+     "path": "public/xml/genesis3.xml",
+     "sha256": "668829cd2b7d60c006d7305b47d1e69a8c1a3362ecda2c70beaffabb761c88ac"
+    },
+    {
+     "name": "heron.xml",
+     "path": "public/xml/heron.xml",
+     "sha256": "ea13e33bfb52854db29317dd615ab55289f645e2aa15986affc9b8339aee0f43"
+    },
+    {
+     "name": "iso.xml",
+     "path": "public/xml/iso.xml",
+     "sha256": "fd5f1667a1cb414d45fb2ab58e24cd4e71a5555ee8c527814ee7d30f5ff17b7c"
+    },
+    {
+     "name": "julian.xml",
+     "path": "public/xml/julian.xml",
+     "sha256": "190daab5b991f2b61d1c757a7854e38578de7b749914ca58de6495ab55f6579d"
+    },
+    {
+     "name": "longus.xml",
+     "path": "public/xml/longus.xml",
+     "sha256": "625f5cc15853ae06f95eee0252548856a44c5e75c0fb31490bb0ad0a845bbd01"
+    },
+    {
+     "name": "lucian_lis.xml",
+     "path": "public/xml/lucian_lis.xml",
+     "sha256": "1994eab3e12285ca74c203c220cba02f7be9cba754351c7065c4339d02c8121a"
+    },
+    {
+     "name": "lucian_prometheus.xml",
+     "path": "public/xml/lucian_prometheus.xml",
+     "sha256": "33b761f2ecd098f552de479a523c1a6427c9a3a88c7d38697768075c68c30a75"
+    },
+    {
+     "name": "lucian_symposion.xml",
+     "path": "public/xml/lucian_symposion.xml",
+     "sha256": "2ca44451b8301c4f53e8f3e20b2635c2abbb2bd41133e85d3cd70869fd9e6726"
+    },
+    {
+     "name": "lysias_or24.xml",
+     "path": "public/xml/lysias_or24.xml",
+     "sha256": "e82e73a99b576a2fa0922e0feeabd637d427a8f99e83f66885eb1f9dea57a1f2"
+    },
+    {
+     "name": "menander_dyskolos.xml",
+     "path": "public/xml/menander_dyskolos.xml",
+     "sha256": "afb9077db3929cbc500b71dee0ecc50ce0878cc4300b441a51cab1fc5a3109c7"
+    },
+    {
+     "name": "mimn.xml",
+     "path": "public/xml/mimn.xml",
+     "sha256": "1273dcaa9f3eafc585a58f4f7da03cb7ca17f7e65484e4328baed8f6453a8129"
+    },
+    {
+     "name": "paean.xml",
+     "path": "public/xml/paean.xml",
+     "sha256": "bb26c1550bc6e0ed1dda1e3eb1d4413cc2c756e91e6b6434ac480c07a4743e26"
+    },
+    {
+     "name": "papyri.xml",
+     "path": "public/xml/papyri.xml",
+     "sha256": "459fa13193def0d603015d5507eec54e8f19eb227a1bff3271e847ac5006ffb4"
+    },
+    {
+     "name": "phlegon.xml",
+     "path": "public/xml/phlegon.xml",
+     "sha256": "18a484d6cc913d61128a4ea9b53b7c3d63717337fad9659b2b8b232501b45d10"
+    },
+    {
+     "name": "procopius.xml",
+     "path": "public/xml/procopius.xml",
+     "sha256": "ab37a6a27900d683197ce2c483bd73aa63d13f5f403835caef7071f240051e02"
+    },
+    {
+     "name": "pseudo-lucian_themule.xml",
+     "path": "public/xml/pseudo-lucian_themule.xml",
+     "sha256": "0413f1cfd5c156ddb4fbfaba8af141e9ebbfb35f81e20882f0ee5a865c260d3c"
+    },
+    {
+     "name": "pseudoplato_cleitophon.xml",
+     "path": "public/xml/pseudoplato_cleitophon.xml",
+     "sha256": "73b98f50a5dbb2d7df3870ba01246288f56943f9b921bf7dfc3fe47c919ba30a"
+    },
+    {
+     "name": "sappho.xml",
+     "path": "public/xml/sappho.xml",
+     "sha256": "6c8de193803b2869161b7257bd8af9e101aa692229dd59b56f2dbf96dd5681ea"
+    },
+    {
+     "name": "semonides.xml",
+     "path": "public/xml/semonides.xml",
+     "sha256": "4df9ea3545da2ab8221b73f628777d95530c195bfc2dc6613d9672e37c441774"
+    },
+    {
+     "name": "sextus.xml",
+     "path": "public/xml/sextus.xml",
+     "sha256": "6e95d0d7b3663e1217f257920ed8ec55a72462edede3b71868e6045b30055635"
+    },
+    {
+     "name": "theoc.xml",
+     "path": "public/xml/theoc.xml",
+     "sha256": "9895f918fe22cd02be6b6badc9ea9fb94400c0e1d4f3e3b161116a349c3e74db"
+    },
+    {
+     "name": "theophr.xml",
+     "path": "public/xml/theophr.xml",
+     "sha256": "a005980c54ebe36ee2580e9b2b2699742b83fd68d63e38d6ca00f5b2f35ffdab"
+    },
+    {
+     "name": "thesmo.xml",
+     "path": "public/xml/thesmo.xml",
+     "sha256": "c56484127ab2a773649e2873c6334b23979cd9e3cad3437fb7b3c042bf6eec21"
+    },
+    {
+     "name": "xenmem.xml",
+     "path": "public/xml/xenmem.xml",
+     "sha256": "83ff72ac0dbff474bfe52a7fa1ce444b56850fd33424a9a72e01963acc23336d"
+    }
+   ]
+  },
+  {
+   "id": "euthyphro",
+   "dir": "euthyphro",
+   "repo": "PerseusDL/treebank_data",
+   "ref": "bf4334f0af5e13d16b04c1cccd6237e683ac6f5f",
+   "licence": "CC BY-SA 3.0 US",
+   "use": "held-out test only, never training",
+   "files": [
+    {
+     "name": "tlg0059.tlg001.perseus-grc1.tb.xml",
+     "path": "v2.1/Greek/texts/tlg0059.tlg001.perseus-grc1.tb.xml",
+     "sha256": "578f0261e1b2c9c0b231c4c8363f89eb63e4f68c6f0c2dbb177cd72aa692882b"
+    }
+   ]
+  }
+ ],
+ "expectedOutputs": {
+  "pedalion-train.conllu": "58b5b4826ad43e7555ec6108e4eff2cd4895db1b1eb48762b25a88d9e32546bb",
+  "pedalion-train-clean.conllu": "50da21dfe0bbd20bd942450788ba5c531b85a2852c64f5ded4eaeb7a13eb4be6",
+  "euthyphro-test.conllu": "7c8b5b65a6b60e28fad8f396fa32a6a475aef5c471b63f4a09ef1919661f3706"
+ }
+}
