@@ -21,7 +21,7 @@ for (const [name, want] of Object.entries(JSON.parse(fs.readFileSync(path.join(H
 }
 const proiel = path.join(DATA, "ud/UD_Ancient_Greek-PROIEL/grc_proiel-ud-"), perseus = path.join(DATA, "ud/UD_Ancient_Greek-Perseus/grc_perseus-ud-");
 run("train-grc.mjs", [
-  `--lib=${path.join(HERE, "as-trained")}`, `--out=${path.join(OUT, "ud-parser-grc-ancient-greek-combined.json.gz")}`,
+  `--out=${path.join(OUT, "ud-parser-grc-ancient-greek-combined.json.gz")}`,
   "--name=pedalion-all", "--seed=grc-cube#pedalion-all", "--builder=grc-cube/train-grc.mjs", "--built-at=2026-12-01T01:38:34.779Z",
   `--train=UD_Ancient_Greek-PROIEL train::${proiel}train.conllu`,
   `--train=UD Ancient Greek Perseus train::${perseus}train.conllu`,

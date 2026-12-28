@@ -18,7 +18,7 @@ test("same inputs, same bytes", () => {
     const conllu = path.join(dir, "t.conllu");
     fs.writeFileSync(conllu, ["ab", "cd", "ef", "gh", "ij", "kl", "mn", "op"].map((n) => sentence(n, "vrb", n + "n")).join(""));
     const build = (to) => {
-      const r = spawnSync(process.execPath, [path.join(HERE, "train-grc.mjs"), `--lib=${path.resolve(HERE, "../../reader")}`, `--out=${to}`, "--name=t", "--seed=t", "--built-at=2000-01-01T00:00:00.000Z", `--train=toy::${conllu}`, `--score=toy::${conllu}::4`], { encoding: "utf8" });
+      const r = spawnSync(process.execPath, [path.join(HERE, "train-grc.mjs"), `--out=${to}`, "--name=t", "--seed=t", "--built-at=2000-01-01T00:00:00.000Z", `--train=toy::${conllu}`, `--score=toy::${conllu}::4`], { encoding: "utf8" });
       assert.equal(r.status, 0, r.stderr);
       return fs.readFileSync(to);
     };

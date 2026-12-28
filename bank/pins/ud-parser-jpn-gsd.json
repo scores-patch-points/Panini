@@ -27,7 +27,6 @@
  },
  "command": [
   "scripts/pin-drivers/train-ud-parser-raw.mjs",
-  "reader",
   "data/ud/UD_Japanese-GSD/ja_gsd-ud-train.conllu",
   "UD_Japanese-GSD",
   "-",
@@ -35,7 +34,7 @@
  ],
  "driver": {
   "file": "scripts/pin-drivers/train-ud-parser-raw.mjs",
-  "sha256": "9a13bf69993729482243981702917ccb41987e1c0610d9ce52f0bae7ba21b49c"
+  "sha256": "f2b72115cd2603be8caf6de7d80d396902a6614b7b1d3b04eccda0c4488a97a1"
  },
  "tagger": null,
  "node": "24.10.0",
