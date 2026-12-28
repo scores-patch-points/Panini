@@ -32,7 +32,7 @@
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { kindClosure } from "../reader/organs/dictionary-kinds.mjs"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
-export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure" });
+export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure", "panini.word_weights": "SIG·Ground", "reading": "INS·Figure" });
 const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses", "penelope.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
 const lib = () => { const at = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
@@ -163,6 +163,31 @@ export async function rowsSaying({ P, dir, saying }) {
   P.weave(h, { cell: KINDS["panini.rows"], kind: "panini.rows", addr: `rows:${saying}`, of: [saying], body: { saying, text: s.body.text, rows: P.putBlob(h, Buffer.from(JSON.stringify(rowsReader.rowsOf(s.body.text)))) } }); return 1;
 }
 
+// A CHANGE OF LANGUAGE (owner, 2026-12-27). `heard`: how likely each word of the saying is in each language, for khôra to notice where it changes. `rivals`: each passage she was startled by is then read
+// under every language still in the running (and the one she was reading), each reading kept with its weight as rivals (`reading`, the slot Penelope's readings organ takes). The languages are taken by weight
+// until RIVAL_MASS of it is covered, RIVAL_MOST at most (a bound on cost); the others stay on the startle with their weights, unparsed, and can be read later.
+const RIVAL_MASS = 0.95, RIVAL_MOST = 3;
+export async function wordWeights({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
+  if (all.some((e) => e.kind === "panini.word_weights" && e.body.saying === saying)) return 0;
+  const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text);
+  P.weave(h, { cell: KINDS["panini.word_weights"], kind: "panini.word_weights", addr: `word_weights:${saying}`, of: [saying], body: { saying, weights: P.putBlob(h, Buffer.from(JSON.stringify(w))), words: w.words.length, languages: w.languages.length } }); return 1;
+}
+export async function readRivals({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), passages = all.filter((e) => e.kind === "khora.startle" && e.body.saying === saying && !e.body.back); let n = 0;
+  for (const p of passages) {
+    const of = `${saying}:${p.body.at[0]}-${p.body.at[1]}`; if (all.some((e) => e.kind === "reading" && e.body.of === of)) continue;
+    const take = []; let mass = 0; for (const x of p.body.to) { if (take.length >= RIVAL_MOST || mass >= RIVAL_MASS) break; take.push(x); mass += x.weight; }
+    if (!take.some((x) => x.language === p.body.from)) take.push(p.body.to.find((x) => x.language === p.body.from) ?? { language: p.body.from, weight: 0 });
+    const read = [];
+    for (const x of take) { let r; try { r = await rowsOfFor(x.language); } catch (e) { r = { gap: String(e?.message ?? e).slice(0, 120) }; } read.push({ ...x, rows: r.gap || !r.rowsOf ? null : r.rowsOf(p.body.text) ?? [], gap: r.gap ? String(r.gap).slice(0, 200) : null }); }
+    const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(p.body.text, { stems: read.map((x) => x.language) });
+    for (const x of read) { const i = w.languages.indexOf(x.language), ownWords = w.words.filter((word) => i >= 0 && word.lp.filter((v) => v >= word.lp[i]).length === 1).map((word) => word.form);
+      P.weave(h, { cell: KINDS.reading, kind: "reading", addr: `reading:${of}:${x.language}`, of: [p.id], body: { of, codec: x.language, weight: x.weight, own: ownWords.length, ownWords, guess: x === read[0], text: p.body.text, arcs: x.rows ?? [], ...(x.gap ? { gap: x.gap } : {}), saying } }); n++; }
+  }
+  return n;
+}
+
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
 // WORDS THAT ASK FOR SOMEBODY ALREADY KNOWN, IN A TALK: the asker's talk as khôra has perceived it, this saying with it, is set down as one read (`panini.read`), with what every word that could point back
 // may be on and the weight left on nobody (`panini.word_links`), by the step the reader has for any text (chain/entity-read.mjs readOntoLog, over the records' own rows); then how strongly each such word is
@@ -178,6 +203,8 @@ export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
   if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
   if (stage === "words") { answerAsks({ P, dir, saying, kindsRead: await kindsAsked({ P, dir, saying }) }); return; }
+  if (stage === "heard") { if (!saying) throw new Error("which saying's words are to be weighed was not named"); await wordWeights({ P, dir, saying }); return; }
+  if (stage === "rivals") { if (!saying) throw new Error("which saying's passages are to be read was not named"); await readRivals({ P, dir, saying }); return; }
   if (stage === "rows") { if (!saying) throw new Error("which saying's rows are wanted was not named"); await rowsSaying({ P, dir, saying }); return; }
   if (stage === "owed") { const { sayOwed } = await import("../reader/organs/owed-step.mjs"); sayOwed({ P, dir }); return; } // what each doing of every reading on this log usually has: panini.owed and panini.missed, for janus to say what is empty
   if (stage === "given") { if (!saying) throw new Error("which saying's talk is to be weighed was not named"); await givenOfTalk({ P, dir, saying }); return; }
@@ -189,6 +216,8 @@ export async function fold({ dir, stage, saying = null }) {
 export const STAGES = Object.freeze([
   { stage: "read", needs: [] },
   { stage: "words", answers: ASKS },
+  { stage: "heard", needs: [], optional: "a change of language is not noticed:" },
+  { stage: "rivals", needs: ["khora.startle"], optional: "a change of language is not noticed:" },
   { stage: "owed", needs: ["khora.perceive"], optional: "what a doing usually has, and what is missing here, is not written:" },
   { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
 ]);
