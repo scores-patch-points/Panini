@@ -317,3 +317,6 @@ files changed since the last record: reader/reading.js
 
 ## 2026-12-28: referents on by default: the reader hands out the referent ledger's place-addressed ids as identity, not surfaces.js's spelling slug. Measured additive (27 of 29 fields byte-identical; pronouns, cast, edges byte-identical) and GUM slice E unchanged (CANON right 116 wrong 19 precision 0.859 coverage 41.0%, identical before and after).
 files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-28: An asking word with its own case word asks what the dictionary's headword of the two says (Spanish por qué: hetu, para qué: prayojana); only ud-whslots-spa holds such entries, so other languages cannot take the path. The talk's read (stage given) is declared. Measured: the Spanish frozen fixture (udhr-spa, degraded) gives the same bytes before and after; the measured metrics were not re-run.
+files changed since the last record: reader/adapters/text/karaka-total.mjs
