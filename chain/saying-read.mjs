@@ -15,6 +15,7 @@
 //             penelope.to_say    → panini.words   a meaning record written into the language through this reader's own grammar file (kernel/eot-realize.js realizeRecord):
 //                                                 `gaps` begins with the grammar's own gaps, in order
 //             penelope.to_agree  → panini.agreed  rows made to agree with a new subject by the grammar's measured constructions (kernel/eot-realize.js agreeFrom)
+//             penelope.to_sense  → panini.senses  the same, asked by Penelope (whether a noun names a field of her own record)
 //             janus.to_sense     → panini.senses  what the dictionary says of each word asked (a blob: word → [{ pos, glosses, of, tags }]; [] for a word it does not have),
 //                                                 and of each base form those senses name, which is what janus always asks for next. The pack is this reader's own to open
 //                                                 (scripts/wiktionary/lookup.mjs); one ask holds many words. So every use of the dictionary for a sum is on the log
@@ -32,7 +33,7 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
 export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure" });
-const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
+const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses", "penelope.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
 const lib = () => { const at = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
   if (!at) throw new Error("set PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout): the reader holds no log library of its own"); if (!existsSync(at)) throw new Error(`the log library is not at ${at}`); return import(pathToFileURL(at).href); };
@@ -130,7 +131,7 @@ export function answerAsks({ P, dir, saying = null }) {
     if (!ASKS[a.kind] || done.has(a.id) || (saying && a.body.saying !== saying)) continue; let body;
     try {
       if (a.kind === "penelope.to_record") body = { record: toEot(a.body.doc, { language: a.body.language }) };
-      else if (a.kind === "janus.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))) }; }
+      else if (a.kind === "janus.to_sense" || a.kind === "penelope.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))) }; }
       else if (a.kind === "penelope.to_say") { const W = grammar(a.body.language);
         if (W.gap) body = { text: null, gaps: [W] };
         else { const gaps = [...W.grammarGaps]; body = gaps.some((g) => g.gap === "treebank_has_no_lemmas") ? { text: null, gaps } : { text: realizeRecord(a.body.record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps }), gaps }; } }
@@ -171,8 +172,23 @@ export async function fold({ dir, stage, saying = null }) {
   throw new Error(`the reader has no stage "${stage}"`);
 }
 
+// THE READER'S STAGES AND WHAT EACH NEEDS, its own to say (`--watch <logdir>`: it takes each up whenever the log holds what it needs, and nobody tells it; pharos lib/tend.mjs
+// reads the marks). `words` is a standing stage: whatever is asked of the reader and not answered. TYPED GAP: the rows are the English reader's, so they are asked of English only.
+export const STAGES = Object.freeze([
+  { stage: "read", needs: [] },
+  { stage: "words", answers: ASKS },
+  { stage: "owed", needs: ["khora.perceive"], optional: "what a doing usually has, and what is missing here, is not written:" },
+  { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
+]);
+async function watch() {
+  const P = await lib(), { tend } = P;
+  let over = false; process.stdin.resume(); process.stdin.on("end", () => { over = true; });
+  await tend({ P, dir: path.resolve(process.argv[3]), part: "reader", stages: STAGES, fold, stop: () => over }); process.exit(0);
+}
+
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path
-  if (process.argv[2] === "--stay") {
+  if (process.argv[2] === "--watch") await watch();
+  else if (process.argv[2] === "--stay") {
     for await (const line of readline.createInterface({ input: process.stdin })) { if (!line.trim()) continue; let out; try { await fold(JSON.parse(line)); out = { done: true }; } catch (e) { out = { refused: true, why: String(e?.message ?? e).slice(0, 400) }; } process.stdout.write(JSON.stringify(out) + "\n"); }
     process.exit(0); // the instance closed the line: nothing is left to fold
   } else {
