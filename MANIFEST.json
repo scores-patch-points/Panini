@@ -1030,6 +1030,15 @@
   "bytes": 5235
  },
  {
+  "table": "noun-places-eng",
+  "file": "noun-places-eng.json.gz",
+  "status": "in-repo",
+  "licence": "WordNet 3.0 licence",
+  "licenceFrom": "the table's own header",
+  "sha256": "af79e144dc18c833fd498a218ecdf4ef6cdc7723e45ef7422d5a6c04014d5d4f",
+  "bytes": 14232
+ },
+ {
   "table": "owed",
   "file": "owed.json.gz",
   "status": "in-repo",
