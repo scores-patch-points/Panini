@@ -43,3 +43,7 @@ test("a question mark says it; without one a question may still be one", () => {
   assert.equal(read([`Did do AUX Mood=Ind|VerbForm=Fin 3 aux`, `Omar Omar PROPN _ 3 nsubj`, `eat eat VERB VerbForm=Inf 0 root`], 3).asked.basis, "inferred");
   assert.equal(read([`really really ADV _ 0 root`, `tho tho ADV _ 1 advmod`], 1).asked.value, null, "not said, never `not asked`");
 });
+test("three of the students is some of them", () => {
+  const p = read([`Three three NUM NumType=Card 5 nsubj`, `of of ADP _ 3 case`, `students student NOUN Number=Plur 1 nmod`, `just just ADV _ 5 advmod`, `ate eat VERB ${IND} 0 root`], 5, { "kartṛ": 1 });
+  assert.deepEqual([p.partWhole[0].value, p.partWhole[0].basis], ["partial", "inferred"]);
+});
