@@ -35,9 +35,9 @@ export function recordsOf(given, source) {
 export const allRowsOf = (record) => record.surface.lines.map((l) => l.split("\t")).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] }));
 
 /** offersOf(records, { language }) → [{ s, row, kind, nothing, possible: [{ s, row, kind, belief }] }]: every word that could point back, whatever its kind, by sentence and row id, with all it may be on. PURE. */
-export function offersOf(records, { language = null } = {}) {
+export function offersOf(records, { language = null, from = 0 } = {}) {
   const S = records.map(allRowsOf);
-  return pointsBack(S, { language }).map((l) => ({ s: l.s, row: S[l.s][l.k].id, kind: l.kind, nothing: l.nothing, possible: l.possible.map((c) => ({ s: c.s, row: S[c.s][c.k].id, kind: c.kind, belief: c.belief })) }));
+  return pointsBack(S, { language, from }).map((l) => ({ s: l.s, row: S[l.s][l.k].id, kind: l.kind, nothing: l.nothing, possible: l.possible.map((c) => ({ s: c.s, row: S[c.s][c.k].id, kind: c.kind, belief: c.belief })) }));
 }
 
 /** readOntoLog({ P, dir, source, bytes, language }) → { read, links, sentences, words, table, added }: the two entries, written once. `bytes`: the rows file as handed in. */

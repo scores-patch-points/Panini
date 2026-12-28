@@ -226,6 +226,7 @@ export async function fold({ dir, stage, saying = null }) {
   if (stage === "rivals") { if (!saying) throw new Error("which saying's passages are to be read was not named"); await readRivals({ P, dir, saying }); return; }
   if (stage === "rows") { if (!saying) throw new Error("which saying's rows are wanted was not named"); await rowsSaying({ P, dir, saying }); return; }
   if (stage === "owed") { const { sayOwed } = await import("../reader/organs/owed-step.mjs"); sayOwed({ P, dir }); return; } // what each doing of every reading on this log usually has: panini.owed and panini.missed, for janus to say what is empty
+  if (stage === "joins") { if (!saying) throw new Error("which saying's words are to be weighed was not named"); await (await import("./talk-joins.mjs")).joinsOfSaying({ P, dir, saying }); return; }
   if (stage === "given") { if (!saying) throw new Error("which saying's talk is to be weighed was not named"); await givenOfTalk({ P, dir, saying }); return; }
   throw new Error(`the reader has no stage "${stage}"`);
 }
@@ -238,7 +239,7 @@ export const STAGES = Object.freeze([
   { stage: "heard", needs: [], optional: "a change of language is not noticed:" },
   { stage: "rivals", needs: ["khora.startle", "reader.read"], optional: "a change of language is not noticed:" },
   { stage: "owed", needs: ["khora.perceive"], optional: "what a doing usually has, and what is missing here, is not written:" },
-  { stage: "given", needs: ["khora.perceive"], optional: "what a talk's words point back to is not weighed:" }, // the whole talk as one read, for whoever joins its mentions
+  { stage: "joins", needs: ["khora.perceive"], optional: "what this saying's words point back to is not weighed:" }, // talk-joins.mjs: the new words only, over the talk
   { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
 ]);
 async function watch() {

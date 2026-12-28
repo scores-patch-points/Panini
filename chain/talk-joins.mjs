@@ -1,0 +1,26 @@
+// talk-joins.mjs — WHAT THE NEW WORDS OF A SAYING MAY POINT BACK TO, IN THE TALK SO FAR. One entry for each saying, holding only that saying's words: what came before is not read again as text and not written
+// again, so the log grows with what was said, not with the talk's length (the whole talk set down anew is givenOfTalk, which no door asks for). The rows are the ones khôra already saved.
+//   panini.talk_links (SIG·Ground)  { saying, source, table, words: [{ at: { doc, order, row, kind }, nothing, possible: [{ doc, order, row, kind, belief }] }] }   resting on the saying's observations
+// Places and numbers only. A word is weighed by the same weights and table as every word that could point back (points-back.js).
+import { readFileSync } from "node:fs"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
+import { offersOf } from "./entity-read.mjs"; import { giverCode } from "../reader/reading.js";
+export const KIND = "panini.talk_links", CELL = "SIG·Ground";
+
+export function joinsOfSaying({ P, dir, saying, language = null }) {
+  const h = P.open("reading", { dir, writer: "panini" }), all = P.entries(h), gone = P.takenBack(all), live = all.filter((e) => !gone.has(e.id));
+  if (live.some((e) => e.kind === KIND && e.body.saying === saying)) return { words: 0 };
+  const s = live.find((e) => e.id === saying); if (!s) throw new Error("the saying named is not on the log");
+  const source = s.body.source ?? `asker:${s.body.who}`, reads = new Set(live.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => e.id));
+  const held = new Set(live.filter((e) => e.kind === "held_text" && (e.of ?? []).some((id) => reads.has(id))).map((e) => e.id));
+  // the talk in the order it was said, with where each sentence stands; this saying's sentences are the last
+  const before = [], mine = []; for (const o of live) if (o.kind === "observation" && o.by === "khora" && o.body.source === source && Array.isArray(o.body.records)) (held.has(o.body.held) ? mine : before).push(...o.body.records.map((r, order) => ({ r, o, doc: o.body.doc, order })));
+  if (!mine.length) return { words: 0 };
+  const talk = [...before, ...mine], code = language ?? s.body.language ?? live.findLast((e) => e.kind === "panini.language" && e.body.saying === saying)?.body.language ?? null;
+  const at = (x) => ({ doc: talk[x.s].doc, order: talk[x.s].order, row: x.row, kind: x.kind ?? "written" });
+  const words = offersOf(talk.map((x) => x.r), { language: giverCode(code ?? "") ?? null, from: before.length }).map((w) => ({ at: at(w), nothing: w.nothing, possible: w.possible.map((c) => ({ ...at(c), belief: c.belief })) }));
+  if (!words.length) return { words: 0 };
+  const table = createHash("sha256").update(readFileSync(fileURLToPath(new URL("../tables/points-back.json", import.meta.url)))).digest("hex");
+  if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
+  P.weave(h, { cell: CELL, kind: KIND, addr: `talk_links:${saying}`, of: [...new Set(mine.map((x) => x.o.id))], body: { saying, source, table, words } });
+  return { words: words.length };
+}

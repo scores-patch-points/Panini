@@ -100,15 +100,15 @@ function voiceMarks(w, c, T, any) {
 function offeredTo(M, i) { const w = M[i], C = []; let n = 0; for (let j = i - 1; j >= 0; j--) { const c = M[j]; if (c.r === w.r) continue; n++; const near = n <= REACH; if (near || (w.noun && c.noun && (c.words.has(w.r.lemma) || w.words.has(c.r.lemma)))) C.push({ c, between: n - 1 }); if (!near && C.length >= MOST) break; } return C; }
 
 /** marksOf(sentences, { language }) -> one for each word, in order: { w, alone: [mark], offered: [{ c, marks: [mark] }] }. What the learner counts and what the weigher weighs are the same. */
-export function* marksOf(sentences, { language = null } = {}) {
+export function* marksOf(sentences, { language = null, from = 0 } = {}) {   // from: only the words that stand in this sentence or later are weighed (each over every earlier one)
   const S = sentences.map(treeOf), M = wordsOf(S), T = talkOf(sentences), any = T.some((r) => r.some(Boolean)), l = language ?? "-";
-  for (const w of M) yield { w, alone: aloneMarks(w, l), offered: offeredTo(M, w.i).map(({ c, between }) => ({ c, marks: [...formMarks(w, c, l), ...placeMarks(w, c, between), ...voiceMarks(w, c, T, any)] })) };
+  for (const w of M) if (w.r.s >= from) yield { w, alone: aloneMarks(w, l), offered: offeredTo(M, w.i).map(({ c, between }) => ({ c, marks: [...formMarks(w, c, l), ...placeMarks(w, c, between), ...voiceMarks(w, c, T, any)] })) };
 }
 /** pointsBack(sentences, { language, table }) -> [{ s, k, kind, nothing, possible: [{ s, k, kind, belief }] }], every word that could point, in reading order; likeliest first. sentences: arrays of rows { id, form, lemma, upos, feats, head, deprel }.
  *  `nothing` is moved by the table's `dare`: how much more a wrong tie costs than one left open was settled where it was learned. */
-export function pointsBack(sentences, { language = null, table = pointsTable() } = {}) {
+export function pointsBack(sentences, { language = null, table = pointsTable(), from = 0 } = {}) {
   if (!table) return []; const out = [], z = (L) => { let a = 0; for (const m of L) a += table.of.get(m) ?? 0; return a; };
-  for (const { w, alone, offered } of marksOf(sentences, { language: table.languages?.includes(language) ? language : null })) {   // a language the table never met is weighed by what all share
+  for (const { w, alone, offered } of marksOf(sentences, { language: table.languages?.includes(language) ? language : null, from })) {   // a language the table never met is weighed by what all share
     const none = z(alone) + (table.dare ?? 0), Z = offered.map((o) => z(o.marks)), top = Math.max(none, ...Z), e = Z.map((v) => Math.exp(v - top)), e0 = Math.exp(none - top), all = e.reduce((a, v) => a + v, e0), kept = e.map((v, j) => [v, j]).filter(([v]) => v / all >= FAINT), sum = kept.reduce((a, [v]) => a + v, e0);
     out.push({ s: w.r.s, k: w.r.k, kind: w.kind, nothing: e0 / sum, possible: kept.map(([v, j]) => ({ s: offered[j].c.r.s, k: offered[j].c.r.k, kind: offered[j].c.kind, belief: v / sum })).sort((a, b) => b.belief - a.belief) });
   }
