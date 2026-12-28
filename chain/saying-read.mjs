@@ -31,8 +31,8 @@
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default; and what the front door itself is handed (see reader/reading.js).
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { kindClosure } from "../reader/organs/dictionary-kinds.mjs"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
-export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure", "panini.word_weights": "SIG·Ground", "reading": "INS·Figure" });
+import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { toEot } from "../reader/kernel/eot-rich.js"; import { readingPositions } from "../reader/adapters/text/clause-positions.js"; import { kindClosure } from "../reader/organs/dictionary-kinds.mjs"; import { realizeRecord, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
+export const KINDS = Object.freeze({ "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.positions": "SIG·Ground", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure", "panini.word_weights": "SIG·Ground", "reading": "INS·Figure" });
 const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "janus.to_sense": "panini.senses", "penelope.to_sense": "panini.senses" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex"), feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
 const lib = () => { const at = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB)) : process.env.PHAROS_REPO ? path.join(process.env.PHAROS_REPO, "lib/pharos.mjs") : null;
@@ -71,6 +71,18 @@ async function languageOfSaying({ P, h, all, s }) {
   return language;
 }
 
+// WHERE EACH UNIT OF THE SAYING SITS on the cube's cuts (reader/adapters/text/clause-positions.js): an entry of its own that points at the reading and copies none of it
+export function positionsOntoLog({ P, h, saying, source, text, records }) {
+  const read = P.entries(h).findLast((e) => e.kind === "panini.saying_read" && e.body.saying === saying);
+  let body; try {
+    let at = 0; const ends = [], starts = records.map((r) => { const i = text.indexOf(r.surface.text, at); at = i < 0 ? at : i + r.surface.text.length; return i; });
+    starts.forEach((s, n) => { if (n && s >= 0 && /\n\s*\n/.test(text.slice(starts[n - 1], s))) ends.push(n - 1); });
+    body = { positions: P.putBlob(h, Buffer.from(JSON.stringify(readingPositions(records.map((record) => ({ record })), { paragraphEnds: ends })))) };
+  } catch (e) { body = { refused: String(e?.message ?? e).slice(0, 200) }; }
+  P.weave(h, { cell: KINDS["panini.positions"], kind: "panini.positions", addr: `positions:${saying}`, of: [saying, ...(read ? [read.id] : [])], body: { saying, source, ...body } });
+  return 1;
+}
+
 /** readSaying({ P, dir, saying }) → how many entries were written. `saying`: the id of the instance's entry. */
 export async function readSaying({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
@@ -87,6 +99,7 @@ export async function readSaying({ P, dir, saying }) {
     reads.push(P.weave(h, { cell: KINDS["panini.sentence_read"], kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language, text: r.surface.text, records: P.putBlob(h, Buffer.from(JSON.stringify(alone.eot ?? []))), sentences: (alone.eot ?? []).length, gaps: (alone.gaps ?? []).map((g) => g.gap), detail: alone.gaps ?? [], codec, saying, n } }).id); added++;
   }
   P.weave(h, { cell: KINDS["panini.saying_read"], kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source, language, records: P.putBlob(h, Buffer.from(JSON.stringify(records))), sentences: records.length, gaps: (w.gaps ?? []).map((g) => g.gap) } }); added++;
+  if (records.length) added += positionsOntoLog({ P, h, saying, source, text, records });
   if (records.some((r) => r.meaning.nodes.some((n) => n.upos === "PRON" && feat(n, "Person") === "3" && feat(n, "PronType") === "Prs"))) {
     let body; try {
       const now = records.map((r, n) => ({ n, r, text: r.surface.text })), doc = [...earlier, ...now.map((x) => x.text)].join(" "), d = await readDocument(doc, { language }), words = []; let start = earlier.reduce((a, t) => a + t.length + 1, 0);
