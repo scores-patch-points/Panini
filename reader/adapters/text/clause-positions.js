@@ -3,7 +3,8 @@
 //   modality                      actual | possible | both
 //   view                          inside | outside | both
 // Every position carries `basis`: "marked" (a mark says it), "inferred" (read off the grammar with no mark that says it), "unsaid" (value null). Unsaid is not "both",
-// and nothing is filled in by default: nothing here yields "outside", because no mark says it.
+// and nothing is filled in by default. "outside" is MARKED where a language marks what the speaker saw for themselves (Evident=Fh), and INFERRED for a plain statement
+// standing on its own, given to no one (the meaning shows it; no mark does). Evident=Nfh (heard or worked out) is "inside".
 // `asked`: a question mark says a question is one (marked); PronType=Int or a helper before its subject suggests it (inferred). None of them is the test: a question can
 // stand with no sign at all ("really tho"), so null means "not said", never "not asked". An asked clause has modality unsaid.
 // `suggests` holds readings that sit ACROSS words ("men betray": a general habit). They are guesses with a named rule, of unmeasured accuracy, and never replace a position.
@@ -13,6 +14,7 @@
 // Which mark goes to which position is a judgement (2026-12-27/28), not measured.
 import { rowsOfRecord, quoted } from "./clause-respects.js";
 import { PACKS } from "./grammar-packs.js";
+import { quotedStretches, QUOTE_TABLES } from "./quote-frames.js";
 
 const PACK_OF = { eng: "en", spa: "es", fra: "fr", deu: "de", jpn: "ja" };
 const val = (r, k) => (String(r?.feats ?? "").split("|").find((f) => f.startsWith(`${k}=`)) ?? "").slice(k.length + 1).split(",").filter(Boolean);
@@ -75,8 +77,12 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
   const inQuotes = S.quotedIds.has(f.id), speakers = inQuotes ? speakersOf(S, f) : [];
   const reported = S.rows.filter((k) => dep(k) === "parataxis" && S.report?.has(String(k.lemma).toLowerCase()) && chain.some((h) => h.id === k.head));
   const held = chain.some((h) => dep(h) === "ccomp");
+  const seen = hits(said, "Evident", ["Fh"]), hearsay = hits(said, "Evident", ["Nfh"]);
   const view = self.length || speakers.length ? pos("both", "marked", [...self, ...(speakers.length ? [[f, "quoted"], ...speakers.map((r) => [r, "said by"])] : [])])
-    : inQuotes || held || reported.length ? pos("inside", "marked", [[f, inQuotes ? "quoted" : held ? "ccomp" : "reported"]]) : pos(null);
+    : inQuotes || held || reported.length || hearsay.length ? pos("inside", "marked", inQuotes || held || reported.length ? [[f, inQuotes ? "quoted" : held ? "ccomp" : "reported"]] : hearsay)
+    : seen.length ? pos("outside", "marked", seen)
+    // a plain statement on its own: stated, not asked, hung under nothing that could hold it
+    : modality.value === "actual" && !bound ? pos("outside", "inferred", [[f, "a plain statement given to no one"]]) : pos(null);
 
   const suggests = [];
   const partWhole = clause.meaning.arcs.filter((a) => a.from === pred && S.byKey.has(a.to)).map((a) => {
@@ -99,11 +105,27 @@ function holds(clauses) {
   for (const c of clauses) { add("modality", c.modality); add("view", c.view); for (const x of c.partWhole) add("partWhole", x); }
   return n;
 }
-const OPEN = new Set(["“", "«", "``"]), CLOSE = new Set(["”", "»", "''"]);
+/** the clauses of a record by its own rows: each verb (or a word with a helper or copula) heading one, with the arcs that leave it. A caller with janus's cut hands that in instead */
+export function clausesInRecord(record) {
+  const rows = rowsOfRecord(record), heads = ["root", "conj", "ccomp", "xcomp", "advcl", "acl", "csubj", "parataxis"];
+  return rows.filter((r) => r.key && heads.includes(dep(r)) && (["VERB", "AUX"].includes(r.upos) || rows.some((k) => k.head === r.id && ["aux", "cop"].includes(dep(k)))))
+    .map((r) => ({ meaning: { arcs: [{ from: null, to: r.key }, ...(record.meaning?.arcs ?? []).filter((a) => a.from === r.key)] } }));
+}
+/** which rows stand in quotation marks, sentence by sentence, by the reader's own tracker: a paragraph's end closes what is open */
+function quotedRows(read, paragraphEnds) {
+  const texts = read.map(({ record }) => record.surface.text ?? rowsOfRecord(record).map((r) => r.form).join(" "));
+  const lang = QUOTE_TABLES[read[0]?.record.language] ? read[0].record.language : null;
+  const { stretches } = lang ? quotedStretches(texts, lang, { paragraphEnds: new Set(paragraphEnds) }) : { stretches: [] };
+  return read.map(({ record }, i) => {
+    const spans = stretches[i]?.spans ?? [], ids = new Set(); let cur = 0;
+    for (const r of rowsOfRecord(record)) { const at = texts[i].indexOf(r.form, cur); if (at < 0) continue; cur = at + r.form.length; if (spans.some((q) => at >= q.a && at < q.b)) ids.add(r.id); }
+    return { ids, carried: spans.some((q) => q.from === "before"), open: spans.some((q) => q.open) && !paragraphEnds.includes(i), known: !!lang };
+  });
+}
 
-/** readingPositions([{ record, clauses }] in reading order) -> { clauses, sentences, quotations, reading }. Every unit points at the ones it holds; none replaces them. */
-export function readingPositions(read) {
-  const sentences = [], quotations = [], clauses = [];
+/** readingPositions([{ record, clauses? }] in reading order, { paragraphEnds? }) -> { clauses, sentences, quotations, reading }. Every unit points at the ones it holds; none replaces them. */
+export function readingPositions(read, { paragraphEnds = [] } = {}) {
+  const sentences = [], quotations = [], clauses = [], quotes = quotedRows(read, paragraphEnds);
   let run = null;
   const close = () => {
     if (run && run.sentences.length > 1) {
@@ -113,24 +135,20 @@ export function readingPositions(read) {
     }
     run = null;
   };
-  for (const { record, clauses: cut } of read) {
-    const S = sentenceOf(record);
-    let open = !!run, began = !!run;
-    for (const r of S.rows) {
-      const either = r.form === '"', opens = OPEN.has(r.form) || (either && !open), closes = CLOSE.has(r.form) || (either && open);
-      if (opens) { open = true; began = true; } else if (closes) open = false;
-      else if (open) S.quotedIds.add(r.id);
-    }
+  read.forEach(({ record, clauses: cut = clausesInRecord(record) }, i) => {
+    const S = sentenceOf(record), q = quotes[i];
+    if (q.known) S.quotedIds = q.ids;
+    if (!q.carried) close();
     const mine = cut.map((c) => clausePositions(c, record, { sentence: S })).filter(Boolean);
     clauses.push(...mine);
     sentences.push({ at: recordAt(record), holds: holds(mine), clauses: mine.map((c) => c.at.row) });
-    if (began) {
+    if (q.carried || q.open) {
       run ??= { sentences: [], clauses: [], speakers: [] };
       run.sentences.push(recordAt(record)); run.clauses.push(...mine);
       for (const id of S.quotedIds) for (const s of speakersOf(S, S.byId.get(id))) run.speakers.push({ ...recordAt(record), row: s.id });
     }
-    if (!open) close();
-  }
+    if (!q.open) close();
+  });
   close();
   return { clauses, sentences, quotations, reading: { sentences: sentences.length, holds: holds(clauses) } };
 }
