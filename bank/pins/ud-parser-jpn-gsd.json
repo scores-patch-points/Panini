@@ -1,0 +1,27 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-jpn-gsd.json.gz",
+ "code": "jpn",
+ "released": {
+  "sha256": "d2d4622a7efe99fc3fa995730830d90c5ca3411bd4c7b0b9b7402dc1a7658644"
+ },
+ "expected": {
+  "contentHash": "c17af97d19f9468d856a11e5768acdd0b4ac905d37b754d325b65f6d6a92bfaf",
+  "leftOut": 42,
+  "entries": 402413
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": null,
+ "tagger": null,
+ "node": null,
+ "inputs": [],
+ "rebuilt": null,
+ "gaps": [
+  "the codec does not state: treebank, fitting file, sha256 of the fitting file, cap, prune",
+  "no commit of the treebank is known to hold the fitting file"
+ ]
+}

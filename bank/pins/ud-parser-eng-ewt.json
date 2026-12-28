@@ -1,0 +1,26 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-eng-ewt.json.gz",
+ "code": "eng",
+ "released": {
+  "sha256": "123043199b65bdd550fbcf436b6948ddca4b6dd3679c1e5d82f6186b5913e34e"
+ },
+ "expected": {
+  "contentHash": "b9575fe3ff13c50863d771a93d7e5548d088e94fb280a87f9eb37a3ad2f7010a",
+  "leftOut": 2173,
+  "entries": 602965
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": null,
+ "tagger": null,
+ "node": null,
+ "inputs": [],
+ "rebuilt": null,
+ "gaps": [
+  "the codec does not state: cap"
+ ]
+}

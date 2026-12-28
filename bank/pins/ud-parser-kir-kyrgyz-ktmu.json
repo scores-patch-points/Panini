@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-kir-kyrgyz-ktmu.json.gz",
+ "code": "kir",
+ "released": {
+  "sha256": "1cecdefb17d767ac29b9542b70a4e199e4996ab0addbc4b36a64166fd2cffa62"
+ },
+ "expected": {
+  "contentHash": "3cb253de0b674a38b02508088b872cd8f4702bd9f2b56ab31cd889b44042bb9a",
+  "leftOut": 0,
+  "entries": 84677
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=kir",
+  "--dir=UD_Kyrgyz-KTMU",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/kir/kir"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Kyrgyz-KTMU/ky_ktmu-ud-train.conllu",
+  "seed": "UD_Kyrgyz-KTMU#7652f9b54ec9#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Kyrgyz-KTMU/ky_ktmu-ud-train.conllu",
+   "sha256": "7652f9b54ec96a778133cb1528769ceb2de83d0812076495f9943704b9672ea9",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Kyrgyz-KTMU/465b8e67db106f0def6ccb355d4e11d08ad58875/ky_ktmu-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Kyrgyz-KTMU/ky_ktmu-ud-test.conllu",
+   "sha256": "843061f0ad2204d5d65ee77edf2e576fa54887415ec8e1bb0cd928fd7b23877b",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Kyrgyz-KTMU/465b8e67db106f0def6ccb355d4e11d08ad58875/ky_ktmu-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/kir/kir",
+   "sha256": "05ab494323aa83a3b27be2264ea450a28957bf48c32804b743c77ccc6a066e73",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/kir/3eba9b72cc8222bf964a06842e4ae31c45ce21bf/kir"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Kyrgyz-KTMU/ky_ktmu-ud-train.conllu",
+   "sha256": "7652f9b54ec96a778133cb1528769ceb2de83d0812076495f9943704b9672ea9",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Kyrgyz-KTMU/465b8e67db106f0def6ccb355d4e11d08ad58875/ky_ktmu-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

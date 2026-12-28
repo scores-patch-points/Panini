@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ces-czech-cac.json.gz",
+ "code": "ces",
+ "released": {
+  "sha256": "f8432f41fb30fa91b0150cf4edf111308fc6d3b5bba77a4f9750a29800da3b8a"
+ },
+ "expected": {
+  "contentHash": "05f3e965e12d49804f516c7df75502407a0c6232787283cfdb0dfd88c4c2fa4c",
+  "leftOut": 0,
+  "entries": 637029
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ces",
+  "--dir=UD_Czech-CAC",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/ces/ces"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Czech-CAC/cs_cac-ud-train.conllu",
+  "seed": "UD_Czech-CAC#b089aeebc4a2#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Czech-CAC/cs_cac-ud-train.conllu",
+   "sha256": "b089aeebc4a2a32b0cc07767e2704dc2ea61410970c45f0ff8b01e223c12d154",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Czech-CAC/414d8497523be1df3b23d153755c16d1fd15855f/cs_cac-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Czech-CAC/cs_cac-ud-dev.conllu",
+   "sha256": "06ab3b41d0192641a063048c58f27ecc10640b61c0bae3112dd778ea1f4201f7",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Czech-CAC/414d8497523be1df3b23d153755c16d1fd15855f/cs_cac-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/ces/ces",
+   "sha256": "4c0a1841a78d45cfa8a3f447943f9c2135baa9c986ae9de0ba704b3d99da5d42",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/ces/f0d4a4dfaec45b1f4a0ba0a1db1298f3d64af503/ces"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Czech-CAC/cs_cac-ud-train.conllu",
+   "sha256": "1610d3a21dfd7f031812615ffc55e76130865199a601207a85fc67fd329d66fd",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Czech-CAC/a50946d985c4993d3e8261eeebac601fa5f623ef/cs_cac-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

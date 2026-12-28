@@ -1,0 +1,49 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-guj-gujarati-gujtb.json.gz",
+ "code": "guj",
+ "released": {
+  "sha256": "b1120f29673ec8ad8b8fa922fee69e69613c7b8543b00413aecd69740d76c4d6"
+ },
+ "expected": {
+  "contentHash": "e0cfe267330bfb60a468bc2ed1bbf6ddc8dafc46bbee401f31eac27f410f4710",
+  "leftOut": 0,
+  "entries": 27295
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=guj",
+  "--dir=UD_Gujarati-GujTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/guj/guj"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Gujarati-GujTB/gu_gujtb-ud-test.conllu",
+   "sha256": "7c66318f76301f4bfc3336386679fc909371a9e15f78002b6b793a6a789228a9",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Gujarati-GujTB/5bfe84a32d671e6963529dc73226268ac8fd5fb4/gu_gujtb-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/guj/guj",
+   "sha256": "fb6437c6544b823c00c85d78e3ba614bec80d1ee8a8982770ff24181f6a503a3",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/guj/f98348eea353912a61ca5d5af5c68c602a483ebe/guj"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-cat-catalan-ancora.json.gz",
+ "code": "cat",
+ "released": {
+  "sha256": "e0fd99bdccdb175442fbea5f1c48cdf88dba14e5c951633af0e03c3bc7782a11"
+ },
+ "expected": {
+  "contentHash": "f9e3c5370302a4bb85482c73ad855c2754819f8129358a1bae3666eeb90e571d",
+  "leftOut": 575,
+  "entries": 678455
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=cat",
+  "--dir=UD_Catalan-AnCora",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/cat/cat"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Catalan-AnCora/ca_ancora-ud-train.conllu",
+  "seed": "UD_Catalan-AnCora#edfeabcddf81#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Catalan-AnCora/ca_ancora-ud-train.conllu",
+   "sha256": "edfeabcddf81e65ed3b647ed31117a7739df5e10336c3e707ff68217b0ef18c5",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Catalan-AnCora/81d4fdf4b1677b3c9347b9c210ec8f4f208412e9/ca_ancora-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Catalan-AnCora/ca_ancora-ud-dev.conllu",
+   "sha256": "29fe512fdd86724d2c9f24604001f2ca021dd64b06c9fd0a9ad9ee7a7de05e01",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Catalan-AnCora/81d4fdf4b1677b3c9347b9c210ec8f4f208412e9/ca_ancora-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/cat/cat",
+   "sha256": "22d8ec53f9f6bb40ad97619c01961ca60c0c046804173a9f395c6bf54194ca15",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/cat/5fe904e0fb37867b4d9e6099fd0798aeeba37d14/cat"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Catalan-AnCora/ca_ancora-ud-train.conllu",
+   "sha256": "35d804f56173c1a4609282d5f9ebc278203c43480aa624fd71fe50b69dec3255",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Catalan-AnCora/4d601847bbe61c2f0517886b3a01f922a94313cd/ca_ancora-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

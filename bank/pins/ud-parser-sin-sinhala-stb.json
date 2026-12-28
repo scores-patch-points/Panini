@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-sin-sinhala-stb.json.gz",
+ "code": "sin",
+ "released": {
+  "sha256": "e47810a9719d08a4e9d6c4c0b000b8dbddcdc4f5b5b3ec9d9bff7e097e95ddeb"
+ },
+ "expected": {
+  "contentHash": "02a64dd899d7de18ae75682f6d263424e4aa8b67edcc68b55f44143c78605d6c",
+  "leftOut": 0,
+  "entries": 13954
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=sin",
+  "--dir=UD_Sinhala-STB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Sinhala-STB/si_stb-ud-test.conllu",
+   "sha256": "7847eb43b4199aab75d84b4f63d2009e7d8ca47600e90bc5a2df60071798e3b6",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Sinhala-STB/967aa67ed352e42261b2ca29880c9113cdcd72ef/si_stb-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

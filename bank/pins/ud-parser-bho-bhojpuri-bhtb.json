@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-bho-bhojpuri-bhtb.json.gz",
+ "code": "bho",
+ "released": {
+  "sha256": "69df52f0fc9100c371dd5654b210b553c025265f6c4d799120a3d033779ddd24"
+ },
+ "expected": {
+  "contentHash": "0783ce872ebf414c9e02047ee123a4a52a1469b5c9a5335a61545b94c1abe6b5",
+  "leftOut": 0,
+  "entries": 64666
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=bho",
+  "--dir=UD_Bhojpuri-BHTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Bhojpuri-BHTB/bho_bhtb-ud-test.conllu",
+   "sha256": "586cdabb8474e4f58ac97a7ff1fb8646c6d1fd0a4d86994ead7a720f9524b393",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Bhojpuri-BHTB/52add2697b812d87ed73bf7ba9e17f00221ea19c/bho_bhtb-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

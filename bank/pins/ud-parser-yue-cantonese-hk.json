@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-yue-cantonese-hk.json.gz",
+ "code": "yue",
+ "released": {
+  "sha256": "3363c292248664677e0c55fa1468d9a7a84a1910d70997d0bae7a0eec3a8c286"
+ },
+ "expected": {
+  "contentHash": "ce92e7aba8305194101687f67fe34ffdc7f40e8532d7f2945b1c29b7b3bf3c34",
+  "leftOut": 0,
+  "entries": 84348
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=yue",
+  "--dir=UD_Cantonese-HK",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Cantonese-HK/yue_hk-ud-test.conllu",
+   "sha256": "cbd843a195d0db4cdafbf6fcafb7b7b559afea750411006f4728311e70cc4e2a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Cantonese-HK/d943e23229ecf5f581eeaf620555bd531179d520/yue_hk-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

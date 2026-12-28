@@ -1,0 +1,27 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-deu-gsd.json.gz",
+ "code": "deu",
+ "released": {
+  "sha256": "952ba781643a964d993502f98fad58338d0aa1ab7bdbdad8953bc2fe02e07e53"
+ },
+ "expected": {
+  "contentHash": "4bb677b668d4beb1941242d2577098aa1a681c719c747f9762e71689b4b4a04f",
+  "leftOut": 901,
+  "entries": 985391
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": null,
+ "tagger": null,
+ "node": null,
+ "inputs": [],
+ "rebuilt": null,
+ "gaps": [
+  "the codec does not state: treebank, fitting file, sha256 of the fitting file, cap, prune",
+  "no commit of the treebank is known to hold the fitting file"
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-mkd-macedonian-mtb.json.gz",
+ "code": "mkd",
+ "released": {
+  "sha256": "aa748895212b1d2cd1f26d29fabdc4757e16fc5cad8d6cc1f54d28a32cf13671"
+ },
+ "expected": {
+  "contentHash": "0b8083b20f3b3d748a3d57f2d33a52d4688724389641263dc1199b176a1f35d2",
+  "leftOut": 32,
+  "entries": 12210
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=mkd",
+  "--dir=UD_Macedonian-MTB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/mkd/mkd"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Macedonian-MTB/mk_mtb-ud-test.conllu",
+   "sha256": "93219e9c20d85ad98fcdbb9df398d33489c865bed7388ac9e712446d8d671b05",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Macedonian-MTB/6c94c92e6e98134582f8deff7b38c8b1bb641393/mk_mtb-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/mkd/mkd",
+   "sha256": "b36b174601c6b22bc55c29084b8c3df2a7ca16007d0fdfe5feacc360b6c26166",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/mkd/d7a3968a6c70041ccbbddf47a4651ddfd75e4109/mkd"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

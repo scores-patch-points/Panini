@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-rus-russian-gsd.json.gz",
+ "code": "rus",
+ "released": {
+  "sha256": "6b9cae25bb57fd6776ee79d7dfd43e9c2261d19089ccfbfeb76a7848d9c76912"
+ },
+ "expected": {
+  "contentHash": "24cd34fcca70733a47d0ffa4f33a3afa17a0b19df5a3f716dc508351c4312da5",
+  "leftOut": 550,
+  "entries": 443545
+ },
+ "trainer": {
+  "commit": "6a6195b9352865446d7fa00c442949126d32c94e",
+  "shown": false,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=rus",
+  "--dir=UD_Russian-GSD",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=8",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Russian-GSD/ru_gsd-ud-train.conllu",
+   "sha256": "f434e52cdc24a154df0de850b86ea0fc829d51f11d33211fa09753d3e3a35584",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Russian-GSD/43355e690e39af85794995408a8c02059151bb19/ru_gsd-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+   "sha256": "c83c6910d30e285adc3981693b03b360059367f18377fe0b95734a12b0a4f904",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Russian-GSD/43355e690e39af85794995408a8c02059151bb19/ru_gsd-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

@@ -1,0 +1,56 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-fao-faroese-farpahc.json.gz",
+ "code": "fao",
+ "released": {
+  "sha256": "fbd7355a527118b66615acb0302234e291c0c19c5bbbfa29f66f37fa0124fcb8"
+ },
+ "expected": {
+  "contentHash": "fec3e7fea422d61ea670c344b7c9376dddfc1930b693516ae0fe5aeddec90033",
+  "leftOut": 127,
+  "entries": 75111
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=fao",
+  "--dir=UD_Faroese-FarPaHC",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/fao/fao"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Faroese-FarPaHC/fo_farpahc-ud-train.conllu",
+   "sha256": "44994da63f8e94ff97663b1749ccaf9006422345d25fe976b0a155cacb407fa1",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Faroese-FarPaHC/97eec332b421bb5927d05e5ba8019aff354579de/fo_farpahc-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Faroese-FarPaHC/fo_farpahc-ud-dev.conllu",
+   "sha256": "670bb4657fcc521d693e502e99feb83e4ccf562c527222dc44c9e13886c4bbfc",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Faroese-FarPaHC/97eec332b421bb5927d05e5ba8019aff354579de/fo_farpahc-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/fao/fao",
+   "sha256": "8c5282080aa840158c2073c9b9a658374ed3c96e28c7c0e42ef94ebbb039ca23",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/fao/82bf05c94fbb54e13a48e0dac49a805d766e834e/fao"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

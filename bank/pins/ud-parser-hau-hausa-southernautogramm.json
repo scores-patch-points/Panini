@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-hau-hausa-southernautogramm.json.gz",
+ "code": "hau",
+ "released": {
+  "sha256": "e5ad24ac64a84509be26420bec35a5fe5b1f6db5c9d9912a764daee061d3cf88"
+ },
+ "expected": {
+  "contentHash": "adc2d463e41f12ceca4eff55fa97de7558aaa22315f986b572241cee7c9aeb01",
+  "leftOut": 0,
+  "entries": 64406
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=hau",
+  "--dir=UD_Hausa-SouthernAutogramm",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Hausa-SouthernAutogramm/ha_southernautogramm-ud-test.conllu",
+   "sha256": "9a700e3f7ed889025543177f7080d18963dff7c6f41641d66e7d28a8771772f0",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Hausa-SouthernAutogramm/272a73bfa1e610872d961bfffb9e1b02b610b799/ha_southernautogramm-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-mar-marathi-cmupan.json.gz",
+ "code": "mar",
+ "released": {
+  "sha256": "468e4e5fba8aaa310339da80d00c8b6e58319f9182c56567487d9484392bc5b4"
+ },
+ "expected": {
+  "contentHash": "9ac35bf01623c1cc78c3ef1067dc9779477c96dd64d6bfb4760c19c32a95dd3a",
+  "leftOut": 73,
+  "entries": 711413
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=mar",
+  "--dir=UD_Marathi-CMUPAN",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Marathi-CMUPAN/mr_cmupan-ud-train.conllu",
+   "sha256": "e8bcaebd7a0ba277777dcb30e2e8fc9470a93bcf57ef4b87d0aebe9fda6da6fa",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Marathi-CMUPAN/f877b2b7cbcb1b6898234b7d1c1cd08cb66f2f22/mr_cmupan-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Marathi-CMUPAN/mr_cmupan-ud-dev.conllu",
+   "sha256": "fd03a75728467ce2eb4e14e09e2edadd893ebc0b37b02c172cdbcaf5f4c4492e",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Marathi-CMUPAN/f877b2b7cbcb1b6898234b7d1c1cd08cb66f2f22/mr_cmupan-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

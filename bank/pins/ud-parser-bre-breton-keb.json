@@ -1,0 +1,49 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-bre-breton-keb.json.gz",
+ "code": "bre",
+ "released": {
+  "sha256": "c1e47eca29905264c380da0c2257d3a8262bd6819377c53cebd9a15a0437f4cc"
+ },
+ "expected": {
+  "contentHash": "9a8d110a7fabc80341ff7f6e7c6fa5f4672998ae16c2180647f3260e08a80f09",
+  "leftOut": 0,
+  "entries": 58498
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=bre",
+  "--dir=UD_Breton-KEB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/bre/bre"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Breton-KEB/br_keb-ud-test.conllu",
+   "sha256": "f6eec6ee7f844a92df0023314202655c0a5a6341f9c1708d40c0d3beebcbeff9",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Breton-KEB/a0974279a6bfb6a3e64245b9da1fea2c5ca67e53/br_keb-ud-test.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/bre/bre",
+   "sha256": "0c972479ee89e93fa49e14ac2ccf408d25bac26ea6f414e33ccce3bc2d1d8435",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/bre/2f20b8cc95217ffce35e0f8f6fa31c29955c271a/bre"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

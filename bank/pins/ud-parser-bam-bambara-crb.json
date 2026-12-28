@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-bam-bambara-crb.json.gz",
+ "code": "bam",
+ "released": {
+  "sha256": "289d51d9a27e5b1bbfbe179bed9e7be0da3a53b26406d9b90091a40015cce8c9"
+ },
+ "expected": {
+  "contentHash": "b8c1ca5ed47dd09930780bffe6610a0d7c6445db2159df73bbd9084138610ece",
+  "leftOut": 133,
+  "entries": 42265
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=bam",
+  "--dir=UD_Bambara-CRB",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Bambara-CRB/bm_crb-ud-test.conllu",
+   "sha256": "b0c220c66fb6b04c715e26ad8e9a48b16a024e9814d3384b99121de77aff6fe9",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Bambara-CRB/28526de4a846b0dd31cee5151a938202453a734e/bm_crb-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

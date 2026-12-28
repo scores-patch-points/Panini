@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-fin-finnish-tdt.json.gz",
+ "code": "fin",
+ "released": {
+  "sha256": "5e9769913c242cd6bcd3dc04fc7fbfa5527d5ec4c05129825e215241a2a6fd68"
+ },
+ "expected": {
+  "contentHash": "22da12581cbf952ec9c925b84b65e5897ef249afd9a7ec0aaaee22c19da844fd",
+  "leftOut": 211,
+  "entries": 825505
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=fin",
+  "--dir=UD_Finnish-TDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Finnish-TDT/fi_tdt-ud-train.conllu",
+   "sha256": "07217d128d3752e61f1249c1e57de402ca17b31d2fba479d4f857ff78e28b40d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Finnish-TDT/32b508c0600056003d998ac18b7b463005c79ff9/fi_tdt-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Finnish-TDT/fi_tdt-ud-dev.conllu",
+   "sha256": "e4c0f4d3afc4a66b71a64756d62f900d1e4c3b58d9bc548dea330f12f15d89b0",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Finnish-TDT/32b508c0600056003d998ac18b7b463005c79ff9/fi_tdt-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

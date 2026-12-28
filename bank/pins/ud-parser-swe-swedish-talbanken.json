@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-swe-swedish-talbanken.json.gz",
+ "code": "swe",
+ "released": {
+  "sha256": "c5d03b08658664517e014210bbed88ee24db782ed7d39416809f144c59295cfc"
+ },
+ "expected": {
+  "contentHash": "7693dbe36bdaf5373159ac6b3015c3d162930cec7a22d327a39e0992c3876cd7",
+  "leftOut": 696,
+  "entries": 287002
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=swe",
+  "--dir=UD_Swedish-Talbanken",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/swe/swe"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Swedish-Talbanken/sv_talbanken-ud-train.conllu",
+  "seed": "UD_Swedish-Talbanken#5e3c41f35999#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Swedish-Talbanken/sv_talbanken-ud-train.conllu",
+   "sha256": "5e3c41f35999453c94a0f66155f695e6699950c44741abe7d98a2305f7f3f63d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Swedish-Talbanken/168401d1ad8756815419ffa5f65022440426564d/sv_talbanken-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Swedish-Talbanken/sv_talbanken-ud-dev.conllu",
+   "sha256": "e1c14ae088f575d9f5f2d870d456b9e3911a04725f141752bb8c972a81cb6c6c",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Swedish-Talbanken/168401d1ad8756815419ffa5f65022440426564d/sv_talbanken-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/swe/swe",
+   "sha256": "a1ef4efe25c561a1ccce761e37cbc257d3ab278a11dbcd1de9ae9ce8f118d3af",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/swe/dbd4aef2bb0940277894523708b2341930a94d57/swe"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Swedish-Talbanken/sv_talbanken-ud-train.conllu",
+   "sha256": "f8cce5c75380adf9521eff51374726bd341d24b6407ef4968b3c0c6d6947dcb3",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Swedish-Talbanken/9cf209167499faf470d87fb7544336d1a1194dc2/sv_talbanken-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

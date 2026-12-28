@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-afr-afrikaans-afribooms.json.gz",
+ "code": "afr",
+ "released": {
+  "sha256": "fe38574ef034616d4523518fb1c00b133619e62be3eb96977a188961bc0b4618"
+ },
+ "expected": {
+  "contentHash": "d5e09af8b64be0e788cdc80e42f3ceba33a98f10f7bbf8aef8ff544325466f30",
+  "leftOut": 111,
+  "entries": 123672
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=afr",
+  "--dir=UD_Afrikaans-AfriBooms",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/afr/afr"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Afrikaans-AfriBooms/af_afribooms-ud-train.conllu",
+  "seed": "UD_Afrikaans-AfriBooms#5dfd07a87750#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Afrikaans-AfriBooms/af_afribooms-ud-train.conllu",
+   "sha256": "5dfd07a87750b4b535eca5a4b4254352d2d40fbdd3fc1a9d332e62cec0f0c05f",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Afrikaans-AfriBooms/ba0bd4355f06fb81303700824195f658ea46fec9/af_afribooms-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Afrikaans-AfriBooms/af_afribooms-ud-dev.conllu",
+   "sha256": "9be338cd501863631e03c123be2399e32b3d845d91347e5d6aa10c76254fbb49",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Afrikaans-AfriBooms/ba0bd4355f06fb81303700824195f658ea46fec9/af_afribooms-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/afr/afr",
+   "sha256": "dcdf6278cda8c252b776e6974b14a5232eee60be91f8a0259b085e701ba55bed",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/afr/cc2df0c0de1a4e44a96739c1670c52d386cbf401/afr"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Afrikaans-AfriBooms/af_afribooms-ud-train.conllu",
+   "sha256": "5dfd07a87750b4b535eca5a4b4254352d2d40fbdd3fc1a9d332e62cec0f0c05f",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Afrikaans-AfriBooms/ba0bd4355f06fb81303700824195f658ea46fec9/af_afribooms-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

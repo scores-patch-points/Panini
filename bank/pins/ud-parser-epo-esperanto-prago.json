@@ -1,0 +1,41 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-epo-esperanto-prago.json.gz",
+ "code": "epo",
+ "released": {
+  "sha256": "94fe0fea24e4bb03a6dfda8fc5d2f6d6c34883f5467a12fe63f76bc4ad4046d5"
+ },
+ "expected": {
+  "contentHash": "63535f8a994ed069d94602ff5733afdb145303d8874c935495116c641084d5f1",
+  "leftOut": 0,
+  "entries": 20001
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=epo",
+  "--dir=UD_Esperanto-Prago",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Esperanto-Prago/eo_prago-ud-test.conllu",
+   "sha256": "d91a9bbbce1fdd1ee4cfda66e90bbd3454b83180a653b195cde3613152110795",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Esperanto-Prago/d67c7a698bc1b6a18e411c9a901e0c684dd1b783/eo_prago-ud-test.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

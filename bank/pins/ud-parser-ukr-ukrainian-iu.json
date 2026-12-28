@@ -1,0 +1,48 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-ukr-ukrainian-iu.json.gz",
+ "code": "ukr",
+ "released": {
+  "sha256": "f87043365d0de1391453f25c08bde2827874010237ea841242cfb2a377addc55"
+ },
+ "expected": {
+  "contentHash": "577b154ccaba0e8432a6857434c62665719809c4ebecbce962b959d0d4ee5e9e",
+  "leftOut": 424,
+  "entries": 607529
+ },
+ "trainer": {
+  "commit": "6a6195b9352865446d7fa00c442949126d32c94e",
+  "shown": false,
+  "parserTemplates": 117
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=ukr",
+  "--dir=UD_Ukrainian-IU",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=0"
+ ],
+ "tagger": null,
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Ukrainian-IU/uk_iu-ud-train.conllu",
+   "sha256": "ded6560c066765e3d8b7aad5f3e5bfd63494b6fb26f521c0019cae56bbecdab4",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ukrainian-IU/5a6f51dc7c516f7187f20c800f3f2333d88cd76c/uk_iu-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Ukrainian-IU/uk_iu-ud-dev.conllu",
+   "sha256": "fc68644aeb86766935f1c3aa0e8baf42cc6325690803631e81e17ed8db79f436",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Ukrainian-IU/5a6f51dc7c516f7187f20c800f3f2333d88cd76c/uk_iu-ud-dev.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}

@@ -1,0 +1,70 @@
+{
+ "schema": "CodecPin@1",
+ "codec": "ud-parser-dan-danish-ddt.json.gz",
+ "code": "dan",
+ "released": {
+  "sha256": "e9bc00e99535ca985c49bb424b444425f5323056b8847dff759395dbfee46cc2"
+ },
+ "expected": {
+  "contentHash": "cd6b4defd4dae8328f4973fcc23a49090726dd43b917e44cac882e28db382bf2",
+  "leftOut": 275,
+  "entries": 406861
+ },
+ "trainer": {
+  "commit": "e53184acf5b8ed11fe57d4c582770a8623b0a02b",
+  "shown": false,
+  "parserTemplates": 73
+ },
+ "command": [
+  "reader/scripts/train-ud-language.mjs",
+  "--code=dan",
+  "--dir=UD_Danish-DDT",
+  "--ud=data/ud",
+  "--cap=8000",
+  "--iterations=10",
+  "--prune=1",
+  "--subtypes=1",
+  "--unimorph=data/unimorph/dan/dan"
+ ],
+ "tagger": {
+  "commit": "b3941f6bd2bb960770b9ab9ec8b51d21329c15ca",
+  "input": "data/tagger/UD_Danish-DDT/da_ddt-ud-train.conllu",
+  "seed": "UD_Danish-DDT#65730e35b07d#tagger",
+  "iterations": 10,
+  "cap": 8000,
+  "prune": 1
+ },
+ "node": null,
+ "inputs": [
+  {
+   "path": "data/ud/UD_Danish-DDT/da_ddt-ud-train.conllu",
+   "sha256": "65730e35b07d1e944ee9ae1d344b5c84746cf0aeadf5faf0550059b4ded86fb6",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Danish-DDT/067ee464cac4ea3828703c5a0ea8b93d0167497d/da_ddt-ud-train.conllu"
+   ]
+  },
+  {
+   "path": "data/ud/UD_Danish-DDT/da_ddt-ud-dev.conllu",
+   "sha256": "d714b22776ad60fbdb6e4ffc15a5c3ffc162705617567d3cf2b09cc6b51e800a",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Danish-DDT/067ee464cac4ea3828703c5a0ea8b93d0167497d/da_ddt-ud-dev.conllu"
+   ]
+  },
+  {
+   "path": "data/unimorph/dan/dan",
+   "sha256": "3fa7338992f9e49deb9d033426d29de156575648de22b5783e32ac1604255605",
+   "from": [
+    "https://raw.githubusercontent.com/unimorph/dan/a14f95effb01e2fb81a252d36ee332d86f24d28b/dan"
+   ]
+  },
+  {
+   "path": "data/tagger/UD_Danish-DDT/da_ddt-ud-train.conllu",
+   "sha256": "82142edce62478a88465f0388a47a629626826d9f770f76d0928b9090ac2638d",
+   "from": [
+    "https://raw.githubusercontent.com/UniversalDependencies/UD_Danish-DDT/73a368a10218bf8dd410112760c20d0f19ef8d33/da_ddt-ud-train.conllu"
+   ]
+  }
+ ],
+ "rebuilt": null,
+ "gaps": []
+}
