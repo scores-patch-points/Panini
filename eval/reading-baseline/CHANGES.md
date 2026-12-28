@@ -302,3 +302,6 @@ files changed since the last record: reader/adapters/text/ud-parser.js
 files changed since the last record: reader/reading.js, reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-packs.js, reader/adapters/text/ud-parser.js
 ## 2026-12-28: karakaRows: a question word takes its slot wherever it stands (not only as advmod; elsewhere only with no marker of its own); beside an indirect object no other word is read as a second recipient. Before and after on the trees' own rows, 51,557 UD dev sentences in 43 languages: 24 labels changed (21 question words, 2 English direct objects off sampradana, 1 conj). No role marks scored.
 files changed since the last record: reader/adapters/text/karaka-total.mjs
+
+## 2026-12-28: karakaRows: the plain object of a verb VerbNet files in 51.2 or 10.11 (leave, abandon, desert, depart, quit, vacate) is apadana when WordNet's first sense of the noun is a location, structure or landform ("left the kitchen"); the done-to reading is kept as contested. English only. A thing left behind, a place liked or cleaned, and a result frame stay karman. No role marks scored.
+files changed since the last record: reader/adapters/text/karaka-total.mjs, tables/noun-places-eng.json.gz

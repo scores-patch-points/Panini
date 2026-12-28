@@ -20,3 +20,10 @@ test("beside an indirect object the direct object is never a second recipient", 
   const roles = { table: { "V|tell|obj|-|other": { "sampradāna": 8, karman: 2 } }, kinds: {}, actions: new Set(), noCase: "-", twin: null };
   assert.equal(karakaRows(rows, { stem: "eng", whSlots: null, roles })[0].panini, "karman");
 });
+
+test("a place left is a source though said as a plain object; a thing left behind, a place liked and a place cleaned stay the done-to", () => {
+  const obj = (verb, noun, extra = []) => karakaRows([{ id: 1, form: "Max", lemma: "Max", upos: "PROPN", head: 2, deprel: "nsubj" }, { id: 2, form: verb, lemma: verb, upos: "VERB", head: 0, deprel: "root" }, { id: 3, form: noun, lemma: noun, upos: "NOUN", head: 2, deprel: "obj" }, ...extra], { stem: "eng" }).find((r) => r.id === 3).karaka;
+  assert.equal(obj("leave", "kitchen"), "apādāna"); assert.equal(obj("abandon", "house"), "apādāna"); assert.equal(obj("quit", "office"), "apādāna"); assert.equal(obj("desert", "town"), "apādāna");
+  assert.equal(obj("leave", "cake"), "karman"); assert.equal(obj("leave", "key"), "karman"); assert.equal(obj("like", "kitchen"), "karman"); assert.equal(obj("clean", "kitchen"), "karman"); assert.equal(obj("walk", "garden"), "karman");
+  assert.equal(obj("leave", "kitchen", [{ id: 4, form: "clean", lemma: "clean", upos: "ADJ", head: 2, deprel: "xcomp" }]), "karman");
+});
