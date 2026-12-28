@@ -20,7 +20,7 @@ export function rowsOfRecord(record) {
 }
 
 /** ids of the rows inside quotation marks; an unmatched close means the quotation began before this sentence, an unmatched open that it runs on */
-function quoted(rows) {
+export function quoted(rows) {
   const inside = new Set(), before = []; let open = false, seen = false;
   for (const r of rows) {
     const opens = "“«".includes(r.form) || r.form === "``", closes = "”»".includes(r.form) || r.form === "''", either = r.form === '"';
