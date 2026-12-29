@@ -351,34 +351,36 @@ export function declensionOrgansFor(option, { stem, pr, discoverReferents: disco
  * `aliasReport`, which rides the entry. A short text is read like any other: `minCharacters` is a
  * caller's own floor (none by default), and a text under it is a typed skip AND a gap; a reader failure is a typed error — never silent.
  */
-// THE CAST CARRIED ONTO THE NODE IT IS ABOUT. The reader already works out which mentions are one referent (the cast, with its character spans); until now the EOT it handed
-// on said nothing of it, so every part downstream got nodes with no `referent` and nothing anywhere could record that two mentions are one. Checked before this was written:
-// on a real read the cast held 43 referents over 109 mentions while the nodes carried no referent at all, so janus's writeClause found nothing to link and wrote no
-// `same_referent`, and Penelope's step for deciding a contested pair had no pair to decide. A referent is the READER'S to give — it is read from the text — and this is
-// where it is given, from the cast's own spans and the rows' own heads. No word is matched and no span is guessed.
+// THE READ'S OWN REFERENT CARRIED ONTO THE NODE IT IS ABOUT. The reader works out which mentions are one referent and, until 2026-12-28, the EOT it handed on said nothing of
+// it: every node went out with no `referent`, so nothing downstream could record that two mentions are one, and all the identity work in the suite was proposed by harnesses
+// outside it. Checked on a real read at the time: the cast held 43 referents over 109 mentions while the nodes carried no referent at all.
+//
+// IT IS THE LEDGER'S ID, NEVER THE CAST'S. The cast's `ref` is `ref:auto:<the first spelling admitted>` and knows no place, so by it two askers' "Socrates" are one thing and
+// "Doctor Reyes" is two (found on a live turn by a peer session, 2026-12-28, after the first version of this read the cast). The ledger posits a referent from an INS event
+// and addresses it by that event, so its ids carry a place and never a spelling (reading-referents.js; bf6fac3). That is what is handed out here. Ref equality is address
+// equality and never identity: one being admitted twice carries two refs, and only an identity verdict can say they are one.
 //
 // ONE NODE PER MENTION, not one per token of it. A mention's own root is the token in its span whose head lies outside that span, read off the rows, so it holds for any
-// language's codec. Otherwise every word of "Dowager Empress Márya Fëdorovna" would be its own node saying it is the same referent as the others, and the identities that
-// matter — the ones ACROSS mentions — would be buried under them. The narrowest span containing a token is the mention it belongs to, so a mention inside a mention still
-// names its own. Nothing else in the record is touched: with `referent` removed the read is byte-identical to the read before this (checked, one text, both ways).
-/** stampCast({ record, rows, offset, cast }) -> how many nodes were given a referent. The record is changed in place. */
-export function stampCast({ record, rows, offset = 0, cast = [] }) {
-  const spans = (cast ?? []).flatMap((c) => (c.mentionSpans ?? []).map(([a, b]) => ({ ref: c.ref, s: a, t: b })))
-    .filter((x) => x.ref && Number.isInteger(x.s) && Number.isInteger(x.t)).sort((a, b) => (a.t - a.s) - (b.t - b.s));
+// language's codec. Otherwise every word of a long name would be its own node saying it is the same referent as the rest, and the identities that matter — the ones across
+// mentions — would be buried under them. The narrowest span containing a token is the mention it belongs to, so a mention inside a mention still names its own.
+/** stampLedger({ eot, ledger, places }) -> how many nodes were given a referent. The records are changed in place. */
+export function stampLedger({ eot = [], ledger = null, places = null }) {
+  if (!ledger || !places) return 0;
+  const refOfSpan = new Map();
+  for (const r of ledger.referents ?? []) for (const m of r.mentions ?? []) if (r.id && !refOfSpan.has(m)) refOfSpan.set(m, r.id);
+  const spans = (ledger.spans ?? []).filter((x) => x.unit === "utf16" && Array.isArray(x.at) && refOfSpan.has(x.id))
+    .map((x) => ({ ref: refOfSpan.get(x.id), s: x.at[0], t: x.at[1] }))
+    .filter((x) => Number.isInteger(x.s) && Number.isInteger(x.t)).sort((a, b) => (a.t - a.s) - (b.t - b.s));
   if (!spans.length) return 0;
-  const held = new Map();
-  for (const r of rows ?? []) {
-    if (!Number.isInteger(r.start) || !Number.isInteger(r.end)) continue;
-    const x = spans.find((y) => y.s <= offset + r.start && offset + r.end <= y.t); if (!x) continue;
-    if (!held.has(x)) held.set(x, []); held.get(x).push(r);
-  }
   let n = 0;
-  const byKey = new Map([...(record?.meaning?.nodes ?? []), ...(record?.meaning?.markers ?? [])].map((k) => [k.key, k]));
-  for (const [x, toks] of held) {
-    const ids = new Set(toks.map((t) => t.id));
-    const root = toks.find((t) => !ids.has(t.head)) ?? toks[0];
-    const node = byKey.get(record?.surface?.keyOfId?.[root.id]);
-    if (node) { node.referent = x.ref; n++; }
+  for (const record of eot) {
+    const toks = places.get(record); if (!toks?.length) continue;
+    const held = new Map();
+    for (const t of toks) { const x = spans.find((y) => y.s <= t.start && t.end <= y.t); if (!x) continue; if (!held.has(x)) held.set(x, []); held.get(x).push(t); }
+    const byKey = new Map([...(record?.meaning?.nodes ?? []), ...(record?.meaning?.markers ?? [])].map((k) => [k.key, k]));
+    for (const [x, ts] of held) { const ids = new Set(ts.map((t) => t.id));
+      const root = ts.find((t) => !ids.has(t.head)) ?? ts[0];
+      const node = byKey.get(root.key); if (node) { node.referent = x.ref; n++; } }
   }
   return n;
 }
@@ -408,7 +410,8 @@ export function readWith(text, { address = null, category = null, language = nul
   // A caller's floor (`minCharacters`) is about relations and the cast only. What cannot become EOT says why in a typed gap; a language that was not placed is never
   // read as another one.
   let parseOnce = null;   // the codec with its answers held, so the names and the records share one parse of a sentence
-  const eotOf = (list, parsedRows = null, castRows = []) => {
+  const nodePlaces = new Map();   // record -> its tokens with their places in the whole text, so the ledger's referent can be put on the right node once the ledger exists
+  const eotOf = (list, parsedRows = null, places = null) => {
     const codec = eotRowsOf ?? rowsOf ?? codecLoaded(stem);
     const none = (why) => { gaps.push({ gap: "no_eot", stem, detail: why }); return []; };
     if (languageRead.source !== "declared" && languageRead.source !== "heard") return none(`the language was not placed (source: ${languageRead.source}); a default is not a codec`);
@@ -423,7 +426,8 @@ export function readWith(text, { address = null, category = null, language = nul
         // the rival readings ride beside the guess, off the wire; pharos-gate writes them all to the log
         if (rows.readings) Object.defineProperty(record, "readings", { enumerable: false, value: rows.readings.map((x) => ({ codec: x.codec, weight: x.weight, own: x.own, ownWords: x.ownWords, guess: x.guess,
           arcs: x.rows.map((r) => ({ form: r.form, upos: r.upos, head: r.head ?? 0, deprel: r.deprel, karaka: r.karaka ?? null })) })) });
-        if (castRows.length) stampCast({ record, rows, offset: s.offset, cast: castRows });
+        if (places) places.set(record, rows.filter((r) => Number.isInteger(r.start) && Number.isInteger(r.end))
+          .map((r) => ({ id: r.id, head: r.head, key: record.surface?.keyOfId?.[r.id] ?? null, start: s.offset + r.start, end: s.offset + r.end })));
         out.push(record);
       } catch (e) { none(`sentence ${order}: ${String(e?.message ?? e).slice(0, 80)}`); }
     });
@@ -717,7 +721,7 @@ export function readWith(text, { address = null, category = null, language = nul
     ...(speakerBindings ? { speakerBindings } : {}),
     // OPT-IN (features.figures): the money figures of the document with the period and sign each is about, as atoms with addresses (adapters/text/figure-period.en.js); absent, the entry is exactly what it was
     ...(features.figures ? { figures: stem === "eng" ? figuresOf(str, { sentences, timePrior: priorJson("time-prior.json") }) : { figures: [], gaps: [{ gap: "figures_english_only", detail: `the period binder reads English; this read is ${stem}` }] } } : {}),
-    eot: eotOf(sentences, parsed, cast),
+    eot: eotOf(sentences, parsed, nodePlaces),
     ...(parsed ? { parse: parsed } : {}),
     // the pro-forms the GRAMMAR binds to each name in its own clause (reflexives, possessives), read off the rows' FEATS
     // (gender-from-corpus.js, the rows half): capacity `proform-agreement`, woven per being as kind `proform`
@@ -746,6 +750,8 @@ export function readWith(text, { address = null, category = null, language = nul
       const L = buildReferentLedger({ text: str, source: address, cast, heard: heardRows, pronouns, edges, sentences, chunks, bases, norm, toRaw: raw, abbreviations: abbr.set });
       entry.referents = L.ledger;
       for (const g of L.gaps) gaps.push(g);
+      // the ledger's place-addressed id onto the node it is about, now that the ledger exists. Only here: the cast's spelled `ref` is never handed out.
+      stampLedger({ eot: entry.eot, ledger: L.ledger, places: nodePlaces });
     } catch (e) { gaps.push({ gap: "referents_failed", detail: String(e?.message ?? e).slice(0, 160) }); }
   }
   // THE FOLDED CARD (opt-in, `card: true`, needs `referents: true`; off, the entry is byte-identical): a NON-ENUMERABLE entry.renderCard(referentId, opts) that renders one referent's fold as plain
