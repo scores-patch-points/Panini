@@ -25,3 +25,9 @@ test("a reading names the non-commercial things it rests on, and none when it re
   const whats = (est.grammar.model.noncommercial ?? []).map((x) => x.what); assert.ok(whats.includes("codec learned from UD_Estonian-EDT")); assert.ok(whats.includes("tables/nc/long-endings.json")); for (const x of est.grammar.model.noncommercial) assert.match(x.licence, /^CC BY-NC/);   // regex-ok: a licence tag
   let tur = null; try { tur = await R.rowsOfFor("tur"); } catch { tur = null; } if (tur?.grammar?.model) assert.deepEqual(tur.grammar.model.noncommercial, []);
 });
+
+test("commercial mode uses only what is known to be allowed: a reading by a codec whose licence is unread is marked there, and only said in non-commercial mode", () => {
+  const code = `const R = await import("../reading.js"); let p = null; try { p = await R.rowsOfFor("cmn"); } catch { p = null; } if (!p?.grammar?.model?.licenceUnread?.length) { console.log("null"); } else { const d = await R.readDocument("我们都是人。", { language: "cmn" }).catch(() => null); console.log(JSON.stringify(d ? { nc: d.noncommercial.filter((x) => x.licence === "unread").length, unread: d.licenceUnread?.length ?? 0 } : null)); }`;
+  const last = (r) => JSON.parse(r.stdout.trim().split("\n").at(-1) || "null"), open = last(run(code, null)); if (!open) return;   // no codec with an unread licence is on this machine, or it could not read the sentence
+  assert.deepEqual(open, { nc: 0, unread: 1 }); assert.deepEqual(last(run(code, "commercial")), { nc: 1, unread: 1 });
+});

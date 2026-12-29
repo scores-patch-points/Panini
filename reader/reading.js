@@ -533,6 +533,9 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   // the fruit of the poison tree (the-fold/mode.mjs): what non-commercial things this reading rests on, each once: every codec that read a part of it, and the table of whom a pointing word is on
   { const { isNonCommercial } = await import("./the-fold/mode.mjs"), seen = new Map(), unread = new Set(); for (const p of codecs.values()) { for (const x of p.grammar?.model?.noncommercial ?? []) seen.set(x.what, x); for (const x of p.grammar?.model?.licenceUnread ?? []) unread.add(x); }
     if (w.whom) { const { whomTable } = await import("./adapters/text/whom.js"), T = whomTable(); if (T && (String(T.noncommercial).toLowerCase() === "true" || isNonCommercial(T.licence))) seen.set("tables/whom.json", { what: "tables/whom.json", licence: T.licence ?? null }); }
+    // COMMERCIAL MODE USES ONLY WHAT IS KNOWN TO BE ALLOWED: there a codec whose licence nobody here has read counts as non-commercial ("licence: unread"), so what is read with it is left out
+    // downstream like the rest. In non-commercial mode it is only said (licenceUnread). My call (Claude, 2026-12-29), put to the owner and not yet answered: it errs to the careful side.
+    if (unread.size && !(await import("./the-fold/mode.mjs")).nonCommercial()) for (const x of unread) seen.set(x, { what: x, licence: "unread" });
     w.noncommercial = [...seen.values()]; if (unread.size) w.licenceUnread = [...unread]; }
   return recordRead(w, text, { door: "native/reading.js#readDocument", allowDegraded: opts.allowDegraded === true }); // written into pharos, or refused (pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
 }

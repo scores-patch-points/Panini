@@ -389,3 +389,6 @@ files changed since the last record: reader/reading.js, reader/adapters/text/gra
 
 ## 2026-12-29: grammar-ud: a codec's licence is looked up first in bank/SOURCES-treebanks.jsonl (every registered treebank, licence read from its own files), then in bank/INVENTORY.tsv, which lacked 16 of the installed codecs' treebanks. Arabic (UD_Arabic-PADT, CC BY-NC-SA 3.0) had gone unmarked. Of the installed codecs that load here: 14 are learned from non-commercial trees (arb bul est eus glg heb hin hun ita lat pol tam ukr urd) and mark their readings; 70 may be released; one is unread (cmn, learned from two treebanks joined). No row of any reading changes
 files changed since the last record: reader/adapters/text/grammar-ud.js
+
+## 2026-12-29: commercial mode uses only what is known to be allowed: a reading by a codec whose licence is unread (Chinese, learned from two treebanks joined) is marked non-commercial there ('licence: unread') and so is left out downstream; in non-commercial mode it is only said (licenceUnread). Claude's call, put to the owner and not yet answered. No row of any reading changes
+files changed since the last record: reader/reading.js
