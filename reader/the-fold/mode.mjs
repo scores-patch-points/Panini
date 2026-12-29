@@ -1,9 +1,16 @@
 // mode.mjs: COMMERCIAL OR NON-COMMERCIAL (the owner, 2026-12-29: things that are non-commercial may be published "as long as we have different modes that include it or don't include it").
-// One switch for the reader, the same two words as chain/marked.mjs: env PANINI_MODE = "noncommercial" (the default everywhere: nothing here is sold) or "commercial".
+// One switch, the same two words as chain/marked.mjs and as the log library (pharos lib/taint.mjs): env PHAROS_MODE, the one mode of a whole instance (PANINI_MODE is read when that is not set, for the
+// reader used alone) = "noncommercial" (the default everywhere: nothing here is sold) or "commercial".
 //   noncommercial   everything that may be read is read: the released tables, and the tables counted or learned from material under a non-commercial licence (tables/nc/, and any table
 //                   whose header says noncommercial)
 //   commercial      the non-commercial ones are left out, as if they were not there; what is then missing is a typed gap where the reader has one, never a silent other answer
 // It governs TABLES in this repository. The learned files of a language (its codec) are not here: a codec learned from non-commercial trees is non-commercial whatever this says.
 export const MODES = Object.freeze(["noncommercial", "commercial"]);
-export function mode() { const m = process.env.PANINI_MODE || "noncommercial"; if (!MODES.includes(m)) throw new Error(`PANINI_MODE is "${m}": it is "noncommercial" (the default) or "commercial"`); return m; }
+export function mode() { const m = process.env.PHAROS_MODE || process.env.PANINI_MODE || "noncommercial"; if (!MODES.includes(m)) throw new Error(`the mode is "${m}": it is "noncommercial" (the default) or "commercial"`); return m; }
 export const nonCommercial = () => mode() === "noncommercial";
+
+// THE FRUIT OF THE POISON TREE (the owner, 2026-12-29: "we need all of the downstream to be impacted by it through the poison tree. That's what the mode is for").
+// A reading that rests on anything non-commercial is non-commercial, and says so with what it rested on: `noncommercial: [{ what, licence }]` on the reading and on its entries in the log. What
+// rests on such an entry downstream (a clause, a tie, a belief) is worked out from the log by whoever reads it (pharos lib/taint.mjs), never from a list kept here.
+/** isNonCommercial(licence): a licence tag that forbids commercial use (CC BY-NC…) */
+export const isNonCommercial = (licence) => String(licence ?? "").startsWith("CC BY-NC");

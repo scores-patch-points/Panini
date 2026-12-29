@@ -13,7 +13,7 @@
   "reader/priors-shipped/truecase-eng.json": "5c5ded4aaeae23222924a222cdda510233f547b17e9fb86db6fddf49ccfd4b7e",
   "reader/adapters/text/panini-roles.mjs": "2f90d338483828efce369536862af9465f0d1b53e7d51326bcce3a37c49881ff",
   "reader/priors-shipped/noun-class-en.json": "a356da32991fd1e745082d197629d103330baf45874363d51aedde0d25390c15",
-  "reader/reading.js": "bb7a0f29ed9392750a7976d6bd5509f3a0371b138f3c26aaeaa916ca59405e2f",
+  "reader/reading.js": "8961f5306fe0fa462539570dfb9389650f2bfb8d895782a701898d1826ec4bc1",
   "reader/kernel/entry-of.js": "c11e52ba179f0554346d30db04ea3dce79b652ea60d313e4b79c080f10c0e791",
   "reader/kernel/universal-grammar.js": "bde9d8b0c2c8796a4df62d21bca29bd86bcae4056c0225aa854eac33af0c636b",
   "reader/kernel/cube.js": "6cd6d10254eb697382f498a17ac6a75bd470521192fc0f87435d036333c06480",
@@ -90,7 +90,7 @@
   "reader/the-fold/language-loop.mjs": "bf817fd86f1db9fc4e3f7845bdebe631c463d6b87aa39d12ba8a1e9348fe3aeb",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
   "reader/adapters/text/ud-parser.js": "0cc9da0f19dfbc7b1f5ed234d86b1bb6762d8268cf9b4c4eea13c93aace3a04c",
-  "reader/adapters/text/grammar-ud.js": "feeb732708ed6aaff8d3237c9e5187305c70fa771789e0a1b6ca93fb57514fda",
+  "reader/adapters/text/grammar-ud.js": "814f02f8b4210eb5e527aafee8b441eedb7cca7f7fe6c2762138210d3bd475c6",
   "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"

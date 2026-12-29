@@ -18,7 +18,8 @@ import { stemOf, iso1Of } from "../../the-fold/language-grammar.js";
 import { analyse, analyseMixed, analyseK, loadModel, openModelFile, loadLexiconFile, loadClustersFile, readJsonMaybeGz } from "./ud-parser.js";
 import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
 import { asSomeoneElse } from "./word-sorts.js";
-import { nonCommercial } from "../../the-fold/mode.mjs";
+import { nonCommercial, isNonCommercial } from "../../the-fold/mode.mjs";
+let _inv; const treebankLicence = (tb) => { if (_inv === undefined) { try { _inv = new Map(readFileSync(new URL("../../../bank/INVENTORY.tsv", import.meta.url), "utf8").split("\n").slice(1).filter(Boolean).map((l) => { const c = l.split("\t"); return [c[0], c.at(-1)]; })); } catch { _inv = null; } } return _inv?.get(tb) ?? null; };
 let _helperMood; const helperMoodTable = () => { if (_helperMood === undefined) { try { _helperMood = JSON.parse(readFileSync(process.env.FOLD_HELPER_MOOD || new URL("../../../tables/helper-mood.json", import.meta.url), "utf8")); } catch { _helperMood = null; } } return _helperMood; };   // the helpers that never write a mood, and the pack's hedge flag (ud-parser.js helperMoods); FOLD_HELPER_MOOD names another copy, as for janus's clause cutting
 let _understood; const understoodTable = () => { if (_understood === undefined) { try { _understood = JSON.parse(readFileSync(new URL("../../../tables/understood-subject.json", import.meta.url), "utf8")); } catch { _understood = null; } } return _understood; };   // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
 let _short; const shortTable = () => { if (_short === undefined) { try { _short = JSON.parse(readFileSync(new URL("../../../tables/short-sayings.json", import.meta.url), "utf8")); } catch { _short = null; } } return _short; };
@@ -439,11 +440,17 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   model.predicate = predicateTable()?.languages?.[code] ?? null;
   model.understood = understoodTable()?.languages?.[code] ?? null;
   model.short = shortTable()?.languages?.[code] ?? null;   // what the trees count about agreement and short sayings (ud-parser.js subjectAgreement; scripts/build-short-sayings.mjs)
+  // the fruit of the poison tree (the-fold/mode.mjs): what non-commercial things a reading by this codec rests on, each with its licence. The codec's own trees are looked up in the repo's
+  // inventory of treebank licences; one that is not there is `licenceUnread` (said, not guessed). The tables are added below, where they are loaded.
+  { const tb = model.meta?.treebank ?? null, lic = tb ? treebankLicence(tb) : null; model.noncommercial = lic && isNonCommercial(lic) ? [{ what: `codec learned from ${tb}`, licence: lic }] : []; model.licenceUnread = tb && !lic ? [`codec learned from ${tb}`] : []; }
   model.longEndings = longEndTable()?.languages?.[code] ?? null;   // endings of four to six letters that nearly always carry the same features (ud-parser.js longEnding; scripts/build-long-endings.mjs)
   model.inwordDenial = inwordTable()?.languages?.[code] ?? null;   // the pieces that stand almost only in words the trees mark as denied (ud-parser.js inwordDenial; scripts/build-inword-denial.mjs)
+  if (model.longEndings?.endings && isNonCommercial(model.longEndings.licence)) model.noncommercial.push({ what: "tables/nc/long-endings.json", licence: model.longEndings.licence });
+  if ((model.inwordDenial?.pieces || model.inwordDenial?.starts) && isNonCommercial(model.inwordDenial.licence)) model.noncommercial.push({ what: "tables/nc/inword-denial.json", licence: model.inwordDenial.licence });
   model.lone = loneTable()?.languages?.[code] ?? null;   // whether a verb's only noun is its subject, as the trees count it (ud-parser.js loneDoer; scripts/build-lone-argument.mjs)
   model.helperMood = helperMoodTable()?.languages?.[code]?.helpers ?? null;
-  const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
+  const cutter = loadTokenizer(await readJsonMaybeGz(t)); if (cutter.piecesLicence?.noncommercial) model.noncommercial.push({ what: `cutting pieces for ${code} (tables/nc/)`, licence: cutter.piecesLicence.licence });
+  const g = makeGrammar(pack, { model, tokenizer: cutter, glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
   g.setFeatPlace = (table) => { model.featPlace = table; };   // for experiments that compare tables (Panini hypercube/transfer.mjs): null reads without one

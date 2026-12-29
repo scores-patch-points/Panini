@@ -530,6 +530,10 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
   const silent = lex && !mayDegrade(opts) ? lexiconLeftOut({ lexicon, lex, stem, from: lexiconFrom }) : null;
   if (silent) throw new Error(`read refused: the dictionary stopped answering for ${stem} during the read (${silent.gap}: ${silent.detail}). Nothing is read without it; allowDegraded: true reads degraded on purpose.`);
   if (leftOut) (w.gaps ??= []).push(leftOut);
+  // the fruit of the poison tree (the-fold/mode.mjs): what non-commercial things this reading rests on, each once: every codec that read a part of it, and the table of whom a pointing word is on
+  { const { isNonCommercial } = await import("./the-fold/mode.mjs"), seen = new Map(), unread = new Set(); for (const p of codecs.values()) { for (const x of p.grammar?.model?.noncommercial ?? []) seen.set(x.what, x); for (const x of p.grammar?.model?.licenceUnread ?? []) unread.add(x); }
+    if (w.whom) { const { whomTable } = await import("./adapters/text/whom.js"), T = whomTable(); if (T && (String(T.noncommercial).toLowerCase() === "true" || isNonCommercial(T.licence))) seen.set("tables/whom.json", { what: "tables/whom.json", licence: T.licence ?? null }); }
+    w.noncommercial = [...seen.values()]; if (unread.size) w.licenceUnread = [...unread]; }
   return recordRead(w, text, { door: "native/reading.js#readDocument", allowDegraded: opts.allowDegraded === true }); // written into pharos, or refused (pharos rules WRITES-TO-PHAROS, FULL-CAPACITY)
 }
 
