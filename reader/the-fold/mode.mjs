@@ -14,3 +14,9 @@ export const nonCommercial = () => mode() === "noncommercial";
 // rests on such an entry downstream (a clause, a tie, a belief) is worked out from the log by whoever reads it (pharos lib/taint.mjs), never from a list kept here.
 /** isNonCommercial(licence): a licence tag that forbids commercial use (CC BY-NC…) */
 export const isNonCommercial = (licence) => String(licence ?? "").startsWith("CC BY-NC");
+
+// a treebank's licence, as the repo has it on record: the list of marked sources first (bank/SOURCES-treebanks.jsonl: every treebank registered, with the licence read from its own files), then
+// the older inventory (bank/INVENTORY.tsv). One in neither is not guessed: what was learned from it has a licence "unread".
+import { readFileSync } from "node:fs";
+let _inv; export const treebankLicence = (tb) => { if (_inv === undefined) { _inv = new Map(); try { for (const l of readFileSync(new URL("../../bank/INVENTORY.tsv", import.meta.url), "utf8").split("\n").slice(1).filter(Boolean)) { const c = l.split("\t"); if (c.at(-1)) _inv.set(c[0], c.at(-1)); } } catch { /* no inventory here */ }
+  try { for (const l of readFileSync(new URL("../../bank/SOURCES-treebanks.jsonl", import.meta.url), "utf8").split("\n").filter(Boolean)) { const r = JSON.parse(l); if (r?.name && r.licence) _inv.set(r.name, r.licence); } } catch { /* no list of sources here */ } } return _inv.get(tb) ?? null; };

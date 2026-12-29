@@ -392,3 +392,9 @@ files changed since the last record: reader/adapters/text/grammar-ud.js
 
 ## 2026-12-29: commercial mode uses only what is known to be allowed: a reading by a codec whose licence is unread (Chinese, learned from two treebanks joined) is marked non-commercial there ('licence: unread') and so is left out downstream; in non-commercial mode it is only said (licenceUnread). Claude's call, put to the owner and not yet answered. No row of any reading changes
 files changed since the last record: reader/reading.js
+
+## 2026-12-29: the licence lookup moved to reader/the-fold/mode.mjs (treebankLicence) so the log step can use it; nothing reads differently
+files changed since the last record: reader/adapters/text/grammar-ud.js
+
+## 2026-12-29: the licence lookup moved to reader/the-fold/mode.mjs (treebankLicence) so the log step can use it; nothing reads differently
+files changed since the last record: reader/adapters/text/grammar-ud.js
