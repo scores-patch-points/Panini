@@ -88,13 +88,22 @@ tables/ud-first-person.json.gz	Panini	build-first-person.mjs	Panini scripts/buil
 tables/ud-lackverbs.json	Panini	build-lackverbs.py	Panini scripts/build-lackverbs.py	Universal Dependencies PUD treebanks (parallel); gaps filled from the English Wiktionary (CC BY-SA 4.0)	not stated	not stated	none named	no	not tried
 tables/ud-lemmaform-eng.json	Panini	not stated	not stated	UD_English-EWT	not stated	not stated	none named	no	not tried
 tables/ud-lemmaform-por.json	Panini	not stated	not stated	UD_Portuguese-Bosque	not stated	not stated	none named	no	not tried
+tables/ud-pieces-bre.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-ceb.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-cmn.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-glv.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-ind.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-kir.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-lit.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-mlt.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-pbu.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-quc.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-tha.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-tur.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-vie.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-wuu.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-yrk.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-yue.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-whslots-afr.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-bel.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
 tables/ud-whslots-cat.json.gz	Panini	build-whslots.mjs	Panini scripts/build-whslots.mjs	Pāṇini, Aṣṭādhyāyī 1.4.24, 1.4.42, 1.4.45, 1.4.55, 2.3.23, 2.3.36-37	not stated	not stated	none named	no	not tried
