@@ -1606,5 +1606,25 @@
   "licenceFrom": "not stated in the table",
   "sha256": "ead5233a18e48b7e88460a5439b899163cbbd9e402717e95d587eb2733abc7fd",
   "bytes": 160309
+ },
+ {
+  "table": "nc/inword-denial",
+  "file": "nc/inword-denial.json",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "a7c7e2b4fd2c9a7d1dca12593c4595bdb90c83c21bca952da070d128749decc5",
+  "bytes": 3354
+ },
+ {
+  "table": "nc/long-endings",
+  "file": "nc/long-endings.json",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "fa52fa6dfe126282b63d6811b1c7ae4d3a5d59e44ee053442b86a498950f1ac1",
+  "bytes": 223885
  }
 ]

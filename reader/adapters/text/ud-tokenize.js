@@ -12,6 +12,7 @@
 import { Perceptron, seeded } from "./english-parser.js";
 import { cutWhole, loadPieces, UD_PIECES_SCHEMA } from "./ud-tokenizer.js";
 import { featctxDirs, IS_NODE } from "../../the-fold/prior-source.mjs";
+import { nonCommercial } from "../../the-fold/mode.mjs";
 const nodeFs = IS_NODE ? (await import("node:fs")).default : null, nodePath = IS_NODE ? (await import("node:path")).default : null, nodeZlib = IS_NODE ? (await import("node:zlib")).default : null;
 
 export const UD_TOKENIZER_SCHEMA = "UDTokenizer@1";
@@ -134,7 +135,7 @@ let piecesHeld = null;
 function piecesTableFor(json) {
   const key = json?.source?.sha256; if (!key || !IS_NODE) return null;
   if (!piecesHeld) { piecesHeld = new Map();
-    for (const home of featctxDirs()) for (const dir of [home, nodePath.join(home, "nc")]) { let names = []; try { names = nodeFs.readdirSync(dir).filter((f) => f.startsWith("ud-pieces-") && f.endsWith(".json.gz")).sort(); } catch { continue; }
+    for (const home of featctxDirs()) for (const dir of nonCommercial() ? [home, nodePath.join(home, "nc")] : [home]) { /* tables/nc/ is read in non-commercial mode only (the-fold/mode.mjs) */ let names = []; try { names = nodeFs.readdirSync(dir).filter((f) => f.startsWith("ud-pieces-") && f.endsWith(".json.gz")).sort(); } catch { continue; }
       for (const f of names) { try { const t = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(nodePath.join(dir, f)))), k = t?.cutter?.sha256; if (t?.schema === UD_PIECES_SCHEMA && k && !piecesHeld.has(k)) piecesHeld.set(k, t); } catch { /* an unreadable table is no table */ } } } }
   return piecesHeld.get(key) ?? null;
 }

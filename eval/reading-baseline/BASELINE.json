@@ -30,7 +30,7 @@
   "reader/adapters/text/speech-frames.js": "4187a7564c3e8f7fb2e6a52dd082768b89341c7c91488b50f603cea931387a77",
   "tables/helper-mood.json": "6e6374e59859e5fc3bbeec5da42ac3fad702dd275bd1044471cf5e3127257a84",
   "tables/understood-subject.json": "a99bfcb7858567965d3459faa03f44c0e339e4dd2e595cd18f62f3aa2f6beb17",
-  "reader/adapters/text/whom.js": "c8e51fda3e2c4805319c78e6654523d3373da7762eb8c9975edf3c991b0ea41b",
+  "reader/adapters/text/whom.js": "93884b6ae37fe54cbe669f27c2d73e71fbd7d503826bf1875ee98b50492ad3ff",
   "reader/adapters/text/voices.js": "944bc6a1ec58392fc63528de7089026d73d5fd94a72c4d4f91e143eaaf52f61e",
   "reader/adapters/text/talk.js": "719120d9b4880620635e234cba3da6087fae4d06423395b3b7829a2e4d6854f9",
   "tables/whom.json": "1589aae51def7a62798003707f815b1167168598bc903a2af3279dc9eab49b09",
@@ -90,7 +90,7 @@
   "reader/the-fold/language-loop.mjs": "bf817fd86f1db9fc4e3f7845bdebe631c463d6b87aa39d12ba8a1e9348fe3aeb",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
   "reader/adapters/text/ud-parser.js": "0cc9da0f19dfbc7b1f5ed234d86b1bb6762d8268cf9b4c4eea13c93aace3a04c",
-  "reader/adapters/text/grammar-ud.js": "d6bbd54292eb4b9664e95081a6ece46a40ac63045fbe24e0a20ac2ff193c9117",
+  "reader/adapters/text/grammar-ud.js": "feeb732708ed6aaff8d3237c9e5187305c70fa771789e0a1b6ca93fb57514fda",
   "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"

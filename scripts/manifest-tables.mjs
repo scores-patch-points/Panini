@@ -6,7 +6,8 @@ const ROOT = new URL("../", import.meta.url), at = (f) => new URL(f, ROOT);
 const ignoreFile = () => { try { return readFileSync(at(".gitignore"), "utf8"); } catch { return ""; } };
 const ignored = () => new Set(ignoreFile().split("\n").map((l) => l.trim()).filter((l) => l.startsWith("tables/")).map((l) => l.slice("tables/".length)));
 /** the tables of the repo: every .json or .json.gz in tables/ but the ones .gitignore names (never shipped: the first list of the verbs of saying, counted over texts of mixed licence) */
-export const tablesHere = () => { const local = ignored(); return readdirSync(at("tables/")).sort().filter((f) => (f.endsWith(".json") || f.endsWith(".json.gz")) && !local.has(f)); };
+export const tablesHere = () => { const local = ignored(), is = (f) => (f.endsWith(".json") || f.endsWith(".json.gz")) && !local.has(f); let nc = []; try { nc = readdirSync(at("tables/nc/")).sort().filter(is).map((f) => `nc/${f}`); } catch { /* no non-commercial tables here */ }
+  return [...readdirSync(at("tables/")).sort().filter(is), ...nc]; };   // tables/nc/: counted from material under a non-commercial licence, labelled so in their headers, read in non-commercial mode only (reader/the-fold/mode.mjs)
 export function manifestWithTables() {
   // an entry kept from a release says the bytes of the file that is here now (the English question-word table was changed on 2026-12-17 and its entry was not)
   const here = (e) => { try { const raw = readFileSync(at(`tables/${e.file}`)); return { ...e, sha256: createHash("sha256").update(raw).digest("hex"), bytes: raw.length }; } catch { return e; } };

@@ -377,3 +377,6 @@ files changed since the last record: (none)
 
 ## 2026-12-29: reading.js: the second witness for which words deny is asked in the else of the branch that settles English, so no typed language code is compared for it (eval/scoreboard/rules.mjs counted one more comparison since 2026-12-29 morning). Nothing reads differently: Danish 'Ingen', English 'No', and the tests of denials as before
 files changed since the last record: reader/reading.js
+
+## 2026-12-29: one mode switch for the reader (reader/the-fold/mode.mjs, env PANINI_MODE: noncommercial, the default, or commercial; the owner, 2026-12-29). In commercial mode tables/nc/ is not read (long endings, in-word denial, cutting pieces) and a table whose header says noncommercial (tables/whom.json) is left out, a typed gap. tables/nc/ now holds long-endings for est eus heb hun ita lat pol tam ukr and the in-word denial counts of twelve languages (none kept), labelled non-commercial. Scoreboard select, installed files, nine languages, non-commercial mode: features wholly right +0.4 points [0.4, 0.5]; Estonian +2.3, Tamil +1.2, Hungarian +0.6; 148 sentences better, 3 worse. In the default mode with no such table for a language nothing reads differently
+files changed since the last record: reader/adapters/text/whom.js, reader/adapters/text/grammar-ud.js
