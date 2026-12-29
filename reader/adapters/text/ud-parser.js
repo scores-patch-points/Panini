@@ -641,6 +641,19 @@ export function loadModel(json, { lex = null, clusters = null, morphology = null
 // A SECOND GIVER OF LEMMAS, for a form the treebank never saw in its class: a morphology prior (MorphologyPrior@1: form → lemmas) names the
 // lemma the treebank does attest in that class ("hottest" → hot). It writes the ROW's lemma only; the parser keeps the features it learned.
 const morphologyOf = (m) => (m?.forms ? { forms: m.forms, giver: m.provenance?.source ?? "morphology prior" } : null);
+// A DENIAL INSIDE THE WORD (2026-12-29). In Turkish the "not" is a piece inside the verb ("yapmadılar", they did not do), and a form the trees never met gets its features from its last three
+// letters, which do not reach it: on the open Turkish trees 26 of 42 denying words carried their denial. tables/inword-denial.json (scripts/build-inword-denial.mjs) counts, for each codec from
+// its own fitting trees, the pieces of three to five letters (at the start, inside, at the end of a word) that stand almost only in words the trees mark as denied, in at least five different
+// words. A word of an open class that the trees never met, carrying such a piece, is marked denied, and says by which piece. Its features were guessed from its ending, so a guessed
+// "positive" gives way (Turkish trees mark positive verbs too: left standing, it hid 15 of the 16 denials this was built for). No piece is typed: a language that
+// denies with a word of its own has none.
+const DENIES_INSIDE = ["VERB", "AUX", "ADJ", "NOUN", "ADV"];
+export const denialPieces = (form) => { const c = [...String(form).toLowerCase()], o = new Set(); if (c.length < 5) return []; for (let n = 3; n <= 5; n++) for (let i = 0; i + n <= c.length; i++) o.add(`${i === 0 ? "start" : i + n === c.length ? "end" : "in"}:${c.slice(i, i + n).join("")}`); return [...o]; };
+export function inwordDenial(T, lexicon, rows) {
+  if (!T?.pieces) return rows;
+  return rows.map((r) => { if (!DENIES_INSIDE.includes(r.upos) || String(r.feats).split("|").includes("Polarity=Neg") || lexicon.form[`${String(r.form).toLowerCase()}|${r.upos}`]) return r; const hit = denialPieces(r.form).filter((k) => Object.hasOwn(T.pieces, k)).sort((x, y) => y.length - x.length || (x < y ? -1 : 1))[0]; if (!hit) return r;   // the longest piece is the one named
+    return { ...r, feats: [...(r.feats && r.feats !== "_" ? String(r.feats).split("|").filter((f) => !f.startsWith("Polarity=")) : []), "Polarity=Neg"].sort((x, y) => (x.toLowerCase() < y.toLowerCase() ? -1 : 1)).join("|"), deniedBy: hit }; });
+}
 function rowLemma(model, form, tag) {
   const r = lemmaAndFeats(model.lexicon, form, tag);
   if (!model.morphology || tag === "PROPN") return r;
@@ -1102,7 +1115,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, loneDoer(model.lone, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base, model.featPlace))))))));
+  if (!wrong.length || corrected) return inwordDenial(model.inwordDenial, model.lexicon, understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, loneDoer(model.lone, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base, model.featPlace)))))))));
   return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 

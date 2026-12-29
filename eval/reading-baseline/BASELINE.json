@@ -89,8 +89,8 @@
   "reader/the-fold/codec-trail.mjs": "8dbf4375eca1bcfaf837236e89396c441e9de52ac8ef33b30068d83612fc741f",
   "reader/the-fold/language-loop.mjs": "bf817fd86f1db9fc4e3f7845bdebe631c463d6b87aa39d12ba8a1e9348fe3aeb",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
-  "reader/adapters/text/ud-parser.js": "8fd0058993313ab54aa37decde3bfc74df3e179d0f3e04c00ee4920982cef001",
-  "reader/adapters/text/grammar-ud.js": "53c5d90b64bb136d1910c49c4facde6183518cf9004f9b914695c1dc1059f029",
+  "reader/adapters/text/ud-parser.js": "afead7cfa13172f6a92e4a49bed1798c4f86053e753b2496f04398716e72f211",
+  "reader/adapters/text/grammar-ud.js": "930ac0cad1ee8c68c72a1c206419700c59b60f25361707ad43e00d80522d1f9c",
   "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"

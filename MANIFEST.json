@@ -1002,6 +1002,15 @@
   "bytes": 3352
  },
  {
+  "table": "inword-denial",
+  "file": "inword-denial.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "97a438b775c580cbafa4fd92aff3afbdcf6fb99ebfdab65d3115737a8e7d3eb7",
+  "bytes": 2414
+ },
+ {
   "table": "language-codes-tried",
   "file": "language-codes-tried.json",
   "status": "in-repo",

@@ -5,6 +5,7 @@ tables/cue-record.json	Panini	not stated	not stated	not stated	not stated	not st
 tables/denial-direction.json	Panini	not stated	not stated	chain/clause-respects-pairs, model-written pairs	not stated	not stated	nomic-embed-text	no	not tried
 tables/given-owed.json	Panini	build-given-owed.mjs	Panini scripts/build-given-owed.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/helper-mood.json	Panini	helper-mood.mjs	Panini reading/helper-mood.mjs	Universal Dependencies treebanks (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/inword-denial.json	Panini	build-inword-denial.mjs	Panini scripts/build-inword-denial.mjs	Universal Dependencies treebanks, fitting files only (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/language-codes-tried.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 tables/language-codes.json	Panini	build-language-codes.mjs	Panini scripts/build-language-codes.mjs	not stated	not stated	not stated	none named	no	not tried
 tables/language-vouch.json	Panini	build-language-vouch.mjs	Panini scripts/build-language-vouch.mjs	not stated	not stated	not stated	none named	no	not tried

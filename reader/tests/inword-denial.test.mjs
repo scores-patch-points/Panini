@@ -1,0 +1,13 @@
+// inword-denial.test.mjs: a denial inside a word the trees never met (ud-parser.js inwordDenial; tables/inword-denial.json, scripts/build-inword-denial.mjs). Hand-made rows and table; then the table itself.
+import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { inwordDenial, denialPieces } from "../adapters/text/ud-parser.js";
+const T = { pieces: { "end:madı": [40, 40], "in:mad": [60, 62] } }, lexicon = { form: { "almadı|VERB": "al\tPolarity=Neg|Tense=Past" } }, row = (form, upos = "VERB", feats = "Tense=Past") => ({ id: 1, form, lemma: form, upos, feats, head: 0, deprel: "root" });
+test("pieces are taken by place, of three to five letters, and a short word gives none", () => { assert.ok(denialPieces("yapmadı").includes("end:madı")); assert.ok(denialPieces("yapmadılar").includes("in:madı")); assert.ok(denialPieces("yapmadı").includes("start:yap")); assert.deepEqual(denialPieces("madı"), []); });
+test("an unmet word of an open class that carries a counted piece is marked denied, and says by which", () => { const [r] = inwordDenial(T, lexicon, [row("yapmadı")]); assert.equal(r.feats, "Polarity=Neg|Tense=Past"); assert.equal(r.deniedBy, "end:madı"); });
+test("a word the trees met keeps what they gave it; a word already denied is left; a small word and a word with no piece are left", () => {
+  assert.equal(inwordDenial(T, lexicon, [row("almadı")])[0].feats, "Tense=Past"); assert.equal(inwordDenial(T, lexicon, [row("yapmadı", "VERB", "Polarity=Pos|Tense=Past")])[0].feats, "Polarity=Neg|Tense=Past", "a positive guessed from the ending gives way"); assert.equal(inwordDenial(T, lexicon, [row("yapmadı", "VERB", "Polarity=Neg")])[0].deniedBy, undefined);
+  assert.equal(inwordDenial(T, lexicon, [row("yapmadı", "PRON")])[0].deniedBy, undefined); assert.equal(inwordDenial(T, lexicon, [row("geldiler")])[0].deniedBy, undefined); assert.deepEqual(inwordDenial(null, lexicon, [row("yapmadı")]), [row("yapmadı")]);
+});
+test("the table: every kept piece meets the bars its header states, and each language says its trees and a licence that may be released", () => {
+  const t = JSON.parse(readFileSync(new URL("../../tables/inword-denial.json", import.meta.url), "utf8")); assert.equal(t.schema, "InwordDenial@1"); assert.ok(t.builder && t.least > 0 && t.share > 0.5 && t.different > 1);
+  for (const [stem, l] of Object.entries(t.languages)) { assert.match(l.licence, /^CC (BY|BY-SA|0) ?\d?/, stem); assert.ok(l.from && l.words > 0, stem); for (const [k, [neg, all]] of Object.entries(l.pieces)) { assert.match(k, /^(start|in|end):.{3,5}$/u, k); assert.ok(all >= t.least && neg >= t.share * all, `${stem} ${k}`); } }   // regex-ok: a licence tag and our own key
+});
