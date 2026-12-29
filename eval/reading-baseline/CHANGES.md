@@ -347,3 +347,6 @@ files changed since the last record: reader/adapters/text/ud-parser.js
 
 ## 2026-12-29: A finite verb's only noun or name is its subject where the trees have it so 99 times in 100 (tables/lone-argument.json): 'Klaus schläft.' had Klaus slept. Development trees of six languages, 1,900 sentences of 16 words or fewer: one label changed, none broken; at 95 in 100 four right and five wrong, not taken.
 files changed since the last record: reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js
+
+## 2026-12-29: ud-parser subjectByRole under: of two verbs with no joining word, a third-person present verb the trees met, hung as a side clause on a root with a past form, is read again as the root, and where the parser leaves the subject on the past form, the subject goes to the said verb and the past form describes it (Declaration, Article 11, 'Everyone charged with a penal offence has the right'). English codec only, as the two rules beside it. Scoreboard select, eng fra spa swe rus, 1,500 sentences, both sets of learned files: no sentence changed
+files changed since the last record: reader/adapters/text/ud-parser.js

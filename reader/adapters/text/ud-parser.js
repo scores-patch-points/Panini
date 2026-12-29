@@ -1030,6 +1030,19 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
   // counted for how a verb answers to its subject (tables/short-sayings.json, `agree`; English alone so far), as the copula rules above do. Under the Russian codec, where a subject may follow
   // its verb ("Как показывает практика"), it made one open sentence of 300 worse; there it stays off until that codec's trees are counted.
   const DESCRIBES = ["amod", "compound"], hung = !model.short?.agree ? 0 : Array.from({ length: st.n - 1 }, (_, i) => i + 1).find((k) => thirdS(model, forms[k - 1], T[k]) && lemmaAndFeats(model.lexicon, forms[k - 1], "VERB").basis === "form" && DESCRIBES.includes(asRole(st.label[k])) && st.head[k] > k && !hasSubject(st, k)) ?? 0;   // hung on a noun that FOLLOWS it: the noun is what it acts on, read as what it describes
+  // THE VERB THAT ANSWERS TO THE SUBJECT IS THE ONE SAID (2026-12-29). "Everyone charged with a penal offence has the right …" (Declaration, Article 11) had "charged" for its root and "has" hung on
+  // it as a side clause with no joining word. A third-person present verb the trees met, hung so on a root that stands before it and has a past form, with no subject and no joining
+  // word of its own, is read again as the root; that reading stands when the verb then has a subject. The same codec switch as `hung`.
+  const SIDE = ["advcl", "acl", "conj", "xcomp", "ccomp", "parataxis", "dep"], joined = (s, k) => Array.from({ length: s.n - 1 }, (_, i) => i + 1).some((i) => s.head[i] === k && ["mark", "cc"].includes(asRole(s.label[i])));
+  // the root's own form does not settle it: a past form may be the plain past or the participle ("charged"), while the "-s" form can only be finite. Of two verbs with no joining word, that one is the said one.
+  const pastForm = (k) => `|${lemmaAndFeats(model.lexicon, forms[k - 1], T[k]).feats}|`.includes("|Tense=Past|");
+  const under = !model.short?.agree || hung ? 0 : Array.from({ length: st.n - 1 }, (_, i) => i + 1).find((k) => k > root && st.head[k] === root && SIDE.includes(asRole(st.label[k])) && thirdS(model, forms[k - 1], T[k]) && lemmaAndFeats(model.lexicon, forms[k - 1], "VERB").basis === "form" && T[root] === "VERB" && pastForm(root) && !hasSubject(st, k) && !joined(st, k)) ?? 0;
+  if (under && !bad && !unsaid && !unnamed) { const again = parse(T, under); if (rootOf(again) !== under) return null; if (hasSubject(again, under)) return { at: under - 1, tag: T[under], st: again };
+    // the parser may make it the root and still leave the one spoken of on the past form. Then the past form describes that one ("Everyone CHARGED with … has"): the subject goes to the said verb and
+    // the past form hangs on the subject. Only when nothing is done-to by the past form and no mark stands between the two verbs ("He walked in, sees the mess" is two doings).
+    const subj = Array.from({ length: root - 1 }, (_, i) => i + 1).find((i) => again.head[i] === root && asRole(again.label[i]) === "nsubj") ?? 0, objected = Array.from({ length: again.n - 1 }, (_, i) => i + 1).some((i) => again.head[i] === root && ["obj", "iobj"].includes(asRole(again.label[i])));
+    if (!subj || objected || again.head[root] !== under || T.slice(root + 1, under).includes("PUNCT")) return null;
+    again.head[subj] = under; again.label[subj] = "nsubj"; again.head[root] = subj; again.label[root] = "acl"; return { at: under - 1, tag: T[under], st: again }; }
   if (!bad && !unsaid && !unnamed && !hung) return null;
   const { scores } = tagWithMargins(model.tagger, forms, model.lex, model.clusters), classes = model.tagger.classes;
   const reread = (open, keepVerb, ways, stands) => { let best = null;

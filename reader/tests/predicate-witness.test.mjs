@@ -65,3 +65,10 @@ test("a third-person verb hung on the noun after it as a describing word takes t
   assert.equal(v.upos, "VERB"); assert.equal(s.deprel, "nsubj"); assert.equal(s.head, v.id); assert.equal(rows.find((x) => x.form === "freedom").head, v.id);
   const w = real.rowsOf("The running water cools the engine."); assert.equal(w.find((x) => x.form === "running").deprel, "amod"); assert.equal(w.find((x) => x.form === "cools").deprel, "root");
 });
+
+// THE VERB THAT ANSWERS TO THE SUBJECT IS THE ONE SAID (2026-12-29, subjectByRole `under`). Declaration, Article 11: "Everyone charged with a penal offence has the right …" had "charged" for its root.
+test("of two verbs with no joining word, the one that can only be finite is the root, and the past form describes the subject; two doings set apart by a mark are left", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const rows = real.rowsOf("Everyone charged with a penal offence has the right to be presumed innocent."), has = rows.find((x) => x.form === "has"), who = rows.find((x) => x.form === "Everyone"), ch = rows.find((x) => x.form === "charged");
+  assert.equal(has.deprel, "root"); assert.deepEqual([who.deprel, who.head], ["nsubj", has.id]); assert.deepEqual([ch.deprel, ch.head], ["acl", who.id]);
+  assert.equal(real.rowsOf("He walked in, sees the mess, and leaves.").find((x) => x.form === "walked").deprel, "root");
+});
