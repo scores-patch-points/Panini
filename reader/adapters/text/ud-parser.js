@@ -664,8 +664,14 @@ export function inwordDenial(T, lexicon, rows) {
   return rows.map((r) => { if (!DENIES_INSIDE.includes(r.upos) || String(r.feats).split("|").includes("Polarity=Neg") || lexicon.form[`${String(r.form).toLowerCase()}|${r.upos}`]) return r; const hit = deniedInside(T, lexicon, r.form, r.upos); if (!hit) return r;
     return { ...r, feats: [...(r.feats && r.feats !== "_" ? String(r.feats).split("|").filter((f) => !f.startsWith("Polarity=")) : []), "Polarity=Neg"].sort((x, y) => (x.toLowerCase() < y.toLowerCase() ? -1 : 1)).join("|"), deniedBy: hit }; });
 }
+// A WORD NEVER MET, READ BY A LONGER ENDING (2026-12-29). Such a word takes its features from its last one to three letters. On the open trees of nine languages its features were wholly right
+// 43 to 67 times in 100, against 86 to 98 for words met, and it is 5 to 31 words in 100. tables/long-endings.json (scripts/build-long-endings.mjs) counts, per codec from its own fitting trees,
+// endings of four to six letters by word class whose words nearly always carry the very same features, in five lemmas or more. The longest such ending of an unmet word gives its features. A
+// codec's table is kept only if, on its own weighing trees, on words the counting part never held, it is right four times in five and oftener than the short endings counted the same way.
+export function longEnding(T, form, upos) { if (!T?.endings) return null; const c = [...String(form).toLowerCase()]; for (let k = Math.min(6, c.length - 1); k >= 4; k--) { const e = `${c.slice(-k).join("")}|${upos}`; if (Object.hasOwn(T.endings, e)) return { ending: c.slice(-k).join(""), feats: T.endings[e] }; } return null; }
 function rowLemma(model, form, tag) {
-  const r = lemmaAndFeats(model.lexicon, form, tag);
+  let r = lemmaAndFeats(model.lexicon, form, tag);
+  if (r.basis !== "form" && tag !== "PROPN") { const e = longEnding(model.longEndings, form, tag); if (e) r = { ...r, feats: e.feats || "_", basis: `long ending -${e.ending}` }; }
   if (!model.morphology || tag === "PROPN") return r;
   const lemma = priorLemma(model, form, tag);
   return lemma ? { ...r, lemma } : r;

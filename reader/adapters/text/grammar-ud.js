@@ -21,6 +21,7 @@ import { asSomeoneElse } from "./word-sorts.js";
 let _helperMood; const helperMoodTable = () => { if (_helperMood === undefined) { try { _helperMood = JSON.parse(readFileSync(process.env.FOLD_HELPER_MOOD || new URL("../../../tables/helper-mood.json", import.meta.url), "utf8")); } catch { _helperMood = null; } } return _helperMood; };   // the helpers that never write a mood, and the pack's hedge flag (ud-parser.js helperMoods); FOLD_HELPER_MOOD names another copy, as for janus's clause cutting
 let _understood; const understoodTable = () => { if (_understood === undefined) { try { _understood = JSON.parse(readFileSync(new URL("../../../tables/understood-subject.json", import.meta.url), "utf8")); } catch { _understood = null; } } return _understood; };   // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
 let _short; const shortTable = () => { if (_short === undefined) { try { _short = JSON.parse(readFileSync(new URL("../../../tables/short-sayings.json", import.meta.url), "utf8")); } catch { _short = null; } } return _short; };
+let _longEnd; const longEndTable = () => { if (_longEnd === undefined) { try { _longEnd = JSON.parse(readFileSync(new URL("../../../tables/long-endings.json", import.meta.url), "utf8")); } catch { _longEnd = null; } } return _longEnd; };
 let _inword; const inwordTable = () => { if (_inword === undefined) { try { _inword = JSON.parse(readFileSync(new URL("../../../tables/inword-denial.json", import.meta.url), "utf8")); } catch { _inword = null; } } return _inword; };
 let _lone; const loneTable = () => { if (_lone === undefined) { try { _lone = JSON.parse(readFileSync(new URL("../../../tables/lone-argument.json", import.meta.url), "utf8")); } catch { _lone = null; } } return _lone; };
 let _predicate; const predicateTable = () => { if (_predicate === undefined) { try { _predicate = JSON.parse(readFileSync(new URL("../../../tables/predicate-witness.json", import.meta.url), "utf8")); } catch { _predicate = null; } } return _predicate; };
@@ -437,6 +438,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   model.predicate = predicateTable()?.languages?.[code] ?? null;
   model.understood = understoodTable()?.languages?.[code] ?? null;
   model.short = shortTable()?.languages?.[code] ?? null;   // what the trees count about agreement and short sayings (ud-parser.js subjectAgreement; scripts/build-short-sayings.mjs)
+  model.longEndings = longEndTable()?.languages?.[code] ?? null;   // endings of four to six letters that nearly always carry the same features (ud-parser.js longEnding; scripts/build-long-endings.mjs)
   model.inwordDenial = inwordTable()?.languages?.[code] ?? null;   // the pieces that stand almost only in words the trees mark as denied (ud-parser.js inwordDenial; scripts/build-inword-denial.mjs)
   model.lone = loneTable()?.languages?.[code] ?? null;   // whether a verb's only noun is its subject, as the trees count it (ud-parser.js loneDoer; scripts/build-lone-argument.mjs)
   model.helperMood = helperMoodTable()?.languages?.[code]?.helpers ?? null;

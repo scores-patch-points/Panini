@@ -1057,6 +1057,15 @@
   "bytes": 3255
  },
  {
+  "table": "long-endings",
+  "file": "long-endings.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "573e7823db689edfbe761656c95a1773ef40c5cbd27176f9471e2f0a336b774f",
+  "bytes": 600251
+ },
+ {
   "table": "marker-translation",
   "file": "marker-translation.json",
   "status": "in-repo",

@@ -11,6 +11,7 @@ tables/language-codes.json	Panini	build-language-codes.mjs	Panini scripts/build-
 tables/language-vouch.json	Panini	build-language-vouch.mjs	Panini scripts/build-language-vouch.mjs	not stated	not stated	not stated	none named	no	not tried
 tables/lean-by-definition.json	Panini	lean-by-definition.mjs	Panini scripts/whom/lean-by-definition.mjs	not stated	not stated	not stated	bge-m3; BookNLP	no	not tried
 tables/lone-argument.json	Panini	build-lone-argument.mjs	Panini scripts/build-lone-argument.mjs	not stated	not stated	not stated	none named	no	not tried
+tables/long-endings.json	Panini	build-long-endings.mjs	Panini scripts/build-long-endings.mjs	Universal Dependencies treebanks, fitting files only (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/marker-translation.json	Panini	marker-translation.mjs	Panini reading/marker-translation.mjs	not stated	not stated	not stated	none named	no	not tried
 tables/mood-marking.json	Panini	mood-marking.mjs	Panini reading/mood-marking.mjs	Universal Dependencies treebanks (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/noun-places-eng.json.gz	Panini	build-noun-places.py	Panini scripts/build-noun-places.py	WordNet 3.0 (Princeton University): noun hypernyms of the first sense	WordNet 3.0 licence	not stated	none named	no	not tried
