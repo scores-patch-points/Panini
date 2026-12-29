@@ -41,6 +41,9 @@ test("bracketed trees, sentences in JSON, and one field to a file come back whol
   // a file that names its own columns; a verb's roles, each a field that points at a word
   const up = cutFile(Buffer.from("# global.columns = ID UP:PRED UP:ARGHEADS\n" + [1, 2, 3].map((n) => `# sent_id = ${n}\n1\t_\t_\n2\t_\t_\n3\tlast.01\tA1:2|A2:1\n\n`).join("")), "conllu", "s"); assert.equal(up.schema.comes_back, true); assert.deepEqual(up.schema.fields.map((f) => f.as ?? f.place).filter((x) => /^(ID|UP|A\d)/.test(x)), ["ID", "UP:PRED", "UP:ARGHEADS", "A1", "A2"]);
   assert.equal(cutFile(Buffer.from("@config\n@fmt=x\n\n"), "tf", "s").schema.comes_back, true); // a Text-Fabric file that is all head
+  const csv = cutFile(Buffer.from('ID,Words,Gloss,Says\r\n1,"a\tb","N\tV","he said ""go"", so"\r\n2,"c, d",N V,\r\n3,e,N,x\r\n'), "csv", "s"); assert.equal(csv.schema.comes_back, true); assert.equal(csv.schema.n, 5);
+  // a field given twice shows nothing by agreeing with itself
+  const copy = cutFile(Buffer.from('{"a": "one two three", "b": "one two three", "w": "x y", "g": "N V"}\n{"a": "four five", "b": "four five", "w": "x y z", "g": "N V N"}\n{"a": "six", "b": "six", "w": "u v", "g": "N V"}\n'), "jsonl", "s"); assert.equal(copy.schema.n, 7); assert.deepEqual(copy.schema.fields.filter((f) => !f.place.startsWith("#")).map((f) => f.place).sort(), ["g", "w"]);
   // tabs written out as a backslash and a t part the words only where the fields then agree better
   const tabs = Buffer.from('{"w": "a\\\\tb\\\\tc", "tag": "N\\\\tV\\\\tN"}\n{"w": "d\\\\te", "tag": "N\\\\tV"}\n{"w": "f", "tag": "N"}\n'), w = cutFile(tabs, "jsonl", "s"); assert.equal(w.schema.fields.length, 2); assert.equal(w.rows?.length ?? w.schema.n, 6);
   const f = cutFile(Buffer.from("@node\n@valueType=str\n\nx\ny\n7\tz\n"), "tf", "s"); assert.equal(f.schema.comes_back, true); assert.deepEqual(col(f, "value").values, ["x", "y", "z"]);
