@@ -57,3 +57,11 @@ test("a second helper with no verb after it takes the word the counts favour as 
   assert.equal(real.rowsOf("He left early, so it must have been meh.").find((x) => x.form === "meh").upos === "VERB", false);
   assert.equal(real.rowsOf("The will of the people shall be the basis of the authority of the United Nations.").find((x) => x.form === "basis").upos, "NOUN");
 });
+
+// A VERB THAT SAYS SOMETHING OF SOMEONE IS NO DESCRIBING WORD (2026-12-29, subjectByRole `hung`). From the Universal Declaration, Articles 18 and 19: "this right includes freedom …" had "right" as a
+// describing word and "includes" hung on "freedom". A true describing word before a noun stays one. The rule runs only for a codec whose trees were counted (tables/short-sayings.json).
+test("a third-person verb hung on the noun after it as a describing word takes the word before it as its subject", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const rows = real.rowsOf("This right includes freedom to change his religion."), v = rows.find((x) => x.form === "includes"), s = rows.find((x) => x.form === "right");
+  assert.equal(v.upos, "VERB"); assert.equal(s.deprel, "nsubj"); assert.equal(s.head, v.id); assert.equal(rows.find((x) => x.form === "freedom").head, v.id);
+  const w = real.rowsOf("The running water cools the engine."); assert.equal(w.find((x) => x.form === "running").deprel, "amod"); assert.equal(w.find((x) => x.form === "cools").deprel, "root");
+});

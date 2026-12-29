@@ -1023,7 +1023,14 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
   const cop = Array.from({ length: st.n - 1 }, (_, i) => i + 1).find((i) => st.head[i] === root && asRole(st.label[i]) === "cop") ?? 0;
   const C = cop > a && !asks ? model.short?.copSubject?.[copKey(false, T[st.n - 1] === "PUNCT" ? norm(forms[st.n - 2]) : "")] : null;
   const unnamed = !!C && C[0] + C[1] >= 20 && C[1] * 10 >= (C[0] + C[1]) * 9 && !hasSubject(st, root);
-  if (!bad && !unsaid && !unnamed) return null;
+  // A VERB THAT SAYS SOMETHING OF SOMEONE IS NO DESCRIBING WORD (2026-12-29). A third-person present verb hung on a noun as its describing word, with no subject of its own ("; this right includes
+  // freedom to hold opinions": "right" a describing word, "includes" hung on "freedom", and the Declaration's statement lost), is that fault: the words before it are opened, and the reading that
+  // gives it a subject and takes it off the noun stands. Only a form the trees met as that verb: one whose reading is guessed from its ending may be a describing word after all (under the
+  // Russian codec the rule fired on participles, "окружающий мир", until this was asked). CODECS BEHAVE DIFFERENTLY (owner, 2026-12-29): the rule runs only for a codec whose own trees were
+  // counted for how a verb answers to its subject (tables/short-sayings.json, `agree`; English alone so far), as the copula rules above do. Under the Russian codec, where a subject may follow
+  // its verb ("Как показывает практика"), it made one open sentence of 300 worse; there it stays off until that codec's trees are counted.
+  const DESCRIBES = ["amod", "compound"], hung = !model.short?.agree ? 0 : Array.from({ length: st.n - 1 }, (_, i) => i + 1).find((k) => thirdS(model, forms[k - 1], T[k]) && lemmaAndFeats(model.lexicon, forms[k - 1], "VERB").basis === "form" && DESCRIBES.includes(asRole(st.label[k])) && st.head[k] > k && !hasSubject(st, k)) ?? 0;   // hung on a noun that FOLLOWS it: the noun is what it acts on, read as what it describes
+  if (!bad && !unsaid && !unnamed && !hung) return null;
   const { scores } = tagWithMargins(model.tagger, forms, model.lex, model.clusters), classes = model.tagger.classes;
   const reread = (open, keepVerb, ways, stands) => { let best = null;
     for (const k of open) {
@@ -1040,7 +1047,8 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
   // the subject first: a sentence with no subject is that fault before it is any other
   return (unsaid ? reread(Array.from({ length: root - a }, (_, i) => a + 1 + i), true, [false], (s, k, r) => r !== k && s.head[k] === r && asRole(s.label[k]) === "nsubj" && helps(s, a, r)) : null)
     ?? (unnamed ? reread(Array.from({ length: cop - a }, (_, i) => a + i).filter((k) => T[k] === "AUX"), true, [false], (s, k, r) => r !== k && s.head[k] === r && asRole(s.label[k]) === "nsubj" && copOn(s, r)) : null)
-    ?? (bad ? reread([bad], false, [false, true], (s, k, r) => r === k && hasSubject(s, k) && copOn(s, k)) : null);
+    ?? (bad ? reread([bad], false, [false, true], (s, k, r) => r === k && hasSubject(s, k) && copOn(s, k)) : null)
+    ?? (hung ? reread(Array.from({ length: hung - 1 }, (_, i) => i + 1).filter((k) => hung - k <= 3 /* chosen by hand: the subject stands close before its verb */), true, [false], (s, k) => s.head[k] === hung && asRole(s.label[k]) === "nsubj" && !DESCRIBES.includes(asRole(s.label[hung]))) : null);
 }
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
 export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
