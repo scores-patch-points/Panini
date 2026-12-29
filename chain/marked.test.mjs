@@ -34,8 +34,18 @@ test("marks under another licence than their file's say so, field by field", () 
 test("bracketed trees, sentences in JSON, and one field to a file come back whole", () => {
   const tree = (i) => `( (META (ID a.${i}))\n  (S (${i % 2 ? "NP" : "QP"} (n dogs (lemma dog)))\n     (v ran)${i % 2 ? "" : " (v fell)"}))\n\n`, t = cutFile(Buffer.from([1, 2, 3, 4, 5].map(tree).join("")), "trees", "s"), col = (c, p) => c.rows.columns[c.schema.fields.findIndex((f) => f.place === p)];
   assert.equal(t.schema.comes_back, true); assert.equal(t.schema.n, 12); assert.equal(t.schema.sentences, 5); assert.deepEqual(col(t, "word").values, ["dogs", "ran", "fell"]); assert.deepEqual(col(t, "path").values, ["S/NP", "S", "S/QP"]); assert.deepEqual(col(t, "+/lemma").at.slice(0, 2), [0, -1]); assert.equal(t.schema.fields.find((f) => f.place === "#/ID").per, "sentence");
-  const j = cutFile(Buffer.from('{"w": "a b c", "tag": "N V N", "says": "one two"}\n{"w": "d", "tag": "N", "says": "three four"}\n'), "jsonl", "s"); assert.equal(j.schema.comes_back, true); assert.equal(j.schema.n, 4); assert.deepEqual(col(j, "tag").at, [0, 1, 0, 0]);
+  const j = cutFile(Buffer.from('{"w": "a b  c .", "tag": "N V N", "says": "one two", "id": "1"}\n{"w": "d", "tag": "N", "says": "three four", "id": "2"}\n{"w": "e f", "tag": "N", "says": "five six seven", "id": "3"}\n'), "jsonl", "s"); assert.equal(j.schema.comes_back, true); assert.equal(j.schema.n, 5); assert.deepEqual(col(j, "tag").values, ["N", "V"]); assert.deepEqual(col(j, "uncut").at, [-1, -1, -1, -1, 0]); assert.ok(j.schema.fields.some((x) => x.place === "#/says"));
+  // tabs written out as a backslash and a t part the words only where the fields then agree better
+  const tabs = Buffer.from('{"w": "a\\\\tb\\\\tc", "tag": "N\\\\tV\\\\tN"}\n{"w": "d\\\\te", "tag": "N\\\\tV"}\n{"w": "f", "tag": "N"}\n'), w = cutFile(tabs, "jsonl", "s"); assert.equal(w.schema.fields.length, 2); assert.equal(w.rows?.length ?? w.schema.n, 6);
   const f = cutFile(Buffer.from("@node\n@valueType=str\n\nx\ny\n7\tz\n"), "tf", "s"); assert.equal(f.schema.comes_back, true); assert.deepEqual(col(f, "value").values, ["x", "y", "z"]);
+});
+test("a word of ORACC's JSON: its form's fields and its own, its signs left where they are", () => {
+  const b = Buffer.from(JSON.stringify({ textid: "P1", cdl: [{ node: "c", type: "sentence", cdl: [{ node: "l", frag: "a-na", id: "P1.1", f: { lang: "akk", form: "a-na", gdl: [{ v: "a" }, { v: "na" }], cf: "ana", gw: "to \"x\"" } }, { node: "d", type: "line" }, { node: "l", id: "P1.2", f: { form: "LUGAL" } }] }] }, null, 2)), { schema, rows } = cutFile(b, "cdl", "s");
+  assert.equal(schema.comes_back, true); assert.equal(schema.n, 2); assert.equal(schema.sentences, 1); assert.deepEqual(schema.fields.map((f) => [f.place, f.filled]), [["node/frag", 1], ["node/id", 2], ["cf", 1], ["form", 2], ["gw", 1], ["lang", 1]].sort((x, y) => (x[0] < y[0] ? -1 : 1))); assert.deepEqual(rows.columns[schema.fields.findIndex((f) => f.place === "cf")].at, [0, -1]);
+});
+test("a word whose marks are tags inside it", () => {
+  const { schema, rows } = cutFile(Buffer.from('<token id="t1">\n <dipl utf="Ge"/>\n <mod id="m1" ascii="Ge">\n  <lemma tag="gen" />\n  <pos tag="V" />\n </mod>\n</token>\n<token><mod id="m2" ascii="da"/></token>'), "cora", "s"); assert.equal(schema.comes_back, true); assert.equal(schema.n, 2);
+  assert.deepEqual(schema.fields.map((f) => [f.place, f.filled]), [["ascii", 2], ["id", 2], ["lemma/tag", 1], ["pos/tag", 1]]); assert.deepEqual(rows.columns[2].values, ["gen"]);
 });
 test("a code of letters is cut into its letters; words that happen to be one length are not", () => {
   const rows = []; for (const x of "nvap") for (const y of "123-") for (const z of "sp-") rows.push(`r${rows.length}\t${x}${y}${z}\t${["Nom", "Gen", "Dat"][rows.length % 3]}`);

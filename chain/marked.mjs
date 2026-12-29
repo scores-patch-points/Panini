@@ -7,7 +7,7 @@
 // against the same field moved along by half the file (`near`: 1 is no nearer than by chance; a head, or who is meant, points close by). The first
 // field whose value never comes twice in one sentence (in the whole file, where no sentences are marked off) is what names the rows (`names` 1); of several, the one the other fields point at.
 // WHO SAYS IT is not always whose file it is: a source may have taken some of its marks from another. Its line's `tellers` say so: [{ teller, form, fields, where, read_from }], for these fields (a place, or "5/*"), in the
-// rows whose sentence begins so (where: { field, starts }; in all of them without one). What no rule covers is the source's own. Two files that took their marks from one hand are one voice.
+// rows whose sentence begins so (where: { field, starts }; in all of them without one), or in the files whose name begins so (where: { file }) or that are named (where: { files }). What no rule covers is the source's own. Two files that took their marks from one hand are one voice.
 // A rule may also have a `status` of its own, where those marks are not under the source's licence ("used with permission"): the field then says so (`status`), and is folded only where that allows it.
 // What a file says of a whole sentence (its book, its chapter) is a field too, "#/<key>", with `per` "sentence".
 //   rows        a blob { breaks, tellers, columns: [{ ref, values, at, by }] }: at[i] is which of `values` row i has, -1 for none; by: whose the marks are, [[from this row on, which of `tellers`]]. One shape for every file, so whoever reads the marks needs no format of anyone's.
@@ -15,7 +15,7 @@
 //   comes_back  the file written again from what was read is the same, byte for byte. When it is not, that is said here: the bytes are still kept, and a better cut can be made from them.
 // LICENCE. status (of the source): "open" (public domain, CC0, CC BY, CC BY-SA), "noncommercial", "check" (nobody here has read it), "refused" (no changes allowed, or research only).
 //   mayFold(status, mode): mode "commercial" folds open ones; "noncommercial" (the default everywhere: nothing here is sold) folds those too. "check" and "refused" are folded in neither, nor loaded.
-//   node chain/marked.mjs <logdir> <source id> <file...> [--form table|conllu|tags|tags/|lines|words|trees|jsonl|tf] [--from <where, at a commit>]      (--from: registered, not kept; --under <folder>: put before the names, where two folders name their files alike)      env PHAROS_LIB
+//   node chain/marked.mjs <logdir> <source id> <file...> [--form table|conllu|tags|tags/|lines|words|trees|jsonl|tf|cdl|cora] [--from <where, at a commit>]      (--from: registered, not kept; --under <folder>: put before the names, where two folders name their files alike)      env PHAROS_LIB
 import { readFileSync, existsSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 export const KINDS = Object.freeze({ "panini.marks_source": "INS·Figure", "panini.marked_file": "INS·Figure", "panini.marked_schema": "SIG·Ground" });
 export const MODES = Object.freeze({ commercial: ["open"], noncommercial: ["open", "noncommercial"] });
@@ -64,12 +64,41 @@ FORMS.trees = {
     return { rows, breaks, heads: heads.map(([, h]) => h), rest: { gaps, where, end: text.slice(at) }, alias: (place) => place.replace("+/", "") }; },
   paste({ rows, rest }) { return rest.gaps.map(([before, open, gap], i) => { const [r, label, w] = rest.where[i]; return `${before}${open}${label ?? rows[r].get("label")}${gap}${r < 0 ? w : rows[r].get(w)}`; }).join("") + rest.end; },
 };
-// a sentence to a line of JSON, where some of its strings have one piece for every word, parted by spaces: those are the fields; the others are said of the whole sentence
+// a sentence to a line of JSON, where some of its strings have a piece for every word, parted by spaces. Which ones is found over the whole file: those that have as many pieces as each other in more than half the lines, and oftener than by chance.
+// The others are said of the whole sentence. A line where they do not come out even is one row, uncut, and `uncut` says so.
 FORMS.jsonl = {
-  cut(text) { const rows = [], breaks = [], heads = [], lines = text.split("\n").map((l) => { if (!l.trim()) return { l }; const o = JSON.parse(l), size = new Map(); for (const [k, v] of Object.entries(o)) if (typeof v === "string") { const n = v.split(" ").length; size.set(n, (size.get(n) ?? 0) + 1); } const [n, times] = [...size].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0], split = times > 1 ? Object.keys(o).filter((k) => typeof o[k] === "string" && o[k].split(" ").length === n) : [], from = rows.length, tight = JSON.stringify(o) === l;
-      if (split.length) { breaks.push(from); heads.push(new Map(Object.entries(o).filter(([k]) => !split.includes(k)).map(([k, v]) => [`#/${k}`, typeof v === "string" ? v : JSON.stringify(v)]))); for (let i = 0; i < n; i++) rows.push(new Map(split.map((k) => [k, o[k].split(" ")[i]]))); } return { o, split, from, n, tight }; });
-    return { rows, breaks, heads, rest: { lines }, alias: (place) => place }; },
-  paste({ rows, rest }) { return rest.lines.map((x) => { if (!x.o) return x.l; const o = Object.fromEntries(Object.entries(x.o).map(([k, v]) => [k, x.split.includes(k) ? rows.slice(x.from, x.from + x.n).map((r) => r.get(k)).join(" ") : v])); return x.tight ? JSON.stringify(o) : `{${Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ")}}`; }).join("\n"); },
+  cut(text) { const rows = [], breaks = [], heads = [], all = text.split("\n").map((l) => (l.trim() ? { o: JSON.parse(l), l } : { l })), lines = all.filter((x) => x.o);
+    let written = false; const sizes = new Map(), size = (v) => { if (typeof v !== "string") return [0, 0]; if (!sizes.has(v)) sizes.set(v, [pieces(v, false, written).length, pieces(v, true, written).length]); return sizes.get(v); }, alike = (a, b) => a[0] === b[0] || a[1] === b[1];
+    // how often two fields have as many pieces, and how often they would if the lines of one were moved along by half the file: they go together where it is more than half, and half as often again as by chance
+    const even = (a, b, by = 0) => { let both = 0, same = 0; for (let i = 0; i < lines.length; i++) { const x = size(lines[i].o[a]), y = size(lines[(i + by) % lines.length].o[b]); if (x[0] && y[0]) { both++; same += alike(x, y); } } return both ? same / both : 0; }, half = lines.length >> 1;
+    const look = (way) => { written = way; sizes.clear();
+      const names = [...new Set(lines.flatMap((x) => Object.keys(x.o)))].filter((k) => { const n = lines.map((x) => size(x.o[k])[1]).filter(Boolean); return n.length > lines.length / 2 && (lines.length < 3 || n.filter((v) => v > 1).length > 0.05 * n.length); });
+      const pairs = names.flatMap((a, i) => names.slice(i + 1).map((b) => [a, b, even(a, b)])).filter(([a, b, e]) => e > 0.5 && (lines.length < 20 || e > 1.5 * even(a, b, half))).sort((x, y) => y[2] - x[2]), go = (a, b) => pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a)), words = pairs.length ? pairs[0].slice(0, 2) : []; for (const k of names) if (!words.includes(k) && words.every((w) => go(w, k))) words.push(k); return { way, words, best: pairs[0]?.[2] ?? 0 }; };
+    // a file may have its tabs written out as a backslash and a t: read so only where its fields then agree better
+    const plain = look(false), other = lines.some((x) => Object.values(x.o).some((v) => typeof v === "string" && v.includes("\\t"))) ? look(true) : plain, { way, words } = other.best > plain.best ? other : plain; written = way; sizes.clear();
+    const best = (o, kind) => { const count = new Map(); for (const k of words) { const n = size(o[k])[kind]; if (n) count.set(n, (count.get(n) ?? 0) + 1); } return [...count].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0]; };
+    const done = all.map(({ o, l }) => { if (!o) return { l }; const from = rows.length, [a, b] = [best(o, 0), best(o, 1)], kind = b[1] > a[1] ? 1 : 0, [n, times] = kind ? b : a, cut = times > 1, split = words.filter((k) => size(o[k])[0] && (!cut || size(o[k])[kind] === n)), tight = JSON.stringify(o) === l, gaps = {};
+      if (split.length) { breaks.push(from); heads.push(new Map(Object.entries(o).filter(([k, v]) => !split.includes(k) && v !== null && v !== "").map(([k, v]) => [`#/${k}`, typeof v === "string" ? v : JSON.stringify(v)]))); const bits = split.map((k) => { const at = cut ? pieces(o[k], kind === 1, way) : [[0, o[k].length]]; let e = 0; gaps[k] = [...at.map(([s, x]) => { const g = o[k].slice(e, s); e = x; return g; }), o[k].slice(e)]; return [k, at.map(([s, x]) => o[k].slice(s, x))]; }); for (let i = 0; i < (cut ? n : 1); i++) rows.push(new Map([...bits.map(([k, w]) => [k, w[i]]), ...(cut ? [] : [["uncut", "1"]])])); } return { o, gaps, from, tight }; });
+    return { rows, breaks, heads, rest: { lines: done }, alias: (place) => place }; },
+  paste({ rows, rest }) { return rest.lines.map((x) => { if (!x.o) return x.l; const o = Object.fromEntries(Object.entries(x.o).map(([k, v]) => { const g = x.gaps[k]; return [k, g ? g.slice(0, -1).map((s, i) => s + rows[x.from + i].get(k)).join("") + g.at(-1) : v]; })); return x.tight ? JSON.stringify(o) : `{${Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ")}}`; }).join("\n"); },
+};
+// where the pieces of a string stand, parted by any white space; `words`: only those with a letter or a number in them (a full stop on its own is no word, and nobody glosses it)
+const pieces = (v, words, written) => [...v.matchAll(written ? /(?:(?!\\t)\S)+/g : /\S+/g)].filter((m) => !words || /[\p{L}\p{N}]/u.test(m[0])).map((m) => [m.index, m.index + m[0].length]);
+// ORACC's JSON: a word is a node "l"; what is said straight of its form ("f") is a field, what is said of the node itself is a field "node/...". The signs a word is written with are inside it and are not cut: they stay in the bytes.
+FORMS.cdl = {
+  cut(text) { const rows = [], breaks = [], heads = [], gaps = [], where = [], open = []; let at = 0, fresh = true; const step = /"((?:[^"\\]|\\.)*)"(\s*:\s*)(?:"((?:[^"\\]|\\.)*)"|([{[]))|"(?:[^"\\]|\\.)*"|[{}[\]]/g;
+    for (const m of text.matchAll(step)) { if (m[1] === undefined) { if (m[0] === "{" || m[0] === "[") open.push({ key: null }); else if (m[0] === "}" || m[0] === "]") open.pop(); continue; } if (m[4]) { open.push({ key: m[1], row: m[1] === "f" ? open.at(-1)?.row : undefined, form: m[1] === "f" }); continue; }
+      const o = open.at(-1); if (!o) continue; if (m[1] === "node") { if (m[3] === "l") { if (fresh) { breaks.push(rows.length); heads.push(new Map()); fresh = false; } o.row = rows.length; rows.push(new Map()); } continue; } if (m[1] === "type" && m[3] === "sentence") fresh = true; if (m[1] === "textid") fresh = true;
+      if (o.row === undefined) continue; const place = `${o.form ? "" : "node/"}${m[1]}`; if (rows[o.row].has(place)) continue; const start = m.index + m[0].length - 1 - m[3].length; gaps.push(text.slice(at, start)); where.push([o.row, place]); rows[o.row].set(place, m[3]); at = start + m[3].length; }
+    return { rows, breaks, heads, rest: { gaps, where, end: text.slice(at) }, alias: (place) => place }; },
+  paste({ rows, rest }) { return rest.gaps.map((g, i) => g + rows[rest.where[i][0]].get(rest.where[i][1])).join("") + rest.end; },
+};
+// CorA (the German reference corpora): a word as it is analysed is a tag that holds an empty tag for each mark ("<mod ascii="x"><pos tag="VVIMP"/></mod>"): its own attributes are fields, and so is each mark, "pos/tag"
+FORMS.cora = {
+  cut(text) { const rows = [], gaps = [], where = []; let at = 0; const put = (r, place, v, start) => { gaps.push(text.slice(at, start)); where.push([r, place]); rows[r].set(place, v); at = start + v.length; }, pairs = (s, from, r, pre) => { for (const m of s.matchAll(/([^\s=]+)="([^"]*)"/g)) { let place = `${pre}${m[1]}`; for (let k = 2; rows[r].has(place); k++) place = `${pre}${m[1]}#${k}`; put(r, place, m[2], from + m.index + m[0].length - 1 - m[2].length); } };
+    for (const m of text.matchAll(/<(mod|tok_anno|anno)\b([^>]*?)(\/>|>([\s\S]*?)<\/\1>)/g)) { const r = rows.length, from = m.index + 1 + m[1].length; rows.push(new Map()); pairs(m[2], from, r, ""); if (m[4] === undefined) continue; const inner = from + m[2].length + 1; for (const x of m[4].matchAll(/<([^\s/>]+)\b([^>]*?)\/>/g)) pairs(x[2], inner + x.index + 1 + x[1].length, r, `${x[1]}/`); }
+    return { rows, breaks: rows.length ? [0] : [], rest: { gaps, where, end: text.slice(at) }, alias: (place) => place }; },
+  paste({ rows, rest }) { return rest.gaps.map((g, i) => g + rows[rest.where[i][0]].get(rest.where[i][1])).join("") + rest.end; },
 };
 // Text-Fabric: one file for each field, its value on a line of its own, after the numbers of what it is said of
 FORMS.tf = {
@@ -91,7 +120,7 @@ FORMS["tags/"] = {
     return { ...c, rows, breaks, rest: { ...c.rest, sizes } }; },
   paste({ rows, rest }) { let at = 0; return FORMS.tags.paste({ rest, rows: rest.sizes.map(([n, split]) => { const bits = rows.slice(at, at += n), r = new Map(bits[0]); for (const k of split) r.set(k, bits.map((b) => b.get(k)).join("/")); return r; }) }); },
 };
-const NONE = { trees: "", jsonl: "", tf: "", table: "", lines: "", words: "", conllu: "_", tags: "", "tags/": "" };
+const NONE = { cora: "", cdl: "", trees: "", jsonl: "", tf: "", table: "", lines: "", words: "", conllu: "_", tags: "", "tags/": "" };
 // a field whose values are all of one length, and are not the names of rows, may hold a mark in each letter ("v3ppie---"): each letter's place is a field too, beside the whole.
 // Only where the letters combine: more whole values than all the letters of all the places. ("Nom", "Gen", "Dat" are words, not codes, and cut up they would be counted again.)
 // A code of the wrong length (a slip, or none given) is left uncut where they are at most one word in twenty; the whole still holds it.
@@ -129,7 +158,7 @@ export function loadMarked({ P, dir, source, name, bytes, form = "table", keep =
   const h = P.open("reading", { dir, writer: "panini" }), all = P.entries(h), gone = P.takenBack(all); for (const [k, cell] of Object.entries(KINDS)) if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell } });
   let added = 0; const put = (kind, addr, body, of = []) => { const was = all.findLast((e) => e.kind === kind && e.addr === addr && !gone.has(e.id)); if (was && P.canonical(was.body) === P.canonical(body) && of.every((o) => was.of.includes(o))) return was.id; added++; const on = [...of, ...(was ? [was.id] : [])]; return P.weave(h, { cell: KINDS[kind], kind, addr, body, ...(on.length ? { of: on } : {}) }).id; };
   const s = put("panini.marks_source", `marks_source:${source.id}`, source), file = put("panini.marked_file", `marked_file:${source.id}/${name}`, { source: source.id, name, ...(keep ? { bytes: P.putBlob(h, bytes) } : { sha256: sha(bytes), from }), size: bytes.length }, [s]);
-  const { schema, rows } = cutFile(bytes, form, source.id, (source.tellers ?? []).filter((t) => !t.where?.file || name.startsWith(t.where.file)).map((t) => (t.where?.file ? { ...t, where: undefined } : t))), id = put("panini.marked_schema", `marked_schema:${source.id}/${name}`, { file, source: source.id, ...schema, rows: keep ? P.putBlob(h, Buffer.from(JSON.stringify(rows))) : null }, [file]);
+  const { schema, rows } = cutFile(bytes, form, source.id, (source.tellers ?? []).filter(({ where: w }) => (!w?.file || name.startsWith(w.file)) && (!w?.files || w.files.includes(name))).map((t) => (t.where && !t.where.field ? { ...t, where: undefined } : t))), id = put("panini.marked_schema", `marked_schema:${source.id}/${name}`, { file, source: source.id, ...schema, rows: keep ? P.putBlob(h, Buffer.from(JSON.stringify(rows))) : null }, [file]);
   return { schema: id, n: schema.n, sentences: schema.sentences, fields: schema.fields.length, comes_back: schema.comes_back, added };
 }
 
