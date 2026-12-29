@@ -165,7 +165,8 @@ async function listedIn() {
 }
 function sensesOf(word, language) {
   openPack();
-  const k = `${language}|${word}`; if (!sensed.has(k)) { const e = pack.resolve(word, { lang: giverCode(language) ?? language, learn: false }); sensed.set(k, e.found ? e.entries.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }
+  const k = `${language}|${word}`; if (!sensed.has(k)) { const own = pack.resolve(word, { lang: giverCode(language) ?? language, learn: false }), e = own.found ? own : pack.resolve(word, { lang: "mul", learn: false }); // what the dictionary holds as every language's ("mul": signs, ×) is this one's too
+    sensed.set(k, e.found ? e.entries.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }
   return sensed.get(k);
 }
 
