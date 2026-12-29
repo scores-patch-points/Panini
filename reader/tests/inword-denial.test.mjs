@@ -7,7 +7,13 @@ test("a word the trees met keeps what they gave it; a word already denied is lef
   assert.equal(inwordDenial(T, lexicon, [row("almadı")])[0].feats, "Tense=Past"); assert.equal(inwordDenial(T, lexicon, [row("yapmadı", "VERB", "Polarity=Pos|Tense=Past")])[0].feats, "Polarity=Neg|Tense=Past", "a positive guessed from the ending gives way"); assert.equal(inwordDenial(T, lexicon, [row("yapmadı", "VERB", "Polarity=Neg")])[0].deniedBy, undefined);
   assert.equal(inwordDenial(T, lexicon, [row("yapmadı", "PRON")])[0].deniedBy, undefined); assert.equal(inwordDenial(T, lexicon, [row("geldiler")])[0].deniedBy, undefined); assert.deepEqual(inwordDenial(null, lexicon, [row("yapmadı")]), [row("yapmadı")]);
 });
-test("the table: every kept piece meets the bars its header states, and each language says its trees and a licence that may be released", () => {
-  const t = JSON.parse(readFileSync(new URL("../../tables/inword-denial.json", import.meta.url), "utf8")); assert.equal(t.schema, "InwordDenial@1"); assert.ok(t.builder && t.least > 0 && t.share > 0.5 && t.different > 1);
-  for (const [stem, l] of Object.entries(t.languages)) { assert.match(l.licence, /^CC (BY|BY-SA|0) ?\d?/, stem); assert.ok(l.from && l.words > 0, stem); for (const [k, [neg, all]] of Object.entries(l.pieces)) { assert.match(k, /^(start|in|end):.{3,5}$/u, k); assert.ok(all >= t.least && neg >= t.share * all, `${stem} ${k}`); } }   // regex-ok: a licence tag and our own key
+test("a denying start: the rest of the word is one the trees met undenied in the same class; a start not counted for that class, or a rest never met, marks nothing", () => {
+  const S = { starts: { "ne|VERB": [700, 702] } }, lx = { form: { "dělá|VERB": "dělat\tPolarity=Pos|Tense=Pres", "moc|NOUN": "moc\tNumber=Sing", "není|VERB": "být\tPolarity=Neg" } };
+  const [r] = inwordDenial(S, lx, [row("nedělá", "VERB", "Polarity=Pos|Tense=Pres")]); assert.equal(r.feats, "Polarity=Neg|Tense=Pres"); assert.equal(r.deniedBy, "start:ne+");
+  assert.equal(inwordDenial(S, lx, [row("nemoc", "NOUN", "Number=Sing")])[0].deniedBy, undefined); assert.equal(inwordDenial(S, lx, [row("nezná", "VERB")])[0].deniedBy, undefined);
+});
+test("the table: what is kept meets the bars its header states and proved itself on the weighing part; each language says its trees and a licence that may be released", () => {
+  const t = JSON.parse(readFileSync(new URL("../../tables/inword-denial.json", import.meta.url), "utf8")); assert.equal(t.schema, "InwordDenial@2"); assert.ok(t.builder && t.least > 0 && t.share > 0.5 && t.different > 1 && t.marks > 0 && t.right > 0.5);
+  for (const [stem, l] of Object.entries(t.languages)) { assert.match(l.licence, /^CC (BY|BY-SA|0) ?\d?/, stem); assert.ok(l.from && l.words > 0 && l.weighed, stem);   // regex-ok: a licence tag
+    for (const kind of ["pieces", "starts"]) { if (!l[kind]) continue; const [right, marked] = l.weighed[kind]; assert.ok(marked >= t.marks && right >= t.right * marked, `${stem} ${kind} is kept without having proved itself`); for (const [k, [neg, all]] of Object.entries(l[kind])) { assert.match(k, kind === "pieces" ? /^(start|in|end):.{3,5}$/u : /^.{1,3}\|[A-Z]+$/u, k); assert.ok(all >= t.least && neg >= t.share * all, `${stem} ${k}`); } } }   // regex-ok: our own keys
 });

@@ -649,9 +649,19 @@ const morphologyOf = (m) => (m?.forms ? { forms: m.forms, giver: m.provenance?.s
 // denies with a word of its own has none.
 const DENIES_INSIDE = ["VERB", "AUX", "ADJ", "NOUN", "ADV"];
 export const denialPieces = (form) => { const c = [...String(form).toLowerCase()], o = new Set(); if (c.length < 5) return []; for (let n = 3; n <= 5; n++) for (let i = 0; i + n <= c.length; i++) o.add(`${i === 0 ? "start" : i + n === c.length ? "end" : "in"}:${c.slice(i, i + n).join("")}`); return [...o]; };
+// A DENYING START ("nedělá", Czech: does not do): too short to be a piece of three letters. The same table counts, per codec, the starts of one to three letters such that the rest of the word
+// is itself a word the trees met undenied in the same class ("ne" + "dělá"), by how often the whole word is denied, class by class ("ne|VERB"): Czech naming words in "ne-" are often
+// not marked as denied by the trees ("nebezpečí", danger), its verbs and describing words nearly always. An unmet word that is such a start plus a met, undenied word is denied.
+// Each kind (pieces, starts) is kept for a codec only if, on the trees' own weighing part, it marked five words or more that the fitting part never met and four in five of them rightly
+// (the builder writes what it found: `weighed`). Codecs behave differently: Slovak's pieces marked two words there, both wrongly, and are not kept.
+export function deniedInside(T, lexicon, form, upos) {
+  const w = String(form).toLowerCase(), hit = T.pieces ? denialPieces(w).filter((k) => Object.hasOwn(T.pieces, k)).sort((x, y) => y.length - x.length || (x < y ? -1 : 1))[0] : null; if (hit) return hit;   // the longest piece is the one named
+  if (T.starts) { const c = [...w]; for (let k = Math.min(3, c.length - 3); k >= 1; k--) { const p = c.slice(0, k).join(""); if (!Object.hasOwn(T.starts, `${p}|${upos}`)) continue; const rest = lexicon.form[`${c.slice(k).join("")}|${upos}`]; if (rest && !rest.split("\t")[1]?.split("|").includes("Polarity=Neg")) return `start:${p}+`; } }
+  return null;
+}
 export function inwordDenial(T, lexicon, rows) {
-  if (!T?.pieces) return rows;
-  return rows.map((r) => { if (!DENIES_INSIDE.includes(r.upos) || String(r.feats).split("|").includes("Polarity=Neg") || lexicon.form[`${String(r.form).toLowerCase()}|${r.upos}`]) return r; const hit = denialPieces(r.form).filter((k) => Object.hasOwn(T.pieces, k)).sort((x, y) => y.length - x.length || (x < y ? -1 : 1))[0]; if (!hit) return r;   // the longest piece is the one named
+  if (!T?.pieces && !T?.starts) return rows;
+  return rows.map((r) => { if (!DENIES_INSIDE.includes(r.upos) || String(r.feats).split("|").includes("Polarity=Neg") || lexicon.form[`${String(r.form).toLowerCase()}|${r.upos}`]) return r; const hit = deniedInside(T, lexicon, r.form, r.upos); if (!hit) return r;
     return { ...r, feats: [...(r.feats && r.feats !== "_" ? String(r.feats).split("|").filter((f) => !f.startsWith("Polarity=")) : []), "Polarity=Neg"].sort((x, y) => (x.toLowerCase() < y.toLowerCase() ? -1 : 1)).join("|"), deniedBy: hit }; });
 }
 function rowLemma(model, form, tag) {
