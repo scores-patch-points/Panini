@@ -351,6 +351,38 @@ export function declensionOrgansFor(option, { stem, pr, discoverReferents: disco
  * `aliasReport`, which rides the entry. A short text is read like any other: `minCharacters` is a
  * caller's own floor (none by default), and a text under it is a typed skip AND a gap; a reader failure is a typed error — never silent.
  */
+// THE CAST CARRIED ONTO THE NODE IT IS ABOUT. The reader already works out which mentions are one referent (the cast, with its character spans); until now the EOT it handed
+// on said nothing of it, so every part downstream got nodes with no `referent` and nothing anywhere could record that two mentions are one. Checked before this was written:
+// on a real read the cast held 43 referents over 109 mentions while the nodes carried no referent at all, so janus's writeClause found nothing to link and wrote no
+// `same_referent`, and Penelope's step for deciding a contested pair had no pair to decide. A referent is the READER'S to give — it is read from the text — and this is
+// where it is given, from the cast's own spans and the rows' own heads. No word is matched and no span is guessed.
+//
+// ONE NODE PER MENTION, not one per token of it. A mention's own root is the token in its span whose head lies outside that span, read off the rows, so it holds for any
+// language's codec. Otherwise every word of "Dowager Empress Márya Fëdorovna" would be its own node saying it is the same referent as the others, and the identities that
+// matter — the ones ACROSS mentions — would be buried under them. The narrowest span containing a token is the mention it belongs to, so a mention inside a mention still
+// names its own. Nothing else in the record is touched: with `referent` removed the read is byte-identical to the read before this (checked, one text, both ways).
+/** stampCast({ record, rows, offset, cast }) -> how many nodes were given a referent. The record is changed in place. */
+export function stampCast({ record, rows, offset = 0, cast = [] }) {
+  const spans = (cast ?? []).flatMap((c) => (c.mentionSpans ?? []).map(([a, b]) => ({ ref: c.ref, s: a, t: b })))
+    .filter((x) => x.ref && Number.isInteger(x.s) && Number.isInteger(x.t)).sort((a, b) => (a.t - a.s) - (b.t - b.s));
+  if (!spans.length) return 0;
+  const held = new Map();
+  for (const r of rows ?? []) {
+    if (!Number.isInteger(r.start) || !Number.isInteger(r.end)) continue;
+    const x = spans.find((y) => y.s <= offset + r.start && offset + r.end <= y.t); if (!x) continue;
+    if (!held.has(x)) held.set(x, []); held.get(x).push(r);
+  }
+  let n = 0;
+  const byKey = new Map([...(record?.meaning?.nodes ?? []), ...(record?.meaning?.markers ?? [])].map((k) => [k.key, k]));
+  for (const [x, toks] of held) {
+    const ids = new Set(toks.map((t) => t.id));
+    const root = toks.find((t) => !ids.has(t.head)) ?? toks[0];
+    const node = byKey.get(record?.surface?.keyOfId?.[root.id]);
+    if (node) { node.referent = x.ref; n++; }
+  }
+  return n;
+}
+
 export function readWith(text, { address = null, category = null, language = null, priors = null, aliases = [], abbreviations = null, quality = true, minCharacters = 0, features = {}, reader = null, readerOptions = {}, selfRead = false, aliasReport = null, rowsOf = null, eotRowsOf = null, referents = true, declension = null, card = false, castIdentity = false, admitNominals = false, speakers = null } = {}) {
   // `readerOptions.formUsage` is the cast's own, not an organ of the reader, so it is taken out before the reader is assembled: the
   // treebank's measured use of a capitalised form the text never writes lower-case (adapters/text/form-usage.js). A caller's own
@@ -376,7 +408,7 @@ export function readWith(text, { address = null, category = null, language = nul
   // A caller's floor (`minCharacters`) is about relations and the cast only. What cannot become EOT says why in a typed gap; a language that was not placed is never
   // read as another one.
   let parseOnce = null;   // the codec with its answers held, so the names and the records share one parse of a sentence
-  const eotOf = (list, parsedRows = null) => {
+  const eotOf = (list, parsedRows = null, castRows = []) => {
     const codec = eotRowsOf ?? rowsOf ?? codecLoaded(stem);
     const none = (why) => { gaps.push({ gap: "no_eot", stem, detail: why }); return []; };
     if (languageRead.source !== "declared" && languageRead.source !== "heard") return none(`the language was not placed (source: ${languageRead.source}); a default is not a codec`);
@@ -391,6 +423,7 @@ export function readWith(text, { address = null, category = null, language = nul
         // the rival readings ride beside the guess, off the wire; pharos-gate writes them all to the log
         if (rows.readings) Object.defineProperty(record, "readings", { enumerable: false, value: rows.readings.map((x) => ({ codec: x.codec, weight: x.weight, own: x.own, ownWords: x.ownWords, guess: x.guess,
           arcs: x.rows.map((r) => ({ form: r.form, upos: r.upos, head: r.head ?? 0, deprel: r.deprel, karaka: r.karaka ?? null })) })) });
+        if (castRows.length) stampCast({ record, rows, offset: s.offset, cast: castRows });
         out.push(record);
       } catch (e) { none(`sentence ${order}: ${String(e?.message ?? e).slice(0, 80)}`); }
     });
@@ -684,7 +717,7 @@ export function readWith(text, { address = null, category = null, language = nul
     ...(speakerBindings ? { speakerBindings } : {}),
     // OPT-IN (features.figures): the money figures of the document with the period and sign each is about, as atoms with addresses (adapters/text/figure-period.en.js); absent, the entry is exactly what it was
     ...(features.figures ? { figures: stem === "eng" ? figuresOf(str, { sentences, timePrior: priorJson("time-prior.json") }) : { figures: [], gaps: [{ gap: "figures_english_only", detail: `the period binder reads English; this read is ${stem}` }] } } : {}),
-    eot: eotOf(sentences, parsed),
+    eot: eotOf(sentences, parsed, cast),
     ...(parsed ? { parse: parsed } : {}),
     // the pro-forms the GRAMMAR binds to each name in its own clause (reflexives, possessives), read off the rows' FEATS
     // (gender-from-corpus.js, the rows half): capacity `proform-agreement`, woven per being as kind `proform`

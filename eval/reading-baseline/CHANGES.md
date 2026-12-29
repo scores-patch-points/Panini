@@ -320,3 +320,6 @@ files changed since the last record: reader/the-fold/read-core.mjs
 
 ## 2026-12-28: An asking word with its own case word asks what the dictionary's headword of the two says (Spanish por qué: hetu, para qué: prayojana); only ud-whslots-spa holds such entries, so other languages cannot take the path. The talk's read (stage given) is declared. Measured: the Spanish frozen fixture (udhr-spa, degraded) gives the same bytes before and after; the measured metrics were not re-run.
 files changed since the last record: reader/adapters/text/karaka-total.mjs
+
+## 2026-12-29: read-core: the cast's referent is carried onto the EOT node it is about (stampCast). Reading UNCHANGED: with `referent` removed the whole read is byte-identical before and after on the same text (sha256 54e60514...), because nothing upstream reads the field — it is added to the record after toEot has built it. Measured on one text, both ways: nodes carrying a referent 0 -> 7, referents with more than one node 0 -> 2, cast and mention counts unchanged (4 referents, 7 mentions). The pronoun-binding metrics in this file cannot be moved by this change and were not re-measured.
+files changed since the last record: reader/the-fold/read-core.mjs
