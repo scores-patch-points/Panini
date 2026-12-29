@@ -13,6 +13,7 @@ test("a word's person and number, and whether it stands in a quotation, go on th
     const ME = "Case=Nom|Number=Sing|Person=1|PronType=Prs", records = recordsOf([[row(1, "I", "PRON", ME, 2, "nsubj"), row(2, "heard", "VERB", "Tense=Past|VerbForm=Fin", 0, "root"), row(3, "“", "PUNCT", "_", 5, "punct"), row(4, "I", "PRON", ME, 5, "nsubj"), row(5, "left", "VERB", "Tense=Past|VerbForm=Fin", 2, "ccomp"), row(6, "”", "PUNCT", "_", 5, "punct")]], "t");
     P.weave(h, { cell: "INS·Figure", kind: "observation", addr: "o:1", of: [held.id], body: { source: "asker:t", doc: "d", held: held.id, records } });
     joinsOfSaying({ P, dir, saying }); const words = P.entries(P.open("khora", { dir, writer: "khora", members: false })).find((e) => e.kind === "panini.talk_links").body.words, at = (n) => words.find((w) => w.at.row === n && w.at.kind === "written").says;
+    for (const w of words) { const z = w.nothing * Math.E; assert.ok(Math.abs(w.undared - z / (z + 1 - w.nothing)) < 1e-9); assert.ok(w.undared >= w.nothing); } // the table's dare is -1
     assert.deepEqual(at(1), { person: "1", number: "Sing", quoted: false }); assert.deepEqual(at(4), { person: "1", number: "Sing", quoted: true });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
