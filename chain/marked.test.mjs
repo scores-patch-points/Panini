@@ -82,3 +82,14 @@ test("the bytes are kept, loading again adds nothing, and a new cut rests on the
     const other = loadMarked({ ...at, name: "u", keep: false, from: "where@commit" }); assert.equal(other.added, 2); const u = seen()[1].find((e) => e.kind === "panini.marked_file" && e.body.name === "u"), us = seen()[1].find((e) => e.id === other.schema); assert.equal(u.body.sha256.length, 64); assert.equal(u.body.bytes, undefined); assert.equal(us.body.rows, null); assert.equal(us.body.fields.length, 4);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// THE FRUIT OF THE POISON TREE (the owner, 2026-12-29): a source under a non-commercial licence says so in the words the log library's taint fold reads, and everything loaded from it rests on that;
+// in commercial mode (the instance's PHAROS_MODE) it is not loaded at all
+test("a non-commercial source marks its own entry, and its file and schema are found non-commercial; an open source marks nothing; commercial mode loads only the open one", needs, async () => {
+  const P = await import(lib), dir = mkdtempSync(join(tmpdir(), "marked-nc-")), was = process.env.PHAROS_MODE, nc = file({ id: "n", licence: "CC BY-NC-SA 4.0", status: "noncommercial" }); if (typeof P.tainted !== "function") { rmSync(dir, { recursive: true, force: true }); return; }
+  try { delete process.env.PHAROS_MODE; loadMarked({ P, dir, source: nc, name: "f", bytes: table }); loadMarked({ P, dir, source: file({ id: "o" }), name: "g", bytes: table });
+    const all = P.entries(P.open("reading", { dir, writer: "looker", members: false })), T = P.tainted(all), of = (id, kind) => all.find((e) => e.kind === kind && (e.body.source === id || e.body.id === id));
+    for (const k of ["panini.marks_source", "panini.marked_file", "panini.marked_schema"]) { assert.equal(T.get(of("n", k).id)?.[0].what, "marked source n", k); assert.equal(T.has(of("o", k).id), false, k); }
+    process.env.PHAROS_MODE = "commercial"; assert.equal(loadMarked({ P, dir, source: nc, name: "h", bytes: table }).gap, "noncommercial_left_out_in_commercial_mode"); assert.ok(loadMarked({ P, dir, source: file({ id: "o" }), name: "h", bytes: table }).added > 0);
+  } finally { if (was == null) delete process.env.PHAROS_MODE; else process.env.PHAROS_MODE = was; rmSync(dir, { recursive: true, force: true }); }
+});

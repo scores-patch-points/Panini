@@ -17,6 +17,7 @@
 //   mayFold(status, mode): mode "commercial" folds open ones; "noncommercial" (the default everywhere: nothing here is sold) folds those too. "check" and "refused" are folded in neither, nor loaded.
 //   node chain/marked.mjs <logdir> <source id> <file...> [--form table|conllu|tags|tags/|lines|words|trees|jsonl|tf|cdl|cora|slash|csv] [--from <where, at a commit>]      (--from: registered, not kept; --under <folder>: put before the names, where two folders name their files alike)      env PHAROS_LIB
 import { readFileSync, existsSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
+import { mode } from "../reader/the-fold/mode.mjs";
 export const KINDS = Object.freeze({ "panini.marks_source": "INS·Figure", "panini.marked_file": "INS·Figure", "panini.marked_schema": "SIG·Ground" });
 export const MODES = Object.freeze({ commercial: ["open"], noncommercial: ["open", "noncommercial"] });
 export const mayFold = (status, mode = "noncommercial") => { if (!Object.hasOwn(MODES, mode)) throw new Error(`no such mode: ${mode}`); return MODES[mode].includes(status); };
@@ -181,10 +182,13 @@ export function cutFile(bytes, form, source, tellers = []) {
 
 /** loadMarked({ P, dir, source, name, bytes, form, keep, from }) -> what was set down. Loaded again unchanged it adds nothing. */
 export function loadMarked({ P, dir, source, name, bytes, form = "table", keep = true, from = null }) {
-  if (!mayFold(source.status)) return { gap: source.status === "refused" ? "licence_refuses" : "licence_not_read", source: source.id };
+  // the instance's one mode (reader/the-fold/mode.mjs; PHAROS_MODE): in commercial mode a non-commercial source is not loaded at all, and says so
+  if (!mayFold(source.status, mode())) return { gap: source.status === "refused" ? "licence_refuses" : source.status === "noncommercial" ? "noncommercial_left_out_in_commercial_mode" : "licence_not_read", source: source.id };
   const h = P.open("reading", { dir, writer: "panini" }), all = P.entries(h), gone = P.takenBack(all); for (const [k, cell] of Object.entries(KINDS)) if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell } });
   let added = 0; const put = (kind, addr, body, of = []) => { const was = all.findLast((e) => e.kind === kind && e.addr === addr && !gone.has(e.id)); if (was && P.canonical(was.body) === P.canonical(body) && of.every((o) => was.of.includes(o))) return was.id; added++; const on = [...of, ...(was ? [was.id] : [])]; return P.weave(h, { cell: KINDS[kind], kind, addr, body, ...(on.length ? { of: on } : {}) }).id; };
-  const s = put("panini.marks_source", `marks_source:${source.id}`, source), file = put("panini.marked_file", `marked_file:${source.id}/${name}`, { source: source.id, name, ...(keep ? { bytes: P.putBlob(h, bytes) } : { sha256: sha(bytes), from }), size: bytes.length }, [s]);
+  // THE FRUIT OF THE POISON TREE: a source under a non-commercial licence says so on its own entry, in the words the log library's taint fold reads; its files, their schemas, and every
+  // claim, tie and belief made of its marks rest on this entry, so all of them are found non-commercial (pharos lib/taint.mjs)
+  const s = put("panini.marks_source", `marks_source:${source.id}`, source.status === "noncommercial" ? { ...source, noncommercial: [{ what: `marked source ${source.id}`, licence: source.licence ?? null }] } : source), file = put("panini.marked_file", `marked_file:${source.id}/${name}`, { source: source.id, name, ...(keep ? { bytes: P.putBlob(h, bytes) } : { sha256: sha(bytes), from }), size: bytes.length }, [s]);
   const { schema, rows } = cutFile(bytes, form, source.id, (source.tellers ?? []).filter(({ where: w }) => (!w?.file || name.startsWith(w.file)) && (!w?.files || w.files.includes(name))).map((t) => (t.where && !t.where.field ? { ...t, where: undefined } : t))), id = put("panini.marked_schema", `marked_schema:${source.id}/${name}`, { file, source: source.id, ...schema, rows: keep ? P.putBlob(h, Buffer.from(JSON.stringify(rows))) : null }, [file]);
   return { schema: id, n: schema.n, sentences: schema.sentences, fields: schema.fields.length, comes_back: schema.comes_back, added };
 }
