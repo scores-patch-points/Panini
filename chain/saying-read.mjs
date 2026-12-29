@@ -120,7 +120,7 @@ export async function readSaying({ P, dir, saying }) {
       const now = records.map((r, n) => ({ n, r, text: r.surface.text })), doc = [...earlier, ...now.map((x) => x.text)].join(" "), d = await readDocument(doc, { language }), words = []; let start = earlier.reduce((a, t) => a + t.length + 1, 0);
       for (const x of now) { for (const { key, word } of keysOfTalk(own[x.n], x.text, start, d.whom?.words ?? [])) words.push({ n: x.n, key, word }); start += x.text.length + 1; } // where each word of this sentence stands in the talk
       let line = null, table = null; try { const bytes = readFileSync(WHOM_TABLE); table = sha(bytes); line = JSON.parse(bytes.toString("utf8")).weights?.line ?? null; } catch { /* no line: nothing is held, only leaned on or left open */ }
-      body = { saying, line, table, words };
+      body = { saying, line, table, words, ...taint(d) };   // whom a word is on is made with the table of that name: when it is non-commercial, so is this entry (the fruit of the poison tree)
     } catch (e) { body = { saying, gap: `whom a pronoun is on was not read: ${String(e?.message ?? e).slice(0, 120)}` }; }
     P.weave(h, { cell: KINDS["panini.whom"], kind: "panini.whom", addr: `whom:${saying}`, of: [saying], body }); added++;
   }
@@ -200,7 +200,7 @@ export async function rowsSaying({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
   if (all.some((e) => e.kind === "panini.rows" && e.body.saying === saying)) return 0;
   rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader");
-  P.weave(h, { cell: KINDS["panini.rows"], kind: "panini.rows", addr: `rows:${saying}`, of: [saying], body: { saying, text: s.body.text, rows: P.putBlob(h, Buffer.from(JSON.stringify(rowsReader.rowsOf(s.body.text)))) } }); return 1;
+  P.weave(h, { cell: KINDS["panini.rows"], kind: "panini.rows", addr: `rows:${saying}`, of: [saying], body: { saying, text: s.body.text, rows: P.putBlob(h, Buffer.from(JSON.stringify(rowsReader.rowsOf(s.body.text)))), ...taint({ noncommercial: rowsReader.grammar?.model?.noncommercial }) } }); return 1;
 }
 
 // A CHANGE OF LANGUAGE (owner, 2026-12-27). `heard`: how likely each word of the saying is in each language, for khôra to notice where it changes. `rivals`: each passage she was startled by is then read
