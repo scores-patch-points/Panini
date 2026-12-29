@@ -335,3 +335,6 @@ files changed since the last record: tables/short-sayings.json, reader/adapters/
 
 ## 2026-12-29: read-core: only a commit number in a comment (66999ad); nothing it runs changed
 files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-29: a record says how often its order of verb and subject asks in its language (asking, asking-order.js; tables/asking-order.json); no row of the reading changed
+files changed since the last record: reader/the-fold/read-core.mjs

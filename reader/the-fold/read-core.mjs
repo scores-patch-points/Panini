@@ -64,7 +64,7 @@ import { tokenEvents, surpriseCut } from "./surprise-gate.mjs";
 import { applyPolarity, readGates, nestedClauses, scopePolarity } from "./read-quality.mjs";
 import { priorJson, priorGeneration, posFromCodec } from "./prior-source.mjs";
 import { figuresOf } from "../adapters/text/figure-period.en.js";
-import { toEot } from "../kernel/eot-rich.js";
+import { toEot } from "../kernel/eot-rich.js"; import { askingOrder, orderCounts } from "../adapters/text/asking-order.js";
 import { codecLoaded } from "./eot-codecs.mjs";
 import { rolesFor, nullSubjectsFor } from "../adapters/text/case-marked-clauses.js";
 import { competencyOf } from "../adapters/text/language-competency.js";
@@ -422,7 +422,8 @@ export function readWith(text, { address = null, category = null, language = nul
         const rows = (parsedRows && codec === rowsOf ? parsedRows[order]?.rows : null) ?? (parseOnce ?? codec)(s.text);
         if (!Array.isArray(rows) || !rows.length || rows.every((r) => r.deprel === "_")) { none(`sentence ${order}: no parse`); return; }
         const lines = rows.map((r) => [r.id, r.form, r.lemma, r.upos, "_", r.feats || "_", r.head ?? 0, r.deprel, "_", r.unmet ? "Unmet=Yes" : "_"].join("\t"));
-        const sentId = `${address ?? "read"}.${order}`, record = { ...toEot({ tokens: rows, sentId, text: s.text, lines }, { language: rows.language ?? stem, source: address }), order, offset: s.offset, ...(rows.language ? { codec: rows.language } : {}) };
+        const asking = askingOrder(rows, orderCounts(rows.language ?? stem)); // how often this order of verb and subject asks in this language, where it was counted: what it was meant for is not the reader's to say
+        const sentId = `${address ?? "read"}.${order}`, record = { ...toEot({ tokens: rows, sentId, text: s.text, lines }, { language: rows.language ?? stem, source: address }), order, offset: s.offset, ...(rows.language ? { codec: rows.language } : {}), ...(asking ? { asking } : {}) };
         // the rival readings ride beside the guess, off the wire; pharos-gate writes them all to the log
         if (rows.readings) Object.defineProperty(record, "readings", { enumerable: false, value: rows.readings.map((x) => ({ codec: x.codec, weight: x.weight, own: x.own, ownWords: x.ownWords, guess: x.guess,
           arcs: x.rows.map((r) => ({ form: r.form, upos: r.upos, head: r.head ?? 0, deprel: r.deprel, karaka: r.karaka ?? null })) })) });
