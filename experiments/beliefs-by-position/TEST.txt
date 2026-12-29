@@ -1,0 +1,10 @@
+beliefs: words 1862 elsewhere 2170 | Berean voice alone 2087
+KING JAMES
+  held by two: places 367 Y right 63.76 X right 17.17 gain 46.59 [31.14, 66.98]
+  one voice:   places 394 Y right 24.37 X right 46.7 gain -22.34 [-29.75, -10.86]
+  held gain less one-voice gain 68.93 [42.44, 92.96]
+BEREAN (scored before for another question)
+  held by two: places 259 Y right 59.85 X right 21.62 gain 38.22 [5.74, 46.68]
+  one voice:   places 556 Y right 48.56 X right 25.0 gain 23.56 [12.06, 39.36]
+  held gain less one-voice gain 14.66 [-29.11, 30.18]
+CARRIES OVER: Berean counts asked of King James: words 19807 with clues 63.99 commonest 62.44 gain 1.55 [0.13, 2.55]

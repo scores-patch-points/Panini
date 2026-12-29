@@ -1,0 +1,23 @@
+strong words with a held meaning 26033 places 367 different words 61
+   lord יהוה אָדוֹן 63 net 59
+   man אִישׁ אָדָם 54 net 5
+   strength כֹּחַ עֹז 25 net 12
+   heart לֵב לֵבָב 19 net -1
+   ear אֹזֶן אָזַן 15 net 13
+   iniquity עָוֺן אָוֶן 15 net 14
+   god אֱלֹהִים אֵל 11 net 0
+   salvation יְשׁוּעָה יֵשַׁע 10 net 4
+   anointed מָשַׁח מָשִׁיחַ 9 net 9
+   without the commonest: places 304 gain 36.8
+clear words with a held meaning 20089 places 259 different words 57
+   man אִישׁ אָדָם 38 net 4
+   heart לֵב לֵבָב 20 net -6
+   strength כֹּחַ עֹז 18 net 10
+   anointed מָשַׁח מָשִׁיחַ 13 net 13
+   salvation יְשׁוּעָה יֵשַׁע 10 net 5
+   iniquity עָוֺן אָוֶן 9 net 9
+   ear אֹזֶן אָזַן 7 net 5
+   made עָשָׂה כָּרַת 7 net 5
+   sin חַטָּאת חָטָא 7 net 3
+   without the commonest: places 221 gain 43.0
+King James: held meaning right 78.1 of 26033 of 39535

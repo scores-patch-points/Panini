@@ -1,0 +1,8 @@
+1 voice(s) 20 books 100326 places | totals MB 0.80 record MB 2.69 times 3.4
+1 voice(s) 30 books 149979 places | totals MB 1.18 record MB 3.96 times 3.4
+1 voice(s) 39 books 208872 places | totals MB 1.58 record MB 5.35 times 3.4
+2 voice(s) 5 books 53124 places | totals MB 0.56 record MB 1.36 times 2.4
+2 voice(s) 10 books 128451 places | totals MB 1.21 record MB 3.29 times 2.7
+2 voice(s) 20 books 202585 places | totals MB 1.78 record MB 5.12 times 2.9
+2 voice(s) 30 books 303791 places | totals MB 2.56 record MB 7.59 times 3.0
+2 voice(s) 39 books 421910 places | totals MB 3.33 record MB 10.27 times 3.1
