@@ -15,7 +15,7 @@
 //   comes_back  the file written again from what was read is the same, byte for byte. When it is not, that is said here: the bytes are still kept, and a better cut can be made from them.
 // LICENCE. status (of the source): "open" (public domain, CC0, CC BY, CC BY-SA), "noncommercial", "check" (nobody here has read it), "refused" (no changes allowed, or research only).
 //   mayFold(status, mode): mode "commercial" folds open ones; "noncommercial" (the default everywhere: nothing here is sold) folds those too. "check" and "refused" are folded in neither, nor loaded.
-//   node chain/marked.mjs <logdir> <source id> <file...> [--form table|conllu|tags|tags/|lines|words] [--from <where, at a commit>]      (--from: registered, not kept; --under <folder>: put before the names, where two folders name their files alike)      env PHAROS_LIB
+//   node chain/marked.mjs <logdir> <source id> <file...> [--form table|conllu|tags|tags/|lines|words|trees|jsonl|tf] [--from <where, at a commit>]      (--from: registered, not kept; --under <folder>: put before the names, where two folders name their files alike)      env PHAROS_LIB
 import { readFileSync, existsSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 export const KINDS = Object.freeze({ "panini.marks_source": "INS·Figure", "panini.marked_file": "INS·Figure", "panini.marked_schema": "SIG·Ground" });
 export const MODES = Object.freeze({ commercial: ["open"], noncommercial: ["open", "noncommercial"] });
@@ -52,6 +52,30 @@ const bare = (sep) => ({
   paste({ rows, rest }) { let r = 0, o = 0; return rest.order.map((w) => { if (w < 0) return rest.other[o++]; const row = rows[r++]; return Array.from({ length: w }, (_, k) => row.get(String(k))).join(sep); }).join("\n"); },
 });
 FORMS.lines = bare("\t"); FORMS.words = bare(" ");
+// bracketed trees, "(NP (N-N dog-dog))": a bracket that holds a word is a row (its label, its word, and `path`, the labels open around it); a bracket inside one that has its word already ("(lemma dog)") is a field of that row.
+// What stands once in nearly every tree (its number, its address) is said of the whole sentence.
+FORMS.trees = {
+  cut(text) { const found = [], open = [], gaps = []; let at = 0, tree = -1; const step = /\(\s*([^\s()]*)(?:([^\S\n]+)([^\s()]+))?|\)/g;
+    for (const m of text.matchAll(step)) { if (m[0] === ")") { open.pop(); continue; } if (!open.length) tree++; const [, label, gap, word] = m, up = open.at(-1), it = { label, word, tree, path: open.map((o) => o.label).filter(Boolean).join("/"), of: up?.word !== undefined ? up : null }; open.push(it); if (word === undefined) continue; it.k = found.length; gaps.push([text.slice(at, m.index), m[0].slice(0, m[0].length - word.length - gap.length - label.length), gap]); at = m.index + m[0].length; found.push(it); }
+    const seen = new Map(); for (const f of found) if (!f.of) { const k = `${f.path}/${f.label}`; if (!seen.has(k)) seen.set(k, new Map()); const s = seen.get(k); s.set(f.tree, (s.get(f.tree) ?? 0) + 1); } const trees = tree + 1, about = new Set(trees < 5 ? [] : [...seen].filter(([, s]) => s.size >= 0.95 * trees && [...s.values()].every((n) => n === 1)).map(([k]) => k));
+    const rows = [], breaks = [], heads = [], where = []; let last = -1, head = new Map(); for (const f of found) { if (f.tree !== last) { last = f.tree; head = new Map(); f.first = true; } const top = f.of ?? f; if (about.has(`${top.path}/${top.label}`)) { head.set(`#/${f.of ? `${top.label}/` : ""}${f.label}`, f.word); where.push([-1, f.label, f.word]); continue; }
+      if (f.of && f.of.row !== undefined) { let p = `+/${f.label}`; const r = rows[f.of.row]; for (let n = 2; r.has(p); n++) p = `+/${f.label}#${n}`; r.set(p, f.word); f.row = f.of.row; where.push([f.of.row, f.label, p]); continue; }
+      if (!heads.length || heads.at(-1)[0] !== f.tree) { heads.push([f.tree, head]); breaks.push(rows.length); } f.row = rows.length; rows.push(new Map([["label", f.label], ["word", f.word], ["path", f.path]])); where.push([f.row, null, "word"]); }
+    return { rows, breaks, heads: heads.map(([, h]) => h), rest: { gaps, where, end: text.slice(at) }, alias: (place) => place.replace("+/", "") }; },
+  paste({ rows, rest }) { return rest.gaps.map(([before, open, gap], i) => { const [r, label, w] = rest.where[i]; return `${before}${open}${label ?? rows[r].get("label")}${gap}${r < 0 ? w : rows[r].get(w)}`; }).join("") + rest.end; },
+};
+// a sentence to a line of JSON, where some of its strings have one piece for every word, parted by spaces: those are the fields; the others are said of the whole sentence
+FORMS.jsonl = {
+  cut(text) { const rows = [], breaks = [], heads = [], lines = text.split("\n").map((l) => { if (!l.trim()) return { l }; const o = JSON.parse(l), size = new Map(); for (const [k, v] of Object.entries(o)) if (typeof v === "string") { const n = v.split(" ").length; size.set(n, (size.get(n) ?? 0) + 1); } const [n, times] = [...size].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? [0, 0], split = times > 1 ? Object.keys(o).filter((k) => typeof o[k] === "string" && o[k].split(" ").length === n) : [], from = rows.length, tight = JSON.stringify(o) === l;
+      if (split.length) { breaks.push(from); heads.push(new Map(Object.entries(o).filter(([k]) => !split.includes(k)).map(([k, v]) => [`#/${k}`, typeof v === "string" ? v : JSON.stringify(v)]))); for (let i = 0; i < n; i++) rows.push(new Map(split.map((k) => [k, o[k].split(" ")[i]]))); } return { o, split, from, n, tight }; });
+    return { rows, breaks, heads, rest: { lines }, alias: (place) => place }; },
+  paste({ rows, rest }) { return rest.lines.map((x) => { if (!x.o) return x.l; const o = Object.fromEntries(Object.entries(x.o).map(([k, v]) => [k, x.split.includes(k) ? rows.slice(x.from, x.from + x.n).map((r) => r.get(k)).join(" ") : v])); return x.tight ? JSON.stringify(o) : `{${Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ")}}`; }).join("\n"); },
+};
+// Text-Fabric: one file for each field, its value on a line of its own, after the numbers of what it is said of
+FORMS.tf = {
+  cut(text) { const end = text.indexOf("\n\n"), body = end < 0 ? [] : text.slice(end + 2).split("\n"), last = body.at(-1) === "" ? (body.pop(), true) : false; return { rows: body.map((l) => { const c = l.split("\t"); return new Map([["value", c.pop()], ...c.map((v, i) => [i ? `of ${i + 1}` : "of", v])]); }), breaks: [0], rest: { head: end < 0 ? text : text.slice(0, end + 2), last, any: end >= 0 }, alias: (place) => place }; },
+  paste({ rows, rest }) { return rest.head + (rest.any ? rows.map((r) => [...["of", "of 2", "of 3"].filter((k) => r.has(k)).map((k) => r.get(k)), r.get("value")].join("\t")).join("\n") + (rest.last ? "\n" : "") : ""); },
+};
 // marked text: every <word ...>, <w ...> or <token ...> is a row and each attribute a field, and so is the text it holds ("."); a <sentence> or a <verse> begins a sentence; the text between them is kept as it stands
 FORMS.tags = {
   cut(text) { const rows = [], breaks = [], heads = [], between = [], keys = [], pairs = (s) => [...s.matchAll(/(\s*)([^\s=]+)=(["'])(.*?)\3/gs)]; let at = 0;
@@ -67,7 +91,7 @@ FORMS["tags/"] = {
     return { ...c, rows, breaks, rest: { ...c.rest, sizes } }; },
   paste({ rows, rest }) { let at = 0; return FORMS.tags.paste({ rest, rows: rest.sizes.map(([n, split]) => { const bits = rows.slice(at, at += n), r = new Map(bits[0]); for (const k of split) r.set(k, bits.map((b) => b.get(k)).join("/")); return r; }) }); },
 };
-const NONE = { table: "", lines: "", words: "", conllu: "_", tags: "", "tags/": "" };
+const NONE = { trees: "", jsonl: "", tf: "", table: "", lines: "", words: "", conllu: "_", tags: "", "tags/": "" };
 // a field whose values are all of one length, and are not the names of rows, may hold a mark in each letter ("v3ppie---"): each letter's place is a field too, beside the whole.
 // Only where the letters combine: more whole values than all the letters of all the places. ("Nom", "Gen", "Dat" are words, not codes, and cut up they would be counted again.)
 // A code of the wrong length (a slip, or none given) is left uncut where they are at most one word in twenty; the whole still holds it.

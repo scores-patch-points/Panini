@@ -31,6 +31,12 @@ test("columns nobody named, and more columns than ten, come back whole", () => {
 test("marks under another licence than their file's say so, field by field", () => {
   const f = cutFile(Buffer.from("id\tlemma\tsense\na\tb\t1.2\nc\td\t3\n"), "table", "s", [{ teller: "t", form: "table", fields: ["2"], status: "check" }]).schema.fields; assert.deepEqual(f.map((x) => x.status), [undefined, undefined, "check"]); assert.deepEqual(f[2].tellers, ["t"]);
 });
+test("bracketed trees, sentences in JSON, and one field to a file come back whole", () => {
+  const tree = (i) => `( (META (ID a.${i}))\n  (S (${i % 2 ? "NP" : "QP"} (n dogs (lemma dog)))\n     (v ran)${i % 2 ? "" : " (v fell)"}))\n\n`, t = cutFile(Buffer.from([1, 2, 3, 4, 5].map(tree).join("")), "trees", "s"), col = (c, p) => c.rows.columns[c.schema.fields.findIndex((f) => f.place === p)];
+  assert.equal(t.schema.comes_back, true); assert.equal(t.schema.n, 12); assert.equal(t.schema.sentences, 5); assert.deepEqual(col(t, "word").values, ["dogs", "ran", "fell"]); assert.deepEqual(col(t, "path").values, ["S/NP", "S", "S/QP"]); assert.deepEqual(col(t, "+/lemma").at.slice(0, 2), [0, -1]); assert.equal(t.schema.fields.find((f) => f.place === "#/ID").per, "sentence");
+  const j = cutFile(Buffer.from('{"w": "a b c", "tag": "N V N", "says": "one two"}\n{"w": "d", "tag": "N", "says": "three four"}\n'), "jsonl", "s"); assert.equal(j.schema.comes_back, true); assert.equal(j.schema.n, 4); assert.deepEqual(col(j, "tag").at, [0, 1, 0, 0]);
+  const f = cutFile(Buffer.from("@node\n@valueType=str\n\nx\ny\n7\tz\n"), "tf", "s"); assert.equal(f.schema.comes_back, true); assert.deepEqual(col(f, "value").values, ["x", "y", "z"]);
+});
 test("a code of letters is cut into its letters; words that happen to be one length are not", () => {
   const rows = []; for (const x of "nvap") for (const y of "123-") for (const z of "sp-") rows.push(`r${rows.length}\t${x}${y}${z}\t${["Nom", "Gen", "Dat"][rows.length % 3]}`);
   const f = cutFile(Buffer.from(`id\tcode\tcase\n${rows.join("\n")}\n`), "table", "s").schema.fields; assert.deepEqual(f.map((x) => x.place), ["0", "1", "2", "1@0", "1@1", "1@2"]);
