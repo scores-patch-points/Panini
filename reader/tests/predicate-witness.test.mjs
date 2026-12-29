@@ -48,3 +48,12 @@ test("a calling-to under a command is kept, and a noun run on before its verb is
   assert.equal(at("Come hither, boy.", "boy").deprel, "vocative"); assert.equal(at("Sir, I thank you.", "Sir").deprel, "vocative"); assert.match(at("Heat causes expansion.", "Heat").deprel, /^nsubj/);
   const h = real.grammar.model.predicate.hangs.NOUN; assert.ok(h.vocative[0] * 20 >= h.vocative[1]); assert.ok(h.compound[0] * 20 < h.compound[1]);
 });
+
+// A HELPER HELPS SOMETHING (2026-12-29, helperAlone): in a sentence that has a verb elsewhere, a helper that takes a bare verb and has none after it to the end asks for one, as a verbless sentence does.
+// From the Universal Declaration, Article 26: the second "shall" was a copula, "further" an adverb, and the clause was lost. A copula's own word stays what it was.
+test("a second helper with no verb after it takes the word the counts favour as its verb; a copula's word is left alone", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const rows = real.rowsOf("It shall promote understanding, tolerance and friendship among all nations, racial or religious groups, and shall further the activities of the United Nations for the maintenance of peace."), f = rows.find((x) => x.form === "further");
+  assert.equal(f.upos, "VERB"); assert.equal(rows.find((x) => x.form === "activities").deprel, "obj");
+  assert.equal(real.rowsOf("He left early, so it must have been meh.").find((x) => x.form === "meh").upos === "VERB", false);
+  assert.equal(real.rowsOf("The will of the people shall be the basis of the authority of the United Nations.").find((x) => x.form === "basis").upos, "NOUN");
+});

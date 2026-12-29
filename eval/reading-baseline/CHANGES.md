@@ -338,3 +338,6 @@ files changed since the last record: reader/the-fold/read-core.mjs
 
 ## 2026-12-29: a record says how often its order of verb and subject asks in its language (asking, asking-order.js; tables/asking-order.json); no row of the reading changed
 files changed since the last record: reader/the-fold/read-core.mjs
+
+## 2026-12-29: language codes looked up on the record (reading.js giverCode, tables/language-codes.json): Bosnian, Serbian, Central Bikol and Northern Kurdish are now asked under the code the dictionary holds most of them under. A small word the dictionary defines as an English denier is marked one in any language (negators.mjs definedDenials): bans heard as bans on 20 unseen languages' Declarations 31 to 38 of 60, no right heard as a ban of 140. ud-parser helperAlone: a helper that takes a bare verb and has none after it to the end of the sentence asks for one (Declaration, Article 26, 'shall further'); scoreboard select, eng fra spa swe rus, 1,500 sentences against the base: no sentence changed, nothing shown worse
+files changed since the last record: reader/reading.js, reader/adapters/text/word-sorts.js, reader/adapters/text/negators.mjs, reader/adapters/text/ud-parser.js

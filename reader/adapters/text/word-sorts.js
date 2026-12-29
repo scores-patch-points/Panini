@@ -122,7 +122,7 @@ export const ownLemmas = (lexicon, T) => { const likeliest = new Map(Object.entr
 export function weighedTags(model, forms, W, weights, more = null) {
   const lean = (i) => { const x = W[i], m = more?.(i) ?? null, a = x ? model.tagger.classes.map((_, c) => x.reduce((t, v, j) => t + (weights[j + 1] ?? 0) * v[c], 0) / weights[0]) : null; return a && m ? a.map((v, c) => v + m[c]) : a ?? m; };
   const r = tagSaid(model, forms, lean), V = model.tagger.classes.indexOf("VERB");   // sums: what chose each tag (the tagger's sums, the witnesses' lean, and the sentence's own push where it gave one)
-  r.sums = r.scores.map((sc, i) => { const p = lean(i); return sc.map((x, c) => x + (p?.[c] ?? 0) + (r.predicate?.at === i && c === V ? r.predicate.push : 0)); }); return r;   // the witnesses weighed in, and the sentence's own: a said thing has a predicate (ud-parser.js)
+  r.sums = r.scores.map((sc, i) => { const p = lean(i); return sc.map((x, c) => x + (p?.[c] ?? 0) + ((r.predicate ?? r.helped)?.at === i && c === V ? (r.predicate ?? r.helped).push : 0)); }); return r;   // the witnesses weighed in, and the sentence's own: a said thing has a predicate (ud-parser.js)
 }
 /** the dictionary's sorts of a word, off a lexicon organ already asked (want) */
 export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };

@@ -24,7 +24,8 @@ test("denials are settled at the front door, and the reader says by what", async
   const neg = (t) => p.rowsOf(t).filter((r) => /Polarity=Neg|PronType=Neg/.test(r.feats)).map((r) => r.form); // regex-ok: UD features
   assert.deepEqual(neg("The nurse never opened the window."), ["never"]);
   assert.deepEqual(neg("The clerk not only signed the form but also filed it."), []);
-  assert.match((await rowsOfFor("deu")).denials?.gap ?? "", /English only/); // regex-ok: our own message
+  // since 2026-12-29 another language's deniers have a second witness (the dictionary's definitions); where a denial lands is still as its parser left it, and it says so
+  assert.match((await rowsOfFor("deu")).denials?.gap ?? "", /as the parser left it/); // regex-ok: our own message
 });
 
 test("a denial written onto its helper is read, by the English codec every caller gets", async () => {

@@ -1002,6 +1002,24 @@
   "bytes": 3352
  },
  {
+  "table": "language-codes-tried",
+  "file": "language-codes-tried.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "0f093bfb5daf7df14d27365dd1b5b052ac8c7412d3f35e1959b387ad45d7dc98",
+  "bytes": 561
+ },
+ {
+  "table": "language-codes",
+  "file": "language-codes.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "0deaad8070761a95ae89b7de421810b2e51cb3faf5f777580d24cba0bb3b7e07",
+  "bytes": 151019
+ },
+ {
   "table": "language-vouch",
   "file": "language-vouch.json",
   "status": "in-repo",

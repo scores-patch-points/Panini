@@ -146,7 +146,8 @@ async function stanzaReader({ memory: at = null } = {}) {
 }
 /** rowsOfFor(stem, { reader, priors, memory }) -> { rowsOf(text), by, denials, ... } | { gap }. THE ONE PLACE TEXT BECOMES ROWS (tests/one-reading.test.mjs holds it).
  *  reader: "ours" | "stanza" | "layered" (FOLD_READER where none is given); priors: the folder of the codec to read with; memory: the log its parses are remembered in.
- *  denials: what settled which words deny, and where. English only so far: any other language's rows are as its parser left them, and `denials` says so. */
+ *  denials: what settled which words deny, and where. Where a denial lands is settled for English only; in any other language which words deny has a second witness (the dictionary's definitions,
+ *  negators.mjs definedDenials) and the rest is as its parser left it, and `denials` says so. */
 /** an asking pronoun is marked with what it asks after, where the language's pack says (grammar-packs.js `asks`): a person (Animacy=Hum) or not (Animacy=Nhum) */
 function asksAfter(rows, stem) {
   const asks = stem === "eng" ? ASKS_PACKS.en.asks : null; if (!asks) return rows;
