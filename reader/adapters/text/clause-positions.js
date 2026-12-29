@@ -1,6 +1,15 @@
 // clause-positions.js — WHERE A UNIT SITS on the cube's cuts, and how that is known.
 //   partWhole (one per referent)  partial | holonic | holistic
 //   modality                      actual | possible | both
+//   strength                      partial | holistic: HOW MUCH OF THE POSSIBLE (2026-12-29). Only where modality is possible. "shall", "must", a command: the whole of it (in every
+//                                 case); "may", "might": a part of it (in some case). Read from a mood that says which (Nec, Imp, Jus: holistic; Pot: partial; the other unreal moods say
+//                                 neither), or from a mood-less helper by its codec's own counted table and the pack's hedge flag (tables/helper-mood.json: a hedge is partial, a helper that
+//                                 is no hedge holistic, one whose hedges are unread says nothing). The same cut as partWhole, taken of the clause's own possibility; yes/no is not in it:
+//                                 a denial is a sign on a position, so a ban is holistic and denied, and "may not" is partial with a denial whose reach is not settled here.
+//                                 The placing is a judgement (owner agreed to several cuts at once, not to this one by name); codecs behave differently, and only English has hedge flags.
+//                                 NOT SHOWN OUTSIDE ENGLISH (2026-12-29, rule written first, 17 languages never read for it, the Declaration's bans): strength was said for 0 of 51 bans.
+//                                 No mood on those verbs says which, and no codec but English has hedge flags; 17 of the 51 bans sat at "actual" (the word that forbids is a full verb there).
+//                                 What is missing is each codec's own count of its demand and permission words, not another rule here.
 //   place                         part | holon | whole | alone: is this clause part of another, does it hold others, both, neither
 //   number (one per referent)     one | two | three | few | many, only where the word itself marks it. "many" is the plural mark: more than one, or more than two where the language
 //                                 also has a mark for two. A plural is never read as two, nor two as many (experiments/one-two-many).
@@ -21,6 +30,8 @@ import { rowsOfRecord, quoted } from "./clause-respects.js";
 import { PACKS } from "./grammar-packs.js";
 import { whole } from "./negators.mjs";
 import { quotedStretches, QUOTE_TABLES } from "./quote-frames.js";
+import { readFileSync } from "node:fs";
+let _helpers; const helperTable = () => { if (_helpers === undefined) { try { _helpers = JSON.parse(readFileSync(process.env.FOLD_HELPER_MOOD || new URL("../../../tables/helper-mood.json", import.meta.url), "utf8")).languages ?? null; } catch { _helpers = null; } } return _helpers; };
 
 const PACK_OF = { eng: "en", spa: "es", fra: "fr", deu: "de", jpn: "ja" };
 const val = (r, k) => (String(r?.feats ?? "").split("|").find((f) => f.startsWith(`${k}=`)) ?? "").slice(k.length + 1).split(",").filter(Boolean);
@@ -56,7 +67,7 @@ function speakersOf(S, f) {
   return outer ? S.kids(outer).filter((k) => dep(k) === "nsubj" && !S.quotedIds.has(k.id)) : [];
 }
 
-export function clausePositions(clause, record, { sentence = sentenceOf(record) } = {}) {
+export function clausePositions(clause, record, { sentence = sentenceOf(record), helperTable: given = undefined } = {}) {   // helperTable: the language's entry of tables/helper-mood.json when the caller holds it; else read here
   const S = sentence, pred = clause.meaning.arcs.find((a) => !a.from)?.to, f = S.byKey.get(pred);
   if (!f) return null;
   // a coordinated verb with no helper and no mood of its own shares its head's ("may rise and fall")
@@ -85,6 +96,11 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
     : unreal.length ? pos("possible", "marked", unreal)
     : bare.length ? pos("possible", "inferred", bare.map((r) => [r, "a helper with no mood"]))
     : indicative.length && !bound ? pos("actual", "marked", indicative) : pos(null);
+
+  // how much of the possible: by a mood that says so, else by the mood-less helper's entry in its codec's table
+  const H = given === undefined ? helperTable()?.[record.language]?.helpers ?? null : given, flagged = bare.map((r) => [r, H?.[String(r.lemma).toLowerCase()]?.hedge]);
+  const all = [...hits(said, "Mood", ["Nec", "Imp", "Jus"]), ...flagged.filter(([, h]) => h === false).map(([r]) => [r, "a helper that is no hedge"])], some = [...hits(said, "Mood", ["Pot"]), ...flagged.filter(([, h]) => h === true).map(([r]) => [r, "a helper the pack takes as a hedge"])];
+  const strength = modality.value !== "possible" ? pos(null) : all.length && !some.length ? pos("holistic", all.some(([, m]) => m.startsWith("Mood=")) ? "marked" : "inferred", all) : some.length && !all.length ? pos("partial", some.some(([, m]) => m.startsWith("Mood=")) ? "marked" : "inferred", some) : pos(null, null, [...all, ...some]);
 
   const self = [...hits(said, "Voice", ["Mid", "Rcp"]), ...hits([...helpers, ...S.kids(f).filter(fillsAPlace)], "Reflex", ["Yes"])];
   const inQuotes = S.quotedIds.has(f.id), speakers = inQuotes ? speakersOf(S, f) : [];
@@ -125,13 +141,13 @@ export function clausePositions(clause, record, { sentence = sentenceOf(record) 
 
   const number = clause.meaning.arcs.filter((a) => a.from === pred && S.byKey.has(a.to)).map((a) => ({ key: a.to, karaka: a.panini ?? null, ...numberOf(S.byKey.get(a.to)) }));
 
-  return { predicate: pred, at: { ...recordAt(record), row: f.id }, asked, modality, place, within, standpoint, partWhole, number, suggests };
+  return { predicate: pred, at: { ...recordAt(record), row: f.id }, asked, modality, strength, place, within, standpoint, partWhole, number, suggests };
 }
 
 /** what a set of clauses took, per cut: how many at each value, unsaid counted */
 function holds(clauses) {
-  const n = { modality: {}, place: {}, within: {}, standpoint: {}, partWhole: {}, number: {} }, add = (cut, p) => (n[cut][p.value ?? "unsaid"] = (n[cut][p.value ?? "unsaid"] ?? 0) + 1);
-  for (const c of clauses) { add("modality", c.modality); add("place", c.place); add("standpoint", c.standpoint); for (const w of c.within) add("within", { value: w.what }); for (const x of c.partWhole) add("partWhole", x); for (const x of c.number) add("number", x); }
+  const n = { modality: {}, strength: {}, place: {}, within: {}, standpoint: {}, partWhole: {}, number: {} }, add = (cut, p) => (n[cut][p.value ?? "unsaid"] = (n[cut][p.value ?? "unsaid"] ?? 0) + 1);
+  for (const c of clauses) { add("modality", c.modality); add("strength", c.strength); add("place", c.place); add("standpoint", c.standpoint); for (const w of c.within) add("within", { value: w.what }); for (const x of c.partWhole) add("partWhole", x); for (const x of c.number) add("number", x); }
   return n;
 }
 /** the clauses of a record by its own rows: each verb (or a word with a helper or copula) heading one, with the arcs that leave it. A caller with janus's cut hands that in instead */

@@ -60,3 +60,12 @@ test("number: two stays two, a plural is not read as two, no mark is unsaid", ()
   assert.deepEqual(["Number=Sing", "Number=Dual", "Number=Plur", "Number=Pauc"].map((f) => at(f).value), ["one", "two", "many", "few"]);
   assert.equal(at("Number=Dual").basis, "marked"); assert.deepEqual([at("_").value, at("_").basis], [null, "unsaid"]); assert.equal(at("Number=Plur,Sing").value, null);
 });
+
+// HOW MUCH OF THE POSSIBLE (2026-12-29): "shall" is the whole of it, "may" a part, by the codec's own table; a mood that says which is a mark; what is so has no strength
+test("strength: a helper that is no hedge is holistic, a hedge partial, by the table; a mood that says so is marked; an unread helper and a plain statement say nothing", () => {
+  const H = { shall: { hedge: false }, may: { hedge: true }, kan: { hedge: null } }, at = (rows, pred) => clausePositions(cl(pred, { "kartṛ": 1 }), rec(rows), { helperTable: H }).strength;
+  const s = (helper) => at([`one one PRON Number=Sing 4 nsubj`, `${helper} ${helper} AUX VerbForm=Fin 4 aux`, `be be AUX VerbForm=Inf 4 aux`, `held hold VERB VerbForm=Part 0 root`], 4);
+  assert.deepEqual([s("shall").value, s("shall").basis], ["holistic", "inferred"]); assert.deepEqual([s("may").value, s("may").basis], ["partial", "inferred"]); assert.deepEqual([s("kan").value, s("kan").basis], [null, "unsaid"]);
+  assert.deepEqual([at([`o o PRON Number=Sing 2 nsubj`, `gitmeli git VERB Mood=Nec|VerbForm=Fin 0 root`], 2).value, at([`o o PRON Number=Sing 2 nsubj`, `gidebilir git VERB Mood=Pot|VerbForm=Fin 0 root`], 2).basis], ["holistic", "marked"]);
+  assert.equal(at([`men man NOUN Number=Plur 2 nsubj`, `betray betray VERB ${IND} 0 root`], 2).value, null);
+});
