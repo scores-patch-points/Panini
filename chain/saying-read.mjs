@@ -71,7 +71,7 @@ export const talkLanguage = (all, source) => all.findLast((e) => e.kind === "pan
 async function likelyLanguage({ all, s, told, thread, local }) {
   const { identifyLanguage } = await import("../reader/the-fold/langid.mjs"), { script } = identifyLanguage(s.body.text); if (told.language && script !== "Latin" && script !== "Other") return null;
   const so = all.filter((e) => e.kind === "khora.language_heard" && e.body.source === s.body.source).map((e) => e.body), heard = so.at(-1), used = [...(local ? [[{ language: local, weight: 1 }]] : []), ...so.map((b) => b.ends ?? [{ language: b.ends_in, weight: 1 }])], was = heard?.ends_in ?? thread ?? local, expected = heard?.ends ?? (was ? [{ language: was, weight: 1 }] : null); if (!expected) return null;
-  const { weighWords, likeliest } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text), x = likeliest(w, { expected, used, ...(heard?.change ? { change: heard.change } : {}) });
+  const { weighWords, likeliest } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text, { listed: await listedIn() }), x = likeliest(w, { expected, used, ...(heard?.change ? { change: heard.change } : {}) });
   return x && (x.weight > 0.5 && (w.words.length > 1 || x.language === expected[0]?.language) || x.weight >= 0.95) ? x.language : null; // one word does not carry a talk into another language unless it is all but certain
 }
 async function languageOfSaying({ P, h, all, s }) {
@@ -145,10 +145,21 @@ async function kindsAsked({ P, dir, saying }) {
 }
 
 // the dictionary's senses, off the pack this reader is handed (WIKTIONARY_PACK, a data file); nothing is learned into it and nothing beside it is read
-let pack = null; const sensed = new Map();
-function sensesOf(word, language) {
+let pack = null, stemsOf = null; const sensed = new Map();
+function openPack() {
   if (!process.env.WIKTIONARY_PACK) throw new Error("the dictionary did not open: WIKTIONARY_PACK is not set");
   if (!pack) { const none = path.join(path.dirname(process.env.WIKTIONARY_PACK), "none-such"); try { pack = new Dictionary({ pack: process.env.WIKTIONARY_PACK, learned: none, changed: none, delta: none }); } catch (e) { throw new Error(`the dictionary did not open: ${String(e?.message ?? e).slice(0, 120)}`); } }
+  return pack;
+}
+/** form → the languages the dictionary lists it in, for word-weights.mjs. Handed no dictionary (WIKTIONARY_PACK unset) the counts stand alone. (7 languages of everyday sentences held out: right
+ *  language 94.2% with it and 92.9 without where talks change, 93.8 and 89.5 where they do not; before 2026-12-29, 62.9 and 67.2) */
+async function listedIn() {
+  if (!process.env.WIKTIONARY_PACK) return null; const D = openPack();
+  if (!stemsOf) { const { availableStems } = await import("../reader/the-fold/langid.mjs"); stemsOf = new Map(); for (const x of availableStems()) { const c = giverCode(x); stemsOf.set(c, [...(stemsOf.get(c) ?? []), x]); } }
+  return (f, form) => new Set([...new Set([f, form])].flatMap((w) => D.resolve(w, { learn: false }).entries ?? []).flatMap((e) => stemsOf.get(e.c) ?? []));
+}
+function sensesOf(word, language) {
+  openPack();
   const k = `${language}|${word}`; if (!sensed.has(k)) { const e = pack.resolve(word, { lang: giverCode(language) ?? language, learn: false }); sensed.set(k, e.found ? e.entries.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }
   return sensed.get(k);
 }
@@ -193,7 +204,7 @@ const RIVAL_MASS = 0.95, RIVAL_MOST = 3;
 export async function wordWeights({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
   if (all.some((e) => e.kind === "panini.word_weights" && e.body.saying === saying)) return 0;
-  const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null;
+  const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text, { listed: await listedIn() }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null;
   P.weave(h, { cell: KINDS["panini.word_weights"], kind: "panini.word_weights", addr: `word_weights:${saying}`, of: [saying], body: { saying, weights: P.putBlob(h, Buffer.from(JSON.stringify(w))), words: w.words.length, languages: w.languages.length, ...(local ? { local } : {}) } }); return 1;
 }
 export async function readRivals({ P, dir, saying }) {
@@ -210,7 +221,7 @@ export async function readRivals({ P, dir, saying }) {
     for (const x of read) { x.sentences = [];
       for (const e of hold) { let d; try { d = await readDocument(e.body.text, { language: x.language, forWhom: s.body.who ?? null }); } catch (err) { d = { gaps: [{ gap: String(err?.message ?? err).slice(0, 120) }] }; }
         x.sentences.push({ n: e.body.n, read: e.id, ...(d.eot?.length ? { records: P.putBlob(h, Buffer.from(JSON.stringify(d.eot))) } : { gaps: (d.gaps ?? []).map((g) => g.gap) }) }); } }
-    const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(p.body.text, { stems: read.map((x) => x.language) });
+    const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(p.body.text, { listed: await listedIn(), stems: read.map((x) => x.language) });
     for (const x of read) { const i = w.languages.indexOf(x.language), ownWords = w.words.filter((word) => i >= 0 && word.lp.filter((v) => v >= word.lp[i]).length === 1).map((word) => word.form);
       P.weave(h, { cell: KINDS.reading, kind: "reading", addr: `reading:${of}:${x.language}`, of: [p.id], body: { of, codec: x.language, weight: x.weight, own: ownWords.length, ownWords, guess: x === read[0], text: p.body.text, arcs: x.rows ?? [], sentences: x.sentences, ...(x.gap ? { gap: x.gap } : {}), saying } }); n++; }
   }

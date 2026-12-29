@@ -4,7 +4,9 @@
 // unseen is the number of kinds seen). No word list, no rule about any language's spelling; capitals are folded away and decide nothing.
 // A WORD CAN BE BORROWED: a name or a word from elsewhere stands in any language's talk without the talk changing. How often is counted too: the share of that language's
 // words its prior marks as names or foreign (PROPN, X). That share of each word's weight is what the word is worth in any language at all (the mean over them).
-//   weighWords(text, { stems }) -> { languages: [stem], words: [{ at: [from, to], form, lp: [ln P(word | language)] }] }
+// A WORD THE PRIOR NEVER MET MAY STILL BE ONE: the priors are counted from small collections ("lacht" is in the Dutch one and not in the German). Where the reader's dictionary lists the
+// form in a language (`listed`: form -> the stems it is listed in), it is worth at least a word met once there.
+//   weighWords(text, { stems, listed }) -> { languages: [stem], words: [{ at: [from, to], form, lp: [ln P(word | language)] }] }
 import { priorJson, priorStamp, IS_NODE } from "../the-fold/prior-source.mjs";
 import { availableStems } from "../the-fold/langid.mjs";
 import { cap, touch, bound } from "../kernel/cache-bound.mjs";
@@ -66,13 +68,13 @@ function spelled(m, w, alphabet) {
 /** the words of a text by the Unicode segmentation every script shares (no language is told to it) */
 export const wordsAt = (text) => [...new Intl.Segmenter("und", { granularity: "word" }).segment(String(text ?? ""))].filter((s) => s.isWordLike && /\p{L}/u.test(s.segment)).map((s) => ({ at: [s.index, s.index + s.segment.length], form: s.segment })); // regex-ok: a letter of any script
 
-export function weighWords(text, { stems = availableStems() } = {}) {
+export function weighWords(text, { stems = availableStems(), listed = null } = {}) {
   const languages = stems.filter((s) => model(s)), words = wordsAt(text);
   const letters = new Set(); for (const s of languages) for (const k of model(s).alphabet) letters.add(k);
-  const own = (s, f) => { const m = model(s), c = m.form(f); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
+  const own = (s, f, known) => { const m = model(s), c = m.form(f) || (known?.has(s) ? 1 : 0); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
   // a borrowed word is worth the mean over every language that can be asked, not only those asked here
   const all = availableStems().filter((s) => model(s));
-  return { languages, words: words.map((w) => { const f = fold(w.form), p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length;
+  return { languages, words: words.map((w) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length;
     return { ...w, lp: languages.map((s) => { const b = model(s).borrowed; return +Math.log((1 - b) * p.get(s) + b * anywhere).toFixed(3); }) }; }) };
 }
 
