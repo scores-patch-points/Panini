@@ -1007,8 +1007,8 @@
   "status": "in-repo",
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "f6e51a45c475620b356f42ecee2021700ea8fcbea97664d7796ebeba732a9fe9",
-  "bytes": 6037
+  "sha256": "0f2d1a557699918802e64610294025b25a81e931112d800465c5587a7e1de6a9",
+  "bytes": 15932
  },
  {
   "table": "language-codes-tried",
