@@ -26,3 +26,11 @@ test("in a passive place the one sighting stands", () => {
 test("a table that files no count for the form reads as before", () => {
   assert.equal(featsOf({ ...base, wordN: {} }, ["nsubj", "obj"]), "Tense=Past|VerbForm=Part|Voice=Pass");
 });
+test("a form met more than one way, never finite, still takes the finite reading where a subject and an object stand", () => {
+  const PART = "Part||Past||";
+  const counted = { ...base, word: { "zorped|VERB": [PART, PASS] }, wordN: { "zorped|VERB": { [PART]: 1, [PASS]: 1 } } };
+  assert.equal(featsOf(counted, ["nsubj", "obj"]), "Mood=Ind|Tense=Past|VerbForm=Fin");
+  assert.equal(featsOf(counted, ["nsubj:pass", "aux:pass"]), "Tense=Past|VerbForm=Part|Voice=Pass");
+  // with no counts filed, the form's own readings are all there is to go by
+  assert.notEqual(featsOf({ ...counted, wordN: {} }, ["nsubj", "obj"]), "Mood=Ind|Tense=Past|VerbForm=Fin");
+});

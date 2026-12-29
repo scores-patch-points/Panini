@@ -47,9 +47,11 @@ export function applyPlace(table, rows, ownLemma = null) {
     let v = table.form[`${w}|${k}`];
     // a form the treebank never met takes a reading its ENDING takes, weighed by how often it takes each (weigh), together with the place
     const unmet = table.form[`${w}|${k}`] == null && !(w in table.seen);
+    // The form's own readings are not a fence: they are already in the weight (wordN, trusted by their number). "baked", met twice and only as a participle, still takes the finite reading in
+    // a clause with a subject and an object ("Anna baked the bread"). English dev: 13 words gained, none lost.
     // a form met only ONE way is weighed too, where the table counts it (wordN): one sighting must not outvote the place ("chased", seen once as a passive
     // participle, in a clause with a subject and an object). A table that counts only the forms met two ways or more reads exactly as before.
-    if (v == null && table.end && (table.word[w] || unmet || table.wordN?.[w])) { const wt = weigh(table, r.form, r.upos, k, unmet && !!ownLemma?.has(at)); if (wt) v = heaviest(table.word[w] ?? Object.keys(wt), wt); }
+    if (v == null && table.end && (table.word[w] || unmet || table.wordN?.[w])) { const wt = weigh(table, r.form, r.upos, k, unmet && !!ownLemma?.has(at)); if (wt) v = heaviest(table.wordN?.[w] ? Object.keys(wt) : table.word[w] ?? Object.keys(wt), wt); }
     // a table filed without counts: the readings of the last three letters, else two, chosen by place alone
     if (v == null && !table.end) {
       const f = String(r.form).toLowerCase(), own = table.word[w] ?? (unmet ? table.end3[`${f.slice(-3)}|${r.upos}`] ?? table.end2[`${f.slice(-2)}|${r.upos}`] : null), at = table.place[`${r.upos}|${k}`];
