@@ -1,0 +1,9 @@
+test places 37697 | referents 1664 clue beliefs 142
+1 worth having, both : places 513 right 65.1 common meaning 34.3 gain 30.80 [17.20, 41.18]
+1 worth having, Berean : places 254 right 64.2 common meaning 32.3 gain 31.89 [17.39, 42.05]
+1 worth having, King James : places 259 right 66.0 common meaning 36.3 gain 29.73 [15.23, 43.38]
+2 less noise: NEW 78 beliefs spoke, better than common 42.3 | OLD 1005 beliefs, 461 spoke, 21.9 | difference 20.40 [ '8.70', '32.37' ]
+3 sure means sure: upper 39 right 66.6 lower 39 64.6 difference 2.01 [ '-13.30', '17.55' ]
+3b share means sure: upper 39 right 78.4 lower 39 54.4 difference 23.95 [ '10.63', '37.21' ]
+4 one thing: joined pairs 451 same sense 63.9 | denied pairs 45 same sense 44.4 | all pairs 1129 50.8 | joined less denied 19.41 [-2.73, 38.39]
+5 nameless: same ids and places with every name respelled: true of 1664
