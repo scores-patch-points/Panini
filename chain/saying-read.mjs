@@ -207,12 +207,27 @@ export async function wordWeights({ P, dir, saying }) {
   const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text, { listed: await listedIn() }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null;
   P.weave(h, { cell: KINDS["panini.word_weights"], kind: "panini.word_weights", addr: `word_weights:${saying}`, of: [saying], body: { saying, weights: P.putBlob(h, Buffer.from(JSON.stringify(w))), words: w.words.length, languages: w.languages.length, ...(local ? { local } : {}) } }); return 1;
 }
+// A PASSAGE ALREADY HEARD IS READ AGAIN IN A LANGUAGE A LATER ONE BRINGS UP (2026-12-29), when the two share a word and it may be that language at all (RIVAL_LEAST): "¿Canta Jorge?" may be Italian, and
+// what follows if it is cannot be said while "Jorge canta." was read only as English, Spanish and Portuguese.
+const RIVAL_LEAST = 0.01, formsOf = (text, cut) => new Set(cut(text).map((w) => w.form.toLowerCase()));
 export async function readRivals({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), passages = all.filter((e) => e.kind === "khora.startle" && e.body.saying === saying && !e.body.back); let n = 0;
   for (const p of passages) {
     const of = `${saying}:${p.body.at[0]}-${p.body.at[1]}`; if (all.some((e) => e.kind === "reading" && e.body.of === of)) continue;
     const take = []; let mass = 0; for (const x of p.body.to) { if (take.length >= RIVAL_MOST || mass >= RIVAL_MASS) break; take.push(x); mass += x.weight; }
     if (!take.some((x) => x.language === p.body.from)) take.push(p.body.to.find((x) => x.language === p.body.from) ?? { language: p.body.from, weight: 0 });
+    n += await readUnder({ P, h, all, p, take });
+    const { wordsAt } = await import("../reader/organs/word-weights.mjs"), mine = formsOf(p.body.text, wordsAt);
+    for (const q of all.filter((e) => e.kind === "khora.startle" && e.body.source === p.body.source && e.body.saying !== saying && !e.body.back && [...formsOf(e.body.text, wordsAt)].some((f) => mine.has(f)))) {
+      const done = new Set(P.entries(h).filter((e) => e.kind === "reading" && e.of?.includes(q.id)).map((e) => e.body.codec)), more = take.flatMap((x) => { const w = q.body.to.find((y) => y.language === x.language); return w && w.weight >= RIVAL_LEAST && !done.has(x.language) ? [w] : []; });
+      if (done.size && more.length) n += await readUnder({ P, h, all, p: q, take: more, again: saying });
+    }
+  }
+  return n;
+}
+/** one passage read under each language of `take`, each kept as its own `reading`. again: the later saying that brought them up */
+async function readUnder({ P, h, all, p, take, again = null }) {
+    const saying = p.body.saying, of = `${saying}:${p.body.at[0]}-${p.body.at[1]}`; let n = 0;
     const read = [];
     for (const x of take) { let r; try { r = await rowsOfFor(x.language); } catch (e) { r = { gap: String(e?.message ?? e).slice(0, 120) }; } read.push({ ...x, rows: r.gap || !r.rowsOf ? null : r.rowsOf(p.body.text) ?? [], gap: r.gap ? String(r.gap).slice(0, 200) : null }); }
     // AND AS EOT, the sentences that hold the passage, each read whole under each rival: rows alone are nothing to reason over. A language with no reader is a gap on the entry
@@ -223,9 +238,8 @@ export async function readRivals({ P, dir, saying }) {
         x.sentences.push({ n: e.body.n, read: e.id, ...(d.eot?.length ? { records: P.putBlob(h, Buffer.from(JSON.stringify(d.eot))) } : { gaps: (d.gaps ?? []).map((g) => g.gap) }) }); } }
     const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(p.body.text, { listed: await listedIn(), stems: read.map((x) => x.language) });
     for (const x of read) { const i = w.languages.indexOf(x.language), ownWords = w.words.filter((word) => i >= 0 && word.lp.filter((v) => v >= word.lp[i]).length === 1).map((word) => word.form);
-      P.weave(h, { cell: KINDS.reading, kind: "reading", addr: `reading:${of}:${x.language}`, of: [p.id], body: { of, codec: x.language, weight: x.weight, own: ownWords.length, ownWords, guess: x === read[0], text: p.body.text, arcs: x.rows ?? [], sentences: x.sentences, ...(x.gap ? { gap: x.gap } : {}), saying } }); n++; }
-  }
-  return n;
+      P.weave(h, { cell: KINDS.reading, kind: "reading", addr: `reading:${of}:${x.language}`, of: [p.id], body: { of, codec: x.language, weight: x.weight, own: ownWords.length, ownWords, guess: !again && x === read[0], ...(again ? { again } : {}), text: p.body.text, arcs: x.rows ?? [], sentences: x.sentences, ...(x.gap ? { gap: x.gap } : {}), saying } }); n++; }
+    return n;
 }
 
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */

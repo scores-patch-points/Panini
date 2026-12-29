@@ -2,8 +2,9 @@
 // One rule for every language, and every number counted from that language's word prior (pos-<stem>.json): a word the prior holds has its count, one it does not is weighed
 // by how its letters run in that language (trigrams of characters over the prior's own word forms), each backed off by Witten and Bell's estimate (the mass left for the
 // unseen is the number of kinds seen). No word list, no rule about any language's spelling; capitals are folded away and decide nothing.
-// A WORD CAN BE BORROWED: a name or a word from elsewhere stands in any language's talk without the talk changing. How often is counted too: the share of that language's
-// words its prior marks as names or foreign (PROPN, X). That share of each word's weight is what the word is worth in any language at all (the mean over them).
+// A WORD CAN BE BORROWED: a name or a word from elsewhere stands in any language's talk without the talk changing. How often is counted too, and the two are not one: the share of a
+// language's words that are names (PROPN) is worth what the word is worth as a name in any language at all, the share that is foreign (X) what it is worth as any word. So "Klaus" stands
+// easily in Spanish and "singt" hardly. A word met or listed nowhere may be a name.
 // A WORD THE PRIOR NEVER MET MAY STILL BE ONE: the priors are counted from small collections ("lacht" is in the Dutch one and not in the German). Where the reader's dictionary lists the
 // form in a language (`listed`: form -> the stems it is listed in), it is worth at least a word met once there.
 //   weighWords(text, { stems, listed }) -> { languages: [stem], words: [{ at: [from, to], form, lp: [ln P(word | language)] }] }
@@ -17,36 +18,36 @@ const models = new Map();
 
 // WHAT IS COUNTED FROM A PRIOR, as three tables: a form's count; a context's (tokens, kinds of next character); a next character's count after a context
 function counted(prior) {
-  const count = new Map(); let N = 0, away = 0;
-  for (const [form, tags] of Object.entries(prior.forms)) { let c = 0; for (const n of Object.values(tags)) c += n; away += (tags.PROPN ?? 0) + (tags.X ?? 0); const k = fold(form); count.set(k, (count.get(k) ?? 0) + c); N += c; }
+  const count = new Map(); let N = 0, names = 0, foreign = 0; const named = new Map();
+  for (const [form, tags] of Object.entries(prior.forms)) { let c = 0; for (const n of Object.values(tags)) c += n; names += tags.PROPN ?? 0; foreign += tags.X ?? 0; const k = fold(form); if (tags.PROPN) named.set(k, (named.get(k) ?? 0) + tags.PROPN); count.set(k, (count.get(k) ?? 0) + c); N += c; }
   const ctx = [new Map(), new Map(), new Map()]; // by the number of characters before: context → { n, next: Map }
   for (const w of count.keys()) { const cs = ["^", "^", ...w, "$"]; for (let i = 2; i < cs.length; i++) for (let k = 0; k < 3; k++) { const key = cs.slice(i - k, i).join(""); let x = ctx[k].get(key); if (!x) ctx[k].set(key, (x = { n: 0, next: new Map() })); x.n++; x.next.set(cs[i], (x.next.get(cs[i]) ?? 0) + 1); } }
-  return { N, T: count.size, borrowed: (away + 1) / (N + 2), alphabet: [...ctx[0].get("").next.keys()], count, ctx };
+  return { N, T: count.size, names: (names + 1) / (N + 3), foreign: (foreign + 1) / (N + 3), alphabet: [...ctx[0].get("").next.keys()], count, named, ctx };
 }
-const inMemory = (c) => ({ N: c.N, T: c.T, borrowed: c.borrowed, alphabet: c.alphabet, form: (f) => c.count.get(f) ?? 0, after: (k, before) => { const x = c.ctx[k].get(before); return x ? { n: x.n, T: x.next.size } : null; }, then: (k, before, ch) => c.ctx[k].get(before)?.next.get(ch) ?? 0 });
+const inMemory = (c) => ({ N: c.N, T: c.T, names: c.names, foreign: c.foreign, alphabet: c.alphabet, form: (f) => c.count.get(f) ?? 0, named: (f) => c.named.get(f) ?? 0, after: (k, before) => { const x = c.ctx[k].get(before); return x ? { n: x.n, T: x.next.size } : null; }, then: (k, before, ch) => c.ctx[k].get(before)?.next.get(ch) ?? 0 });
 
 // ── THE COMPILED COPY (2026-12-27: counting 30 priors again in each new process took the first saying from 6 s to 18 s). The same counts, made once and kept beside the reader's other compiled copies, keyed by the
 // prior's size and time; a lookup is a binary search over the bytes, so nothing is parsed or built to open one. A language whose prior is no file of ours is counted in memory as before.
-const VERSION = "word-weights-1", cacheDir = () => process.env.KHORA_COMPILED_DIR || nodePath.join(nodeOs.homedir(), ".khora", "compiled");
+const VERSION = "word-weights-3", cacheDir = () => process.env.KHORA_COMPILED_DIR || nodePath.join(nodeOs.homedir(), ".khora", "compiled");
 function table(entries, width) {   // [key, numbers] sorted by the key's bytes: (rows+1 offsets), rows × width numbers, the keys
   const rows = entries.map(([k, v]) => [Buffer.from(k), v]).sort((a, b) => Buffer.compare(a[0], b[0])), offs = new Uint32Array(rows.length + 1), vals = new Uint32Array(rows.length * width); let at = 0;
   rows.forEach(([k, v], i) => { offs[i] = at; at += k.length; vals.set(v, i * width); }); offs[rows.length] = at;
   return { rows: rows.length, bytes: at, parts: [Buffer.from(offs.buffer), Buffer.from(vals.buffer), ...rows.map((r) => r[0])] };
 }
 function compile(file, c) {
-  const forms = table([...c.count].map(([f, n]) => [f, [n]]), 1), after = [], then = [];
+  const forms = table([...c.count].map(([f, n]) => [f, [n, c.named.get(f) ?? 0]]), 2), after = [], then = [];
   c.ctx.forEach((m, k) => { for (const [before, x] of m) { after.push([`${k}${before}`, [x.n, x.next.size]]); for (const [ch, n] of x.next) then.push([`${k}${before}\u0001${ch}`, [n]]); } });
-  const T = [forms, table(after, 2), table(then, 1)], header = Buffer.from(JSON.stringify({ v: VERSION, N: c.N, T: c.T, borrowed: c.borrowed, alphabet: c.alphabet, sizes: T.map((t) => [t.rows, t.bytes]) })), head = Buffer.alloc(4); head.writeUInt32LE(header.length);
+  const T = [forms, table(after, 2), table(then, 1)], header = Buffer.from(JSON.stringify({ v: VERSION, N: c.N, T: c.T, names: c.names, foreign: c.foreign, alphabet: c.alphabet, sizes: T.map((t) => [t.rows, t.bytes]) })), head = Buffer.alloc(4); head.writeUInt32LE(header.length);
   nodeFs.mkdirSync(cacheDir(), { recursive: true }); const tmp = `${file}.tmp-${process.pid}`;
   nodeFs.writeFileSync(tmp, Buffer.concat([head, header, ...T.flatMap((t) => t.parts)])); nodeFs.renameSync(tmp, file);
 }
 function opened(file) {
   const buf = nodeFs.readFileSync(file), hl = buf.readUInt32LE(0), h = JSON.parse(buf.toString("utf8", 4, 4 + hl)); if (h.v !== VERSION) return null;
   let at = 4 + hl;
-  const [forms, after, then] = h.sizes.map(([rows, bytes], i) => { const width = i === 1 ? 2 : 1, offs = at, vals = offs + 4 * (rows + 1), keys = vals + 4 * width * rows; at = keys + bytes;
+  const [forms, after, then] = h.sizes.map(([rows, bytes], i) => { const width = i < 2 ? 2 : 1, offs = at, vals = offs + 4 * (rows + 1), keys = vals + 4 * width * rows; at = keys + bytes;
     return (key, out) => { const k = Buffer.from(key); let lo = 0, hi = rows - 1; while (lo <= hi) { const m = (lo + hi) >> 1, d = k.compare(buf, keys + buf.readUInt32LE(offs + 4 * m), keys + buf.readUInt32LE(offs + 4 * m + 4)); if (d === 0) return out(vals + 4 * width * m); if (d < 0) hi = m - 1; else lo = m + 1; } return null; }; });
   const one = (p) => buf.readUInt32LE(p);
-  return { N: h.N, T: h.T, borrowed: h.borrowed, alphabet: h.alphabet, form: (f) => forms(f, one) ?? 0, after: (k, before) => after(`${k}${before}`, (p) => ({ n: one(p), T: one(p + 4) })), then: (k, before, ch) => then(`${k}${before}\u0001${ch}`, one) ?? 0 };
+  return { N: h.N, T: h.T, names: h.names, foreign: h.foreign, alphabet: h.alphabet, form: (f) => forms(f, one) ?? 0, named: (f) => forms(f, (p) => one(p + 4)) ?? 0, after: (k, before) => after(`${k}${before}`, (p) => ({ n: one(p), T: one(p + 4) })), then: (k, before, ch) => then(`${k}${before}\u0001${ch}`, one) ?? 0 };
 }
 function model(stem) {
   if (models.has(stem)) return models.get(stem);
@@ -74,8 +75,11 @@ export function weighWords(text, { stems = availableStems(), listed = null } = {
   const own = (s, f, known) => { const m = model(s), c = m.form(f) || (known?.has(s) ? 1 : 0); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
   // a borrowed word is worth the mean over every language that can be asked, not only those asked here
   const all = availableStems().filter((s) => model(s));
-  return { languages, words: words.map((w) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length;
-    return { ...w, lp: languages.map((s) => { const b = model(s).borrowed; return +Math.log((1 - b) * p.get(s) + b * anywhere).toFixed(3); }) }; }) };
+  return { languages, words: words.map((w) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, met = known?.size || all.some((s) => model(s).form(f));
+    const asName = met ? all.reduce((a, s) => { const m = model(s); return a + m.named(f) / (m.names * (m.N + 3)); }, 0) / all.length : anywhere;
+    // `name`: how often the word is a name where the counts met it, every language alike: a name said twice may be said in two languages. A word met nowhere is as likely a name as words are
+    const n0 = all.reduce((a, s) => a + model(s).names, 0) / all.length, seen = all.reduce((a, s) => { const m = model(s); return [a[0] + m.named(f) / (m.N + 3), a[1] + m.form(f) / (m.N + 3)]; }, [0, 0]), nameShare = seen[1] ? seen[0] / seen[1] : n0;
+    return { ...w, name: +nameShare.toFixed(4), lp: languages.map((s) => { const { names: n, foreign: x } = model(s); return +Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere).toFixed(3); }) }; }) };
 }
 
 // THE LANGUAGE OF A WHOLE SAYING, given what this talk was heard in (khôra's `ends`: every language with its weight, not the likeliest alone) or, before anything is heard, the device's
