@@ -69,17 +69,22 @@ function spelled(m, w, alphabet) {
 /** the words of a text by the Unicode segmentation every script shares (no language is told to it) */
 export const wordsAt = (text) => [...new Intl.Segmenter("und", { granularity: "word" }).segment(String(text ?? ""))].filter((s) => s.isWordLike && /\p{L}/u.test(s.segment)).map((s) => ({ at: [s.index, s.index + s.segment.length], form: s.segment })); // regex-ok: a letter of any script
 
+/** WHAT THE MARKS SAY (2026-12-29): "¿" stands in 4 languages' trees out of 56. How often a mark is met follows what was collected (questions, news), so only this counts: a language that was met using the
+ *  mark could write it; one that was not may still, as often as languages do. Each mark's worth goes to the word after it, or the last. */
+const marksAt = (text) => [...new Intl.Segmenter("und", { granularity: "grapheme" }).segment(String(text ?? ""))].filter((s) => /^\p{P}$/u.test(s.segment)).map((s) => ({ at: s.index, form: s.segment })); // regex-ok: punctuation of any script
 export function weighWords(text, { stems = availableStems(), listed = null } = {}) {
   const languages = stems.filter((s) => model(s)), words = wordsAt(text);
   const letters = new Set(); for (const s of languages) for (const k of model(s).alphabet) letters.add(k);
   const own = (s, f, known) => { const m = model(s), c = m.form(f) || (known?.has(s) ? 1 : 0); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
   // a borrowed word is worth the mean over every language that can be asked, not only those asked here
   const all = availableStems().filter((s) => model(s));
-  return { languages, words: words.map((w) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, met = known?.size || all.some((s) => model(s).form(f));
+  const marks = words.map(() => null); for (const x of marksAt(text)) { const i = words.findIndex((w) => w.at[1] > x.at), k = i < 0 ? words.length - 1 : i; if (k < 0 || (words[k].at[0] < x.at && x.at < words[k].at[1])) continue; // a mark inside a word is the word's own
+    const met = new Set(all.filter((s) => model(s).form(x.form))); if (!met.size) continue; const other = Math.log((met.size + 1) / (all.length + 2)); marks[k] ??= languages.map(() => 0); languages.forEach((s, j) => { if (!met.has(s)) marks[k][j] += other; }); }
+  return { languages, words: words.map((w, at) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, met = known?.size || all.some((s) => model(s).form(f));
     const asName = met ? all.reduce((a, s) => { const m = model(s); return a + m.named(f) / (m.names * (m.N + 3)); }, 0) / all.length : anywhere;
     // `name`: how often the word is a name where the counts met it, every language alike: a name said twice may be said in two languages. A word met nowhere is as likely a name as words are
     const n0 = all.reduce((a, s) => a + model(s).names, 0) / all.length, seen = all.reduce((a, s) => { const m = model(s); return [a[0] + m.named(f) / (m.N + 3), a[1] + m.form(f) / (m.N + 3)]; }, [0, 0]), nameShare = seen[1] ? seen[0] / seen[1] : n0;
-    return { ...w, name: +nameShare.toFixed(4), lp: languages.map((s) => { const { names: n, foreign: x } = model(s); return +Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere).toFixed(3); }) }; }) };
+    return { ...w, name: +nameShare.toFixed(4), lp: languages.map((s, j) => { const { names: n, foreign: x } = model(s); return +(Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere) + (marks[at]?.[j] ?? 0)).toFixed(3); }) }; }) };
 }
 
 // THE LANGUAGE OF A WHOLE SAYING, given what this talk was heard in (khôra's `ends`: every language with its weight, not the likeliest alone) or, before anything is heard, the device's
