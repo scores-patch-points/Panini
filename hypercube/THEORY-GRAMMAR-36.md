@@ -71,7 +71,8 @@ Pāṇini's nine first, then the finer names other schemes use. A role is a tie 
 
 | role | home | also called |
 |---|---|---|
-| kartṛ, doer | INS·Entity | agent, causer, force |
+| kartṛ, the independent one | 8: stands on its own in the doing; the verb says what it does | agent, knower, mover |
+| the one who makes another do it | INS·Entity | causer (Pāṇini's hetu in the causative) |
 | karman, what it is done to | SEG·Link | patient, theme, affected, topic of telling |
 | karaṇa, means | CON·Link | instrument, material used |
 | sampradāna, receiver | SYN·Link | recipient |
@@ -95,6 +96,8 @@ Pāṇini's nine first, then the finer names other schemes use. A role is a tie 
 
 **The four causes on the 8** line up loosely with roles: made of what (material), in what form (attribute), by whom (doer, means), for what (purpose, beneficiary). One small earlier test did not support the material one.
 
+**The kartṛ is not the one who causes.** Pāṇini defines it as the independent participant (P. 1.4.54). "Omar cancelled the visit" brings something about; "Maria knows" and "the parts arrived" do not, and all three have one. Causing comes from the verb. An earlier version of this page put every doer at INS·Entity, which was wrong.
+
 **Doer and done-to are not opposite ends of one scale.** Which of them is the figure is a separate matter: see voice.
 
 ## 4. Case
@@ -104,7 +107,7 @@ A case is a role or a place said by an ending. The same case does several jobs i
 | cases | home |
 |---|---|
 | `Nom` `Abs` `NOMS` | the figure of the clause; no role by itself |
-| `Erg` | INS·Entity, the doer |
+| `Erg` | the independent participant, where there is also a done-to |
 | `Acc` | SEG·Link, what it is done to |
 | `Dat` | SYN·Link, receiver |
 | `Gen` `REL` | CON·Link |
@@ -243,14 +246,15 @@ Mood is possible or actual, plus who weighs it.
 |---|---|
 | indicative, real `Mood=Ind` `REAL` `DECL` | 8: actual |
 | irrealis, subjunctive `Irr` `Mood=Sub` | 8: possible |
-| can, may be `Pot` `LKLY` | possible; how likely is EVA·Lens |
+| can: able to `Pot` | 8: possible, for this one |
+| can, may: allowed to `PERM` | possible, weighed by a rule: EVA·Paradigm |
+| may be, likely `LKLY` | possible, weighed by the teller: EVA·Lens |
 | conditional `Cnd`, simulative `SIM` | possible, on a ground: SYN·Field; as if: EVA·Lens |
 | command, let him, let us `Mood=Imp` `Jus` | possible, wanted by the teller: EVA·Lens |
 | wish, desire, intend `Opt` `Des` `INTEN` | EVA·Lens, of teller or doer |
 | purpose `Prp` `AUPRP` `AUNPRP` `PURP` | EVA·Lens |
-| must, ought `Nec` `OBLIG` `DEB` | possible, weighed by a rule: EVA·Paradigm |
-| permitted `PERM` | the same, not ruled out |
-| worked out by the teller `DED` | EVA·Lens |
+| must, a rule ("he must pay") `Nec` `OBLIG` `DEB` | possible, weighed by a rule: EVA·Paradigm |
+| must, a conclusion ("he must be home") `DED` | taken as actual by working it out: EVA·Lens |
 | quoted `Qot` | `telling`, someone else's |
 | surprise `Adm` | actual, where the ground did not hold it possible |
 | **yes or no?** `Mood=Int` `INT` | 8: both offered, one wanted |
@@ -354,15 +358,16 @@ The code's table came first. Its `measured` entries were tallied from Ancient Gr
 - **Polarity** is DEF·Atmosphere there; here it has no home.
 - **Mood** is mostly EVA there; here possible or actual, with EVA only where someone weighs or wants.
 - **Voice** is REC and EVA there; here it changes the figure.
-- **Doer and done-to** are both SEG·Link there as relations; here INS·Entity and SEG·Link.
+- **Doer and done-to** are both SEG·Link there as relations; here the independent participant (the 8) and SEG·Link.
 - **Nouns** are SIG·Entity there; here SIG·Kind. **Conjunctions** are SEG·Link there; here CON·Link and by sense. **Numerals** are DEF·Lens there; here the 8.
+- **"Will", "can" and "must"** are possible here. The reader's English pack (`grammar-packs.js`) holds a clause back only for "may", "might", "could" and "would", so "the invoice will be paid on Friday" counts as stated. Unresolved.
 - **The same in both:** names and pronouns SIG·Entity, verbs CON·Link, adpositions CON·Field, interjections EVA·Atmosphere, comparison EVA·Lens, politeness EVA·Lens, transformative case INS·Entity, ablative SEG·Field.
 
 The 8 is placed separately in `tables/marker-translation.json`. This page agrees with it on number, on possible and actual, and on "we" being about the hearer, and shares its weak spots: `FALSIFY-PLACEMENTS.md` found against placing person and evidentials on inside or outside as independent marks.
 
 ## 13. What is left over
 
-**Slots no mark reaches** (six): NUL·Void, NUL·Kind, CON·Network, SYN·Network, DEF·Paradigm, REC·Atmosphere. They look like the work of whole passages: still nothing there, a custom that holds, rules compared, habits making a system, one worldview told from another, a mood feeding itself. SEG·Field, SEG·Network, INS·Kind, EVA·Paradigm and REC·Paradigm are reached by one or two.
+**Slots no mark reaches** (six): NUL·Void, NUL·Kind, CON·Network, SYN·Network, DEF·Paradigm, REC·Atmosphere. They look like the work of whole passages: still nothing there, a custom that holds, rules compared, habits making a system, one worldview told from another, a mood feeding itself. DEF·Atmosphere ("but") and REC·Paradigm are reached by one concept each, INS·Kind and EVA·Paradigm by two or three.
 
 **Strained:** reflexives and the middle at REC·Lens; ideophones; "because" and "if" at SYN·Field, a slot the wiki says has almost no verbs; which side of a thing (in, under, behind), which nothing here separates.
 
@@ -374,5 +379,6 @@ The 8 is placed separately in `tables/marker-translation.json`. This page agrees
 
 - Two marks placed in one slot that languages never express alike, while marks in different slots often share a form. Semantic maps (which jobs one marker covers, across languages) are the outside witness, and were not consulted.
 - A mark that is no move, no answer on the 8, not about the telling, not tracking and not form.
-- A language where the family in section 6 is no more fused than any other set of marks.
+- The family in section 6 fusing into one ending no more than random families of the same size do. Mood with person and evidence with tense were known beforehand and cannot count. A likely failure is known too: person fuses with number in very many languages, and number is not in the family.
+- What "not" leaves behind not following from the move it denies.
 - "Not" with one steady result whatever it is put on.
