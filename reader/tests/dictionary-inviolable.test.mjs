@@ -4,7 +4,7 @@ process.env.KHORA_NO_PHAROS_GATE = "1"; delete process.env.KHORA_ALLOW_DEGRADED;
 const POS = { whined: ["verb"], buck: ["noun", "name"] }, seen = []; let drop = 0;
 const door = http.createServer((q, r) => { let b = ""; q.on("data", (c) => (b += c)).on("end", () => { if (drop > 0) { drop--; q.socket.destroy(); return; } const { asks } = JSON.parse(b); r.end(JSON.stringify({ head: "test", answers: asks.map((a) => { seen.push(a); return a.op === "names" ? { surfaces: Object.fromEntries(a.surfaces.map((s) => [s, { written: a.lang === "xx" ? [] : [{ node: "n", kind: "lemma", of: [], pos: POS[s.toLowerCase()] ?? ["noun"] }] }])) } : { words: {} }; }) })); }); });
 await new Promise((k) => door.listen(0, "127.0.0.1", k)); const URL_ = `http://127.0.0.1:${door.address().port}`; process.env.HL_DOOR = URL_;
-const { readDocument, readForDoor, giverCode } = await import("../reading.js"), { dictionaryWords } = await import("../adapters/text/dictionary-words.js"), { makeHyperlexicon } = await import("../organs/lexicon.js");
+const { readDocument, readForDoor, giverCode, codeOf } = await import("../reading.js"), { dictionaryWords } = await import("../adapters/text/dictionary-words.js"), { makeHyperlexicon } = await import("../organs/lexicon.js");
 const TEXT = "Mr. Hale went to the harbour. He saw a boat there. The boat left at noon, and he watched it go.", read = (o) => readDocument(TEXT, { language: "en", minCharacters: 0, ...o });
 test.after(() => door.close());
 
@@ -26,3 +26,5 @@ test("the dictionary classes only what the treebank never saw", async () => {
   assert.deepEqual(p.forms.whined, { VERB: 1 }); assert.deepEqual(p.forms.buck, { VERB: 2 }); assert.equal(posPrior.forms.whined, undefined); assert.equal(report.known, 1);
 });
 test("a language the dictionary files under another code is asked under that one", () => assert.deepEqual(["tgl", "hrv", "gug", "yue", "wuu"].map(giverCode), ["tl", "sh", "gug", "zh", "zh"]));
+// the codes are on the record (tables/language-codes.json), measured the same way for each language: Bosnian and Serbian were asked under codes that hold less than the one they are filed under
+test("a code is looked up on the record, and a language not recorded is said to be so", () => { assert.deepEqual(["bos", "srp", "dan"].map(giverCode), ["sh", "sh", "da"]); assert.equal(codeOf("dan", "iso639-1"), "da"); assert.equal(codeOf("dan", "zenodotus-udhr"), "dan"); assert.equal(codeOf("zzz", "wiktionary-en"), undefined); });

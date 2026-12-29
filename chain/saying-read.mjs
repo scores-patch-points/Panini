@@ -40,8 +40,9 @@ const lib = () => { const at = process.env.PHAROS_LIB ? (process.env.PHAROS_LIB.
 const open = (P, dir) => { const h = P.open(LOG, { dir, writer: "panini" }); for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); return h; };
 
 // THE THREE MEASURED TABLES JANUS CUTS CLAUSES BY are this reader's (tables/support-aux.json, mood-marking.json, helper-mood.json). They reach janus as entries, never as a
+// LANGUAGE-CODES (tables/language-codes.json) goes with them: what each giver calls each language, so any part can see which code a reading was asked under.
 // path into this checkout: each is written once, as a blob with its sha256, and again only when the file has changed.
-const TABLES = ["support-aux", "mood-marking", "helper-mood"], tableDir = () => process.env.FOLD_FEATCTX_DIR ?? fileURLToPath(new URL("../tables", import.meta.url));
+const TABLES = ["support-aux", "mood-marking", "helper-mood", "language-codes"], tableDir = () => process.env.FOLD_FEATCTX_DIR ?? fileURLToPath(new URL("../tables", import.meta.url));
 function tablesOntoLog(P, h, all) {
   const newest = new Map(); for (const e of all) if (e.kind === "panini.table" && (e.by ?? e.writer) === "panini") newest.set(e.body.name, e); let n = 0;
   for (const name of TABLES) { const f = path.join(tableDir(), `${name}.json`); if (!existsSync(f)) continue; const bytes = readFileSync(f), hash = sha(bytes), was = newest.get(name); if (was?.body.sha256 === hash) continue;

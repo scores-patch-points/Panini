@@ -70,3 +70,15 @@ export function denyingRows(rows, { codec = null, words = null, helped = false }
   }
   return out;
 }
+
+// ── A SECOND WITNESS, FOR ANY LANGUAGE: ITS DEFINITION. Many treebanks never mark which words deny (Danish "ingen", Afrikaans "niemand"), so "no one shall be held in slavery" was read as if someone shall (found 2026-12-29: 30 of 51 bans
+// in the Declaration, 17 languages). The dictionary says what such a word is in English ("no one, nobody"), and whether THAT word denies is the English codec's to say. No word of any language is typed here.
+//   Only small words are asked (a pronoun, determiner, adverb or particle), only by their first meaning, and only by the word it opens with: "no matter who" and "not only" are longer than their first word, and are not denials.
+//   TYPED GAPS: a word the dictionary does not hold; a denial built into a longer word; which of two readings a word has where its first meaning is not the one meant.
+const SMALL = { PRON: ["pron", "det"], DET: ["det", "pron", "adj"], ADV: ["adv", "particle"], PART: ["particle", "adv"], AUX: ["particle", "adv", "verb"], INTJ: ["particle", "adv"] };
+/** definedDenials({ lexicon, english }) -> (row) => "Polarity=Neg" | "PronType=Neg" | null. lexicon: this language's (wiktionary-pack.js readyLexicon); english: the English codec's negatorMark */
+export function definedDenials({ lexicon, english }) {
+  const had = new Map(), says = (w) => ["PRON", "DET", "PART", "ADV"].map((p) => english(w, p)).find(Boolean) ?? null;
+  const ask = (word, upos) => { const e = (lexicon.get(word) ?? []).find((x) => SMALL[upos].includes(x.pos)), g = e?.senses?.find((s) => s.gloss)?.gloss; if (!g) return null; const first = String(g).toLowerCase().split(/[,;:(]/u)[0].trim(); return says(first) ?? (first === "no one" ? says("nobody") : null); };
+  return (r) => { if (!SMALL[r.upos]) return null; const k = `${r.form}\t${r.lemma}\t${r.upos}`; if (!had.has(k)) { const m = ask(String(r.form).toLowerCase(), r.upos) ?? ask(String(r.lemma).toLowerCase(), r.upos); had.set(k, m && (["PRON", "DET"].includes(r.upos) ? "PronType=Neg" : "Polarity=Neg")); } return had.get(k); };
+}

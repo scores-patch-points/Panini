@@ -33,6 +33,7 @@ import { nearestCellByString } from "./adapters/text/exemplar-pool.mjs";
 import { makeHyperlexicon } from "./organs/lexicon.js";
 import { wordsOf } from "./adapters/text/dictionary-words.js";
 import { openPieces } from "./organs/pieces.js";
+import { readFileSync } from "node:fs";
 
 export { readToWeft } from "./the-fold/read-process.mjs";
 export { readCanonical } from "./the-fold/read-door-canonical.mjs";
@@ -56,11 +57,15 @@ const lexicons = new Map();
  *  missing from that table (Catalan, Esperanto, Hungarian, Afrikaans, Telugu) was read with no dictionary at all while the dictionary held it. */
 // WHERE THE GIVER FILES A LANGUAGE UNDER ANOTHER CODE than the standard's. Measured, not recalled (2026-12-28, pack of 2026-12-27): of 120 words of each language's own Universal Declaration, the
 // standard's code held none and this one held the count beside it. Until then Tagalog, Croatian and Guarani were refused, or read with another code's silence. Yue and Wu are filed under Chinese.
-const FILED_AS = Object.freeze({ tgl: "tl" /* 57 */, hrv: "sh" /* 64 */, gug: "gug" /* 20; "gn" 0 */, yue: "zh" /* 45 */, wuu: "zh" /* 38 */ });
+// NOW ON THE RECORD: tables/language-codes.json (scripts/build-language-codes.mjs), one row for each language and scheme, the dictionary's code measured the same way for every language of the Declaration.
+// A code is looked up there, never worked out here. A language the table has no dictionary row for (it has no Declaration to measure on) falls to the standard's short form, as before.
+let _codes; const recorded = () => { if (_codes === undefined) { try { _codes = new Map(); for (const r of JSON.parse(readFileSync(new URL("../tables/language-codes.json", import.meta.url), "utf8")).rows) _codes.set(`${r.scheme}|${r.language}`, r.code); } catch { _codes = null; } } return _codes; };
+/** codeOf(language, scheme) → the code that giver files the language under | null (recorded: that giver holds too little of it) | undefined (not recorded) */
+export function codeOf(language, scheme) { return recorded()?.get(`${scheme}|${language}`); }
 export function giverCode(language) {
   // a stem the reader's own table does not know (a held codec with no word-class file beside it: Haitian Creole, Nigerian Pidgin, Persian were read with NO dictionary) is still a code the standard knows
   const stem = stemOf(language) ?? (String(language ?? "").trim().toLowerCase().split(/[-_]/)[0] || null); if (!stem) return null; // regex-ok: a language tag's own separators
-  if (Object.hasOwn(FILED_AS, stem)) return FILED_AS[stem];
+  const filed = codeOf(stem, "wiktionary-en"); if (filed) return filed;
   const own = iso1Of(stem); if (own) return own;
   try { return new Intl.Locale(Intl.getCanonicalLocales(stem.split("-")[0])[0]).language; } catch { return stem; }
 }
@@ -191,6 +196,15 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
       }
       p = { rowsOf, grammar: g, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows ?? (settle ? settle(g.rowsOf(t)) : undefined)), model: g.parser?.file ?? null };
       p.denials = { gap: `where a denial lands is settled for English only; the rows of ${stem} are as its parser left them` };
+      if (stem !== "eng") {
+        // which words deny, by a second witness: their definitions, where the treebank never marked them (negators.mjs definedDenials). Where the denial lands is still as the parser left it
+        const { definedDenials } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), lexicon = await readyLexicon(giverCode(stem) ?? code), en = lexicon ? await loadGrammar("en", priors ? { priors } : {}) : null;
+        if (lexicon && en?.negatorMark) {
+          const defined = definedDenials({ lexicon, english: (w, u) => en.negatorMark(w, u) });
+          settle = (rows) => rows.map((r) => { const f = String(r.feats ?? "_"); if (/Polarity=Neg|PronType=Neg/.test(f) || String(r.deprel).split(":")[0] === "discourse") return r; const m = defined(r); return m ? { ...r, feats: [...f.split("|").filter((x) => x && x !== "_" && !(m.startsWith("PronType=") && x.startsWith("PronType="))), m].sort().join("|") } : r; }); // regex-ok: the marks a row carries
+          p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon.giver, gap: "which words deny has two witnesses; where a denial lands is as the parser left it" };
+        } else p.denials.dictionary = { gap: lexiconGap() ?? "no English codec to judge the definitions by" };
+      }
       if (stem === "eng") {
         const { denyingRows, closedWords } = await import("./adapters/text/negators.mjs"), { definesDenial } = await import("./adapters/text/carried-denial.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), { PACKS } = await import("./adapters/text/grammar-packs.js");
         const lexicon = await readyLexicon("en"), words = closedWords({ codec: g, lexicon });
