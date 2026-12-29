@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// register-treebanks.mjs: TREEBANKS, EACH WITH ITS LICENCE AND ITS WHOLE SCHEMA, and no copy of its text. For each folder (a treebank as its makers publish it) one source and its training files are set down on a log
+// (chain/marked.mjs, keep: false), and two lines are printed: { source } and { schema }, the lines of bank/SOURCES-treebanks.jsonl and bank/SCHEMAS-treebanks.jsonl. A schema line holds no word of the text: names of
+// fields, how many rows fill them, how many different values.
+//   LICENCE is read twice, in README ("License:") and in LICENSE.txt. Where the two allow different things the stricter is taken and both are said; where neither names one known here it is "check", and no file is opened.
+//   A TEST FILE beside a training file is never opened. Where there is no training file the one there is, is described (its fields and counts only).
+//   node scripts/register-treebanks.mjs <logdir> <id prefix> <folder...>        env PHAROS_LIB; COMMITS: a tsv of folder name, commit; HOME_URL: the web address the folder's name is put after
+import { readFileSync, existsSync, readdirSync } from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import { loadMarked, statusOf, mayFold } from "../chain/marked.mjs";
+const STRICT = ["open", "noncommercial", "refused", "check"];
+/** licenceFrom(readme, text) -> { licence, status, licence_read_from }: what the two say */
+export function licenceFrom(readme, text) {
+  const line = /^License:\s*(.+)$/m.exec(readme)?.[1].trim() ?? null, m = /Attribution([\s-]+Non-?Commercial)?([\s-]+No-?Deriv\w*)?([\s-]+Share-?\s?Alike)?[\s\S]{0,40}?(\d\.\d)/i.exec(text.slice(0, 1500)) ?? null, short = /\bCC[ -]BY((?:-(?:NC|ND|SA))*)[ -](\d\.\d)/i.exec(text.slice(0, 1500)); // regex-ok: a licence file's own wording
+  const own = short ? `CC BY${short[1].toUpperCase()} ${short[2]}` : m ? `CC BY${m[1] ? "-NC" : ""}${m[2] ? "-ND" : ""}${m[3] ? "-SA" : ""} ${m[4]}` : null, said = [line, own].filter(Boolean), known = said.map(statusOf).filter((s) => s !== "check");
+  const status = known.length ? known.reduce((a, b) => (STRICT.indexOf(b) > STRICT.indexOf(a) ? b : a)) : "check", licence = said.find((l) => statusOf(l) === status) ?? said[0] ?? null;
+  return { licence, status, licence_read_from: line && own ? (statusOf(line) === statusOf(own) ? "its README and its licence file" : `its README says ${line}, its licence file ${own}: the stricter is taken`) : line ? "its README" : own ? "its licence file" : "neither its README nor its licence file names one known here" };
+}
+if (process.argv[1] && process.argv[1].endsWith("register-treebanks.mjs")) {
+  const [dir, prefix, ...folders] = process.argv.slice(2), lib = process.env.PHAROS_LIB; if (!dir || !folders.length || !lib) { console.error("refused: PHAROS_LIB=<module> node scripts/register-treebanks.mjs <logdir> <id prefix> <folder...>"); process.exit(2); }
+  const P = await import(lib.startsWith("file:") ? lib : pathToFileURL(path.resolve(lib)).href), commits = new Map(process.env.COMMITS ? readFileSync(process.env.COMMITS, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t")) : []);
+  for (const f of folders) { const name = path.basename(f), all = readdirSync(f), read = (x) => (x && existsSync(path.join(f, x)) ? readFileSync(path.join(f, x), "utf8") : ""), readme = read(all.find((x) => /^README/i.test(x))), meta = (k) => new RegExp(`^${k}:\\s*(.+)$`, "m").exec(readme)?.[1].trim() ?? null; // regex-ok: a README's own metadata lines
+    const files = all.filter((x) => x.endsWith(".conllu")).sort(), train = files.filter((x) => /-train[^/]*\.conllu$/.test(x)), use = train.length ? train : files, lic = licenceFrom(readme, read("LICENSE.txt") || read("LICENSE")), commit = commits.get(name) ?? null, how = ["Lemmas", "UPOS", "XPOS", "Features", "Relations"].map((k) => [k, meta(k)]).filter(([, v]) => v);
+    const source = { id: `${prefix}${name.replace(/^(Coref)?UD_/, "").toLowerCase()}`, name, url: `${process.env.HOME_URL ?? ""}${process.env.HOME_URL?.endsWith("/") ? name : ""}`, ...(commit ? { version: commit } : {}), languages: [use[0]?.split("_")[0] ?? "und"], marks: name.startsWith("Coref") ? ["who is meant", "syntax", "form marks"] : ["syntax", "form marks"], made: how.length ? how.map(([k, v]) => `${k}: ${v}`).join("; ") : "not said", ...lic, ...(meta("Includes text") === "no" ? { note: "Published without its words." } : {}) };
+    console.log(JSON.stringify({ source })); if (!mayFold(source.status)) continue;
+    for (const x of use) { try { const r = loadMarked({ P, dir: path.resolve(dir), source, name: x, bytes: readFileSync(path.join(f, x)), form: "conllu", keep: false, from: commit ? `${source.url}@${commit}` : source.url }), h = P.open("reading", { dir: path.resolve(dir), writer: "panini", members: false }), all = P.entries(h), s = all.find((e) => e.id === r.schema), g = all.find((e) => e.id === s.body.file);
+      console.log(JSON.stringify({ schema: { source: source.id, file: x, sha256: g.body.sha256, size: g.body.size, rows: s.body.n, sentences: s.body.sentences, comes_back: s.body.comes_back, fields: s.body.fields.map((q) => [q.as, q.filled, q.distinct, ...(q.per ? ["sentence"] : q.names ? ["names"] : q.points > 0.5 && q.near < 0.67 ? ["points"] : [])]) } })); } catch (e) { console.log(JSON.stringify({ failed: { source: source.id, file: x, why: e.message.slice(0, 200) } })); } }
+  }
+}

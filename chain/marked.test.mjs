@@ -1,6 +1,6 @@
 // a file someone else marked goes on the log whole, its fields nameless, and only where its licence was read and allows it
 import test from "node:test"; import assert from "node:assert/strict"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
-import { cutFile, loadMarked, mayFold, sources, MODES } from "./marked.mjs";
+import { cutFile, loadMarked, mayFold, sources, statusOf, MODES } from "./marked.mjs";
 const lib = process.env.PHAROS_LIB, needs = { skip: lib ? false : "PHAROS_LIB is not set" }, table = Buffer.from("k\tw\tc\tto\nn1\tab\tx\t\nn2\tcd\t\tn1\nn3\tab\ty\tn2\n");
 const conllu = Buffer.from("# sent_id = 1\n1\tab\ta\tN\t_\tCase=Nom|Number=Sing\t2\tnsubj\t_\tSpaceAfter=No|odd\n2\tcd\tc\tV\t_\t_\t0\troot\t_\t_\n\n1\tab\ta\tN\t_\tNumber=Plur\t0\troot\t_\t_\n\n");
 const tags = Buffer.from(`<t>\n <sentence id="1">\n  <word id="1" form="a &amp; b" postag="ns"/>\n  <word id="2" form="c" postag="vp"></word></sentence></t>\n`);
@@ -12,9 +12,24 @@ test("each form comes back byte for byte, and one that does not says so", () => 
 test("a field is known by where it stands and how it behaves, never by what the file calls it", () => {
   const F = (b) => cutFile(b, "table", "s").schema.fields, a = F(table), b = F(Buffer.from(table.toString().replace("k\tw\tc\tto", "q\tr\ts\tt"))); assert.deepEqual(a.map((x) => x.ref), b.map((x) => x.ref)); assert.deepEqual(a.map((x) => x.names), [1, 0, 0, 0]); assert.equal(a[3].points, 1); assert.equal(a[2].filled, 2);
 });
+test("who is meant may stand sentences back, where a file's names never come twice", () => {
+  const T = [1, 2, 3, 4, 5, 6].map((s) => `<sentence id="s${s}">${[1, 2, 3, 4].map((w) => `<token id="${s}${w}" form="f${w}"${w === 2 && s > 1 ? ` antecedent-id="${s - 1}3"` : ""}/>`).join("")}</sentence>`).join("\n"), f = cutFile(Buffer.from(T), "tags", "s").schema.fields.find((x) => x.place === "antecedent-id"); assert.equal(f.points, 1); assert.ok(f.near < 0.67, `${f.near}`);
+});
 test("a tag that holds several pieces, cut alike in every field, is as many rows, and comes back", () => {
   const b = Buffer.from('<verse osisID="G.1"><w lemma="b/7225" n="1.0" morph="HR/Nc" id="a">xy/z</w> <w lemma="c/d/9" morph="HV" id="b">p/q/r</w></verse>'), { schema, rows } = cutFile(b, "tags/", "s"), f = (p) => { const k = schema.fields.findIndex((x) => x.place === p); return rows.columns[k].at.map((c) => (c < 0 ? null : rows.columns[k].values[c])); };
   assert.equal(schema.comes_back, true); assert.deepEqual(f("."), ["xy", "z", "p", "q", "r"]); assert.deepEqual(f("lemma"), ["b", "7225", "c", "d", "9"]); assert.deepEqual(f("morph"), ["HR", "Nc", "HV", null, null]); assert.deepEqual(f("n"), ["1.0", null, null, null, null]);
+});
+test("a key a word gives twice is two fields, and neither value is lost", () => {
+  const { schema, rows } = cutFile(Buffer.from("1\tab\ta\tV\t_\tPerson[obj]=1|Person[obj]=3\t0\troot\t_\t_\n\n"), "conllu", "s"), f = (p) => rows.columns[schema.fields.findIndex((x) => x.place === p)].values;
+  assert.equal(schema.comes_back, true); assert.deepEqual(f("5/Person[obj]"), ["1"]); assert.deepEqual(f("5/Person[obj]#2"), ["3"]);
+});
+test("columns nobody named, and more columns than ten, come back whole", () => {
+  const cut = (t, form) => cutFile(Buffer.from(t), form, "s").schema, l = cut("I\tO\t\n#\tO\t\n\nsaw\tEV\tx\n", "lines"); assert.equal(l.comes_back, true); assert.equal(l.n, 3); assert.equal(l.sentences, 2); assert.deepEqual(l.fields.slice(0, 3).map((f) => f.filled), [3, 3, 1]);
+  const w = cut("#begin document (a b); part 0\n01 N- ab\n02 V- cd\n#end document\n", "words"); assert.equal(w.comes_back, true); assert.equal(w.n, 2);
+  const p = cut("# global.columns = ID FORM LEMMA UPOS XPOS FEATS HEAD DEPREL DEPS MISC X:LINE\n1\ta\tb\tN\t_\t_\t_\t_\t_\t_\t7\tz\n\n", "conllu"); assert.equal(p.comes_back, true); assert.deepEqual(p.fields.filter((f) => Number(f.place) >= 10).map((f) => f.as), ["X:LINE", null]);
+});
+test("marks under another licence than their file's say so, field by field", () => {
+  const f = cutFile(Buffer.from("id\tlemma\tsense\na\tb\t1.2\nc\td\t3\n"), "table", "s", [{ teller: "t", form: "table", fields: ["2"], status: "check" }]).schema.fields; assert.deepEqual(f.map((x) => x.status), [undefined, undefined, "check"]); assert.deepEqual(f[2].tellers, ["t"]);
 });
 test("a code of letters is cut into its letters; words that happen to be one length are not", () => {
   const rows = []; for (const x of "nvap") for (const y of "123-") for (const z of "sp-") rows.push(`r${rows.length}\t${x}${y}${z}\t${["Nom", "Gen", "Dat"][rows.length % 3]}`);
@@ -28,12 +43,15 @@ test("whose a mark is, field by field and book by book, and what is said of a wh
 });
 test("a licence nobody read, or one that refuses, is folded in no mode; a non-commercial one only in its own", () => {
   for (const m of Object.keys(MODES)) { assert.equal(mayFold("open", m), true); assert.equal(mayFold("check", m), false); assert.equal(mayFold("refused", m), false); } assert.equal(mayFold("noncommercial"), true); assert.equal(mayFold("noncommercial", "commercial"), false); assert.throws(() => mayFold("open", "other"));
-  const all = sources(); assert.equal(new Set(all.map((s) => s.id)).size, all.length); for (const s of all) { assert.ok(["open", "noncommercial", "check", "refused"].includes(s.status), s.id); assert.ok(s.name && Array.isArray(s.languages) && s.marks.length && s.made && s.licence_read_from, s.id); if (s.status === "open") assert.ok(s.licence && !/NC|ND/.test(s.licence), s.id); if (/ND/.test(s.licence ?? "")) assert.equal(s.status, "refused"); } // regex-ok: a licence tag
+  for (const [l, s] of [["CC0 1.0", "open"], ["PD", "open"], ["CC BY-SA 4.0", "open"], ["CC BY-NC-SA 3.0", "noncommercial"], ["CC BY-NC-ND 4.0", "refused"], ["CC BY-ND 4.0", "refused"], ["LGPL-LR", "check"], ["", "check"], [undefined, "check"]]) assert.equal(statusOf(l), s, l);
+  const all = sources(); for (const s of all.filter((x) => /-(proiel|torot|perseus)$/.test(x.id))) assert.ok(s.tellers?.some((t) => t.teller !== s.id), `${s.id}: made from another source, and does not say so`); assert.equal(new Set(all.map((s) => s.id)).size, all.length); for (const s of all) { assert.ok(["open", "noncommercial", "check", "refused"].includes(s.status), s.id); assert.ok(s.name && Array.isArray(s.languages) && s.marks.length && s.made && s.licence_read_from, s.id); if (s.status === "open") assert.ok(s.licence && !/NC|ND/.test(s.licence), s.id); if (/ND/.test(s.licence ?? "")) assert.equal(s.status, "refused"); } // regex-ok: a licence tag
 });
 test("the bytes are kept, loading again adds nothing, and a new cut rests on the old one", needs, async () => {
-  const P = await import(lib), dir = mkdtempSync(join(tmpdir(), "marked-")), at = { P, dir, source: file(), name: "t", bytes: table };
+  const P = await import(lib), dir = mkdtempSync(join(tmpdir(), "marked-")), at = { P, dir, source: file({ tellers: [{ teller: "x", fields: ["2"], where: { file: "t" } }, { teller: "y", fields: ["2"], where: { file: "other" } }] }), name: "t", bytes: table };
   try { assert.equal(loadMarked(at).added, 3); assert.equal(loadMarked(at).added, 0); assert.equal(loadMarked({ ...at, source: file({ status: "check" }) }).gap, "licence_not_read");
     const seen = () => { const h = P.open("reading", { dir, writer: "panini", members: false }); return [h, P.entries(h)]; }, [h, all] = seen(), f = all.find((e) => e.kind === "panini.marked_file"); assert.ok(P.getBlob(h, f.body.bytes).equals(table));
+    assert.deepEqual(all.find((e) => e.kind === "panini.marked_schema").body.fields[2].tellers, ["x"]);
     const old = all.find((e) => e.kind === "panini.marked_schema"); loadMarked({ ...at, form: "tags" }); const two = seen()[1].filter((e) => e.kind === "panini.marked_schema"); assert.equal(two.length, 2); assert.ok(two.find((e) => e.id !== old.id).of.includes(old.id));
+    const other = loadMarked({ ...at, name: "u", keep: false, from: "where@commit" }); assert.equal(other.added, 2); const u = seen()[1].find((e) => e.kind === "panini.marked_file" && e.body.name === "u"), us = seen()[1].find((e) => e.id === other.schema); assert.equal(u.body.sha256.length, 64); assert.equal(u.body.bytes, undefined); assert.equal(us.body.rows, null); assert.equal(us.body.fields.length, 4);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
