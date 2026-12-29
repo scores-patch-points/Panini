@@ -6,7 +6,7 @@
 //   What can be worked out is not laid: a word's clues and places (word-places.mjs) are made from these when they are asked for.
 import { readFileSync } from "node:fs"; import { brotliCompressSync, brotliDecompressSync } from "node:zlib"; import { packReading, openReading, packPairs, openPairs } from "./reading-bytes.mjs";
 export const FIRST = "udhr";
-/** her reading of the Declaration as shipped (made by the one reader, 2026-12-29) */
+/** her reading of the Declaration as shipped: made by scripts/build-first-reading.mjs through the one reader, and made again whenever her reading of it changes */
 export const firstReading = (text) => openReading(text, readFileSync(new URL("../bank/first/udhr-eng.reading", import.meta.url)));
 const textOf = (G, n) => (n === FIRST ? G.open(FIRST) : brotliDecompressSync(G.open(`text:${n}`))).toString("utf8");
 export function opener(G) {
