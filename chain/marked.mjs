@@ -15,7 +15,7 @@
 //   comes_back  the file written again from what was read is the same, byte for byte. When it is not, that is said here: the bytes are still kept, and a better cut can be made from them.
 // LICENCE. status (of the source): "open" (public domain, CC0, CC BY, CC BY-SA), "noncommercial", "check" (nobody here has read it), "refused" (no changes allowed, or research only).
 //   mayFold(status, mode): mode "commercial" folds open ones; "noncommercial" (the default everywhere: nothing here is sold) folds those too. "check" and "refused" are folded in neither, nor loaded.
-//   node chain/marked.mjs <logdir> <source id> <file...> [--form table|conllu|tags|tags/|lines|words|trees|jsonl|tf|cdl|cora] [--from <where, at a commit>]      (--from: registered, not kept; --under <folder>: put before the names, where two folders name their files alike)      env PHAROS_LIB
+//   node chain/marked.mjs <logdir> <source id> <file...> [--form table|conllu|tags|tags/|lines|words|trees|jsonl|tf|cdl|cora|slash] [--from <where, at a commit>]      (--from: registered, not kept; --under <folder>: put before the names, where two folders name their files alike)      env PHAROS_LIB
 import { readFileSync, existsSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 export const KINDS = Object.freeze({ "panini.marks_source": "INS·Figure", "panini.marked_file": "INS·Figure", "panini.marked_schema": "SIG·Ground" });
 export const MODES = Object.freeze({ commercial: ["open"], noncommercial: ["open", "noncommercial"] });
@@ -29,6 +29,7 @@ export const statusOf = (licence) => (/^(CC0|PD|CC BY(-SA)?)( \d(\.\d)?)?$/.test
 const sha = (x) => createHash("sha256").update(x).digest("hex");
 
 // each form: cut(text) -> { rows: Map of place -> value for each row, breaks, rest }, and paste(what was cut) -> the text again
+const STD = ["ID", "FORM", "LEMMA", "UPOS", "XPOS", "FEATS", "HEAD", "DEPREL", "DEPS", "MISC"];
 const FORMS = {
   table: {
     cut(text) { const lines = text.split("\n"), end = lines.at(-1) === "" ? (lines.pop(), true) : false, head = lines.shift().split("\t"), rows = lines.map((l) => { const c = l.split("\t"); return new Map(c.map((v, k) => [String(k), v])); });
@@ -37,13 +38,19 @@ const FORMS = {
   },
   // ten columns (or more, which the file's first line may name), a blank line between sentences; a column of key=value pairs is cut into its keys, each a field of its own ("5/Case"); a key a word gives twice (a verb with two objects) is a second field ("5/Person[obj]#2")
   conllu: {
-    cut(text) { const rows = [], breaks = [], heads = [], order = [], other = []; let fresh = true, head = new Map(), given = null;
-      for (const l of text.split("\n")) { if (l === "" || l[0] === "#") { other.push(l); order.push(-1); fresh ||= l === ""; const eq = l.indexOf("="); if (l.startsWith("# global.columns")) { given = l.slice(eq + 1).trim().split(" "); continue; } if (l && eq > 0) head.set(`#/${l.slice(1, eq).trim()}`, l.slice(eq + 1).trim()); continue; }
+    cut(text) { const rows = [], breaks = [], heads = [], order = [], other = []; let fresh = true, head = new Map(), given = null; const nl = text.includes("\r\n") && !/(^|[^\r])\n/.test(text) ? "\r\n" : "\n"; // a file made on Windows ends its lines so
+      // which columns are lists of named values: features and MISC ("Case=Nom|..."), and one the file names itself whose values are mostly so ("A0:27|A1:33", the roles of a verb)
+      const mine = text.match(/^# global\.columns\s*=\s*(.*)$/m)?.[1].trim().split(/\s+/) ?? [], lists = new Map(); for (const k of [5, 9]) if (!mine.length || mine[k]?.toUpperCase() === STD[k]) lists.set(k, "=");
+      mine.forEach((name, k) => { if (STD.includes(name.toUpperCase())) return; let all = 0, so = 0; for (const l of text.split(nl)) { if (!l.trim() || l[0] === "#") continue; const v = l.split("\t")[k]; if (!v || v === "_") continue; all++; so += /^[^:|]+:[^|]+(\|[^:|]+:[^|]+)*$/.test(v); } if (so > all / 2) lists.set(k, ":"); });
+      for (const l of text.split(nl)) { if (l.trim() === "" || l[0] === "#") { other.push(l); order.push(-1); fresh ||= l.trim() === ""; const eq = l.indexOf("="); if (l.startsWith("# global.columns")) { given = l.slice(eq + 1).trim().split(/\s+/); continue; } if (l && eq > 0) head.set(`#/${l.slice(1, eq).trim()}`, l.slice(eq + 1).trim()); continue; }
         if (fresh) { breaks.push(rows.length); heads.push(head); head = new Map(); fresh = false; }
-        const r = new Map(), cells = l.split("\t"), keys = { width: cells.length }; cells.forEach((v, k) => { if ((k !== 5 && k !== 9) || v === "_") { r.set(String(k), v); return; } keys[k] = []; for (const p of v.split("|")) { const at = p.indexOf("="), key = at < 0 ? p : p.slice(0, at), twice = keys[k].filter(([, , was]) => was === key).length, place = `${k}/${key}${twice ? `#${twice + 1}` : ""}`; keys[k].push([place, at >= 0, key]); r.set(place, at < 0 ? "" : p.slice(at + 1)); } });
+        const r = new Map(), cells = l.split("\t"), keys = { width: cells.length }; cells.forEach((v, k) => { const sep = lists.get(k); if (!sep || v === "_") { r.set(String(k), v); return; } keys[k] = []; for (const p of v.split("|")) { const at = p.indexOf(sep), key = at < 0 ? p : p.slice(0, at), twice = keys[k].filter(([, , was]) => was === key).length, place = `${k}/${key}${twice ? `#${twice + 1}` : ""}`; keys[k].push([place, at >= 0 ? sep : "", key]); r.set(place, at < 0 ? "" : p.slice(at + 1)); } });
         order.push(keys); rows.push(r); }
-      return { rows, breaks, heads, rest: { order, other }, alias: (place) => place.includes("/") ? place.slice(place.indexOf("/") + 1) : ["ID", "FORM", "LEMMA", "UPOS", "XPOS", "FEATS", "HEAD", "DEPREL", "DEPS", "MISC", ...(given ?? []).slice(10)][Number(place)] ?? null }; },
-    paste({ rows, rest }) { let r = 0, o = 0; return rest.order.map((keys) => { if (keys === -1) return rest.other[o++]; const row = rows[r++]; return Array.from({ length: keys.width }, (_, k) => keys[k] ? keys[k].map(([p, eq, key]) => key + (eq ? `=${row.get(p)}` : "")).join("|") : row.get(String(k))).join("\t"); }).join("\n"); },
+      // a heading named otherwise for every text ("# P314392 = CT 55, 001") is no field of its own: where more than half the sentences have one that no other has, name and value together are one field, "#/"
+      const times = new Map(); for (const h of heads) for (const k of h.keys()) times.set(k, (times.get(k) ?? 0) + 1); const own = heads.map((h) => [...h.keys()].filter((k) => times.get(k) === 1));
+      if (heads.length > 2 && own.filter((o) => o.length).length > heads.length / 2) heads.forEach((h, i) => { if (!own[i].length) return; const said = own[i].map((k) => `${k.slice(2)} = ${h.get(k)}`).join(" | "); for (const k of own[i]) h.delete(k); h.set("#/", said); });
+      return { rows, breaks, heads, rest: { nl, order, other }, alias: (place) => place.includes("/") ? place.slice(place.indexOf("/") + 1) : (given ?? STD)[Number(place)] ?? null }; },
+    paste({ rows, rest }) { let r = 0, o = 0; return rest.order.map((keys) => { if (keys === -1) return rest.other[o++]; const row = rows[r++]; return Array.from({ length: keys.width }, (_, k) => keys[k] ? keys[k].map(([p, eq, key]) => key + (eq ? `${eq}${row.get(p)}` : "")).join("|") : row.get(String(k))).join("\t"); }).join(rest.nl); },
   },
 };
 // columns with no line that names them, one word to a line: "lines" parted by a tab, "words" by a space. An empty line begins a sentence; a line of one piece is not a word's, and is kept as it stands
@@ -102,13 +109,13 @@ FORMS.cora = {
 };
 // Text-Fabric: one file for each field, its value on a line of its own, after the numbers of what it is said of
 FORMS.tf = {
-  cut(text) { const end = text.indexOf("\n\n"), body = end < 0 ? [] : text.slice(end + 2).split("\n"), last = body.at(-1) === "" ? (body.pop(), true) : false; return { rows: body.map((l) => { const c = l.split("\t"); return new Map([["value", c.pop()], ...c.map((v, i) => [i ? `of ${i + 1}` : "of", v])]); }), breaks: [0], rest: { head: end < 0 ? text : text.slice(0, end + 2), last, any: end >= 0 }, alias: (place) => place }; },
+  cut(text) { const top = text.indexOf("\n\n"), end = top + 2 === text.length ? -1 : top, body = end < 0 ? [] : text.slice(end + 2).split("\n"), last = body.at(-1) === "" ? (body.pop(), true) : false; return { rows: body.map((l) => { const c = l.split("\t"); return new Map([["value", c.pop()], ...c.map((v, i) => [i ? `of ${i + 1}` : "of", v])]); }), breaks: [0], rest: { head: end < 0 ? text : text.slice(0, end + 2), last, any: end >= 0 }, alias: (place) => place }; },
   paste({ rows, rest }) { return rest.head + (rest.any ? rows.map((r) => [...["of", "of 2", "of 3"].filter((k) => r.has(k)).map((k) => r.get(k)), r.get("value")].join("\t")).join("\n") + (rest.last ? "\n" : "") : ""); },
 };
-// marked text: every <word ...>, <w ...> or <token ...> is a row and each attribute a field, and so is the text it holds ("."); a <sentence> or a <verse> begins a sentence; the text between them is kept as it stands
+// marked text: every <word ...>, <w ...> or <token ...> is a row and each attribute a field, and so is the text it holds ("."); a <sentence>, a <verse> or an <s> begins a sentence; the text between them is kept as it stands
 FORMS.tags = {
   cut(text) { const rows = [], breaks = [], heads = [], between = [], keys = [], pairs = (s) => [...s.matchAll(/(\s*)([^\s=]+)=(["'])(.*?)\3/gs)]; let at = 0;
-    for (const m of text.matchAll(/<(word|w|token)\b((?:[^>"']|"[^"]*"|'[^']*')*?)(\s*\/?)>(?:([^<]+)(?=<\/))?/g)) { const gap = text.slice(at, m.index), r = new Map(), k = []; const opens = gap.match(/<(?:sentence|verse)\b[^>]*>/g); if (!rows.length || opens) { breaks.push(rows.length); heads.push(new Map(pairs(opens?.at(-1) ?? "").map(([, , k, , v]) => [`#/${k}`, v]))); } between.push(gap); at = m.index + m[0].length; for (const [, gap, name, q, v] of pairs(m[2])) { r.set(name, v); k.push([gap, name, q]); } if (m[4] !== undefined) r.set(".", m[4]); keys.push([k, m[3], m[1]]); rows.push(r); }
+    for (const m of text.matchAll(/<(word|w|token)\b((?:[^>"']|"[^"]*"|'[^']*')*?)(\s*\/?)>(?:([^<]+)(?=<\/))?/g)) { const gap = text.slice(at, m.index), r = new Map(), k = []; const opens = gap.match(/<(?:sentence|verse|s)\b[^>]*>/g); if (!rows.length || opens) { breaks.push(rows.length); heads.push(new Map(pairs(opens?.at(-1) ?? "").map(([, , k, , v]) => [`#/${k}`, v]))); } between.push(gap); at = m.index + m[0].length; for (const [, gap, name, q, v] of pairs(m[2])) { r.set(name, v); k.push([gap, name, q]); } if (m[4] !== undefined) r.set(".", m[4]); keys.push([k, m[3], m[1]]); rows.push(r); }
     return { rows, breaks, heads, rest: { between, keys, end: text.slice(at) }, alias: (place) => place }; },
   paste({ rows, rest }) { return rows.map((r, i) => `${rest.between[i]}<${rest.keys[i][2]}${rest.keys[i][0].map(([gap, k, q]) => `${gap}${k}=${q}${r.get(k)}${q}`).join("")}${rest.keys[i][1]}>${r.get(".") ?? ""}`).join("") + rest.end; },
 };
@@ -120,7 +127,14 @@ FORMS["tags/"] = {
     return { ...c, rows, breaks, rest: { ...c.rest, sizes } }; },
   paste({ rows, rest }) { let at = 0; return FORMS.tags.paste({ rest, rows: rest.sizes.map(([n, split]) => { const bits = rows.slice(at, at += n), r = new Map(bits[0]); for (const k of split) r.set(k, bits.map((b) => b.get(k)).join("/")); return r; }) }); },
 };
-const NONE = { cora: "", cdl: "", trees: "", jsonl: "", tf: "", table: "", lines: "", words: "", conllu: "_", tags: "", "tags/": "" };
+// running text with each word's mark after it, parted by the last slash ("ལ་/case.all"), a sentence to a line. A piece with no mark is not a word's, and is kept as it stands
+FORMS.slash = {
+  cut(text) { const rows = [], breaks = [], heads = [], gaps = []; let at = 0, fresh = true;
+    for (const m of text.matchAll(/\S+|\n/g)) { if (m[0] === "\n") { fresh = true; continue; } const s = m[0].lastIndexOf("/"); if (s < 1 || s === m[0].length - 1) continue; if (fresh) { breaks.push(rows.length); heads.push(new Map()); fresh = false; } gaps.push(text.slice(at, m.index)); rows.push(new Map([["word", m[0].slice(0, s)], ["mark", m[0].slice(s + 1)]])); at = m.index + m[0].length; }
+    return { rows, breaks, heads, rest: { gaps, end: text.slice(at) }, alias: (place) => place }; },
+  paste({ rows, rest }) { return rows.map((r, i) => `${rest.gaps[i]}${r.get("word")}/${r.get("mark")}`).join("") + rest.end; },
+};
+const NONE = { slash: "", cora: "", cdl: "", trees: "", jsonl: "", tf: "", table: "", lines: "", words: "", conllu: "_", tags: "", "tags/": "" };
 // a field whose values are all of one length, and are not the names of rows, may hold a mark in each letter ("v3ppie---"): each letter's place is a field too, beside the whole.
 // Only where the letters combine: more whole values than all the letters of all the places. ("Nom", "Gen", "Dat" are words, not codes, and cut up they would be counted again.)
 // A code of the wrong length (a slip, or none given) is left uncut where they are at most one word in twenty; the whole still holds it.
