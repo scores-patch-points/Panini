@@ -1,4 +1,5 @@
 file	held	builder named	builder held in	learned from	licence	seed	outside neural model	scrubbed after learning	learned again
+tables/asking-order.json	Panini	build-asking-order.mjs	Panini scripts/build-asking-order.mjs	Universal Dependencies treebanks, train files only (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/closed-forms-en.json	Panini	build-closed-forms.mjs	Panini scripts/build-closed-forms.mjs	Wiktionary (CC BY-SA 4.0)	not stated	not stated	none named	no	not tried
 tables/cue-record.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 tables/denial-direction.json	Panini	not stated	not stated	chain/clause-respects-pairs, model-written pairs	not stated	not stated	nomic-embed-text	no	not tried

@@ -951,10 +951,10 @@
   "table": "asking-order",
   "file": "asking-order.json",
   "status": "in-repo",
-  "licence": null,
-  "licenceFrom": "not stated in the table",
-  "sha256": "9b271a59254befa7b2a9bdedf0898b058720954b0f2fa006a6341ff5e95bb467",
-  "bytes": 3066
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "ccb2ba7e064cfca4b2fb45a0c7de82525f14e9b690bd5ebfcbb9e1155fb844e9",
+  "bytes": 3244
  },
  {
   "table": "closed-forms-en",
