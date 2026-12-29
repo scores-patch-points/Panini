@@ -1043,6 +1043,15 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
     const subj = Array.from({ length: root - 1 }, (_, i) => i + 1).find((i) => again.head[i] === root && asRole(again.label[i]) === "nsubj") ?? 0, objected = Array.from({ length: again.n - 1 }, (_, i) => i + 1).some((i) => again.head[i] === root && ["obj", "iobj"].includes(asRole(again.label[i])));
     if (!subj || objected || again.head[root] !== under || T.slice(root + 1, under).includes("PUNCT")) return null;
     again.head[subj] = under; again.label[subj] = "nsubj"; again.head[root] = subj; again.label[root] = "acl"; return { at: under - 1, tag: T[under], st: again }; }
+  // A SAID THING HAS A PREDICATE, AND IT IS NOT A DESCRIBING CLAUSE OF ITS OWN SUBJECT (2026-12-29, from the open English trees: 5 of 300 sentences). "An international contest of cartoons opened
+  // in Tehran ." was read with "contest" for its root and "opened" describing it; "a request for service was placed by …" likewise, helper and all. Where the root is a naming word with no copula,
+  // and a verb after it hangs on it as a plain describing clause (no joining word, no word that points back, no subject of its own) and either has a past form or a helper of its own, the verb is
+  // read again as the root; the reading stands when it then has a subject. Whatever closes the sentence: asked only under a closing mark, the same words read otherwise with the mark gone (scoreboard "same"
+  // fell by 0.1), so it is not asked. Only for a codec whose trees were counted (the same switch as `hung` and `under`).
+  const NAMING = ["NOUN", "PROPN", "PRON"], kidsOf = (s, k) => Array.from({ length: s.n - 1 }, (_, i) => i + 1).filter((i) => s.head[i] === k);
+  const describes = !model.short?.agree || hung || under || !NAMING.includes(T[root]) || kidsOf(st, root).some((i) => ["cop", "aux"].includes(asRole(st.label[i]))) ? 0
+    : kidsOf(st, root).find((k) => k > root && T[k] === "VERB" && st.label[k] === "acl" && !hasSubject(st, k) && !kidsOf(st, k).some((i) => asRole(st.label[i]) === "mark" || T[i] === "PART" && i < k) && (pastForm(k) || kidsOf(st, k).some((i) => asRole(st.label[i]) === "aux"))) ?? 0;
+  if (describes && !bad && !unsaid && !unnamed) { const again = parse(T, describes); return rootOf(again) === describes && hasSubject(again, describes) ? { at: describes - 1, tag: T[describes], st: again } : null; }
   if (!bad && !unsaid && !unnamed && !hung) return null;
   const { scores } = tagWithMargins(model.tagger, forms, model.lex, model.clusters), classes = model.tagger.classes;
   const reread = (open, keepVerb, ways, stands) => { let best = null;

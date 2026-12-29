@@ -72,3 +72,10 @@ test("of two verbs with no joining word, the one that can only be finite is the 
   assert.equal(has.deprel, "root"); assert.deepEqual([who.deprel, who.head], ["nsubj", has.id]); assert.deepEqual([ch.deprel, ch.head], ["acl", who.id]);
   assert.equal(real.rowsOf("He walked in, sees the mess, and leaves.").find((x) => x.form === "walked").deprel, "root");
 });
+
+// A SAID THING'S VERB IS NOT A DESCRIBING CLAUSE OF ITS OWN SUBJECT (2026-12-29, subjectByRole `describes`). Found on the open English trees: the sentence's verb hung on its subject, a naming word for root.
+test("a naming root with a past-form verb hung on it as a plain describing clause is read again with the verb as root and the naming word its subject", { skip: real ? false : "the English codec is not on this machine" }, () => {
+  const rows = real.rowsOf("An international contest of cartoons on the Holocaust opened in Tehran in response to the publication in Western papers."), v = rows.find((x) => x.form === "opened"), s = rows.find((x) => x.form === "contest");
+  assert.equal(v.deprel, "root"); assert.deepEqual([s.deprel, s.head], ["nsubj", v.id]);
+  const kept = real.rowsOf("She read the letter written by her mother."); assert.equal(kept.find((x) => x.form === "read").deprel, "root"); assert.equal(kept.find((x) => x.form === "written").deprel.split(":")[0], "acl");
+});
