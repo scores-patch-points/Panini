@@ -1051,6 +1051,21 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
     ?? (hung ? reread(Array.from({ length: hung - 1 }, (_, i) => i + 1).filter((k) => hung - k <= 3 /* chosen by hand: the subject stands close before its verb */), true, [false], (s, k) => s.head[k] === hung && asRole(s.label[k]) === "nsubj" && !DESCRIBES.includes(asRole(s.label[hung]))) : null);
 }
 /** analyse(model, forms, tags?) → UD rows (tags given: the parse runs on them, as when a repair has re-tagged a word) {id, form, lemma, upos, feats, head, deprel} */
+// THE ONLY ONE THERE IS, IS THE DOER (2026-12-29). "Klaus schläft." was read as Klaus being slept: the parser puts a word in its place by the words around it, and a sentence of one name and one verb has
+// none. Whether a finite verb's only noun is its subject or its object is counted from the trees, by the noun's sort and side (tables/lone-argument.json, scripts/build-lone-argument.mjs): before the verb a
+// German name is the subject 275 times in 275; after it a Spanish noun is the object as often as not, and there nothing is changed. Where the subject is at least ninety-nine in a hundred (one
+// object more than was met counted in), it stands. At nineteen in twenty it was wrong as often as right on development trees (4 right, 5 wrong, every wrong one after its verb): that the parser said object is itself worth something.
+/** loneArgument(rows) -> null | { at, key, rel }: the one noun or name that is the finite root verb's only argument. rows[k].id === k + 1 */
+export function loneArgument(rows) {
+  const v = rows.find((r) => r.head === 0 && r.upos === "VERB"); if (!v || !featIs(v, "VerbForm=Fin") || featIs(v, "Mood=Imp")) return null;
+  const K = rows.filter((r) => r.head === v.id), of = (r) => baseRel(r.deprel); if (K.some((r) => of(r) === "aux")) return null;
+  const core = K.filter((r) => ["nsubj", "csubj", "obj", "iobj", "ccomp", "xcomp", "expl"].includes(of(r))); if (core.length !== 1 || !["nsubj", "obj"].includes(of(core[0])) || !["NOUN", "PROPN"].includes(core[0].upos)) return null;
+  return { at: core[0].id, key: `${core[0].upos}|${core[0].id < v.id ? "before" : "after"}`, rel: of(core[0]) };
+}
+export function loneDoer(T, rows) {
+  if (!T?.places) return rows; const x = loneArgument(rows); if (!x || x.rel !== "obj" || featIs(rows[x.at - 1], "Case=Acc")) return rows;
+  const [s, o] = T.places[x.key] ?? [0, 0]; if (s / (s + o + 1) < 0.99) return rows; return rows.map((r) => (r.id === x.at ? { ...r, deprel: "nsubj", loneDoer: true } : r));
+}
 export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
   let tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
   // a sentence the tagger left with no predicate is read once more with what the trees count about predicates leaning on it (tagSaid above); tags handed in were weighed by their giver already
@@ -1065,7 +1080,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base, model.featPlace)))))));
+  if (!wrong.length || corrected) return understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, loneDoer(model.lone, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base, model.featPlace))))))));
   return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 

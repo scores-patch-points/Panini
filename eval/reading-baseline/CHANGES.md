@@ -344,3 +344,6 @@ files changed since the last record: reader/reading.js, reader/adapters/text/wor
 
 ## 2026-12-29: ud-parser subjectByRole hung: a third-person present verb the trees met, hung as a describing word (amod, compound) on the noun after it with no subject of its own, is read again with a word before it as its subject (Declaration, Articles 18 and 19, 'this right includes freedom'). Runs only for a codec whose trees were counted in tables/short-sayings.json (English). Scoreboard select, eng fra spa swe rus, 1,500 sentences, under both the installed and the local learned files: no sentence changed. Before the codec switch it made one Russian sentence of 300 worse
 files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2026-12-29: A finite verb's only noun or name is its subject where the trees have it so 99 times in 100 (tables/lone-argument.json): 'Klaus schläft.' had Klaus slept. Development trees of six languages, 1,900 sentences of 16 words or fewer: one label changed, none broken; at 95 in 100 four right and five wrong, not taken.
+files changed since the last record: reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js

@@ -21,6 +21,7 @@ import { asSomeoneElse } from "./word-sorts.js";
 let _helperMood; const helperMoodTable = () => { if (_helperMood === undefined) { try { _helperMood = JSON.parse(readFileSync(process.env.FOLD_HELPER_MOOD || new URL("../../../tables/helper-mood.json", import.meta.url), "utf8")); } catch { _helperMood = null; } } return _helperMood; };   // the helpers that never write a mood, and the pack's hedge flag (ud-parser.js helperMoods); FOLD_HELPER_MOOD names another copy, as for janus's clause cutting
 let _understood; const understoodTable = () => { if (_understood === undefined) { try { _understood = JSON.parse(readFileSync(new URL("../../../tables/understood-subject.json", import.meta.url), "utf8")); } catch { _understood = null; } } return _understood; };   // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
 let _short; const shortTable = () => { if (_short === undefined) { try { _short = JSON.parse(readFileSync(new URL("../../../tables/short-sayings.json", import.meta.url), "utf8")); } catch { _short = null; } } return _short; };
+let _lone; const loneTable = () => { if (_lone === undefined) { try { _lone = JSON.parse(readFileSync(new URL("../../../tables/lone-argument.json", import.meta.url), "utf8")); } catch { _lone = null; } } return _lone; };
 let _predicate; const predicateTable = () => { if (_predicate === undefined) { try { _predicate = JSON.parse(readFileSync(new URL("../../../tables/predicate-witness.json", import.meta.url), "utf8")); } catch { _predicate = null; } } return _predicate; };
 import { bindFigures } from "./figure-binding.js";
 import { unreadWords } from "./claim-coverage.js";
@@ -435,6 +436,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   model.predicate = predicateTable()?.languages?.[code] ?? null;
   model.understood = understoodTable()?.languages?.[code] ?? null;
   model.short = shortTable()?.languages?.[code] ?? null;   // what the trees count about agreement and short sayings (ud-parser.js subjectAgreement; scripts/build-short-sayings.mjs)
+  model.lone = loneTable()?.languages?.[code] ?? null;   // whether a verb's only noun is its subject, as the trees count it (ud-parser.js loneDoer; scripts/build-lone-argument.mjs)
   model.helperMood = helperMoodTable()?.languages?.[code]?.helpers ?? null;
   const g = makeGrammar(pack, { model, tokenizer: loadTokenizer(await readJsonMaybeGz(t)), glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;

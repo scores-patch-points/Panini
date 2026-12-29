@@ -1039,6 +1039,15 @@
   "bytes": 18396
  },
  {
+  "table": "lone-argument",
+  "file": "lone-argument.json",
+  "status": "in-repo",
+  "licence": null,
+  "licenceFrom": "not stated in the table",
+  "sha256": "d0d282c9b5f901fdee21e12e4bec0f9e912f488b5bdd1970a337f084738afe68",
+  "bytes": 3255
+ },
+ {
   "table": "marker-translation",
   "file": "marker-translation.json",
   "status": "in-repo",
