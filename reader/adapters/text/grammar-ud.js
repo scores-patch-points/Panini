@@ -441,14 +441,19 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   model.short = shortTable()?.languages?.[code] ?? null;   // what the trees count about agreement and short sayings (ud-parser.js subjectAgreement; scripts/build-short-sayings.mjs)
   // the fruit of the poison tree (the-fold/mode.mjs): what non-commercial things a reading by this codec rests on, each with its licence. The codec's own trees are looked up in the repo's
   // inventory of treebank licences; one that is not there is `licenceUnread` (said, not guessed). The tables are added below, where they are loaded.
-  { const tb = model.meta?.treebank ?? null, lic = tb ? treebankLicence(tb) : null; model.noncommercial = lic && isNonCommercial(lic) ? [{ what: `codec learned from ${tb}`, licence: lic }] : []; model.licenceUnread = tb && !lic ? [`codec learned from ${tb}`] : []; }
+  { const tb = model.meta?.treebank ?? null, lic = tb ? treebankLicence(tb) : null; model.noncommercial = lic && isNonCommercial(lic) ? [{ what: `codec learned from ${tb}`, licence: lic }] : []; model.licenceUnread = tb && !lic ? [`codec learned from ${tb}`] : [];
+    // TERMS (pharos lib/terms.mjs; the owner, 2026-12-29): everything this codec's reading rests on, open or not, each with its licence, where that was read, the hash of the very trees it was
+    // learned from, and whom to credit. Attribution carries down like any other term: a belief made of this reading owes the makers of these trees their credit.
+    model.terms = tb ? [{ what: `codec learned from ${tb}`, licence: lic ?? "unread", readFrom: lic ? "bank/SOURCES-treebanks.jsonl" : null, sha256: model.meta?.sha256 ?? null, credit: { by: `the makers of ${tb}`, publisher: "Universal Dependencies", title: tb, url: `https://github.com/UniversalDependencies/${tb}` } }] : []; }
   model.longEndings = longEndTable()?.languages?.[code] ?? null;   // endings of four to six letters that nearly always carry the same features (ud-parser.js longEnding; scripts/build-long-endings.mjs)
   model.inwordDenial = inwordTable()?.languages?.[code] ?? null;   // the pieces that stand almost only in words the trees mark as denied (ud-parser.js inwordDenial; scripts/build-inword-denial.mjs)
   if (model.longEndings?.endings && isNonCommercial(model.longEndings.licence)) model.noncommercial.push({ what: "tables/nc/long-endings.json", licence: model.longEndings.licence });
   if ((model.inwordDenial?.pieces || model.inwordDenial?.starts) && isNonCommercial(model.inwordDenial.licence)) model.noncommercial.push({ what: "tables/nc/inword-denial.json", licence: model.inwordDenial.licence });
+  for (const [T, name, used] of [[model.longEndings, "long-endings.json", !!model.longEndings?.endings], [model.inwordDenial, "inword-denial.json", !!(model.inwordDenial?.pieces || model.inwordDenial?.starts)]]) if (used) model.terms.push({ what: `tables/${isNonCommercial(T.licence) ? "nc/" : ""}${name}: ${code}`, licence: T.licence ?? "unread", readFrom: "the table's own entry for this language", credit: { by: T.from ?? null, publisher: "Universal Dependencies" } });
   model.lone = loneTable()?.languages?.[code] ?? null;   // whether a verb's only noun is its subject, as the trees count it (ud-parser.js loneDoer; scripts/build-lone-argument.mjs)
   model.helperMood = helperMoodTable()?.languages?.[code]?.helpers ?? null;
   const cutter = loadTokenizer(await readJsonMaybeGz(t)); if (cutter.piecesLicence?.noncommercial) model.noncommercial.push({ what: `cutting pieces for ${code} (tables/nc/)`, licence: cutter.piecesLicence.licence });
+  if (cutter.piecesLicence) model.terms.push({ what: `cutting pieces for ${code} (tables/${cutter.piecesLicence.noncommercial ? "nc/" : ""})`, licence: cutter.piecesLicence.licence ?? "unread", readFrom: "the table's own header" });
   const g = makeGrammar(pack, { model, tokenizer: cutter, glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };

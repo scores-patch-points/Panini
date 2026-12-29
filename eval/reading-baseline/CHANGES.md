@@ -398,3 +398,9 @@ files changed since the last record: reader/adapters/text/grammar-ud.js
 
 ## 2026-12-29: the licence lookup moved to reader/the-fold/mode.mjs (treebankLicence) so the log step can use it; nothing reads differently
 files changed since the last record: reader/adapters/text/grammar-ud.js
+
+## 2026-12-29: every reading lists the TERMS it is bound by, open or not (pharos lib/terms.mjs; the owner asked for a better word than tainted, for hash linking all the way, and for credit): its codec (licence, the hash of the trees it was learned from, the treebank's makers and address), each table used, the table of whom a pointing word is on. The reader's log entries carry 'terms'; 'noncommercial', the first form, stays on the reading as the part that is not open. No row of any reading changes
+files changed since the last record: reader/reading.js, reader/adapters/text/grammar-ud.js
+
+## 2026-12-29: CHANGES.md: two words restored in the note above
+files changed since the last record: (none)
