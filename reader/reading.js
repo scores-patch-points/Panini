@@ -197,7 +197,13 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
       }
       p = { rowsOf, grammar: g, by: `grammar-ud:${code}`, claimsOf: (t, rows) => g.claimsOf(t, rows ?? (settle ? settle(g.rowsOf(t)) : undefined)), model: g.parser?.file ?? null };
       p.denials = { gap: `where a denial lands is settled for English only; the rows of ${stem} are as its parser left them` };
-      if (stem !== "eng") {
+      if (stem === "eng") {
+        const { denyingRows, closedWords } = await import("./adapters/text/negators.mjs"), { definesDenial } = await import("./adapters/text/carried-denial.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), { PACKS } = await import("./adapters/text/grammar-packs.js");
+        const lexicon = await readyLexicon("en"), words = closedWords({ codec: g, lexicon });
+        p.definesDenial = definesDenial({ lexicon, denies: (w) => !!g.negatorMark?.(w, "PART") && !g.negatorMark(w, "DET") });
+        settle = (rows) => denyingRows(rows, { codec: g, words, helped: PACKS.en.helped });
+        p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon?.giver ?? { gap: lexiconGap() ?? "no dictionary on this machine" } };
+      } else {
         // which words deny, by a second witness: their definitions, where the treebank never marked them (negators.mjs definedDenials). Where the denial lands is still as the parser left it
         const { definedDenials } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), lexicon = await readyLexicon(giverCode(stem) ?? code), en = lexicon ? await loadGrammar("en", priors ? { priors } : {}) : null;
         if (lexicon && en?.negatorMark) {
@@ -205,13 +211,7 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
           settle = (rows) => rows.map((r) => { const f = String(r.feats ?? "_"); if (/Polarity=Neg|PronType=Neg/.test(f) || String(r.deprel).split(":")[0] === "discourse") return r; const m = defined(r); return m ? { ...r, feats: [...f.split("|").filter((x) => x && x !== "_" && !(m.startsWith("PronType=") && x.startsWith("PronType="))), m].sort().join("|") } : r; }); // regex-ok: the marks a row carries
           p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon.giver, gap: "which words deny has two witnesses; where a denial lands is as the parser left it" };
         } else p.denials.dictionary = { gap: lexiconGap() ?? "no English codec to judge the definitions by" };
-      }
-      if (stem === "eng") {
-        const { denyingRows, closedWords } = await import("./adapters/text/negators.mjs"), { definesDenial } = await import("./adapters/text/carried-denial.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), { PACKS } = await import("./adapters/text/grammar-packs.js");
-        const lexicon = await readyLexicon("en"), words = closedWords({ codec: g, lexicon });
-        p.definesDenial = definesDenial({ lexicon, denies: (w) => !!g.negatorMark?.(w, "PART") && !g.negatorMark(w, "DET") });
-        settle = (rows) => denyingRows(rows, { codec: g, words, helped: PACKS.en.helped });
-        p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon?.giver ?? { gap: lexiconGap() ?? "no dictionary on this machine" } };
+      
       }
       // ENGLISH THROUGH STANZA where the process asks for it (FOLD_READER=stanza; the owner, 2026-12-05: "Yes, switch to Stanza"). Ours tagged plain past verbs as passive, so
       // "He regretted it." was never read as stated (measured against gold, another session 2026-12-05: false passive 7% and 15% against 0.4% and 1.2%). Asked for and not

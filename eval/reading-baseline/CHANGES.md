@@ -374,3 +374,6 @@ files changed since the last record: (none)
 
 ## 2026-12-29: whole-pieces cutting tables for nine more languages, made by scripts/build-cut-pieces.mjs for the installed cutters: Breton, Cebuano, Manx, Indonesian, Kyrgyz, Pashto, K'iche', Turkish, Cantonese. The builder was run for all 57 codecs that had no table and whose trees may be used; a table is kept where, on the language's open sentences (select, installed files), words cut rose half a point or more and neither class, attachment nor features fell. Nine met that; 31 changed for the worse or by less (Finnish -1.8 cut, Armenian -2.3, Dutch -1.3, Swedish -1.5 among them) and are not kept; 17 changed nothing. Pooled over the nine: class +1.0 [0.8, 1.3], features +1.2 [0.9, 1.5], hangs right +1.2 [0.8, 1.6], cut +0.9 [0.7, 1.1]; nothing shown worse. The nine were chosen on the same sentences they are scored on, so the pooled gain is an upper reading
 files changed since the last record: (none)
+
+## 2026-12-29: reading.js: the second witness for which words deny is asked in the else of the branch that settles English, so no typed language code is compared for it (eval/scoreboard/rules.mjs counted one more comparison since 2026-12-29 morning). Nothing reads differently: Danish 'Ingen', English 'No', and the tests of denials as before
+files changed since the last record: reader/reading.js
