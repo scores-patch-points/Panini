@@ -26,7 +26,8 @@ if (!PRIORS) { console.error("FOLD_UD_CODECS is not set: the folder holding the 
 const priorFile = path.join(PRIORS, `ud-tokenizer-${code}.json.gz`); if (!fs.existsSync(priorFile)) { console.error(`${priorFile}: no cutter prior for ${code}`); process.exit(2); }
 const prior = JSON.parse(zlib.gunzipSync(fs.readFileSync(priorFile))); if (!prior.source?.sha256) { console.error(`${code}: the cutter prior records no fitting file, so no table can be paired with it`); process.exit(2); }
 
-const FT = fittingTrees(folders), nc = FT.licence.startsWith("CC BY-NC-SA ");
+// the door hands non-commercial trees only to a builder that says its table is non-commercial (since 2026-12-25); this builder always meant to (the recipe above) and had not said so
+const FT = (() => { try { return fittingTrees(folders); } catch (e) { if (!String(e.message).includes("non-commercial trees are handed out only")) throw e; return fittingTrees(folders, { nonCommercial: true }); } })(), nc = FT.licence.startsWith("CC BY-NC-SA ");
 if (!permitted(FT.licence) && !nc) { console.error(`${code}: licence "${FT.licence}" (${FT.name}): no table is built from it`); process.exit(3); }
 const blocks = (text) => text.split("\n\n").map((b) => b.split("\n").filter(Boolean)).filter((ls) => ls.some((l) => l[0] !== "#"));
 let fit = blocks(FT.count); const part = FT.parts.count === "train" ? "train" : "the fitting file's sentences with index mod 10 under 8";

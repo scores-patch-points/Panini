@@ -1626,5 +1626,25 @@
   "noncommercial": true,
   "sha256": "fa52fa6dfe126282b63d6811b1c7ae4d3a5d59e44ee053442b86a498950f1ac1",
   "bytes": 223885
+ },
+ {
+  "table": "nc/ud-pieces-heb",
+  "file": "nc/ud-pieces-heb.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "26a395914d5d93ba3eaf8791e7385940d4e889c7c1e490de39aaa1a175afb19a",
+  "bytes": 107946
+ },
+ {
+  "table": "nc/ud-pieces-ita",
+  "file": "nc/ud-pieces-ita.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 3.0",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "bb73dcb84c1e1059e8266fbcabb32296860a1ba45ab38438a64fc8c65fa44cf6",
+  "bytes": 118166
  }
 ]
