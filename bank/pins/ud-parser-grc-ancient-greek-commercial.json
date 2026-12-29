@@ -9,7 +9,7 @@
   "contentHash": "cc2e202224d37a5af285c5a97bf9b14e1ebf49d95fa6be84413de3b2d2fbd06e"
  },
  "trainer": {
-  "commit": "407b97545a9b81e5f7d015cd30a254a9309ce6ef"
+  "commit": "e2b46ae2ce4c698ad22dd5facc4c172909886c3c"
  },
  "command": [
   "scripts/grc/make-commercial.mjs",

@@ -357,7 +357,7 @@ export function declensionOrgansFor(option, { stem, pr, discoverReferents: disco
 //
 // IT IS THE LEDGER'S ID, NEVER THE CAST'S. The cast's `ref` is `ref:auto:<the first spelling admitted>` and knows no place, so by it two askers' "Socrates" are one thing and
 // "Doctor Reyes" is two (found on a live turn by a peer session, 2026-12-28, after the first version of this read the cast). The ledger posits a referent from an INS event
-// and addresses it by that event, so its ids carry a place and never a spelling (reading-referents.js; bf6fac3). That is what is handed out here. Ref equality is address
+// and addresses it by that event, so its ids carry a place and never a spelling (reading-referents.js; 92bf674). That is what is handed out here. Ref equality is address
 // equality and never identity: one being admitted twice carries two refs, and only an identity verdict can say they are one.
 //
 // ONE NODE PER MENTION, not one per token of it. A mention's own root is the token in its span whose head lies outside that span, read off the rows, so it holds for any
