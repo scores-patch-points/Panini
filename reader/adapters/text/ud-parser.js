@@ -117,6 +117,7 @@ function moveSet(labels) {
   const m = ["SHIFT", "REDUCE", ...labels.map((l) => `L:${l}`), ...labels.map((l) => `R:${l}`)];
   return { names: m, L0: 2, R0: 2 + labels.length, nl: labels.length };
 }
+const SUBJ_OF = new Set(["nsubj", "nsubj:pass", "expl"]);   // UD's names
 function valid(st, M) {
   const s0 = top(st), buf = st.i < st.n, v = new Array(M.names.length).fill(false);
   v[0] = buf;
@@ -136,6 +137,8 @@ function valid(st, M) {
   if (st.rootAt && st.copOnly && buf) for (let k = 0; k < M.nl; k++) { if (st.i !== st.rootAt && M.names[M.L0 + k].split(":")[1] === "cop") v[M.L0 + k] = false; if (s0 !== st.rootAt && M.names[M.R0 + k].split(":")[1] === "cop") v[M.R0 + k] = false; }
   // and what hangs left of that word takes a relation the trees give a word of its sort at least a two-hundredth as often as that sort's commonest ("noon" is no determiner of "time"; "either" may be a subject). A bar, as the lone verb's, inside this second reading only. TYPED: the two-hundredth is declared, not measured (a twentieth barred a determiner as subject).
   if (st.rootAt && st.copOnly && st.sortRels && buf && st.i === st.rootAt && canL) { const c = st.sortRels[st.T[s0]]; if (c) { let most = 0; for (const x of Object.values(c)) if (x[1] > most) most = x[1]; for (let k = 0; k < M.nl; k++) { const x = c[M.names[M.L0 + k].slice(2).split(":")[0]]; if (!(x && x[1] * 200 >= most)) v[M.L0 + k] = false; } } }
+  // and the side word that had held the copula is what the sentence is said of: hung left of that root, it is a subject
+  if (st.rootAt && st.subjAt && buf && s0 === st.subjAt && st.i === st.rootAt && canL) for (let k = 0; k < M.nl; k++) v[M.L0 + k] = SUBJ_OF.has(M.names[M.L0 + k].slice(2));
   return v;
 }
 function apply(st, a, M) {
@@ -403,16 +406,23 @@ function loneVerb(st, T, F, hangs = null) {
 // (tables/short-sayings.json, copSubject: a question that opens with its copula, 9 in 10 and more; "Was great." is another count and is left alone). Where the count is nine in ten (of twenty) and the parse
 // has none, each word hanging right of that root is tried as the root (the same forced second reading as the lone verb's, with no bar on relations); a reading whose root has both the copula and a subject
 // stands, the one the parser's own sums like best if several do. UD's names only; no word is named.
+export const clausal = (label) => ["csubj", "advcl", "ccomp", "xcomp", "acl", "parataxis", "conj", "root"].includes(String(label ?? "").split(":")[0]);   // UD's names for what hangs a predicate
 export const copKey = (first, close) => `${first ? "first" : "later"}|${close}`;
 function copulaAlone(st, T, W, C) {
   if (!C) return null; let root = 0; for (let k = 1; k < st.n; k++) if (st.head[k] === 0) root = k; if (!root) return null;
+  let first = 1; while (first < st.n && T[first] === "PUNCT") first++;
+  // THE OPENING COPULA HUNG ON A SIDE WORD ("Is Maria a doctor?": on "Maria", itself a loose modifier of "doctor"). A word with a copula is a predicate, so what hangs it is a clause's relation ("Being an American
+  // guarantees nothing": a csubj, and right). The trees count how often an opening copula hangs on a word that stands before the root and hangs on it by any other relation (copSide: [such, opening copulas in all],
+  // whatever closes the sentence, so a question typed without its mark is read alike). Where that is under one in ten (of twenty), the word already the root is tried with the
+  // copula on it and the side word its subject; it stands only if that reading has both.
+  { const h = st.head[first], c = C.side; if (h > first && h < root && st.head[h] === root && !clausal(st.label[h]) && (st.label[first] ?? "").split(":")[0] === "cop") return c && c[1] >= 20 && c[0] * 10 < c[1] ? { root: h, cands: [root], subjAt: h } : null; }
   let cop = 0, subj = false; for (let k = 1; k < st.n; k++) if (st.head[k] === root) { const b = (st.label[k] ?? "").split(":")[0]; if (b === "cop") cop = cop || k; if (b === "nsubj" || b === "csubj" || b === "expl") subj = true; }
-  if (!cop || subj) return null; let first = 1; while (first < st.n && T[first] === "PUNCT") first++;
+  if (!cop || subj) return null;
   const c = C[copKey(cop === first, T[st.n - 1] === "PUNCT" ? W[st.n - 1] : "")]; if (!c || c[0] + c[1] < 20 || c[1] * 10 < (c[0] + c[1]) * 9) return null;
   const out = []; for (let k = root + 1; k < st.n; k++) if (st.head[k] === root && T[k] !== "PUNCT") out.push(k); return out.length ? { root, cands: out } : null;
 }
 const hasCopAndSubject = (st, r) => { let cop = false, subj = false; for (let k = 1; k < st.n; k++) if (st.head[k] === r) { const b = (st.label[k] ?? "").split(":")[0]; if (b === "cop") cop = true; if (b === "nsubj" || b === "csubj" || b === "expl") subj = true; } return cop && subj; };
-function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 0, hangs = null, copSubject = null, copOnly = false) {
+function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 0, hangs = null, copSubject = null, copOnly = false, subjAt = 0) {
   let st;
   if (beam > 1) {
     const s0 = newState(W.length, T); if (rootAt) { s0.rootAt = rootAt; s0.hangs = hangs; s0.T = T; }
@@ -420,7 +430,7 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 
     while (items.some((x) => x.st.i < x.st.n) && guard++ < 4 * W.length + 10) items = beamStep(items, parser, M, W, T, F, beam, Cl, Lm);
     st = items[0].st;
   } else {
-    st = newState(W.length, T); if (rootAt) { st.rootAt = rootAt; st.hangs = hangs; st.T = T; st.copOnly = !!copOnly; st.sortRels = copOnly || null; }
+    st = newState(W.length, T); if (rootAt) { st.rootAt = rootAt; st.hangs = hangs; st.T = T; st.copOnly = !!copOnly; st.sortRels = copOnly || null; st.subjAt = subjAt; }
     let guard = 0;
     const ix = parser.fx ?? null, hits = [];
     // KHORA_PARSER_SINK=1 keeps the string-valued sink (features() itself) for comparison; otherwise the integer features
@@ -436,7 +446,7 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 
   }
   st = finish(st); oneSubject(st);
   if (!rootAt && LONE_VERB) { const v = loneVerb(st, T, F, hangs); if (v) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, v, hangs); if (again.head[v] === 0) { again.rerooted = v; return again; } } }
-  if (!rootAt && COP_SUBJECT && beam <= 1) { const c = copulaAlone(st, T, W, copSubject); if (c) { let best = null; for (const k of c.cands) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, k, null, null, hangs ?? true); if (again.head[k] === 0 && hasCopAndSubject(again, k) && (!best || (again.sum ?? 0) > (best.sum ?? 0))) { again.rerooted = k; again.copula = c.root; best = again; } } if (best) return best; } }
+  if (!rootAt && COP_SUBJECT && beam <= 1) { const c = copulaAlone(st, T, W, copSubject); if (c) { let best = null; for (const k of c.cands) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, k, null, null, hangs ?? true, c.subjAt ?? 0); if (again.head[k] === 0 && hasCopAndSubject(again, k) && (!best || (again.sum ?? 0) > (best.sum ?? 0))) { again.rerooted = k; again.copula = c.root; best = again; } } if (best) return best; } }
   return st;
 }
 // a word left without a head hangs on the root's dependent (or becomes the root if there is none): a tree, never a forest
@@ -1020,7 +1030,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const C = model.clusters ? ["ROOT", ...forms.map((w) => model.clusters.get(norm(w)) ?? null)] : null;
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
   const parse = (Ts, rootAt = 0) => parseWith(model.parser, model.M, W, Ts, ["_", ...Ts.slice(1).map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)], model.beam, C,
-    ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject ?? null, rootAt ? model.predicate?.hangs ?? true : false);
+    ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject ? { ...model.short.copSubject, side: model.short.copSide ?? null } : null, rootAt ? model.predicate?.hangs ?? true : false);
   let st = parse(T);
   const role = subjectByRole(model, forms, T, st, parse, givenTags?.may);
   if (role) { tags = tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back
