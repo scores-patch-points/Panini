@@ -12,3 +12,5 @@ Several pairs are one Hebrew root written as two dictionary words (heart, ear, s
 
 Sizes, both Bibles, 421,910 places: beliefs 35 KB, totals 3.3 MB, full record 10.3 MB. The record was 2.4 times the totals at 5 books and 3.1 at 39: it pulls away slowly.
 Not kept here: the texts, the pairings, the readings, the record. The scripts expect them beside the folder of ../word-by-own-reading.
+
+`out.mjs` and `sizes.mjs` run janus's own functions and live in janus `eval/beliefs-by-position/` (moved 2026-12-29, unchanged).

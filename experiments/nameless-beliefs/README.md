@@ -14,3 +14,5 @@ Tuned on the Old Testament only. Rules sealed before any New Testament belief wa
 **How little it speaks:** 513 of 37,697 test places, 1.4%. Elsewhere a word is what it commonly is. Fewer than half of the beliefs that spoke beat the common meaning; the gain is carried by those that do.
 **One slip, said:** the first run stopped before it scored anything: `load.mjs` made its folder in the wrong place. The folder was made by hand and the sealed scorer run unchanged.
 **Not shown:** any other matter than the Bible, any other language than English over Hebrew and Greek.
+
+**The scorer** runs penelope's own functions and lives in penelope `eval/nameless-beliefs/score.mjs` (moved 2026-12-29; only where it finds its files was changed; as sealed: this folder at 63c4188).
