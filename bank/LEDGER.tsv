@@ -89,6 +89,7 @@ tables/ud-lackverbs.json	Panini	build-lackverbs.py	Panini scripts/build-lackverb
 tables/ud-lemmaform-eng.json	Panini	not stated	not stated	UD_English-EWT	not stated	not stated	none named	no	not tried
 tables/ud-lemmaform-por.json	Panini	not stated	not stated	UD_Portuguese-Bosque	not stated	not stated	none named	no	not tried
 tables/ud-pieces-cmn.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/ud-pieces-lit.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-mlt.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-tha.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/ud-pieces-vie.json.gz	Panini	build-cut-pieces.mjs	Panini scripts/build-cut-pieces.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried

@@ -1400,6 +1400,15 @@
   "bytes": 123889
  },
  {
+  "table": "ud-pieces-lit",
+  "file": "ud-pieces-lit.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "b84e16f027f02a87093939744430e4c04425d829cab07bf52d288e676b559ef7",
+  "bytes": 55336
+ },
+ {
   "table": "ud-pieces-mlt",
   "file": "ud-pieces-mlt.json.gz",
   "status": "in-repo",

@@ -368,3 +368,6 @@ files changed since the last record: reader/adapters/text/ud-parser.js, reader/a
 
 ## 2026-12-29: grammar-ud: the in-word denial and long-endings tables are also read from tables/nc/ when that folder is here (tables counted from trees under CC BY-NC-SA, labelled and kept apart; none is in this repository). With none there, nothing reads differently
 files changed since the last record: reader/adapters/text/grammar-ud.js
+
+## 2026-12-29: tables/ud-pieces-lit.json.gz: a whole-pieces cutting table for Lithuanian, made by the existing builder (scripts/build-cut-pieces.mjs) from UD_Lithuanian-ALKSNIS train, for the installed cutter. Scoreboard select, installed files: words cut 97.5 to 99.1, class +1.6 [1.0, 2.3], hangs right +1.6 [0.6, 2.7]; nothing shown worse. The same builder was tried for Belarusian (mixed: features +1.2, the rest not shown), Russian and Old Romanian (attachment a little worse): those tables are not kept. Hebrew and Tamil did not build
+files changed since the last record: (none)
