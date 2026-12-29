@@ -75,3 +75,15 @@ export function weighWords(text, { stems = availableStems() } = {}) {
   return { languages, words: words.map((w) => { const f = fold(w.form), p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length;
     return { ...w, lp: languages.map((s) => { const b = model(s).borrowed; return +Math.log((1 - b) * p.get(s) + b * anywhere).toFixed(3); }) }; }) };
 }
+
+// THE LANGUAGE OF A WHOLE SAYING, given what this talk was heard in (khôra's `ends`: every language with its weight, not the likeliest alone) or, before anything is heard, the device's
+// language as if the talk had been in it. What is missing of the whole weight is shared by every language alike. `change`: how likely the language is to change between two sayings.
+export const CHANGE = 1 / 20;
+// When a talk changes language it goes to one it has been in, as often as it has been in it, or to any at all, that counting as one saying more (`used`: each saying so far, the device's language first).
+/** likeliest({ languages, words }, { expected, used, change }) -> { language, weight } | null */
+export function likeliest({ languages, words }, { expected = [], used = [], change = CHANGE } = {}) {
+  if (!words.length || !languages.length) return null;
+  const K = languages.length, by = new Map(expected.map((x) => [x.language, x.weight])), rest = Math.max(0, 1 - languages.reduce((a, l) => a + (by.get(l) ?? 0), 0)) / K, n = new Map(); let all = 1; for (const u of used) for (const x of u) if (languages.includes(x.language)) { n.set(x.language, (n.get(x.language) ?? 0) + x.weight); all += x.weight; }
+  const lp = languages.map((l, i) => { const p = (by.get(l) ?? 0) + rest; return Math.log(p * (1 - change) + change * ((n.get(l) ?? 0) + 1 / K) / all) + words.reduce((a, w) => a + w.lp[i], 0); }), best = Math.max(...lp), at = lp.indexOf(best);
+  return { language: languages[at], weight: 1 / lp.reduce((a, x) => a + Math.exp(x - best), 0) };
+}

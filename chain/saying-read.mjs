@@ -65,10 +65,19 @@ export function keysOfTalk(record, text, start, words) {
 // read. A saying too short or too unclear to tell is taken as the language this talk was last told to be in, else that of the locale recorded on the saying (the asker's device,
 // else the hearing machine; the entry says which). With none of these it has none. No language is a default typed here.
 export const talkLanguage = (all, source) => all.findLast((e) => e.kind === "panini.language" && e.body.source === source && e.body.language && !["device", "host"].includes(e.body.evidence))?.body.language ?? null; // a locale's language is not the talk's
+// THE WORDS, WEIGHED BY THE TALK SO FAR (2026-12-29). What khôra has heard so far keeps every language with its weight (`khora.language_heard`, `ends`); before anything is heard the device's
+// language stands in for it. The saying is in the language likeliest for all its words given that, where it outweighs all the others together; else the older witnesses speak. A script that settles
+// the language is not weighed. (10 languages held out, sayings of 2 to 5 words: 95.9% right where talks change language, 74.7% before; 97.0% where they do not, 81.6% before.)
+async function likelyLanguage({ all, s, told, thread, local }) {
+  const { identifyLanguage } = await import("../reader/the-fold/langid.mjs"), { script } = identifyLanguage(s.body.text); if (told.language && script !== "Latin" && script !== "Other") return null;
+  const so = all.filter((e) => e.kind === "khora.language_heard" && e.body.source === s.body.source).map((e) => e.body), heard = so.at(-1), used = [...(local ? [[{ language: local, weight: 1 }]] : []), ...so.map((b) => b.ends ?? [{ language: b.ends_in, weight: 1 }])], was = heard?.ends_in ?? thread ?? local, expected = heard?.ends ?? (was ? [{ language: was, weight: 1 }] : null); if (!expected) return null;
+  const { weighWords, likeliest } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text), x = likeliest(w, { expected, used, ...(heard?.change ? { change: heard.change } : {}) });
+  return x && (x.weight > 0.5 && (w.words.length > 1 || x.language === expected[0]?.language) || x.weight >= 0.95) ? x.language : null; // one word does not carry a talk into another language unless it is all but certain
+}
 async function languageOfSaying({ P, h, all, s }) {
   const was = all.findLast((e) => e.kind === "panini.language" && e.body.saying === s.id); if (was) return was.body.language;
-  const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null, language = told.language ?? thread ?? local;
-  P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: told.language ? told.evidence : thread ? "thread" : local ? s.body.locale.from : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
+  const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null, likely = await likelyLanguage({ all, s, told, thread, local }), language = likely ?? told.language ?? thread ?? local;
+  P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: likely ? "talk" : told.language ? told.evidence : thread ? "thread" : local ? s.body.locale.from : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
   return language;
 }
 
@@ -184,8 +193,8 @@ const RIVAL_MASS = 0.95, RIVAL_MOST = 3;
 export async function wordWeights({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
   if (all.some((e) => e.kind === "panini.word_weights" && e.body.saying === saying)) return 0;
-  const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text);
-  P.weave(h, { cell: KINDS["panini.word_weights"], kind: "panini.word_weights", addr: `word_weights:${saying}`, of: [saying], body: { saying, weights: P.putBlob(h, Buffer.from(JSON.stringify(w))), words: w.words.length, languages: w.languages.length } }); return 1;
+  const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null;
+  P.weave(h, { cell: KINDS["panini.word_weights"], kind: "panini.word_weights", addr: `word_weights:${saying}`, of: [saying], body: { saying, weights: P.putBlob(h, Buffer.from(JSON.stringify(w))), words: w.words.length, languages: w.languages.length, ...(local ? { local } : {}) } }); return 1;
 }
 export async function readRivals({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), passages = all.filter((e) => e.kind === "khora.startle" && e.body.saying === saying && !e.body.back); let n = 0;
