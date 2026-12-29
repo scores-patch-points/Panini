@@ -418,10 +418,15 @@ function copulaAlone(st, T, W, C) {
   { const h = st.head[first], c = C.side; if (h > first && h < root && st.head[h] === root && !clausal(st.label[h]) && (st.label[first] ?? "").split(":")[0] === "cop") return c && c[1] >= 20 && c[0] * 10 < c[1] ? { root: h, cands: [root], subjAt: h } : null; }
   let cop = 0, subj = false; for (let k = 1; k < st.n; k++) if (st.head[k] === root) { const b = (st.label[k] ?? "").split(":")[0]; if (b === "cop") cop = cop || k; if (b === "nsubj" || b === "csubj" || b === "expl") subj = true; }
   if (!cop || subj) return null;
-  const c = C[copKey(cop === first, T[st.n - 1] === "PUNCT" ? W[st.n - 1] : "")]; if (!c || c[0] + c[1] < 20 || c[1] * 10 < (c[0] + c[1]) * 9) return null;
+  // THE SAME, WHATEVER CLOSES THE SENTENCE: an opening copula on a word with a verb hung under it as a clause ("was the invoice paid on Friday"). The trees count how often that is right beside how often the opening
+  // word helps the verb and what stands between is its subject (openSide: [the first, both]). Where the first is under one in ten (of twenty), the verb is tried as the root.
+  const o = C.open, under = []; if (cop === first && o && o[1] >= 20 && o[0] * 10 < o[1]) for (let k = root + 1; k < st.n; k++) if (st.head[k] === root && T[k] === "VERB" && (st.label[k] ?? "").split(":")[0] === "acl") under.push(k);
+  const c = C[copKey(cop === first, T[st.n - 1] === "PUNCT" ? W[st.n - 1] : "")]; if (!c || c[0] + c[1] < 20 || c[1] * 10 < (c[0] + c[1]) * 9) return under.length ? { root, cands: under } : null;
   const out = []; for (let k = root + 1; k < st.n; k++) if (st.head[k] === root && T[k] !== "PUNCT") out.push(k); return out.length ? { root, cands: out } : null;
 }
-const hasCopAndSubject = (st, r) => { let cop = false, subj = false; for (let k = 1; k < st.n; k++) if (st.head[k] === r) { const b = (st.label[k] ?? "").split(":")[0]; if (b === "cop") cop = true; if (b === "nsubj" || b === "csubj" || b === "expl") subj = true; } return cop && subj; };
+// A PASSIVE ASKED (2026-12-29). "Was the invoice paid on Friday?" had "invoice" the predicate and "paid" hung under it: the opening word is the verb's helper there, not a copula, so where the word tried is a verb its helper
+// answers for the copula. It must still have a subject.
+const hasCopAndSubject = (st, r, verb = false) => { let cop = false, subj = false; for (let k = 1; k < st.n; k++) if (st.head[k] === r) { const b = (st.label[k] ?? "").split(":")[0]; if (b === "cop" || (verb && b === "aux")) cop = true; if (b === "nsubj" || b === "csubj" || b === "expl") subj = true; } return cop && subj; };
 function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 0, hangs = null, copSubject = null, copOnly = false, subjAt = 0) {
   let st;
   if (beam > 1) {
@@ -446,7 +451,7 @@ function parseWith(parser, M, W, T, F, beam = 1, Cl = null, Lm = null, rootAt = 
   }
   st = finish(st); oneSubject(st);
   if (!rootAt && LONE_VERB) { const v = loneVerb(st, T, F, hangs); if (v) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, v, hangs); if (again.head[v] === 0) { again.rerooted = v; return again; } } }
-  if (!rootAt && COP_SUBJECT && beam <= 1) { const c = copulaAlone(st, T, W, copSubject); if (c) { let best = null; for (const k of c.cands) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, k, null, null, hangs ?? true, c.subjAt ?? 0); if (again.head[k] === 0 && hasCopAndSubject(again, k) && (!best || (again.sum ?? 0) > (best.sum ?? 0))) { again.rerooted = k; again.copula = c.root; best = again; } } if (best) return best; } }
+  if (!rootAt && COP_SUBJECT && beam <= 1) { const c = copulaAlone(st, T, W, copSubject); if (c) { let best = null; for (const k of c.cands) { const again = parseWith(parser, M, W, T, F, beam, Cl, Lm, k, null, null, hangs ?? true, c.subjAt ?? 0); if (again.head[k] === 0 && hasCopAndSubject(again, k, T[k] === "VERB") && (!best || (again.sum ?? 0) > (best.sum ?? 0))) { again.rerooted = k; again.copula = c.root; best = again; } } if (best) return best; } }
   return st;
 }
 // a word left without a head hangs on the root's dependent (or becomes the root if there is none): a tree, never a forest
@@ -1030,7 +1035,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const C = model.clusters ? ["ROOT", ...forms.map((w) => model.clusters.get(norm(w)) ?? null)] : null;
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
   const parse = (Ts, rootAt = 0) => parseWith(model.parser, model.M, W, Ts, ["_", ...Ts.slice(1).map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)], model.beam, C,
-    ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject ? { ...model.short.copSubject, side: model.short.copSide ?? null } : null, rootAt ? model.predicate?.hangs ?? true : false);
+    ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject ? { ...model.short.copSubject, side: model.short.copSide ?? null, open: model.short.openSide ?? null } : null, rootAt ? model.predicate?.hangs ?? true : false);
   let st = parse(T);
   const role = subjectByRole(model, forms, T, st, parse, givenTags?.may);
   if (role) { tags = tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back

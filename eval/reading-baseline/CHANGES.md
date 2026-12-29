@@ -329,3 +329,9 @@ files changed since the last record: reader/the-fold/read-core.mjs
 
 ## 2026-12-29: ud-parser.js copulaAlone: an opening copula hung on a side word by no clause's relation (0 of 62 in EWT train, tables/short-sayings.json copSide) is read again with the root as its predicate and that word as its subject, whatever closes the sentence. Measured old against new on human-marked English, 8,845 sentences (EWT train, dev, test; CHILDES train, dev, test; PUD test): all that open with a helper, and a sample of the rest. 22 changed, 10 better, 2 worse, 10 level, +8 arcs; of the sampled rest none changed. Made questions on 24 names not used to find it: 170 to 287 of 288. The pronoun-binding metrics were not re-run. Left out: the same treatment where the copula is already on the root (13 better, 12 worse), so 'Is Maria my friend?' is still misread. TYPED GAP: only English has these counts.
 files changed since the last record: tables/short-sayings.json, reader/adapters/text/ud-parser.js
+
+## 2026-12-29: ud-parser: a passive asked has its verb for root (copulaAlone also takes the verb's helper; openSide counted from the trees, whatever closes the sentence)
+files changed since the last record: tables/short-sayings.json, reader/adapters/text/ud-parser.js
+
+## 2026-12-29: read-core: only a commit number in a comment (66999ad); nothing it runs changed
+files changed since the last record: reader/the-fold/read-core.mjs
