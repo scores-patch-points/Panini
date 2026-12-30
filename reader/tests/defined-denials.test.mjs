@@ -8,3 +8,7 @@ test("an adverb defined as 'not' is marked", () => assert.equal(d({ form: "ikke"
 test("a full word is never asked, whatever its definition", () => assert.equal(d({ form: "hus", lemma: "hus", upos: "NOUN" }), null));
 test("a small word defined as something else is not marked", () => assert.equal(d({ form: "alle", lemma: "alle", upos: "PRON" }), null));
 test("a word the dictionary lacks is not marked", () => assert.equal(d({ form: "xyz", lemma: "xyz", upos: "PRON" }), null));
+test("a small word entered only as a form of another is defined where that one is", () => { // Italian "Nessun individuo ..." was read as if some individual may (2026-12-30)
+  const lex = { get: (w) => ({ nessun: [{ pos: "det", senses: [{ of: "nessuno", gloss: null }] }], nessuno: [{ pos: "det", senses: [{ gloss: "nobody" }] }], ogn: [{ pos: "det", senses: [{ of: "ogni", gloss: null }] }], ogni: [{ pos: "det", senses: [{ gloss: "every" }] }], a: [{ pos: "det", senses: [{ of: "b", gloss: null }] }], b: [{ pos: "det", senses: [{ of: "a", gloss: null }] }], kan: [{ pos: "det", senses: [{ of: "nessuno", gloss: null }] }, { pos: "pron", senses: [{ gloss: "surely" }] }] })[w] ?? [] }, e = definedDenials({ lexicon: lex, english });
+  assert.equal(e({ form: "Nessun", lemma: "nessun", upos: "DET" }), "PronType=Neg"); for (const w of ["ogn", "a", "kan"]) assert.equal(e({ form: w, lemma: w, upos: "DET" }), null, w);
+});

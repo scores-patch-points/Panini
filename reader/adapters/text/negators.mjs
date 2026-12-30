@@ -79,6 +79,7 @@ const SMALL = { PRON: ["pron", "det"], DET: ["det", "pron", "adj"], ADV: ["adv",
 /** definedDenials({ lexicon, english }) -> (row) => "Polarity=Neg" | "PronType=Neg" | null. lexicon: this language's (wiktionary-pack.js readyLexicon); english: the English codec's negatorMark */
 export function definedDenials({ lexicon, english }) {
   const had = new Map(), says = (w) => ["PRON", "DET", "PART", "ADV"].map((p) => english(w, p)).find(Boolean) ?? null;
-  const ask = (word, upos) => { const e = (lexicon.get(word) ?? []).find((x) => SMALL[upos].includes(x.pos)), g = e?.senses?.find((s) => s.gloss)?.gloss; if (!g) return null; const first = String(g).toLowerCase().split(/[,;:(]/u)[0].trim(); return says(first) ?? (first === "no one" ? says("nobody") : null); };
+  // a small word entered only as a form of another ("nessun" of "nessuno", "keine" of "kein") is defined where that one is; one with a meaning of its own beside it is not taken so
+  const ask = (word, upos, hops = 2) => { const E = (lexicon.get(word) ?? []).filter((x) => SMALL[upos].includes(x.pos)), g = E[0]?.senses?.find((s) => s.gloss)?.gloss, of = E.some((x) => x.senses?.some((s) => s.gloss)) ? null : E[0]?.senses?.find((s) => s.of)?.of; if (!g) return of && hops ? ask(String(of).toLowerCase(), upos, hops - 1) : null; const first = String(g).toLowerCase().split(/[,;:(]/u)[0].trim(); return says(first) ?? (first === "no one" ? says("nobody") : null); };
   return (r) => { if (!SMALL[r.upos]) return null; const k = `${r.form}\t${r.lemma}\t${r.upos}`; if (!had.has(k)) { const m = ask(String(r.form).toLowerCase(), r.upos) ?? ask(String(r.lemma).toLowerCase(), r.upos); had.set(k, m && (["PRON", "DET"].includes(r.upos) ? "PronType=Neg" : "Polarity=Neg")); } return had.get(k); };
 }
