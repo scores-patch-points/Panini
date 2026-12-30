@@ -6,6 +6,9 @@
 // DECLARED, a bound on size and not a finding: the MOST languages with the most words counted, and only alphabets of at most KINDS letters (a table grows with the fourth power).
 // COMMERCIAL OR NOT (../the-fold/mode.mjs): a word prior counted from a non-commercial treebank says so in its licence. In commercial mode such a language is left out altogether; otherwise what was counted
 // from says so, each prior with its licence, for the entry that hands the tables over.
+// ITS WORDS TOO, for whoever holds up a whole reading: each word counted twice or more, with its count; `once`, the share of all that was counted that came one time only, is how much to
+// expect of words never met (Good and Turing).
+//   wordsOf(languages) -> { [language]: { of, once, words: { word: count } } }
 //   lettersOf({ most }) -> { tables: [{ language, spaces, letters: [..], bits: Buffer }], noncommercial: [{ what, licence }] }   bits: one byte each, eighths of a bit: the K letters alone, then K^4 by the three before (a·K³+b·K²+c·K+d)
 import { priorJson, priorStamp } from "../the-fold/prior-source.mjs"; import { availableStems } from "../the-fold/langid.mjs"; import { mode, nonCommercial, isNonCommercial } from "../the-fold/mode.mjs"; import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { createHash } from "node:crypto";
 export const MOST = 32, KINDS = 40, DRAWN = 400000, STEP = 8; const VERSION = "letters-2", RARE = 1e-5;
@@ -36,4 +39,7 @@ export function lettersOf({ most = MOST, stems = availableStems() } = {}) {
   const noncommercial = all.filter((c) => isNonCommercial(c.licence)).map((c) => ({ what: `pos-${c.stem}.json`, licence: c.licence })); // every one that was counted: a language with no table of its own still had a say in which letters its neighbours have
   try { fs.mkdirSync(dir, { recursive: true }); const h = Buffer.from(JSON.stringify({ noncommercial, tables: out.map(({ bits, ...m }) => ({ ...m, size: bits.length })) })), head = Buffer.alloc(4); head.writeUInt32LE(h.length); fs.writeFileSync(`${f}.${process.pid}`, Buffer.concat([head, h, ...out.map((m) => m.bits)])); fs.renameSync(`${f}.${process.pid}`, f); } catch { /* an unwritable cache costs the next start its counting */ }
   return { tables: out, noncommercial };
+}
+export function wordsOf(languages) {
+  return Object.fromEntries([...new Set(languages)].map((l) => [l, counted(l)]).filter(([, c]) => c).map(([l, { W, n }]) => { let once = 0; const words = {}; for (const [w, c] of [...W].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) if (c > 1) words[w] = c; else once += c; return [l, { of: n, once: once / n, words }]; }));
 }
