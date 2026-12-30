@@ -144,12 +144,17 @@ async function sortsAsked({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map();
   for (const a of all) { if (a.kind !== "penelope.to_sense" || !a.body.sorts || done.has(a.id) || (saying && a.body.saying !== saying)) continue;
     rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader"); const { nounClassOfLemma, paniniPriors } = await import("../reader/adapters/text/panini-roles.mjs"), priors = paniniPriors(); if (priors.gap) throw new Error(`${priors.gap}: ${priors.detail}`);
-    out.set(a.id, Object.fromEntries(a.body.words.map((w) => [w, sortOf(w, a.body.language, (x) => sensesOf(x, a.body.language), { rowsOf: rowsReader.rowsOf, classOf: (x) => (x === "person" ? "person" : nounClassOfLemma(x, priors.nouns) ?? null) })]))); }
+    out.set(a.id, Object.fromEntries(a.body.words.map((w) => [w, sortOf(w, a.body.language, (x) => sensesOf(x, a.body.language), { rowsOf: rowsReader.rowsOf, explains: (x) => sensesOf(x, "eng"), classOf: (x) => (x === "person" ? "person" : nounClassOfLemma(x, priors.nouns) ?? null) })]))); }
   return out;
 }
-export function sortOf(word, language, sensesOf, { rowsOf, classOf }) {
-  const heads = (gloss) => { const rows = rowsOf(gloss), root = rows.find((r) => r.head === 0); return root ? [root, ...rows.filter((r) => r.head === root.id && ["conj", "appos", "parataxis"].includes(String(r.deprel).split(":")[0]))].map((r) => String(r.lemma).toLowerCase()) : []; };
-  const nouns = (w, d = 0) => sensesOf(w).filter((s) => s.pos === "noun" || s.pos === "name").flatMap((s) => (s.of.length && d < 2 ? s.of.flatMap((o) => nouns(o, d + 1)) : s.glosses.length ? [s.glosses.at(-1)] : [])), by = nouns(word).slice(0, 12).map((g) => heads(g).some((x) => classOf(x) === "person")), own = language === "eng" ? classOf(word) : null;
+export function sortOf(word, language, sensesOf, { rowsOf, classOf, explains = null }) {
+  // A noun's explanation names something. Where the reader took it for a sentence ("student person attending lectures", "fisher a person engaged in fishing"), what it names is its first noun that no small word
+  // leads to and that is not told off the noun right after it (penelope organs/names-of.mjs heads reads a noun's explanation the same way)
+  const kin = (r) => String(r.deprel).split(":")[0], named = (rows) => rows.find((r, i) => r.upos === "NOUN" && !rows.some((x) => x.head === r.id && kin(x) === "case") && !(kin(r) === "compound" && rows[i + 1]?.id === r.head));
+  const heads = (gloss) => { const rows = rowsOf(gloss), top = rows.find((r) => r.head === 0), root = top?.upos === "VERB" ? named(rows) ?? top : top; return root ? [root, ...rows.filter((r) => r.head === root.id && ["conj", "appos", "parataxis"].includes(kin(r)))].map((r) => ({ word: String(r.lemma).toLowerCase(), upos: r.upos, told: rows.filter((x) => x.upos === "PRON" && rows.some((v) => v.id === x.head && v.head === r.id && kin(v) === "acl")).map((x) => String(x.lemma).toLowerCase()) })) : []; };
+  // "one who claims", "someone who sits": the head is no noun, and what it is, its own explanation says ("some person"), or that of the small word that takes it up ("what person or people")
+  const small = (w) => (explains?.(w) ?? []).filter((s) => s.pos === "pron" && s.glosses.length).slice(0, 1).some((s) => classOf(heads(s.glosses.at(-1))[0]?.word) === "person"), person = ({ word: w, upos, told }) => classOf(w) === "person" || (["PRON", "NUM"].includes(upos) && [w, ...told].some(small));
+  const nouns = (w, d = 0) => sensesOf(w).filter((s) => s.pos === "noun" || s.pos === "name").flatMap((s) => (s.of.length && d < 2 ? s.of.flatMap((o) => nouns(o, d + 1)) : s.glosses.length ? [s.glosses.at(-1)] : [])), cap = (w) => w[0].toUpperCase() + w.slice(1), by = (nouns(word).length ? nouns(word) : nouns(cap(word))).slice(0, 12).map((g) => heads(g).some(person)), own = language === "eng" ? classOf(word) : null;
   if (own === "person" || (!own && by[0])) return "person"; if (by.some(Boolean)) return "either"; return own || by.length ? "thing" : null;
 }
 // what kinds the words janus asked about are said to be (organs/dictionary-kinds.mjs): read before the asks are answered, the parser being loaded once
