@@ -66,6 +66,37 @@
    "PHAROS_CHATTER": "{hub}/chatter"
   }
  },
+ "standing": [
+  {
+   "name": "reads",
+   "file": "chain/asked-read.mjs",
+   "args": [
+    "--running"
+   ],
+   "given": [
+    "PHAROS_HOME",
+    "PHAROS_REPO",
+    "ZENODOTUS",
+    "FOLD_LIBRARY",
+    "KHORA_PRIORS_DIR",
+    "FOLD_UD_CODECS",
+    "FOLD_FEATCTX_DIR",
+    "HL_DOOR",
+    "WORD_PIECES",
+    "WIKTIONARY_NO_FETCH",
+    "WIKTIONARY_PACK",
+    "WIKTIONARY_READER"
+   ],
+   "env": {
+    "PHAROS": "{hub}",
+    "PHAROS_CHATTER": "{hub}/chatter"
+   },
+   "answers": {
+    ".to_read": "panini.asked_read"
+   },
+   "rest": 60
+  }
+ ],
  "door": {
   "language": {
    "log": "panini.phb",
