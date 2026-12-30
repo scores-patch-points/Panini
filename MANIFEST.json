@@ -1396,8 +1396,8 @@
   "status": "in-repo",
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "f27fcee5dfa7657fe52ccfc9f95d9779fa14301c2f97f314b232025224764f96",
-  "bytes": 48358
+  "sha256": "194274b2e4f5df89a15f004d5115a470a1a7a3c6924e7d4deb10ff3a6915bb04",
+  "bytes": 65561
  },
  {
   "table": "ud-attributors",

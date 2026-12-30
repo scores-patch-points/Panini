@@ -33,3 +33,8 @@ test("the table: read off the dictionary, one stray meaning does not make a word
   for (const [l, w, v] of [["deu", "vor", "earlier"], ["deu", "nach", "later"], ["spa", "después de", "later"], ["fra", "avant", "earlier"], ["por", "antes", "earlier"], ["nld", "na", "later"], ["rus", "после", "later"]]) assert.ok(T[l][w]?.includes(v), `${l} ${w}`);
   assert.equal(T.deu["für"], undefined); for (const t of Object.values(T)) for (const v of Object.values(t)) assert.ok(!(v.includes("earlier") && v.includes("later")) && !(v.includes("first") && v.includes("last")));
 });
+test("a word whose lemma tells nothing is asked after as it was written; a lemma that tells is gone by", () => {
+  const r = (lemma, form) => withTimeOrder([{ language: "nld", meaning: clause({ nodes: [W("e", lemma, "ADJ")], arcs: [A("v", "e", "xcomp")] }), surface: { keyOfId: { 1: "v", 2: "e" }, lines: ["1\tsliep\tslapen", `2\t${form}\t${lemma}`] } }])[0].time_order?.map((x) => x.way);
+  assert.deepEqual(r("één", "eerste"), ["first"]); assert.deepEqual(r("laat", "laatste"), ["last"]); assert.equal(r("laat", "later dan"), undefined); assert.equal(r("één", "een"), undefined);
+});
+test("the table: a form of a word goes the way of that word", () => { for (const [l, w, v] of [["nld", "laatste", "last"], ["fra", "première", "first"], ["spa", "última", "last"], ["rus", "первым", "first"], ["deu", "erster", "first"]]) assert.ok(T[l][w]?.includes(v), `${l} ${w}`); });
