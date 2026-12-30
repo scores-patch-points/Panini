@@ -63,7 +63,7 @@ export function openSlim(dir, { cacheChunks = 16, remember = true, askedBytes = 
   return {
     licence: manifest.licence, snapshot: manifest.snapshot ?? null, entriesTotal: manifest.entriesKept ?? manifest.entries ?? null,
     /** every chunk's rows, in order (for building indexes over the whole snapshot) */
-    *rows() { for (const c of manifest.chunks) for (const l of brotliDecompressSync(blobOf(c)).toString("utf8").split("\n")) if (l) yield JSON.parse(l); },
+    *rows(near = null) { for (const c of manifest.chunks) for (const l of brotliDecompressSync(blobOf(c)).toString("utf8").split("\n")) if (l && (!near || near(l))) yield JSON.parse(l); }, // near: which lines are worth opening
     /** a word's entries in one language (its code: en, es, ja …), in the wiktextract shape; null when the snapshot has none */
     entries(lang, word) {
       const k = JSON.stringify([lang, word]), had = memo.get(k);

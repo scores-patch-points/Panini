@@ -22,6 +22,8 @@
 //      "record"     each "text" is { rows, text }: rows this reader gave, as its record in EOT;   "opens"  each a question word → { admits, role } it leaves open (wh-narrow.js), null for any other word
 //      "attested"   which language a text's own words attest (language-context.js), null where they attest none;   "page"  each a web page's markup → { title, text }, the words in it (organs/web.js)
 //      "cells"      each text names what is wanted of this reader's cube (kernel/cube.js): "SIG·Figure" an operator and a grain, "Number=Plur" a mark of grammar, → its cell or null; "marks" every mark that has a cell, as [mark, cell]; "places" every place there is
+//      "explained"  each an English word → { snapshot, own, listed }: which dictionary it is, how that explains it, and the words it sets down as its translations (organs/says-word.mjs)
+//      "named"      each an English word → [{ languages, w, p, g, others }]: every word whose first meaning the dictionary explains by it, in options.languages. One pass over the whole dictionary for options.words together (some 15 s); options.bare: of these, only what is explained by that word alone
 //      "words"      each text is the NAME of a list the pack of `language` holds (report, modal, titles): the list, or null where the pack has none
 // usage: node chain/asked-read.mjs <logdir>           answers what is asked, and stops
 //        node chain/asked-read.mjs <logdir> --stay [--running] [--rest <seconds>] [--share <i>/<n>]    goes on answering until it is stopped, until whoever started it with a pipe on its input is gone, or until nothing has been
@@ -46,6 +48,10 @@ export function stretchesNamed(list, dir) { const out = [...list], byFile = new 
     if (createHash("sha256").update(bytes).digest("hex") !== sha256) throw new Error(`a text named on the log holds other bytes now: ${where}`); const t = bytes.toString("utf8").normalize("NFC");
     for (const i of at) { const { spans, k, paragraphEnds } = list[i], part = []; for (let n = 0, end = 0; n < spans.length; n += 2) { const a = end + spans[n]; end = a + spans[n + 1]; part.push(Buffer.from(t.slice(a, end).replace(/\s+/g, " ").trim(), "utf8").toString("utf8")); } out[i] = { part, k, paragraphEnds }; } } // regex-ok: white space; the copy lets the file's text go
   return out; }
+/** the dictionary as the reader is handed it, for what is asked of it as a whole; it learns nothing */
+const dictionary = () => held("dictionary", async () => { const at = process.env.WIKTIONARY_PACK; if (!at) throw new Error("the dictionary did not open: WIKTIONARY_PACK is not set"); return (await import("../reader/organs/wikt-slim.js")).openSlim(at, { remember: false }); });
+/** the dictionary's own code for each language named -> { of: Map(code -> the languages it is the code of) } */
+const coded = async (languages = ["eng"]) => { const { giverCode } = await import("../reader/reading.js"), of = new Map(); for (const l of languages) { const c = giverCode(l) ?? l; (of.get(c) ?? of.set(c, []).get(c)).push(l); } return { of }; };
 /** WAYS[as](ask) → the reading of one text. What cannot be opened at all is thrown here, and the whole ask is refused */
 const WAYS = {
   async grammar({ language }) { const c = await door(language); return (t) => c.rowsOf(t); },
@@ -74,6 +80,9 @@ const WAYS = {
   async page() { const { extractReadable } = await import("../reader/organs/web.js"); return (html) => { const { title, text } = extractReadable(html); return { title: title ?? null, text: text ?? "" }; }; },
   async cells() { const { cellOf, grammarCell, CELL_OF_GRAMMAR, algebraAddresses } = await import("../reader/kernel/cube.js");
     return (t) => (t === "places" ? algebraAddresses() : t === "marks" ? Object.entries(CELL_OF_GRAMMAR).flatMap(([f, vs]) => Object.keys(vs).map((v) => [`${f}=${v}`, grammarCell(f, v)])) : t.includes("=") ? grammarCell(...t.split("=")) : cellOf(...t.split("·"))) ?? null; },
+  async explained({ options = {} }) { const { explained } = await import("../reader/organs/says-word.mjs"), { of } = await coded(options.languages), D = await dictionary(); return (w) => { const x = explained(D, w); return { snapshot: D.snapshot, own: x.own, listed: x.listed.filter((l) => of.has(l.c)).map(({ c, ...l }) => ({ languages: of.get(c), ...l })) }; }; },
+  async named({ options = {} }) { const { saysWord } = await import("../reader/organs/says-word.mjs"), { of } = await coded(options.languages), D = await dictionary(), found = saysWord(D, { words: options.words ?? [], bare: options.bare ?? [], codes: [...of.keys()] });
+    return (w) => (found.get(String(w).toLowerCase()) ?? []).map(({ c, ...x }) => ({ languages: of.get(c), ...x })); },
   async words({ language }) { const { PACKS } = await import("../reader/adapters/text/grammar-packs.js"); return (name) => { const s = Object.hasOwn(PACKS[language] ?? {}, name) ? PACKS[language][name] : null; return s instanceof Set || Array.isArray(s) ? [...s] : null; }; },
 };
 /** openStep({ P, dir, is, share }) → { reader, answerAll() → how many were answered }. `is`: this reader as whichReader() says it. `share`: [i, n], which of n steps on this log this one is. `running`: an earlier reader may have answered here */
