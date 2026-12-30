@@ -20,15 +20,23 @@ export function owedOfRecords(records, { language, table = owedTable() } = {}) {
     doings.push({ place, n: Object.values(o)[0].n, slots: Object.fromEntries(table.slots.map((t) => [t, { share: r4(o[t].share), form: r4(o[t].form), adds: o[t].adds }])) }); missed.push({ place, slots: Object.fromEntries(table.slots.map((t) => [t, r4(missRate(table, language, key, t))])) }); } });
   return { counted: !!table.languages[language], standing: table.standing, doings, missed };
 }
+// what this step knows of the log, handed only what is new (pharos followed()); a log library without it: made from the whole log each time, with the same answer
+const known = (P, h, make) => { if (typeof P.followed === "function") return P.followed(h, make); const s = make(), all = P.entries(h), gone = P.takenBack(all); for (const e of all) if (!gone.has(e.id)) s.take(e); return s; };
+/** each document something new was said about, once. One that failed is left for the next time */
+function* waiting(due) { for (const doc of [...due]) { due.delete(doc); let done = false; try { yield doc; done = true; } finally { if (!done) due.add(doc); } } }
+const heard = () => { const obs = new Map(), said = new Map(), due = new Set(); return { obs, said, due, take(e) {
+  if (e.kind === "observation" && e.by === "khora" && e.body?.doc && Array.isArray(e.body.records)) { if (!(obs.get(e.body.doc)?.at > e.at)) { obs.set(e.body.doc, e); due.add(e.body.doc); } }
+  else if (e.by === WRITER && KINDS[e.kind]) said.set(e.addr, e); } }; };
+/** says it of each document read since it last said it; the others are not gone through */
 export function sayOwed({ P, dir }) {
-  const h = P.open("reading", { dir, writer: WRITER }), all = P.entries(h), gone = P.takenBack(all), T = owedTable(), out = [];
+  const h = P.open("reading", { dir, writer: WRITER }), T = owedTable(), out = [];
   for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } });
-  const obs = new Map(); for (const e of all) if (e.kind === "observation" && e.by === "khora" && e.body?.doc && Array.isArray(e.body.records) && !gone.has(e.id) && !(obs.get(e.body.doc)?.at > e.at)) obs.set(e.body.doc, e);
-  for (const [doc, e] of obs) { const language = e.body.language ?? e.body.records[0]?.language ?? null;
+  const K = known(P, h, heard);
+  for (const doc of waiting(K.due)) { const e = K.obs.get(doc), language = e.body.language ?? e.body.records[0]?.language ?? null;
     // said already of this very observation, in this language, by this table: nothing is counted again (a log asked after every saying holds every earlier one)
-    if (Object.keys(KINDS).every((kind) => { const p = all.filter((q) => q.addr === `${kind.slice(7)}:${doc}` && q.by === WRITER && !gone.has(q.id)).at(-1); return p && p.of?.[0] === e.id && p.body.language === language && p.body.table === (T?.hash ?? null); })) { for (const kind of Object.keys(KINDS)) out.push({ kind, doc, wrote: 0 }); continue; }
+    if (Object.keys(KINDS).every((kind) => { const p = K.said.get(`${kind.slice(7)}:${doc}`); return p && p.of?.[0] === e.id && p.body.language === language && p.body.table === (T?.hash ?? null); })) { for (const kind of Object.keys(KINDS)) out.push({ kind, doc, wrote: 0 }); continue; }
     const x = owedOfRecords(e.body.records, { language, table: T }), base = { doc, language, table: T?.hash ?? null, ...(x.gap ? { gap: x.gap } : { counted: x.counted }) };
-    for (const [kind, body] of [["panini.owed", { ...base, standing: x.standing ?? null, said_by: TIE_OF, doings: x.doings ?? [] }], ["panini.missed", { ...base, doings: x.missed ?? [] }]]) { const addr = `${kind.slice(7)}:${doc}`, prior = all.filter((q) => q.addr === addr && q.by === WRITER && !gone.has(q.id)).at(-1);
+    for (const [kind, body] of [["panini.owed", { ...base, standing: x.standing ?? null, said_by: TIE_OF, doings: x.doings ?? [] }], ["panini.missed", { ...base, doings: x.missed ?? [] }]]) { const addr = `${kind.slice(7)}:${doc}`, prior = K.said.get(addr);
       if (prior && prior.of?.includes(e.id) && P.canonical(prior.body) === P.canonical(body)) { out.push({ kind, doc, wrote: 0 }); continue; } P.weave(h, { cell: KINDS[kind], kind, addr, body, of: prior ? [e.id, prior.id] : [e.id] }); out.push({ kind, doc, wrote: 1, doings: body.doings.length }); } }
   return out;
 }

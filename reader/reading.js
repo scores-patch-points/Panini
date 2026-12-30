@@ -481,7 +481,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
       const vocab = new Set(Object.keys(priorsFor(stem)?.posPrior?.forms ?? {}).map((x) => x.toLowerCase()));
       const recs = Object.keys(w.eot).sort((a, b) => a - b).map((key) => ({ key, rec: w.eot[key] }));
       const at = [];
-      for (const { key, rec } of recs) for (const l of rec.surface?.lines ?? []) { const c = l.split("\t"); if (c.length >= 8 && /^\d+$/.test(c[0])) at.push({ form: c[1], lemma: c[2], key }); }
+      for (const { key, rec } of recs) for (const l of rec.surface?.lines ?? []) { const c = l.split("\t"); if (c.length >= 8 && /^\d+$/.test(c[0])) at.push({ form: c[1], lemma: c[2], key, id: c[0], upos: c[3], feats: c[5], head: c[6], rel: c[7] }); }
       // "barkin'" comes from the tokenizer as "barkin" and a quote mark: where the two stand together and no quote is open, the mark is the word's own and they are weighed as one
       let pos = 0; for (const x of at) { const j = text.indexOf(x.form, pos); x.at = j; if (j >= 0) pos = j + x.form.length; }
       // A mark before a word and one after another word in the same sentence may be a quotation: neither is then taken for part of a word (a typed gap: "'bout ... doin'" is left as typed).
@@ -497,7 +497,10 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
         const mine = rows.some((x) => x.kind !== "form-of"), some = all.filter((x) => mine || x.form), sum = some.reduce((a, x) => a + x.belief, 0); if (mine && !some.some((x) => x.form)) return null; /* a word of its own, and of the others none was ever met ("crane", also a form of "cran") */ return sum ? some.map((x) => ({ ...x, belief: +(x.belief / sum).toFixed(4), ...(x.form ? { listed: true } : {}) })) : of.map((f) => ({ form: f, belief: 1 / of.length, listed: true })); } : null;
       const known = (x) => vocab.has(x) || (Array.isArray(lex?.get(x)) && !(P && listed(x, null).length));
       if (!P && at.some((x) => !held(x.form.toLowerCase()))) (w.gaps ??= []).push({ gap: "no_word_pieces", stem, detail: "a word never met is not taken apart: learn the table with reader/scripts/learn-pieces.mjs" });
-      const second = await secondReading(at.map((x) => x.whole ?? x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom, weigh });
+      // WHERE A NAME STANDS, by behaviour and not by its capital: the reader classed it a name, or it is one thing, done by or done to, with nothing on it that says which (no article, no owner, no number), in a text whose language is seen here to write articles
+      const articles = at.some((x) => /PronType=Art/.test(x.feats)), core = new Set(["nsubj", "obj", "iobj", "nsubj:pass"]); // regex-ok: a feature of the reader's, not language
+      const named = (i) => { const x = at[i]; return x.upos === "PROPN" || (articles && core.has(x.rel) && ["NOUN", "ADJ", "X"].includes(x.upos) && !/Number=Plur/.test(x.feats) && !at.some((y) => y.key === x.key && y.head === x.id && ["det", "nmod:poss", "nummod", "amod"].includes(y.rel))); }; // regex-ok: a feature of the reader's
+      const second = await secondReading(at.map((x) => x.whole ?? x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom, weigh, named });
       for (const k of second?.kept ?? []) (recs.find((x) => x.key === at[k.at].key).rec.unsettled ??= []).push({ ...k, forWhom }); // weighed and left as typed: kept for whoever settles what was meant
       if (second?.changes.length) {
         // the text with only the nominated forms changed, each found in order; a token not found where it should be is left as typed

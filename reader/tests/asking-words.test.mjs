@@ -28,3 +28,13 @@ test("a case word no table lists names the slot of its own definition, of a thin
   assert.equal(be("fin", "alla", "silta", "Case=Gen"), "adhikaraṇa"); assert.equal(be("fra", "sous", "pont", "_"), "adhikaraṇa"); assert.equal(be("spa", "bajo", "puente", "_"), "adhikaraṇa"); assert.equal(be("fra", "pour", "enfant", "_"), "sampradāna", "for whom it is is no place");
   assert.equal(karakaRows(rows("1 Деньги деньги NOUN Case=Nom 0 root\n2 под под ADP _ 3 case\n3 мостом мост NOUN Case=Ins 1 nmod"), { stem: "rus", whSlots: null, roles: null }).at(-1).panini, "adhikaraṇa", "being left unsaid");
 });
+test("a phrase that only asks whether is one particle, no part of what is asked; and the clause under it is what is said", () => {
+  const T = { "est-ce que|PART": { slot: null, sort: "whether", sure: 1 } }, w = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel });
+  const a = askingWords([w(1, "Est", "AUX", 5, "cop"), w(2, "-ce", "PRON", 5, "expl:subj"), w(3, "que", "SCONJ", 5, "mark"), w(4, "Lena", "PROPN", 5, "nsubj"), w(5, "dort", "VERB", 0, "root")], { table: T });
+  assert.deepEqual(a.map((r) => [r.head, r.deprel]), [[5, "discourse"], [1, "fixed"], [1, "fixed"], [5, "nsubj"], [0, "root"]]); assert.equal(a[0].feats, "PartType=Int");
+  const b = askingWords([w(1, "Où", "ADV", 2, "advmod"), w(2, "est", "VERB", 0, "root"), w(3, "-ce", "PRON", 2, "nsubj"), w(4, "que", "SCONJ", 6, "obj"), w(5, "Lena", "PROPN", 6, "nsubj"), w(6, "dort", "VERB", 2, "ccomp")], { table: T });
+  assert.deepEqual(b.map((r) => [r.head, r.deprel]), [[6, "advmod"], [6, "discourse"], [2, "fixed"], [2, "fixed"], [6, "nsubj"], [0, "root"]]);
+  const d = askingWords([w(1, "Qu'", "PRON", 0, "root", "PronType=Int"), w(2, "est", "AUX", 1, "cop"), w(3, "-ce", "PRON", 1, "expl:subj"), w(4, "que", "SCONJ", 6, "mark"), w(5, "Lena", "PROPN", 6, "nsubj"), w(6, "mange", "VERB", 1, "advcl:cleft")], { table: T });
+  assert.deepEqual(d.map((r) => [r.head, r.deprel]), [[6, "obj"], [6, "discourse"], [2, "fixed"], [2, "fixed"], [6, "nsubj"], [0, "root"]]);
+  const c = [w(1, "C'", "PRON", 3, "nsubj"), w(2, "est", "AUX", 3, "cop"), w(3, "bon", "ADJ", 0, "root")]; assert.deepEqual(askingWords(c, { table: T }), c);
+});

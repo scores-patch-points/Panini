@@ -6,21 +6,32 @@
 //   two as one   "wie viele", "kuinka monta": two neighbouring words the dictionary holds as one asking word of number. The first hangs on the second, and both carry the mark.
 //   no owner     an asking word of place, time or reason that the parse made the determiner of a noun in another case, or the subject, is an adverb of what is asked ("Missä raha on?", "Wo ist das Geld?").
 //   who has      in a question of number, a subject whose number the verb denies and an object whose number it has are the other way about ("Wie viele Äpfel hat Tom?").
+//   whether      a particle the dictionary says makes a yes-or-no question ("czy", "est-ce que") is no part of what is asked: it is marked PartType=Int and hangs on the clause as a particle, and where it is several words
+//                ("est", "-ce", "que", which the trees read as a copula, a dummy subject and a joining word) they are one, the later ones hanging on the first.
 //   the slot     `askSlot` { slot, sort } goes on the row: karaka-total.mjs reads it where the older question-word table is silent.
 const low = (s) => String(s ?? "").normalize("NFC").toLowerCase(), base = (d) => String(d ?? "").split(":")[0], attr = (f, n) => String(f ?? "").split("|").find((x) => x.startsWith(`${n}=`))?.slice(n.length + 1) ?? null;
 const put = (feats, n, v) => [...String(feats ?? "").split("|").filter((x) => x && x !== "_" && !x.startsWith(`${n}=`)), `${n}=${v}`].sort().join("|");
-const APART = new Set(["advcl", "acl", "csubj"]), PLACED = new Set(["place", "time", "reason", "source", "purpose"]), CLASSES = ["ADV", "DET", "PRON", "PART"];
+const CLAUSE = new Set(["ccomp", "csubj", "advcl", "acl", "xcomp"]), APART = new Set(["advcl", "acl", "csubj"]), PLACED = new Set(["place", "time", "reason", "source", "purpose"]), CLASSES = ["ADV", "DET", "PRON", "PART"];
 /** askingWords(rows, { table: the language's entries, known: (form, upos) => did its trees hold it }) -> the rows */
 export function askingWords(rows, { table, known = () => true }) {
   if (!table || !rows?.length) return rows; const out = rows.map((r) => ({ ...r })), by = new Map(out.map((r) => [r.id, r]));
+  const whole = new Map(Object.entries(table).filter(([k, x]) => x.sort === "whether" && k.includes(" ")).map(([k]) => k.split("|")[0]).map((w) => [w.replaceAll(" ", ""), w]));
   const at = (w, u) => table[`${w}|${u}`] ?? null, own = (r) => { for (let x = r, i = 0; x && i < 40; x = by.get(x.head), i++) if (APART.has(base(x.deprel))) return false; return true; };
   let counted = null;
+  for (let i = 0; i < out.length; i++) for (let n = Math.min(4, out.length - i); n > 1; n--) { const run = out.slice(i, i + n), said = run.map((r) => low(r.form)).join(""), e = whole.get(said); if (!e) continue;
+    const ids = new Set(run.map((r) => r.id)), top = run.find((r) => r.head === 0), under = top && out.find((r) => ids.has(r.head) && !ids.has(r.id) && CLAUSE.has(base(r.deprel))), head = top ? under?.id : run.find((r) => !ids.has(r.head))?.head; if (!head) continue;
+    if (top) { under.head = 0; under.deprel = "root"; } // read as what is said ("Où est-ce que Lena dort ?"): the clause under it is
+    for (const r of out) if (ids.has(r.head) && !ids.has(r.id)) r.head = head; // what hung on one of them hangs on what is asked
+    Object.assign(run[0], { lemma: e, upos: "PART", feats: "PartType=Int", head, deprel: "discourse" }); for (const r of run.slice(1)) Object.assign(r, { upos: "PART", feats: "_", head: run[0].id, deprel: "fixed" }); 
+    const w = by.get(head), c = w && base(w.deprel) === "root" && /\bInt\b/.test(attr(w.feats, "PronType") ?? "") ? out.find((r) => r.head === w.id && CLAUSE.has(base(r.deprel))) : null; // regex-ok: a mark's closed value
+    if (c) { for (const r of out) if (r.head === w.id && r !== c) r.head = c.id; c.head = 0; c.deprel = "root"; w.head = c.id; w.deprel = out.some((r) => r.head === c.id && ["nsubj", "csubj"].includes(base(r.deprel))) ? "obj" : "nsubj"; } // "Qu'est-ce que Lena mange ?": what is asked for is in the doing
+    i += n - 1; break; }
   for (let i = 0; i + 1 < out.length; i++) { const a = out[i], b = out[i + 1], e = [`${low(a.form)} ${low(b.form)}`, `${low(a.form)} ${low(b.lemma)}`].flatMap((w) => ["DET", "PRON", "ADV"].map((u) => at(w, u))).find((x) => x?.sort === "number");
     if (!e || !["ADV", "PRON", "DET", "ADJ"].includes(a.upos) || !["DET", "PRON", "ADJ", "ADV"].includes(b.upos) || !own(b)) continue;
     if (a.head !== b.id) { for (const r of out) if (r.head === a.id) r.head = r === b ? a.head : b.id; if (b.head === a.head && a.head === 0) b.deprel = "root"; a.head = b.id; a.deprel = "advmod"; } // the first was the head: the second takes its place
     b.feats = put(b.feats, "PronType", "Int"); if (!attr(a.feats, "PronType")) a.feats = put(a.feats, "PronType", "Int"); a.asksWith = b.id; counted = b; }
   for (const r of out) { if (r.asksWith || r === counted) continue;
-    const e = at(low(r.form), r.upos) ?? (CLASSES.includes(r.upos) ? CLASSES.map((u) => at(low(r.form), u)).find((x) => x?.slot && PLACED.has(x.sort)) ?? null : null); if (!e || !own(r)) continue;
+    const e = at(low(r.form), r.upos) ?? (CLASSES.includes(r.upos) ? CLASSES.map((u) => at(low(r.form), u)).find((x) => x?.slot && PLACED.has(x.sort)) ?? null : null); if (!e || !own(r)) continue; if (e.sort === "whether") { if (r.upos === "PART") r.feats = put(r.feats, "PartType", "Int"); continue; }
     const has = attr(r.feats, "PronType"), met = known(r.form, r.upos); if (has === "Exc") r.feats = put(r.feats, "PronType", "Exc,Int"); else if (!has || (!met && e.sure && !/Int|Rel/.test(has))) r.feats = put(r.feats, "PronType", e.sure ? "Int" : "Int,Rel"); // regex-ok: a mark's closed values
     const mark = attr(r.feats, "PronType").split(","); if (!mark.includes("Int") && !mark.includes("Rel")) continue; if (e.sort === "number") counted ??= r;
     if (!e.slot) continue; r.askSlot = { slot: e.slot, sort: e.sort };

@@ -167,6 +167,8 @@ import { foldDiacritics } from "./source.js";
 import { orderArm, standingOf } from "./asserted.js";
 import { GRAMMAR_MIN_SHARE, grammarIsDominant } from "../adapters/text/grain-typing.js";
 export { GRAMMAR_MIN_SHARE };
+/** the forms a part-of-speech prior reads mostly as one of `tags`, as { has }: each worked out when it is asked for (a prior holds hundreds of thousands, a text asks for a few hundred). null without a prior */
+const dominated = (forms, tags) => { if (!forms) return null; const known = new Map(), of = (w) => { if (!Object.hasOwn(forms, w)) return false; const c = forms[w], total = Object.values(c).reduce((a, b) => a + b, 0); return total > 0 && tags.reduce((n, t) => n + (c[t] ?? 0), 0) / total >= GRAMMAR_MIN_SHARE; }; return { has: (w) => { let is = known.get(w); if (is === undefined) known.set(w, is = of(w)); return is; } }; };
 
 // ── declared numbers, each with its justification ───────────────────────────
 //
@@ -1303,13 +1305,9 @@ export function makeRelationReader(organs) {
     // a subject, never admit an edge — measured need: "the poor thing became
     // quiet and fell" read subject "the poor thing became quiet and" because
     // "became" had not cleared this material's own vocabulary.
-    const verbWall = posPrior?.forms
-      ? new Set(Object.entries(posPrior.forms).filter(([, c]) => { const total = Object.values(c).reduce((a, b) => a + b, 0); return total > 0 && ((c.VERB ?? 0) + (c.AUX ?? 0)) / total >= GRAMMAR_MIN_SHARE; }).map(([f]) => f))
-      : null;
+    const verbWall = dominated(posPrior?.forms, ["VERB", "AUX"]);
     // The same prior's ADP-dominant forms, for the subject walk's chains.
-    const adpositions = posPrior?.forms
-      ? new Set(Object.entries(posPrior.forms).filter(([, c]) => { const total = Object.values(c).reduce((a, b) => a + b, 0); return total > 0 && (c.ADP ?? 0) / total >= GRAMMAR_MIN_SHARE; }).map(([f]) => f))
-      : null;
+    const adpositions = dominated(posPrior?.forms, ["ADP"]);
     const vocabGrammar = new Map();
     let verbs = new Set();
     // How many DISTINCT surfaces each admitted verb followed — the

@@ -708,9 +708,19 @@ function madeOf(lexicon) {
 }
 /** marksByLemma(lexicon, form, lemma, upos, had) -> { feats, basis } | {}: the marks of a word known to be a form of `lemma`, where the reading it had (`had`: { lemma, basis }) took it for a form of another */
 export function marksByLemma(lexicon, form, lemma, upos, had) {
-  if (had.basis === "form" || String(had.lemma ?? "").toLowerCase() === String(lemma).toLowerCase()) return {}; const s = shift(form, lemma), o = s ? madeOf(lexicon).get(`${s}|${upos}`) : null; if (!o) return {};
-  const n = [...o.values()].reduce((x, y) => x + y, 0), [feats, c] = [...o].sort((x, y) => y[1] - x[1])[0]; return n >= 5 && c / n >= 0.9 ? { feats, basis: `made as ${n} others are` } : {};
+  if (had.basis === "form" || String(had.lemma ?? "").toLowerCase() === String(lemma).toLowerCase()) return {}; const s = shift(form, lemma), M = madeOf(lexicon); if (!s) return {};
+  const tally = (list) => { const t = new Map(); let n = 0; for (const o of list) for (const [f, c] of o) { t.set(f, (t.get(f) ?? 0) + c); n += c; } return { n, best: [...t].sort((x, y) => y[1] - x[1])[0] }; };
+  const same = M.get(`${s}|${upos}`), { n, best } = same ? tally([same]) : { n: 0 }; if (n >= 5) return best[1] / n >= 0.9 ? { feats: best[0], basis: `made as ${n} others are` } : {};
+  // FEW ARE MADE JUST SO ("dort" of "dormir": none): then those that put the same ending where as many letters of the lemma went, the lemmas ending most alike ("sert" of "servir"). What the marks came from before was the ending of
+  // another word altogether, now known wrong ("mort" of "mourir"), so the most frequent marks among these stand. Measured by leaving each word of the trees out in turn, twelve languages (eval/reading-baseline/CHANGES.md)
+  const [cut, rest] = [s.slice(0, s.indexOf(":")), s.slice(s.indexOf(":") + 1)], bar = rest.lastIndexOf("|"), off = rest.slice(0, bar), on = rest.slice(bar + 1), near = nearOf(lexicon).get(`${cut}|${on}|${off.length}|${upos}`) ?? [];
+  for (let k = off.length; k >= 1; k--) { const like = near.filter((x) => x.off.endsWith(off.slice(-k))); if (!like.length) continue; const t = tally(like.map((x) => x.o)); return { feats: t.best[0], basis: `made much as ${t.n} others are` }; }
+  return {};
 }
+const _near = new WeakMap(); // the letters put on, how many were taken off, the class → each way that is made
+function nearOf(lexicon) { let m = _near.get(lexicon); if (m) return m; m = new Map();
+  for (const [key, o] of madeOf(lexicon)) { const u = key.lastIndexOf("|"), upos = key.slice(u + 1), s = key.slice(0, u), c = s.indexOf(":"), rest = s.slice(c + 1), bar = rest.lastIndexOf("|"), off = rest.slice(0, bar), k = `${s.slice(0, c)}|${rest.slice(bar + 1)}|${off.length}|${upos}`; (m.get(k) ?? m.set(k, []).get(k)).push({ off, o }); }
+  _near.set(lexicon, m); return m; }
 /** Measured 2026-10-21: reading sources under their 3 best parses LOWERED the meaning check (fresh set 79% → 67%): extra readings bring
  *  contradicting claims along, and beam decoding of a greedily trained model is not better than its greedy parse. Kept for callers that
  *  want alternatives; the meaning check reads one parse.
