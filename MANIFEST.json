@@ -962,8 +962,8 @@
   "status": "in-repo",
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "381bfc94d11a8207693817e9e1d6df4039cc65a110c50e1e84951b889339d034",
-  "bytes": 379571
+  "sha256": "e35bcaf24c9b02ef41a5fdcc1d0ef7f119a8376015103e3bef6e9c773ea12a55",
+  "bytes": 391566
  },
  {
   "table": "closed-forms-en",

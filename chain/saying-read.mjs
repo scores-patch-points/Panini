@@ -203,7 +203,7 @@ function sensesOf(word, language) {
     const own = risen && risen !== word ? pack.resolve(risen, at) : low, all = pack.resolve(word, { lang: "mul", learn: false }); // what the dictionary holds as every language's ("mul": signs, ×) is this one's too
     // where the language has an entry of its own only the signs are added to it: English has a letter "x", and "x" is still another writing of × ("12 x 5")
     const es = own.found ? [...own.entries, ...(all.found ? all.entries.filter((x) => x.p === "symbol") : [])] : all.found ? all.entries : [];
-    sensed.set(k, es.length ? es.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }
+    sensed.set(k, es.length ? es.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [], ...(s.gaps ? { gaps: s.gaps } : {}) }))) : []); } // gaps: something in the explanation did not come through (a template dropped, its brackets with it)
   return sensed.get(k);
 }
 

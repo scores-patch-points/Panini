@@ -5,3 +5,8 @@ test("the marks go with the lemma, counted from words made the same way", () => 
 test("where such words differ among themselves, or the lemma was right already, nothing is changed", () => { assert.deepEqual(marksByLemma({ form }, "jumped", "jump", "VERB", { lemma: "jumped", basis: "ending -ed" }), {}); assert.deepEqual(marksByLemma({ form }, "tallest", "tallest", "ADJ", had), {}); assert.deepEqual(marksByLemma({ form }, "coldest", "cold", "ADJ", { lemma: "x", basis: "form" }), {}); });
 const { rowsOfFor } = await import("../reading.js"); let p = null; try { p = await rowsOfFor("eng"); } catch { p = null; } const skip = p && !p.gap && p.grammar?.rowsOf ? false : "the English codec is not on this machine";
 test("a question that opens with its helper has one it is said of, with a name and a comparing word too", { skip }, () => { for (const [s, who] of [["Is Anna taller than Carla?", "Anna"], ["Is Anna tall?", "Anna"], ["Is the box heavier than the bag?", "box"]]) { const R = p.grammar.rowsOf(s), root = R.find((r) => r.head === 0); assert.equal(R.find((r) => r.deprel === "nsubj" && r.head === root.id)?.form, who, s); } });
+test("where few are made just so, those made most like it say the marks; a word that ends so by another road does not", () => {
+  const form = { "sert|VERB": "servir\tVerbForm=Fin", "mort|VERB": "mourir\tVerbForm=Part", "offert|VERB": "offrir\tVerbForm=Part" };
+  assert.equal(marksByLemma({ form }, "dort", "dormir", "VERB", { lemma: "dourir", basis: "ending -ort" }).feats, "VerbForm=Fin");
+  assert.deepEqual(marksByLemma({ form }, "dort", "dormir", "NOUN", { lemma: "dourir", basis: "ending -ort" }), {});
+});

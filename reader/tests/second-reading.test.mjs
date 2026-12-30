@@ -37,3 +37,8 @@ test("the giver ladder carries the second reading beside the first, as a guess f
   assert.equal(out.second.guess, true); assert.equal(out.second.forWhom, "the owner");
   assert.notDeepEqual(out.second.ladder, out.ladder);
 });
+
+test("a word that stands as a name is no slip of the hand for the word it is near; one that does not still is", async () => {
+  const near = new Set(["fide", "micro"]), known = () => false;
+  for (const w of ["Fido", "Micio"]) { assert.equal(await secondReading([w], { known, near, forWhom: "the owner", named: () => true }), null); assert.equal((await secondReading([w], { known, near, forWhom: "the owner", named: () => false })).changes.length, 1); }
+});
