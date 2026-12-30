@@ -1644,6 +1644,16 @@
   "bytes": 160309
  },
  {
+  "table": "nc/fused-mood",
+  "file": "nc/fused-mood.json",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "231cdc9416f5e301a538ad20870fd56306610efd298ae6df90815f743ea7854d",
+  "bytes": 795
+ },
+ {
   "table": "nc/inword-denial",
   "file": "nc/inword-denial.json",
   "status": "in-repo",

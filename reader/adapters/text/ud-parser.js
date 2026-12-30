@@ -1140,6 +1140,16 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
 // none. Whether a finite verb's only noun is its subject or its object is counted from the trees, by the noun's sort and side (tables/lone-argument.json, scripts/build-lone-argument.mjs): before the verb a
 // German name is the subject 275 times in 275; after it a Spanish noun is the object as often as not, and there nothing is changed. Where the subject is at least ninety-nine in a hundred (one
 // object more than was met counted in), it stands. At nineteen in twenty it was wrong as often as right on development trees (4 right, 5 wrong, every wrong one after its verb): that the parser said object is itself worth something.
+// A PRONOUN WRITTEN ONTO A FINITE VERB'S END (2026-12-30). "Aiutami" is cut into "aiuta" and "mi", and "aiuta" alone is what he does as much as what you are told to do. That the pronoun stands after the verb and
+// joined to it is what tells them apart, and the trees say how surely (tables/fused-mood.json, scripts/build-fused-mood.mjs): 45 of 49 such verbs in Italian are commands, 178 of 9,625 others. Where nine in ten are
+// (TYPED: nine in ten, one that is not more than was met counted in) the verb is one; a person no such command was met with is dropped, and nobody is put in its place.
+/** fusedAt(rows, k) -> the pronoun written straight onto the end of the word at k, or null. rows carry where they stand ({ start, end }); the parts of one written word may share one place */
+export function fusedAt(rows, k) { const r = rows[k], n = rows[k + 1]; return n?.upos === "PRON" && r.start != null && (n.start === r.end || (n.start === r.start && n.end === r.end)) ? n : null; }
+export function fusedMood(T, rows) {
+  if (!T || T.commands / (T.of + 1) < 0.9) return rows;
+  return rows.map((r, k) => { if (r.upos !== "VERB" || !featIs(r, "VerbForm=Fin") || featIs(r, "Mood=Imp") || !fusedAt(rows, k)) return r;
+    const kept = String(r.feats).split("|").filter((f) => !f.startsWith("Mood=") && !(f.startsWith("Person=") && !T.persons?.[f.slice(7)])); return { ...r, feats: [...kept, "Mood=Imp"].sort().join("|"), fusedMood: true }; });
+}
 /** loneArgument(rows) -> null | { at, key, rel }: the one noun or name that is the finite root verb's only argument. rows[k].id === k + 1 */
 export function loneArgument(rows) {
   const v = rows.find((r) => r.head === 0 && r.upos === "VERB"); if (!v || !featIs(v, "VerbForm=Fin") || featIs(v, "Mood=Imp")) return null;

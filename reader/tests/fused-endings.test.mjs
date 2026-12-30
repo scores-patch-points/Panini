@@ -1,0 +1,11 @@
+// fused-endings.test.mjs: a pronoun or a person's ending written onto a word never met whole (ud-tokenize.js cutBound), and what a pronoun written onto a finite verb says of its mood (ud-parser.js fusedMood)
+import test from "node:test"; import assert from "node:assert/strict"; import { loadTokenizer, tokenizeWith } from "../adapters/text/ud-tokenize.js"; import { fusedMood } from "../adapters/text/ud-parser.js";
+const tok = (bound) => Object.assign(loadTokenizer({ mwt: { dirlo: ["dir", "lo"] } }, { pieces: null }), { bound }), forms = { aiuta: { VERB: 7 }, amici: { NOUN: 5 }, sale: { NOUN: 4 }, sa: { VERB: 9 }, casa: { NOUN: 8 } };
+const B = { suffixes: [{ affix: "mi", hosts: ["VERB"] }, { affix: "le", hosts: ["VERB"] }], posPrior: { forms } }, cut = (t, b = B) => tokenizeWith(tok(b), t).map((x) => x.form);
+test("a counted ending comes off a word never met whole, when its stem is a word of the class that carries it", () => { assert.deepEqual(cut("Aiutami, amici"), ["Aiuta", "mi", ",", "amici"]); });
+test("a word met whole is not cut, nor one whose stem is of another class or never met", () => { assert.deepEqual(cut("sale casami stomi"), ["sale", "casami", "stomi"]); });
+test("the trees' own split stands before the rule, and with no prior nothing is cut", () => { assert.deepEqual(cut("dirlo"), ["dir", "lo"]); assert.deepEqual(cut("aiutami", null), ["aiutami"]); });
+test("the parts keep their places in the text", () => { assert.deepEqual(tokenizeWith(tok(B), "aiutami").map((x) => [x.start, x.end]), [[0, 5], [5, 7]]); });
+const T = { commands: 45, of: 49, persons: { 1: 12, 2: 33 } }, rows = (gap, feats = "Mood=Ind|Number=Sing|Person=3|VerbForm=Fin") => [{ id: 1, form: "aiuta", upos: "VERB", feats, start: 0, end: 5 }, { id: 2, form: "mi", upos: "PRON", feats: "", start: 5 + gap, end: 7 + gap }];
+test("a finite verb with a pronoun written onto it is a command where the trees say so, and its person is left open", () => { assert.equal(fusedMood(T, rows(0))[0].feats, "Mood=Imp|Number=Sing|VerbForm=Fin"); });
+test("not with a space between, not where the trees say otherwise, not with no count", () => { for (const r of [fusedMood(T, rows(1)), fusedMood({ commands: 0, of: 420, persons: {} }, rows(0)), fusedMood(null, rows(0))]) assert.match(r[0].feats, /Mood=Ind/); });

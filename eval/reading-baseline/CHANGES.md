@@ -425,3 +425,12 @@ files changed since the last record: reader/reading.js, reader/adapters/text/ud-
 
 ## 2026-12-30: A word read in a class the dictionary does not give it, while in another class it surely asks (Spanish 'cómo' read as a pronoun for just anybody), is marked as asking. Measured on the open dev sentences with an asking mark, up to 120 for each of thirteen languages, old against new: one word changed of 6,503, Spanish 'Cómo', from Ind to Int
 files changed since the last record: reader/adapters/text/asking-words.js
+
+## 2026-12-30: A sentence-opening word read as a thing, that the dictionary holds as a doing too, with a pronoun straight after it, is weighed as a doing (Help mij, Hjälp mig). It hardly fires on the open trees (counts in word-sorts.js); each sentence of a saying is read in its own language.
+files changed since the last record: reader/adapters/text/word-sorts.js
+
+## 2026-12-30: An ending the trees cut off words of a class (contractions prior) comes off a word never met whole, when its stem is a word met of that class (Italian aiutami, Polish zaczęłam). Open dev sentences through the one door with the dictionary, 400 a language, old against new, words lined up: Polish words met 4,141 to 4,153 of 4,167, classes 4,102 to 4,114, heads 3,858 to 3,885, labels 3,404 to 3,423; Italian heads 7,342 to 7,346, labels 6,762 to 6,765, the rest the same; Turkish words 2,263 to 2,278 of 2,454, classes 1,869 to 1,871, heads and labels the same. And an Italian finite verb with a pronoun written onto it is a command (45 of 49 in the training trees; 178 of 9,625 others).
+files changed since the last record: tables/nc/fused-mood.json, reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js
+
+## 2026-12-30: The bound endings counted from non-commercial trees are read in non-commercial mode only; nothing else changed.
+files changed since the last record: reader/adapters/text/grammar-ud.js
