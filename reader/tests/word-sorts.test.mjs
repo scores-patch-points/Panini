@@ -36,3 +36,13 @@ test("a word is its own lemma when the dictionary enters it as a lemma of the so
   const own = ownLemmas({ get: (w) => book[w] ?? null }, TT);
   assert.equal(own("sing", "VERB"), true); assert.equal(own("Sing", "VERB"), true); assert.equal(own("passing", "VERB"), false); assert.equal(own("saw", "VERB"), false); assert.equal(own("passing", "NOUN"), true); assert.equal(own("blib", "VERB"), false); assert.equal(own("?", "VERB"), false);
 });
+// THE LEMMA OF A WORD THE TREES NEVER MET: the rule's guess gives way to the dictionary, where it names one word of the sort given; the parse stays as it was.
+test("a word the trees never met takes its lemma from the dictionary, followed to a word that is no form itself; where the dictionary names two, or a word it does not hold, or the trees know the word, the guess stands", async () => {
+  const C = ["NOUN", "VERB", "PRON"], TT = { prior: { NOUN: .4, VERB: .4, PRON: .2 }, sorts: { verb: { VERB: .97, NOUN: .02 }, noun: { NOUN: .97, VERB: .01 }, adj: { NOUN: .5, VERB: .1 } }, weights: [1, 0, 0, 0, 0, 0, 0] };
+  const of = (x, pos = "verb") => ({ kind: "form-of", pos: [pos], senses: [{ of: x }] }), own = (...pos) => ({ kind: "lemma", pos, senses: [{}] });
+  const book = { folterten: [of("foltern")], foltern: [own("verb")], gelosten: [of("gelost")], gelost: [own("adj"), of("losen")], losen: [own("verb")], beiden: [of("aden"), of("eden")], aden: [own("verb")], eden: [own("verb")], leer: [of("nirgends")], kannten: [of("kennen")], kennen: [own("verb")] };
+  const m = { tagger: { classes: C, n: 3, scores: () => [0, 10, 0] }, lex: null, clusters: null, lexicon: { form: { "kannten|VERB": "kennen\t", "dog|NOUN": "" } } }, lexicon = { get: (w) => book[w] ?? null, want: async () => {} };
+  const read = await sortsReader(m, [["folterten"]], { stem: "zzz", lexicon, T: TT }), lemma = (w) => read([w]).lemmaOf?.get(0) ?? null;
+  assert.equal(lemma("folterten"), "foltern"); assert.equal(lemma("gelosten"), "losen"); for (const w of ["beiden", "leer", "kannten", "blib"]) assert.equal(lemma(w), null, w);
+  assert.equal(read(["folterten"])[0], "VERB"); assert.equal(read(["folterten"]).forms, undefined);
+});

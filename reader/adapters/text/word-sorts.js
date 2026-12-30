@@ -79,6 +79,8 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
   const CL = model.tagger.classes, others = formsOfOthers(model, lexicon, T, CL);
   const base = baseVerb(lexicon), met = sortsInTrees(model), own = ownSorts(lexicon, T, CL), verbal = (u) => u === "VERB" || u === "AUX", best = (sums, sorts) => Math.max(-Infinity, ...sorts.map((u) => sums[CL.indexOf(u)] ?? -Infinity));
   const push = (T.weights[1] ?? 0) / T.weights[0], scale = model.predicate?.scale ?? 1;
+  // the one word the dictionary says this is a form of in this sort, followed to a word that is no form itself ("consolidadas" of "consolidado", of "consolidar"); null where it names several, or a word it does not hold
+  const baseOf = (w, g, been = new Set([low(w)])) => { const of = others(w).filter((x) => x.may.includes(g)); if (of.length !== 1 || been.has(of[0].of) || !casings(of[0].of).some((c) => lexicon.get(c)?.length)) return null; const on = of[0].of; if (!others(on).some((x) => x.may.includes(g))) return on; been.add(on); return baseOf(on, g, been); };
   return (forms) => {
     let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [], lemmaOnly = new Map();
     // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such).
@@ -90,6 +92,9 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
       const here = all.filter((x) => x.may.includes(g) && met.has(x.of));   // only a word the trees know vouches for the sort given ("hath" a noun, of an unmet "hauth", does not)
       if (here.length) { const mineLemma = low(lemmaAndFeats(model.lexicon, w, g).lemma ?? ""); if (here.some((x) => x.of === mineLemma)) return; const known = here.filter((x) => x.all.length).map((x) => ({ ...x, sorts: x.all }));
         if (mineLemma === low(w) && known.length) { as.set(i, known[0]); if (known.length > 1) ties.push([i, known]); } else if (here.length === 1) lemmaOnly.set(i, here[0].of); return; }
+      // None of the words it may be a form of was ever met in the trees, so none can vouch for a sort; but the sort is given already, and the lemma the rule makes for a word it never met is a guess ("folterten" of
+      // "folteren", where the dictionary says "foltern"). Where the dictionary holds it as a form of one word only of that sort, that word is the lemma; the sentence is parsed as it was.
+      if (!mine && !all.some((x) => met.has(x.of))) { const of = baseOf(w, g); if (of) lemmaOnly.set(i, of); return; }
       // The sort given is one the dictionary does not know the word in at all ("hath" a noun): the sums at the word choose among what it does know, its own sorts beside the others'. On a tie the word is itself.
       const top = best(sums, O); let cands = all.filter((x) => x.sorts.length && best(sums, x.sorts) > top); if (!cands.length) return; const m = Math.max(...cands.map((x) => best(sums, x.sorts))); cands = cands.filter((x) => best(sums, x.sorts) === m);
       as.set(i, cands[0]); if (cands.length > 1) ties.push([i, cands]); });
