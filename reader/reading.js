@@ -156,7 +156,7 @@ async function stanzaReader({ memory: at = null } = {}) {
  *  negators.mjs definedDenials) and the rest is as its parser left it, and `denials` says so. */
 /** an asking pronoun is marked with what it asks after, where the language's pack says (grammar-packs.js `asks`): a person (Animacy=Hum) or not (Animacy=Nhum) */
 function asksAfter(rows, stem) {
-  const asks = stem === "eng" ? ASKS_PACKS.en.asks : null; if (!asks) return rows;
+  const asks = ASKS_PACKS[iso1Of(stem) ?? stem]?.asks; if (!asks) return rows;
   return rows.map((r) => { const f = String(r.feats ?? "").split("|"), w = String(r.form ?? "").toLowerCase(); return r.upos === "PRON" && f.includes("PronType=Int") && Object.hasOwn(asks, w) && !f.some((x) => x.startsWith("Animacy=")) ? { ...r, feats: [...f, `Animacy=${asks[w]}`].sort().join("|") } : r; });
 }
 export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "ours", priors = null, memory = null } = {}) {

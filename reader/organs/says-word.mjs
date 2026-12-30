@@ -8,15 +8,16 @@
 //     others: how many further entries of that part of speech the word has that are not told with it (a word of the same letters with another history)
 //     bare: of these words, every word that by ANY of its meanings is explained by it first or by it alone beside others ("state, condition" is both; "state physical property of matter"), as [{ c, w, p }] and no more: which words may stand for "state" at all
 // Which forms are a word's ("slaves", "enslaved") is what the dictionary itself lists as forms of it. TYPED GAPS: a form that begins otherwise than its word ("bound", of "bind") is not met, for lines are chosen by their first five letters. the dictionary explains in English, so English stands in the middle between any two languages.
-const seg = new Intl.Segmenter("en", { granularity: "word" }), tokens = (g) => [...seg.segment(g.toLowerCase())].filter((x) => x.isWordLike).map((x) => x.segment);
+import { TOLD_IN } from "./wikt-slim.js";
+const seg = new Intl.Segmenter(TOLD_IN, { granularity: "word" }), tokens = (g) => [...seg.segment(g.toLowerCase())].filter((x) => x.isWordLike).map((x) => x.segment);
 /** explained(D, word) -> { own: [{ p, g }], listed: [{ c, w, p }] }: how the dictionary explains an English word, every meaning, and the words it sets down as its translations; no pass over the snapshot */
-export function explained(D, word) { const es = D.entries("en", String(word)) ?? []; return { own: es.flatMap((e) => e.senses.filter((s) => s.glosses?.length && !s.form_of).map((s) => ({ p: e.pos, g: s.glosses.at(-1) }))), listed: es.flatMap((e) => e.translations.map((t) => ({ c: t.code, w: t.word, p: e.pos }))) }; }
+export function explained(D, word) { const es = D.entries(TOLD_IN, String(word)) ?? []; return { own: es.flatMap((e) => e.senses.filter((s) => s.glosses?.length && !s.form_of).map((s) => ({ p: e.pos, g: s.glosses.at(-1) }))), listed: es.flatMap((e) => e.translations.map((t) => ({ c: t.code, w: t.word, p: e.pos }))) }; }
 export function saysWord(D, { words, bare = [], codes }) {
   const low = (w) => String(w).toLowerCase(), want = new Set(codes), all = [...new Set(words.map(low))], alone = [...new Set(bare.map(low))].filter((w) => !all.includes(w)), forms = new Map(all.map((w) => [w, w])), hits = [], first = (g) => { const l = low(g); const beside = new Set(sidesOf(g).map((x) => x.w)); return alone.filter((x) => (l.startsWith(x) && [undefined, " ", ",", ";"].includes(l[x.length])) || beside.has(x)); }, may = [];
   // a line is only opened where the first letters of one of the words stand in it, or an explanation that begins with one of the bare ones; which it is, is settled on the opened line
   const plain = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), starts = [...new Set(all.map((w) => w.slice(0, 5)))], has = (l) => starts.some((x) => l.includes(x)), door = new RegExp([...starts.map(plain), ...(alone.length ? [`"(?:${alone.map(plain).join("|")})[ ",;]`] : [])].join("|"), "i"); // regex-ok: which lines of the file to open, not what they say
   for (const r of D.rows(door)) { const by = new Map();
-    for (const e of r.e ?? []) { if (e.c === "en") for (const s of e.s ?? []) if (s.of && forms.get(low(s.of)) === low(s.of) && !forms.has(low(r.w))) forms.set(low(r.w), low(s.of));
+    for (const e of r.e ?? []) { if (e.c === TOLD_IN) for (const s of e.s ?? []) if (s.of && forms.get(low(s.of)) === low(s.of) && !forms.has(low(r.w))) forms.set(low(r.w), low(s.of));
       if (!want.has(e.c) || e.redirect) continue; for (const x of new Set((e.s ?? []).flatMap((s) => (s.g?.length && !s.of ? first(s.g.at(-1)) : [])))) may.push([x, { c: e.c, w: r.w, p: e.p }]);
       const s = (e.s ?? []).find((x) => x.g?.length && !x.of); if (s) (by.get(`${e.c}|${e.p}`) ?? by.set(`${e.c}|${e.p}`, []).get(`${e.c}|${e.p}`)).push(s.g.at(-1)); }
     for (const [k, list] of by) if (list.some((g) => has(low(g)))) { const [c, p] = k.split("|"); hits.push({ c, p, w: r.w, list }); } }

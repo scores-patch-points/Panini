@@ -10,6 +10,8 @@ import { brotliDecompressSync } from "node:zlib"; import { trailWeight, TRAIL_WI
 
 // TYPED GAP: how large the remembered file may grow before what has faded is dropped. It decides only speed, never an answer; not measured.
 export const ASKED_BYTES = 32e6;
+export const TOLD_IN = "en"; // the language this edition of the dictionary explains every word in, by its own code: a fact of the snapshot, said here once
+
 // openSlim(path): a slim DIRECTORY (manifest.json + chunks/<sha256>.br) or the released single PACK (Zenodotus scripts/wiktionary/pack-slim.mjs:
 // "WSLMPACK", the chunks back to back, the manifest as JSON with each chunk's byte offset, then u32 index length and the u32 footer 0x57534c31)
 function askedFile(dir, on) {
