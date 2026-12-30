@@ -91,7 +91,7 @@
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
   "reader/adapters/text/ud-parser.js": "5e6e2d240cf15f60139047ee7414b5977286e22d93d0f40f025c01d3e2d8c67e",
   "reader/adapters/text/grammar-ud.js": "5577183398cc5a55685391d7939cca113bc2d7c98f562ad166d55d04b19229dd",
-  "reader/adapters/text/asking-words.js": "aa82db7c88ebe563a9ecc4ee8103ebf78202588261a2e8cf3743161ed20a49f0",
+  "reader/adapters/text/asking-words.js": "416c1b464ff5a9555ddd43cb370bb1f444c768102adb187c30b9d972d0856ed1",
   "tables/asking-words.json": "e35bcaf24c9b02ef41a5fdcc1d0ef7f119a8376015103e3bef6e9c773ea12a55",
   "tables/markers-by-gloss.json": "a2dd56535d3f9069c5ed2259eb4fad0a400468d8c17a47c19b845704b2c84483",
   "reader/organs/hypergraph.js": "8b69dca3e62113d669f64a2cf13d78fd4f0a2a2f41d852a23d3a9178cd818954",
