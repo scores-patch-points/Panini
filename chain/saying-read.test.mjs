@@ -62,3 +62,7 @@ test("what was read gets its positions as an entry that rests on the reading and
   assert.equal(got.clauses[0].annotations, undefined);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+test("what sort of thing a noun names: a person by its first sense, either, a thing, or not said; another language by the English it is explained in", async () => {
+  const { sortOf } = await import("./saying-read.mjs"), noun = (...glosses) => glosses.map((g) => ({ pos: "noun", glosses: [g], of: [], tags: [] })), book = { obrero: noun("worker"), perro: noun("dog", "scoundrel"), canción: noun("song"), obreros: [{ pos: "noun", glosses: ["plural of obrero"], of: ["obrero"], tags: [] }], dog: noun("mammal", "scoundrel"), correr: [{ pos: "verb", glosses: ["run"], of: [], tags: [] }] }, how = { rowsOf: (g) => [{ id: 1, head: 0, lemma: g, upos: "NOUN", deprel: "root" }], classOf: (w) => ({ worker: "person", scoundrel: "person", dog: "thing", mammal: "thing", song: "abstract" })[w] ?? null };
+  assert.deepEqual(["obrero", "obreros", "perro", "canción", "correr", "wug"].map((w) => sortOf(w, "spa", (x) => book[x] ?? [], how)), ["person", "person", "either", "thing", null, null]); assert.equal(sortOf("dog", "eng", (x) => book[x] ?? [], how), "either"); assert.equal(sortOf("worker", "eng", () => [], how), "person");
+});

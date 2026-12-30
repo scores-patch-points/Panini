@@ -138,6 +138,20 @@ function grammar(code) {
   grammars.set(code, W); return W;
 }
 
+/** what sort of thing a noun names, for whoever must know whether it is a person: "person" by its first sense, "either" where only another sense is one, "thing" where none is, null where nothing says. English by the
+ *  noun classes (WordNet's first sense) and then the dictionary; any other language by the English the dictionary explains it in. The parser reads the definitions; nothing is typed in but the name of the class */
+async function sortsAsked({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map();
+  for (const a of all) { if (a.kind !== "penelope.to_sense" || !a.body.sorts || done.has(a.id) || (saying && a.body.saying !== saying)) continue;
+    rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader"); const { nounClassOfLemma, paniniPriors } = await import("../reader/adapters/text/panini-roles.mjs"), priors = paniniPriors(); if (priors.gap) throw new Error(`${priors.gap}: ${priors.detail}`);
+    out.set(a.id, Object.fromEntries(a.body.words.map((w) => [w, sortOf(w, a.body.language, (x) => sensesOf(x, a.body.language), { rowsOf: rowsReader.rowsOf, classOf: (x) => (x === "person" ? "person" : nounClassOfLemma(x, priors.nouns) ?? null) })]))); }
+  return out;
+}
+export function sortOf(word, language, sensesOf, { rowsOf, classOf }) {
+  const heads = (gloss) => { const rows = rowsOf(gloss), root = rows.find((r) => r.head === 0); return root ? [root, ...rows.filter((r) => r.head === root.id && ["conj", "appos", "parataxis"].includes(String(r.deprel).split(":")[0]))].map((r) => String(r.lemma).toLowerCase()) : []; };
+  const nouns = (w, d = 0) => sensesOf(w).filter((s) => s.pos === "noun" || s.pos === "name").flatMap((s) => (s.of.length && d < 2 ? s.of.flatMap((o) => nouns(o, d + 1)) : s.glosses.length ? [s.glosses.at(-1)] : [])), by = nouns(word).slice(0, 12).map((g) => heads(g).some((x) => classOf(x) === "person")), own = language === "eng" ? classOf(word) : null;
+  if (own === "person" || (!own && by[0])) return "person"; if (by.some(Boolean)) return "either"; return own || by.length ? "thing" : null;
+}
 // what kinds the words janus asked about are said to be (organs/dictionary-kinds.mjs): read before the asks are answered, the parser being loaded once
 async function kindsAsked({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map();
@@ -178,13 +192,13 @@ export function sensesFor(words, sensesOf) {
   return Object.fromEntries(got);
 }
 /** answerAsks({ P, dir, saying }) → how many asks were answered: every ask with no answer (of that saying, when one is named) */
-export function answerAsks({ P, dir, saying = null, kindsRead = new Map() }) {
+export function answerAsks({ P, dir, saying = null, kindsRead = new Map(), sortsRead = new Map() }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => Object.values(ASKS).includes(e.kind)).map((e) => e.body.ask)); let n = 0;
   for (const a of all) {
     if (!ASKS[a.kind] || done.has(a.id) || (saying && a.body.saying !== saying)) continue; let body;
     try {
       if (a.kind === "penelope.to_record") body = { record: toEot(a.body.doc, { language: a.body.language }) };
-      else if (a.kind === "janus.to_sense" || a.kind === "penelope.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))), ...(kindsRead.has(a.id) ? { kinds: P.putBlob(h, Buffer.from(JSON.stringify(kindsRead.get(a.id)))) } : {}) }; }
+      else if (a.kind === "janus.to_sense" || a.kind === "penelope.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))), ...(sortsRead.has(a.id) ? { sorts: sortsRead.get(a.id) } : {}), ...(kindsRead.has(a.id) ? { kinds: P.putBlob(h, Buffer.from(JSON.stringify(kindsRead.get(a.id)))) } : {}) }; }
       else if (a.kind === "janus.to_letters") { const { tables: L, noncommercial } = lettersOf(); if (!L.length) throw new Error("no word prior to count letters from"); body = { ...taint({ noncommercial }), tables: L.map(({ bits, ...m }) => ({ ...m, size: bits.length })), bits: P.putBlob(h, gzipSync(Buffer.concat(L.map((m) => m.bits)), { level: 6 })), words: P.putBlob(h, gzipSync(Buffer.from(JSON.stringify(wordsOf(L.map((m) => m.language)))), { level: 6 })) }; }
       else if (a.kind === "penelope.to_say") { const W = grammar(a.body.language);
         if (W.gap) body = { text: null, gaps: [W] };
@@ -265,7 +279,7 @@ export async function givenOfTalk({ P, dir, saying }) {
 export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
   if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
-  if (stage === "words") { answerAsks({ P, dir, saying, kindsRead: await kindsAsked({ P, dir, saying }) }); return; }
+  if (stage === "words") { answerAsks({ P, dir, saying, kindsRead: await kindsAsked({ P, dir, saying }), sortsRead: await sortsAsked({ P, dir, saying }) }); return; }
   if (stage === "heard") { if (!saying) throw new Error("which saying's words are to be weighed was not named"); await wordWeights({ P, dir, saying }); return; }
   if (stage === "rivals") { if (!saying) throw new Error("which saying's passages are to be read was not named"); await readRivals({ P, dir, saying }); return; }
   if (stage === "rows") { if (!saying) throw new Error("which saying's rows are wanted was not named"); await rowsSaying({ P, dir, saying }); return; }
