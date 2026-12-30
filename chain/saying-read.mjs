@@ -330,9 +330,17 @@ export const STAGES = Object.freeze([
   { stage: "joins", needs: ["khora.perceive"], optional: "what this saying's words point back to is not weighed:" }, // talk-joins.mjs: the new words only, over the talk
   { stage: "rows", needs: ["penelope.say"], only: { language: "eng" }, optional: "the door reads for itself:" },
 ]);
+// THE READER IS OPENED BEFORE ANYONE SPEAKS (2026-12-30): opening a language's reader costs 4 to 10 s (25 on a busy machine), and the first thing said waited for it. As the step starts it reads, for nobody and writing nothing,
+// the last thing said here in the language it was heard in, else one word, this language's own name, in the language of this machine's locale. A saying that comes meanwhile waits no longer than it did.
+export async function openAhead({ P, dir, locale = Intl.DateTimeFormat().resolvedOptions().locale }) {
+  const all = P.entries(P.open(LOG, { dir, writer: "panini", members: false })), last = all.findLast((e) => e.kind === "panini.language" && e.body.language && e.body.evidence !== "host"), said = last && all.find((e) => e.id === last.body.saying)?.body.text;
+  if (said) { await readDocument(said, { language: last.body.language }); return last.body.language; }
+  const { stemOf } = await import("../reader/the-fold/language-grammar.js"), tag = new Intl.Locale(locale).language, language = stemOf(tag); if (!language) return null; await readDocument(new Intl.DisplayNames([tag], { type: "language" }).of(tag), { language }); return language;
+}
 async function watch() {
   const P = await lib(), { tend } = P;
   let over = false; process.stdin.resume(); process.stdin.on("end", () => { over = true; });
+  setTimeout(() => openAhead({ P, dir: path.resolve(process.argv[3]) }).catch((e) => console.error(`the reader was not opened ahead: ${String(e?.message ?? e).slice(0, 200)}`)), 200).unref();
   await tend({ P, dir: path.resolve(process.argv[3]), part: "reader", stages: STAGES, fold, stop: () => over }); process.exit(0);
 }
 

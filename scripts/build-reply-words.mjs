@@ -3,6 +3,9 @@
 // the dictionary says which word IS the reply to thanks, and which says that a thing told was taken in. Counting them out of 147 MB of real talk was tried first and failed (English and Spanish: nothing usable).
 //   hears  what a saying is, by its own words:  thanks | greeting | leaving      word -> { is, gloss }
 //   says   the word for a move of hers:         thanked (the reply to thanks) | taken (what was told is taken in)      { word, gloss, among }
+// A PHRASE EXPLAINED BY ANOTHER (2026-12-30): "¿cómo estás?" is explained as "how are you?", which the dictionary itself defines as a greeting; the explaining language's own phrases of two words or more, once found, are heard in
+// a gloss as the plain words are. One step only, only where the gloss opens with the phrase as a whole part (Russian "чего" is "what? what do you want?"), only for a phrase whose first sense
+// is that move ("all right" and "what do you want" are not), and only by the first sense of what is nothing but a phrase or an exclamation there ("what" is a pronoun too); never thanks ("thank God" thanks nobody here).
 // A SENSE COUNTS where the gloss names the move in one of its own parts (cut at ; and ,), brackets passed over. A WORD COUNTS for `says` where the sense carries no label of place, age or manner (the dictionary's own tags).
 // AMONG SEVERAL: the plainer of the two ways the gloss may name the move, then THE WORD PEOPLE SAY MOST as a whole sentence in the talk handed in (REPLY_TALK: <language>/*.jsonl, a turn a line; only the count is kept, as `met`),
 // then the move named earliest in the gloss, the fewest other senses, the longest gloss (the entry most worked on), the alphabet. For the language the dictionary explains in, the word it explains the others by.
@@ -16,13 +19,20 @@ const parts = (g) => g.replace(/\([^)]*\)/g, " ").split(/[;,:.]/).map(plain).fil
 const SAYS = { thanked: [/^you're welcome$/, /\b(?:reply|response|answer) to (?:an expression of |someone )?(?:thank|gratitude)/], taken: [/^i see(?: express\w*.*)?$/, /^(?:understood|got it|i understand)$/] }, HUB = { thanked: "you're welcome", taken: "I see" };
 const HEARS = { thanks: [/^(?:thank you|thanks|many thanks|thank you very much|thanks a lot)$/, /\bexpress\w* (?:of )?(?:gratitude|thanks|appreciation)\b/], greeting: [/^(?:hello|hi|good (?:morning|day|afternoon|evening))$/, /^(?:an? )?(?:\w+ ){0,3}(?:greeting|salutation)\b/], leaving: [/^(?:goodbye|good bye|bye|farewell|see you|see you later|good night)$/, /\bfarewell\b/] };
 const LABEL = /slang|vulgar|humorous|derogatory|offensive|archaic|obsolete|dated|dialect|informal|formal|^\p{Lu}|regional/u; // regex-ok: the dictionary's own labels of place, age and manner
-const POS = new Set(["intj", "phrase", "particle"]), hears = {}, cand = {};
+// WHAT SHE NEVER GIVES BACK (2026-12-30): a greeting is met by the same words, so one that stands for a movement of hate, or that the dictionary marks as an insult, is not heard as a greeting at all, whichever of the word's
+// senses says so ("Sieg Heil", "Heil Hitler", "houzee" were, for a day, on a branch). By the dictionary's own labels and its English explanation; DECLARED: these words for them. One it does not mark so is not known here.
+const NEVER = /\bnazi\w*|\bnazism\b|national socialis|\bfascis\w*|white (?:power|suprem\w*)|\bhitler\b|\bslurs?\b|\boffensive\b|\bderogatory\b|\bvulgar\b/i, never = (e) => (e.s ?? []).some((s) => NEVER.test([...(s.tags ?? []), ...(s.g ?? [])].join(" ")));
+const POS = new Set(["intj", "phrase", "particle"]), hears = {}, cand = {}, others = [];
 for (const c of D.manifest.chunks) for (const line of D.loadChunk(c)) { const row = JSON.parse(line);
   for (const e of row.e) { if (!POS.has(e.p) || !stems.has(e.c)) continue; const S = (e.s ?? []).filter((s) => s.g?.[0] && s.of === undefined);
+    const shut = row.e.some((o) => o.c === e.c && never(o)), also = row.e.some((o) => o.c === e.c && !POS.has(o.p)); others.push([e.c, row.w, shut ? [] : S.map((s) => s.g[0]), also]);
     for (const s of S) { const P = parts(s.g[0]), at = (res) => { for (const [k, re] of res.entries()) { const i = P.findIndex((p) => re.test(p)); if (i >= 0) return [k, i]; } return null; };
       const reply = at(SAYS.thanked); // a word that answers thanks is not itself thanks
-      for (const [is, res] of Object.entries(HEARS)) if (!reply && at(res)) for (const l of stems.get(e.c)) ((hears[l] ??= {})[plain(row.w)] ??= { is, gloss: s.g[0].slice(0, 80) });
+      for (const [is, res] of Object.entries(HEARS)) if (!reply && !shut && at(res)) for (const l of stems.get(e.c)) ((hears[l] ??= {})[plain(row.w)] ??= { is, gloss: s.g[0].slice(0, 80) });
       for (const [move, res] of Object.entries(SAYS)) { const m = at(res); if (!m || (s.tags ?? []).some((t) => LABEL.test(t))) continue; for (const l of stems.get(e.c)) ((cand[l] ??= {})[move] ??= []).push({ word: row.w, gloss: s.g[0].slice(0, 80), rank: [m[0], 0, m[1], S.length, -s.g[0].length] }); } } } }
+{ const by = Object.assign({}, ...stems.get("en").map((l) => hears[l] ?? {})), phrases = new Map(); // a phrase whose first sense is the move
+  for (const [c, w, G] of others) { const k = plain(w); if (c === "en" && by[k] && by[k].is !== "thanks" && w.includes(" ") && G[0] && HEARS[by[k].is].some((re) => parts(G[0]).some((p) => re.test(p)))) phrases.set(k, by[k].is); }
+  for (const [c, w, G, also] of others) if (!also) for (const g of G.slice(0, 1)) { const is = g.replace(/\([^)]*\)/g, " ").split(/[;,:.?!]/).map(plain).filter(Boolean).slice(0, 1).map((p) => phrases.get(p))[0]; if (is) for (const l of stems.get(c)) ((hears[l] ??= {})[plain(w)] ??= { is, gloss: g.slice(0, 80) }); } }
 const TALK = process.env.REPLY_TALK ?? null, counts = new Map(), met = (l) => { if (counts.has(l)) return counts.get(l); const m = new Map(); counts.set(l, m); const d = TALK && `${TALK}/${l}`; if (!d || !fs.existsSync(d)) return m;
   for (const f of fs.readdirSync(d)) if (f.endsWith(".jsonl")) for (const line of fs.readFileSync(`${d}/${f}`, "utf8").split("\n")) { if (!line) continue; for (const x of String(JSON.parse(line).text ?? "").split(/[.!?…。！？,;]+/)) { const k = plain(x); if (k && k.length < 60) m.set(k, (m.get(k) ?? 0) + 1); } } return m; }; // regex-ok: sentence marks
 const less = (a, b) => { for (let i = 0; i < a.rank.length; i++) if (a.rank[i] !== b.rank[i]) return a.rank[i] - b.rank[i]; return a.word < b.word ? -1 : 1; }, says = {};
