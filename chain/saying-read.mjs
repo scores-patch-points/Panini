@@ -145,7 +145,7 @@ async function sortsAsked({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map();
   for (const a of all) { if (a.kind !== "penelope.to_sense" || !a.body.sorts || done.has(a.id) || (saying && a.body.saying !== saying)) continue;
     rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader"); const { nounClassOfLemma, paniniPriors } = await import("../reader/adapters/text/panini-roles.mjs"), priors = paniniPriors(); if (priors.gap) throw new Error(`${priors.gap}: ${priors.detail}`);
-    out.set(a.id, Object.fromEntries(a.body.words.map((w) => [w, sortOf(w, a.body.language, (x) => sensesOf(x, a.body.language), { rowsOf: rowsReader.rowsOf, explains: (x) => sensesOf(x, "eng"), classOf: (x) => (x === "person" ? "person" : nounClassOfLemma(x, priors.nouns) ?? null) })]))); natures.set(a.id, Object.fromEntries(a.body.words.map((w) => [w, natureOf(w, a.body.language, (x) => sensesOf(x, a.body.language), { rowsOf: rowsReader.rowsOf, nature: natureTables() })]))); }
+    out.set(a.id, Object.fromEntries(a.body.words.map((w) => [w, sortOf(w, a.body.language, (x) => sensesOf(x, a.body.language), { rowsOf: rowsReader.rowsOf, explains: (x) => sensesOf(x, "eng"), classOf: (x) => (x === "person" ? "person" : isGroup(x, (w) => (nounClassOfLemma(w, priors.nouns) ?? null) === "person", sensesOf(x, "eng")) ? "group" : nounClassOfLemma(x, priors.nouns) ?? null) })]))); natures.set(a.id, Object.fromEntries(a.body.words.map((w) => [w, natureOf(w, a.body.language, (x) => sensesOf(x, a.body.language), { rowsOf: rowsReader.rowsOf, nature: natureTables() })]))); }
   return out;
 }
 /** what a noun's explanation names, read by the reader: [{ word, upos, told }] */
@@ -164,12 +164,16 @@ export function natureOf(word, language, sensesOf, { rowsOf, nature }) {
   const g = first(word), own = language === "eng" ? [word, base(word)] : [], says = [...new Set([...own, ...(g ? heads(g).filter((h) => h.upos === "NOUN").map((h) => h.word) : [])])], at = (table, list) => list.flatMap((w) => Object.keys(table).filter((k) => table[k].has(w)));
   const mine = own.length ? own : says.slice(0, 1), is = at(nature.first, mine)[0] ?? null, some = [...new Set([...at(nature.also, mine), ...(is ? [] : at(nature.first, says))])].filter((k) => k !== is); return { is, some, says };
 }
+/** a noun that names a group ("company", "tribe"; tables/noun-groups-eng.json, WordNet's own sorting, which the noun classes had put with persons). "People" is the plural of a word for a person, by the dictionary, and stays one */
+let groups = null;
+export function isGroup(w, isPerson, told, G = null) { G ??= groups ??= new Set(JSON.parse(readFileSync(new URL("../tables/noun-groups-eng.json", import.meta.url), "utf8")).words); return G.has(w) && !told.some((s) => (s.pos === "noun" || s.pos === "name") && s.of.some((o) => !G.has(o) && isPerson(o))); }
+/** "group" (classOf) is never a person said for sure: what is done to a company may be done to nobody. It is "either" */
 export function sortOf(word, language, sensesOf, { rowsOf, classOf, explains = null }) {
   const heads = namedBy(rowsOf);
   // "one who claims", "someone who sits": the head is no noun, and what it is, its own explanation says ("some person"), or that of the small word that takes it up ("what person or people")
   const small = (w) => (explains?.(w) ?? []).filter((s) => s.pos === "pron" && s.glosses.length).slice(0, 1).some((s) => classOf(heads(s.glosses.at(-1))[0]?.word) === "person"), person = ({ word: w, upos, told }) => classOf(w) === "person" || (["PRON", "NUM"].includes(upos) && [w, ...told].some(small));
-  const nouns = (w, d = 0) => sensesOf(w).filter((s) => s.pos === "noun" || s.pos === "name").flatMap((s) => (s.of.length && d < 2 ? s.of.flatMap((o) => nouns(o, d + 1)) : s.glosses.length ? [s.glosses.at(-1)] : [])), cap = (w) => w[0].toUpperCase() + w.slice(1), by = (nouns(word).length ? nouns(word) : nouns(cap(word))).slice(0, 12).map((g) => heads(g).some(person)), own = language === "eng" ? classOf(word) : null;
-  if (own === "person" || (!own && by[0])) return "person"; if (by.some(Boolean)) return "either"; return own || by.length ? "thing" : null;
+  const nouns = (w, d = 0) => sensesOf(w).filter((s) => s.pos === "noun" || s.pos === "name").flatMap((s) => (s.of.length && d < 2 ? s.of.flatMap((o) => nouns(o, d + 1)) : s.glosses.length ? [s.glosses.at(-1)] : [])), cap = (w) => w[0].toUpperCase() + w.slice(1), by = (nouns(word).length ? nouns(word) : nouns(cap(word))).slice(0, 12).map((g) => { const H = heads(g); return H.some(person) ? true : H.some((x) => classOf(x.word) === "group") ? "group" : false; }), own = language === "eng" ? classOf(word) : null;
+  if (own === "person" || ((!own || own === "group") && by[0] === true)) return "person"; if (own === "group") return "either"; if (by.some(Boolean)) return "either"; return own || by.length ? "thing" : null;
 }
 // what kinds the words janus asked about are said to be (organs/dictionary-kinds.mjs): read before the asks are answered, the parser being loaded once
 async function kindsAsked({ P, dir, saying }) {

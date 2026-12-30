@@ -72,6 +72,9 @@ let clusterer = null;
 export function clustersOf(s) { clusterer ??= new Intl.Segmenter("und", { granularity: "grapheme" }); return [...clusterer.segment(s)]; }
 const blank = (s) => s.trim() === "";
 
+/** the slips of trees whose own text spaces its marks ("etti ."): there the period never stands joined to a word, so a word met once or twice with one on it ("etti." 2, "etti" 247) is that text's slip, unless it was
+ *  met so more often than without ("prof."). Kept, a slip is the only way such a table knows to read a sentence's end in real writing, and the last word is lost to its period (2026-12-29) */
+export const slipsOf = (pieces) => { const dot = pieces["."]; return !dot || dot[1] > 0 ? [] : Object.keys(pieces).filter((k) => k.length > 2 && k.endsWith(".") && Object.hasOwn(pieces, k.slice(0, -1)) && pieces[k.slice(0, -1)][0] > pieces[k][0]); };
 /** loadPieces(json) -> the table ready for cutWhole. Everything but the counts is worked out here from the counts, the same way every time:
  *    all       every piece met, plus the pieces met once (their number stands for the mass of pieces never met)
  *    unmet     a piece never met: that mass, spread by how the pieces are spelled (each piece once): each written cluster given the one before it (the first given the start, the end given the last).
@@ -84,7 +87,7 @@ const blank = (s) => s.trim() === "";
  *              counted on the language's dev trees: [log(share cut), log(share not cut)], add-one */
 export function loadPieces(json) {
   if (!json || json.schema !== UD_PIECES_SCHEMA || !json.pieces) return null;
-  const map = new Map(Object.entries(json.pieces)); let n = 0, once = 0, onceL = 0, onceR = 0, longest = 1, spaced = false; const cl = new Map(), pair = new Map(), first = new Map(), kinds = new Map(), START = "\u0002", END = "\u0003"; let clTotal = 0;
+  const slips = new Set(slipsOf(json.pieces)), map = new Map(Object.entries(json.pieces).filter(([k]) => !slips.has(k))); let n = 0, once = 0, onceL = 0, onceR = 0, longest = 1, spaced = false; const cl = new Map(), pair = new Map(), first = new Map(), kinds = new Map(), START = "\u0002", END = "\u0003"; let clTotal = 0;
   const bump = (m, k) => m.set(k, (m.get(k) ?? 0) + 1), follow = (a, b) => { const k = a + b; if (!pair.has(k)) bump(kinds, a); bump(pair, k); bump(first, a); };
   // how pieces are spelled, each piece once however often it was met: every cluster, and every cluster after the one before it (the first after the start, the end after the last)
   for (const [form, [c, l, r]] of map) { n += c; const cs = clustersOf(form); if (cs.length > longest) longest = cs.length; if (!spaced && cs.some((x) => blank(x.segment))) spaced = true;
@@ -93,7 +96,7 @@ export function loadPieces(json) {
   const all = n + Math.max(1, once), den = clTotal + cl.size + 1, one = (b) => ((cl.get(b) ?? 0) + 1) / den;   // one cluster by itself: add-one over the clusters seen, the end, and one never seen
   // a cluster after another: how often that pair was spelled, evened toward the cluster by itself by as many sightings as the first cluster has different followers (Witten and Bell's way; nothing typed)
   const after = (a, b) => { const t = kinds.get(a) ?? 1; return Math.log(((pair.get(a + b) ?? 0) + t * one(b)) / ((first.get(a) ?? 0) + t)); };
-  return { map, logAll: Math.log(all), unmet: Math.log(Math.max(1, once) / all), after, START, END, sideL: (onceL + 0.5) / (once + 1), sideR: (onceR + 0.5) / (once + 1), longest, spaced,
+  return { map, slips, logAll: Math.log(all), unmet: Math.log(Math.max(1, once) / all), after, START, END, sideL: (onceL + 0.5) / (once + 1), sideR: (onceR + 0.5) / (once + 1), longest, spaced,
     scale: json.charRms > 0 && json.scale > 0 ? json.scale / json.charRms : 0, opens: new Map(Object.entries(json.opens ?? {})), sites: json.sites ? Object.fromEntries(["space", "present", "inside"].map((k) => { const [cut, n] = json.sites[k] ?? [0, 0], q = (cut + 1) / (n + 2); return [k, [Math.log(q), Math.log(1 - q)]]; })) : null };
 }
 

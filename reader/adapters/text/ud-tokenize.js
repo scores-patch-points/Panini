@@ -108,7 +108,8 @@ function suffixClitics(sents) {
 export function loadTokenizer(json, { pieces } = {}) {
   // the pieces table that goes with this prior: handed in (null = none), else the one in the table homes that records this prior's own fitting file
   const table = pieces === undefined ? piecesTableFor(json) : pieces;
-  return { pieces: table ? loadPieces(table) : null, piecesLicence: table ? { licence: table.licence ?? null, noncommercial: table.noncommercial === true } : null, mwt: new Map(Object.entries(json.mwt ?? {})), abbrev: new Set(json.abbrev ?? []), elided: new Set((json.words ?? []).map((w) => w.replace(/’/g, "'"))), punctRuns: [...(json.punctRuns ?? [])].sort((a, b) => b.length - a.length),
+  const loaded = table ? loadPieces(table) : null;
+  return { pieces: loaded, piecesLicence: table ? { licence: table.licence ?? null, noncommercial: table.noncommercial === true } : null, mwt: new Map(Object.entries(json.mwt ?? {})), abbrev: new Set((json.abbrev ?? []).filter((w) => !loaded?.slips.has(w))), elided: new Set((json.words ?? []).map((w) => w.replace(/’/g, "'"))), punctRuns: [...(json.punctRuns ?? [])].sort((a, b) => b.length - a.length),
     clitics: [...(json.hyphenClitics ?? [])].sort((a, b) => b.length - a.length), splitHyphens: !!json.splitHyphens, suffixes: [...(json.suffixClitics ?? [])].sort((a, b) => b.length - a.length), seg: json.segmenter ? Perceptron.fromJSON(json.segmenter) : null };
 }
 

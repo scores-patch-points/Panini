@@ -94,7 +94,7 @@
   "reader/adapters/text/asking-words.js": "aa82db7c88ebe563a9ecc4ee8103ebf78202588261a2e8cf3743161ed20a49f0",
   "tables/asking-words.json": "e35bcaf24c9b02ef41a5fdcc1d0ef7f119a8376015103e3bef6e9c773ea12a55",
   "tables/markers-by-gloss.json": "a2dd56535d3f9069c5ed2259eb4fad0a400468d8c17a47c19b845704b2c84483",
-  "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
+  "reader/organs/hypergraph.js": "8b69dca3e62113d669f64a2cf13d78fd4f0a2a2f41d852a23d3a9178cd818954",
   "reader/organs/wikt-slim.js": "95700a9fd417e716eb0cda237809bc3408eacb8e3ca1187d71eb116fdf4038a5",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"
  },

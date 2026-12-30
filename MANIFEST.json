@@ -1102,6 +1102,15 @@
   "bytes": 5235
  },
  {
+  "table": "noun-groups-eng",
+  "file": "noun-groups-eng.json",
+  "status": "in-repo",
+  "licence": "WordNet 3.0 licence (Princeton University), permissive",
+  "licenceFrom": "the table's own header",
+  "sha256": "e15475aececc0f41d8881ab34dbd30f6f3c0c9036c6aebed74a00bd987c22c53",
+  "bytes": 57509
+ },
+ {
   "table": "noun-places-eng",
   "file": "noun-places-eng.json.gz",
   "status": "in-repo",

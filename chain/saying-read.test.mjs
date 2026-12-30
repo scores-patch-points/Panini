@@ -78,3 +78,9 @@ test("what in nature a noun names, for a text that speaks for more than people: 
   const how = { rowsOf: (g) => [{ id: 1, head: 0, lemma: g, upos: "NOUN", deprel: "root" }], nature: { first: { animal: new Set(["dog"]), object: new Set(["river"]) }, also: { animal: new Set(["chicken"]) } } }, of = (w, l = "spa") => { const n = natureOf(w, l, (x) => book[x] ?? [], how); return [n.is, n.some, n.says]; }; assert.equal(of("gato")[0], "animal", "what stands in brackets is about the word");
   assert.deepEqual([of("perro"), of("perros"), of("civil"), of("pollo"), of("wug")], [["animal", [], ["dog"]], ["animal", [], ["dog"]], [null, [], ["civilian"]], [null, ["animal"], ["chicken"]], [null, [], []]]); assert.deepEqual([of("river", "eng"), of("dogs", "eng")[0]], [["object", [], ["river"]], "animal"]);
 });
+
+test("a group is no person said for sure, in any language; the plural of a word for a person is one", async () => {
+  const { sortOf, isGroup } = await import("./saying-read.mjs"), g = (x, of = []) => [{ pos: "noun", glosses: [x], of, tags: [] }], eng = { company: g("team"), people: g("plural of person", ["person"]), family: g("group") }, G = new Set(["company", "people", "team", "group", "family"]), person = (w) => w === "person";
+  assert.deepEqual(["company", "people", "person"].map((w) => isGroup(w, person, eng[w] ?? [], G)), [true, false, false]); assert.ok(isGroup("tribe", person, []), "the shipped table");
+  const book = { empresa: g("company"), gente: g("people") }, how = { rowsOf: (x) => [{ id: 1, head: 0, lemma: x, upos: "NOUN", deprel: "root" }], classOf: (w) => (isGroup(w, person, eng[w] ?? [], G) ? "group" : ["person", "people"].includes(w) ? "person" : null) };
+  assert.deepEqual([sortOf("company", "eng", (x) => eng[x] ?? [], how), sortOf("empresa", "spa", (x) => book[x] ?? [], how), sortOf("gente", "spa", (x) => book[x] ?? [], how)], ["either", "either", "person"]); });

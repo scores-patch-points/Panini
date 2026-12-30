@@ -2,7 +2,7 @@
 // what is tested is the one search, not any language. The pieces tables on file are checked for what they must say about themselves.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url";
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), "cut-pieces-")); fs.mkdirSync(path.join(HOME, "nc")); process.env.FOLD_FEATCTX_DIR = HOME;   // a table home of our own, named before the reader looks
-const { loadPieces, cutWhole, clustersOf, UD_PIECES_SCHEMA } = await import("../adapters/text/ud-tokenizer.js"), { loadTokenizer, tokenizeWith } = await import("../adapters/text/ud-tokenize.js");
+const { loadPieces, slipsOf, cutWhole, clustersOf, UD_PIECES_SCHEMA } = await import("../adapters/text/ud-tokenizer.js"), { loadTokenizer, tokenizeWith } = await import("../adapters/text/ud-tokenize.js");
 const TABLES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "tables");
 const prior = (sha) => ({ schema: "UDTokenizer@1", mwt: {}, abbrev: [], words: [], punctRuns: [], hyphenClitics: [], splitHyphens: true, segmenter: null, ...(sha ? { source: { treebank: "planted", file: "planted.conllu", sha256: sha } } : {}) });
 const table = (pieces, more = {}) => ({ schema: UD_PIECES_SCHEMA, licence: "CC0", cutter: { sha256: "planted-a" }, charRms: 0, scale: 0, opens: {}, pieces, ...more });
@@ -92,7 +92,10 @@ test("every pieces table on file says where it came from; non-commercial ones ar
   for (const f of [...open, ...apart]) { const t = read(f); assert.equal(t.schema, UD_PIECES_SCHEMA, f); for (const k of ["what", "recipe", "from", "licence"]) assert.equal(typeof t[k], "string", `${f}: ${k}`);
     assert.ok(t.cutter?.sha256 && t.counted?.sha256 && t.counted.sentences > 0, `${f}: the fitting file of its cutter and what was counted`); assert.ok(!keys.has(t.cutter.sha256), `${f}: two tables for one prior`); keys.add(t.cutter.sha256);
     assert.equal(t.control, undefined, `${f}: a dealt control is never on file`); assert.ok(t.sites && Array.isArray(t.scaleGrid) && t.scaleGrid.includes(t.scale), `${f}: its scale is one of the grid it records`);
-    assert.ok(loadPieces(t).map.size === t.kinds && t.kinds > 0, f); for (const c of Object.values(t.pieces)) assert.ok(c.length === 3 && c[0] >= 1 && c[1] <= c[0] && c[2] <= c[0], f); }
+    const P = loadPieces(t); assert.ok(P.map.size + P.slips.size === t.kinds && t.kinds > 0, f); for (const c of Object.values(t.pieces)) assert.ok(c.length === 3 && c[0] >= 1 && c[1] <= c[0] && c[2] <= c[0], f); }
   for (const f of open) { const t = read(f); assert.ok(t.licence.split(" + ").every((l) => l.startsWith("CC BY-SA ") || l.startsWith("CC BY ") || l.startsWith("CC0")), `${f}: ${t.licence}`); assert.notEqual(t.noncommercial, true, f); }
   for (const f of apart) { const t = read(f); assert.ok(t.licence.startsWith("CC BY-NC-SA "), `${f}: ${t.licence}`); assert.equal(t.noncommercial, true, f); assert.ok(String(t.licenceNotice).includes("Non-commercial"), f); }
 });
+test("where the trees' own text spaces its marks, a word met now and then with the period on it is a slip: in real writing the period is the sentence's; one met so more often than not is an abbreviation", () => {
+  const spaced = { "etu": [50, 0, 0], "etu.": [2, 0, 0], "prov.": [9, 0, 0], "prov": [1, 0, 0], ".": [90, 0, 0], "kor": [9, 0, 0] }; assert.deepEqual(slipsOf(spaced), ["etu."]); assert.deepEqual(slipsOf({ ...spaced, ".": [90, 88, 0] }), [], "joined marks are read as they were");
+  const tok = loadTokenizer({ ...prior(), abbrev: ["etu.", "prov."] }, { pieces: table(spaced) }); assert.deepEqual(forms(tok, "kor etu."), ["kor", "etu", "."]); assert.deepEqual(forms(tok, "prov. kor"), ["prov.", "kor"]); });
