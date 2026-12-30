@@ -957,6 +957,15 @@
   "bytes": 3244
  },
  {
+  "table": "asking-words",
+  "file": "asking-words.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "381bfc94d11a8207693817e9e1d6df4039cc65a110c50e1e84951b889339d034",
+  "bytes": 379571
+ },
+ {
   "table": "closed-forms-en",
   "file": "closed-forms-en.json",
   "status": "in-repo",
@@ -1073,6 +1082,15 @@
   "licenceFrom": "not stated in the table",
   "sha256": "82003fc96addff59cc9931a0369700ccefee8d7881654a7127c9449e0fcff658",
   "bytes": 539782
+ },
+ {
+  "table": "markers-by-gloss",
+  "file": "markers-by-gloss.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "a2dd56535d3f9069c5ed2259eb4fad0a400468d8c17a47c19b845704b2c84483",
+  "bytes": 137801
  },
  {
   "table": "mood-marking",

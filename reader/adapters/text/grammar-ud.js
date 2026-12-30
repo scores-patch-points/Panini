@@ -7,6 +7,7 @@
 // English is read here like every other language (2026-11-30: grammar-en.js retired). A reading convention some language needs and another
 // does not is a PACK FIELD (grammar-packs.js), declared data with its giver; nothing here names a language to decide how to read it.
 //   makeGrammar(lang, { model, tokenizer, glossary }) → { rowsOf(text), rowsOfK(text, k), claimsOf(text, rows) }
+import { askingWords } from "./asking-words.js";
 import { entryOf } from "../../kernel/entry-of.js";
 import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -24,6 +25,7 @@ let _understood; const understoodTable = () => { if (_understood === undefined) 
 let _short; const shortTable = () => { if (_short === undefined) { try { _short = JSON.parse(readFileSync(new URL("../../../tables/short-sayings.json", import.meta.url), "utf8")); } catch { _short = null; } } return _short; };
 let _longEnd; const longEndTable = () => { if (_longEnd === undefined) { try { _longEnd = JSON.parse(readFileSync(new URL("../../../tables/long-endings.json", import.meta.url), "utf8")); if (nonCommercial()) try { const nc = JSON.parse(readFileSync(new URL("../../../tables/nc/long-endings.json", import.meta.url), "utf8")); _longEnd = { ..._longEnd, languages: { ...nc.languages, ..._longEnd.languages } }; } catch { /* no non-commercial table here: tables/nc/ is kept apart, may be absent, and is not read in commercial mode (the-fold/mode.mjs) */ } } catch { _longEnd = null; } } return _longEnd; };
 let _inword; const inwordTable = () => { if (_inword === undefined) { try { _inword = JSON.parse(readFileSync(new URL("../../../tables/inword-denial.json", import.meta.url), "utf8")); if (nonCommercial()) try { const nc = JSON.parse(readFileSync(new URL("../../../tables/nc/inword-denial.json", import.meta.url), "utf8")); _inword = { ..._inword, languages: { ...nc.languages, ..._inword.languages } }; } catch { /* no non-commercial table here: tables/nc/ is kept apart, may be absent, and is not read in commercial mode (the-fold/mode.mjs) */ } } catch { _inword = null; } } return _inword; };
+let _asking; const askingTable = () => { if (_asking === undefined) { try { _asking = JSON.parse(readFileSync(new URL("../../../tables/asking-words.json", import.meta.url), "utf8")); } catch { _asking = null; } } return _asking; };   // every word the dictionary defines by an asking word (asking-words.js)
 let _lone; const loneTable = () => { if (_lone === undefined) { try { _lone = JSON.parse(readFileSync(new URL("../../../tables/lone-argument.json", import.meta.url), "utf8")); } catch { _lone = null; } } return _lone; };
 let _predicate; const predicateTable = () => { if (_predicate === undefined) { try { _predicate = JSON.parse(readFileSync(new URL("../../../tables/predicate-witness.json", import.meta.url), "utf8")); } catch { _predicate = null; } } return _predicate; };
 import { bindFigures } from "./figure-binding.js";
@@ -95,7 +97,8 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
   const keysOf = (r, rows = null) => { const k = key(r, rows); if (!glossary?.all || /^(PROPN|NUM|PRON)$/.test(r?.upos)) return [k]; const ctx = { reflexive: reflexiveIn(rows, r) }; return [...new Set([k, ...(glossary.all(lang, lem(r), r?.upos, ctx) ?? glossary.all(lang, low(r), r?.upos, ctx) ?? [])])]; };
   const hasCase = (rows, r, words) => kidsOf(rows, r.id).some((c) => /^(case|mark|cc|fixed)$/.test(c.deprel) && (words.has(low(c)) || words.has(lem(c))));
 
-  const placed = (rows, tk) => rows.map((r, k) => ({ ...r, lemma: r.upos === "NUM" ? low(r) : r.lemma, start: tk[k].start, end: tk[k].end }));
+  const known = (form, upos) => `${String(form ?? "").toLowerCase()}|${upos}` in (model.lexicon?.form ?? {});
+  const placed = (read, tk) => askingWords(read, { table: model.asking, known }).map((r, k) => ({ ...r, lemma: r.upos === "NUM" ? low(r) : r.lemma, start: tk[k].start, end: tk[k].end }));
   // a sentence heard in several languages (the-fold/composed-codec.mjs): mix = { codes, grammars, words: [{ form, shares }] }, this language's among them. Each stretch is cut into words by the language it is
   // heard in, and all of them parse it together (ud-parser.js analyseMixed)
   function rowsOfMixed(text, { grammars, words }) {
@@ -450,6 +453,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   if (model.longEndings?.endings && isNonCommercial(model.longEndings.licence)) model.noncommercial.push({ what: "tables/nc/long-endings.json", licence: model.longEndings.licence });
   if ((model.inwordDenial?.pieces || model.inwordDenial?.starts) && isNonCommercial(model.inwordDenial.licence)) model.noncommercial.push({ what: "tables/nc/inword-denial.json", licence: model.inwordDenial.licence });
   for (const [T, name, used] of [[model.longEndings, "long-endings.json", !!model.longEndings?.endings], [model.inwordDenial, "inword-denial.json", !!(model.inwordDenial?.pieces || model.inwordDenial?.starts)]]) if (used) model.terms.push({ what: `tables/${isNonCommercial(T.licence) ? "nc/" : ""}${name}: ${code}`, licence: T.licence ?? "unread", readFrom: "the table's own entry for this language", credit: { by: T.from ?? null, publisher: "Universal Dependencies" } });
+  model.asking = askingTable()?.languages?.[code] ?? null;
   model.lone = loneTable()?.languages?.[code] ?? null;   // whether a verb's only noun is its subject, as the trees count it (ud-parser.js loneDoer; scripts/build-lone-argument.mjs)
   model.helperMood = helperMoodTable()?.languages?.[code]?.helpers ?? null;
   const cutter = loadTokenizer(await readJsonMaybeGz(t)); if (cutter.piecesLicence?.noncommercial) model.noncommercial.push({ what: `cutting pieces for ${code} (tables/nc/)`, licence: cutter.piecesLicence.licence });

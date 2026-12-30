@@ -1,5 +1,6 @@
 file	held	builder named	builder held in	learned from	licence	seed	outside neural model	scrubbed after learning	learned again
 tables/asking-order.json	Panini	build-asking-order.mjs	Panini scripts/build-asking-order.mjs	Universal Dependencies treebanks, train files only (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
+tables/asking-words.json	Panini	build-asking-words.mjs	Panini scripts/build-asking-words.mjs	English Wiktionary definitions (slim pack 2026-12-29)	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/closed-forms-en.json	Panini	build-closed-forms.mjs	Panini scripts/build-closed-forms.mjs	Wiktionary (CC BY-SA 4.0)	not stated	not stated	none named	no	not tried
 tables/cue-record.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 tables/denial-direction.json	Panini	not stated	not stated	chain/clause-respects-pairs, model-written pairs	not stated	not stated	nomic-embed-text	no	not tried
@@ -13,6 +14,7 @@ tables/lean-by-definition.json	Panini	lean-by-definition.mjs	Panini scripts/whom
 tables/lone-argument.json	Panini	build-lone-argument.mjs	Panini scripts/build-lone-argument.mjs	not stated	not stated	not stated	none named	no	not tried
 tables/long-endings.json	Panini	build-long-endings.mjs	Panini scripts/build-long-endings.mjs	Universal Dependencies treebanks, fitting files only (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/marker-translation.json	Panini	marker-translation.mjs	Panini reading/marker-translation.mjs	not stated	not stated	not stated	none named	no	not tried
+tables/markers-by-gloss.json	Panini	build-markers-by-gloss.mjs	Panini scripts/build-markers-by-gloss.mjs	English Wiktionary definitions (slim pack 2026-12-29)	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/mood-marking.json	Panini	mood-marking.mjs	Panini reading/mood-marking.mjs	Universal Dependencies treebanks (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/noun-places-eng.json.gz	Panini	build-noun-places.py	Panini scripts/build-noun-places.py	WordNet 3.0 (Princeton University): noun hypernyms of the first sense	WordNet 3.0 licence	not stated	none named	no	not tried
 tables/owed.json.gz	Panini	build-owed.mjs	Panini scripts/build-owed.mjs	the UD treebanks under `sources`, fitting sentences only: what their trees say is filled, beside the reader's own parse of the same sentences; counted by script	CC BY-SA 4.0	20261225-voids	none named	no	not tried

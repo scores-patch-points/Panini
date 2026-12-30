@@ -185,7 +185,9 @@ async function listedIn() {
 }
 function sensesOf(word, language) {
   openPack();
-  const k = `${language}|${word}`; if (!sensed.has(k)) { const own = pack.resolve(word, { lang: giverCode(language) ?? language, learn: false }), all = pack.resolve(word, { lang: "mul", learn: false }); // what the dictionary holds as every language's ("mul": signs, ×) is this one's too
+  const k = `${language}|${word}`; if (!sensed.has(k)) { const at = { lang: giverCode(language) ?? language, learn: false }, low = pack.resolve(word, at), risen = low.found ? null : `${[...word][0]?.toLocaleUpperCase() ?? ""}${[...word].slice(1).join("")}`;
+    // asked in small letters; a language that writes its nouns with a capital files them so ("Prozent"), and it is looked for there where the small one is not held
+    const own = risen && risen !== word ? pack.resolve(risen, at) : low, all = pack.resolve(word, { lang: "mul", learn: false }); // what the dictionary holds as every language's ("mul": signs, ×) is this one's too
     // where the language has an entry of its own only the signs are added to it: English has a letter "x", and "x" is still another writing of × ("12 x 5")
     const es = own.found ? [...own.entries, ...(all.found ? all.entries.filter((x) => x.p === "symbol") : [])] : all.found ? all.entries : [];
     sensed.set(k, es.length ? es.flatMap((x) => (x.s ?? []).map((s) => ({ pos: x.p, glosses: s.g ?? [], of: s.of ? [s.of] : [], tags: s.tags ?? [] }))) : []); }

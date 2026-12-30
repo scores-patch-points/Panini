@@ -388,7 +388,7 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     // A question word's slot is its table's to give, so this is asked BEFORE the learned table (2026-12-25: the learned table, wired three days after this step, answered "where" by the word itself
     // and the route said so; karaka-wh.test.mjs). The learned table's own-word key is not asked for a word this table holds, marked asking or not.
     // The word asks for its slot WHEREVER it stands (2026-12-27): "Where is the ball?" makes the question word the predicate (the doing, to be, is understood) and it was left "the action". Passed over: a row that carries another's role or joins words, and elsewhere than as an adverb one with its own marker ("from where" is the marker's).
-    const whWord = wh ? wh[`${low(r)}|${r.upos}`] ?? null : null;
+    const whWord = (wh ? wh[`${low(r)}|${r.upos}`] ?? null : null) ?? r.askSlot ?? null;   // askSlot: the dictionary's own asking words, for those the trees never marked (asking-words.js)
     // the asking word and its case word together, where the dictionary holds the two as one asking adverb ("por qué", why): the case word alone would name another slot
     const both = wh && String(attr(r.feats, "PronType") ?? "").split(",").includes("Int") ? markersOf(r).map((m) => [m.phrase, wh[`${m.phrase} ${low(r)}|ADV`]]).find((x) => x[1]) : null;
     if (both && !FUNCTION_LABELS.has(UD_RELATIONS[b])) return { panini: both[1].slot, via: `wh-gloss:${both[0]} ${low(r)}`, sort: sortOf(r, both[1].sort) };
@@ -432,6 +432,8 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     // 3. subtype
     if (UD_SUBTYPES[d]) return { panini: UD_SUBTYPES[d], via: "deprel-subtype" };
     // 4-5. obliques and adverbial clauses: the marker, then bare case
+    // a saying with no verb at all, a thing and the place it is at ("Деньги под мостом": the being is not said): as in 6 below, by the case word's own definition where the table has none, or time alone
+    if (b === "nmod" && ["NOUN", "PROPN"].includes(r.upos) && !isTimeNoun(r, stem) && byId.get(r.head)?.head === 0 && !rows.some((x) => x.upos === "VERB" || x.upos === "AUX")) { const w = markersOf(r).filter((m) => m.kind === "case").map((m) => m.head), t = w.map((x) => entryOf(table?.case, x)).find(Boolean), g = !t || (Array.isArray(t) && t[0] === "kāla") ? restingSlots(stem, w) : null; if (g?.[0] === "adhikaraṇa") return { panini: g[0], via: `gloss:${w.join("+")}`, contested: g.slice(1) }; }
     if (b === "obl" || b === "nmod" || b === "advcl" || b === "orphan") {
       const ms = markersOf(r);
       if (ms.length) {
@@ -480,7 +482,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
       // a marker no table lists is asked of the roles learned from trees, by the same marks an oblique has ("bajo", "unter"): the role that was marked for more than half of at least five uses
       const word = markersOf(r).filter((m) => m.kind === "case").map((m) => m.head).join("+"), learnt = !key && word && roles ? roleKeys({ ...r, deprel: "obl" }, { lemma: "", upos: "VERB" }, childrenOf(r.id), { kinds: roles.kinds, noCase: roles.noCase }).keys.slice(3).filter((k) => k !== "obl").map((k) => roles.table[k]).find((c) => c && Object.values(c).reduce((x, y) => x + y, 0) >= 5) : null;
       const most = learnt ? Object.entries(learnt).sort((x, y) => y[1] - x[1])[0] : null, taken = most && most[1] * 2 > Object.values(learnt).reduce((x, y) => x + y, 0) ? [most[0]] : null;
-      const cands = key ? table.case[key] : !markersOf(r).length ? CASE_ROLES[governed] : taken, via = key ? `predicate-marker:${key}` : taken ? `predicate-learned:${word}` : `predicate-case:${governed}`;
+      // the table silent, or knowing the word only as one of time where no time is named: the slot its own definition names (tables/markers-by-gloss.json). To be is to rest, so of "to" and "at" it is "at"
+      const only = key && table.case[key][0] === "kāla" && !isTimeNoun(r, stem), glossed = (!key && !taken) || only ? restingSlots(stem, markersOf(r).filter((m) => m.kind === "case").map((m) => m.head)) : null;
+      const cands = glossed ?? (key ? table.case[key] : !markersOf(r).length ? CASE_ROLES[governed] : taken), via = glossed ? `predicate-gloss:${word}` : key ? `predicate-marker:${key}` : taken ? `predicate-learned:${word}` : `predicate-case:${governed}`;
       if (cands && KARAKAS.includes(cands[0])) return cands[0] === "adhikaraṇa" && cands.includes("kāla") && isTimeNoun(r, stem)
         ? { panini: "kāla", via: `${via}:time-noun`, contested: cands.filter((c) => c !== "kāla") } : { panini: cands[0], via, contested: cands.length > 1 ? cands.slice(1) : null };
     }
@@ -541,6 +545,9 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
 import { featctxDirs, IS_NODE } from "../../the-fold/prior-source.mjs";
 const WH = new Map();
 const nodeFs = IS_NODE ? (await import("node:fs")).default : null, nodePath = IS_NODE ? (await import("node:path")).default : null, nodeZlib = IS_NODE ? (await import("node:zlib")).default : null;
+let _gloss; const glossMarkers = () => { if (_gloss === undefined) { try { _gloss = JSON.parse(nodeFs.readFileSync(new URL("../../../tables/markers-by-gloss.json", import.meta.url), "utf8")).languages; } catch { _gloss = null; } } return _gloss; };
+/** the slots a case word names of a thing at rest, by its own dictionary definition (scripts/build-markers-by-gloss.mjs): a place before a goal, else as the definition orders them; null: not held */
+function restingSlots(stem, words) { const s = words.map((w) => (glossMarkers()?.[stem] && Object.hasOwn(glossMarkers()[stem], w) ? glossMarkers()[stem][w] : null)).find(Boolean); return !s ? null : ["sampradāna", "karman"].includes(s[0]) && s.includes("adhikaraṇa") ? ["adhikaraṇa", ...s.filter((x) => x !== "adhikaraṇa")] : s; }
 function whSlotsFor(stem) {
   if (!IS_NODE) return null; if (WH.has(stem)) return WH.get(stem);
   let t = null; try { for (const d of featctxDirs()) { const f = nodePath.join(d, `ud-whslots-${stem}.json.gz`); if (nodeFs.existsSync(f)) { t = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))).words; break; } } } catch { t = null; }

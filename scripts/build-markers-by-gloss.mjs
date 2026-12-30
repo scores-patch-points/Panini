@@ -1,0 +1,17 @@
+// build-markers-by-gloss.mjs -> tables/markers-by-gloss.json: THE SLOT A CASE WORD NAMES, by its own definition, for every language the dictionary holds.
+// WHY (2026-12-29): most languages have no table of case words, or a thin one (Russian "под", "на", "в" as times only), so "the money is under the bridge" had a place in English and none in Finnish, French or
+// Spanish. The dictionary defines a case word of any language by the English ones ("under, below, beneath"), and the English table gives those their slots.
+// Each living sense of a preposition or postposition votes once, by the first English case word its gloss opens with (a phrase before a word). The slot with most votes stands if it has at least half of the
+// votes cast; else no entry. The rest are kept in order as `also`. What it is used for: only where a language's own table and learned roles are silent (karaka-total.mjs).
+//   WIKT_PACK=<slim .pack> node scripts/build-markers-by-gloss.mjs
+import fs from "node:fs"; import { Dictionary } from "./wiktionary/lookup.mjs"; import { markerTableFor } from "../reader/adapters/text/karaka-total.mjs";
+const pack = process.env.WIKT_PACK ?? process.env.WIKTIONARY_PACK, D = new Dictionary({ pack, learned: "/dev/null", changed: "/dev/null", delta: "/dev/null", cacheChunks: 1 }), E = markerTableFor("eng").case;
+const J = (f) => JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8")), stems = new Map(); for (const r of J("tables/language-codes.json").rows) if (r.scheme === "wiktionary-en" && r.code) stems.set(r.code, [...(stems.get(r.code) ?? []), r.language]);
+const GONE = /obsolete|archaic|dialect|proscribed/, SLOTS = new Set(["kartṛ", "karman", "karaṇa", "sampradāna", "apādāna", "adhikaraṇa", "kāla", "hetu", "prayojana"]); // regex-ok: the dictionary's own labels
+const opens = (g) => { const w = String(g).toLowerCase().replace(/^(?:\([^)]*\)[\s:,]*)+/, "").split(/[;,:.()\/]/)[0].trim().split(/\s+/); for (let n = Math.min(4, w.length); n > 0; n--) { const k = w.slice(0, n).join(" "); if (Object.hasOwn(E, k)) return E[k]; } return null; }; // regex-ok: the punctuation of a definition
+const out = {}; let n = 0;
+for (const c of D.manifest.chunks) for (const line of D.loadChunk(c)) { const row = JSON.parse(line);
+  const votes = new Map(); for (const e of row.e) { if (!["prep", "postp"].includes(e.p) || !stems.has(e.c) || e.c === "en") continue; const live = (e.s ?? []).filter((s) => s.g?.[0] && s.of === undefined), now = live.filter((s) => !(s.tags ?? []).some((t) => GONE.test(t))), v = votes.get(e.c) ?? votes.set(e.c, {}).get(e.c);
+    for (const s of now.length ? now : live) { const k = opens(s.g[0])?.find((x) => SLOTS.has(x)); if (k) v[k] = (v[k] ?? 0) + 1; } }
+  for (const [code, v] of votes) { const L = Object.entries(v).sort((a, b) => b[1] - a[1]), all = L.reduce((x, y) => x + y[1], 0); if (!L.length || L[0][1] * 2 < all || L[1]?.[1] === L[0][1]) continue; for (const stem of stems.get(code)) { (out[stem] ??= {})[row.w.toLowerCase()] = L.map((x) => x[0]); n++; } } }
+fs.writeFileSync(new URL("../tables/markers-by-gloss.json", import.meta.url), `{"schema":"MarkersByGloss@1","source":${JSON.stringify(`wiktionary-en slim pack ${pack.split("/").pop()}`)},"licence":"CC BY-SA 4.0","languages":{\n${Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)).map(([s, t]) => `${JSON.stringify(s)}:${JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => (a < b ? -1 : 1))))}`).join(",\n")}\n}}\n`); console.log(Object.keys(out).length, "languages", n, "case words");

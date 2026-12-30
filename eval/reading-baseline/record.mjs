@@ -94,6 +94,9 @@ export const READING_FILES = [
   "reader/the-fold/codec-regions.mjs",
   "reader/adapters/text/ud-parser.js", // the parser, one grammar or several
   "reader/adapters/text/grammar-ud.js",
+  "reader/adapters/text/asking-words.js", // an asking word the trees left unmarked, by the dictionary's own definition of it
+  "tables/asking-words.json",
+  "tables/markers-by-gloss.json", // the slot a case word names by its own definition
   "reader/organs/hypergraph.js", // who did what to whom
   "reader/organs/wikt-slim.js", // what the dictionary answers
   "reader/spoke.mjs" // what Panini writes to an instance's hub
