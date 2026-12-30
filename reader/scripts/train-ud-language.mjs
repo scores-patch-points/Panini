@@ -24,7 +24,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { parseConllu, toEot, annotationFromMeaning, measureOrder, measurePairs, measureWordPairs, linearize, kendallTau } from "../kernel/eot-rich.js";
+import { parseConllu, toEot, annotationFromMeaning, measureOrder, measurePairs, measureWordPairs, measureHalfPairs, linearize, kendallTau } from "../kernel/eot-rich.js";
 import { learnForms, learnContext, learnConstructions, normFeats } from "../kernel/eot-realize.js";
 import { train, loadModel, analyse, unimorphLexicon } from "../adapters/text/ud-parser.js";
 import { Perceptron } from "../adapters/text/english-parser.js";
@@ -126,7 +126,7 @@ if (POOL.length) {
     sources.push({ treebank: name, files: use, sha256: crypto.createHash("sha256").update(use.map((f) => fs.readFileSync(path.join(at, f))).reduce((a, b) => Buffer.concat([a, b]), Buffer.alloc(0))).digest("hex"), licence, sentences: sents.length }); }
   log(`pool: ${sources.map((x) => `${x.treebank} (${x.licence}, ${x.sentences})`).join("; ")}${skipped.length ? `; skipped ${skipped.map((x) => `${x.treebank}: ${x.why}`).join("; ")}` : ""}`);
 }
-const order = measureOrder(grammarSet), pairs = measurePairs(grammarSet); if (POOL.length) Object.assign(pairs, measureWordPairs(grammarSet, pairs)); // word by word where the kinds cannot say; only with --pool, so a plain build is as before
+const order = measureOrder(grammarSet), pairs = measurePairs(grammarSet); Object.assign(pairs, measureWordPairs(grammarSet, pairs), measureHalfPairs(grammarSet, pairs)); // word by word, and a word against a kind, where the kinds cannot say. 2026-12-30, dev sentences put exactly as written: Spanish 220 to 243 of 735, English 705 to 742 of 1369; the half pairs' counts swapped about: 210 and 666
  const forms = learnForms(grammarSet), context = learnContext(grammarSet, forms), constructions = learnConstructions(grammarSet);
 // absorbed markers (eot-rich.js ABSORBED: case det aux cop mark cc clf): the most attested lemma per (relation | host class | marker feats),
 // per (relation | host class) and per relation, so the way back can re-realize a marker in THIS language from its cube address alone

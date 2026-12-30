@@ -425,3 +425,6 @@ files changed since the last record: reader/organs/hypergraph.js
 
 ## 2026-12-30: two changes of the same day put together (a noun's own marks and a name part with its own determiner; whether-particles and marks of a mended lemma), measured as one on select, 300 sentences each, main against main with this: features right Spanish 8185 to 8187 of 8504, French 5430 to 5433, Russian 3553 to 3582, English unchanged; no other count moved in any of the four
 files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2026-12-30: kernel/eot-rich.js gains measureHalfPairs (a word against a kind) and linearize takes it from the pair table: how a sentence is put in order when it is WRITTEN. No reading path calls either. Writing, dev sentences put exactly as the trees have them: Spanish 220 to 243 of 735, English 705 to 742 of 1369 with the word pairs; the half pairs' counts swapped about, 210 and 666
+files changed since the last record: reader/kernel/eot-rich.js

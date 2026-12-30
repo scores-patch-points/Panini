@@ -336,12 +336,15 @@ const ATTACHED = new Set(["'s", "'", "s", "n't", "'d", "'ve", "'ll", "'re", "'m"
 
 /** realizeRecord(record, { forms, params, pairs, context, punct, spaced, gaps }) -> string. `spaced: false` writes a language that puts no space between its words; `context`
  *  (learnContext) gives the forms that depend on the next word and the neighbours written as one. */
-export function realizeRecord(record, { forms = null, params = null, pairs = null, context = null, punct = true, spaced = true, gaps = null } = {}) {
+export function realizeRecord(record, { forms = null, params = null, pairs = null, context = null, punct = true, spaced = true, gaps = null, part = false, met = false } = {}) { // part: a piece of a clause (what stands in one place of it), not a sentence: no capital is put on it and nothing closes it
   const rows = annotationFromMeaning(record);
   const order = params ? linearize(rows, params, { pairs }) : rows.map((r) => r.key);
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const line = order.map((key) => byKey.get(key)).filter(Boolean), tokens = new Array(line.length), keys = new Array(line.length);
   const subjects = forms ? subjectsOf(rows) : null;
+  // `met`: the clause is given back as it was told, so a word of it whose lemma and features are what they were has the form the teller gave; it is not guessed again ("oyieron", "in she dress"). Asked for only
+  // where the rows are the reader's own of what was said: a clause put together or turned about keeps old forms beside new features. A sentence's first word is taken small unless it is a name.
+  const told = new Map(); if (met) for (const [i, l] of (record?.surface?.lines ?? []).entries()) { const c = l.split("\t"), k = `${c[3]}|${c[2]}|${normFeats(c[5])}`, first = record.surface.opens !== false && i === 0 && c[3] !== "PROPN" && forms?.get(k) !== c[1]; if (!told.has(k)) told.set(k, first ? c[1][0].toLowerCase() + c[1].slice(1) : c[1]); }
   const closed = punct && record?.surface?.text ? /[.!?…。！？।۔]["')\]]*$/u.exec(record.surface.text.trim()) : null, closing = closed ? closed[0][0] : null; // regex-ok: the closing punctuation mark of the source text, a character class and not a reading
   for (let i = line.length - 1; i >= 0; i--) { // from the end, so the word that follows is already written when a form depends on it
     const row = agreedWithSubject(line[i].feats === "_" ? { ...line[i], feats: "" } : line[i], subjects?.get(line[i].key), forms), nx = line[i + 1], key = `${row.upos}|${row.lemma}|${row.feats ?? ""}`;
@@ -349,7 +352,7 @@ export function realizeRecord(record, { forms = null, params = null, pairs = nul
     if (context?.next) { const follows = nx ? nx.lemma : closing ?? END, k = `${key}>${follows}`;
       byNext = context.next[k] ?? context.nextForms?.[k] ?? (nx ? context.next[`${key}>^${String(tokens[i + 1]).toLowerCase()[0]}`] : undefined);
       if (byNext === undefined && context.nextForms && forms) { const m = nextMorph(context, forms), bundle = `${row.feats ?? ""}>${follows}`; if (m.wins.has(`${row.upos}|${bundle}`)) byNext = formByAnalogy(m.morph, row.upos, row.lemma, bundle, { exact: true, evidence: morphFor(forms) }) ?? undefined; } }
-    tokens[i] = byNext ?? realizeToken(row, forms, { gaps }); keys[i] = key;
+    tokens[i] = byNext ?? told.get(`${row.upos}|${row.lemma}|${normFeats(row.feats)}`) ?? realizeToken(row, forms, { gaps }); keys[i] = key;
   }
   if (context?.before) for (let i = 0; i < tokens.length; i++) { const last = i ? [...String(tokens[i - 1]).toLowerCase()].at(-1) : null, f = context.before[i ? `${keys[i]}<^${last}` : `${keys[i]}<$`]; if (f !== undefined) tokens[i] = f; } // from the start, so the word before is already written
   const out = [];
@@ -361,6 +364,7 @@ export function realizeRecord(record, { forms = null, params = null, pairs = nul
     text += w;
   }
   text = text.trim();
+  if (part) return text;
   if (text) text = text[0].toUpperCase() + text.slice(1);
   let final = spaced ? "." : "";
   if (punct && record?.surface?.text) { const m = /[.!?…。！？।۔]["')\]]*$/u.exec(record.surface.text.trim()); if (m) final = m[0]; } // regex-ok: the closing punctuation mark of the source text, a character class and not a reading
