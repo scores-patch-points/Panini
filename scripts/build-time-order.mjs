@@ -1,4 +1,4 @@
-// build-time-order.mjs -> a table for janus (its native/data/time-order.json), made here because the dictionary is read here: WHICH WAY A WORD OF ORDER GOES. "Before" and "after" were both only "temporal" to the reasoning
+// build-time-order.mjs -> tables/time-order.json, by which reader/organs/time-order.js marks order in a reading: WHICH WAY A WORD OF ORDER GOES. "Before" and "after" were both only "temporal" to the reasoning
 // (build-cues-by-definition.mjs), so which of two came first was gone before anything was reasoned, in every language (2026-12-30).
 //   earlier | later   what a word that ties one to another says of the first of them ("before", "nach", "antes de")
 //   first | last      what a word says of the one that is so against all the others ("zuerst", "en dernier")
