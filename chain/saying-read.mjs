@@ -181,12 +181,17 @@ export function sortOf(word, language, sensesOf, { rowsOf, classOf, explains = n
 /** what a saying stands for, by the dictionary's explanations (organs/stands-for.mjs): where a `penelope.to_sense` says `stands`, a blob of what is looked for, nameless with the words to meet it by. The English reader is loaded only where the dictionary has an entry to walk from */
 async function standsAsked({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map(), NEEDS = Symbol("the English reader");
-  for (const a of all) { if (a.kind !== "penelope.to_sense" || !a.body.stands || done.has(a.id) || (saying && a.body.saying !== saying)) continue; const { against, given } = JSON.parse(P.getBlob(h, a.body.stands).toString("utf8")), language = a.body.language;
-    const ask = (rowsOf, classOf) => standsFor(a.body.said, { language, dative: a.body.dative ?? [], wished: a.body.wished ?? [], senses: (w) => sensesOf(w, language), english: (w) => sensesOf(w, "eng"), rowsOf, classOf, against, given });
-    try { out.set(a.id, ask(() => { throw NEEDS; }, () => { throw NEEDS; })); } catch (e) { if (e !== NEEDS) throw e;
-      rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader"); const { nounClassOfLemma, paniniPriors } = await import("../reader/adapters/text/panini-roles.mjs"), priors = paniniPriors(); if (priors.gap) throw new Error(`${priors.gap}: ${priors.detail}`); const seen = new Map(), rowsOf = (t) => { if (!seen.has(t)) seen.set(t, rowsReader.rowsOf(t)); return seen.get(t); };
-      out.set(a.id, ask(rowsOf, (x) => (x === "person" ? "person" : isGroup(x, () => false, []) ? "group" : nounClassOfLemma(x, priors.nouns) ?? null))); } }
+  for (const a of all) { if (a.kind !== "penelope.to_sense" || !a.body.stands || done.has(a.id) || (saying && a.body.saying !== saying)) continue; const { against, given } = JSON.parse(P.getBlob(h, a.body.stands).toString("utf8"));
+    // EVERY READING IS KEPT TILL ONE CLOSES: a first saying is taken to be in the device's language ("Mort aux tyrans !" on an English machine). Where that language makes nothing of it, and by its words alone another outweighs all the rest
+    // together and does make a call of it, that one is what it was said in (`language` on the answer)
+    const own = a.body.language, other = async () => { const { weighWords, likeliest } = await import("../reader/organs/word-weights.mjs"), x = likeliest(weighWords(a.body.said, { listed: await listedIn() }), {}); return x && x.weight > 0.5 && x.language !== own ? x.language : null; };
+    for (const language of [own, null]) { const l = language ?? await other(); if (!l) break; const got = await standsIn(a, l, { against, given }); if (l === own) { out.set(a.id, got); if (got) break; } else if (got?.call != null) out.set(a.id, { ...got, language: l }); } }
   return out;
+  async function standsIn(a, language, { against, given }) {
+    const ask = (rowsOf, classOf) => standsFor(a.body.said, { language, dative: a.body.dative ?? [], wished: a.body.wished ?? [], senses: (w) => sensesOf(w, language), english: (w) => sensesOf(w, "eng"), rowsOf, classOf, against, given });
+    try { return ask(() => { throw NEEDS; }, () => { throw NEEDS; }); } catch (e) { if (e !== NEEDS) throw e;
+      rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader"); const { nounClassOfLemma, paniniPriors } = await import("../reader/adapters/text/panini-roles.mjs"), priors = paniniPriors(); if (priors.gap) throw new Error(`${priors.gap}: ${priors.detail}`); const seen = new Map(), rowsOf = (t) => { if (!seen.has(t)) seen.set(t, rowsReader.rowsOf(t)); return seen.get(t); };
+      return ask(rowsOf, (x) => (x === "person" ? "person" : isGroup(x, () => false, []) ? "group" : nounClassOfLemma(x, priors.nouns) ?? null)); } }
 }
 /** how the dictionary explains the doings asked about, read (organs/doing-told.mjs): where a `penelope.to_sense` says `doings` */
 let explains = null;
