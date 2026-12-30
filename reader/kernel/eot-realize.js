@@ -385,6 +385,8 @@ function linksOf(tokens) {
     for (const s of kids.get(h.id) ?? []) if (s !== d && FUNCTION_RELS.has(relBase(s.deprel))) out.push([`side|${rel}|${relBase(s.deprel)}`, d, s]); }
   return out;
 }
+/** agreeNames(names, link, upos) -> the feature names a word of that class takes over that link: its class's own, or (a grammar built before 2026-12-29, or a class that adds none) the link's */
+export const agreeNames = (names, link, upos) => names?.[`${link}|${upos}`] ?? names?.[link];
 /** learnConstructions(sents) -> { agree: { names, table }, deny, bare }
  *    agree  for each link (a word up to its head, a head down to its dependent, a word across to its head's aux or cop): the feature names on which the two sides coincide more
  *           than their own frequencies explain (the chance test used throughout: fewer than one name kept by chance), and, for the target's class and remaining features and
@@ -400,8 +402,14 @@ export function learnConstructions(sents) {
   for (const [key, [n, eq]] of both) { const [link, k] = key.split("\u0001"), mc = marg.get(`${key}\u0001c`), mt = marg.get(`${key}\u0001t`); let chance = 0; for (const [v, a] of mc) chance += (a / n) * ((mt.get(v) ?? 0) / n);
     chance = Math.min(1 - 1e-9, Math.max(1e-9, chance)); // agreement is a rule, not a leaning: of the coinciding that chance leaves room for, more than half must be there
     if ((eq / n - chance) / (1 - chance) > 0.5 && (n >= 400 || binTail(n, eq, chance) * tested < 1)) (names[link] ??= []).push(k); }
+  // WHAT AGREES IS ASKED OF EACH CLASS OF WORD, NOT OF ALL TOGETHER (2026-12-29). "Todas las serpientes no son rojos": over a subject stand describing words, which take its gender, and naming words, which keep
+  // their own; counted in one heap the second drowned the first and gender was no name of the link at all. The same chance test is asked again by the target's class, and what a class adds is kept for that class.
+  const bothBy = new Map(), margBy = new Map();
+  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const cf = featMap(c.feats), tf = featMap(t.feats); for (const [k, v] of cf) { if (!tf.has(k)) continue; const key = `${link}|${t.upos}\u0001${k}`, e = bothBy.get(key) ?? [0, 0]; e[0]++; if (tf.get(k) === v) e[1]++; bothBy.set(key, e); bumpIn(margBy, `${key}\u0001c`, v); bumpIn(margBy, `${key}\u0001t`, tf.get(k)); } }
+  for (const [key, [n, eq]] of bothBy) { const [at, k] = key.split("\u0001"), link = at.slice(0, at.lastIndexOf("|")); if (names[link]?.includes(k)) continue; let chance = 0; const mc = margBy.get(`${key}\u0001c`), mt = margBy.get(`${key}\u0001t`); for (const [v, a] of mc) chance += (a / n) * ((mt.get(v) ?? 0) / n);
+    chance = Math.min(1 - 1e-9, Math.max(1e-9, chance)); if ((eq / n - chance) / (1 - chance) > 0.5 && (n >= 400 || binTail(n, eq, chance) * (bothBy.size || 1) < 1)) (names[at] ??= [...(names[link] ?? [])]).push(k); }
   const count = new Map();
-  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const A = names[link]; if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set), rest = restFeats(t.feats, set), tv = pickFeats(t.feats, set); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}`, tv); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}|${c.upos}`, tv); if (cv) bumpIn(count, `${link}|${t.upos}|*|${cv}`, tv);
+  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const A = agreeNames(names, link, t.upos); if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set), rest = restFeats(t.feats, set), tv = pickFeats(t.feats, set); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}`, tv); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}|${c.upos}`, tv); if (cv) bumpIn(count, `${link}|${t.upos}|*|${cv}`, tv);
     const cf = featMap(c.feats), tf = featMap(t.feats); for (const f of A) if (!cf.has(f) && tf.has(f)) bumpIn(count, `${link}|${t.upos}|?${f}|${c.upos}`, tf.get(f)); } // and, for a controller that does not carry a name, the value the target usually has beside its class // the controller's class too: a name that carries no number of its own still has a usual agreement
   const table = {}; for (const [k, byVal] of count) { let best = null, n = 0, all = 0; for (const [v, c] of byVal) { all += c; if (c > n) { best = v; n = c; } } if (n > 1 && n * 2 > all) table[k] = best; }
   // denial and bare predicates
@@ -459,7 +467,7 @@ function placeAndSelfDenial(sents) {
  *  configuration the table never met is left as it was). A head whose features changed passes the change DOWN to its own dependents, once. Returns what was changed. */
 export function agreeFrom(rows, id, C, { passed = new Set() } = {}) {
   const changed = [], c = rows.find((r) => r.id === id); if (!c || !C?.agree) return changed; passed.add(id);
-  for (const [link, from, t] of linksOf(rows)) { if (from !== c || passed.has(t.id)) continue; const A = C.agree.names[link]; if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set);
+  for (const [link, from, t] of linksOf(rows)) { if (from !== c || passed.has(t.id)) continue; const A = agreeNames(C.agree.names, link, t.upos); if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set);
     const rest = restFeats(t.feats, set), has = pickFeats(t.feats, set); let want = C.agree.table[`${link}|${t.upos}|${rest}|${cv}|${c.upos}`] ?? (cv ? C.agree.table[`${link}|${t.upos}|${rest}|${cv}`] ?? C.agree.table[`${link}|${t.upos}|*|${cv}`] : undefined);
     const assumed = []; { const cf = featMap(c.feats), m = featMap(want ?? has); for (const f of A) if (!cf.has(f) && m.has(f)) { const usual = C.agree.table[`${link}|${t.upos}|?${f}|${c.upos}`]; if (usual !== undefined) { if (usual !== m.get(f)) m.set(f, usual); assumed.push(f); } else assumed.push(`${f}?`); } if (assumed.length) want = featStr(m); }
     if (want === undefined || want === has) { if (assumed.length) changed.push({ id: t.id, link, assumed }); continue; }
@@ -496,7 +504,7 @@ export function turnPersons(rows, C, { place = true } = {}) {
   const done = new Set();
   for (const [id, subj] of subjectOfId) { const t = rows.find((r) => r.id === id); if (!t) continue; const before = t.feats;
     if (!done.has(subj.id)) { done.add(subj.id); if (C?.agree) agreeFrom(rows, subj.id, C); }
-    const sf = featMap(subj.feats), tf = featMap(t.feats), link = id === subj.head ? `up|${SUBJECT_REL}` : `side|${SUBJECT_REL}|${relBase(t.deprel ?? "")}`, names = C?.agree?.names?.[link] ?? [PERSON];
+    const sf = featMap(subj.feats), tf = featMap(t.feats), link = id === subj.head ? `up|${SUBJECT_REL}` : `side|${SUBJECT_REL}|${relBase(t.deprel ?? "")}`, names = agreeNames(C?.agree?.names, link, t.upos) ?? [PERSON];
     for (const k of names) if (sf.has(k) && tf.has(k) && tf.get(k) !== sf.get(k)) tf.set(k, sf.get(k));
     if (!sf.has(PERSON) && tf.has(PERSON) && TURNED.has(tf.get(PERSON)) && t.feats === before) tf.set(PERSON, TURNED.get(tf.get(PERSON)));
     t.feats = featStr(tf) || "_"; if (t.feats !== before) changed.push({ id: t.id, feats: t.feats, by: "subject" }); }

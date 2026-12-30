@@ -56,3 +56,9 @@ test("a class whose forms change at the START is written that way only where hel
   assert.ok(m.startFirst.has("NOUN|Mut=Soft")); assert.ok(!m.startFirst.has("NOUN|Number=Plur"));
   assert.equal(formByAnalogy(m, "NOUN", "tyzzq", "Mut=Soft"), "dyzzq"); assert.equal(formByAnalogy(m, "NOUN", "tyzzq", "Number=Plur"), "tyzzqau");
 });
+test("what agrees is asked of each class: describing words take the subject's gender where naming words beside them do not", () => {
+  const sents = []; for (let i = 0; i < 400; i++) { const g = i % 2 ? "Fem" : "Masc", h = i % 4 < 2 ? "Fem" : "Masc"; const s = tok(1, "s", `s${i % 20}`, "NOUN", `Gender=${g}|Number=Sing`, 2, "nsubj"); sents.push({ tokens: [s, i % 5 ? tok(2, "k", `k${i % 7}`, "NOUN", `Gender=${h}|Number=Sing`, 0, "root") : tok(2, "d", `d${i % 3}`, "ADJ", `Gender=${g}|Number=Sing`, 0, "root")] }); }
+  const C = learnConstructions(sents); assert.ok(!(C.agree.names["up|nsubj"] ?? []).includes("Gender"), "in one heap it is lost"); assert.ok(C.agree.names["up|nsubj|ADJ"].includes("Gender")); assert.equal(C.agree.names["up|nsubj|NOUN"], undefined);
+  const say = (upos) => { const rows = [tok(1, "x", "x", "NOUN", "Gender=Fem|Number=Sing", 2, "nsubj"), tok(2, "y", "y", upos, "Gender=Masc|Number=Sing", 0, "root")]; agreeFrom(rows, 1, C); return rows[1].feats; };
+  assert.equal(say("ADJ"), "Gender=Fem|Number=Sing"); assert.equal(say("NOUN"), "Gender=Masc|Number=Sing", "a naming word keeps its own");
+});
