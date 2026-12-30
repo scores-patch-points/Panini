@@ -173,6 +173,7 @@ reader/priors-shipped/marker-table-tuk.json	Panini	not stated	not stated	Univers
 reader/priors-shipped/marker-table-tur.json	Panini	not stated	not stated	Universal Dependencies (mechanical extraction from deprel subtypes)	not stated	not stated	none named	no	not tried
 reader/priors-shipped/marker-table-yid.json	Panini	not stated	not stated	Universal Dependencies (mechanical extraction from deprel subtypes)	not stated	not stated	none named	no	not tried
 reader/priors-shipped/noun-class-en.json	Panini	build-panini-priors.py	not found in the checkouts	Princeton WordNet 3.0 lexicographer files of the first sense, via the NLTK data distribution wordnet.zip	WordNet 3.0 licence (Princeton University), permissive; its notice is kept with the data	not stated	none named	no	not tried
+reader/priors-shipped/noun-nature-en.json	Panini	build-noun-nature.py	Panini	WordNet 3.0 (Princeton University), data.noun: its own lexicographer files	WordNet 3.0 licence	none: counted, no choice made	none named	no	not tried
 reader/priors-shipped/truecase-eng.json	Panini	build-truecase-eng.mjs	not found in the checkouts	not stated	not stated	not stated	none named	no	not tried
 reader/priors-shipped/ud-tokenizer-eng.json.gz	Panini	not stated	not stated	UD_English-EWT	not stated	not stated	none named	no	not tried
 hub pack story-books-2026-12-23.tar.zst	hub	not stated	not stated	not stated	not stated	not stated	bge-m3	no	not tried

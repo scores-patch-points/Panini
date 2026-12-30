@@ -73,3 +73,8 @@ test("a noun's explanation names something, even where it was read as a sentence
   const how = { rowsOf: (x) => read[x] ?? [row(1, x, "NOUN", 0, "root")], classOf: (w) => ({ person: "person", fisher: "person", thing: "thing", device: "thing", one: "quantity" })[w] ?? null, explains: (w) => eng[w] ?? [] };
   assert.deepEqual(["student", "fischer", "claimant", "sitter", "solvent", "press"].map((w) => sortOf(w, "deu", (x) => book[x] ?? [], how)), ["person", "person", "person", "person", "thing", "thing"]);
 });
+test("what in nature a noun names, for a text that speaks for more than people: by its first meaning, by another only, and the English its first explanation names it by", async () => {
+  const { natureOf } = await import("./saying-read.mjs"), noun = (...glosses) => glosses.map((g) => ({ pos: "noun", glosses: [g], of: [], tags: [] })), book = { perro: noun("dog", "scoundrel"), perros: [{ pos: "noun", glosses: ["plural of perro"], of: ["perro"], tags: [] }], civil: noun("civilian"), pollo: noun("chicken"), dogs: [{ pos: "noun", glosses: ["plural of dog"], of: ["dog"], tags: [] }] };
+  const how = { rowsOf: (g) => [{ id: 1, head: 0, lemma: g, upos: "NOUN", deprel: "root" }], nature: { first: { animal: new Set(["dog"]), object: new Set(["river"]) }, also: { animal: new Set(["chicken"]) } } }, of = (w, l = "spa") => { const n = natureOf(w, l, (x) => book[x] ?? [], how); return [n.is, n.some, n.says]; };
+  assert.deepEqual([of("perro"), of("perros"), of("civil"), of("pollo"), of("wug")], [["animal", [], ["dog"]], ["animal", [], ["dog"]], [null, [], ["civilian"]], [null, ["animal"], ["chicken"]], [null, [], []]]); assert.deepEqual([of("river", "eng"), of("dogs", "eng")[0]], [["object", [], ["river"]], "animal"]);
+});
