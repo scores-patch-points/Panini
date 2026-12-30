@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+// read-pages.mjs — THE DICTIONARY'S PAGES, READ. Reading a page is reading language, so it is done here and not where the pages are fetched and kept (owner, 2026-12-30). Files go between the two and no code:
+//   in   <wiktionary.home>/raw/plan.json            { full: { date, files } | null, days: [YYYYMMDD] }: what was fetched and checked against its published sum, the files beside it (full-<date>/, days/)
+//   out  <wiktionary.home>/raw/read/full-<date>/p<n>/   entries.tsv, lang-modules.json (scripts/wiktionary/read-dump.mjs)
+//        <wiktionary.home>/raw/read/<day>.jsonl         (scripts/wiktionary/read-day.mjs)
+//        <wiktionary.home>/raw/read/by.json             { reader }: written last, when everything in the plan was read. With no plan there is nothing to read, and that is no fault.
+// What is read already by this reader is not read again. Each file keeps two programs busy (one unpacks, one reads), so a quarter as many at once as there are cores, at the lowest priority: whoever sits at this computer comes first.
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { READER } from "../scripts/wiktionary/fast-read.mjs";
+const RAW = path.join(JSON.parse(process.env.INSTANCE_CONFIG_JSON).wiktionary.home, "raw"), PLAN = path.join(RAW, "plan.json"), READ = path.join(RAW, "read"), BY = path.join(READ, "by.json"), json = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null), put = (f, o) => { fs.writeFileSync(f + ".tmp", JSON.stringify(o)); fs.renameSync(f + ".tmp", f); };
+const plan = json(PLAN); if (!plan) { console.log("no pages were fetched: nothing to read"); process.exit(0); }
+const MARK = path.join(READ, "reader.json"); if (json(MARK)?.reader !== READER) fs.rmSync(READ, { recursive: true, force: true }); fs.mkdirSync(READ, { recursive: true }); put(MARK, { reader: READER }); fs.rmSync(BY, { force: true });
+/** one packed file through one of the two readers; its own last line must be there */
+const read = (bz, script, out) => new Promise((k, no) => { const un = spawn("bzcat", [bz], { stdio: ["ignore", "pipe", "inherit"] }), r = spawn(process.execPath, ["--max-old-space-size=6000", path.join(import.meta.dirname, "../scripts/wiktionary", script), "--out", out], { stdio: ["pipe", "inherit", "pipe"] }); let said = "", bad = null;
+  un.stdout.pipe(r.stdin); r.stdin.on("error", () => {}); r.stderr.on("data", (x) => (said += x)); un.on("close", (n) => { if (n) bad = "the file did not unpack"; }); r.on("close", (n) => (n || bad || !/^done:/m.test(said) ? no(new Error(`${path.basename(bz)}: ${bad ?? (said.trim().split("\n").at(-1) || `exit ${n}`)}`)) : k(said.trim().split("\n").at(-1)))); }); // regex-ok: the reader's own last line
+const jobs = [], full = plan.full; os.setPriority(19); // the programs started here have it too
+if (full) for (const [i, f] of full.files.entries()) { const to = path.join(READ, `full-${full.date}`, `p${i + 1}`), ok = path.join(to, "done"); if (!fs.existsSync(ok)) jobs.push(async () => { fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(to, { recursive: true }); const said = await read(path.join(RAW, `full-${full.date}`, f), "read-dump.mjs", to); fs.writeFileSync(ok, said); console.log(`  ${f}: ${said.slice(6)}`); }); }
+for (const d of plan.days) { const to = path.join(READ, `${d}.jsonl`); if (!fs.existsSync(to)) jobs.push(async () => console.log(`  ${d}: ${(await read(path.join(RAW, "days", `${d}.xml.bz2`), "read-day.mjs", to)).slice(6)}`)); }
+const many = Math.max(1, Math.min(Math.floor(os.cpus().length / 4), Math.floor(os.totalmem() / 2 ** 30 / 5))), failed = []; console.log(`${jobs.length} files to read, ${Math.min(many, jobs.length)} at once`);
+await Promise.all(Array.from({ length: many }, async () => { for (let j; (j = jobs.shift()); ) try { await j(); } catch (e) { failed.push(String(e?.message ?? e)); } }));
+if (failed.length) { console.error(`refused: not read: ${failed.join("; ")}`); process.exit(1); } put(BY, { reader: READER });

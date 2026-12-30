@@ -24,6 +24,24 @@
  ],
  "install": [
   {
+   "name": "page-reader",
+   "run": "instance/page-reader.mjs",
+   "makes": [
+    "page-reader"
+   ]
+  },
+  {
+   "name": "read-pages",
+   "run": "instance/read-pages.mjs",
+   "after": [
+    "page-reader",
+    "pages"
+   ],
+   "makes": [
+    "page-entries"
+   ]
+  },
+  {
    "name": "pieces",
    "run": "instance/pieces.mjs",
    "needs": [

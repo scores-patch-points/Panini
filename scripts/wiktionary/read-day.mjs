@@ -1,0 +1,17 @@
+// read-day.mjs — one of Wikimedia's daily files of changed pages, read: the newest revision of each page, by the same page reader that reads the full copy (fast-read.mjs).
+//   bzcat <day>.xml.bz2 | node read-day.mjs --out <file.jsonl>
+// First line { pages, names }: how many, and the languages its modules name (name → code). Then a line a page: { w, rev, at, e }: e its entries, with the language by NAME; [] for a redirect; null where the
+// file withholds the text of the revision. A file that stops early is refused: nothing half read is written.
+import fs from "node:fs"; import { readPage } from "./fast-read.mjs";
+const out = process.argv[process.argv.indexOf("--out") + 1], pages = new Map(), names = {}; let buf = "";
+const unxml = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&"); // regex-ok: the file's own escapes
+const NAME = /^\s*m\["([^"]+)"\]\s*=\s*\{\s*(?:--[^\n]*\n\s*)*"((?:[^"\\]|\\.)*)"/gm, LANG_MOD = /^Module:(?:languages|etymology languages|families|language-like)\/data/; // regex-ok: the shape of Wiktionary's own tables of codes
+function page(b) { // regex-ok: the tags of the file
+  const ns = /<ns>(\d+)<\/ns>/.exec(b)?.[1], title = unxml(/<title>([^<]*)<\/title>/.exec(b)?.[1] ?? ""); if (!title || (ns !== "0" && !(ns === "828" && LANG_MOD.test(title)))) return; let best = null;
+  for (const m of b.matchAll(/<revision>([\s\S]*?)<\/revision>/g)) { const id = +/<id>(\d+)<\/id>/.exec(m[1])[1]; if (!best || id > best.id) best = { id, at: /<timestamp>([^<]*)</.exec(m[1])?.[1], text: /<text[^>]*>([\s\S]*?)<\/text>/.exec(m[1])?.[1] ?? null }; } if (!best) return;
+  if (ns === "828") { if (best.text && !/\/extra$/.test(title)) for (const m of unxml(best.text).matchAll(NAME)) names[m[2].replace(/\\(.)/g, "$1")] = m[1]; return; }
+  const text = best.text == null ? null : unxml(best.text), had = pages.get(title); if (!had || best.id > had.rev) pages.set(title, { w: title, rev: best.id, at: best.at, e: text == null ? null : /<redirect /.test(b) || /^\s*#redirect/i.test(text) ? [] : readPage(title, text) });
+}
+process.stdin.setEncoding("utf8"); for await (const c of process.stdin) { buf += c; for (let end; (end = buf.indexOf("</page>")) >= 0; ) { const s = buf.lastIndexOf("<page>", end); if (s >= 0) page(buf.slice(s, end)); buf = buf.slice(end + 7); } }
+if (!buf.includes("</mediawiki>")) { console.error("refused: the file stops early"); process.exit(1); }
+fs.writeFileSync(out + ".tmp", [JSON.stringify({ pages: pages.size, names }), ...[...pages.values()].map((p) => JSON.stringify(p))].join("\n") + "\n"); fs.renameSync(out + ".tmp", out); console.error(`done: ${pages.size} pages`);
