@@ -182,7 +182,7 @@ export function sortOf(word, language, sensesOf, { rowsOf, classOf, explains = n
 async function standsAsked({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map(), NEEDS = Symbol("the English reader");
   for (const a of all) { if (a.kind !== "penelope.to_sense" || !a.body.stands || done.has(a.id) || (saying && a.body.saying !== saying)) continue; const { against, given } = JSON.parse(P.getBlob(h, a.body.stands).toString("utf8")), language = a.body.language;
-    const ask = (rowsOf, classOf) => standsFor(a.body.said, { language, senses: (w) => sensesOf(w, language), english: (w) => sensesOf(w, "eng"), rowsOf, classOf, against, given });
+    const ask = (rowsOf, classOf) => standsFor(a.body.said, { language, dative: a.body.dative ?? [], senses: (w) => sensesOf(w, language), english: (w) => sensesOf(w, "eng"), rowsOf, classOf, against, given });
     try { out.set(a.id, ask(() => { throw NEEDS; }, () => { throw NEEDS; })); } catch (e) { if (e !== NEEDS) throw e;
       rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader"); const { nounClassOfLemma, paniniPriors } = await import("../reader/adapters/text/panini-roles.mjs"), priors = paniniPriors(); if (priors.gap) throw new Error(`${priors.gap}: ${priors.detail}`); const seen = new Map(), rowsOf = (t) => { if (!seen.has(t)) seen.set(t, rowsReader.rowsOf(t)); return seen.get(t); };
       out.set(a.id, ask(rowsOf, (x) => (x === "person" ? "person" : isGroup(x, () => false, []) ? "group" : nounClassOfLemma(x, priors.nouns) ?? null))); } }
