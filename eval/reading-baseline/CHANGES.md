@@ -428,3 +428,9 @@ files changed since the last record: reader/adapters/text/ud-parser.js
 
 ## 2026-12-30: kernel/eot-rich.js gains measureHalfPairs (a word against a kind) and linearize takes it from the pair table: how a sentence is put in order when it is WRITTEN. No reading path calls either. Writing, dev sentences put exactly as the trees have them: Spanish 220 to 243 of 735, English 705 to 742 of 1369 with the word pairs; the half pairs' counts swapped about, 210 and 666
 files changed since the last record: reader/kernel/eot-rich.js
+
+## 2026-12-30: Places in the code that named a language or a mark are gone, not renamed: whether a sentence that opens with its helper names its subject is asked under whichever mark closes it, as the trees counted it (ud-parser subjectByRole); a slip is a word with any mark on it that the table shows never joined, not only a period (ud-tokenizer slipsOf: Turkish pieces 33 to 64, 'ayrıldı?', 'ediyor:'; Italian 0 to 1); an asking pronoun is marked by its own language's pack where that says how (reading.js). The dictionary's check looks for the commonest words it does hold (holdsCommonest), and a pass over the dictionary may be asked for by its bytes (wikt-slim rows). Measured on open dev sentences read from raw text, old against new: 2,000 of English EWT and all 1,000 asked of Turkish IMST, every word, class, head and label the same (0 sentences differ)
+files changed since the last record: reader/reading.js, reader/adapters/text/ud-parser.js, reader/organs/wikt-slim.js
+
+## 2026-12-30: Main and the writing branch put together: both sides' changes stand, none new.
+files changed since the last record: reader/adapters/text/ud-parser.js

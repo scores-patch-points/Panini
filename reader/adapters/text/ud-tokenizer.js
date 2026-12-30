@@ -72,9 +72,10 @@ let clusterer = null;
 export function clustersOf(s) { clusterer ??= new Intl.Segmenter("und", { granularity: "grapheme" }); return [...clusterer.segment(s)]; }
 const blank = (s) => s.trim() === "";
 
-/** the slips of trees whose own text spaces its marks ("etti ."): there the period never stands joined to a word, so a word met once or twice with one on it ("etti." 2, "etti" 247) is that text's slip, unless it was
- *  met so more often than without ("prof."). Kept, a slip is the only way such a table knows to read a sentence's end in real writing, and the last word is lost to its period (2026-12-29) */
-export const slipsOf = (pieces) => { const dot = pieces["."]; return !dot || dot[1] > 0 ? [] : Object.keys(pieces).filter((k) => k.length > 2 && k.endsWith(".") && Object.hasOwn(pieces, k.slice(0, -1)) && pieces[k.slice(0, -1)][0] > pieces[k][0]); };
+/** the slips of trees whose own text spaces its marks ("etti ."): there the mark never stands joined to the word before it, so a word met once or twice with one on it ("etti." 2, "etti" 247) is that text's slip, unless
+ *  it was met so more often than without ("prof."). Whichever marks a table shows never joined are looked at, and none is named. Kept, a slip is the only way such a table knows to read a sentence's end in real writing,
+ *  and the last word is lost to its mark (2026-12-29) */
+export const slipsOf = (pieces) => { const marks = Object.keys(pieces).filter((k) => /^\p{P}$/u.test(k) && pieces[k][1] === 0) /* regex-ok: what Unicode calls a mark */; return !marks.length ? [] : Object.keys(pieces).filter((k) => marks.some((m) => { const w = k.slice(0, -m.length); return w.length > 1 && k.endsWith(m) && Object.hasOwn(pieces, w) && pieces[w][0] > pieces[k][0]; })); };
 /** loadPieces(json) -> the table ready for cutWhole. Everything but the counts is worked out here from the counts, the same way every time:
  *    all       every piece met, plus the pieces met once (their number stands for the mass of pieces never met)
  *    unmet     a piece never met: that mass, spread by how the pieces are spelled (each piece once): each written cluster given the one before it (the first given the start, the end given the last).

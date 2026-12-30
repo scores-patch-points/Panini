@@ -7,6 +7,7 @@
 //             panini.sentence_read (INS·Figure) one for each sentence read alone (its own kind: `panini.read` is a whole text read for khôra to perceive as it stands, and
 //                                               her member on a shared log answers that one at once; this one waits for Penelope's entry). It holds: its records (a blob), its gaps (`gaps` their names, `detail` each as the reader gave it),
 //                                               the codec, the saying it is of and its place in it
+//                                               (a record in which a word of order hangs on a doing carries `time_order`, which came first between its own nodes: reader/organs/time-order.js; so do a `reading`'s)
 //             panini.saying_read  (INS·Figure)  the whole saying's records (a blob) and gaps, resting on the reads above
 //             panini.whom         (SIG·Ground)  for each pointing word of the saying, whom it may be on (reader/adapters/text/whom.js over the talk), by sentence and the
 //                                               record's own key, with the line and the sha256 of the table it was read by; or the gap, when the talk could not be read
@@ -17,7 +18,7 @@
 //             penelope.to_word_for → panini.word_for  what a saying is by its own words (thanks, a greeting, a leaving) and the word this language has for a move of hers, by the dictionary's definition (organs/reply-words.mjs)
 //             penelope.to_agree with `turn`: the one speaking and the one spoken to change places first (turnPersons), and the answer says `turned`
 //             penelope.to_agree  → panini.agreed  rows made to agree with a new subject by the grammar's measured constructions (kernel/eot-realize.js agreeFrom)
-//             penelope.to_sense  → panini.senses  the same, asked by Penelope (whether a noun names a field of her own record)
+//             penelope.to_sense  → panini.senses  the same, asked by Penelope (whether a noun names a field of her own record; with `sorts` what sort of thing each noun names; with `doings` how each doing is explained, read)
 //             janus.to_sense     → panini.senses  what the dictionary says of each word asked (a blob: word → [{ pos, glosses, of, tags }]; [] for a word it does not have),
 //                                                 and of each base form those senses name, which is what janus always asks for next. The pack is this reader's own to open
 //                                                 (scripts/wiktionary/lookup.mjs); one ask holds many words. So every use of the dictionary for a sum is on the log
@@ -35,7 +36,7 @@
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default; and what the front door itself is handed (see reader/reading.js).
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync, gzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { readDocument, giverCode, rowsOfFor } from "../reader/reading.js"; import { isNonCommercial, treebankLicence, nonCommercial } from "../reader/the-fold/mode.mjs"; import { priorJson } from "../reader/the-fold/prior-source.mjs"; import { toEot } from "../reader/kernel/eot-rich.js"; import { readingPositions } from "../reader/adapters/text/clause-positions.js"; import { lettersOf, wordsOf } from "../reader/organs/letters.mjs"; import { kindClosure } from "../reader/organs/dictionary-kinds.mjs"; import { wordFor } from "../reader/organs/reply-words.mjs"; import { realizeRecord, turnPersons, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
+import { doingTold } from "../reader/organs/doing-told.mjs"; import { readDocument, giverCode, rowsOfFor, rowsOfWithPaniniRoles } from "../reader/reading.js"; import { isNonCommercial, treebankLicence, nonCommercial } from "../reader/the-fold/mode.mjs"; import { priorJson } from "../reader/the-fold/prior-source.mjs"; import { toEot } from "../reader/kernel/eot-rich.js"; import { readingPositions } from "../reader/adapters/text/clause-positions.js"; import { lettersOf, wordsOf } from "../reader/organs/letters.mjs"; import { withTimeOrder } from "../reader/organs/time-order.js"; import { kindClosure } from "../reader/organs/dictionary-kinds.mjs"; import { wordFor } from "../reader/organs/reply-words.mjs"; import { realizeRecord, turnPersons, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
 export const KINDS = Object.freeze({ "panini.letters": "SIG·Ground", "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.positions": "SIG·Ground", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.word_for": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure", "panini.word_weights": "SIG·Ground", "reading": "INS·Figure" });
 const ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "penelope.to_word_for": "panini.word_for", "janus.to_sense": "panini.senses", "penelope.to_sense": "panini.senses", "janus.to_letters": "panini.letters" }), LOG = "khora", WHOM_TABLE = fileURLToPath(new URL("../tables/whom.json", import.meta.url));
 // BOUND BY TERMS: a reading says on its entry what it rests on, each with its licence, credit and source hash (reader/the-fold/mode.mjs). What rests on that entry is bound by the same:
@@ -114,7 +115,7 @@ export async function readSaying({ P, dir, saying }) {
     const alone = await readDocument(r.surface.text, { language, forWhom: who }); // a word never met is then also read as what it may be, every guess kept on the record beside what was typed
     if (have.has(n)) { reads.push(have.get(n).id); own[n] = JSON.parse(P.getBlob(h, have.get(n).body.records).toString("utf8"))[0]; continue; }
     own[n] = alone.eot?.[0];
-    reads.push(P.weave(h, { cell: KINDS["panini.sentence_read"], kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language, text: r.surface.text, records: P.putBlob(h, Buffer.from(JSON.stringify(alone.eot ?? []))), sentences: (alone.eot ?? []).length, gaps: (alone.gaps ?? []).map((g) => g.gap), detail: alone.gaps ?? [], codec, saying, n, ...taint(alone) } }).id); added++;
+    reads.push(P.weave(h, { cell: KINDS["panini.sentence_read"], kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language, text: r.surface.text, records: P.putBlob(h, Buffer.from(JSON.stringify(withTimeOrder(alone.eot, language)))), sentences: (alone.eot ?? []).length, gaps: (alone.gaps ?? []).map((g) => g.gap), detail: alone.gaps ?? [], codec, saying, n, ...taint(alone) } }).id); added++;
   }
   P.weave(h, { cell: KINDS["panini.saying_read"], kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source, language, records: P.putBlob(h, Buffer.from(JSON.stringify(records))), sentences: records.length, gaps: (w.gaps ?? []).map((g) => g.gap), ...taint(w) } }); added++;
   if (records.length) added += positionsOntoLog({ P, h, saying, source, text, records });
@@ -177,6 +178,15 @@ export function sortOf(word, language, sensesOf, { rowsOf, classOf, explains = n
   const nouns = (w, d = 0) => sensesOf(w).filter((s) => s.pos === "noun" || s.pos === "name").flatMap((s) => (s.of.length && d < 2 ? s.of.flatMap((o) => nouns(o, d + 1)) : s.glosses.length ? [s.glosses.at(-1)] : [])), cap = (w) => w[0].toUpperCase() + w.slice(1), by = (nouns(word).length ? nouns(word) : nouns(cap(word))).slice(0, 12).map((g) => { const H = heads(g); return H.some(person) ? true : H.some((x) => classOf(x.word) === "group") ? "group" : false; }), own = language === "eng" ? classOf(word) : null;
   if (own === "person" || ((!own || own === "group") && by[0] === true)) return "person"; if (own === "group") return "either"; if (by.some(Boolean)) return "either"; return own || by.length ? "thing" : null;
 }
+/** how the dictionary explains the doings asked about, read (organs/doing-told.mjs): where a `penelope.to_sense` says `doings` */
+let explains = null;
+async function doingsAsked({ P, dir, saying }) {
+  const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map();
+  for (const a of all) { if (a.kind !== "penelope.to_sense" || !a.body.doings || done.has(a.id) || (saying && a.body.saying !== saying)) continue; explains ??= await rowsOfWithPaniniRoles("eng", { wiktionary: false }); if (!explains?.rowsOf || explains.gap || explains.paniniGap) throw new Error("no English reader"); const cell = (x) => (x == null || x === "" ? "_" : String(x));
+    const record = (text) => { const rows = explains.rowsOf(text); return toEot({ lines: rows.map((r) => [r.id, r.form, r.lemma, r.upos, r.xpos, r.feats, r.head, r.deprel, "_", "_"].map(cell).join("\t")), text, sentId: "s", tokens: rows.map((r) => ({ ...r, feats: cell(r.feats), deprel: String(r.deprel), deps: "_" })), empty: [] }, { language: "eng" }); };
+    out.set(a.id, doingTold({ words: a.body.words, language: a.body.language, sensesOf, record })); }
+  return out;
+}
 // what kinds the words janus asked about are said to be (organs/dictionary-kinds.mjs): read before the asks are answered, the parser being loaded once
 async function kindsAsked({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => e.kind === "panini.senses").map((e) => e.body.ask)), out = new Map();
@@ -221,13 +231,13 @@ export function sensesFor(words, sensesOf) {
   return Object.fromEntries(got);
 }
 /** answerAsks({ P, dir, saying }) → how many asks were answered: every ask with no answer (of that saying, when one is named) */
-export function answerAsks({ P, dir, saying = null, kindsRead = new Map(), sortsRead = new Map() }) {
+export function answerAsks({ P, dir, saying = null, kindsRead = new Map(), sortsRead = new Map(), doingsRead = new Map() }) {
   const h = open(P, dir), all = P.entries(h), done = new Set(all.filter((e) => Object.values(ASKS).includes(e.kind)).map((e) => e.body.ask)); let n = 0;
   for (const a of all) {
     if (!ASKS[a.kind] || done.has(a.id) || (saying && a.body.saying !== saying)) continue; let body;
     try {
       if (a.kind === "penelope.to_record") body = { record: toEot(a.body.doc, { language: a.body.language }) };
-      else if (a.kind === "janus.to_sense" || a.kind === "penelope.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))), ...(sortsRead.has(a.id) ? { sorts: sortsRead.get(a.id), ...(natures.has(a.id) ? { nature: natures.get(a.id) } : {}) } : {}), ...(kindsRead.has(a.id) ? { kinds: P.putBlob(h, Buffer.from(JSON.stringify(kindsRead.get(a.id)))) } : {}) }; }
+      else if (a.kind === "janus.to_sense" || a.kind === "penelope.to_sense") { const got = sensesFor(a.body.words, (w) => sensesOf(w, a.body.language)); body = { language: a.body.language, senses: P.putBlob(h, Buffer.from(JSON.stringify(got))), ...(sortsRead.has(a.id) ? { sorts: sortsRead.get(a.id), ...(natures.has(a.id) ? { nature: natures.get(a.id) } : {}) } : {}), ...(doingsRead.has(a.id) ? { doings: P.putBlob(h, Buffer.from(JSON.stringify(doingsRead.get(a.id)))) } : {}), ...(kindsRead.has(a.id) ? { kinds: P.putBlob(h, Buffer.from(JSON.stringify(kindsRead.get(a.id)))) } : {}) }; }
       else if (a.kind === "janus.to_letters") { const { tables: L, noncommercial } = lettersOf(); if (!L.length) throw new Error("no word prior to count letters from"); const made = (b) => (P.putMade ?? P.putBlob)(h, b); /* the same word lists give the same bytes: kept once for all talks, and made again when gone (pharos lib/pieces.mjs) */ body = { ...taint({ noncommercial }), tables: L.map(({ bits, ...m }) => ({ ...m, size: bits.length })), bits: made(gzipSync(Buffer.concat(L.map((m) => m.bits)), { level: 6 })), words: made(gzipSync(Buffer.from(JSON.stringify(wordsOf(L.map((m) => m.language)))), { level: 6 })) }; }
       else if (a.kind === "penelope.to_word_for") body = wordFor(a.body.language, a.body.said);
       else if (a.kind === "penelope.to_say") { const W = grammar(a.body.language);
@@ -288,7 +298,7 @@ async function readUnder({ P, h, all, p, take, again = null }) {
       .filter((e) => { const at = s.body.text.indexOf(e.body.text, end); if (at < 0) return false; end = at + e.body.text.length; return at < p.body.at[1] && end > p.body.at[0]; });
     for (const x of read) { x.sentences = [];
       for (const e of hold) { let d; try { d = await readDocument(e.body.text, { language: x.language, forWhom: s.body.who ?? null }); } catch (err) { d = { gaps: [{ gap: String(err?.message ?? err).slice(0, 120) }] }; }
-        x.sentences.push({ n: e.body.n, read: e.id, ...(d.eot?.length ? { records: P.putBlob(h, Buffer.from(JSON.stringify(d.eot))) } : { gaps: (d.gaps ?? []).map((g) => g.gap) }) }); } }
+        x.sentences.push({ n: e.body.n, read: e.id, ...(d.eot?.length ? { records: P.putBlob(h, Buffer.from(JSON.stringify(withTimeOrder(d.eot, x.language)))) } : { gaps: (d.gaps ?? []).map((g) => g.gap) }) }); } }
     const { weighWords } = await import("../reader/organs/word-weights.mjs"), w = weighWords(p.body.text, { listed: await listedIn(), stems: read.map((x) => x.language) });
     for (const x of read) { const i = w.languages.indexOf(x.language), ownWords = w.words.filter((word) => i >= 0 && word.lp.filter((v) => v >= word.lp[i]).length === 1).map((word) => word.form);
       P.weave(h, { cell: KINDS.reading, kind: "reading", addr: `reading:${of}:${x.language}`, of: [p.id], body: { of, codec: x.language, weight: x.weight, own: ownWords.length, ownWords, guess: !again && x === read[0], ...(again ? { again } : {}), text: p.body.text, arcs: x.rows ?? [], sentences: x.sentences, ...(x.gap ? { gap: x.gap } : {}), saying } }); n++; }
@@ -309,7 +319,7 @@ export async function givenOfTalk({ P, dir, saying }) {
 export async function fold({ dir, stage, saying = null }) {
   if (!dir) throw new Error("no log folder named"); const P = await lib(); dir = path.resolve(dir);
   if (stage === "read") { if (!saying) throw new Error("which saying is to be read was not named"); await readSaying({ P, dir, saying }); return; }
-  if (stage === "words") { answerAsks({ P, dir, saying, kindsRead: await kindsAsked({ P, dir, saying }), sortsRead: await sortsAsked({ P, dir, saying }) }); return; }
+  if (stage === "words") { answerAsks({ P, dir, saying, kindsRead: await kindsAsked({ P, dir, saying }), sortsRead: await sortsAsked({ P, dir, saying }), doingsRead: await doingsAsked({ P, dir, saying }) }); return; }
   if (stage === "heard") { if (!saying) throw new Error("which saying's words are to be weighed was not named"); await wordWeights({ P, dir, saying }); return; }
   if (stage === "rivals") { if (!saying) throw new Error("which saying's passages are to be read was not named"); await readRivals({ P, dir, saying }); return; }
   if (stage === "rows") { if (!saying) throw new Error("which saying's rows are wanted was not named"); await rowsSaying({ P, dir, saying }); return; }

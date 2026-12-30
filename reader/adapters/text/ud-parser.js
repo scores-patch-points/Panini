@@ -1087,15 +1087,15 @@ const thirdS = (model, form, tag) => { if (tag !== "VERB") return false; const f
 function subjectByRole(model, forms, T, st, parse, may = null) {
   let a = 1; while (a < st.n && T[a] === "PUNCT") a++;
   const root = rootOf(st); if (!root || a >= st.n) return null;
-  const asks = T[a] === "AUX" && T[st.n - 1] === "PUNCT" && forms[st.n - 2] === "?";
-  const c = asks ? model.short?.copSubject?.[copKey(true, "?")] : null, counted = !!c && c[0] + c[1] >= 20 && c[1] * 10 >= (c[0] + c[1]) * 9;
+  // a sentence that opens with its helper: whether it then names its subject is counted under the mark it closes with, whichever mark that is
+  const close = T[st.n - 1] === "PUNCT" ? norm(forms[st.n - 2]) : "", c = T[a] === "AUX" ? model.short?.copSubject?.[copKey(true, close)] : null, counted = !!c && c[0] + c[1] >= 20 && c[1] * 10 >= (c[0] + c[1]) * 9, asks = counted;
   // the verb no reading may keep as it is
   const badIn = (s, Ts) => { for (let k = 1; k < s.n; k++) if (thirdS(model, forms[k - 1], Ts[k]) && ((asks && s.head[k] === 0) || Array.from({ length: s.n - 1 }, (_, i) => i + 1).some((i) => asRole(s.label[i]) === "aux" && s.head[i] === k))) return k; return 0; };
   const bad = badIn(st, T), unsaid = counted && a < root && helps(st, a, root) && !hasSubject(st, root);
   // the same count for a copula that is not the first word ("Will is a baker ."): the subject stands before it. Only a word read as a helper is reopened there: a
   // helper with nobody to help is the fault; a command ("Please be brief !") has no subject and is left alone
   const cop = Array.from({ length: st.n - 1 }, (_, i) => i + 1).find((i) => st.head[i] === root && asRole(st.label[i]) === "cop") ?? 0;
-  const C = cop > a && !asks ? model.short?.copSubject?.[copKey(false, T[st.n - 1] === "PUNCT" ? norm(forms[st.n - 2]) : "")] : null;
+  const C = cop > a && !asks ? model.short?.copSubject?.[copKey(false, close)] : null;
   const unnamed = !!C && C[0] + C[1] >= 20 && C[1] * 10 >= (C[0] + C[1]) * 9 && !hasSubject(st, root);
   // A VERB THAT SAYS SOMETHING OF SOMEONE IS NO DESCRIBING WORD (2026-12-29). A third-person present verb hung on a noun as its describing word, with no subject of its own ("; this right includes
   // freedom to hold opinions": "right" a describing word, "includes" hung on "freedom", and the Declaration's statement lost), is that fault: the words before it are opened, and the reading that

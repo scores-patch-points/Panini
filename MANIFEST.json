@@ -1391,6 +1391,15 @@
   "bytes": 8441
  },
  {
+  "table": "time-order",
+  "file": "time-order.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "f27fcee5dfa7657fe52ccfc9f95d9779fa14301c2f97f314b232025224764f96",
+  "bytes": 48358
+ },
+ {
   "table": "ud-attributors",
   "file": "ud-attributors.json.gz",
   "status": "in-repo",
