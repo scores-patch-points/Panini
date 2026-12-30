@@ -62,3 +62,11 @@ test("what agrees is asked of each class: describing words take the subject's ge
   const say = (upos) => { const rows = [tok(1, "x", "x", "NOUN", "Gender=Fem|Number=Sing", 2, "nsubj"), tok(2, "y", "y", upos, "Gender=Masc|Number=Sing", 0, "root")]; agreeFrom(rows, 1, C); return rows[1].feats; };
   assert.equal(say("ADJ"), "Gender=Fem|Number=Sing"); assert.equal(say("NOUN"), "Gender=Masc|Number=Sing", "a naming word keeps its own");
 });
+test("the word for a place open in the one speaking is found from who denies what of themselves, and a dealt control gives none", () => {
+  const says = (verb, deny, whom, o) => ({ tokens: [tok(1, "mi", "mi", "PRON", "Number=Sing|Person=1", 3, "nsubj"), ...(deny ? [tok(2, "nix", "nix", "PART", "Polarity=Neg", 3, "advmod")] : [tok(2, "ja", "ja", "ADV", "_", 3, "advmod")]), tok(3, verb, verb, "VERB", "Person=1|Tense=Pres|VerbForm=Fin", 0, "root"), tok(4, whom, whom, "PRON", o, 3, "obj")] });
+  const Q = "PronType=Int", T = "PronType=Dem", verbs = ["wa", "we", "wi", "wo", "wu"], common = verbs.flatMap((v) => Array.from({ length: 40 }, (_, i) => says(v, i % 4 === 0, "dat", T)));
+  const o = learnConstructions([...common, ...Array.from({ length: 12 }, () => says("woto", true, "ke", Q)), says("wa", true, "ke", Q)]).open;
+  assert.equal(o.verb, "woto"); assert.deepEqual([o.n, o.of], [12, 13]); assert.equal(o.speaker.lemma, "mi"); assert.equal(o.forms.Pres.feats, "Person=1|Tense=Pres|VerbForm=Fin", "a number the language does not mark on a doing is not added");
+  assert.equal(learnConstructions([...common, ...Array.from({ length: 15 }, (_, i) => says(verbs[i % 5], true, "ke", Q))]).open, null, "a question denied under every doing alike names none of them");
+  assert.equal(learnConstructions(common).open, null, "no question denied: no word");
+});

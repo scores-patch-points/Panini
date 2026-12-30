@@ -425,7 +425,27 @@ export function learnConstructions(sents) {
   let support = null; if (denied && deniedWithAux * 2 > denied) { const lemma = top(auxUnder); support = { lemma, verbFeats: top(verbUnder.get(lemma)) }; }
   const negKey = top(negSets), deny = negKey ? { words: negKey.split("\u0001").map((x) => { const [lemma, upos, feats, deprel] = x.split("|"); return { lemma, upos, feats: x.split("|").slice(2, -1).join("|"), deprel: x.split("|").at(-1) }; }), support } : null;
   const bare = {}; for (const [num, e] of det) { const w = top(e.which); bare[num] = { rate: e.with / e.n, n: e.n, det: w ? { lemma: w.split("|")[0], upos: w.split("|")[1], feats: w.split("|").slice(2).join("|") } : null }; }
-  return { agree: { names, table }, deny, bare, ...placeAndSelfDenial(sents) };
+  return { agree: { names, table }, deny, bare, open: openToSpeaker(sents), ...placeAndSelfDenial(sents) };
+}
+/** openToSpeaker(sents) -> { verb, n, of, all, forms, speaker } | null: THE WORD FOR "A PLACE IS OPEN IN ME" (owner, 2026-12-29: no reply typed in; she is given the nameless thing meant and finds how it is said).
+ *  Nothing names the word. The thing meant is a configuration: a doing the one speaking DENIES OF THEMSELVES whose object is itself a question (it holds an asking word). The doing whose standing there is the most
+ *  surprising for how common it is (and beyond the chance test used throughout) is how this language says it: English "know" (21 of 42), Spanish "saber" (5 of 8).
+ *    forms    by the Tense the trees mark: the features that doing usually has when the speaker is its doer
+ *    speaker  the word for the one speaking as doer, and how often it is said at all: { lemma, upos, feats, said: [said, in all] }
+ *  TYPED GAPS: too few such sentences give null (small treebanks); one doing is given, never several to choose among. */
+function openToSpeaker(sents) {
+  const all = new Map(), at = new Map(), forms = new Map(), who = new Map(), bump = (m, k) => m.set(k, (m.get(k) ?? 0) + 1); let N = 0, n = 0, said = 0, spoken = 0; const asks = (t) => String(featMap(t.feats).get("PronType") ?? "").split(",").includes("Int"), neg = (t) => featMap(t.feats).get("Polarity") === "Neg";
+  for (const s of sents) { const kids = new Map(); for (const t of s.tokens) { if (!kids.has(t.head)) kids.set(t.head, []); kids.get(t.head).push(t); } const holds = (t, d = 0) => asks(t) || (d < 40 && (kids.get(t.id) ?? []).some((k) => holds(k, d + 1)));
+    for (const v of s.tokens) { if (v.upos !== "VERB") continue; const lemma = String(v.lemma).toLowerCase(), K = kids.get(v.id) ?? [], subj = K.find((k) => relBase(k.deprel) === SUBJECT_REL), helpers = K.filter((k) => relBase(k.deprel) === "aux"); bump(all, lemma); N++;
+      const p = [subj, ...helpers, v].filter(Boolean).map((x) => featMap(x.feats).get(PERSON)).find(Boolean); if (p !== "1") continue;
+      if (featMap(v.feats).get("VerbForm") === "Fin" && !helpers.length) { const f = `${lemma}\u0001${featMap(v.feats).get("Tense") ?? ""}`; if (!forms.has(f)) forms.set(f, new Map()); bump(forms.get(f), normFeats(v.feats)); }
+      if (!subj || (featMap(subj.feats).get(PERSON) === "1" && subj.upos === "PRON")) { spoken++; if (subj) { said++; if (featMap(subj.feats).get("Number") === "Sing") bump(who, `${subj.lemma}\u0001${subj.upos}\u0001${normFeats(subj.feats)}`); } }
+      if ((neg(v) || K.some(neg)) && K.some((k) => ["ccomp", "advcl", "obj", "xcomp"].includes(relBase(k.deprel)) && holds(k))) { bump(at, lemma); n++; } } }
+  // weighed by surprise: how often it stands there, times how much oftener that is than its own frequency explains. DECLARED: met there three times at least, and twice the surprise of what comes next
+  const S = [...at].map(([w, k]) => [w, k, k * Math.log((k / n) / (all.get(w) / N))]).sort((x, y) => y[2] - x[2] || (x[0] < y[0] ? -1 : 1)), [verb, c, much] = S[0] ?? [null, 0, 0];
+  if (!verb || c < 3 || much <= 2 * Math.max(0, S[1]?.[2] ?? 0) || binTail(n, c, Math.min(1 - 1e-9, all.get(verb) / N)) * at.size >= 1) return null;
+  const top = (m) => [...m].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0]?.[0], F = {}; for (const [k, m] of forms) { const [w, tense] = k.split("\u0001"); if (w === verb) F[tense] = { feats: featStr(new Map([...featMap(top(m))].map(([k, v]) => [k, k === "Number" ? "Sing" : v]))) || "_" /* the one speaking is one */, n: [...m.values()].reduce((x, y) => x + y, 0) }; }
+  const w = top(who), [lemma, upos, feats] = w ? w.split("\u0001") : []; return { verb, n: c, of: n, all: [all.get(verb), N], forms: F, speaker: w ? { lemma, upos, feats, said: [said, spoken] } : null };
 }
 /** Two more things a new clause needs, measured the same way and kept beside the rest (a grammar built before them simply lacks the two names):
  *    place      WHICH WORD STANDS FOR A PERSON AT A PLACE. In some word classes the dictionary form itself goes with one person (I, you; je, tu), in others the same word is
