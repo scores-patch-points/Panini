@@ -1327,6 +1327,15 @@
   "bytes": 271517
  },
  {
+  "table": "reply-words",
+  "file": "reply-words.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "aad0e65a23b26f3b9d4cf69cce112545c2a37c3c024debb7907949ff8581334f",
+  "bytes": 192860
+ },
+ {
   "table": "roles-cat",
   "file": "roles-cat.json.gz",
   "status": "in-repo",
