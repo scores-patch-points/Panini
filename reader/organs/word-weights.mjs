@@ -7,7 +7,7 @@
 // easily in Spanish and "singt" hardly. A word met or listed nowhere may be a name.
 // A WORD THE PRIOR NEVER MET MAY STILL BE ONE: the priors are counted from small collections ("lacht" is in the Dutch one and not in the German). Where the reader's dictionary lists the
 // form in a language (`listed`: form -> the stems it is listed in), it is worth at least a word met once there.
-//   weighWords(text, { stems, listed }) -> { languages: [stem], words: [{ at: [from, to], form, lp: [ln P(word | language)] }] }
+//   weighWords(text, { stems, listed }) -> { languages: [stem], words: [{ at: [from, to], form, met, lp: [ln P(word | language)] }] }   met: some language's counts or its dictionary hold the form
 import { priorJson, priorStamp, IS_NODE } from "../the-fold/prior-source.mjs";
 import { availableStems } from "../the-fold/langid.mjs";
 import { cap, touch, bound } from "../kernel/cache-bound.mjs";
@@ -84,7 +84,7 @@ export function weighWords(text, { stems = availableStems(), listed = null } = {
     const asName = met ? all.reduce((a, s) => { const m = model(s); return a + m.named(f) / (m.names * (m.N + 3)); }, 0) / all.length : anywhere;
     // `name`: how often the word is a name where the counts met it, every language alike: a name said twice may be said in two languages. A word met nowhere is as likely a name as words are
     const n0 = all.reduce((a, s) => a + model(s).names, 0) / all.length, seen = all.reduce((a, s) => { const m = model(s); return [a[0] + m.named(f) / (m.N + 3), a[1] + m.form(f) / (m.N + 3)]; }, [0, 0]), nameShare = seen[1] ? seen[0] / seen[1] : n0;
-    return { ...w, name: +nameShare.toFixed(4), lp: languages.map((s, j) => { const { names: n, foreign: x } = model(s); return +(Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere) + (marks[at]?.[j] ?? 0)).toFixed(3); }) }; }) };
+    return { ...w, name: +nameShare.toFixed(4), met: !!met, lp: languages.map((s, j) => { const { names: n, foreign: x } = model(s); return +(Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere) + (marks[at]?.[j] ?? 0)).toFixed(3); }) }; }) };
 }
 
 // THE LANGUAGE OF A WHOLE SAYING, given what this talk was heard in (khôra's `ends`: every language with its weight, not the likeliest alone) or, before anything is heard, the device's

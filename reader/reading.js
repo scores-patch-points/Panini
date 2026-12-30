@@ -95,6 +95,10 @@ export function lexiconLeftOut({ lexicon, lex, stem, from = 0, reported = [] }) 
 // THE DICTIONARY IS INVIOLABLE (owner, 2026-12-22): it answers for every read, or there is no read. Asked before the reading starts, so a silent door costs a moment and not a book. `allowDegraded` (or
 // KHORA_ALLOW_DEGRADED=1, as for missing priors) reads without it on purpose, and the gap is on the read.
 const mayDegrade = (o) => o?.allowDegraded === true || process.env.KHORA_ALLOW_DEGRADED === "1";
+async function holdsCommonest(lex, stem) {
+  const F = priorsFor(stem)?.posPrior?.forms; if (!F) return false; const words = Object.entries(F).map(([w, tags]) => [w, Object.values(tags).reduce((a, n) => a + n, 0)]).filter(([w]) => /\p{L}/u.test(w)).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([w]) => w.toLowerCase()); // regex-ok: a letter of any script
+  await lex.want(words.filter((w) => lex.get(w) === undefined)); return words.some((w) => lex.get(w));
+}
 async function assertDictionary(text, { lexicon, lex, stem }) {
   const refuse = (why) => { throw new Error(`read refused: the dictionary did not answer for ${stem} (${why}). Nothing is read without it; allowDegraded: true reads degraded on purpose.`); };
   if (!lex) refuse(lexiconLeftOut({ lexicon, lex, stem }).gap);
@@ -102,7 +106,9 @@ async function assertDictionary(text, { lexicon, lex, stem }) {
   // words already answered earlier prove the door then, not now: one is asked again past the cache
   if (fresh.length) await lex.want(fresh); else await lex.context?.([some[0]], { ground: { asked: Date.now() } });
   const down = (lex.log ?? []).slice(from).find((x) => x.gap); if (down) refuse(`hyperlexicon_unanswered: ${down.gap}`);
-  if (some.length >= 20 && !some.some((w) => lex.get(w))) refuse(`hyperlexicon_holds_none_of_these_words: ${some.length} asked under "${lex.lang}"`);
+  // none of twenty words or more: either the dictionary holds nothing under this language, or this is no language's words (a cipher, letters run together). The language's own commonest words, as the reader counted them,
+  // tell the two apart: where the dictionary holds any of those it has answered, and what it answered is that it knows none of these
+  if (some.length >= 20 && !some.some((w) => lex.get(w)) && !(await holdsCommonest(lex, stem))) refuse(`hyperlexicon_holds_none_of_these_words: ${some.length} asked under "${lex.lang}"`);
 }
 
 async function aliasesFor(text, { language, lexicon }) {
