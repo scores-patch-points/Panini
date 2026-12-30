@@ -674,7 +674,22 @@ function rowLemma(model, form, tag) {
   if (r.basis !== "form" && tag !== "PROPN") { const e = longEnding(model.longEndings, form, tag); if (e) r = { ...r, feats: e.feats || "_", basis: `long ending -${e.ending}` }; }
   if (!model.morphology || tag === "PROPN") return r;
   const lemma = priorLemma(model, form, tag);
-  return lemma ? { ...r, lemma } : r;
+  return lemma ? { ...r, lemma, ...marksByLemma(model.lexicon, form, lemma, tag, r) } : r;
+}
+// THE MARKS GO WITH THE LEMMA (2026-12-29). A word the trees never met is read by its ending, which gives a lemma and marks together: "tallest" was its own lemma ("best", "honest", "modest") and so plain, Degree=Pos.
+// Where a better giver (the morphology table, or the dictionary's "a form of") says it is a form of "tall", the lemma was mended and the marks were left, so "Who is the tallest?" asked who is tall. The
+// marks are then what the trees' own words show that are made from their lemma the same way: the same class, the same letters taken off and put on, the same ending. Counted, never typed, for any language.
+// DECLARED: at least five such words, nine in ten of them alike; short of that the marks stand as they were (an English "-ed" is a past or a participle: the place decides that, feature-place.js).
+const _made = new WeakMap(), shift = (form, lemma) => { const f = String(form).toLowerCase(), l = String(lemma).toLowerCase(); let p = 0; while (p < f.length && p < l.length && f[p] === l[p]) p++; const cut = f.length - p; return cut ? `${cut}:${l.slice(p)}|${f.slice(-cut)}` : null; };
+function madeOf(lexicon) {
+  let m = _made.get(lexicon); if (m) return m; m = new Map();
+  for (const [k, v] of Object.entries(lexicon.form)) { const at = k.lastIndexOf("|"), [lemma, feats] = v.split("\t"), s = shift(k.slice(0, at), lemma); if (!s) continue; const key = `${s}|${k.slice(at + 1)}`, o = m.get(key) ?? m.set(key, new Map()).get(key); o.set(feats, (o.get(feats) ?? 0) + 1); }
+  _made.set(lexicon, m); return m;
+}
+/** marksByLemma(lexicon, form, lemma, upos, had) -> { feats, basis } | {}: the marks of a word known to be a form of `lemma`, where the reading it had (`had`: { lemma, basis }) took it for a form of another */
+export function marksByLemma(lexicon, form, lemma, upos, had) {
+  if (had.basis === "form" || String(had.lemma ?? "").toLowerCase() === String(lemma).toLowerCase()) return {}; const s = shift(form, lemma), o = s ? madeOf(lexicon).get(`${s}|${upos}`) : null; if (!o) return {};
+  const n = [...o.values()].reduce((x, y) => x + y, 0), [feats, c] = [...o].sort((x, y) => y[1] - x[1])[0]; return n >= 5 && c / n >= 0.9 ? { feats, basis: `made as ${n} others are` } : {};
 }
 /** Measured 2026-10-21: reading sources under their 3 best parses LOWERED the meaning check (fresh set 79% → 67%): extra readings bring
  *  contradicting claims along, and beam decoding of a greedily trained model is not better than its greedy parse. Kept for callers that
@@ -1081,6 +1096,11 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
   const describes = !model.short?.agree || hung || under || !NAMING.includes(T[root]) || kidsOf(st, root).some((i) => ["cop", "aux"].includes(asRole(st.label[i]))) ? 0
     : kidsOf(st, root).find((k) => k > root && T[k] === "VERB" && st.label[k] === "acl" && !hasSubject(st, k) && !kidsOf(st, k).some((i) => asRole(st.label[i]) === "mark" || T[i] === "PART" && i < k) && (pastForm(k) || kidsOf(st, k).some((i) => asRole(st.label[i]) === "aux"))) ?? 0;
   if (describes && !bad && !unsaid && !unnamed) { const again = parse(T, describes); return rootOf(again) === describes && hasSubject(again, describes) ? { at: describes - 1, tag: T[describes], st: again } : null; }
+  // THE HELPER LEFT TO STAND ALONE (2026-12-29). "Is Anna taller than Carla ?" was read with "Is" for its root, nobody it is said of, and "Anna" hung on it by no named relation, while "Is Anna tall ?" came out
+  // right. The count is the one `unsaid` reads: a question that opens with its helper has a subject. Here it is the root that is the fault, so no word's class is reopened: each word after the helper is
+  // tried as the one said, by the forced second reading, and the first reading in which the helper helps it and it has a subject stands. "Is there a problem ?" has its subject (expl) and is not asked.
+  const alone = counted && root === a && !hasSubject(st, root) ? Array.from({ length: st.n - 1 - a }, (_, i) => a + 1 + i).filter((k) => T[k] !== "PUNCT") : [];
+  for (const k of alone) { const again = parse(T, k); if (rootOf(again) === k && helps(again, a, k) && hasSubject(again, k) && !badIn(again, T)) return { at: k - 1, tag: T[k], st: again }; }
   if (!bad && !unsaid && !unnamed && !hung) return null;
   const { scores } = tagWithMargins(model.tagger, forms, model.lex, model.clusters), classes = model.tagger.classes;
   const reread = (open, keepVerb, ways, stands) => { let best = null;
@@ -1094,9 +1114,13 @@ function subjectByRole(model, forms, T, st, parse, may = null) {
     }
     return best; };
   const copOn = (s, k) => Array.from({ length: s.n - 1 }, (_, i) => i + 1).some((i) => s.head[i] === k && asRole(s.label[i]) === "cop");
+  const hungBefore = () => { const k = kidsOf(st, root).filter((i) => i > a && i < root && NAMING.includes(T[i]) && !kidsOf(st, i).some((x) => asRole(st.label[x]) === "case")); if (k.length !== 1) return null; st.label[k[0]] = "nsubj"; return { at: root - 1, tag: T[root], st }; };
   // the "-s" word as what is said of a subject: read as it comes, and, failing that, by the forced second reading copulaAlone uses (the word the predicate, the copula on it)
   // the subject first: a sentence with no subject is that fault before it is any other
   return (unsaid ? reread(Array.from({ length: root - a }, (_, i) => a + 1 + i), true, [false], (s, k, r) => r !== k && s.head[k] === r && asRole(s.label[k]) === "nsubj" && helps(s, a, r)) : null)
+    // still nobody it is said of, and what is said is a describing word with a bare naming word hung before it as part of it ("Is Ben older than Tom ?": "Ben" a compound part of "older"): that word is the
+    // subject the count says is there. (2026-12-29; in the English trees, 36 such words in questions with a describing word said: 27 the subject, 9 the placeholder ("it"), none a compound part.)
+    ?? (unsaid && T[root] === "ADJ" ? hungBefore() : null)
     ?? (unnamed ? reread(Array.from({ length: cop - a }, (_, i) => a + i).filter((k) => T[k] === "AUX"), true, [false], (s, k, r) => r !== k && s.head[k] === r && asRole(s.label[k]) === "nsubj" && copOn(s, r)) : null)
     ?? (bad ? reread([bad], false, [false, true], (s, k, r) => r === k && hasSubject(s, k) && copOn(s, k)) : null)
     ?? (hung ? reread(Array.from({ length: hung - 1 }, (_, i) => i + 1).filter((k) => hung - k <= 3 /* chosen by hand: the subject stands close before its verb */), true, [false], (s, k) => s.head[k] === hung && asRole(s.label[k]) === "nsubj" && !DESCRIBES.includes(asRole(s.label[hung]))) : null);

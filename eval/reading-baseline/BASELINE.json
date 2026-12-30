@@ -7,7 +7,7 @@
   "reader/the-fold/language-names.data.js": "a2acaaf1f6c5652c4246584800d3cebca0bb7d144a7da6fcf6b1516c9e77dbd2",
   "reader/the-fold/prior-source.mjs": "258f888ab5051c8766b34b2b34a2ed22031c2fd0cc753c739b6daed610b415cb",
   "reader/priors-shipped/frame-san.json": "a77aa7301bd35fca3af3bb61b8ed32aa20590f1d38eadc7aa1074731fc5d83c0",
-  "reader/adapters/text/karaka-total.mjs": "e049c23a8e5c880d0f3254c5aa80eeabd83c79a717476cb8b06c878462677a86",
+  "reader/adapters/text/karaka-total.mjs": "0013336fb200c6e43133ded7a10873a328ba032c26f50d5095b4b7226b967289",
   "tables/noun-places-eng.json.gz": "8b6aab54e4f22a8d765aa62c95a4157bfefb698da0d5c8277b86d1f34b754d62",
   "reader/priors-shipped/language-aliases.json": "5fbdb5aeed301654f7a4e3f2a059e0b6f7b8491ef8ce5909aea2ecad1f4e6859",
   "reader/priors-shipped/truecase-eng.json": "5c5ded4aaeae23222924a222cdda510233f547b17e9fb86db6fddf49ccfd4b7e",
@@ -89,13 +89,13 @@
   "reader/the-fold/codec-trail.mjs": "8dbf4375eca1bcfaf837236e89396c441e9de52ac8ef33b30068d83612fc741f",
   "reader/the-fold/language-loop.mjs": "bf817fd86f1db9fc4e3f7845bdebe631c463d6b87aa39d12ba8a1e9348fe3aeb",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
-  "reader/adapters/text/ud-parser.js": "0cc9da0f19dfbc7b1f5ed234d86b1bb6762d8268cf9b4c4eea13c93aace3a04c",
-  "reader/adapters/text/grammar-ud.js": "103fbe6f835ad2a30118a01d8835e0d3ad911617f12d7180addc7852f96ffce7",
+  "reader/adapters/text/ud-parser.js": "fbacef9e5bb5dd4ba5af131963d1628ef0408fe8d7d1680a6f729b43b4067760",
+  "reader/adapters/text/grammar-ud.js": "54582354f6cd88abc190be8d00b080893bacbacbd8be1c2499157aa03245f469",
   "reader/organs/hypergraph.js": "fbfb63fa817bc2fb04501201f09ed329d6489f6f18234ffd31cc0aec547b0ab1",
   "reader/organs/wikt-slim.js": "060026a615e3d78e501cf5a724415e50460d42fb3488ec6c1d5779b42ac44ee3",
   "reader/spoke.mjs": "ac5353f44a03a9592ef195918cb1651cea7ff38d069143df831c9980f19dbda8"
  },
- "recorded": "2026-12-29",
+ "recorded": "2026-12-30",
  "metrics": {
   "english_pronoun_binding": {
    "evidence": "identity/novels/NOVELS-RESULTS-ROUND10.md; native/docs/PRONOUN-BINDING-STATUS.md; GUM master sha256 4672bc446b6f516877b023384d2e33952bb012aca052506b197c92ddba67b78e",

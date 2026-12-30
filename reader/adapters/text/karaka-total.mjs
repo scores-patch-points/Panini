@@ -470,6 +470,20 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
         return { panini: cands[0], via: `case:${c}`, contested: cands.length > 1 ? cands.slice(1) : null };
       }
     }
+    // 6. WHAT IS SAID OF ONE, SAID AS A PLACE, A SOURCE, A TIME ("the money is UNDER THE BRIDGE", "the letter is FROM ANNA", Finnish "talossa"): the doing is only to be, and the marker or the case on the
+    // predicate names the same slot it names under a verb. "Where is the money?" already gave its asking word that slot (1a, 2026-12-27) and the telling gave "the action", so the two never met (2026-12-29).
+    // Only with a subject of its own and only by a marker or case the tables know; one they do not leaves the predicate the action, as before. A genitive is a relation, not a slot.
+    if (!FUNCTION_LABELS.has(UD_RELATIONS[b]) && ["NOUN", "PROPN", "PRON", "NUM"].includes(r.upos) && childrenOf(r.id).some((c) => baseOf(c.deprel) === "nsubj")) {
+      const governed = attr(r.feats, "Case"), ms = table ? markersOf(r).filter((m) => m.kind === "case") : [];
+      if (ms.length > 1) ms.unshift({ phrase: ms.map((m) => m.phrase).join(" "), head: ms.map((m) => m.phrase).join(" ") });
+      const key = ms.flatMap((m) => [m.phrase, m.head]).flatMap((k) => (governed ? [`${k}|${governed}`, k] : [k])).find((k) => entryOf(table.case, k));
+      // a marker no table lists is asked of the roles learned from trees, by the same marks an oblique has ("bajo", "unter"): the role that was marked for more than half of at least five uses
+      const word = markersOf(r).filter((m) => m.kind === "case").map((m) => m.head).join("+"), learnt = !key && word && roles ? roleKeys({ ...r, deprel: "obl" }, { lemma: "", upos: "VERB" }, childrenOf(r.id), { kinds: roles.kinds, noCase: roles.noCase }).keys.slice(3).filter((k) => k !== "obl").map((k) => roles.table[k]).find((c) => c && Object.values(c).reduce((x, y) => x + y, 0) >= 5) : null;
+      const most = learnt ? Object.entries(learnt).sort((x, y) => y[1] - x[1])[0] : null, taken = most && most[1] * 2 > Object.values(learnt).reduce((x, y) => x + y, 0) ? [most[0]] : null;
+      const cands = key ? table.case[key] : !markersOf(r).length ? CASE_ROLES[governed] : taken, via = key ? `predicate-marker:${key}` : taken ? `predicate-learned:${word}` : `predicate-case:${governed}`;
+      if (cands && KARAKAS.includes(cands[0])) return cands[0] === "adhikaraṇa" && cands.includes("kāla") && isTimeNoun(r, stem)
+        ? { panini: "kāla", via: `${via}:time-noun`, contested: cands.filter((c) => c !== "kāla") } : { panini: cands[0], via, contested: cands.length > 1 ? cands.slice(1) : null };
+    }
     if (attr(r.feats, "Case") === "Voc") return { panini: "sambodhana", via: "case:Voc" };
     const def = UD_RELATIONS[b];
     if (def) return { panini: def, via: `relation:${b}` };

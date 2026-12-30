@@ -27,3 +27,9 @@ test("a place left is a source though said as a plain object; a thing left behin
   assert.equal(obj("leave", "cake"), "karman"); assert.equal(obj("leave", "key"), "karman"); assert.equal(obj("like", "kitchen"), "karman"); assert.equal(obj("clean", "kitchen"), "karman"); assert.equal(obj("walk", "garden"), "karman");
   assert.equal(obj("leave", "kitchen", [{ id: 4, form: "clean", lemma: "clean", upos: "ADJ", head: 2, deprel: "xcomp" }]), "karman");
 });
+
+test("what is said of one as a place, a source or for whom has that slot, by its marker or its case; what it is does not", () => {
+  const be = (form, upos, feats, marker, stem = "eng") => karakaRows([{ id: 1, form: "it", lemma: "it", upos: "NOUN", feats: "Case=Nom", head: 3, deprel: "nsubj" }, ...(marker ? [{ id: 2, form: marker, lemma: marker, upos: "ADP", feats: "_", head: 3, deprel: "case" }] : []), { id: 3, form, lemma: form.toLowerCase(), upos, feats, head: 0, deprel: "root" }], { stem, whSlots, roles: null }).at(-1);
+  assert.equal(be("bridge", "NOUN", "_", "under").karaka, "adhikaraṇa"); assert.equal(be("Tom", "PROPN", "_", "for").karaka, "sampradāna"); assert.equal(be("Ana", "PROPN", "_", "from").karaka, "apādāna");
+  assert.equal(be("gift", "NOUN", "_", null).panini, "kriyā"); assert.equal(be("wood", "NOUN", "_", "of").panini, "kriyā", "a genitive is a relation"); assert.equal(be("talossa", "NOUN", "Case=Ine", null, "fin").karaka, "adhikaraṇa");
+});

@@ -404,3 +404,6 @@ files changed since the last record: reader/reading.js, reader/adapters/text/gra
 
 ## 2026-12-29: CHANGES.md: two words restored in the note above
 files changed since the last record: (none)
+
+## 2026-12-30: What is said of one as a place, a source, a time or for whom takes the slot its marker or case names (karaka-total rule 6); a word known to be a form of another takes the marks its trees' words made the same way have (marksByLemma, at least five words, nine in ten); a question that opens with its helper has one it is said of, with a comparing word too. Compared old and new on the same words: English dev, 24,805 words, attachment, relations and classes identical, marks right 23,508 to 23,514; Finnish, German and Turkish, 400 to 500 sentences each, identical. eval/givers: no language lost a giver. The kāraka labels of nominal predicates change by design and have no gold here.
+files changed since the last record: reader/adapters/text/karaka-total.mjs, reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js
