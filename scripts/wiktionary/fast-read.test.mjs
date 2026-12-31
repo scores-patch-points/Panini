@@ -66,7 +66,7 @@ test("a character's meanings are read, and a word that only points to another wa
   assert.deepEqual(readPage("学", "==Chinese==\n===Etymology 1===\n{{zh-see|學|sv}}\n===Etymology 2===\n{{zh-see|孛|v}}\n").map((e) => e.s[0].of), ["學", "孛"]);
 });
 test("a meaning the dictionary itself says is wanting is kept as wanting", () => assert.deepEqual(readPage("x", "==Pite Sami==\n===Noun===\n# {{rfdef|sje}}\n")[0].s, [{ g: [], tpl: ["rfdef"], gaps: 1 }]));
-test("an origin told in steps is read step by step", () => { assert.deepEqual(readCame("{{ety|de|:inh|gmh:nāh<t:near><ety:inh<goh:nāh<id:towards>>>|tree=1}}"), [["inh", "gmh", "nāh", "near"], ["inh", "goh", "nāh"]]); assert.deepEqual(readCame("{{etymon|osp|:der<unc>|qsb-ibe:-}} {{doublet|en|dish|desk}}"), [["dbl", "en", "dish"], ["dbl", "en", "desk"]]); });
+test("an origin told in steps is read step by step", () => { assert.deepEqual(readCame("{{ety|de|:inh|gmh:nāh<t:near><ety:inh<goh:nāh<id:towards>>>|tree=1}}"), [["inh", "gmh", "nāh", "near"], ["inh", "goh", "nāh"]]); assert.deepEqual(readCame("{{etymon|osp|:der<unc>|qsb-ibe:-}} {{doublet|en|dish|desk}}"), [["der", "qsb-ibe"], ["dbl", "en", "dish"], ["dbl", "en", "desk"]]); });
 // Faults the first hand check found (~/nexus/dictionary-whole/RESULT-1.md, 2026-12-31), each by the shape of the page it was found on.
 const made = (t) => readCame(t);
 test("an origin made in the language itself, a clipping, and a word only named", () => {
@@ -137,4 +137,14 @@ test("a link to the web shows its words; two languages are two; a scientific nam
 test("a common name as another spelling, a note that is only a template, a quotation with a link and no year, a word beside what came of it", () => {
   const e = noun("===Alternative forms===\n* {{vern|tumble weed}}\n===Noun===\n# x\n#* [https://a.b What is it?] Chamlin\n#*: A '''x''' offense.\n====Usage notes====\n{{es-unadapted}}\n====Descendants====\n* {{desc|nn|syna|t=to inspect}}; {{l|nn|synast}} ({{l|en|be seen}})\n");
   assert.deepEqual([e.a, e.u, e.s[0].q, e.d], [[["tumble weed"]], ["{{es-unadapted}}"], [["", "", "What is it? Chamlin", "A x offense."]], [["nn", "syna", 1, "", "to inspect"], ["nn", "synast", 1]]]);
+});
+// Faults the fourth hand check found (~/nexus/dictionary-whole/RESULT-4.md, 2026-12-31).
+test("an origin said of one noun only says which; the editors' question is no origin; a language with no word; the shown form", () => {
+  assert.deepEqual(made("Ultimately from {{der|id|poz-pro|*banua|t=land}}.\n* {{q|Noun 1}} From {{bor|id|nia|banua|t=village}}\n* {{q|Noun 2}} From {{bor|id|emb|banua}}"), [["der", "poz-pro", "*banua", "land"], ["bor", "nia", "banua", "village", "Noun 1"], ["bor", "emb", "banua", "", "Noun 2"]]);
+  assert.deepEqual(made("A {{bor|be|trk}} borrowing: {{cog|tt|табын}}. {{bor|en|cmn-wadegiles|-}} {{rfe|en|Related to Ja {{m|ja|高句麗|tr=kokuri}}?}}"), [["bor", "trk"], ["cog", "tt", "табын"], ["bor", "cmn-wadegiles"]]);
+  assert.deepEqual(made("{{ety|pt|:lbor|la:alterno<alt:alternāre>|text=+}} {{och-l|版|plank}} {{zh-l|搋|tr=caai1}}"), [["bor", "la", "alternāre"], ["men", "och", "版"], ["men", "zh", "搋"]]);
+});
+test("a label after a translation, a note in italics, a note on another spelling, what went to Japan, Korea and Vietnam, and 'also'", () => {
+  const e = noun("===Alternative forms===\n* {{alt|cu|ⰱⰻⱄⱅⰵ}} {{i|Glagolitic}}\n===Noun===\n# {{lb|en|also|attributive}} x\n====Translations====\n{{trans-top|x}}\n* French: {{t|fr|plan|m}} {{lb|fr|CH}}\n* Russian: {{t+|ru|ость|f}} ''(grains)''\n{{trans-bottom}}\n====Descendants====\n{{CJKV||||sương}}\n");
+  assert.deepEqual([e.a, e.s[0].tags, e.t, e.d], [[["ⰱⰻⱄⱅⰵ", "Glagolitic"]], ["also", "attributive"], [["fr", "plan", 0, "m", "CH"], ["ru", "ость", 0, "f", "grains"]], [["vi", "sương", 1, "bor"]]]);
 });

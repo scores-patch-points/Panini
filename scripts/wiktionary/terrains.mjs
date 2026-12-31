@@ -39,7 +39,7 @@ export function terrainsOf(e, labels = new Map()) {
   const rel = (R, at) => { for (const [k, name] of Object.entries(REL)) for (const x of R?.[k] ?? []) put(name, one(x), at); }; rel(e.rel, null);
   for (const [i, s] of (e.s ?? []).entries()) {
     if (s.of) { put("form of", s.of, i); if (s.as) put("which form", s.as, i); } else if (s.g?.length) put("meaning", s.g, i); else put("no meaning given", s.tpl ?? [], i); if (s.gaps) put("not read", s.gaps, i);
-    for (const t of s.tags ?? []) { const l = labels.get(`${e.c}|${t}`) ?? labels.get(t); if (l?.sort === "helper") continue; out.push([l ? SORT[l.sort] : null, "label", l?.is ?? t, i, "", ""]); }
+    let far = []; /* "chiefly", "also": how far the next label holds */ for (const t of s.tags ?? []) { const l = labels.get(`${e.c}|${t}`) ?? labels.get(t); if (l?.sort === "helper") { far.push(l.is); continue; } out.push([l ? SORT[l.sort] : null, "label", far.length ? [l?.is ?? t, ...far] : l?.is ?? t, i, "", ""]); far = []; } for (const f of far) out.push([null, "label", f, i, "", ""]);
     rel(s, i); for (const x of s.x ?? []) put("shown", x, i); for (const [year, who, what, words, inEnglish, tpl] of s.q ?? []) put("used", [words ?? "", what ?? "", ...(inEnglish ? [inEnglish] : [])], i, who || tpl || "", year ?? "");
   }
   if (!(e.s ?? []).some((s) => s.q?.length)) put("nobody quoted", 0);
