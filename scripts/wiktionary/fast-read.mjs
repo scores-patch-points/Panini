@@ -146,7 +146,11 @@ const MADE = new Set(["af", "affix", "com", "compound", "suffix", "suf", "prefix
 const unasked = (text) => { let out = text; for (let i = out.search(/\{\{\s*rf[a-z]/i); i >= 0; i = out.search(/\{\{\s*rf[a-z]/i)) { let depth = 0, j = i; for (; j < out.length; j++) { if (out.startsWith("{{", j)) { depth++; j++; } else if (out.startsWith("}}", j)) { depth--; j++; if (!depth) break; } } if (depth) break; out = out.slice(0, i) + out.slice(j + 1); } return out; };
 /** Etymology → [[how, language, word, meaning?, of which only]], a language with no word where none is named ("borrowed from Turkic"); of which only: "* {{q|Noun 1}} From …" is said of that one noun: inh(erited), bor(rowed), der(ived), cal(qued), cog(nate), of (made of these parts), root, clip, back, dbl (twin), date (since when it is known), men(tioned: "From {{m|en|micro-}}", how is in the prose). Its prose is not read: `gap` where it has prose and nothing marked */
 export function readCame(text) {
-  text = unasked(text); if (/^[*:]+\s*\{\{(?:q|qual|qualifier|i|sense|s)\|/m.test(text)) return text.split("\n").reduce((all, l) => { const q = /^[*:]+\s*\{\{(?:q|qual|qualifier|i|sense|s)\|([^{}]*)\}\}([\s\S]*)$/.exec(l), only = q && bare(q[1].split("|").filter((x) => !/^(?:[a-z]{2,3}$|\w+=)/.test(x)).join(", ")); return all.concat(readCame(q ? q[2] : l).map((x) => (only ? [...x, ...Array(Math.max(0, 4 - x.length)).fill(""), only] : x))); }, []);
+  text = unasked(text); if (/^[*:]+\s*\{\{(?:q|qual|qualifier|i|sense|s)\|/m.test(text)) return text.split("\n").reduce((all, l) => { const q = /^[*:]+\s*\{\{(?:q|qual|qualifier|i|sense|s)\|([^{}]*)\}\}([\s\S]*)$/.exec(l), only = q && bare(q[1].split("|").filter((x) => !/^(?:[a-z]{2,3}$|\w+=)/.test(x)).join(", ")); return all.concat(cameIn(q ? q[2] : l).map((x) => (only ? [...x, ...Array(Math.max(0, 4 - x.length)).fill(""), only] : x))); }, []);
+  return cameIn(text);
+}
+/** the origins marked in one stretch, a line that says "of this noun only" having been taken apart above: never goes back up, so a line it cannot take apart is read as it stands */
+function cameIn(text) {
   const out = []; let own = null;
   for (const { name, a, o } of templates(text)) { const n = name.replace(/\+$/, "");
     if (CAME[n]) out.push([CAME[n], a[1], term(o.alt || a[3] || a[2]), bare(o.t || o.gloss || a[4])]);

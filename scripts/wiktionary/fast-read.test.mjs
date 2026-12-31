@@ -148,3 +148,7 @@ test("a label after a translation, a note in italics, a note on another spelling
   const e = noun("===Alternative forms===\n* {{alt|cu|ⰱⰻⱄⱅⰵ}} {{i|Glagolitic}}\n===Noun===\n# {{lb|en|also|attributive}} x\n====Translations====\n{{trans-top|x}}\n* French: {{t|fr|plan|m}} {{lb|fr|CH}}\n* Russian: {{t+|ru|ость|f}} ''(grains)''\n{{trans-bottom}}\n====Descendants====\n{{CJKV||||sương}}\n");
   assert.deepEqual([e.a, e.s[0].tags, e.t, e.d], [[["ⰱⰻⱄⱅⰵ", "Glagolitic"]], ["also", "attributive"], [["fr", "plan", 0, "m", "CH"], ["ru", "ость", 0, "f", "grains"]], [["vi", "sương", 1, "bor"]]]);
 });
+test("a line that opens with a note it cannot take apart is read as it stands, and never for ever", () => {
+  assert.deepEqual(readCame("* {{q|see {{m|en|x}}}} From {{bor|en|fr|mot}}.\n* {{q|Noun 1}} From {{bor|en|la|verbum}}."), [["men", "en", "x"], ["bor", "fr", "mot"], ["bor", "la", "verbum", "", "Noun 1"]]);
+  assert.deepEqual(readCame("* {{q|Noun 1}}\n** {{q|by {{w|A}}}} {{inh|en|ang|word}}"), [["inh", "ang", "word"]]);
+});
