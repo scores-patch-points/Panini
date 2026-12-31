@@ -104,3 +104,14 @@ test("a sentence changes language only as a whole and where its words outweigh t
   const { partLanguage } = await import("../reader/organs/word-weights.mjs"), w = (...lp) => ({ languages: ["a", "b"], words: lp.map((x) => ({ lp: x })) });
   assert.equal(partLanguage(w([-12, -2], [-12, -2]), { language: "a" }), "b"); assert.equal(partLanguage(w([-30, -2]), { language: "a" }), "a"); assert.equal(partLanguage(w([-4, -2], [-4, -2]), { language: "a" }), "a", "not outweighed"); assert.equal(partLanguage(w([-2, -2], [-12, -4]), { language: "c" }), "c");
 });
+
+test("an earlier passage is read again in what the whole talk now speaks for, though the two share no word; once", needs, async () => {
+  const { readRivals } = await import("./saying-read.mjs"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-again-")), K = P.open("khora", { dir, writer: "khora" });
+  for (const [k, cell] of Object.entries({ "khora.startle": "SIG·Figure", "khora.weighed_again": "SIG·Figure", "instance.saying": "INS·Figure" })) P.weave(K, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell } });
+  const say = (text, n) => P.weave(K, { cell: "INS·Figure", kind: "instance.saying", addr: `saying:${n}`, body: { source: "x", text } }).id, one = say("Clara singt.", 1), two = say("Marta schläft.", 2), to = (a, b) => [{ language: "zz-a", weight: a }, { language: "zz-b", weight: b }];
+  const startle = P.weave(K, { cell: "SIG·Figure", kind: "khora.startle", addr: "startle:1", of: [one], body: { saying: one, source: "x", at: [0, 12], from: "zz-a", to: to(0.97, 0.03), text: "Clara singt.", back: false } }).id;
+  P.weave(K, { cell: "SIG·Figure", kind: "khora.weighed_again", addr: "again:1", of: [startle, two], body: { saying: two, startle, to: to(0.02, 0.98).toReversed() } });
+  const read = () => P.entries(P.open("khora", { dir, writer: "look" })).filter((e) => e.kind === "reading").map((e) => [e.body.codec, e.body.weight, e.body.again, e.body.saying]);
+  await readRivals({ P, dir, saying: two }); assert.deepEqual(read().sort(), [["zz-a", 0.97, two, one], ["zz-b", 0.03, two, one]]);
+  await readRivals({ P, dir, saying: two }); assert.equal(read().length, 2, "a second time adds nothing"); fs.rmSync(dir, { recursive: true, force: true });
+});

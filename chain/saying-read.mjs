@@ -345,6 +345,13 @@ export async function readRivals({ P, dir, saying }) {
       if (done.size && more.length) n += await readUnder({ P, h, all, p: q, take: more, again: saying });
     }
   }
+  // AND IN A LANGUAGE THE WHOLE TALK NOW SPEAKS FOR (`khora.weighed_again`, 2026-12-30), whether or not they share a word: "Clara singt." was read as English before "Marta schläft." was said
+  for (const e of all.filter((x) => x.kind === "khora.weighed_again" && x.body.saying === saying)) {
+    const q = all.find((x) => x.id === e.body.startle), done = new Set(P.entries(h).filter((x) => x.kind === "reading" && x.of?.includes(q.id)).map((x) => x.body.codec)), take = []; let mass = 0;
+    for (const x of e.body.to) { if (take.length >= RIVAL_MOST || mass >= RIVAL_MASS) break; take.push(x.language); mass += x.weight; }
+    if (!done.size && !take.includes(q.body.from)) take.push(q.body.from); // never in doubt before now: what it was read as is one of the readings
+    const more = take.filter((l) => !done.has(l)).map((language) => ({ language, weight: q.body.to.find((y) => y.language === language)?.weight ?? 0 })); if (more.length) n += await readUnder({ P, h, all, p: q, take: more, again: saying });
+  }
   return n;
 }
 /** one passage read under each language of `take`, each kept as its own `reading`. again: the later saying that brought them up */
