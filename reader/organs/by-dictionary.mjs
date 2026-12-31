@@ -8,21 +8,24 @@
 // platform's own cutter (Intl.Segmenter). How often either is right has not been measured.
 const SORT = { article: "DET", det: "DET", pron: "PRON", prep: "ADP", postp: "ADP", circumpos: "ADP", conj: "CCONJ", particle: "PART", adv: "ADV", num: "NUM", name: "PROPN", verb: "VERB", noun: "NOUN", adj: "ADJ", intj: "INTJ", classifier: "NOUN", counter: "NOUN", root: "NOUN", phrase: "X", proverb: "X" };
 const ORDER = ["DET", "PRON", "ADP", "CCONJ", "PART", "ADV", "NUM", "PROPN", "VERB", "NOUN", "ADJ", "X", "INTJ"];
+const SMALL = new Set(["DET", "PRON", "ADP", "CCONJ", "PART"]), TIES = new Set(["ADP", "CCONJ", "PART"]); // a joining word that is a doing in more of its senses is that (Thai "เกิด": to be born, and in one sense "if")
 const low = (s, code) => { try { return s.toLocaleLowerCase(code); } catch { return s.toLowerCase(); } }, cutter = (code) => { try { return new Intl.Segmenter(code, { granularity: "word" }); } catch { return new Intl.Segmenter(undefined, { granularity: "word" }); } };
 const words = (text, code) => [...cutter(code).segment(String(text).normalize("NFC"))].filter((x) => x.segment.trim());
+/** a word written in a script that puts no space between words, cut by the platform where the dictionary has no such word ("什么时候"): the longest pieces it does have, if they make up the whole of it */
+const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]+$/u; // regex-ok: scripts
+const pieces = (w, has) => { const C = [...w], out = []; for (let i = 0; i < C.length;) { let j = C.length; while (j > i && !(j - i < C.length && has(C.slice(i, j).join("")))) j--; if (j === i) return null; out.push(C.slice(i, j).join("")); i = j; } return out.some((x) => [...x].length > 1) ? out : null; };
 /** the word a form points to, as a page names it: a note after it and a mark of stress over it are no part of its spelling */
 const pointed = (t) => String(t).split("<")[0].split(",")[0].trim(), plain = (t) => t.normalize("NFD").replace(/[\u0300\u0301]/g, "").normalize("NFC"); // regex-ok: two marks of stress
 export function rowsByDictionary(D, text, code) {
   const ask = (w) => D.entries(code, w) ?? [];
-  return words(text, code).map(({ segment: form, isWordLike }, i) => {
+  return words(text, code).flatMap((x) => (x.isWordLike && UNSPACED.test(x.segment) && !ask(x.segment).length ? pieces(x.segment, (y) => ask(y).length > 0)?.map((segment) => ({ segment, isWordLike: true })) : null) ?? [x]).map(({ segment: form, isWordLike }, i) => {
     if (!isWordLike) return { id: i + 1, form, lemma: form, upos: "PUNCT", feats: "", by: "dictionary", met: true };
     const small = low(form, code), E = [...ask(small), ...(small === form ? [] : ask(form))]; if (!E.length) return { id: i + 1, form, lemma: small, upos: "X", feats: "", by: "dictionary", met: false };
-    const sorted = E.map((e) => ({ e, upos: SORT[e.pos] ?? "X" })).sort((a, b) => ORDER.indexOf(a.upos) - ORDER.indexOf(b.upos)), upos = sorted[0].upos, of = sorted.filter((x) => x.upos === upos).flatMap((x) => x.e.senses ?? []), own = of.some((s) => s.glosses?.length && !s.form_of), to = own ? null : of.find((s) => s.form_of)?.form_of;
+    const sorted = E.map((e) => ({ e, upos: SORT[e.pos] ?? "X" })).sort((a, b) => ORDER.indexOf(a.upos) - ORDER.indexOf(b.upos)), many = (f) => sorted.filter((x) => f(x.upos)).reduce((n, x) => n + (x.e.senses?.length ?? 0), 0), upos = TIES.has(sorted[0].upos) && many((u) => u === "VERB") > many((u) => SMALL.has(u)) ? "VERB" : sorted[0].upos, of = sorted.filter((x) => x.upos === upos).flatMap((x) => x.e.senses ?? []), own = of.some((s) => s.glosses?.length && !s.form_of), to = own ? null : of.find((s) => s.form_of)?.form_of;
     const t = to ? pointed(Array.isArray(to) ? to[0]?.word ?? to[0] : to) : null, lemma = !t ? small : ask(t).length ? t : ask(plain(t)).length ? plain(t) : t;
     return { id: i + 1, form, lemma, upos, feats: "", by: "dictionary", met: true };
   });
 }
-const SMALL = new Set(["DET", "PRON", "ADP", "CCONJ", "PART"]);
 export function languageByDictionary(text, listed, device = null) {
   const W = words(text, device ?? undefined).filter((x) => x.isWordLike).map((x) => x.segment); if (!W.length) return null; const n = new Map(), small = new Map(), up = (m, c) => m.set(c, (m.get(c) ?? 0) + 1);
   for (const w of W) { const E = [...listed(low(w, device ?? undefined)), ...listed(w)].filter((e) => e.c && e.c !== "mul"); for (const c of new Set(E.map((e) => e.c))) up(n, c); for (const c of new Set(E.filter((e) => SMALL.has(SORT[e.p])).map((e) => e.c))) up(small, c); }
