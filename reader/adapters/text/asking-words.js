@@ -2,7 +2,8 @@
 // The trees of many languages write no asking mark on some or all of their asking words (Russian "где", German "wie", every Turkish one), and a form they never held is read by its ending (Spanish "cuántas",
 // a pointing word). Nothing downstream could then tell that anything was asked. What is done, for every language alike, by the table, the parse and the marks:
 //   the mark     a word of the table with no PronType, standing in the saying's own clause, is marked: Int where the dictionary itself calls it interrogative, else "Int,Rel" (it may do either, as the Spanish and
-//                Portuguese trees write it). A mark its trees gave stands, but for a form they never held.
+//                Portuguese trees write it). A mark its trees gave stands, but for a form they never held, and for one read in a class the dictionary does not give it while in another it surely asks (Spanish "cómo", read as a pronoun for
+//                just anybody).
 //   two as one   "wie viele", "kuinka monta": two neighbouring words the dictionary holds as one asking word of number. The first hangs on the second, and both carry the mark.
 //   no owner     an asking word of place, time or reason that the parse made the determiner of a noun in another case, or the subject, is an adverb of what is asked ("Missä raha on?", "Wo ist das Geld?").
 //   who has      in a question of number, a subject whose number the verb denies and an object whose number it has are the other way about ("Wie viele Äpfel hat Tom?").
@@ -31,8 +32,8 @@ export function askingWords(rows, { table, known = () => true }) {
     if (a.head !== b.id) { for (const r of out) if (r.head === a.id) r.head = r === b ? a.head : b.id; if (b.head === a.head && a.head === 0) b.deprel = "root"; a.head = b.id; a.deprel = "advmod"; } // the first was the head: the second takes its place
     b.feats = put(b.feats, "PronType", "Int"); if (!attr(a.feats, "PronType")) a.feats = put(a.feats, "PronType", "Int"); a.asksWith = b.id; counted = b; }
   for (const r of out) { if (r.asksWith || r === counted) continue;
-    const e = at(low(r.form), r.upos) ?? (CLASSES.includes(r.upos) ? CLASSES.map((u) => at(low(r.form), u)).find((x) => x?.slot && PLACED.has(x.sort)) ?? null : null); if (!e || !own(r)) continue; if (e.sort === "whether") { if (r.upos === "PART") r.feats = put(r.feats, "PartType", "Int"); continue; }
-    const has = attr(r.feats, "PronType"), met = known(r.form, r.upos); if (has === "Exc") r.feats = put(r.feats, "PronType", "Exc,Int"); else if (!has || (!met && e.sure && !/Int|Rel/.test(has))) r.feats = put(r.feats, "PronType", e.sure ? "Int" : "Int,Rel"); // regex-ok: a mark's closed values
+    const same = at(low(r.form), r.upos), e = same ?? (CLASSES.includes(r.upos) ? CLASSES.map((u) => at(low(r.form), u)).find((x) => x?.slot && (PLACED.has(x.sort) || x.sure)) ?? null : null); if (!e || !own(r)) continue; if (e.sort === "whether") { if (r.upos === "PART") r.feats = put(r.feats, "PartType", "Int"); continue; }
+    const has = attr(r.feats, "PronType"), met = known(r.form, r.upos); if (has === "Exc") r.feats = put(r.feats, "PronType", "Exc,Int"); else if (!has || ((!met || !same) && e.sure && !/Int|Rel/.test(has))) r.feats = put(r.feats, "PronType", e.sure ? "Int" : "Int,Rel"); // regex-ok: a mark's closed values
     const mark = attr(r.feats, "PronType").split(","); if (!mark.includes("Int") && !mark.includes("Rel")) continue; if (e.sort === "number") counted ??= r;
     if (!e.slot) continue; r.askSlot = { slot: e.slot, sort: e.sort };
     if (!PLACED.has(e.sort)) continue; const up = by.get(r.head), b = base(r.deprel), stray = b === "det" && up && attr(r.feats, "Case") && attr(up.feats, "Case") && attr(r.feats, "Case") !== attr(up.feats, "Case");

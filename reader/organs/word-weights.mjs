@@ -98,3 +98,10 @@ export function likeliest({ languages, words }, { expected = [], used = [], chan
   const lp = languages.map((l, i) => { const p = (by.get(l) ?? 0) + rest; return Math.log(p * (1 - change) + change * ((n.get(l) ?? 0) + 1 / K) / all) + words.reduce((a, w) => a + w.lp[i], 0); }), best = Math.max(...lp), at = lp.indexOf(best);
   return { language: languages[at], weight: 1 / lp.reduce((a, x) => a + Math.exp(x - best), 0) };
 }
+
+// ANY STRETCH IS IN ONE LANGUAGE (owner, 2026-12-30). A sentence is in the language its saying is in, unless it is, as a whole, in ONE other: its words together must outweigh what a change costs, and leave PART_SURE of the weight on
+// that one language. The cost is counted: in the open trees of 43 languages (7.58 million words) a run of two foreign words or more begins at one in 461 of the words that open a sentence or stand after a mark.
+// A word alone is a loan or a name (14,098 of them there) and changes nothing.
+export const PART_CHANGE = 1 / 461, PART_SURE = 0.95; // PART_SURE: declared, as sure as khôra and Penelope ask to be
+/** partLanguage(weighed, { language, used }) -> the language a sentence is in, its saying being in `language` */
+export function partLanguage(weighed, { language, used = [] }) { if (weighed.words.length < 2 || !weighed.languages.includes(language)) return language; const x = likeliest(weighed, { expected: [{ language, weight: 1 }], used, change: PART_CHANGE }); return x && x.weight >= PART_SURE ? x.language : language; }

@@ -23,7 +23,8 @@ test("a language whose endings were counted from non-commercial trees reads by t
 test("a reading names the non-commercial things it rests on, and none when it rests on none", async () => {
   const R = await import("../reading.js"); let est = null; try { est = await R.rowsOfFor("est"); } catch { est = null; } if (!est?.grammar?.model) return;   // the Estonian codec is not on this machine
   const whats = (est.grammar.model.noncommercial ?? []).map((x) => x.what); assert.ok(whats.includes("codec learned from UD_Estonian-EDT")); assert.ok(whats.includes("tables/nc/long-endings.json")); for (const x of est.grammar.model.noncommercial) assert.match(x.licence, /^CC BY-NC/);   // regex-ok: a licence tag
-  let tur = null; try { tur = await R.rowsOfFor("tur"); } catch { tur = null; } if (tur?.grammar?.model) assert.deepEqual(tur.grammar.model.noncommercial, []);
+  let tur = null; try { tur = await R.rowsOfFor("tur"); } catch { tur = null; } if (tur?.grammar?.model) assert.deepEqual(tur.grammar.model.noncommercial.filter((x) => x.what !== "bound endings for tur (contractions-tur.json)"), []);   // those were counted from other, non-commercial trees than its codec: named, and left out in commercial mode
+  const sold = run(`const R = await import("../reading.js"); let p = null; try { p = await R.rowsOfFor("tur"); } catch { p = null; } console.log(JSON.stringify(p?.grammar?.model?.noncommercial ?? []));`, "commercial"); assert.deepEqual(JSON.parse(sold.stdout.trim().split("\n").at(-1)), []);
 });
 
 test("commercial mode uses only what is known to be allowed: a reading by a codec whose licence is unread is marked there, and only said in non-commercial mode", () => {

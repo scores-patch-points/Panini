@@ -27,6 +27,11 @@ test("every ask on the log is answered once, by an entry that rests on it; what 
   if (was === undefined) delete process.env.KHORA_PRIORS_DIR; fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test("the word for a move of talk is asked for by the log and answered on it; a language with no table is a gap, not a refusal", needs, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-word-")), A = P.open("khora", { dir, writer: "penelope" }), kind = "penelope.to_word_for"; P.weave(A, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell: "DEF·Ground" } });
+  const ask = (language, said) => P.weave(A, { cell: "DEF·Ground", kind, addr: `ask:${language}`, body: { saying: "s", language, said } }).id, one = ask("spa", "Gracias."), none = ask("zz", "x"); assert.equal(answerAsks({ P, dir, saying: "s" }), 2);
+  const by = (id) => P.entries(P.open("khora", { dir, writer: "look" })).find((e) => e.body?.ask === id); assert.deepEqual([by(one).kind, by(one).body.hears.is, by(none).body.gap], ["panini.word_for", "thanks", "no_reply_words"]); assert.equal(answerAsks({ P, dir, saying: "s" }), 0); fs.rmSync(dir, { recursive: true, force: true });
+});
 test("what janus asks of the dictionary is answered with every word asked and the base forms its senses name; with no pack it is refused in words", needs, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-senses-")), J = P.open("khora", { dir, writer: "janus" }), pack = process.env.WIKTIONARY_PACK; P.weave(J, { cell: "DEF·Figure", kind: "kind", addr: "kind:janus.to_sense", body: { name: "janus.to_sense", cell: "DEF·Ground" } });
   const ask = (n, words) => P.weave(J, { cell: "DEF·Ground", kind: "janus.to_sense", addr: `to_sense:${n}`, body: { saying: `s${n}`, record: null, language: "eng", words } }).id, by = (id) => P.entries(P.open("khora", { dir, writer: "look" })).find((e) => e.body?.ask === id);
@@ -84,3 +89,18 @@ test("a group is no person said for sure, in any language; the plural of a word 
   assert.deepEqual(["company", "people", "person"].map((w) => isGroup(w, person, eng[w] ?? [], G)), [true, false, false]); assert.ok(isGroup("tribe", person, []), "the shipped table");
   const book = { empresa: g("company"), gente: g("people") }, how = { rowsOf: (x) => [{ id: 1, head: 0, lemma: x, upos: "NOUN", deprel: "root" }], classOf: (w) => (isGroup(w, person, eng[w] ?? [], G) ? "group" : ["person", "people"].includes(w) ? "person" : null) };
   assert.deepEqual([sortOf("company", "eng", (x) => eng[x] ?? [], how), sortOf("empresa", "spa", (x) => book[x] ?? [], how), sortOf("gente", "spa", (x) => book[x] ?? [], how)], ["either", "either", "person"]); });
+
+test("two sentences in two languages are each read in their own; a pronoun of the second is weighed over the first as it was read, not read again", { skip: P && process.env.WIKTIONARY_PACK && process.env.KHORA_PRIORS_DIR ? false : "needs the log library, the dictionary and the priors" }, async () => {
+  const { readSaying } = await import("./saying-read.mjs"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-two-")), I = P.open("khora", { dir, writer: "instance" }), K = P.open("khora", { dir, writer: "khora" }), all = () => P.entries(P.open("khora", { dir, writer: "look" }));
+  for (const [h, name] of [[I, "instance.saying"], [K, "observation"]]) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell: "INS·Figure" } });
+  const say = (text) => P.weave(I, { cell: "INS·Figure", kind: "instance.saying", addr: `saying:${text}`, body: { text, source: "someone", who: "someone" } }).id, reads = (id) => all().filter((e) => e.kind === "panini.sentence_read" && e.body.saying === id).sort((a, b) => a.body.n - b.body.n);
+  const one = say("My sister bought a new house in the village last summer. Meine Mutter wohnt seit vielen Jahren in einer kleinen Stadt."); await readSaying({ P, dir, saying: one });
+  assert.deepEqual(reads(one).map((e) => e.body.language), ["eng", "deu"]); assert.deepEqual(all().find((e) => e.kind === "panini.saying_read").body.spoken, ["eng", "deu"]);
+  const records = reads(one).map((e) => JSON.parse(P.getBlob(I, e.body.records))[0]); assert.ok(records[1].surface.lines.some((l) => l.split("\t")[2] === "wohnen"), "read by the German tables"); P.weave(K, { cell: "INS·Figure", kind: "observation", addr: "obs:1", body: { source: "someone", records } });
+  const two = say("She was very happy when he came back to the house."); await readSaying({ P, dir, saying: two }); const whom = all().find((e) => e.kind === "panini.whom" && e.body.saying === two).body; assert.equal(whom.gap, undefined); assert.ok(whom.words.length >= 1); assert.ok(whom.words[0].word.possible.some((x) => x.word === "sister"));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+test("a sentence changes language only as a whole and where its words outweigh the cost; a word alone does not", async () => {
+  const { partLanguage } = await import("../reader/organs/word-weights.mjs"), w = (...lp) => ({ languages: ["a", "b"], words: lp.map((x) => ({ lp: x })) });
+  assert.equal(partLanguage(w([-12, -2], [-12, -2]), { language: "a" }), "b"); assert.equal(partLanguage(w([-30, -2]), { language: "a" }), "a"); assert.equal(partLanguage(w([-4, -2], [-4, -2]), { language: "a" }), "a", "not outweighed"); assert.equal(partLanguage(w([-2, -2], [-12, -4]), { language: "c" }), "c");
+});
