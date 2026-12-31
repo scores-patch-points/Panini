@@ -76,7 +76,7 @@ export function openSlim(dir, { cacheChunks = 16, remember = true, askedBytes = 
       if (had !== undefined) { if (asked && !walked.has(k)) { const at = String(now()); trail.set(k, trail.get(k) ? `${trail.get(k)},${at}` : at); lay(k, `${k}\t${at}`); } try { return JSON.parse(had); } catch { memo.delete(k); /* damaged: asked again */ } }
       const es = (row(word) ?? []).filter((e) => e.c === lang && !e.redirect).map((e) => ({ word: e.w, lang_code: e.c, pos: e.p,
         senses: (e.s ?? []).map((s) => ({ glosses: s.g, form_of: s.of ? [{ word: s.of }] : undefined, tags: s.tags, ...rels(s) })),
-        translations: (e.t ?? []).map(([code, word]) => ({ code, word })), rel: e.rel ? rels(e.rel) : null, ...(e.f ? { forms: e.f } : {}) }));
+        translations: (e.t ?? []).map(([code, word]) => ({ code, word })), rel: e.rel ? rels(e.rel) : null, ...(e.f?.some((x) => typeof x === "string") ? { forms: e.f.filter((x) => typeof x === "string") /* an edition's own list; a pack that keeps the page's inflection templates there has none */ } : {}) }));
       const v = JSON.stringify(es.length ? es : null); memo.set(k, v); if (asked) { const at = String(now()); trail.set(k, at); lay(k, `${k}\t${at}\t${v}`); } return JSON.parse(v);
     },
   };

@@ -2,10 +2,11 @@
 // "Cain killed Abel" and "Abel killed the king" hold the same two words asked about; only the first answers "who killed Abel?". Read off the ties of the rows (Universal Dependencies), which are the same in every language: no word of any language is listed here.
 //   side    "did" | "had it done" | null: null when the two are in one sentence and the ties do not say how they stand to one another. null is not a no.
 //   others  the words of those on the other side, as they stand; empty where the sentence names nobody (a passive with no doer, a subject left out)
+//   named   whether somebody on the other side is named or told of, and not only pointed at by a pronoun (one like "who", which stands for somebody told of in the same sentence, counts)
 //   not     the doing is denied here
 // TYPED GAPS: a pronoun on the other side is given as the pronoun; whom it is on is for the reader of the whole stretch. A subject left out of the verb ("lo mató") gives others: [].
 const base = (r) => String(r?.deprel ?? "").split(":")[0], low = (s) => String(s ?? "").normalize("NFC").toLowerCase(), feats = (r) => typeof r?.feats === "string" ? r.feats : Object.entries(r?.feats ?? {}).map((x) => x.join("=")).join("|");
-/** parties(rows, { names, doings }) -> [{ side, others, not, name, doing }]: one for each time the two meet. names, doings: forms, in any casing; a lemma counts as a form */
+/** parties(rows, { names, doings }) -> [{ side, others, named, not, name, doing }]: one for each time the two meet. names, doings: forms, in any casing; a lemma counts as a form */
 export function parties(rows, { names, doings }) {
   const N = new Set([...names].map(low)), D = new Set([...doings].map(low)), by = new Map(rows.map((r) => [r.id, r])), kids = (r) => rows.filter((x) => x.head === r.id), is = (S, r) => S.has(low(r.form)) || S.has(low(r.lemma));
   const passive = (v) => /Voice=Pass/.test(feats(v)) || kids(v).some((k) => /:pass$/.test(k.deprel ?? ""));
@@ -21,6 +22,6 @@ export function parties(rows, { names, doings }) {
     return out; };
   const out = [];
   for (const v of rows) { if (!is(D, v)) continue; const T = tied(v), not = kids(v).some((k) => /Polarity=Neg/.test(feats(k)) && ["advmod", "aux", "mark"].includes(base(k))) || /Polarity=Neg/.test(feats(v));
-    for (const n of rows) { if (n === v || !is(N, n)) continue; const t = top(n), mine = T.find((x) => x.r === t || x.r === n); out.push({ side: mine?.side ?? null, others: mine ? T.filter((x) => x.side !== mine.side).map((x) => told(x.r)) : [], not, name: n.id, doing: v.id }); } }
+    for (const n of rows) { if (n === v || !is(N, n)) continue; const t = top(n), mine = T.find((x) => x.r === t || x.r === n); out.push({ side: mine?.side ?? null, others: mine ? T.filter((x) => x.side !== mine.side).map((x) => told(x.r)) : [], named: !!mine && T.some((x) => x.side !== mine.side && (x.r.upos !== "PRON" || /PronType=[^|]*Rel/.test(feats(x.r)))), not, name: n.id, doing: v.id }); } }
   return out;
 }
