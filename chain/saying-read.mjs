@@ -204,7 +204,7 @@ function openBefore(P, h, all, a) {
   const at = all.findIndex((e) => e.id === a.body.saying), s = all[at]; if (!s) return null; const was = all.slice(0, at).findLast((e) => e.kind === "instance.saying" && e.body.source === s.body.source), read = (id) => all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === id && e.body.records).sort((x, y) => x.body.n - y.body.n);
   const own = read(s.id), n = own.findIndex((e) => String(e.body.text).trim() === String(a.body.said).trim()), before = [...(was ? read(was.id) : []), ...(n > 0 ? own.slice(0, n) : [])];
   talkVerbs ??= new Set(JSON.parse(fs.readFileSync(new URL("../tables/saying-verbs-eng.json", import.meta.url), "utf8")).verbs);
-  for (const e of before.reverse()) { const l = e.body.language, r = JSON.parse(P.getBlob(h, e.body.records).toString("utf8")), saying = sayingBy({ senses: (w) => sensesOf(w, l), english: (w) => sensesOf(w, "eng"), verbs: talkVerbs }), own = (w) => (l === "eng" && talkVerbs.has(w)) || saying(w);
+  for (const e of before.reverse()) { const l = e.body.language, r = JSON.parse(P.getBlob(h, e.body.records).toString("utf8")), saying = sayingBy({ meanings: (w) => sensesOf(w, l), english: (w) => sensesOf(w, "eng"), verbs: talkVerbs }), own = (w) => (l === "eng" && talkVerbs.has(w)) || saying(w);
     for (const rec of [r].flat()) { const rows = (rec.surface?.lines ?? []).map((x) => String(x).split("\t")).filter((c) => /^\d+$/.test(c[0])).map((c) => ({ id: Number(c[0]), form: c[1], lemma: c[2], upos: c[3], feats: c[5], head: Number(c[6]), deprel: c[7] })); if (leftOpen(rows, { saying: own })) return e.id; } } // regex-ok: a word's number in the reader's own rows
   return null;
 }

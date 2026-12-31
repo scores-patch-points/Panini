@@ -3,7 +3,7 @@
 //   leftOpen(rows, { saying }) -> { doing: row id, by: row id | null } | null     rows: one sentence's, of any language's reader; saying(lemma) -> bool
 //     by the rows alone: a doing of saying by another than the one speaking, with nothing said for what was said (no thing, no clause; or only a word that asks or leaves it unnamed: "what", "something");
 //     or any doing of another's whose thing is so unnamed ("someone's sprayed something across the door").
-//   sayingBy({ senses, english, verbs }) -> (lemma) -> bool     a doing the reader's own table has as one of saying, or that the dictionary explains by one (rufen: "to call out, to shout"), any language
+//   sayingBy({ meanings, english, verbs }) -> (lemma) -> bool     a doing the reader's own table has as one of saying, or that the dictionary explains by one (rufen: "to call out, to shout"), any language
 // TYPED GAPS: a noun that names what was said ("a line", "a leaflet") leaves nothing open here; one speaking of himself as another; whether the speaker goes along with what the other said.
 const kin = (r) => String(r.deprel).split(":")[0], has = (r, f, v) => new RegExp(`(^|\\|)${f}=(${v})(\\||$)`).test(r.feats ?? ""); // regex-ok: a feature column of the reader's own rows
 const unnamed = (r) => r.upos === "PRON" && has(r, "PronType", "Int|Ind");
@@ -18,8 +18,8 @@ export function leftOpen(rows, { saying }) {
   return null;
 }
 const MEANT = 3, LEAST = 4; // DECLARED: so many meanings are looked at; the shortest doing looked for inside a longer one ("hinterherrufen": rufen)
-export function sayingBy({ senses, english, verbs }) {
+export function sayingBy({ meanings, english, verbs }) {
   const memo = new Map(), told = (S) => S.filter((s) => s.pos === "verb" && s.glosses?.length).slice(0, MEANT).flatMap((s) => s.glosses.at(-1).replace(/\([^)]*\)/g, " ").split(/[;,]| or /)).map((p) => p.trim().toLowerCase().match(/^(?:to )?(\p{L}+)/u)?.[1]).filter(Boolean); // regex-ok: the dictionary's own marks and its "to"
-  const one = (w) => { let S = senses(w).filter((s) => s.pos === "verb"); for (let i = 1; !S.length && w.length - i >= LEAST; i++) S = senses(w.slice(i)).filter((s) => s.pos === "verb"); if (S.length && !S.some((s) => s.glosses?.length) && S[0].of?.length) S = senses(S[0].of[0]); const T = told(S); return T.some((g) => verbs.has(g)) || T.some((g) => told(english(g)).slice(0, 1).some((x) => verbs.has(x))); };
+  const one = (w) => { let S = meanings(w).filter((s) => s.pos === "verb"); for (let i = 1; !S.length && w.length - i >= LEAST; i++) S = meanings(w.slice(i)).filter((s) => s.pos === "verb"); if (S.length && !S.some((s) => s.glosses?.length) && S[0].of?.length) S = meanings(S[0].of[0]); const T = told(S); return T.some((g) => verbs.has(g)) || T.some((g) => told(english(g)).slice(0, 1).some((x) => verbs.has(x))); };
   return (w) => { if (!memo.has(w)) memo.set(w, one(w)); return memo.get(w); };
 }
