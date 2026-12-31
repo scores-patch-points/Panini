@@ -13,3 +13,6 @@ test("no way of reading is named twice: the later one would silently stand for t
 test("a word written without spaces that nobody lists is cut into the longest pieces that are listed; a joining word that is mostly a doing is a doing", () => {
   const L = { "什么": [g("pron", "what")], "时候": [g("noun", "time")], "เกิด": [g("conj", "if"), g("verb", "to be born"), g("verb", "to occur")] }, D = { entries: (c, w) => L[w] ?? null };
   assert.deepEqual(rowsByDictionary(D, "什么时候", "zh").map((r) => r.form), ["什么", "时候"]); assert.deepEqual(rowsByDictionary(D, "鲁迅", "zh").map((r) => [r.form, r.met]), [["鲁迅", false]]); assert.equal(rowsByDictionary(D, "เกิด", "th")[0].upos, "VERB"); });
+test("only a writing without spaces is cut so: a word nobody lists in a spaced one stays whole, whatever pieces of it are listed", () => {
+  const L = { house: [g("noun", "a home")], boat: [g("noun", "a vessel")], "집": [g("noun", "house")], "배": [g("noun", "boat")] }, D = { entries: (c, w) => L[w] ?? null };
+  assert.deepEqual(rowsByDictionary(D, "houseboat", "en").map((r) => [r.form, r.met]), [["houseboat", false]]); assert.deepEqual(rowsByDictionary(D, "집배", "ko").map((r) => r.form), ["집배"]); });
