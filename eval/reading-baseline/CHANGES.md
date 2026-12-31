@@ -449,3 +449,6 @@ files changed since the last record: reader/adapters/text/grammar-ud.js
 
 ## 2026-12-31: Main and the writing branch put together again: both sides' changes stand, none new; the scores were not measured again on the two together. The Spanish entry of tables/short-sayings.json holds nameDet alone on purpose (the full set lowered the select scores, above): its maker run again would write the rest
 files changed since the last record: reader/kernel/eot-rich.js, tables/short-sayings.json, reader/adapters/text/ud-parser.js
+
+## 2026-12-31: The reader of the dictionary's pack can also give a word's whole entry and the pack's labels; nothing the reading asks changed. With it the pack read by reader 4 (through 2026-12-30, 561 MB) against the pack before it (through 2026-12-29, 216 MB), each with its own layer at the hyperlexicon's door: dev sentences, up to 200 a language, afr ces cym dan deu fin fra gle ind spa swe, 2,194 in all: class 38,000 of 41,561, heads 32,615, labels 30,236, the same both ways and sentence by sentence; feature sets 34,063 both ways, one gained and one lost.
+files changed since the last record: reader/organs/wikt-slim.js
