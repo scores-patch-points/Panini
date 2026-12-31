@@ -70,6 +70,10 @@ export function openSlim(dir, { cacheChunks = 16, remember = true, askedBytes = 
         const door = new RegExp(Buffer.from(near.source, "utf8").latin1Slice(), near.flags.includes("g") ? near.flags : `${near.flags}g`); // regex-ok: which lines of the file to open, not what they say
         for (const c of manifest.chunks) { const page = brotliDecompressSync(blobOf(c)), s = page.latin1Slice(); door.lastIndex = 0; for (let m; (m = door.exec(s));) { const from = s.lastIndexOf("\n", m.index) + 1, end = s.indexOf("\n", m.index), to = end < 0 ? s.length : end; door.lastIndex = to + 1; yield JSON.parse(page.utf8Slice(from, to)); } } return; }
       for (const c of manifest.chunks) for (const l of brotliDecompressSync(blobOf(c)).toString("utf8").split("\n")) if (l && (!near || near(l))) yield JSON.parse(l); }, // near: which lines are worth opening, as a pattern or a test of the line
+    /** a word's entries in one language just as they were packed, with everything the page said of it (terrains.mjs lays them out); [] when there are none */
+    whole(lang, word) { return (row(word) ?? []).filter((e) => e.c === lang && !e.redirect); },
+    /** how the dictionary sorts its own labels: label → { sort, is }; empty for a pack made before that was kept */
+    labels: new Map(Object.entries(manifest.labels ?? {}).map(([k, [sort, is]]) => [k, { sort, is: is ?? k }])),
     /** a word's entries in one language (its code: en, es, ja …), in the wiktextract shape; null when the snapshot has none */
     entries(lang, word) {
       const k = JSON.stringify([lang, word]), had = memo.get(k);

@@ -46,3 +46,6 @@ export function terrainsOf(e, labels = new Map()) {
   for (const [c, w, k, g] of e.t ?? []) put("translation", [c, w, ...(g ? [g] : [])], typeof k === "number" ? { said: e.ts?.[k] ?? "" } : null); // the page words the meaning again above its translations; which of the numbered meanings that is, is not said, so it is kept in its own words
   return out;
 }
+
+/* node terrains.mjs --modules lang-modules.json: the sorted labels as the pack keeps them (build-slim.mjs --labels), label → [sort, its first name when it is another] */
+if (process.argv[1]?.endsWith("terrains.mjs") && process.argv[2] === "--modules") { const { readFileSync } = await import("node:fs"); console.log(JSON.stringify(Object.fromEntries([...sortLabels(JSON.parse(readFileSync(process.argv[3], "utf8")))].map(([k, { sort, is }]) => [k, is === k ? [sort] : [sort, is]])))); }
