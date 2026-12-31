@@ -14,6 +14,7 @@
 //      "eot"        each text, one sentence, by the codec with the roles named, as this reader's record in EOT (kernel/eot-rich.js toEot)
 //      "positions"  each text, one sentence, read through the front door → { rows, clauses }: where each of its clauses sits on the cube's cuts (clause-positions.js), by row; null where nothing says
 //      "doers"      each text, one sentence → who it says did what was asked to a thing (organs/doers.mjs; options.thing, options.asked): [{ names, or, doing, teller, not, scope, whole }]. English only
+//      "parties"    each text, one sentence → whether the one named did the doing or had it done to them, and who is on the other side (organs/parties.mjs; options.names, options.doings: their forms), in any `language` with a grammar here
 //      "retold"     each text, one sentence → { said }: what it says of who did it, put into other words from its meaning by this reader's grammar and read back to the same; or { gap }: why it cannot be (options.thing, options.asked, options.names)
 //      "abouts"     each text, one sentence → { v, claims }: its "positions", and what it says of options.thing itself, each claim down to its core and read back alone (organs/retell.mjs);   "ties"  each text, one sentence → { v, ties }: what one of two (options.one, options.other) did that leaned on the other (organs/ties.mjs);   "together"  each "text" is a list of such claims → one statement of them;   "maywords"  the helping words that say a thing could be, as the grammar was measured, the same whatever the text
 //      "sorts"      each text's words by the codec with the roles named, as [{ lemma, upos, class, slot }]: what sort of thing the noun names (panini-roles.mjs) and the slot a question word asks for (tables/ud-whslots-*), null where the reader does not say. English only: the noun classes are
@@ -63,6 +64,7 @@ const writer = () => held("writer", async () => { const dir = process.env.KHORA_
 /** WAYS[as](ask) → the reading of one text. What cannot be opened at all is thrown here, and the whole ask is refused */
 const WAYS = {
   async grammar({ language }) { const c = await door(language); return (t) => c.rowsOf(t); },
+  async parties({ language, options }) { const c = await door(language), { parties } = await import("../reader/organs/parties.mjs"); return async (t) => { const r = await c.rowsOf(t); return parties(Array.isArray(r) ? r : r.rows, options); }; },
   async claims({ language }) { const c = await door(language); return (t) => c.claimsOf(t); },
   async plain({ language }) { const c = await held(`plain ${language}`, async () => (await import("../reader/reading.js")).rowsOfFor(language)); if (!c.rowsOf || c.gap) throw new Error(JSON.stringify(c.gap ?? "no codec")); return (t) => c.rowsOf(t); },
   async roles({ language, options }) { const c = await held(`roles ${language} ${options?.wiktionary !== false}`, async () => (await import("../reader/reading.js")).rowsOfWithPaniniRoles(language, { wiktionary: options?.wiktionary !== false })); if (!c.rowsOf || c.gap || c.paniniGap) throw new Error(JSON.stringify(c.gap ?? c.paniniGap ?? "no codec")); return (t) => c.rowsOf(t); },
