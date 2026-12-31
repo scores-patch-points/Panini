@@ -59,7 +59,7 @@ test("translations on a page of their own go back to the word", () => {
   const subs = readPage("water/translations", "==English==\n===Noun===\n====Translations====\n{{multitrans|data=\n{{trans-top|clear liquid}}\n* Abkhaz: {{tt|ab|аӡы}} {{q|here}}\n* French: {{tt+|fr|eau|f}}\n{{trans-bottom}}\n}}\n"); assert.deepEqual(subs, [{ w: "water", n: "English", p: "noun", t: [["ab", "аӡы", 0, "", "here"], ["fr", "eau", 0, "f"]], ts: ["clear liquid"], sub: true }]);
   const word = readPage("water", "==English==\n===Noun===\n# A liquid.\n====Translations====\n{{see translation subpage|Noun}}\n"); assert.equal(giveBack(word, subs), 2); assert.deepEqual(word[0].t, [["ab", "аӡы", 0, "", "here"], ["fr", "eau", 0, "f"]]);
 });
-test("a name and a place say what they are", () => { assert.equal(readGloss("{{surname|en|from=Old English}}").text, "a surname"); assert.equal(readGloss("{{given name|en|male}}").text, "a male given name"); assert.equal(readGloss("{{place|en|city|s/Ohio|c/USA}}").text, "city, Ohio, USA"); });
+test("a name and a place say what they are", () => { assert.equal(readGloss("{{surname|en|from=Old English}}").text, "a surname"); assert.equal(readGloss("{{given name|en|male}}").text, "a male given name"); assert.equal(readGloss("{{place|en|city|s/Ohio|c/USA}}").text, "A city in Ohio, United States"); });
 test("a character's meanings are read, and a word that only points to another way of writing it does", () => {
   assert.deepEqual(readPage("水", "==Chinese==\n===Definitions===\n{{head|zh|hanzi}}\n\n# [[water]]\n")[0], { w: "水", n: "Chinese", p: "character", s: [{ g: ["water"] }] });
   assert.deepEqual(readPage("长", "==Chinese==\n===Definitions===\n{{zh-see|長}}\n")[0].s, [{ of: "長" }]); assert.deepEqual(readPage("殡", "==Chinese==\n{{zh-see|殯}}\n")[0].s, [{ of: "殯" }]);
@@ -152,3 +152,18 @@ test("a line that opens with a note it cannot take apart is read as it stands, a
   assert.deepEqual(readCame("* {{q|see {{m|en|x}}}} From {{bor|en|fr|mot}}.\n* {{q|Noun 1}} From {{bor|en|la|verbum}}."), [["men", "en", "x"], ["bor", "fr", "mot"], ["bor", "la", "verbum", "", "Noun 1"]]);
   assert.deepEqual(readCame("* {{q|Noun 1}}\n** {{q|by {{w|A}}}} {{inh|en|ang|word}}"), [["inh", "ang", "word"]]);
 });
+
+// ── places, as Wiktionary's own page shows them (each answer below was taken from its page, 2026-12-31) ──
+test("a place says what it is and where, in the words of its page", () => { const said = (x) => readGloss(x).text;
+  assert.equal(said("{{senseid|en|Q142}}{{place|en|A <<country>> located primarily in <<r/Western Europe>>|caplc=Paris|official=French Republic}}."), "A country located primarily in Western Europe. Official name: French Republic. Capital and largest city: Paris.");
+  assert.equal(said("{{place|zh|t=Jiamusi|prefecture-level city|p/Heilongjiang|c/China}}"), "Jiamusi (a prefecture-level city of Heilongjiang, China)"); // the English name was left out before
+  assert.equal(said("{{place|zh|t=Kokyar|t2=Kekeya|township|county/Yutian|prefecture/Hotan|autonomous region/Xinjiang|country/China}}"), "Kokyar, Kekeya (a township in Yutian, Hotan prefecture, Xinjiang autonomous region, China)");
+  assert.equal(said("{{place|en|One of 64 <<counties>> in <<s/Colorado>>, <<c/USA>>|seat=Hot Sulphur Springs}}"), "One of 64 counties in Colorado, United States. County seat: Hot Sulphur Springs");
+  assert.equal(said("{{place|pt|@abbr of:Piauí|state|c/Brazil}}"), "abbreviation of Piauí: a state of Brazil");
+  assert.equal(said("{{place|zh|t={{w|Happy Valley, Hong Kong|Happy Valley}}|residential area|sar/Hong Kong}}"), "Happy Valley (a residential area of Hong Kong)");
+  assert.equal(said("{{place|en|An <<ancient>> Greek <<city>> on the Mediterranean coast in <<autonomous community/Catalonia>>, founded 575 {{BCE}}}}"), "An ancient Greek city on the Mediterranean coast in Catalonia, founded 575 BCE"); });
+test("a living thing's name stays in the sentence, and one from a place says from where", () => {
+  assert.equal(readGloss("[[sedge]] {{gloss|any plant of the genus {{taxfmt|Carex|genus}}}}").text, "sedge (any plant of the genus Carex)");
+  assert.equal(readGloss("{{taxon|genus|family|Ciconiidae|[[stork]]s}}").text, "A taxonomic genus within the family Ciconiidae – storks");
+  assert.equal(readGloss("{{demonym-noun|es|the <<city:pref/Kinshasa>>, <<capital>> of the <<c/Democratic Republic of the Congo>>|t=Kinois|t2=Kinshasan|g=m}}").text, "Kinois, Kinshasan (native or inhabitant of the city of Kinshasa, capital of the Democratic Republic of the Congo) (usually male)");
+  assert.deepEqual([readGloss("{{ms-jawi|kilat}}"), readGloss("{{short for|zh|土星|t=[[Saturn]]}}")].map((x) => [x.of, x.as]), [["kilat", "Jawi spelling"], ["土星", "short for"]]); });
