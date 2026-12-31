@@ -118,3 +118,4 @@ test("a link shows its word, not its meaning; an old writer is quoted; what soun
   assert.deepEqual(noun("===Pronunciation===\n* {{homophones|en|scene|sin<a:pin–pen merger>}}\n===Noun===\n# x\n").i, [["scene", "", "homophone"], ["sin", "pin–pen merger", "homophone"]]);
 });
 test("a root, a shortening, and since when a word is known", () => assert.deepEqual(made("{{etydate|c|1697}} {{ety|ar|:root|ح د د}} {{ety|tl|:apheretic|bumalik}}"), [["date", "", "c 1697"], ["root", "ar", "ح د د"], ["of", "tl", "bumalik"]]));
+test("an item not given is empty, not a fall", () => assert.deepEqual(noun("===Noun===\n# x\n====Derived terms====\n{{col|en|3=word}}\n").rel.derived, ["word"]));

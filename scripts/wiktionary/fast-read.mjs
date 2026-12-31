@@ -124,6 +124,7 @@ export function* templates(text) {
     if (depth) { i += 2; continue; } // never closed
     const inner = text.slice(i + 2, j - 1), [n, ...rest] = splitArgs(inner), a = [], o = {};
     for (const x of rest) { const m = /^\s*([\w-]+)\s*=([\s\S]*)$/.exec(x); if (m && /^\d+$/.test(m[1])) a[+m[1] - 1] = m[2].trim(); else if (m) o[m[1]] = m[2].trim(); else a.push(x.trim()); }
+    for (let k = 0; k < a.length; k++) a[k] ??= ""; // {{col|en|3=word}}: the second was not given
     yield { name: n.trim().toLowerCase(), said: n.trim(), a, o }; if (inner.includes("{{")) yield* templates(inner); i = j + 1;
   }
 }
