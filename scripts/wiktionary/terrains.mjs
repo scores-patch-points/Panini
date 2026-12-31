@@ -13,9 +13,9 @@
 // Which terrain each PART of an entry goes to is DECLARED here, by hand, from the definitions above (2026-12-31); it is not measured, and evolve-able like any reading. A LABEL is not sorted here: the dictionary sorts its own (Module:labels/data: headed
 // "Grammatical labels" and "Usage labels", and tables of topics and of regions), and a label it does not sort is given with no terrain, never guessed.
 export const TERRAINS = ["Void", "Entity", "Kind", "Field", "Link", "Network", "Atmosphere", "Lens", "Paradigm"];
-const PART = { form: "Entity", sound: "Entity", spelling: "Entity", used: "Entity", "part of speech": "Kind", "kind of word": "Kind", broader: "Kind", about: "Field", "form of": "Link", same: "Link", opposite: "Link", translation: "Link", inherited: "Link", borrowed: "Link", derived: "Link", calqued: "Link", "made of": "Link", root: "Link", "clipped from": "Link", "formed back from": "Link", "named in its origin": "Link",
+const PART = { form: "Entity", sound: "Entity", spelling: "Entity", "known since": "Entity", used: "Entity", "part of speech": "Kind", "kind of word": "Kind", broader: "Kind", about: "Field", "form of": "Link", "which form": "Kind", "head line": "Kind", endings: "Kind", same: "Link", opposite: "Link", translation: "Link", inherited: "Link", borrowed: "Link", derived: "Link", calqued: "Link", "made of": "Link", root: "Link", "clipped from": "Link", "formed back from": "Link", "named in its origin": "Link",
   cognate: "Network", twin: "Network", "made from it": "Network", "came of it": "Network", sister: "Network", kin: "Network", "see also": "Network", narrower: "Network", "part of": "Network", "has as part": "Network", meaning: "Lens", shown: "Lens", rule: "Paradigm", "not read": "Void", "no meaning given": "Void", "nobody quoted": "Void" };
-const REL = { syn: "same", ant: "opposite", hyper: "broader", hypo: "narrower", holo: "part of", mero: "has as part", derived: "made from it", coord: "sister", kin: "kin", see: "see also" }, CAME = { inh: "inherited", bor: "borrowed", der: "derived", cal: "calqued", cog: "cognate", of: "made of", root: "root", clip: "clipped from", back: "formed back from", dbl: "twin", men: "named in its origin" };
+const REL = { syn: "same", ant: "opposite", hyper: "broader", hypo: "narrower", holo: "part of", mero: "has as part", derived: "made from it", coord: "sister", kin: "kin", see: "see also" }, CAME = { inh: "inherited", bor: "borrowed", der: "derived", cal: "calqued", cog: "cognate", of: "made of", root: "root", clip: "clipped from", back: "formed back from", dbl: "twin", men: "named in its origin", date: "known since" };
 const SORT = { grammatical: "Kind", usage: "Atmosphere", topical: "Field", regional: "Field" };
 
 /** the dictionary's own label tables ({ module name: its text }) → Map label → { sort, is: its first name }; a label with two sorts keeps the first table's */
@@ -34,11 +34,11 @@ export function sortLabels(modules) {
 export function terrainsOf(e, labels = new Map()) {
   const out = [], put = (what, fact, at = null, by = "", when = "") => out.push([PART[what], what, fact, at, by, when]), one = (x) => (Array.isArray(x) ? x : [x]);
   put("form", e.w); for (const i of e.i ?? []) put("sound", i); for (const a of e.a ?? []) put("spelling", a);
-  put("part of speech", e.p); for (const o of e.o ?? []) o.startsWith("=") ? put("kind of word", o.slice(1)) : put("about", o);
-  for (const [how, ...x] of e.e ?? []) put(CAME[how], x); for (const d of e.d ?? []) put("came of it", d); for (const u of e.u ?? []) put("rule", u);
+  put("part of speech", e.p); for (const h of e.h ?? []) put("head line", h); for (const f of e.f ?? []) put("endings", f); for (const o of e.o ?? []) o.startsWith("=") ? put("kind of word", o.slice(1)) : put("about", o);
+  for (const [how, ...x] of e.e ?? []) put(CAME[how], how === "date" ? x[1] : x); for (const d of e.d ?? []) put("came of it", d); for (const u of e.u ?? []) put("rule", u);
   const rel = (R, at) => { for (const [k, name] of Object.entries(REL)) for (const x of R?.[k] ?? []) put(name, one(x), at); }; rel(e.rel, null);
   for (const [i, s] of (e.s ?? []).entries()) {
-    if (s.of) put("form of", s.of, i); else if (s.g?.length) put("meaning", s.g, i); else put("no meaning given", s.tpl ?? [], i); if (s.gaps) put("not read", s.gaps, i);
+    if (s.of) { put("form of", s.of, i); if (s.as) put("which form", s.as, i); } else if (s.g?.length) put("meaning", s.g, i); else put("no meaning given", s.tpl ?? [], i); if (s.gaps) put("not read", s.gaps, i);
     for (const t of s.tags ?? []) { const l = labels.get(`${e.c}|${t}`) ?? labels.get(t); if (l?.sort === "helper") continue; out.push([l ? SORT[l.sort] : null, "label", l?.is ?? t, i, "", ""]); }
     rel(s, i); for (const x of s.x ?? []) put("shown", x, i); for (const [year, who, what, words, inEnglish, tpl] of s.q ?? []) put("used", [words ?? "", what ?? "", ...(inEnglish ? [inEnglish] : [])], i, who || tpl || "", year ?? "");
   }

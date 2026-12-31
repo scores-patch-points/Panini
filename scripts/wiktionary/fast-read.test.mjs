@@ -86,3 +86,35 @@ test("a direction is not a word, a worked-out form is not guessed, a mark-up in 
   assert.deepEqual(readPage("requirera", "==Interlingua==\n===Verb===\n# {{ia-form of|requir|era}}\n")[0].s, [{ g: [], tpl: ["ia-form of"], gaps: 1 }]);
   assert.equal(readGloss("[[w:John Dryden|[John] Dryden]]'s R&#91;x&#93;").text, "[John] Dryden's R[x]"); assert.deepEqual(readGloss("{{lb|en|now also <<Commonwealth>>}} broke").tags, ["now also Commonwealth"]);
 });
+// Faults the second hand check found (~/nexus/dictionary-whole/RESULT-2.md, 2026-12-31).
+const noun = (t, w = "x", n = "English") => readPage(w, `==${n}==\n${t}`)[0];
+test("every related word is kept, however many; two spellings are two; links in one template are one term", () => {
+  const many = Array.from({ length: 300 }, (_, i) => `|new${i}`).join("\n");
+  assert.equal(noun(`===Noun===\n# A thing.\n====Derived terms====\n{{col4|en|title=places${many}}}\n{{col|en|Newhaven,New Haven<t:a port>|no, thanks}}\n`).rel.derived.length, 303);
+  assert.deepEqual(noun("===Noun===\n# limit\n====Derived terms====\n* {{l-self|ajp|[[حدّ]] [[أدنى]]|tr=ḥadd ʔadna|t=minimum}}\n").rel.derived, ["حدّ أدنى"]);
+  assert.deepEqual(noun("===Noun===\n# A thing.\n#: {{syn|en|a|;|b<q:rare>|c|q3=slang|Thesaurus:x}}\n#: {{cot|en|d#Noun}}\n").s[0], { g: ["A thing."], syn: ["a", ["b", "rare"], ["c", "slang"]], coord: ["d"] });
+});
+test("sounds of many kinds of speech, each by its letters; a legacy label on a recording", () => {
+  assert.deepEqual(noun("===Pronunciation===\n{{zh-pron\n|m=jǐng\n|c=ging2\n|mc=y\n|cat=n\n}}\n===Noun===\n# view\n", "景", "Chinese").i, [["jǐng", "m", "zh-pron"], ["ging2", "c", "zh-pron"]]);
+  assert.deepEqual(noun("===Pronunciation===\n* {{audio|en|a.oga|Audio (US)}}\n===Noun===\n# x\n").i, [["a.oga", "US", "file"]]);
+});
+test("a word turned from another; a quotation by position; borrowed said of the language; no footnotes", () => {
+  assert.deepEqual(made("{{ety|en|:deverbal|pull down|text=+}}"), [["of", "en", "pull down"]]);
+  assert.deepEqual(readQuote("{{RQ:izh:Lukukirja-1:1936|'''kynnykseel''' sytin.|I lit it '''on the doorstep'''.|page=12}}"), ["", "", "", "kynnykseel sytin.", "I lit it on the doorstep.", "RQ:izh:Lukukirja-1:1936"]);
+  assert.deepEqual(noun("===Noun===\n# Saka\n====Descendants====\n* {{desc|akk|-|bor=1}}\n*: {{desc|akk-lbb|𒊕}}\n").d, [["akk-lbb", "𒊕", 2, "bor"]]);
+  assert.deepEqual(noun("===Noun===\n# x\n====Usage notes====\nUsed in the west.<ref>[https://a.b c] at D</ref><!-- why? --> Captain{{'}}s word.\n").u, ["Used in the west. Captain's word."]);
+});
+test("a translation keeps how it is written in our letters, where the page says", () => assert.deepEqual(readPage("x", "==English==\n===Noun===\n# x\n====Translations====\n{{trans-top|x}}\n* Urdu: {{t|ur|الوداع|m|tr=alvidā}}\n{{trans-bottom}}\n")[0].t, [["ur", "الوداع", 0, "m", "", "alvidā"]]));
+// What a count of everything marked on 775 seen pages showed never reached the output (2026-12-31).
+test("which form of a word it is, its head line with gender and class, its endings, what a verb takes", () => {
+  assert.deepEqual(readPage("sehe", "==German==\n===Verb===\n{{head|de|verb form}}\n\n# {{inflection of|de|sehen||1|s|pres}}\n")[0], { w: "sehe", n: "German", p: "verb", s: [{ of: "sehen", as: ["1", "s", "pres"] }] });
+  assert.deepEqual(noun("===Noun===\n{{en-noun}}\n# {{plural of|en|cat}}\n# {{alt form|en|kat}}\n").s, [{ of: "cat", as: ["plural"] }, { of: "kat", as: ["alternative form"] }]);
+  const e = noun("===Noun===\n{{de-noun|n|Häuser}} {{tlb|de|archaic}}\n# house\n====Declension====\n{{de-ndecl|n,^er}}\n", "Haus", "German"); assert.deepEqual([e.h, e.f], [[["de-noun", "n", "Häuser"], ["tlb", "de", "archaic"]], [["de-ndecl", "n,^er"]]]);
+  assert.deepEqual(readGloss("{{lb|fi|rare}} to [[express]] {{+obj|fi|all}}"), { text: "to express", tags: ["rare", "+all"], of: null, gaps: 0, unread: [] });
+});
+test("a link shows its word, not its meaning; an old writer is quoted; what sounds alike", () => {
+  assert.equal(readGloss("see {{m|ar|رَأْي|t=view|tr=raʔy}} and {{l|la||Sciolus}} and {{l|en|dog||an animal}}").text, "see رَأْي and Sciolus and dog");
+  assert.deepEqual(readQuote("{{Q|la|Martialis|Epigrammata|4|2|quote='''papilla''' x|trans=y}}"), ["", "Martialis", "Epigrammata", "papilla x", "y"]);
+  assert.deepEqual(noun("===Pronunciation===\n* {{homophones|en|scene|sin<a:pin–pen merger>}}\n===Noun===\n# x\n").i, [["scene", "", "homophone"], ["sin", "pin–pen merger", "homophone"]]);
+});
+test("a root, a shortening, and since when a word is known", () => assert.deepEqual(made("{{etydate|c|1697}} {{ety|ar|:root|ح د د}} {{ety|tl|:apheretic|bumalik}}"), [["date", "", "c 1697"], ["root", "ar", "ح د د"], ["of", "tl", "bumalik"]]));
