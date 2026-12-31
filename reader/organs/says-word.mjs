@@ -34,3 +34,5 @@ export function alone(D, { words, codes }) {
     for (const [k, list] of by) { const [c, p] = k.split("|"), met = new Map(), real = list.filter((x) => x.length); real.forEach((gs) => gs.forEach((g, i) => { for (const x of sidesOf(g)) if (all.has(x.w) && x.verb === (p === "verb") && !(met.get(x.w)?.first && i)) met.set(x.w, { c, w: r.w, p, g, first: i === 0, others: real.length - 1, ...(x.told ? { told: true } : {}) }); })); for (const [x, v] of met) out.get(x).push(v); } }
   return out;
 }
+/** sides(explanation) -> the words it sets side by side, plain */
+export const sides = (g) => sidesOf(g).map((x) => x.w);
