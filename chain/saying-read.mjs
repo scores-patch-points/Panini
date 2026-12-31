@@ -112,9 +112,13 @@ export function positionsOntoLog({ P, h, saying, source, text, records }) {
   return 1;
 }
 
+const LOOKS = 25000, loaded = new Set(); // loaded: the languages whose grammar this process holds by now: reading in one of them costs no loading, so it is held up for nobody, whichever language it is
+/** awaited({ P, dir }) → whether a saying is being looked up at this moment: whoever speaks is then waiting for what is asked of the reader, and the reader's asked step does not give way to them (asked-read.mjs). It did until
+ *  2026-12-31: each waited for the other, and every question in a language without a loaded grammar stood still for the whole of `most` */
 /** ANSWERED BEFORE IT IS READ (2026-12-31). Loading a grammar takes 30 to 42 s, and a question in a language read by the dictionary may be answered in 5. Whoever looks it up says so on the log (`answer.looking`, of this saying) and
  *  then whether it was found (`answer.looked { found }`). Nobody says so within `begins` ms, or it is not found, or not within `most`: the saying is read as ever. → true when an answer was found first */
-export async function answeredFirst({ P, dir, saying, begins = 900, most = 25000 }) {
+export const awaited = ({ P, dir }) => { const talk = path.join(dir, "talk") /* the door writes what is said, and what it does about it, there */, open = new Set(); if (!existsSync(talk)) return false; for (const e of P.entries(P.open(LOG, { dir: talk, writer: "panini", members: false })).slice(-400)) { if (e.kind === "answer.looking" && Date.now() - new Date(e.at).getTime() < LOOKS) open.add(e.body.saying); if (e.kind === "answer.looked") open.delete(e.body.saying); } return open.size > 0; };
+export async function answeredFirst({ P, dir, saying, begins = 900, most = LOOKS }) {
   let began = false, found = null; const t0 = Date.now(), look = () => { for (const e of P.entries(P.open(LOG, { dir, writer: "panini" })).slice(-60)) if (e.body?.saying === saying) { if (e.kind === "answer.looking") began = true; if (e.kind === "answer.looked") found = !!e.body.found; } };
   for (;;) { look(); if (found !== null) return found; const t = Date.now() - t0; if (t > (began ? most : begins)) return false; await new Promise((r) => setTimeout(r, 120)); }
 }
@@ -128,8 +132,8 @@ export async function readSaying({ P, dir, saying }) {
   const talk = all.filter((e) => e.kind === "observation" && e.body.source === source), earlier = talk.flatMap((e) => (e.body.records ?? []).filter((r) => r.surface?.text));
   const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e])), own = [], terms = new Map(); // own[n]: the record sentence n is perceived from
   /* no grammar is held for it: said so, with the language, and read by no other language's */
-  const { stemOf } = await import("../reader/the-fold/language-grammar.js"); const first = language && language !== "eng" && stemOf(language) && s.body.language == null ? await answeredFirst({ P, dir, saying }) : false;
-  const w = first ? { gaps: [{ gap: "answered_first", language, detail: "it was answered from the dictionary's reading before this one began" }] } : language && stemOf(language) ? await readDocument(text, { language, forWhom: who }) : language ? { gaps: [{ gap: "no_codec", language, detail: `no grammar is held here for ${language}` }] } : { gaps: [{ gap: "no_language", detail: "which language this is could not be told, and none is assumed" }] }, records = w.eot ?? [], reads = []; let added = tablesOntoLog(P, h, all);
+  const { stemOf } = await import("../reader/the-fold/language-grammar.js"); const first = language && !loaded.has(stemOf(language)) && stemOf(language) && s.body.language == null ? await answeredFirst({ P, dir, saying }) : false;
+  const w = first ? { gaps: [{ gap: "answered_first", language, detail: "it was answered from the dictionary's reading before this one began" }] } : language && stemOf(language) ? await readDocument(text, { language, forWhom: who }) : language ? { gaps: [{ gap: "no_codec", language, detail: `no grammar is held here for ${language}` }] } : { gaps: [{ gap: "no_language", detail: "which language this is could not be told, and none is assumed" }] }, records = w.eot ?? [], reads = []; if (records.length) loaded.add(stemOf(language)); let added = tablesOntoLog(P, h, all);
   const partOf = records.length > 1 && !s.body.language ? await languageOfParts({ all, s, language }) : () => language, spoken = [];
   for (const [n, r] of records.entries()) {
     let mine = partOf(r.surface.text), alone = await readDocument(r.surface.text, { language: mine, forWhom: who }), unread = null; // each sentence in one language: the saying's, or another as a whole
