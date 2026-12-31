@@ -60,3 +60,10 @@ test("translations on a page of their own go back to the word", () => {
   const word = readPage("water", "==English==\n===Noun===\n# A liquid.\n====Translations====\n{{see translation subpage|Noun}}\n"); assert.equal(giveBack(word, subs), 1); assert.deepEqual(word[0].t, [["fr", "eau", 0, "f"]]);
 });
 test("a name and a place say what they are", () => { assert.equal(readGloss("{{surname|en|from=Old English}}").text, "a surname"); assert.equal(readGloss("{{given name|en|male}}").text, "a male given name"); assert.equal(readGloss("{{place|en|city|s/Ohio|c/USA}}").text, "city, Ohio, USA"); });
+test("a character's meanings are read, and a word that only points to another way of writing it does", () => {
+  assert.deepEqual(readPage("水", "==Chinese==\n===Definitions===\n{{head|zh|hanzi}}\n\n# [[water]]\n")[0], { w: "水", n: "Chinese", p: "character", s: [{ g: ["water"] }] });
+  assert.deepEqual(readPage("长", "==Chinese==\n===Definitions===\n{{zh-see|長}}\n")[0].s, [{ of: "長" }]); assert.deepEqual(readPage("殡", "==Chinese==\n{{zh-see|殯}}\n")[0].s, [{ of: "殯" }]);
+  assert.deepEqual(readPage("学", "==Chinese==\n===Etymology 1===\n{{zh-see|學|sv}}\n===Etymology 2===\n{{zh-see|孛|v}}\n").map((e) => e.s[0].of), ["學", "孛"]);
+});
+test("a meaning the dictionary itself says is wanting is kept as wanting", () => assert.deepEqual(readPage("x", "==Pite Sami==\n===Noun===\n# {{rfdef|sje}}\n")[0].s, [{ g: [], tpl: ["rfdef"], gaps: 1 }]));
+test("an origin told in steps is read step by step", () => { assert.deepEqual(readCame("{{ety|de|:inh|gmh:nāh<t:near><ety:inh<goh:nāh<id:towards>>>|tree=1}}"), [["inh", "gmh", "nāh", "near"], ["inh", "goh", "nāh"]]); assert.deepEqual(readCame("{{etymon|osp|:der<unc>|qsb-ibe:-}} {{doublet|en|dish|desk}}"), [["dbl", "en", "dish"], ["dbl", "en", "desk"]]); });
