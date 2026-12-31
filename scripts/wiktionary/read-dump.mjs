@@ -8,15 +8,16 @@
 // This is the first-pass reader (fast-read.mjs), not wiktextract: senses with an unread template carry `gaps`.
 import { createWriteStream, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { readPage } from "./fast-read.mjs";
+import { readPage, giveBack } from "./fast-read.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; };
 const OUT = arg("out", "slim-work"); mkdirSync(OUT, { recursive: true });
 const w = createWriteStream(join(OUT, "entries.tsv"));
 const unxml = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
-const LANG_MOD = /^Module:(?:languages|etymology languages|families|language-like)\/data/;
+const LANG_MOD = /^Module:(?:languages|etymology languages|families|language-like|labels)\/data/; // the labels tables say how the dictionary sorts its own labels (terrains.mjs)
 const modules = {};
-let pages = 0, entries = 0, senses = 0, gapSenses = 0, t0 = Date.now(), buf = "";
+const held = [], subs = []; // the words whose translations stand on a page of their own wait for that page; there are a few hundred
+let given = 0, pages = 0, entries = 0, senses = 0, gapSenses = 0, t0 = Date.now(), buf = "";
 
 function onPage(b) {
   const ns = /<ns>(\d+)<\/ns>/.exec(b)?.[1];
@@ -25,12 +26,14 @@ function onPage(b) {
   if (ns === "828") { const t = unxml(title); if (LANG_MOD.test(t)) modules[t] = unxml(text); return; }
   if (ns !== "0" || /<redirect /.test(b)) return;
   pages++;
-  for (const e of readPage(unxml(title), unxml(text))) {
+  const page = unxml(text), waits = page.includes("see translation subpage"), got = readPage(unxml(title), page); if (got[0]?.sub) { subs.push(...got); return; }
+  if (waits) held.push(...got); else got.forEach(put);
+  if (pages % 200000 === 0) console.error(`${pages} pages, ${entries} entries, ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+}
+function put(e) {
     entries++;
     for (const s of e.s) { senses++; if (s.gaps) gapSenses++; }
-    w.write(`${e.w.replace(/[\t\n]/g, " ")}\t${JSON.stringify({ w: e.w, n: e.n, p: e.p, s: e.s, ...(e.t ? { t: e.t } : {}), ...(e.rel ? { rel: e.rel } : {}) })}\n`);
-  }
-  if (pages % 200000 === 0) console.error(`${pages} pages, ${entries} entries, ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+    w.write(`${e.w.replace(/[\t\n]/g, " ")}\t${JSON.stringify(e)}\n`);
 }
 
 process.stdin.setEncoding("utf8");
@@ -42,7 +45,9 @@ for await (const chunk of process.stdin) {
     if (start >= 0) onPage(buf.slice(start, end));
     buf = buf.slice(end + 7);
   }
+  if (w.writableNeedDrain) await new Promise((r) => w.once("drain", r)); // a slow disk is waited for, not held in memory
 }
+given = giveBack(held, subs); held.forEach(put);
 await new Promise((r) => w.end(r));
 writeFileSync(join(OUT, "lang-modules.json"), JSON.stringify(modules));
-console.error(`done: ${pages} pages, ${entries} entries, ${senses} senses (${((100 * gapSenses) / Math.max(1, senses)).toFixed(1)}% with an unread template) in ${((Date.now() - t0) / 60000).toFixed(1)} min; ${Object.keys(modules).length} language modules`);
+console.error(`done: ${pages} pages, ${entries} entries, ${senses} senses (${((100 * gapSenses) / Math.max(1, senses)).toFixed(1)}% with an unread template) in ${((Date.now() - t0) / 60000).toFixed(1)} min; ${Object.keys(modules).length} language modules; ${given} translations given back from ${subs.length} parts of pages of their own`);

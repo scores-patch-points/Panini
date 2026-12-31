@@ -11,8 +11,10 @@
 //
 // Output entries mirror the slim record shape of project.mjs, with `n` (language NAME). The language CODE comes from a
 // name→code table built from wiktextract's own output (`--codes`), because the names are on the page and the codes are not.
-/** raised when a page is read otherwise than before, so a dictionary made by an older reader is known and made again (said by instance/page-reader.mjs, gone by in the library). 2 (2026-12-30): an explanation keeps its brackets, {{tcl}} is read */
-export const READER = 2;
+/** raised when a page is read otherwise than before, so a dictionary made by an older reader is known and made again (said by instance/page-reader.mjs, gone by in the library). 2 (2026-12-30): an explanation keeps its brackets, {{tcl}} is read.
+ *  3 (2026-12-31): what a dictionary says beside the meaning is read too, and who says it: where the word came from (`e`), who used it, when, and in what words (`s[].q`), examples (`s[].x`), its sound (`i`), other spellings (`a`), what came of it in
+ *  other languages (`d`), its fields (`o`), notes on its use (`u`); a translation says which meaning it is of and its gender, and the ones on pages of their own ("water/translations") and in {{tt}} are kept */
+export const READER = 3;
 const POS = new Set(["Noun", "Proper noun", "Verb", "Adjective", "Adverb", "Pronoun", "Preposition", "Postposition", "Conjunction", "Interjection",
   "Determiner", "Article", "Particle", "Numeral", "Number", "Prefix", "Suffix", "Infix", "Circumfix", "Interfix", "Affix", "Phrase", "Proverb", "Idiom",
   "Prepositional phrase", "Contraction", "Abbreviation", "Initialism", "Acronym", "Symbol", "Letter", "Character", "Han character", "Hanzi", "Kanji", "Hanja",
@@ -55,6 +57,9 @@ export function readGloss(raw) {
       // {{tcl|de|dog|id=…}}: the meaning is the English word named; the explanation it fetches from that word's own page is not here, and that is counted
       if (/^(?:tcl|transclude)$/.test(name)) { st.gaps++; return a.slice(2).find((v) => v && !/^\w+=/.test(v)) ?? ""; }
       if (/^(?:n-g|non-gloss|ng|nongloss|def-date|vern|w|pedia|pedlink|l|link|m|mention|ll|m-self|l-self|1|small)$/.test(name)) return name === "w" ? a[a.length - 1] ?? "" : (a.length > 2 ? a[a.length - 1] : a[1] ?? "");
+      // {{surname|en}}, {{given name|en|male}}, {{place|en|city|s/Ohio}}: the whole meaning is in the template, and these say it as the page does; `s/Ohio` names what sort of place Ohio is
+      if (name === "surname" || name === "given name") return `a ${[...a.slice(2).filter((v) => v && !/^\w+=/.test(v)), name].join(" ")}`;
+      if (name === "place") { const p = a.slice(2).filter((v) => v && !/^\w+=/.test(v)).map((v) => v.replace(/^[\w:]+\//, "")); return p.join(", "); }
       if (isOfTemplate(name)) { if (!st.of) st.of = (a[2] || a[1] || "").replace(/^\w+=.*$/, ""); return ""; }
       if (/^(?:senseid|ref|rfdef|rfv|rfc|attention|rfquote-sense|uxi|ux|usex|quote|syn|ant|hyper|hypo|cln|c|topics|catlangname|cat|categories|catlangcode|top\d?|c2|c3|ws|wikipedia|wp|enum|desc|unk|sup|sub|ib)$/.test(name)) return "";
       st.gaps++; if (st.unread.length < 4 && name) st.unread.push(name); return "";
@@ -104,24 +109,89 @@ function bulletWords(line) {
   return { words: out, q: sense || q };
 }
 
-/** wikitext of one page → entries [{w, n, p, s:[{g|of, tags?, gaps?}], t?}] */
+// ── what stands beside the meaning ─────────────────────────────────────────────────────────────────────────────────────
+/** every template of a text, the ones inside others too: { name, a: [in order], o: { by name } } */
+export function* templates(text) {
+  for (let i = text.indexOf("{{"); i >= 0; i = text.indexOf("{{", i)) {
+    let depth = 0, j = i; for (; j < text.length; j++) { if (text.startsWith("{{", j)) { depth++; j++; } else if (text.startsWith("}}", j)) { depth--; j++; if (!depth) break; } }
+    if (depth) { i += 2; continue; } // never closed
+    const inner = text.slice(i + 2, j - 1), [n, ...rest] = splitArgs(inner), a = [], o = {};
+    for (const x of rest) { const m = /^\s*([\w-]+)\s*=([\s\S]*)$/.exec(x); if (m && /^\d+$/.test(m[1])) a[+m[1] - 1] = m[2].trim(); else if (m) o[m[1]] = m[2].trim(); else a.push(x.trim()); }
+    yield { name: n.trim().toLowerCase(), said: n.trim(), a, o }; if (inner.includes("{{")) yield* templates(inner); i = j + 1;
+  }
+}
+/** a template written over several lines is one line, so a line can be read as one */
+const oneLine = (text) => { let depth = 0, out = ""; for (let i = 0; i < text.length; i++) { const two = text.substr(i, 2); if (two === "{{" || two === "}}") { depth = Math.max(0, depth + (two === "{{" ? 1 : -1)); out += two; i++; } else out += text[i] === "\n" && depth ? " " : text[i]; } return out; };
+const bare = (x) => (x ? readGloss(String(x).replace(/<br\s*\/?>/gi, " ").replace(/^:?(?:w|s|wikt|en):(?=\S)/, "")).text : ""), term = (x) => bare(String(x ?? "").replace(/<[a-z]+:[^>]*>/gi, "")).replace(/^\*?-$/, ""), trim = (L) => { while (L.length && (L.at(-1) == null || L.at(-1) === "")) L.pop(); return L.map((x) => x ?? ""); };
+const CAME = { inh: "inh", inherited: "inh", bor: "bor", borrowed: "bor", lbor: "bor", "learned borrowing": "bor", slbor: "bor", ubor: "bor", obor: "bor", der: "der", derived: "der", uder: "der", cal: "cal", calque: "cal", clq: "cal", sl: "cal", "semantic loan": "cal", psm: "bor", translit: "bor" };
+const MADE = new Set(["af", "affix", "com", "compound", "suffix", "suf", "prefix", "pre", "confix", "con", "surf", "blend", "univerbation", "univ"]);
+/** Etymology → [[how, language, word, meaning?]]: inh(erited), bor(rowed), der(ived), cal(qued), cog(nate), of (made of these parts), root, clip, back. Its prose is not read: `gap` where it has prose and nothing marked */
+export function readCame(text) {
+  const out = []; let own = null;
+  for (const { name, a, o } of templates(text)) { const n = name.replace(/\+$/, "");
+    if (CAME[n]) out.push([CAME[n], a[1], term(o.alt || a[3] || a[2]), bare(o.t || o.gloss || a[4])]);
+    else if (n === "cog" || n === "cognate") out.push(["cog", a[0], term(a[2] || a[1]), bare(o.t || a[3])]);
+    else if (n === "root") for (const w of a.slice(2)) w && out.push(["root", a[1], term(w)]);
+    else if (MADE.has(n)) { own = a[0]; a.slice(1).forEach((w, i) => { if (!w) return; const m = /^([\w-]+):(?!\/)(.+)$/.exec(w); out.push(["of", m ? m[1] : own, term(m ? m[2] : w), bare(o[`t${i + 1}`] || o[`gloss${i + 1}`] || /<t:([^>]*)>/.exec(w)?.[1])]); }); }
+    else if (["clipping", "clip", "clipping of", "back-formation", "back-form", "bf"].includes(n) && a[1]) out.push([n.startsWith("clip") ? "clip" : "back", a[0], term(a[1])]);
+  }
+  return out.filter((x) => x[1] && x[2]).map(trim);
+}
+/** one `#*` line → [year, author, title, passage, in English, by which template] | null; the year is as it stands on the page, "" where none is given */
+export function readQuote(line) {
+  for (const { name, said, a, o } of templates(line)) if (/^(?:quote-|quote$|rq:|cite-)/.test(name)) {
+    const y = o.year || o.date || o.year_published || "", who = o.author || [o.first, o.last].filter(Boolean).join(" ") || o.by || o.artist || o.director || "", what = o.title || o.chapter || o.journal || o.work || o.newspaper || "", words = o.passage || o.text || o.quote || "";
+    return trim([bare(y), bare(who), bare(what), bare(words), bare(o.t || o.translation || o.gloss), /^rq:/.test(name) ? said : ""]);
+  }
+  const m = /'{3}\s*(?:a\.|c\.|circa|ante)?\s*([^']{0,24}?\d{3,4}[^']{0,12})'{3}[,:]?\s*(.*)$/.exec(line); return m ? trim([bare(m[1]), "", bare(m[2])]) : null;
+}
+/** one `#:` line → [sentence, in English?] | null */
+export function readExample(line) {
+  for (const { name, a, o } of templates(line)) if (/^(?:ux|uxi|usex|eg|coi|co|collocation|afex|zh-x|ja-usex|th-x|quote)$/.test(name)) { const zh = name === "zh-x" || name === "ja-usex", x = bare(zh ? a[0] : a[1]); return x ? trim([x, bare(o.t || o.translation || (zh ? a.at(-1) : a[2]))]) : null; }
+  const m = /^''(?!')(.+?)''(?!')(?:\s*[―—–-]\s*(.*))?$/.exec(line.trim()); return m ? trim([bare(m[1]), bare(m[2])]) : null;
+}
+/** Translations → pairs [language code, word, which meaning, gender] and the meanings they are sorted under, as the page words them */
+export function readTranslations(text, before = { t: [], ts: [] }) {
+  const t = before.t, ts = before.ts; let at = "";
+  for (const { name, a } of templates(text)) {
+    if (name === "trans-top" || name === "trans-top-also" || name === "checktrans-top" || name === "trans-top-see") { const l = name === "checktrans-top" ? "?" : bare(a[0]); at = ts.indexOf(l); if (at < 0) at = ts.push(l) - 1; }
+    else if (/^tt?\+?$|^t[+-]check$/.test(name) && a[0] && a[1]) { const w = term(a[1]); if (w) t.push(trim([a[0], w, at, a.slice(2).filter((x) => x && /^[a-z?-]+$/.test(x)).join(" ")])); }
+  }
+  return { t, ts };
+}
+const TOPIC = /^(?:c|topics?|top|catlangcode)$/, KINDS = /^(?:cln|catlangname)$/;
+
+/** the translations that stand on a page of their own, given back to the word they are of: same language, same part of speech, the entry that sends there first */
+export function giveBack(entries, subs) { let given = 0; for (const x of subs) { const of = entries.filter((e) => e.w === x.w && e.n === x.n && e.p === x.p), to = of.find((e) => !e.t) ?? of[0]; if (!to) continue; const T = { t: to.t ?? [], ts: to.ts ?? [] }, m = (x.ts ?? []).map((l) => { const i = T.ts.indexOf(l); return i < 0 ? T.ts.push(l) - 1 : i; }); for (const [c, w, k, g] of x.t) T.t.push(trim([c, w, typeof k === "number" ? m[k] : "", g])); to.t = T.t; to.ts = T.ts; given += x.t.length; } return given; }
+const SUB = /\/translations$/;
+
+/** wikitext of one page → entries [{w, n, p, s:[{g|of, tags?, gaps?, q?, x?}], t?, ts?, e?, i?, a?, d?, o?, u?}]. A page "word/translations" gives { w: word, sub: true, t, ts } for giveBack */
 export function readPage(title, wikitext, codes = {}) {
-  const entries = [];
+  const entries = [], sub = SUB.test(title); if (sub) title = title.replace(SUB, "");
   const langs = wikitext.split(/^==(?!=)\s*([^=\n]+?)\s*==\s*$/m);
   for (let i = 1; i < langs.length; i += 2) {
     const name = langs[i], body = langs[i + 1] || "";
     const parts = body.split(/^(={3,6})\s*([^=\n]+?)\s*\1\s*$/m);
-    let cur = null;
+    let cur = null, curDeep = 0, before = []; // what is said ahead of the parts of speech, and how deep: a new etymology ends the last one, and what stood under it
+    const ahead = (deep, key, val) => { if (!val.length) return; if (cur && deep > curDeep) cur[key] = (cur[key] ?? []).concat(val); else before.push({ deep, key, val }); };
     for (let j = 1; j < parts.length; j += 3) {
-      const head = parts[j + 1], text = parts[j + 2] || "";
+      const head = parts[j + 1], text = oneLine(parts[j + 2] || ""), deep = parts[j].length;
+      if (/^Etymology(?: \d+)?$/i.test(head)) { before = before.filter((x) => x.key !== "e" && x.deep <= deep); ahead(deep, "e", readCame(text)); cur = null; curDeep = 0; }
+      else if (/^Pronunciation(?: \d+)?$/i.test(head)) ahead(deep, "i", [...templates(text)].filter((x) => x.name === "ipa").flatMap(({ a, o }) => a.slice(1).filter(Boolean).map((x) => trim([term(x), bare(o.a || o.aa || /<a:([^>]*)>/.exec(x)?.[1])]))));
+      else if (/^Alternative (?:forms|spellings)$/i.test(head)) ahead(deep, "a", text.split("\n").flatMap((l) => [...templates(l)].flatMap(({ name, a }) => { if (["alt", "alter"].includes(name)) { const end = a.indexOf("", 1), q = end < 0 ? "" : a.slice(end + 1).filter(Boolean).join(", "); return a.slice(1, end < 0 ? undefined : end).map((w) => trim([term(w), bare(q)])); } return ["l", "link"].includes(name) && a[1] ? [trim([term(a[1])])] : []; })).filter((x) => x[0]));
+      else if (/^Descendants$/i.test(head) && cur) { const d = text.split("\n").flatMap((l) => { const deepAt = /^[*:]+/.exec(l)?.[0].length ?? 1; return [...templates(l)].filter((x) => ["desc", "descendant", "desctree", "descendants tree"].includes(x.name)).flatMap(({ a, o }) => a.slice(1).filter(Boolean).map((w) => trim([a[0], term(w), deepAt, o.bor || o.lbor ? "bor" : ""]))); }).filter((x) => x[0] && x[1]); if (d.length) cur.d = (cur.d ?? []).concat(d); }
+      else if (/^Usage notes$/i.test(head) && cur) { const u = text.split("\n").map((l) => bare(l.replace(/^[*:#]+\s*/, ""))).filter(Boolean); if (u.length) cur.u = (cur.u ?? []).concat(u); }
       if (POS.has(head)) {
         cur = { w: title, n: name, p: POS_NAME[head] ?? head.toLowerCase(), s: [] };
-        if (codes[name]) cur.c = codes[name];
+        if (codes[name]) cur.c = codes[name]; curDeep = deep; for (const { key, val } of before) cur[key] = (cur[key] ?? []).concat(val);
         let parent = [];
         for (const line of text.split("\n")) {
           // `#: {{syn|en|…}}` under a sense: that sense's related words
           const rl = /^#+:\s*(.*)$/.exec(line);
-          if (rl && cur.s.length) { const r = readRel(rl[1]); if (Object.keys(r).length) mergeRel(cur.s[cur.s.length - 1], r); continue; }
+          if (rl && cur.s.length) { const r = readRel(rl[1]), last = cur.s.at(-1); if (Object.keys(r).length) mergeRel(last, r); else { const x = readExample(rl[1]); if (x) (last.x ??= []).push(x); } continue; }
+          // `#* {{quote-book|…}}`: somebody who used the word so, when, and in what words; `#*: …` goes on with the words of the one above
+          const ql = /^#+\*(:?)\s*(.*)$/.exec(line);
+          if (ql && cur.s.length) { const last = cur.s.at(-1); if (!ql[1]) { const q = readQuote(ql[2]); if (q) (last.q ??= []).push(q); } else if (last.q?.length && !last.q.at(-1)[3]) { const q = last.q.at(-1), x = readExample(ql[2]), w = x?.[0] ?? bare(ql[2]); if (w) { while (q.length < 3) q.push(""); q[3] = w; if (x?.[1]) q[4] = x[1]; } } continue; }
           const m = /^(#+)(?![#*:])\s*(.*)$/.exec(line); if (!m) continue;
           const depth = m[1].length, g = readGloss(m[2]), inlineRel = readRel(m[2]);
           parent = parent.slice(0, depth - 1); parent[depth - 1] = g.text;
@@ -139,11 +209,12 @@ export function readPage(title, wikitext, codes = {}) {
         for (const line of text.split("\n")) { if (!/^\s*[*:]/.test(line) && !/\{\{\s*(?:col|der|rel|cot|top)\d?/i.test(line)) continue; const { words, q } = bulletWords(line); for (const w of words) addRel(rel, kind, w, q); }
         if (!Object.keys(cur.rel).length) delete cur.rel;
       } else if (/^Translations$/i.test(head) && cur) {
-        const t = []; for (const m of text.matchAll(/\{\{t\+?\|([^|}]+)\|([^|}]+)/g)) t.push([m[1], m[2]]);
-        if (t.length) cur.t = (cur.t || []).concat(t);
+        const T = readTranslations(text, { t: cur.t ?? [], ts: cur.ts ?? [] }); if (T.t.length) { cur.t = T.t; if (T.ts.length) cur.ts = T.ts; }
       }
+      if (cur) for (const { name: n, a } of templates(text)) if ((TOPIC.test(n) || KINDS.test(n)) && a.length > 1) cur.o = [...new Set([...(cur.o ?? []), ...a.slice(1).map((x) => (KINDS.test(n) ? "=" : "") + bare(x)).filter((x) => x.length > 1)])]; // "=" marks a kind of word ("=transitive verbs"), the rest what it is about. They stand at the end of a language's part, so they fall to its last entry
     }
   }
+  if (sub) return entries.filter((e) => e.t?.length).map(({ w, n, p, c, t, ts }) => ({ w, n, p, ...(c ? { c } : {}), t, ...(ts ? { ts } : {}), sub: true }));
   return entries.filter((e) => e.s.length);
 }
 
