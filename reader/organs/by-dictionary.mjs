@@ -11,14 +11,15 @@ const ORDER = ["DET", "PRON", "ADP", "CCONJ", "PART", "ADV", "NUM", "PROPN", "VE
 const SMALL = new Set(["DET", "PRON", "ADP", "CCONJ", "PART"]), TIES = new Set(["ADP", "CCONJ", "PART"]); // a joining word that is a doing in more of its senses is that (Thai "เกิด": to be born, and in one sense "if")
 const low = (s, code) => { try { return s.toLocaleLowerCase(code); } catch { return s.toLowerCase(); } }, cutter = (code) => { try { return new Intl.Segmenter(code, { granularity: "word" }); } catch { return new Intl.Segmenter(undefined, { granularity: "word" }); } };
 const words = (text, code) => [...cutter(code).segment(String(text).normalize("NFC"))].filter((x) => x.segment.trim());
-/** a word written in a script that puts no space between words, cut by the platform where the dictionary has no such word ("什么时候"): the longest pieces it does have, if they make up the whole of it */
-const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]+$/u; // regex-ok: scripts
+/** a word nobody lists, in a writing that puts no space between words ("什么时候"), is cut into the longest pieces that are listed, if they make up the whole of it. Which writing that is, is not typed here: the platform is
+ *  given the word twice over, and where it finds a second word with nothing between, the writing needs no space ("KeplerKepler" stays one word) */
+const unspaced = (w, code) => words(w + w, code).length > words(w, code).length;
 const pieces = (w, has) => { const C = [...w], out = []; for (let i = 0; i < C.length;) { let j = C.length; while (j > i && !(j - i < C.length && has(C.slice(i, j).join("")))) j--; if (j === i) return null; out.push(C.slice(i, j).join("")); i = j; } return out.some((x) => [...x].length > 1) ? out : null; };
 /** the word a form points to, as a page names it: a note after it and a mark of stress over it are no part of its spelling */
 const pointed = (t) => String(t).split("<")[0].split(",")[0].trim(), plain = (t) => t.normalize("NFD").replace(/[\u0300\u0301]/g, "").normalize("NFC"); // regex-ok: two marks of stress
 export function rowsByDictionary(D, text, code) {
   const ask = (w) => D.entries(code, w) ?? [];
-  return words(text, code).flatMap((x) => (x.isWordLike && UNSPACED.test(x.segment) && !ask(x.segment).length ? pieces(x.segment, (y) => ask(y).length > 0)?.map((segment) => ({ segment, isWordLike: true })) : null) ?? [x]).map(({ segment: form, isWordLike }, i) => {
+  return words(text, code).flatMap((x) => (x.isWordLike && !ask(x.segment).length && unspaced(x.segment, code) ? pieces(x.segment, (y) => ask(y).length > 0)?.map((segment) => ({ segment, isWordLike: true })) : null) ?? [x]).map(({ segment: form, isWordLike }, i) => {
     if (!isWordLike) return { id: i + 1, form, lemma: form, upos: "PUNCT", feats: "", by: "dictionary", met: true };
     const small = low(form, code), E = [...ask(small), ...(small === form ? [] : ask(form))]; if (!E.length) return { id: i + 1, form, lemma: small, upos: "X", feats: "", by: "dictionary", met: false };
     const sorted = E.map((e) => ({ e, upos: SORT[e.pos] ?? "X" })).sort((a, b) => ORDER.indexOf(a.upos) - ORDER.indexOf(b.upos)), many = (f) => sorted.filter((x) => f(x.upos)).reduce((n, x) => n + (x.e.senses?.length ?? 0), 0), upos = TIES.has(sorted[0].upos) && many((u) => u === "VERB") > many((u) => SMALL.has(u)) ? "VERB" : sorted[0].upos, of = sorted.filter((x) => x.upos === upos).flatMap((x) => x.e.senses ?? []), own = of.some((s) => s.glosses?.length && !s.form_of), to = own ? null : of.find((s) => s.form_of)?.form_of;
