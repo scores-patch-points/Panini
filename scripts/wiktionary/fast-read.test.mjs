@@ -119,3 +119,22 @@ test("a link shows its word, not its meaning; an old writer is quoted; what soun
 });
 test("a root, a shortening, and since when a word is known", () => assert.deepEqual(made("{{etydate|c|1697}} {{ety|ar|:root|ح د د}} {{ety|tl|:apheretic|bumalik}}"), [["date", "", "c 1697"], ["root", "ar", "ح د د"], ["of", "tl", "bumalik"]]));
 test("an item not given is empty, not a fall", () => assert.deepEqual(noun("===Noun===\n# x\n====Derived terms====\n{{col|en|3=word}}\n").rel.derived, ["word"]));
+// Faults the third hand check found (~/nexus/dictionary-whole/RESULT-3.md, 2026-12-31).
+test("a translation is what the page shows, and the page it leads to stands beside it", () => assert.deepEqual(readPage("askance", "==English==\n===Adverb===\n# x\n====Translations====\n{{trans-top|x}}\n* Mandarin: {{t+|cmn|贊成|alt=不贊成地|tr=bù zànchéng de}} {{qualifier|disapprovingly}}\n* Irish: {{t|ga|Beirbhe|alt=an Bheirbhe|f}}, {{t|ga|x}}\n{{trans-bottom}}\n")[0].t, [["cmn", "不贊成地", 0, "", "disapprovingly", "bù zànchéng de", "贊成"], ["ga", "an Bheirbhe", 0, "f", "", "", "Beirbhe"], ["ga", "x", 0]]));
+test("what stands in brackets after a related word is a note on it, never a word of its own", () => {
+  assert.deepEqual(noun("===Noun===\n# x\n====Derived terms====\n{{col|en\n|[[monster tumbleweed]] ({{taxlink|Salsola ryanii|species}})\n|a (b) c}}\n").rel.derived, [["monster tumbleweed", "Salsola ryanii"], "a (b) c"]);
+  assert.deepEqual(noun("===Verb===\n# x\n====Derived terms====\n{{col|is\n|{{l|is|sýna af sér kæti}} (to {{l|en|[[act]] [[cheerful]]}})}}\n* {{l|is|sýna fram á}} (to {{l|en|prove}}), {{l|is|sýnast}}\n").rel.derived, [["sýna af sér kæti", "to act cheerful"], "sýna fram á", "sýnast"]);
+  assert.deepEqual(noun("===Noun===\n# x\n#: {{syn|ms|id:federasi}}\n").s[0].syn, ["federasi"]);
+  assert.deepEqual(noun("===Noun===\n# x\n====Derived terms====\n{{col|ja|{{ja-r|苦%笑|にが%わらい}}|{{ja-r|もらい笑い}}}}\n").rel.derived, ["苦笑", "もらい笑い"]);
+});
+test("a class in angle brackets, a head line with nothing in it, a label that says how far it holds", () => {
+  const e = noun("===Verb===\n{{bg-verb}}\n# {{lb|bg|chiefly|military}} x\n# {{lb|bg|except|US}} y\n====Conjugation====\n{{bg-conj|пле́сна<1.2.pf.tr>}}\n[[Category:Singlish]]\n[[Category:bg:Birds]]\n"); assert.deepEqual([e.h, e.f, e.o], [[["bg-verb"]], [["bg-conj", "пле́сна<1.2.pf.tr>"]], ["=Singlish", "Birds"]]); assert.deepEqual(e.s.map((s) => s.tags), [["chiefly", "military"], ["except US"]]);
+});
+test("a link to the web shows its words; two languages are two; a scientific name and an old Korean word are origins", () => {
+  assert.equal(readGloss("see [https://a.b/c \"Top '''Moments'''\"]: x").text, 'see "Top Moments": x');
+  assert.deepEqual(made("{{cog|fo,is|Einar}} {{taxfmt|Myrsine|genus}} {{ko-etym-native|ss|-ᄃᆞ록|-tolwok}} {{okm-l|-도록|-twolwok}}"), [["cog", "fo", "Einar"], ["cog", "is", "Einar"], ["men", "mul", "Myrsine"], ["inh", "okm", "-ᄃᆞ록"], ["men", "okm", "-도록"]]);
+});
+test("a common name as another spelling, a note that is only a template, a quotation with a link and no year, a word beside what came of it", () => {
+  const e = noun("===Alternative forms===\n* {{vern|tumble weed}}\n===Noun===\n# x\n#* [https://a.b What is it?] Chamlin\n#*: A '''x''' offense.\n====Usage notes====\n{{es-unadapted}}\n====Descendants====\n* {{desc|nn|syna|t=to inspect}}; {{l|nn|synast}} ({{l|en|be seen}})\n");
+  assert.deepEqual([e.a, e.u, e.s[0].q, e.d], [[["tumble weed"]], ["{{es-unadapted}}"], [["", "", "What is it? Chamlin", "A x offense."]], [["nn", "syna", 1, "", "to inspect"], ["nn", "synast", 1]]]);
+});
