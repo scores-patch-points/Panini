@@ -84,6 +84,8 @@ async function likelyLanguage({ all, s, told, thread, local }) {
   const { weighWords, likeliest } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text, { listed: await listedIn() }), x = likeliest(w, { expected, used, ...(heard?.change ? { change: heard.change } : {}) });
   return x && (x.weight > 0.5 && (w.words.length > 1 || x.language === expected[0]?.language) || x.weight >= 0.95) ? x.language : null; // one word does not carry a talk into another language unless it is all but certain
 }
+const standing = async (code) => { const { languageOfLabel } = await import("../reader/the-fold/language-grammar.js"), a = languageOfLabel(code); return a?.stem ?? a?.languages?.[0] ?? code; };
+async function stemListed(text, device) { const { languageByDictionary } = await import("../reader/organs/by-dictionary.mjs"), D = openPack(), c = languageByDictionary(text, (w) => D.resolve(w, { learn: false }).entries ?? [], device); return c ? await standing(c) : null; }
 /** the language each sentence of a saying is in: the saying's own, or one other as a whole (word-weights.mjs partLanguage); null where no other can be weighed */
 async function languageOfParts({ all, s, language }) {
   const { weighWords, partLanguage } = await import("../reader/organs/word-weights.mjs"), listed = await listedIn(), used = all.filter((e) => e.kind === "khora.language_heard" && e.body.source === s.body.source && !e.body.no_words).map((e) => e.body.ends ?? [{ language: e.body.ends_in, weight: 1 }]);
@@ -91,8 +93,10 @@ async function languageOfParts({ all, s, language }) {
 }
 async function languageOfSaying({ P, h, all, s }) {
   const was = all.findLast((e) => e.kind === "panini.language" && e.body.saying === s.id); if (was) return was.body.language;
-  const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null, likely = await likelyLanguage({ all, s, told, thread, local }), language = likely ?? told.language ?? thread ?? local;
-  P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: likely ? "talk" : told.language ? told.evidence : thread ? "thread" : local ? s.body.locale.from : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
+  const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), tag = s.body.locale?.tag ? new Intl.Locale(s.body.locale.tag).language : null, local = tag ? stemOf(tag) : null, likely = await likelyLanguage({ all, s, told, thread, local }),
+    /* a language no grammar is held for is still a language: where the reader's own witness tells nothing, the dictionary is asked which one lists these words, and a device's own language is named by the standard's name for it */
+    listed = (told.language && told.evidence !== "detector-wide" /* a neighbour's grammar that fits is a weak sign: Hindi was called Bhojpuri */) || !process.env.WIKTIONARY_PACK ? null : await stemListed(s.body.text, thread ? giverCode(thread) : tag) /* a talk already in a language stays there on a tie */, language = listed ?? likely ?? told.language ?? thread ?? local ?? (tag ? await standing(tag) : null);
+  P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: listed ? "dictionary" : likely ? "talk" : told.language ? told.evidence : thread ? "thread" : local ? s.body.locale.from : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
   return language;
 }
 
@@ -108,6 +112,17 @@ export function positionsOntoLog({ P, h, saying, source, text, records }) {
   return 1;
 }
 
+const LOOKS = 25000, loaded = new Set(); // loaded: the languages whose grammar this process holds by now: reading in one of them costs no loading, so it is held up for nobody, whichever language it is
+/** awaited({ P, dir }) → whether a saying is being looked up at this moment: whoever speaks is then waiting for what is asked of the reader, and the reader's asked step does not give way to them (asked-read.mjs). It did until
+ *  2026-12-31: each waited for the other, and every question in a language without a loaded grammar stood still for the whole of `most` */
+/** ANSWERED BEFORE IT IS READ (2026-12-31). Loading a grammar takes 30 to 42 s, and a question in a language read by the dictionary may be answered in 5. Whoever looks it up says so on the log (`answer.looking`, of this saying) and
+ *  then whether it was found (`answer.looked { found }`). Nobody says so within `begins` ms, or it is not found, or not within `most`: the saying is read as ever. → true when an answer was found first */
+export const awaited = ({ P, dir }) => { const talk = path.join(dir, "talk") /* the door writes what is said, and what it does about it, there */, open = new Set(); if (!existsSync(talk)) return false; for (const e of P.entries(P.open(LOG, { dir: talk, writer: "panini", members: false })).slice(-400)) { if (e.kind === "answer.looking" && Date.now() - new Date(e.at).getTime() < LOOKS) open.add(e.body.saying); if (e.kind === "answer.looked") open.delete(e.body.saying); } return open.size > 0; };
+export async function answeredFirst({ P, dir, saying, begins = 900, most = LOOKS }) {
+  let began = false, found = null; const t0 = Date.now(), look = () => { for (const e of P.entries(P.open(LOG, { dir, writer: "panini" })).slice(-60)) if (e.body?.saying === saying) { if (e.kind === "answer.looking") began = true; if (e.kind === "answer.looked") found = !!e.body.found; } };
+  for (;;) { look(); if (found !== null) return found; const t = Date.now() - t0; if (t > (began ? most : begins)) return false; await new Promise((r) => setTimeout(r, 120)); }
+}
+
 /** readSaying({ P, dir, saying }) → how many entries were written. `saying`: the id of the instance's entry. */
 export async function readSaying({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
@@ -116,7 +131,9 @@ export async function readSaying({ P, dir, saying }) {
   // the asker's talk so far, off the log as it stands before this saying is taken in
   const talk = all.filter((e) => e.kind === "observation" && e.body.source === source), earlier = talk.flatMap((e) => (e.body.records ?? []).filter((r) => r.surface?.text));
   const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e])), own = [], terms = new Map(); // own[n]: the record sentence n is perceived from
-  const w = language ? await readDocument(text, { language, forWhom: who }) : { gaps: [{ gap: "no_language", detail: "which language this is could not be told, and none is assumed" }] }, records = w.eot ?? [], reads = []; let added = tablesOntoLog(P, h, all);
+  /* no grammar is held for it: said so, with the language, and read by no other language's */
+  const { stemOf } = await import("../reader/the-fold/language-grammar.js"); const first = language && !loaded.has(stemOf(language)) && stemOf(language) && s.body.language == null ? await answeredFirst({ P, dir, saying }) : false;
+  const w = first ? { gaps: [{ gap: "answered_first", language, detail: "it was answered from the dictionary's reading before this one began" }] } : language && stemOf(language) ? await readDocument(text, { language, forWhom: who }) : language ? { gaps: [{ gap: "no_codec", language, detail: `no grammar is held here for ${language}` }] } : { gaps: [{ gap: "no_language", detail: "which language this is could not be told, and none is assumed" }] }, records = w.eot ?? [], reads = []; if (records.length) loaded.add(stemOf(language)); let added = tablesOntoLog(P, h, all);
   const partOf = records.length > 1 && !s.body.language ? await languageOfParts({ all, s, language }) : () => language, spoken = [];
   for (const [n, r] of records.entries()) {
     let mine = partOf(r.surface.text), alone = await readDocument(r.surface.text, { language: mine, forWhom: who }), unread = null; // each sentence in one language: the saying's, or another as a whole
