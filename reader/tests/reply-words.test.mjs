@@ -26,3 +26,6 @@ test("a phrase the dictionary explains by a greeting of its own is one too", () 
 test("FALSIFIER: an ordinary question is not a greeting", () => {
   for (const [l, t] of [["eng", "What?"], ["eng", "What's the matter?"], ["rus", "Чего?"]]) assert.ok(!wordFor(l, t).hears?.whole, `${l} ${t}`);
 });
+test("the phrase for a thing not known is one the dictionary explains as that and no more", () => { const L = JSON.parse(fs.readFileSync(new URL("../../tables/reply-words.json", import.meta.url), "utf8")).languages, has = Object.entries(L).filter(([, x]) => x.says?.unknown);
+  assert.equal(L.rus.says.unknown.word, "не знаю"); assert.equal(L.tur.says.unknown.word, "bilmiyorum"); assert.equal(L.deu.says.unknown, undefined, "\"was weiß ich\" says it with a shrug: how would I know"); assert.ok(has.length > 0);
+  for (const [code, x] of has) if (code !== "eng") for (const p of x.says.unknown.gloss.replace(/\([^)]*\)/g, "").split(/[;,:.!]/).map((g) => g.trim()).filter(Boolean)) assert.match(p, /^I (?:don['’]t|do not) know$/i, `${code}: ${x.says.unknown.gloss}`); }); // regex-ok: the dictionary's English glosses
