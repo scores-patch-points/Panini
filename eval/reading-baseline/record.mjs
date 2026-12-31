@@ -30,6 +30,7 @@ export const READING_FILES = [
   "tables/word-sorts.json", // what it weighs with
   "tables/predicate-witness.json", // what the trees count about predicates: a statement left with no verb is read once more (ud-parser.js tagSaid)
   "tables/short-sayings.json", // what the trees count about agreement, joined verbs and a copula's subject (ud-parser.js subjectAgreement, joinedForm, copulaAlone)
+  "tables/nc/fused-mood.json", // how often a finite verb with a pronoun written onto its end is a command (ud-parser.js fusedMood)
   "reader/adapters/text/quote-frames.js", "reader/adapters/text/speech-frames.js", // whose words a saved row stands in: the quotation carried across sentences, and what a verb of saying reports (reading.js readSentences)
   "tables/helper-mood.json", // the helpers that never write a mood: the predicate they carry says so on its row (ud-parser.js helperMoods)
   "tables/understood-subject.json", // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)

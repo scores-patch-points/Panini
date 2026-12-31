@@ -10,6 +10,7 @@
 // WHOLE PIECES (2026-12-25): where a pieces table is held for the cutter's prior (tables/ud-pieces-<code>.json.gz, scripts/build-cut-pieces.mjs), the cut above is only the first
 // proposal: cutWhole (ud-tokenizer.js) then picks the best cut of the text into whole pieces, by the pieces the fitting trees counted. With no table the cut above stands, unchanged.
 import { Perceptron, seeded } from "./english-parser.js";
+import { affixPeel } from "./ear.js";
 import { cutWhole, loadPieces, UD_PIECES_SCHEMA } from "./ud-tokenizer.js";
 import { featctxDirs, IS_NODE } from "../../the-fold/prior-source.mjs";
 import { nonCommercial } from "../../the-fold/mode.mjs";
@@ -126,6 +127,10 @@ function cutSuffixes(tok, word) {
   return [rest, ...tails];
 }
 
+/** a word never met whole, with the bound ending the trees cut off words of its stem's class ("aiutami" -> aiuta mi, though only "aiutarmi" was met): the endings, the classes that carry them and how often each
+ *  was cut are counted in the language's contractions prior, the stem has to be a word met. The word itself where the trees gave their own split, or no such prior is held (tok.bound) */
+function cutBound(tok, word) { const cut = tok.bound && !tok.mwt.has(lc(word)) ? affixPeel(word, tok.bound) : null; return cut?.tail ? cut.parts : [word]; }
+
 /** cut a run of unspaced characters into words with the segmenter */
 function segmentRun(seg, run, at = 0, margins = null) { const cs = [...run], out = []; let cur = "", o = at; cs.forEach((c, k) => { if (k > 0) { const f = segFeats(cs, k); if (margins) { const s = seg.scores(f); margins.set(o, s[1] - s[0]); } if (seg.best(f) === 1) { out.push(cur); cur = ""; } } cur += c; o += c.length; }); if (cur) out.push(cur); return out; }
 
@@ -181,7 +186,7 @@ function presentCut(tok, text, margins = null) {
     // a clitic after a hyphen ("a-t-il" → a -t-il), then the treebank's own hyphen policy
     const cl = tok.clitics.find((c) => lc(rest).endsWith(c) && rest.length > c.length);
     const tail = cl ? rest.slice(rest.length - cl.length) : null; if (cl) rest = rest.slice(0, rest.length - cl.length);
-    const words = tok.suffixes.length ? cutSuffixes(tok, rest) : [rest];
+    const words = (tok.suffixes.length ? cutSuffixes(tok, rest) : [rest]).flatMap((w) => cutBound(tok, w));
     rest = words[0];
     if (tok.splitHyphens && /\p{L}-\p{L}/u.test(rest)) for (const x of rest.split(/(-)/)) { if (x) pieces.push(x); } else pieces.push(rest);
     pieces.push(...words.slice(1));

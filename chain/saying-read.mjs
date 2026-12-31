@@ -4,6 +4,7 @@
 // writes what it read as entries of its own. Khôra, Janus and Penelope each take theirs off the log with a step in their own repo; the instance starts them.
 //   read    (first, once for a log: the three tables janus cuts clauses by, `panini.table { name, sha256, table }`, SIG·Ground.) The whole saying is read; then each sentence of it alone (that read is what khôra takes in); then, where a third-person pronoun is read, the asker's talk
 //           so far as one text (the earlier sayings are taken from the `observation` entries on the log). Written:
+//           EACH SENTENCE IS READ IN ONE LANGUAGE: the saying's, or as a whole in one other that its words outweigh the cost of a change for (reader/organs/word-weights.mjs partLanguage); `language` on its read says which, `spoken` on the saying's
 //             panini.sentence_read (INS·Figure) one for each sentence read alone (its own kind: `panini.read` is a whole text read for khôra to perceive as it stands, and
 //                                               her member on a shared log answers that one at once; this one waits for Penelope's entry). It holds: its records (a blob), its gaps (`gaps` their names, `detail` each as the reader gave it),
 //                                               the codec, the saying it is of and its place in it
@@ -83,6 +84,11 @@ async function likelyLanguage({ all, s, told, thread, local }) {
   const { weighWords, likeliest } = await import("../reader/organs/word-weights.mjs"), w = weighWords(s.body.text, { listed: await listedIn() }), x = likeliest(w, { expected, used, ...(heard?.change ? { change: heard.change } : {}) });
   return x && (x.weight > 0.5 && (w.words.length > 1 || x.language === expected[0]?.language) || x.weight >= 0.95) ? x.language : null; // one word does not carry a talk into another language unless it is all but certain
 }
+/** the language each sentence of a saying is in: the saying's own, or one other as a whole (word-weights.mjs partLanguage); null where no other can be weighed */
+async function languageOfParts({ all, s, language }) {
+  const { weighWords, partLanguage } = await import("../reader/organs/word-weights.mjs"), listed = await listedIn(), used = all.filter((e) => e.kind === "khora.language_heard" && e.body.source === s.body.source && !e.body.no_words).map((e) => e.body.ends ?? [{ language: e.body.ends_in, weight: 1 }]);
+  return (text) => { const w = weighWords(text, { listed }); return w.words.length < 2 ? language : partLanguage(w, { language, used }); };
+}
 async function languageOfSaying({ P, h, all, s }) {
   const was = all.findLast((e) => e.kind === "panini.language" && e.body.saying === s.id); if (was) return was.body.language;
   const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), local = s.body.locale?.tag ? stemOf(new Intl.Locale(s.body.locale.tag).language) : null, likely = await likelyLanguage({ all, s, told, thread, local }), language = likely ?? told.language ?? thread ?? local;
@@ -108,25 +114,31 @@ export async function readSaying({ P, dir, saying }) {
   if (all.some((e) => e.kind === "panini.saying_read" && e.body.saying === saying)) return 0;
   const { source, who = null, text } = s.body, language = s.body.language ?? await languageOfSaying({ P, h, all, s }), codec = `Panini@${all.findLast((e) => e.kind === "instance.record")?.body.parts?.Panini?.slice(0, 7) ?? "?"}`;
   // the asker's talk so far, off the log as it stands before this saying is taken in
-  const earlier = all.filter((e) => e.kind === "observation" && e.body.source === source).flatMap((e) => (e.body.records ?? []).map((r) => r.surface?.text).filter(Boolean));
-  const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e])), own = []; // own[n]: the record sentence n is perceived from
+  const talk = all.filter((e) => e.kind === "observation" && e.body.source === source), earlier = talk.flatMap((e) => (e.body.records ?? []).filter((r) => r.surface?.text));
+  const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e])), own = [], terms = new Map(); // own[n]: the record sentence n is perceived from
   const w = language ? await readDocument(text, { language, forWhom: who }) : { gaps: [{ gap: "no_language", detail: "which language this is could not be told, and none is assumed" }] }, records = w.eot ?? [], reads = []; let added = tablesOntoLog(P, h, all);
+  const partOf = records.length > 1 && !s.body.language ? await languageOfParts({ all, s, language }) : () => language, spoken = [];
   for (const [n, r] of records.entries()) {
-    const alone = await readDocument(r.surface.text, { language, forWhom: who }); // a word never met is then also read as what it may be, every guess kept on the record beside what was typed
+    let mine = partOf(r.surface.text), alone = await readDocument(r.surface.text, { language: mine, forWhom: who }), unread = null; // each sentence in one language: the saying's, or another as a whole
+    if (mine !== language && !alone.eot?.length) { unread = { gap: "in_another_language", detail: `it is in ${mine}, which has no reader here: read as ${language}` }; mine = language; alone = await readDocument(r.surface.text, { language, forWhom: who }); }
+    if (mine !== language) records[n] = alone.eot[0]; spoken[n] = mine; for (const t of alone.terms ?? []) terms.set(t.what, t); if (unread) (alone.gaps ??= []).push(unread); // a word never met is then also read as what it may be, every guess kept on the record beside what was typed
     if (have.has(n)) { reads.push(have.get(n).id); own[n] = JSON.parse(P.getBlob(h, have.get(n).body.records).toString("utf8"))[0]; continue; }
     own[n] = alone.eot?.[0];
-    reads.push(P.weave(h, { cell: KINDS["panini.sentence_read"], kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language, text: r.surface.text, records: P.putBlob(h, Buffer.from(JSON.stringify(withTimeOrder(alone.eot, language)))), sentences: (alone.eot ?? []).length, gaps: (alone.gaps ?? []).map((g) => g.gap), detail: alone.gaps ?? [], codec, saying, n, ...taint(alone) } }).id); added++;
+    reads.push(P.weave(h, { cell: KINDS["panini.sentence_read"], kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language: mine, text: r.surface.text, records: P.putBlob(h, Buffer.from(JSON.stringify(withTimeOrder(alone.eot, mine)))), sentences: (alone.eot ?? []).length, gaps: (alone.gaps ?? []).map((g) => g.gap), detail: alone.gaps ?? [], codec, saying, n, ...taint(alone) } }).id); added++;
   }
-  P.weave(h, { cell: KINDS["panini.saying_read"], kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source, language, records: P.putBlob(h, Buffer.from(JSON.stringify(records))), sentences: records.length, gaps: (w.gaps ?? []).map((g) => g.gap), ...taint(w) } }); added++;
+  P.weave(h, { cell: KINDS["panini.saying_read"], kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source, language, records: P.putBlob(h, Buffer.from(JSON.stringify(records))), sentences: records.length, gaps: (w.gaps ?? []).map((g) => g.gap), ...(spoken.some((x) => x !== language) ? { spoken } : {}), ...taint(w) } }); added++;
   if (records.length) added += positionsOntoLog({ P, h, saying, source, text, records });
   if (records.some((r) => r.meaning.nodes.some((n) => n.upos === "PRON" && feat(n, "Person") === "3" && feat(n, "PronType") === "Prs"))) {
     let body; try {
-      const now = records.map((r, n) => ({ n, r, text: r.surface.text })), doc = [...earlier, ...now.map((x) => x.text)].join(" "), d = await readDocument(doc, { language }), words = []; let start = earlier.reduce((a, t) => a + t.length + 1, 0);
-      for (const x of now) { for (const { key, word } of keysOfTalk(own[x.n], x.text, start, d.whom?.words ?? [])) words.push({ n: x.n, key, word }); start += x.text.length + 1; } // where each word of this sentence stands in the talk
+      // the talk as it was read, each sentence in its own language and none read again under another's tables (reader/adapters/text/whom.js over the records khôra saved). The verbs of saying it knows are those of this saying's language: a typed gap
+      const { whomOf, whomTable } = await import("../reader/adapters/text/whom.js"), now = records.map((r, n) => ({ n, text: own[n]?.surface.text ?? r.surface.text })), words = [], lines = []; let at = 0; for (const x of [...earlier, ...now.map((x) => own[x.n] ?? records[x.n])]) { lines.push({ ...x, offset: at }); at += x.surface.text.length + 1; }
+      const doc = lines.map((x) => x.surface.text).join(" "), d = whomOf({ eot: lines }, doc, { language: giverCode(language) ?? null }); if (d.gap) throw new Error(d.gap); let start = earlier.reduce((a, x) => a + x.surface.text.length + 1, 0);
+      for (const x of now) { for (const { key, word } of keysOfTalk(own[x.n], x.text, start, d.words)) words.push({ n: x.n, key, word }); start += x.text.length + 1; } // where each word of this sentence stands in the talk
+      const T = whomTable(); terms.set("tables/whom.json", { what: "tables/whom.json", licence: T?.licence ?? "unread", readFrom: "the table's own header", credit: { by: "the makers of the marked texts it was learned from (its learnedFrom)", publisher: "CorefUD" } });
       let line = null, table = null; try { const bytes = readFileSync(WHOM_TABLE); table = sha(bytes); line = JSON.parse(bytes.toString("utf8")).weights?.line ?? null; } catch { /* no line: nothing is held, only leaned on or left open */ }
-      body = { saying, line, table, words, ...taint(d) };   // whom a word is on is made with the table of that name: when it is non-commercial, so is this entry (the fruit of the poison tree)
+      body = { saying, line, table, words, ...taint({ terms: [...terms.values()] }) };   // whom a word is on is made with the table of that name: when it is non-commercial, so is this entry (the fruit of the poison tree)
     } catch (e) { body = { saying, gap: `whom a pronoun is on was not read: ${String(e?.message ?? e).slice(0, 120)}` }; }
-    P.weave(h, { cell: KINDS["panini.whom"], kind: "panini.whom", addr: `whom:${saying}`, of: [saying], body }); added++;
+    P.weave(h, { cell: KINDS["panini.whom"], kind: "panini.whom", addr: `whom:${saying}`, of: [saying, ...talk.map((e) => e.id)], body }); added++;
   }
   return added;
 }
