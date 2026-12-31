@@ -421,6 +421,9 @@ function copulaAlone(st, T, W, C) {
   // THE SAME, WHATEVER CLOSES THE SENTENCE: an opening copula on a word with a verb hung under it as a clause ("was the invoice paid on Friday"). The trees count how often that is right beside how often the opening
   // word helps the verb and what stands between is its subject (openSide: [the first, both]). Where the first is under one in ten (of twenty), the verb is tried as the root.
   const o = C.open, under = []; if (cop === first && o && o[1] >= 20 && o[0] * 10 < o[1]) for (let k = root + 1; k < st.n; k++) if (st.head[k] === root && T[k] === "VERB" && (st.label[k] ?? "").split(":")[0] === "acl") under.push(k);
+  // THE PREDICATE READ AS PART OF THE NAME BEFORE IT (2026-12-29). "¿Es Fido un animal?" had "Fido" the root with the copula and "un animal" a part of that name. A part of a name seldom carries a determiner of its own
+  // (nameDet: [such, name parts in all]). Where that is under one in ten (of twenty), the word so read is tried as the root; it stands only if it then has both the copula and a subject.
+  { const d = C.nameDet; if (d && d[1] >= 20 && d[0] * 10 < d[1]) for (let k = root + 1; k < st.n; k++) if (st.head[k] === root && (st.label[k] ?? "").split(":")[0] === "flat" && !under.includes(k)) for (let j = root + 1; j < k; j++) if (st.head[j] === k && (st.label[j] ?? "").split(":")[0] === "det") { under.push(k); break; } }
   const c = C[copKey(cop === first, T[st.n - 1] === "PUNCT" ? W[st.n - 1] : "")]; if (!c || c[0] + c[1] < 20 || c[1] * 10 < (c[0] + c[1]) * 9) return under.length ? { root, cands: under } : null;
   const out = []; for (let k = root + 1; k < st.n; k++) if (st.head[k] === root && T[k] !== "PUNCT") out.push(k); return out.length ? { root, cands: out } : null;
 }
@@ -672,9 +675,26 @@ export function longEnding(T, form, upos) { if (!T?.endings) return null; const 
 function rowLemma(model, form, tag) {
   let r = lemmaAndFeats(model.lexicon, form, tag);
   if (r.basis !== "form" && tag !== "PROPN") { const e = longEnding(model.longEndings, form, tag); if (e) r = { ...r, feats: e.feats || "_", basis: `long ending -${e.ending}` }; }
-  if (!model.morphology || tag === "PROPN") return r;
-  const lemma = priorLemma(model, form, tag);
-  return lemma ? { ...r, lemma, ...marksByLemma(model.lexicon, form, lemma, tag, r) } : r;
+  if (model.morphology && tag !== "PROPN") { const lemma = priorLemma(model, form, tag); if (lemma) r = { ...r, lemma, ...marksByLemma(model.lexicon, form, lemma, tag, r) }; }
+  return r.basis === "form" ? r : withOwnMarks(model.lexicon, r, tag);
+}
+// A MARK THAT IS THE WORD'S AND NOT ITS FORM'S (2026-12-29). "Todas las serpientes" lost the gender the trees give "serpiente": the plural was never met, and an ending does not tell it. Some marks stay the same through all
+// the forms of a word and some change with the form; which is which is counted from the lexicon, class by class, never typed: of the words met in two forms or more that carry the mark, how many carry one value
+// throughout (a noun's gender: Spanish 99.5 in 100, Polish 99.8, Hindi 99.2; a describing word's gender: 13, 26, 16). DECLARED: twenty such words, nineteen in twenty of them alike (German nouns, 84, and Dutch, 50,
+// are left alone). An unmet form of a word whose every met form shows one value takes that value.
+const _own = new WeakMap();
+export function ownMarksOf(lexicon) {
+  let m = _own.get(lexicon); if (m) return m; const words = new Map(), tally = new Map(); m = new Map();
+  for (const [k, v] of Object.entries(lexicon.form)) { const [lemma, feats] = v.split("\t"), w = `${lemma.toLowerCase()}|${k.slice(k.lastIndexOf("|") + 1)}`; (words.get(w) ?? words.set(w, []).get(w)).push(new Map(String(feats ?? "").split("|").filter((x) => x.includes("=")).map((x) => x.split("=")))); }
+  const one = (forms, name) => { const v = forms.map((f) => f.get(name)); return v.every((x) => x !== undefined && x === v[0]); };
+  for (const [w, forms] of words) for (const name of new Set(forms.flatMap((f) => [...f.keys()]))) { const met = forms.filter((f) => f.has(name)); if (met.length < 2) continue; const key = `${w.slice(w.lastIndexOf("|") + 1)}|${name}`, t = tally.get(key) ?? tally.set(key, [0, 0]).get(key); t[1]++; if (one(met, name)) t[0]++; }
+  for (const [w, forms] of words) { const own = [...new Set(forms.flatMap((f) => [...f.keys()]))].filter((name) => { const t = tally.get(`${w.slice(w.lastIndexOf("|") + 1)}|${name}`); return t && t[1] >= 20 && t[0] * 20 >= t[1] * 19 && one(forms, name); }); if (own.length) m.set(w, own.map((name) => [name, forms[0].get(name)])); }
+  _own.set(lexicon, m); return m;
+}
+function withOwnMarks(lexicon, r, upos) {
+  const own = ownMarksOf(lexicon).get(`${String(r.lemma ?? "").toLowerCase()}|${upos}`); if (!own) return r; const f = new Map(String(r.feats ?? "").split("|").filter((x) => x.includes("=")).map((x) => x.split("="))); let changed = false;
+  for (const [name, value] of own) if (f.get(name) !== value) { f.set(name, value); changed = true; } if (!changed) return r;
+  return { ...r, feats: [...f].map(([k, v]) => `${k}=${v}`).sort((x, y) => (x.toLowerCase() < y.toLowerCase() ? -1 : 1)).join("|"), ownMarks: own.map(([name]) => name) };
 }
 // THE MARKS GO WITH THE LEMMA (2026-12-29). A word the trees never met is read by its ending, which gives a lemma and marks together: "tallest" was its own lemma ("best", "honest", "modest") and so plain, Degree=Pos.
 // Where a better giver (the morphology table, or the dictionary's "a form of") says it is a form of "tall", the lemma was mended and the marks were left, so "Who is the tallest?" asked who is tall. The
@@ -1168,7 +1188,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const C = model.clusters ? ["ROOT", ...forms.map((w) => model.clusters.get(norm(w)) ?? null)] : null;
   const W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags];
   const parse = (Ts, rootAt = 0) => parseWith(model.parser, model.M, W, Ts, ["_", ...Ts.slice(1).map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)], model.beam, C,
-    ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject ? { ...model.short.copSubject, side: model.short.copSide ?? null, open: model.short.openSide ?? null } : null, rootAt ? model.predicate?.hangs ?? true : false);
+    ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject || model.short?.nameDet ? { ...model.short.copSubject, side: model.short.copSide ?? null, open: model.short.openSide ?? null, nameDet: model.short.nameDet ?? null } : null, rootAt ? model.predicate?.hangs ?? true : false);
   let st = parse(T);
   const role = subjectByRole(model, forms, T, st, parse, givenTags?.may);
   if (role) { tags = tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back

@@ -336,12 +336,15 @@ const ATTACHED = new Set(["'s", "'", "s", "n't", "'d", "'ve", "'ll", "'re", "'m"
 
 /** realizeRecord(record, { forms, params, pairs, context, punct, spaced, gaps }) -> string. `spaced: false` writes a language that puts no space between its words; `context`
  *  (learnContext) gives the forms that depend on the next word and the neighbours written as one. */
-export function realizeRecord(record, { forms = null, params = null, pairs = null, context = null, punct = true, spaced = true, gaps = null } = {}) {
+export function realizeRecord(record, { forms = null, params = null, pairs = null, context = null, punct = true, spaced = true, gaps = null, part = false, met = false } = {}) { // part: a piece of a clause (what stands in one place of it), not a sentence: no capital is put on it and nothing closes it
   const rows = annotationFromMeaning(record);
   const order = params ? linearize(rows, params, { pairs }) : rows.map((r) => r.key);
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const line = order.map((key) => byKey.get(key)).filter(Boolean), tokens = new Array(line.length), keys = new Array(line.length);
   const subjects = forms ? subjectsOf(rows) : null;
+  // `met`: the clause is given back as it was told, so a word of it whose lemma and features are what they were has the form the teller gave; it is not guessed again ("oyieron", "in she dress"). Asked for only
+  // where the rows are the reader's own of what was said: a clause put together or turned about keeps old forms beside new features. A sentence's first word is taken small unless it is a name.
+  const told = new Map(); if (met) for (const [i, l] of (record?.surface?.lines ?? []).entries()) { const c = l.split("\t"), k = `${c[3]}|${c[2]}|${normFeats(c[5])}`, first = record.surface.opens !== false && i === 0 && c[3] !== "PROPN" && forms?.get(k) !== c[1]; if (!told.has(k)) told.set(k, first ? c[1][0].toLowerCase() + c[1].slice(1) : c[1]); }
   const closed = punct && record?.surface?.text ? /[.!?…。！？।۔]["')\]]*$/u.exec(record.surface.text.trim()) : null, closing = closed ? closed[0][0] : null; // regex-ok: the closing punctuation mark of the source text, a character class and not a reading
   for (let i = line.length - 1; i >= 0; i--) { // from the end, so the word that follows is already written when a form depends on it
     const row = agreedWithSubject(line[i].feats === "_" ? { ...line[i], feats: "" } : line[i], subjects?.get(line[i].key), forms), nx = line[i + 1], key = `${row.upos}|${row.lemma}|${row.feats ?? ""}`;
@@ -349,7 +352,7 @@ export function realizeRecord(record, { forms = null, params = null, pairs = nul
     if (context?.next) { const follows = nx ? nx.lemma : closing ?? END, k = `${key}>${follows}`;
       byNext = context.next[k] ?? context.nextForms?.[k] ?? (nx ? context.next[`${key}>^${String(tokens[i + 1]).toLowerCase()[0]}`] : undefined);
       if (byNext === undefined && context.nextForms && forms) { const m = nextMorph(context, forms), bundle = `${row.feats ?? ""}>${follows}`; if (m.wins.has(`${row.upos}|${bundle}`)) byNext = formByAnalogy(m.morph, row.upos, row.lemma, bundle, { exact: true, evidence: morphFor(forms) }) ?? undefined; } }
-    tokens[i] = byNext ?? realizeToken(row, forms, { gaps }); keys[i] = key;
+    tokens[i] = byNext ?? told.get(`${row.upos}|${row.lemma}|${normFeats(row.feats)}`) ?? realizeToken(row, forms, { gaps }); keys[i] = key;
   }
   if (context?.before) for (let i = 0; i < tokens.length; i++) { const last = i ? [...String(tokens[i - 1]).toLowerCase()].at(-1) : null, f = context.before[i ? `${keys[i]}<^${last}` : `${keys[i]}<$`]; if (f !== undefined) tokens[i] = f; } // from the start, so the word before is already written
   const out = [];
@@ -361,6 +364,7 @@ export function realizeRecord(record, { forms = null, params = null, pairs = nul
     text += w;
   }
   text = text.trim();
+  if (part) return text;
   if (text) text = text[0].toUpperCase() + text.slice(1);
   let final = spaced ? "." : "";
   if (punct && record?.surface?.text) { const m = /[.!?…。！？।۔]["')\]]*$/u.exec(record.surface.text.trim()); if (m) final = m[0]; } // regex-ok: the closing punctuation mark of the source text, a character class and not a reading
@@ -385,6 +389,8 @@ function linksOf(tokens) {
     for (const s of kids.get(h.id) ?? []) if (s !== d && FUNCTION_RELS.has(relBase(s.deprel))) out.push([`side|${rel}|${relBase(s.deprel)}`, d, s]); }
   return out;
 }
+/** agreeNames(names, link, upos) -> the feature names a word of that class takes over that link: its class's own, or (a grammar built before 2026-12-29, or a class that adds none) the link's */
+export const agreeNames = (names, link, upos) => names?.[`${link}|${upos}`] ?? names?.[link];
 /** learnConstructions(sents) -> { agree: { names, table }, deny, bare }
  *    agree  for each link (a word up to its head, a head down to its dependent, a word across to its head's aux or cop): the feature names on which the two sides coincide more
  *           than their own frequencies explain (the chance test used throughout: fewer than one name kept by chance), and, for the target's class and remaining features and
@@ -400,8 +406,14 @@ export function learnConstructions(sents) {
   for (const [key, [n, eq]] of both) { const [link, k] = key.split("\u0001"), mc = marg.get(`${key}\u0001c`), mt = marg.get(`${key}\u0001t`); let chance = 0; for (const [v, a] of mc) chance += (a / n) * ((mt.get(v) ?? 0) / n);
     chance = Math.min(1 - 1e-9, Math.max(1e-9, chance)); // agreement is a rule, not a leaning: of the coinciding that chance leaves room for, more than half must be there
     if ((eq / n - chance) / (1 - chance) > 0.5 && (n >= 400 || binTail(n, eq, chance) * tested < 1)) (names[link] ??= []).push(k); }
+  // WHAT AGREES IS ASKED OF EACH CLASS OF WORD, NOT OF ALL TOGETHER (2026-12-29). "Todas las serpientes no son rojos": over a subject stand describing words, which take its gender, and naming words, which keep
+  // their own; counted in one heap the second drowned the first and gender was no name of the link at all. The same chance test is asked again by the target's class, and what a class adds is kept for that class.
+  const bothBy = new Map(), margBy = new Map();
+  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const cf = featMap(c.feats), tf = featMap(t.feats); for (const [k, v] of cf) { if (!tf.has(k)) continue; const key = `${link}|${t.upos}\u0001${k}`, e = bothBy.get(key) ?? [0, 0]; e[0]++; if (tf.get(k) === v) e[1]++; bothBy.set(key, e); bumpIn(margBy, `${key}\u0001c`, v); bumpIn(margBy, `${key}\u0001t`, tf.get(k)); } }
+  for (const [key, [n, eq]] of bothBy) { const [at, k] = key.split("\u0001"), link = at.slice(0, at.lastIndexOf("|")); if (names[link]?.includes(k)) continue; let chance = 0; const mc = margBy.get(`${key}\u0001c`), mt = margBy.get(`${key}\u0001t`); for (const [v, a] of mc) chance += (a / n) * ((mt.get(v) ?? 0) / n);
+    chance = Math.min(1 - 1e-9, Math.max(1e-9, chance)); if ((eq / n - chance) / (1 - chance) > 0.5 && (n >= 400 || binTail(n, eq, chance) * (bothBy.size || 1) < 1)) (names[at] ??= [...(names[link] ?? [])]).push(k); }
   const count = new Map();
-  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const A = names[link]; if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set), rest = restFeats(t.feats, set), tv = pickFeats(t.feats, set); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}`, tv); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}|${c.upos}`, tv); if (cv) bumpIn(count, `${link}|${t.upos}|*|${cv}`, tv);
+  for (const s of sents) for (const [link, c, t] of linksOf(s.tokens)) { const A = agreeNames(names, link, t.upos); if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set), rest = restFeats(t.feats, set), tv = pickFeats(t.feats, set); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}`, tv); bumpIn(count, `${link}|${t.upos}|${rest}|${cv}|${c.upos}`, tv); if (cv) bumpIn(count, `${link}|${t.upos}|*|${cv}`, tv);
     const cf = featMap(c.feats), tf = featMap(t.feats); for (const f of A) if (!cf.has(f) && tf.has(f)) bumpIn(count, `${link}|${t.upos}|?${f}|${c.upos}`, tf.get(f)); } // and, for a controller that does not carry a name, the value the target usually has beside its class // the controller's class too: a name that carries no number of its own still has a usual agreement
   const table = {}; for (const [k, byVal] of count) { let best = null, n = 0, all = 0; for (const [v, c] of byVal) { all += c; if (c > n) { best = v; n = c; } } if (n > 1 && n * 2 > all) table[k] = best; }
   // denial and bare predicates
@@ -417,7 +429,27 @@ export function learnConstructions(sents) {
   let support = null; if (denied && deniedWithAux * 2 > denied) { const lemma = top(auxUnder); support = { lemma, verbFeats: top(verbUnder.get(lemma)) }; }
   const negKey = top(negSets), deny = negKey ? { words: negKey.split("\u0001").map((x) => { const [lemma, upos, feats, deprel] = x.split("|"); return { lemma, upos, feats: x.split("|").slice(2, -1).join("|"), deprel: x.split("|").at(-1) }; }), support } : null;
   const bare = {}; for (const [num, e] of det) { const w = top(e.which); bare[num] = { rate: e.with / e.n, n: e.n, det: w ? { lemma: w.split("|")[0], upos: w.split("|")[1], feats: w.split("|").slice(2).join("|") } : null }; }
-  return { agree: { names, table }, deny, bare, ...placeAndSelfDenial(sents) };
+  return { agree: { names, table }, deny, bare, open: openToSpeaker(sents), ...placeAndSelfDenial(sents) };
+}
+/** openToSpeaker(sents) -> { verb, n, of, all, forms, speaker } | null: THE WORD FOR "A PLACE IS OPEN IN ME" (owner, 2026-12-29: no reply typed in; she is given the nameless thing meant and finds how it is said).
+ *  Nothing names the word. The thing meant is a configuration: a doing the one speaking DENIES OF THEMSELVES whose object is itself a question (it holds an asking word). The doing whose standing there is the most
+ *  surprising for how common it is (and beyond the chance test used throughout) is how this language says it: English "know" (21 of 42), Spanish "saber" (5 of 8).
+ *    forms    by the Tense the trees mark: the features that doing usually has when the speaker is its doer
+ *    speaker  the word for the one speaking as doer, and how often it is said at all: { lemma, upos, feats, said: [said, in all] }
+ *  TYPED GAPS: too few such sentences give null (small treebanks); one doing is given, never several to choose among. */
+function openToSpeaker(sents) {
+  const all = new Map(), at = new Map(), forms = new Map(), who = new Map(), bump = (m, k) => m.set(k, (m.get(k) ?? 0) + 1); let N = 0, n = 0, said = 0, spoken = 0; const asks = (t) => String(featMap(t.feats).get("PronType") ?? "").split(",").includes("Int"), neg = (t) => featMap(t.feats).get("Polarity") === "Neg";
+  for (const s of sents) { const kids = new Map(); for (const t of s.tokens) { if (!kids.has(t.head)) kids.set(t.head, []); kids.get(t.head).push(t); } const holds = (t, d = 0) => asks(t) || (d < 40 && (kids.get(t.id) ?? []).some((k) => holds(k, d + 1)));
+    for (const v of s.tokens) { if (v.upos !== "VERB") continue; const lemma = String(v.lemma).toLowerCase(), K = kids.get(v.id) ?? [], subj = K.find((k) => relBase(k.deprel) === SUBJECT_REL), helpers = K.filter((k) => relBase(k.deprel) === "aux"); bump(all, lemma); N++;
+      const p = [subj, ...helpers, v].filter(Boolean).map((x) => featMap(x.feats).get(PERSON)).find(Boolean); if (p !== "1") continue;
+      if (featMap(v.feats).get("VerbForm") === "Fin" && !helpers.length) { const f = `${lemma}\u0001${featMap(v.feats).get("Tense") ?? ""}`; if (!forms.has(f)) forms.set(f, new Map()); bump(forms.get(f), normFeats(v.feats)); }
+      if (!subj || (featMap(subj.feats).get(PERSON) === "1" && subj.upos === "PRON")) { spoken++; if (subj) { said++; if (featMap(subj.feats).get("Number") === "Sing") bump(who, `${subj.lemma}\u0001${subj.upos}\u0001${normFeats(subj.feats)}`); } }
+      if ((neg(v) || K.some(neg)) && K.some((k) => ["ccomp", "advcl", "obj", "xcomp"].includes(relBase(k.deprel)) && holds(k))) { bump(at, lemma); n++; } } }
+  // weighed by surprise: how often it stands there, times how much oftener that is than its own frequency explains. DECLARED: met there three times at least, and twice the surprise of what comes next
+  const S = [...at].map(([w, k]) => [w, k, k * Math.log((k / n) / (all.get(w) / N))]).sort((x, y) => y[2] - x[2] || (x[0] < y[0] ? -1 : 1)), [verb, c, much] = S[0] ?? [null, 0, 0];
+  if (!verb || c < 3 || much <= 2 * Math.max(0, S[1]?.[2] ?? 0) || binTail(n, c, Math.min(1 - 1e-9, all.get(verb) / N)) * at.size >= 1) return null;
+  const top = (m) => [...m].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0]?.[0], F = {}; for (const [k, m] of forms) { const [w, tense] = k.split("\u0001"); if (w === verb) F[tense] = { feats: featStr(new Map([...featMap(top(m))].map(([k, v]) => [k, k === "Number" ? "Sing" : v]))) || "_" /* the one speaking is one */, n: [...m.values()].reduce((x, y) => x + y, 0) }; }
+  const w = top(who), [lemma, upos, feats] = w ? w.split("\u0001") : []; return { verb, n: c, of: n, all: [all.get(verb), N], forms: F, speaker: w ? { lemma, upos, feats, said: [said, spoken] } : null };
 }
 /** Two more things a new clause needs, measured the same way and kept beside the rest (a grammar built before them simply lacks the two names):
  *    place      WHICH WORD STANDS FOR A PERSON AT A PLACE. In some word classes the dictionary form itself goes with one person (I, you; je, tu), in others the same word is
@@ -459,7 +491,7 @@ function placeAndSelfDenial(sents) {
  *  configuration the table never met is left as it was). A head whose features changed passes the change DOWN to its own dependents, once. Returns what was changed. */
 export function agreeFrom(rows, id, C, { passed = new Set() } = {}) {
   const changed = [], c = rows.find((r) => r.id === id); if (!c || !C?.agree) return changed; passed.add(id);
-  for (const [link, from, t] of linksOf(rows)) { if (from !== c || passed.has(t.id)) continue; const A = C.agree.names[link]; if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set);
+  for (const [link, from, t] of linksOf(rows)) { if (from !== c || passed.has(t.id)) continue; const A = agreeNames(C.agree.names, link, t.upos); if (!A) continue; const set = new Set(A), cv = pickFeats(c.feats, set);
     const rest = restFeats(t.feats, set), has = pickFeats(t.feats, set); let want = C.agree.table[`${link}|${t.upos}|${rest}|${cv}|${c.upos}`] ?? (cv ? C.agree.table[`${link}|${t.upos}|${rest}|${cv}`] ?? C.agree.table[`${link}|${t.upos}|*|${cv}`] : undefined);
     const assumed = []; { const cf = featMap(c.feats), m = featMap(want ?? has); for (const f of A) if (!cf.has(f) && m.has(f)) { const usual = C.agree.table[`${link}|${t.upos}|?${f}|${c.upos}`]; if (usual !== undefined) { if (usual !== m.get(f)) m.set(f, usual); assumed.push(f); } else assumed.push(`${f}?`); } if (assumed.length) want = featStr(m); }
     if (want === undefined || want === has) { if (assumed.length) changed.push({ id: t.id, link, assumed }); continue; }
@@ -496,7 +528,7 @@ export function turnPersons(rows, C, { place = true } = {}) {
   const done = new Set();
   for (const [id, subj] of subjectOfId) { const t = rows.find((r) => r.id === id); if (!t) continue; const before = t.feats;
     if (!done.has(subj.id)) { done.add(subj.id); if (C?.agree) agreeFrom(rows, subj.id, C); }
-    const sf = featMap(subj.feats), tf = featMap(t.feats), link = id === subj.head ? `up|${SUBJECT_REL}` : `side|${SUBJECT_REL}|${relBase(t.deprel ?? "")}`, names = C?.agree?.names?.[link] ?? [PERSON];
+    const sf = featMap(subj.feats), tf = featMap(t.feats), link = id === subj.head ? `up|${SUBJECT_REL}` : `side|${SUBJECT_REL}|${relBase(t.deprel ?? "")}`, names = agreeNames(C?.agree?.names, link, t.upos) ?? [PERSON];
     for (const k of names) if (sf.has(k) && tf.has(k) && tf.get(k) !== sf.get(k)) tf.set(k, sf.get(k));
     if (!sf.has(PERSON) && tf.has(PERSON) && TURNED.has(tf.get(PERSON)) && t.feats === before) tf.set(PERSON, TURNED.get(tf.get(PERSON)));
     t.feats = featStr(tf) || "_"; if (t.feats !== before) changed.push({ id: t.id, feats: t.feats, by: "subject" }); }

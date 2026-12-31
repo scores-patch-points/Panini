@@ -27,6 +27,11 @@ test("every ask on the log is answered once, by an entry that rests on it; what 
   if (was === undefined) delete process.env.KHORA_PRIORS_DIR; fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test("the word for a move of talk is asked for by the log and answered on it; a language with no table is a gap, not a refusal", needs, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-word-")), A = P.open("khora", { dir, writer: "penelope" }), kind = "penelope.to_word_for"; P.weave(A, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell: "DEF·Ground" } });
+  const ask = (language, said) => P.weave(A, { cell: "DEF·Ground", kind, addr: `ask:${language}`, body: { saying: "s", language, said } }).id, one = ask("spa", "Gracias."), none = ask("zz", "x"); assert.equal(answerAsks({ P, dir, saying: "s" }), 2);
+  const by = (id) => P.entries(P.open("khora", { dir, writer: "look" })).find((e) => e.body?.ask === id); assert.deepEqual([by(one).kind, by(one).body.hears.is, by(none).body.gap], ["panini.word_for", "thanks", "no_reply_words"]); assert.equal(answerAsks({ P, dir, saying: "s" }), 0); fs.rmSync(dir, { recursive: true, force: true });
+});
 test("what janus asks of the dictionary is answered with every word asked and the base forms its senses name; with no pack it is refused in words", needs, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-senses-")), J = P.open("khora", { dir, writer: "janus" }), pack = process.env.WIKTIONARY_PACK; P.weave(J, { cell: "DEF·Figure", kind: "kind", addr: "kind:janus.to_sense", body: { name: "janus.to_sense", cell: "DEF·Ground" } });
   const ask = (n, words) => P.weave(J, { cell: "DEF·Ground", kind: "janus.to_sense", addr: `to_sense:${n}`, body: { saying: `s${n}`, record: null, language: "eng", words } }).id, by = (id) => P.entries(P.open("khora", { dir, writer: "look" })).find((e) => e.body?.ask === id);
