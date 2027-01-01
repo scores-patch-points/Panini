@@ -477,11 +477,12 @@ const isNameInitial = (s, i, rangeStart, rangeEnd) => {
 //   after   the words its numbers' dots go on into, each with how often it opens a sentence instead: { word: [goesOn, opens] } ("Mai": [9, 0]); kept where it goes on more
 // One thing needs no measure and holds in any script: a number's dot INSIDE A BRACKET THAT CLOSES LATER IN THE PARAGRAPH goes on ("(* 7. Mai 1833 in Hamburg; † 3. April
 // 1897 in Wien)"): the bracket is one aside, and the treebanks at hand hold too few dates to teach German its months (UD_German-GSD: 27 such dots in 13,813
-// sentences, no following word twice; UD_Czech-CAC: none). Otherwise, with no measure nothing changes. Structural guards stay: a number inside a word, a date or a decimal ("7.5.", "3.14") is not asked about, a line break after the dot
+// sentences, no following word twice; UD_Czech-CAC: none). Otherwise, with no measure nothing changes. Structural guards stay: a number inside a word, a date, a decimal or a longer run ("7.5.", "3.14", "303-832-8160.", "1961–1972.") is not asked about, a line break after the dot
 // is a boundary, and a closing quote after the dot leaves it a stop. TYPED GAP: a word the treebank never met after a number's dot is a stop, as before.
 const DIGIT_CHAR = /\p{Nd}/u, LOWERCASE = /\p{Ll}/u;
+const NUMBER_OPENERS = new Set(["(", "（", "[", "„", "“", "\"", "'", "«", "‚", "‘", "*", "†"]);
 /** how many digits stand right before position i as a number of their own; 0 where there are none or they are part of a word, a date or a decimal */
-const numberBefore = (s, i, rangeStart) => { let j = i; while (j > rangeStart && DIGIT_CHAR.test(s[j - 1])) j -= 1; if (j === i) return 0; if (j > rangeStart && (LETTER_CHAR.test(s[j - 1]) || s[j - 1] === "." || s[j - 1] === ",")) return 0; return i - j; };
+const numberBefore = (s, i, rangeStart) => { let j = i; while (j > rangeStart && DIGIT_CHAR.test(s[j - 1])) j -= 1; if (j === i) return 0; if (j > rangeStart && !/\s/.test(s[j - 1]) && !NUMBER_OPENERS.has(s[j - 1])) return 0; return i - j; };   // it stands by itself: after a space, or an opening bracket or quote. The end of "303-832-8160." or "1961–1972." is the end of a longer thing, and is asked nothing (found on treebank text, 2027-01-01: one true end lost)
 const OPENERS = new Map([["(", ")"], ["（", "）"], ["[", "]"]]);
 /** is position i inside a bracket opened in this paragraph and closed later in it */
 const insideBracket = (s, i, rangeStart, rangeEnd) => { const open = []; for (let k = rangeStart; k < i; k++) { if (OPENERS.has(s[k])) open.push(OPENERS.get(s[k])); else if (open.length && s[k] === open.at(-1)) open.pop(); } if (!open.length) return false; const close = open.at(-1); for (let k = i + 1; k < rangeEnd; k++) if (s[k] === close) return true; return false; };

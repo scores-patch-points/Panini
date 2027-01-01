@@ -24,6 +24,8 @@ test("what must still be cut", () => {
   assert.deepEqual(cut("Es geschah 1950. Danach kam nichts.", { numberDot: M }), ["Es geschah 1950.", "Danach kam nichts."], "a word never met after a number's dot: a stop");
   assert.deepEqual(cut("Das war am 7.\nJuli kam spaeter.", { numberDot: M }), ["Das war am 7.", "Juli kam spaeter."], "a line break after the dot is a boundary");
   assert.deepEqual(cut("It cost 3.14 dollars. It was the 7.5. edition."), ["It cost 3.14 dollars.", "It was the 7.5.", "edition."], "a decimal and a date are not asked about: as before");
+  assert.deepEqual(cut("call them at 303-832-8160. they have not heard from you.", { numberDot: M }), ["call them at 303-832-8160.", "they have not heard from you."], "the end of a longer run of numbers is not a number by itself (one true end lost on treebank text before this)");
+  assert.deepEqual(cut("Probíhal v letech 1961–1972. potom skončil.", { numberDot: M }), ["Probíhal v letech 1961–1972.", "potom skončil."], "nor is the end of a span of years");
   assert.deepEqual(cut("He chose room 7 (of 12. The rest were shut."), ["He chose room 7 (of 12.", "The rest were shut."], "a bracket that never closes holds nothing open");
   assert.deepEqual(cut("Přišel v roce 1950. potom odešel.", { numberDot: { opens: { upper: 1, lower: 5 }, after: {} } }), ["Přišel v roce 1950.", "potom odešel."], "where sentences do not open with a capital, a small letter says nothing"); });
 // THE SENTENCES WEIGHED ARE THE SENTENCES READ (reading.js weighSorts, 2027-01-01): the cut that weighs each word's sort was bare; it now takes the language's dotted words as the read's own cut does.
