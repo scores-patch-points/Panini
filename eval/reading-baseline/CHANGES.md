@@ -473,3 +473,6 @@ files changed since the last record: reader/adapters/text/ud-parser.js
 
 ## 2027-01-01: karaka-total.mjs: the verb's kindless count and the thing's kind are weighed as two witnesses (sold in August is a time). Human role marks, English dev: 2,140 -> 2,143 of 2,918, times 308 -> 312 of 445 (experiments/verb-and-thing/RESULT.md)
 files changed since the last record: reader/adapters/text/karaka-total.mjs
+
+## 2027-01-01: asking-words.js: an asking word that is the subject or object asks for who or what stands there (What was installed?), not for its adverb's slot (how much). Human role marks, English dev, reader's own rows: 2,143 -> 2,159 of 2,918; Spanish 4,392 of 6,671 and Catalan 3,597 of 5,292 unchanged. Lost: the how-much sense of "What does it matter?"
+files changed since the last record: reader/adapters/text/asking-words.js

@@ -38,3 +38,8 @@ test("a phrase that only asks whether is one particle, no part of what is asked;
   assert.deepEqual(d.map((r) => [r.head, r.deprel]), [[6, "obj"], [6, "discourse"], [2, "fixed"], [2, "fixed"], [6, "nsubj"], [0, "root"]]);
   const c = [w(1, "C'", "PRON", 3, "nsubj"), w(2, "est", "AUX", 3, "cop"), w(3, "bon", "ADJ", 0, "root")]; assert.deepEqual(askingWords(c, { table: T }), c);
 });
+test("an asking word in a part of the doing asks for who or what stands there, not for the slot of its other class (2027-01-01: \"What was installed?\" asked how much)", () => {
+  const table = { "what|ADV": { slot: "kriyāviśeṣaṇa", sort: "degree", sure: 1 }, "wo|ADV": { slot: "adhikaraṇa", sort: "place", sure: 1 } }, of = (w, upos, deprel) => askingWords([{ id: 1, form: w, lemma: w, upos, feats: "PronType=Int", head: 2, deprel }, { id: 2, form: "v", lemma: "v", upos: "VERB", feats: "_", head: 0, deprel: "root" }], { table })[0].askSlot ?? null;
+  for (const d of ["nsubj", "nsubj:pass", "obj"]) assert.equal(of("what", "PRON", d), null, d);
+  assert.equal(of("what", "ADV", "advmod").sort, "degree"); assert.equal(of("wo", "PRON", "nsubj").sort, "place");
+});

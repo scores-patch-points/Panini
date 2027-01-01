@@ -12,7 +12,7 @@
 //   the slot     `askSlot` { slot, sort } goes on the row: karaka-total.mjs reads it where the older question-word table is silent.
 const low = (s) => String(s ?? "").normalize("NFC").toLowerCase(), base = (d) => String(d ?? "").split(":")[0], attr = (f, n) => String(f ?? "").split("|").find((x) => x.startsWith(`${n}=`))?.slice(n.length + 1) ?? null;
 const put = (feats, n, v) => [...String(feats ?? "").split("|").filter((x) => x && x !== "_" && !x.startsWith(`${n}=`)), `${n}=${v}`].sort().join("|");
-const CLAUSE = new Set(["ccomp", "csubj", "advcl", "acl", "xcomp"]), APART = new Set(["advcl", "acl", "csubj"]), PLACED = new Set(["place", "time", "reason", "source", "purpose"]), CLASSES = ["ADV", "DET", "PRON", "PART"];
+const CLAUSE = new Set(["ccomp", "csubj", "advcl", "acl", "xcomp"]), APART = new Set(["advcl", "acl", "csubj"]), PLACED = new Set(["place", "time", "reason", "source", "purpose"]), CLASSES = ["ADV", "DET", "PRON", "PART"], PART = new Set(["nsubj", "csubj", "obj", "iobj", "obl"]);
 /** askingWords(rows, { table: the language's entries, known: (form, upos) => did its trees hold it }) -> the rows */
 export function askingWords(rows, { table, known = () => true }) {
   if (!table || !rows?.length) return rows; const out = rows.map((r) => ({ ...r })), by = new Map(out.map((r) => [r.id, r]));
@@ -35,6 +35,9 @@ export function askingWords(rows, { table, known = () => true }) {
     const same = at(low(r.form), r.upos), e = same ?? (CLASSES.includes(r.upos) ? CLASSES.map((u) => at(low(r.form), u)).find((x) => x?.slot && (PLACED.has(x.sort) || x.sure)) ?? null : null); if (!e || !own(r)) continue; if (e.sort === "whether") { if (r.upos === "PART") r.feats = put(r.feats, "PartType", "Int"); continue; }
     const has = attr(r.feats, "PronType"), met = known(r.form, r.upos); if (has === "Exc") r.feats = put(r.feats, "PronType", "Exc,Int"); else if (!has || ((!met || !same) && e.sure && !/Int|Rel/.test(has))) r.feats = put(r.feats, "PronType", e.sure ? "Int" : "Int,Rel"); // regex-ok: a mark's closed values
     const mark = attr(r.feats, "PronType").split(","); if (!mark.includes("Int") && !mark.includes("Rel")) continue; if (e.sort === "number") counted ??= r;
+    // A WORD STANDING IN A PART OF THE DOING ASKS FOR WHO OR WHAT STANDS THERE ("What was installed?", "What did Tom paint?"): the slot of the same spelling in another class ("what", how much: an adverb) is not its own,
+    // and the part it stands in says what is asked (2027-01-01). A word of place, time or reason is another matter: read as a subject it is a misreading, mended below
+    if (!same && !PLACED.has(e.sort) && ["PRON", "DET"].includes(r.upos) && PART.has(base(r.deprel))) continue;
     if (!e.slot) continue; r.askSlot = { slot: e.slot, sort: e.sort };
     if (!PLACED.has(e.sort)) continue; const up = by.get(r.head), b = base(r.deprel), stray = b === "det" && up && attr(r.feats, "Case") && attr(up.feats, "Case") && attr(r.feats, "Case") !== attr(up.feats, "Case");
     if (stray || (b === "nsubj" && r.upos === "ADV")) { r.deprel = "advmod"; r.upos = "ADV"; } }
