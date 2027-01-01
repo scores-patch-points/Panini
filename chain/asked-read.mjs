@@ -7,7 +7,7 @@
 //   as "grammar"    each text's rows by the front door in `language`;   "claims"  its claims. A language with no grammar here is refused
 //      "plain"      each text's rows by the codec this reader holds for `language`;  "roles"   the same with the roles named (options.wiktionary)
 //      "language"   what language each text is in;                                   "document" each text through the front door in `language`, with `options`; `keep` names the parts of the read wanted
-//      "sentences"  each text cut in sentences;                                      "quotes"   where its quotations open and close
+//      "sentences"  each text cut in sentences (with `language`, by that language's dotted words too);                                      "quotes"   where its quotations open and close
 //      "talk"       its quotations by the marks of `language` (quote-frames.js quoteSpans): how deep each stands, and whether it is carried on into the next paragraph
 //      "speakers"   who says each quotation (speakers.js speakerReferents over the read; options carry, turns, addressed);  "carried"  each sentence's givers, a quotation's speaker carried to it (carry-givers.js; options.split)
 //      "context"    what a sentence's rows may depend on besides the sentence (reading.js sentenceContext): the same whatever the text, so one short text is enough to ask it
@@ -69,7 +69,8 @@ const WAYS = {
   async roles({ language, options }) { const c = await held(`roles ${language} ${options?.wiktionary !== false}`, async () => (await import("../reader/reading.js")).rowsOfWithPaniniRoles(language, { wiktionary: options?.wiktionary !== false })); if (!c.rowsOf || c.gap || c.paniniGap) throw new Error(JSON.stringify(c.gap ?? c.paniniGap ?? "no codec")); return (t) => c.rowsOf(t); },
   async language() { const { placeLanguage } = await import("../reader/reading.js"); return (t) => placeLanguage(t); },
   async document({ language, options, keep }) { return async (t) => { const w = await whole(t, { ...(language ? { language } : {}), ...options }); return keep ? Object.fromEntries(keep.filter((k) => w[k] !== undefined).map((k) => [k, w[k]])) : w; }; },
-  async sentences() { const { splitSentences } = await import("../reader/adapters/text/spans.js"); return (t) => splitSentences(t).map((x) => String(x?.text ?? x)); },
+  /* with the language told, its dotted words are handed to the cut ("Sr.", "Bros.", "Dr."): without them a sentence ended at each, and "… was produced by Warner Bros." and "… to James Albert Varney Sr" were quoted as whole sentences (pages written from sources, 2027-01-01; traced by another session to this bare cut). With no language told it cuts as it did */
+  async sentences({ language } = {}) { const { splitSentences } = await import("../reader/adapters/text/spans.js"); let dotted = null; if (language) { const { abbreviationsFor, priorsFor } = await import("../reader/the-fold/read-core.mjs"), pri = priorsFor(language); dotted = (t) => abbreviationsFor(t, { priors: pri }).set; } return (t) => splitSentences(t, dotted ? { abbreviations: dotted(t) } : {}).map((x) => String(x?.text ?? x)); },
   async talk({ language }) { const { quoteSpans } = await import("../reader/adapters/text/quote-frames.js"); return (t) => quoteSpans(t, language); },
   async quotes() { const { quotesOf } = await import("../reader/adapters/text/speakers.js"); return (t) => quotesOf(t); },
   async speakers({ language, options = {} }) { const { speakerReferents } = await import("../reader/adapters/text/speakers.js"), { addressed, ...how } = options, g = addressed ? await door(language) : null; return async (t) => speakerReferents(t, await whole(t, { language }), { ...how, ...(g ? { addressed: (x) => g.rowsOf(x) } : {}) }); },
