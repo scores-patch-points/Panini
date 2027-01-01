@@ -50,9 +50,20 @@ if (IS_NODE) {
 // document, and its karaka edges, bindings or identity edges as computed), and loads nothing of janus's. Janus folds that entry into its own in a step of its own (janus
 // native/organs/link-fold.mjs), which the instance starts. Until 2026-12-25 the reader loaded janus's link-gate from KHORA_JANUS_HOME and called it inside the read; that
 // setting is not looked at any more. A write that throws is the gap `link_data_not_written`.
-function linkDataToLog(pharosDir, body) {
+// THE SAME DATA STANDS ONCE: its address is made of its content, and the reader's own file is asked before it is written. Every reading anew wrote it again, and janus after it
+// (7,014 written on one log, 1,783 different; 2027-01-01). What was taken back may be written again. That a text was read again is khora's act to log, and she does.
+const LINK_DATA = new Map();
+function linkDataStands(pharosDir, addr) {
+  const mine = N.path.join(pharosDir, "panini.phb"); if (typeof P.fileEntries !== "function" || !N.fs.existsSync(mine)) return false;
+  const { entries } = P.fileEntries(mine); let held = LINK_DATA.get(pharosDir);
+  if (!held || entries.length < held.n || entries.slice(held.n).some((e) => e.kind === "retract")) LINK_DATA.set(pharosDir, held = { n: 0, addrs: new Set() });
+  const gone = held.n ? new Set() : P.takenBack(entries); for (let i = held.n; i < entries.length; i++) if (entries[i].kind === "panini.link_data" && !gone.has(entries[i].id)) held.addrs.add(entries[i].addr);
+  held.n = entries.length; return held.addrs.has(addr);
+}
+export function linkDataToLog(pharosDir, body) {
   const h = P.open("khora", { dir: pharosDir, writer: "panini" }); if (!P.hasKind(h, "panini.link_data")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:panini.link_data", body: { name: "panini.link_data", cell: "SIG·Ground" } });
   const x = { cell: "SIG·Ground", kind: "panini.link_data", addr: `link_data:${body.doc}:${N.crypto.createHash("sha256").update(P.canonical(body)).digest("hex").slice(0, 16)}`, body: JSON.parse(JSON.stringify(body)) };
+  if (linkDataStands(pharosDir, x.addr)) return;
   if (typeof P.weaveMany === "function") P.weaveMany(h, [x]); else P.weave(h, x); // the bulk path, as the read's own entries go
 }
 const linkWeaveFailed = (what, e) => ({ gap: "link_data_not_written", detail: `${what}: ${String(e?.message ?? e).slice(0, 160)}` });

@@ -60,7 +60,7 @@ function tablesOntoLog(P, h, all) {
 }
 
 /** tablesOnLog({ P, dir }) → how many were written: the same three tables, for a log that holds no saying: the frozen check, a held text, and the logs janus is asked to cut on (asked-read.mjs, scripts/gold-asked.mjs) */
-export const tablesOnLog = ({ P, dir }) => { const h = P.open(LOG, { dir, writer: "panini", members: false }), k = "panini.table"; if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: KINDS[k] } }); return tablesOntoLog(P, h, P.entries(h)); };
+export const tablesOnLog = ({ P, dir }) => { const k = "panini.table", h = P.open(LOG, { dir, writer: "panini", members: false, only: (x) => x === k }); if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: KINDS[k] } }); return tablesOntoLog(P, h, P.entries(h)); };
 
 /** keysOfTalk(record, text, start, words) → [{ key, word }]: the talk's words that stand in this sentence, each under the key it has in `record`, the sentence's own reading. That is the reading
  *  the observation is made from (a sentence read alone), so a key off the whole saying's reading would name another word there. `start`: where `text` begins in the talk. */
@@ -121,7 +121,8 @@ const LOOKS = 25000, loaded = new Set(); // loaded: the languages whose grammar 
  *  2026-12-31: each waited for the other, and every question in a language without a loaded grammar stood still for the whole of `most` */
 /** ANSWERED BEFORE IT IS READ (2026-12-31). Loading a grammar takes 30 to 42 s, and a question in a language read by the dictionary may be answered in 5. Whoever looks it up says so on the log (`answer.looking`, of this saying) and
  *  then whether it was found (`answer.looked { found }`). Nobody says so within `begins` ms, or it is not found, or not within `most`: the saying is read as ever. → true when an answer was found first */
-export const awaited = ({ P, dir }) => { const talk = path.join(dir, "talk") /* the door writes what is said, and what it does about it, there */, open = new Set(); if (!existsSync(talk)) return false; for (const e of P.entries(P.open(LOG, { dir: talk, writer: "panini", members: false })).slice(-400)) { if (e.kind === "answer.looking" && Date.now() - new Date(e.at).getTime() < LOOKS) open.add(e.body.saying); if (e.kind === "answer.looked") open.delete(e.body.saying); } return open.size > 0; };
+const TALKS = new Map(); // one handle for each: it reads on from where it was
+export const awaited = ({ P, dir }) => { const talk = path.join(dir, "talk") /* the door writes what is said, and what it does about it, there */, open = new Set(); if (!existsSync(talk)) return false; for (const e of P.entries(TALKS.get(talk) ?? TALKS.set(talk, P.open(LOG, { dir: talk, writer: "panini", members: false, only: (k) => k.startsWith("answer.look") })).get(talk)).slice(-400)) { if (e.kind === "answer.looking" && Date.now() - new Date(e.at).getTime() < LOOKS) open.add(e.body.saying); if (e.kind === "answer.looked") open.delete(e.body.saying); } return open.size > 0; };
 export async function answeredFirst({ P, dir, saying, begins = 900, most = LOOKS }) {
   let began = false, found = null; const t0 = Date.now(), look = () => { for (const e of P.entries(P.open(LOG, { dir, writer: "panini" })).slice(-60)) if (e.body?.saying === saying) { if (e.kind === "answer.looking") began = true; if (e.kind === "answer.looked") found = !!e.body.found; } };
   for (;;) { look(); if (found !== null) return found; const t = Date.now() - t0; if (t > (began ? most : begins)) return false; await new Promise((r) => setTimeout(r, 120)); }

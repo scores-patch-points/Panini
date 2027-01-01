@@ -83,3 +83,16 @@ export function definedDenials({ lexicon, english }) {
   const ask = (word, upos, hops = 2) => { const E = (lexicon.get(word) ?? []).filter((x) => SMALL[upos].includes(x.pos)), g = E[0]?.senses?.find((s) => s.gloss)?.gloss, of = E.some((x) => x.senses?.some((s) => s.gloss)) ? null : E[0]?.senses?.find((s) => s.of)?.of; if (!g) return of && hops ? ask(String(of).toLowerCase(), upos, hops - 1) : null; const first = String(g).toLowerCase().split(/[,;:(]/u)[0].trim(); return says(first) ?? (first === "no one" ? says("nobody") : null); };
   return (r) => { if (!SMALL[r.upos]) return null; const k = `${r.form}\t${r.lemma}\t${r.upos}`; if (!had.has(k)) { const m = ask(String(r.form).toLowerCase(), r.upos) ?? ask(String(r.lemma).toLowerCase(), r.upos); had.set(k, m && (["PRON", "DET"].includes(r.upos) ? "PronType=Neg" : "Polarity=Neg")); } return had.get(k); };
 }
+
+// ── WHAT AN ASKING WORD ASKS AFTER, FOR ANY LANGUAGE: ITS DEFINITION TOO. English says it in its pack (`asks`: who a person, what not); in every other language the word went unmarked, so "¿Qué es un lago?" and "Was ist ein See?" were not
+// seen to ask what a lake is, and nobody looked it up (found 2027-01-01). The dictionary says which English asking word such a word is ("quién": "who?", "co": "interrogative pronoun; what"), and English says what that one asks after.
+//   Only its meanings as a pronoun are asked, in their order. The first English asking word in a meaning is what it means; one that says neither ("which") settles nothing, and the next meaning is looked at.
+//   TYPED GAPS: a word the dictionary does not hold (simplified Chinese 什么); one whose English is neither.
+/** definedAsks({ lexicon, asks }) -> (row) => "Hum" | "Nhum" | null. asks: the English pack's { word: "Hum" | "Nhum" | null } */
+export function definedAsks({ lexicon, asks }) {
+  const had = new Map(), opens = (g) => String(g).toLowerCase().split(/[,;:(?!]| - /u).map((x) => x.trim().split(" ")[0]).find((w) => Object.hasOwn(asks, w));   // regex-ok: the marks a dictionary parts its English words with
+  const ask = (word, hops = 2) => { const E = lexicon.get(word) ?? [], S = (E.some((x) => x.pos === "pron") ? E.filter((x) => x.pos === "pron") : E.filter((x) => x.pos === "det")).flatMap((x) => x.senses ?? []);
+    for (const s of S) { const w = s.gloss ? opens(s.gloss) : null; if (w && asks[w]) return asks[w]; }
+    const of = S.some((s) => s.gloss) ? null : S.find((s) => s.of)?.of; return of && hops ? ask(String(of).toLowerCase(), hops - 1) : null; };
+  return (r) => { const k = `${r.form}\t${r.lemma}`; if (!had.has(k)) had.set(k, ask(String(r.form).toLowerCase()) ?? ask(String(r.lemma).toLowerCase())); return had.get(k); };
+}

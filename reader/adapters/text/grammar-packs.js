@@ -24,7 +24,7 @@ export const PACKS = {
     neg: set("not n't never no"), agent: set("by"), than: set("than"), more: set("more"), less: set("less"), with: set("with"),
     have: set("have"), pronouns: set("he she it they"), we: set("we us our ours ourselves"), possessive: set("his her its their"), relatives: set("which who whom that"),
     // whether an asking pronoun asks after a person or after a thing (UD Animacy; CGEL's personal and non-personal interrogatives). The treebank does not mark it.
-    asks: { who: "Hum", whom: "Hum", what: "Nhum" },
+    asks: { who: "Hum", whom: "Hum", what: "Nhum", which: null },
     naming: set("call name dub term nickname rename"), namingAs: set("know refer designate"), as: set("as"),
     report: set("say claim report believe allege suggest argue think rumor rumour insist"), modal: set("may might could would"), both: set("and"), either: set("or nor"),
     quant: { all: "all", every: "all", each: "all", some: "some", many: "many", most: "most", few: "few", no: "none" },

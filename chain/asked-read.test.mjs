@@ -48,3 +48,15 @@ test("a stretch named where it lies is the sentences that stand there, file by f
     assert.deepEqual(stretchesNamed([handed, named, { ...named, k: 2 }], log), [handed, { part: ["One day it rained.", "\u00c9mile ran.", "He slept."], k: 1, paragraphEnds: [2] }, { part: ["One day it rained.", "\u00c9mile ran.", "He slept."], k: 2, paragraphEnds: [2] }]);
     assert.throws(() => stretchesNamed([{ ...named, sha256: sha256(Buffer.from("x")) }], log), /holds other bytes now: \.\.\/\.\.\/book\.txt/); assert.throws(() => stretchesNamed([{ ...named, at: "../../gone.txt" }], log), (e) => /is not there to be read: \.\.\/\.\.\/gone\.txt \(ENOENT\)/.test(e.message) && !e.message.includes(d)); // regex-ok: messages
   } finally { fs.rmSync(d, { recursive: true, force: true }); } });
+
+test("what somebody waits for is read before what is only learnt ahead, and one of several leaves that to the instance's own step where there is one", { skip, timeout: 120000 }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "asked-read-")), dir = path.join(d, "log"), priors = path.join(d, "priors"); fs.mkdirSync(priors);
+  const P = await import(pathToFileURL(lib).href), h = P.open(LOG, { dir, writer: "tekne", members: false }); P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${ASK}`, body: { name: ASK, cell: CELL } });
+  const ask = (more, k) => P.weave(h, { cell: CELL, kind: ASK, addr: `to_read:${k}`, body: { as: "sentences", n: 1, texts: P.putBlob(h, Buffer.from(JSON.stringify([`Text ${k}. Two.`]))), ...more } }).id, is = { stamp: "s", record: null, node: "n", settings: [] };
+  const answered = () => P.entries(h).filter((e) => e.kind === ANSWER).sort((a, b) => (a.at < b.at ? -1 : 1)).map((e) => e.body.ask);
+  try {
+    const ahead = [ask({ later: true }, 1), ask({ later: true }, 2)], waited = [ask({}, 3), ask({}, 4)], { openStep } = await import("./asked-read.mjs"); fs.writeFileSync(path.join(dir, ".claim-standing"), "1");
+    for (const i of [0, 1]) await openStep({ P, dir, is, share: [i, 2], running: true }).answerAll(); assert.deepEqual(answered().sort(), [...waited].sort(), "the two that share leave the rest"); await openStep({ P, dir, is, running: true, beside: true }).answerAll(); assert.equal(answered().length, 2, "and so does one alone that a door keeps beside that step");
+    const late = ask({}, 5); await openStep({ P, dir, is, running: true }).answerAll(); const got = answered(); assert.equal(got.length, 5); assert.equal(got[2], late, "the one that came last is read first: somebody waits for it"); assert.deepEqual(got.slice(3).sort(), [...ahead].sort());
+    fs.rmSync(path.join(dir, ".claim-standing")); const more = ask({ later: true }, 6); for (const i of [0, 1]) await openStep({ P, dir, is, share: [i, 2], running: true }).answerAll(); assert.ok(answered().includes(more), "with no such step there, they read it themselves");
+  } finally { fs.rmSync(d, { recursive: true, force: true }); } });
