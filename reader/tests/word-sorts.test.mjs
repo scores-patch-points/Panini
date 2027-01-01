@@ -46,3 +46,16 @@ test("a word the trees never met takes its lemma from the dictionary, followed t
   assert.equal(lemma("folterten"), "foltern"); assert.equal(lemma("gelosten"), "losen"); for (const w of ["beiden", "leer", "kannten", "blib"]) assert.equal(lemma(w), null, w);
   assert.equal(read(["folterten"])[0], "VERB"); assert.equal(read(["folterten"]).forms, undefined);
 });
+
+test("a sentence that opens with its doing: a tie is taken out of the name after it only where what follows is a name in its own right, and a past doing's name straight after it did it (mendRows; made-up words)", async () => {
+  const { mendRows } = await import("../adapters/text/word-sorts.js"), R = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel }), past = "Tense=Past|VerbForm=Fin";
+  const asked = [R(1, "Woto", "VERB", 0, "root", past), R(2, "Emil", "PROPN", 1, "nsubj"), R(3, "pru", "ADP", 2, "flat"), R(4, "Paul", "PROPN", 2, "flat"), R(5, "?", "PUNCT", 1, "punct")], pick = (rows) => rows.map((r) => `${r.form}:${r.head}:${r.deprel}`).join(" ");
+  assert.equal(pick(mendRows(asked, () => false)), "Woto:0:root Emil:1:nsubj pru:4:case Paul:1:obl ?:1:punct");
+  assert.equal(mendRows(asked, () => true), asked, "held together as a name, or what follows is no name of its own: left as read");
+  assert.equal(mendRows(asked, null), asked, "nobody to ask: left as read");
+  const told = [R(1, "Emil", "PROPN", 4, "nsubj"), R(2, "pru", "ADP", 1, "flat"), R(3, "Paul", "PROPN", 1, "flat"), R(4, "woto", "VERB", 0, "root", past)]; assert.equal(mendRows(told, () => false), told, "the doing does not open the sentence: a name with a tie in it is left whole");
+  const done = [R(1, "Woto", "VERB", 0, "root", past), R(2, "Lucas", "PROPN", 1, "obj"), R(3, "?", "PUNCT", 1, "punct")]; assert.equal(pick(mendRows(done)), "Woto:0:root Lucas:1:nsubj ?:1:punct");
+  const order = [R(1, "Woto", "VERB", 0, "root", "Mood=Imp|VerbForm=Fin"), R(2, "Lucas", "PROPN", 1, "obj")]; assert.equal(mendRows(order), order, "not in the past: it may be an order");
+  const has = [R(1, "Woto", "VERB", 0, "root", past), R(2, "Lucas", "PROPN", 1, "obj"), R(3, "Ana", "PROPN", 1, "nsubj")]; assert.equal(mendRows(has), has, "somebody is said to do it already");
+});
+

@@ -1,6 +1,6 @@
 // by-dictionary.mjs: A SAYING READ BY THE DICTIONARY ALONE (the owner, 2026-12-31: "get it to input and output in any language"). A grammar is held for some languages; the dictionary lists words of thousands. Where no grammar is held,
 // what the dictionary says of each word is still known: what sort of word it is, which word it is a form of. That is enough to look a thing up by, and it is all that is claimed: no word is tied to another, and each row says so (`by`).
-//   rowsByDictionary(D, text, code) → [{ id, form, lemma, upos, feats, by: "dictionary", met }]     D: wikt-slim.js#openSlim; met: false for a word it does not list
+//   rowsByDictionary(D, text, code, { tally }) → [{ id, form, lemma, upos, feats, by: "dictionary", met }]     D: wikt-slim.js#openSlim; met: false for a word it does not list
 //   languageByDictionary(text, listed, device) → the code of the language that lists the most of the words, or null      listed: word → its entries in every language, [{ c: code, p: part of speech }]
 // Which language: more of the words than any other lists, and at least half of them; where two list as many (English lists "chi", "ha", "dipinto" and "la" too, as things it has borrowed), the one in which more of them are small words that hold a
 // sentence together; then the asker's own device, if it names one of them; otherwise nobody decides.
@@ -17,14 +17,18 @@ const unspaced = (w, code) => words(w + w, code).length > words(w, code).length;
 const pieces = (w, has) => { const C = [...w], out = []; for (let i = 0; i < C.length;) { let j = C.length; while (j > i && !(j - i < C.length && has(C.slice(i, j).join("")))) j--; if (j === i) return null; out.push(C.slice(i, j).join("")); i = j; } return out.some((x) => [...x].length > 1) ? out : null; };
 /** the word a form points to, as a page names it: a note after it and a mark of stress over it are no part of its spelling */
 const pointed = (t) => String(t).split("<")[0].split(",")[0].trim(), plain = (t) => t.normalize("NFD").replace(/[\u0300\u0301]/g, "").normalize("NFC"); // regex-ok: two marks of stress
-export function rowsByDictionary(D, text, code) {
+/** A LINKING WORD IS NO DOING (2027-01-01: "O que é um lago?" was hunted as a doing, "é", done to a lake). A verb is one where the dictionary marks a sense of it, or of the word it is a form of, as linking, and where sentences of the
+ *  language were counted (`tally`: form → { class: times }) it stood as a helper more often than as a doing: "become" links too, and is a doing. Where nothing was counted the dictionary's mark is enough */
+const LINKS = new Set(["copulative", "copular"]); // the dictionary's own two marks for it
+const links = (E, tally) => E.some((e) => e.pos === "verb" && (e.senses ?? []).some((s) => (s.tags ?? []).some((t) => LINKS.has(t)))) && (!tally || (tally.AUX ?? 0) > (tally.VERB ?? 0));
+export function rowsByDictionary(D, text, code, { tally = null } = {}) {
   const ask = (w) => D.entries(code, w) ?? [];
   return words(text, code).flatMap((x) => (x.isWordLike && !ask(x.segment).length && unspaced(x.segment, code) ? pieces(x.segment, (y) => ask(y).length > 0)?.map((segment) => ({ segment, isWordLike: true })) : null) ?? [x]).map(({ segment: form, isWordLike }, i) => {
     if (!isWordLike) return { id: i + 1, form, lemma: form, upos: "PUNCT", feats: "", by: "dictionary", met: true };
     const small = low(form, code), E = [...ask(small), ...(small === form ? [] : ask(form))]; if (!E.length) return { id: i + 1, form, lemma: small, upos: "X", feats: "", by: "dictionary", met: false };
     const sorted = E.map((e) => ({ e, upos: SORT[e.pos] ?? "X" })).sort((a, b) => ORDER.indexOf(a.upos) - ORDER.indexOf(b.upos)), many = (f) => sorted.filter((x) => f(x.upos)).reduce((n, x) => n + (x.e.senses?.length ?? 0), 0), upos = TIES.has(sorted[0].upos) && many((u) => u === "VERB") > many((u) => SMALL.has(u)) ? "VERB" : sorted[0].upos, of = sorted.filter((x) => x.upos === upos).flatMap((x) => x.e.senses ?? []), own = of.some((s) => s.glosses?.length && !s.form_of), to = own ? null : of.find((s) => s.form_of)?.form_of;
     const t = to ? pointed(Array.isArray(to) ? to[0]?.word ?? to[0] : to) : null, lemma = !t ? small : ask(t).length ? t : ask(plain(t)).length ? plain(t) : t;
-    return { id: i + 1, form, lemma, upos, feats: "", by: "dictionary", met: true };
+    return { id: i + 1, form, lemma, upos: upos === "VERB" && links([...E, ...(lemma === small ? [] : ask(lemma))], tally?.(small) ?? null) ? "AUX" : upos, feats: "", by: "dictionary", met: true };
   });
 }
 export function languageByDictionary(text, listed, device = null) {

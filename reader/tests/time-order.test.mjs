@@ -38,3 +38,12 @@ test("a word whose lemma tells nothing is asked after as it was written; a lemma
   assert.deepEqual(r("één", "eerste"), ["first"]); assert.deepEqual(r("laat", "laatste"), ["last"]); assert.equal(r("laat", "later dan"), undefined); assert.equal(r("één", "een"), undefined);
 });
 test("the table: a form of a word goes the way of that word", () => { for (const [l, w, v] of [["nld", "laatste", "last"], ["fra", "première", "first"], ["spa", "última", "last"], ["rus", "первым", "first"], ["deu", "erster", "first"]]) assert.ok(T[l][w]?.includes(v), `${l} ${w}`); });
+
+test("the word of order an adverb, and the other one hung on the doing beside it (\"depois de Oscar\" as the reader gave it): tied all the same; with two such names, or a tie that says an order itself, nothing is added", () => {
+  const beside = (w, more = []) => clause({ nodes: [W("t", w, "ADV"), W("b", "oscar", "PROPN"), ...more.map(([k]) => W(k, k, "PROPN"))], markers: [M("b", "de", "case", "ADP"), ...more.map(([k, tie]) => M(k, tie, "case", "ADP"))], arcs: [A("v", "t", "advmod"), A("v", "b", "obl"), ...more.map(([k]) => A("v", k, "obl"))] });
+  assert.deepEqual(marks("por", beside("depois")), [{ doing: "v", at: "t", way: "later", than: "b", words: ["t"] }]);
+  assert.deepEqual(marks("por", beside("antes")), [{ doing: "v", at: "t", way: "earlier", than: "b", words: ["t"] }]);
+  assert.deepEqual(marks("por", beside("depois", [["ana", "de"]])), [], "two names beside it: which one is not told");
+  assert.deepEqual(marks("por", beside("ontem")), [], "an adverb that says no order");
+});
+

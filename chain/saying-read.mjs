@@ -270,12 +270,14 @@ function openPack() {
   if (!pack) { const none = path.join(path.dirname(process.env.WIKTIONARY_PACK), "none-such"); try { pack = new Dictionary({ pack: process.env.WIKTIONARY_PACK, learned: none, changed: none, delta: none }); } catch (e) { throw new Error(`the dictionary did not open: ${String(e?.message ?? e).slice(0, 120)}`); } }
   return pack;
 }
+/** the languages a word's entries make it a word of: an entry as a name makes it none of theirs, and `names` says that it is listed as one */
+export const listedAs = (entries, stems) => { const words = entries.filter((e) => e.p !== "name"); return Object.assign(new Set(words.flatMap((e) => stems.get(e.c) ?? [])), { names: words.length < entries.length }); };
 /** form → the languages the dictionary lists it in, for word-weights.mjs. Handed no dictionary (WIKTIONARY_PACK unset) the counts stand alone. (7 languages of everyday sentences held out: right
  *  language 94.2% with it and 92.9 without where talks change, 93.8 and 89.5 where they do not; before 2026-12-29, 62.9 and 67.2) */
 async function listedIn() {
   if (!process.env.WIKTIONARY_PACK) return null; const D = openPack();
   if (!stemsOf) { const { availableStems } = await import("../reader/the-fold/langid.mjs"); stemsOf = new Map(); for (const x of availableStems()) { const c = giverCode(x); stemsOf.set(c, [...(stemsOf.get(c) ?? []), x]); } }
-  return (f, form) => new Set([...new Set([f, form])].flatMap((w) => D.resolve(w, { learn: false }).entries ?? []).flatMap((e) => stemsOf.get(e.c) ?? []));
+  return (f, form) => listedAs([...new Set([f, form])].flatMap((w) => D.resolve(w, { learn: false }).entries ?? []), stemsOf);
 }
 function sensesOf(word, language) {
   openPack();

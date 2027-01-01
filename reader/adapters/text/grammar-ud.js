@@ -18,7 +18,7 @@ import { homedir } from "node:os";
 import { stemOf, iso1Of } from "../../the-fold/language-grammar.js";
 import { fusedMood, analyse, analyseMixed, analyseK, marksByLemma, loadModel, openModelFile, loadLexiconFile, loadClustersFile, readJsonMaybeGz } from "./ud-parser.js";
 import { tokenizeWith, loadTokenizer } from "./ud-tokenize.js";
-import { asSomeoneElse } from "./word-sorts.js";
+import { asSomeoneElse, mendRows } from "./word-sorts.js";
 import { nonCommercial, isNonCommercial, treebankLicence } from "../../the-fold/mode.mjs";
 let _helperMood; const helperMoodTable = () => { if (_helperMood === undefined) { try { _helperMood = JSON.parse(readFileSync(process.env.FOLD_HELPER_MOOD || new URL("../../../tables/helper-mood.json", import.meta.url), "utf8")); } catch { _helperMood = null; } } return _helperMood; };   // the helpers that never write a mood, and the pack's hedge flag (ud-parser.js helperMoods); FOLD_HELPER_MOOD names another copy, as for janus's clause cutting
 let _understood; const understoodTable = () => { if (_understood === undefined) { try { _understood = JSON.parse(readFileSync(new URL("../../../tables/understood-subject.json", import.meta.url), "utf8")); } catch { _understood = null; } } return _understood; };   // where the trees' enhanced layer puts the subject a predicate does not say (ud-parser.js understoodSubjects)
@@ -119,7 +119,7 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
     let rows = analyse(model, tags?.forms ?? forms, tags, false, tags?.base ?? null); if (tags?.readAs?.size) rows = rows.map((r, i) => (tags.readAs.has(i) ? { ...r, form: forms[i], formOf: tags.readAs.get(i), readAs: tags.forms[i], ...(`${tags.forms[i].toLowerCase()}|${r.upos}` in model.lexicon.form ? {} : { lemma: tags.forms[i] }), ...(low(r) === String(r.lemma).toLowerCase() ? marksByLemma(model.lexicon, forms[i], r.lemma, r.upos, { basis: "read as its lemma" }) : {}) } : r));   // the word it is a form of is the lemma, unless the trees know that word as a form itself ("wuz" of "was", of "be")
     // where the place had already given the sort, the word was parsed as written and only its lemma is the dictionary's; if the trees know the other word as a form itself ("wuz" of "was", of "be"), its lemma and marks are taken
     if (tags?.lemmaOf?.size) rows = rows.map((r, i) => { const of = tags.lemmaOf.get(i); if (!of) return r; const known = model.lexicon.form[`${of.toLowerCase()}|${r.upos}`]?.split("\t"); return known && known[0] !== of ? { ...r, lemma: known[0], feats: known[1] || r.feats, formOf: of } : { ...r, ...marksByLemma(model.lexicon, r.form, of, r.upos, { lemma: r.lemma, basis: "dictionary" }), lemma: of, formOf: of }; });
-    return placed(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tk);
+    return placed(mendRows(tags?.unmet?.size ? rows.map((r, i) => (tags.unmet.has(i) ? asSomeoneElse(r) : r)) : rows, tags?.heldName ?? null), tk);   // a tie taken into a name, a doer taken for the one done to: mended (word-sorts.js mendRows)
   }
   /** up to k readings of one sentence, best first: the parser's beam over the same tags (k = 1 is rowsOf) */
   function rowsOfK(text, k = 1) {
