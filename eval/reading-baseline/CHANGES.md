@@ -470,3 +470,6 @@ files changed since the last record: reader/adapters/text/ud-parser.js
 
 ## 2027-01-01: helpedReading, last form (see the entry above)
 files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2027-01-01: karaka-total.mjs: the verb's kindless count and the thing's kind are weighed as two witnesses (sold in August is a time). Human role marks, English dev: 2,140 -> 2,143 of 2,918, times 308 -> 312 of 445 (experiments/verb-and-thing/RESULT.md)
+files changed since the last record: reader/adapters/text/karaka-total.mjs

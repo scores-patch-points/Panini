@@ -411,8 +411,13 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
       // the goal of a verb is one participant whether it is said as an indirect object or as a "to" phrase ("handed the visitor a form" / "handed a form to the visitor"): the two wordings pool their counts for that verb, so the role does not depend on which was said (found 2026-12-06 by the paraphrase test)
       const [tA, tB] = roles.twin ?? [], twin = (k) => (tA && k.startsWith("V|") ? (k.includes(tA) ? k.replace(tA, tB) : k.includes(tB) ? k.replace(tB, tA) : null) : null);
       const countsOf = (k) => { const x = roles.table[k], t = twin(k), y = t ? roles.table[t] : null; if (!x || !y) return x ?? y ?? null; const m = { ...x }; for (const [v, n] of Object.entries(y)) m[v] = (m[v] ?? 0) + n; return m; };
-      for (const k of [...keys].reverse()) { const c = countsOf(k); if (!c) continue; used.push(k); const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length;
+      // WHAT THE VERB SAYS AND WHAT THE THING SAYS ARE TWO WITNESSES, not one finer than the other (2027-01-01): "sold in" counts places and times together, so laid over "in, a time" it took "sold in August" for a place.
+      // The verb's own count (kindless) multiplies by how much more it asks for a role than the same marker does at large, as a place does in feature-place.js; only a count of both at once is a finer mark
+      let plain = null; const vk = keys.length >= 2 ? mark.keys[1] : null, over = (c, p) => { const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length, o = {}; for (const v of new Set([...Object.keys(p), ...Object.keys(c)])) o[v] = ((c[v] ?? 0) + T * (p[v] ?? 0)) / (n + T); return o; };
+      for (const k of [...keys].reverse()) { const c = countsOf(k); if (!c) continue; used.push(k);
+        if (k === vk && dist && plain) { const q = over(c, plain), o = {}; let z = 0; for (const v of new Set([...Object.keys(dist), ...Object.keys(q)])) z += o[v] = plain[v] ? (dist[v] ?? 0) * q[v] / plain[v] : q[v] ?? 0; if (z > 0) { for (const v in o) o[v] /= z; dist = o; continue; } } const n = Object.values(c).reduce((x, y) => x + y, 0), T = Object.keys(c).length;
         if (!dist) { dist = Object.fromEntries(Object.entries(c).map(([v, x]) => [v, x / n])); continue; }
+        if (!plain && (k === mark.keys[2] || k === mark.keys[3])) plain = dist;
         const next = {}; for (const v of new Set([...Object.keys(dist), ...Object.keys(c)])) next[v] = ((c[v] ?? 0) + T * (dist[v] ?? 0)) / (n + T); dist = next; }
       // ONE INDEPENDENT DOER (Pāṇini 1.4.54, svatantraḥ kartā; 2.3.1, what is already expressed is not said again): when this predicate's own subject
       // is its doer, nothing else hanging on it may be read as a second one ("pleased WITH HER", "to LUCY'S account"). The next best role is taken.
