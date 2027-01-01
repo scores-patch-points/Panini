@@ -17,3 +17,8 @@ test("a word's person and number, and whether it stands in a quotation, go on th
     assert.deepEqual(at(1), { person: "1", number: "Sing", quoted: false }); assert.deepEqual(at(4), { person: "1", number: "Sing", quoted: true });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+test("a talk between others is one talk whoever speaks; an asker's own is found by who asked, without what they said between others", async () => {
+  const { talkOfSaying } = await import("./talk-joins.mjs"), say = (id, who, talk) => ({ kind: "instance.saying", id, body: { who, source: `asker:${who}`, ...(talk ? { talk } : {}) } }), heard = (n, saying, who) => [{ kind: "panini.sentence_read", id: `r${n}`, body: { saying } }, { kind: "held_text", id: `h${n}`, of: [`r${n}`] }, { kind: "observation", id: `o${n}`, body: { held: `h${n}`, source: `asker:${who}` } }];
+  const a = say("a", "ana", "t"), b = say("b", "ben", "t"), own = say("c", "ana"), E = [a, ...heard(1, "a", "ana"), b, ...heard(2, "b", "ben"), own, ...heard(3, "c", "ana"), { kind: "observation", id: "o4", body: { source: "asker:ana" } }], of = (s) => E.filter((e) => e.kind === "observation").filter(talkOfSaying(E, s)).map((e) => e.id);
+  assert.deepEqual(of(b), ["o1", "o2"]); assert.deepEqual(of(own), ["o3", "o4"]);
+});

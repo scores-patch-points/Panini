@@ -129,7 +129,7 @@ export async function readSaying({ P, dir, saying }) {
   if (all.some((e) => e.kind === "panini.saying_read" && e.body.saying === saying)) return 0;
   const { source, who = null, text } = s.body, language = s.body.language ?? await languageOfSaying({ P, h, all, s }), codec = `Panini@${all.findLast((e) => e.kind === "instance.record")?.body.parts?.Panini?.slice(0, 7) ?? "?"}`;
   // the asker's talk so far, off the log as it stands before this saying is taken in
-  const { sayingsWith, heldIn } = await import("./talk-joins.mjs"), talked = heldIn(all, sayingsWith(all, s)), talk = all.filter((e) => e.kind === "observation" && talked.has(e.body.held)), earlier = talk.flatMap((e) => (e.body.records ?? []).filter((r) => r.surface?.text));
+  const { talkOfSaying } = await import("./talk-joins.mjs"), inTalk = talkOfSaying(all, s), talk = all.filter((e) => e.kind === "observation" && inTalk(e)), earlier = talk.flatMap((e) => (e.body.records ?? []).filter((r) => r.surface?.text));
   const have = new Map(all.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => [e.body.n, e])), own = [], terms = new Map(); // own[n]: the record sentence n is perceived from
   /* no grammar is held for it: said so, with the language, and read by no other language's */
   const { stemOf } = await import("../reader/the-fold/language-grammar.js"); const first = language && !loaded.has(stemOf(language)) && stemOf(language) && s.body.language == null ? await answeredFirst({ P, dir, saying }) : false;
