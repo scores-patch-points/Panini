@@ -60,8 +60,8 @@ const FRAMES = [["have", (s, f, F) => [row(1, s, "PRON", f, 3, "nsubj"), row(2, 
 test("ratchet: 70 built sentences agree with their subject (I, you, he, she, it, we, they; have, be, do; present, past)", { skip }, () => {
   const G = JSON.parse(zlib.gunzipSync(fs.readFileSync(at))), forms = new Map(Object.entries(G.forms)), wrong = []; let n = 0;
   for (const tense of ["Pres", "Past"]) for (const [s, f] of Object.entries(SUBJECTS)) for (const [lemma, frame] of FRAMES) { n++;
-    const text = realizeRecord(record(frame(s, f, `Mood=Ind|Tense=${tense}|VerbForm=Fin`), "eng"), { forms, params: G.order, pairs: G.pairs ?? null, context: G.context ?? null }), want = WANT[lemma](s, tense);
-    if (!words(text).includes(want) || words(text).some((w) => w !== want && Object.values(WANT).some((fn) => Object.keys(SUBJECTS).some((x) => ["Pres", "Past"].some((t) => fn(x, t) === w))))) wrong.push(`${s} + ${lemma} (${tense}): wanted "${want}", wrote "${text}"`); }
+    const text = realizeRecord(record(frame(s, f, `Mood=Ind|Tense=${tense}|VerbForm=Fin`), "eng"), { forms, params: G.order, pairs: G.pairs ?? null, context: G.context ?? null }), want = WANT[lemma](s, tense), said = words(text.replace(/n't\b/g, " not")); // "don't" is "do" and "not" written as one: read as the two it is
+    if (!said.includes(want) || said.some((w) => w !== want && Object.values(WANT).some((fn) => Object.keys(SUBJECTS).some((x) => ["Pres", "Past"].some((t) => fn(x, t) === w))))) wrong.push(`${s} + ${lemma} (${tense}): wanted "${want}", wrote "${text}"`); }
   assert.equal(n, 70); assert.deepEqual(wrong, []);
 });
 test("ratchet: the sentence the fault was found in", { skip }, () => {
