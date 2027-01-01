@@ -56,7 +56,7 @@ test("what somebody waits for is read before what is only learnt ahead, and one 
   const answered = () => P.entries(h).filter((e) => e.kind === ANSWER).sort((a, b) => (a.at < b.at ? -1 : 1)).map((e) => e.body.ask);
   try {
     const ahead = [ask({ later: true }, 1), ask({ later: true }, 2)], waited = [ask({}, 3), ask({}, 4)], { openStep } = await import("./asked-read.mjs"); fs.writeFileSync(path.join(dir, ".claim-standing"), "1");
-    for (const i of [0, 1]) await openStep({ P, dir, is, share: [i, 2], running: true }).answerAll(); assert.deepEqual(answered().sort(), [...waited].sort(), "the two that share leave the rest");
+    for (const i of [0, 1]) await openStep({ P, dir, is, share: [i, 2], running: true }).answerAll(); assert.deepEqual(answered().sort(), [...waited].sort(), "the two that share leave the rest"); await openStep({ P, dir, is, running: true, beside: true }).answerAll(); assert.equal(answered().length, 2, "and so does one alone that a door keeps beside that step");
     const late = ask({}, 5); await openStep({ P, dir, is, running: true }).answerAll(); const got = answered(); assert.equal(got.length, 5); assert.equal(got[2], late, "the one that came last is read first: somebody waits for it"); assert.deepEqual(got.slice(3).sort(), [...ahead].sort());
     fs.rmSync(path.join(dir, ".claim-standing")); const more = ask({ later: true }, 6); for (const i of [0, 1]) await openStep({ P, dir, is, share: [i, 2], running: true }).answerAll(); assert.ok(answered().includes(more), "with no such step there, they read it themselves");
   } finally { fs.rmSync(d, { recursive: true, force: true }); } });
