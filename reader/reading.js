@@ -23,7 +23,7 @@ import { composeCodec } from "./the-fold/composed-codec.mjs";
 import { assertPharos, recordRead, weaveReaderOutcome, weaveReaderCorrection, readerOutcomes } from "./the-fold/pharos-gate.mjs";
 import { readToWeft, canonicalReaderOptions, canonicalDeclension, noteMissingRuling, assertPrimed } from "./the-fold/read-process.mjs";
 import { readCanonical } from "./the-fold/read-door-canonical.mjs";
-import { priorsFor, consultAliases, readDocument as readCore } from "./the-fold/read-core.mjs";
+import { priorsFor, consultAliases, abbreviationsFor, readDocument as readCore } from "./the-fold/read-core.mjs";
 import { registerCodec } from "./the-fold/eot-codecs.mjs";
 import { languageContextFor } from "./the-fold/language-context.js";
 import { stemOf, iso1Of } from "./the-fold/language-grammar.js";
@@ -349,8 +349,12 @@ export async function readerFor(text, { thread = null, known = null } = {}) {
 /** for every codec this read may use: how each word of the text is to be weighed (word-sorts.js), filled into `sorts`; what cannot be weighed is a typed gap. PANINI_WORD_SORTS=off leaves the tagger alone. */
 async function weighSorts(text, codecs, sorts, lexFor) {
   if (process.env.PANINI_WORD_SORTS === "off") return [{ gap: "word_sorts_off", detail: "each word's sort is the tagger's alone (PANINI_WORD_SORTS=off)" }];
-  const { sortsReader } = await import("./adapters/text/word-sorts.js"), { splitSentences } = await import("./adapters/text/spans.js"), gaps = [], cut = splitSentences(String(text ?? "").replace(/\r\n?/g, "\n")).map((s) => s.text);
-  for (const [c, p] of codecs) { if (!p.formsOf) continue; const r = await sortsReader(p.grammar.model, cut.map(p.formsOf), { stem: c, lexicon: lexFor(c) }); if (typeof r === "function") sorts.set(c, r); else gaps.push(r); }
+  const { sortsReader } = await import("./adapters/text/word-sorts.js"), { splitSentences } = await import("./adapters/text/spans.js"), gaps = [], norm = String(text ?? "").replace(/\r\n?/g, "\n");
+  // THE SENTENCES WEIGHED ARE THE SENTENCES READ (2027-01-01; Zola: the cut). This cut was bare, so "Robert Downey Sr. made films for Warner Bros. Pictures." was four sentences here and one in the
+  // read beside it (read-core hands its cut the language's dotted words): each language's words are weighed on its own cut, with the same priors the read uses. TYPED GAP: the live aliases and a
+  // script's own full stop, which read-core's cut also takes, are not handed in here.
+  const cutFor = (c) => { const pr = priorsFor(c); return splitSentences(norm, { abbreviations: abbreviationsFor(norm, { priors: pr }).set, ...(pr?.numberDot ? { numberDot: pr.numberDot } : {}) }).map((s) => s.text); };
+  for (const [c, p] of codecs) { if (!p.formsOf) continue; const r = await sortsReader(p.grammar.model, cutFor(c).map(p.formsOf), { stem: c, lexicon: lexFor(c) }); if (typeof r === "function") sorts.set(c, r); else gaps.push(r); }
   return gaps;
 }
 

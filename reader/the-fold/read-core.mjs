@@ -84,7 +84,7 @@ export const READ_CORE = Object.freeze({
 // ── priors ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** The received priors, from data handed in. Data-gated: an absent piece leaves that leg bare (exact match), never a guess. */
-export function buildPriors({ pos = null, posLexicon = null, morphology = null, unimorph = null, punctuation = null, dotted = null, conventions = null, stem = null } = {}) {
+export function buildPriors({ pos = null, posLexicon = null, morphology = null, unimorph = null, punctuation = null, dotted = null, conventions = null, numberDot = null, stem = null } = {}) {
   // a copy, so the class lexicon rides this reader's prior and never the shared one other organs read
   const posPrior = pos ? (posLexicon ? { ...pos, lexicon: posLexicon } : pos) : null;
   const morph = morphology ? morphologyFromPrior(morphology) : null;
@@ -113,7 +113,7 @@ export function buildPriors({ pos = null, posLexicon = null, morphology = null, 
   if (!lemmatizer) gaps.push({ gap: "no_morphology", stem, detail: `no morphology prior for ${stem ?? "?"}: verbs match exactly` });
   if (!punctuation) gaps.push({ gap: "no_punctuation_prior", stem, detail: `punctuation-${stem ?? "?"}.json absent: abbreviations come from the text and the hyperlexicon only` });
   if (!dotted) gaps.push({ gap: "no_dotted_prior", stem, detail: `dotted-${stem ?? "?"}.json absent: only the live hyperlexicon knows the words written with their period` });
-  return { stem, posPrior, verbForms: forms.size ? forms : null, lemmatizer, punctuation: punctuation ?? null, dotted: dotted ? new Set(dotted.words || []) : null, dottedGiver: dotted?.giver ?? null, conventions: conventions ?? null, gaps };
+  return { stem, posPrior, verbForms: forms.size ? forms : null, lemmatizer, punctuation: punctuation ?? null, numberDot: numberDot?.opens ? { opens: numberDot.opens, after: numberDot.after ?? {} } : null /* the language's measured habit for a dot after a number (spans.js numberDotOf): absent, a number's dot is a stop */, dotted: dotted ? new Set(dotted.words || []) : null, dottedGiver: dotted?.giver ?? null, conventions: conventions ?? null, gaps };
 }
 
 const priorCache = new Map();
@@ -130,6 +130,7 @@ export function priorsFor(language = "eng") {
     punctuation: priorJson(`punctuation-${stem}.json`),
     dotted: priorJson(`dotted-${stem}.json`),
     conventions: priorJson(`conventions-${stem}.json`),
+    numberDot: priorJson(`number-dot-${stem}.json`),
   });
   if (priorCache.size > 16) priorCache.clear();
   priorCache.set(key, built);
@@ -231,7 +232,7 @@ export function makeReader({ priors = null, language = "eng", abbreviations = nu
   const stem = stemOf(language) ?? String(language);
   const pr = priors ?? priorsFor(stem);
   const extraT = extraTerminatorsFor(stem);
-  const split = (abbreviations || extraT) ? (t, o = {}) => splitSentences(t, { ...o, ...(abbreviations ? { abbreviations: o.abbreviations ?? abbreviations } : {}), ...(extraT ? { extraTerminators: extraT } : {}) }) : splitSentences;
+  const numberDot = priors?.numberDot ?? null, split = (abbreviations || extraT || numberDot) ? (t, o = {}) => splitSentences(t, { ...o, ...(abbreviations ? { abbreviations: o.abbreviations ?? abbreviations } : {}), ...(extraT ? { extraTerminators: extraT } : {}), ...(numberDot ? { numberDot } : {}) }) : splitSentences;
   const closed = closedClasses === undefined ? closedClassesFor(stem) : closedClasses;
   const usePos = features.posPrior !== false;
   const useMorph = features.morphology !== false && !!pr.lemmatizer;
@@ -441,7 +442,7 @@ export function readWith(text, { address = null, category = null, language = nul
     const why = letters ? "too_short" : "empty_text";
     gaps.push({ gap: why, stem, characters: letters, minCharacters, detail: letters ? `${letters} characters, under the caller's floor of ${minCharacters}: the cast, the relations and the pronouns were not read` : "there is no text to read" });
     const raw0 = toRawOffsets(str);
-    const sentences = splitSentences(str, { abbreviations: abbr.set, ...(extraTerminatorsFor(stem) ? { extraTerminators: extraTerminatorsFor(stem) } : {}) }).map((x, order) => ({ text: x.text, offset: raw0(x.offset), order }));
+    const sentences = splitSentences(str, { abbreviations: abbr.set, ...(extraTerminatorsFor(stem) ? { extraTerminators: extraTerminatorsFor(stem) } : {}), ...(pr?.numberDot ? { numberDot: pr.numberDot } : {}) }).map((x, order) => ({ text: x.text, offset: raw0(x.offset), order }));
     return { ...empty, eot: eotOf(sentences), sentences, skipped: why };
   }
   const t0 = Date.now();
@@ -474,7 +475,7 @@ export function readWith(text, { address = null, category = null, language = nul
   // THE SENTENCES are the one cut over the WHOLE document (the reader drops a passage under 20 characters, a heading, from what it
   // relates; the document's sentences keep it). Same splitter, same abbreviations as the reader's, so inside a passage they agree.
   // `cuts` are in the newline-normalised space the clause parser reads; `sentences` carry the caller's addresses.
-  const cuts = splitSentences(norm, { abbreviations: abbr.set, ...(extraTerminatorsFor(stem) ? { extraTerminators: extraTerminatorsFor(stem) } : {}) }).map((x) => ({ text: x.text, offset: x.offset }));
+  const cuts = splitSentences(norm, { abbreviations: abbr.set, ...(extraTerminatorsFor(stem) ? { extraTerminators: extraTerminatorsFor(stem) } : {}), ...(pr?.numberDot ? { numberDot: pr.numberDot } : {}) }).map((x) => ({ text: x.text, offset: x.offset }));
   const sentences = cuts.map((c, order) => ({ text: c.text, offset: raw(c.offset), order }));
   // THE PARSE, handed in by the surface (opt-in; nothing here loads a parser, so this module stays page-safe). `rowsOf(sentenceText)` returns that sentence's
   // dependency rows (UD: id, form, lemma, upos, feats, head, deprel) from whatever universal parser the surface holds (reading.js hands in grammar-ud

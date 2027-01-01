@@ -468,7 +468,49 @@ const isNameInitial = (s, i, rangeStart, rangeEnd) => {
   return afterCapitalised || afterInitial || beforeInitial;
 };
 
-const splitSentencesInRange = (s, rangeStart, rangeEnd, out, abbreviations, extra = null) => {
+// A NUMBER MAY KEEP ITS DOT (2027-01-01; Zola: the cut is where the wrong value first appears). "7. Mai 1833 in Hamburg" and "20. listopadu 1942" were cut after
+// the day: the abbreviation guard reads letters only, so a number before a dot had nobody to ask, and every later stage got a sentence that begins with a month and a
+// doing that is a date. Whether such a dot goes on or ends the sentence is not a fact about the number ("der 7. Mai"; "in 1969. We came") and not one share a
+// language (measured first, and wrong: German's treebank ends 127 sentences on a short number's dot and goes on after 25), but a fact about WHAT FOLLOWS. So the
+// language's treebank is asked two things (numberDotOf), handed in as `numberDot`:
+//   opens   how its sentences open: { upper, lower } first letters. Where they open with a capital, a small letter after the dot goes on ("20. listopadu")
+//   after   the words its numbers' dots go on into, each with how often it opens a sentence instead: { word: [goesOn, opens] } ("Mai": [9, 0]); kept where it goes on more
+// One thing needs no measure and holds in any script: a number's dot INSIDE A BRACKET THAT CLOSES LATER IN THE PARAGRAPH goes on ("(* 7. Mai 1833 in Hamburg; † 3. April
+// 1897 in Wien)"): the bracket is one aside, and the treebanks at hand hold too few dates to teach German its months (UD_German-GSD: 27 such dots in 13,813
+// sentences, no following word twice; UD_Czech-CAC: none). Otherwise, with no measure nothing changes. Structural guards stay: a number inside a word, a date or a decimal ("7.5.", "3.14") is not asked about, a line break after the dot
+// is a boundary, and a closing quote after the dot leaves it a stop. TYPED GAP: a word the treebank never met after a number's dot is a stop, as before.
+const DIGIT_CHAR = /\p{Nd}/u, LOWERCASE = /\p{Ll}/u;
+/** how many digits stand right before position i as a number of their own; 0 where there are none or they are part of a word, a date or a decimal */
+const numberBefore = (s, i, rangeStart) => { let j = i; while (j > rangeStart && DIGIT_CHAR.test(s[j - 1])) j -= 1; if (j === i) return 0; if (j > rangeStart && (LETTER_CHAR.test(s[j - 1]) || s[j - 1] === "." || s[j - 1] === ",")) return 0; return i - j; };
+const OPENERS = new Map([["(", ")"], ["（", "）"], ["[", "]"]]);
+/** is position i inside a bracket opened in this paragraph and closed later in it */
+const insideBracket = (s, i, rangeStart, rangeEnd) => { const open = []; for (let k = rangeStart; k < i; k++) { if (OPENERS.has(s[k])) open.push(OPENERS.get(s[k])); else if (open.length && s[k] === open.at(-1)) open.pop(); } if (!open.length) return false; const close = open.at(-1); for (let k = i + 1; k < rangeEnd; k++) if (s[k] === close) return true; return false; };
+const numberKeepsDot = (s, i, rangeStart, rangeEnd, numberDot) => {
+  if (!numberBefore(s, i, rangeStart)) return false;
+  let k = i + 1; while (k < rangeEnd && s[k] !== "\n" && /\s/.test(s[k])) k += 1;   // any space that is not a line break ("7.\u00a0Mai" is written with a no-break space)
+  if (k === i + 1 || k >= rangeEnd || s[k] === "\n") return false;   // nothing goes on after it on this line
+  if (insideBracket(s, i, rangeStart, rangeEnd)) return true;   // an aside is not cut at a number
+  if (!numberDot) return false;
+  const o = numberDot.opens; if (o && o.upper > o.lower && LOWERCASE.test(s[k])) return true;   // a sentence of this language opens with a capital; this does not
+  let e = k; while (e < rangeEnd && (LETTER_CHAR.test(s[e]) || /\p{M}/u.test(s[e]))) e += 1;
+  const w = numberDot.after?.[s.slice(k, e)]; return !!w && w[0] > w[1];
+};
+/** numberDotOf(sentences) -> the measure: sentences in parseConllu's shape ({ tokens: [{ form }] }). A number written with its dot as one word, or a number and a
+ *  dot after it, goes on unless it is the sentence's last word; the word after it is counted, and so is every word that opens a sentence. */
+export const numberDotOf = (sentences, { least = 2 } = {}) => {
+  const opens = { upper: 0, lower: 0 }, on = new Map(), first = new Map(); let inside = 0, atEnd = 0;
+  const digits = (f) => { let n = 0; for (const c of f) { if (!DIGIT_CHAR.test(c)) return 0; n += 1; } return n; }, word = (f) => { let e = 0; const t = String(f ?? ""); while (e < t.length && (LETTER_CHAR.test(t[e]) || /\p{M}/u.test(t[e]))) e += 1; return t.slice(0, e); };
+  for (const sent of sentences ?? []) { const T = sent.tokens ?? []; const f0 = String(T[0]?.form ?? "");
+    if (UPPERCASE.test(f0[0] ?? "")) opens.upper += 1; else if (LOWERCASE.test(f0[0] ?? "")) opens.lower += 1;
+    const w0 = word(f0); if (w0) first.set(w0, (first.get(w0) ?? 0) + 1);
+    for (let k = 0; k < T.length; k++) { const f = String(T[k].form ?? ""); let n = 0, last = k;
+      if (f.length > 1 && f.endsWith(".")) n = digits(f.slice(0, -1)); else if (T[k + 1]?.form === ".") { n = digits(f); last = k + 1; }
+      if (!n) continue; if (last === T.length - 1) { atEnd += 1; continue; } inside += 1; const w = word(T[last + 1].form); if (w) on.set(w, (on.get(w) ?? 0) + 1); } }
+  const after = {}; for (const [w, n] of [...on].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) { const o = first.get(w) ?? 0; if (n >= least && n > o) after[w] = [n, o]; }
+  return { opens, after, seen: { inside, atEnd } };
+};
+
+const splitSentencesInRange = (s, rangeStart, rangeEnd, out, abbreviations, extra = null, numberDot = null) => {
   let start = rangeStart;
   for (let i = rangeStart; i < rangeEnd; i++) {
     if (!SENTENCE_TERMINATORS.has(s[i]) && !(extra && extra.has(s[i]))) continue;
@@ -477,6 +519,7 @@ const splitSentencesInRange = (s, rangeStart, rangeEnd, out, abbreviations, extr
     if (end < rangeEnd && !/\s/.test(s[end]) && !UNSPACED_TERMINATORS.has(s[i])) continue; // a decimal point, not a stop (an unspaced script's own full stop is a stop)
     if (s[i] === "." && abbreviations.has(tokenEndingAt(s, i))) continue; // a title, not a stop
     if (s[i] === "." && end === i + 1 && isNameInitial(s, i, rangeStart, rangeEnd)) continue; // an initial, not a stop
+    if (s[i] === "." && end === i + 1 && numberKeepsDot(s, i, rangeStart, rangeEnd, numberDot)) continue; // a number that keeps its dot: inside a bracket, or by the language's measured habit
     pushSentence(s, start, end, out);
     start = end;
   }
@@ -489,8 +532,9 @@ const splitSentencesInRange = (s, rangeStart, rangeEnd, out, abbreviations, extr
  * @param {Iterable<string>|null} [options.abbreviations] - tokens that take a
  *   trailing period without ending a sentence. A LANGUAGE prior; pass one from
  *   bin/priors/lang/*.json. Omit to derive a weaker set from the text itself.
+ * @param {object|null} [options.numberDot] - the language's measured habit for a dot after a number (numberDotOf); omit and a number's dot is a stop, as before.
  */
-export const splitSentences = (text, { abbreviations = null, extraTerminators = null } = {}) => {
+export const splitSentences = (text, { abbreviations = null, extraTerminators = null, numberDot = null } = {}) => {
   const s = String(text ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   const abbrev = abbreviations ? new Set(abbreviations) : deriveAbbreviations(s);
   const paragraphs = [];
@@ -504,7 +548,7 @@ export const splitSentences = (text, { abbreviations = null, extraTerminators = 
   paragraphs.push({ start: paraStart, end: s.length });
 
   const sentences = [];
-  for (const para of paragraphs) splitSentencesInRange(s, para.start, para.end, sentences, abbrev, extraTerminators);
+  for (const para of paragraphs) splitSentencesInRange(s, para.start, para.end, sentences, abbrev, extraTerminators, numberDot);
   sentences.forEach((sent, i) => { sent.order = i; });
   return sentences;
 };
