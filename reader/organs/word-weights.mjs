@@ -7,8 +7,8 @@
 // easily in Spanish and "singt" hardly. A word met or listed nowhere may be a name.
 // A WORD THE PRIOR NEVER MET MAY STILL BE ONE: the priors are counted from small collections ("lacht" is in the Dutch one and not in the German). Where the reader's dictionary lists the
 // form in a language (`listed`: form -> the stems it is listed in), it is worth at least a word met once there.
-// A NAME IS NO LANGUAGE'S (2027-01-01): the dictionary lists "Lovelace" under English alone, as a surname, and that one entry outweighed "¿Quién es": the question was heard as English. What is listed only as a name
-// (`listed(form).names`) and was met in no counts is worth the same in every language, whatever its letters look like.
+// A NAME MAY BE SAID IN ANY LANGUAGE (2027-01-01): the dictionary lists "Lovelace" under English alone, as a surname and a rare noun, and that outweighed "¿Quién es": the question was heard as English. A word it lists as a
+// name anywhere (`listed(form).names`) and the counts never met is worth, in every language, a name met once; an entry as a name makes it no word of the language it stands under.
 //   weighWords(text, { stems, listed }) -> { languages: [stem], words: [{ at: [from, to], form, met, lp: [ln P(word | language)] }] }   met: some language's counts or its dictionary hold the form
 import { priorJson, priorStamp, IS_NODE } from "../the-fold/prior-source.mjs";
 import { availableStems } from "../the-fold/langid.mjs";
@@ -82,9 +82,8 @@ export function weighWords(text, { stems = availableStems(), listed = null } = {
   const all = availableStems().filter((s) => model(s));
   const marks = words.map(() => null); for (const x of marksAt(text)) { const i = words.findIndex((w) => w.at[1] > x.at), k = i < 0 ? words.length - 1 : i; if (k < 0 || (words[k].at[0] < x.at && x.at < words[k].at[1])) continue; // a mark inside a word is the word's own
     const met = new Set(all.filter((s) => model(s).form(x.form))); if (!met.size) continue; const other = Math.log((met.size + 1) / (all.length + 2)); marks[k] ??= languages.map(() => 0); languages.forEach((s, j) => { if (!met.has(s)) marks[k][j] += other; }); }
-  return { languages, words: words.map((w, at) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, counted = all.some((s) => model(s).form(f)), met = known?.size || counted;
-    if (known?.names && !counted) for (const s of p.keys()) p.set(s, anywhere);
-    const asName = met ? all.reduce((a, s) => { const m = model(s); return a + m.named(f) / (m.names * (m.N + 3)); }, 0) / all.length : anywhere;
+  return { languages, words: words.map((w, at) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, counted = all.some((s) => model(s).form(f)), once = known?.names && !counted, met = known?.size || counted || once;
+    const asName = met ? all.reduce((a, s) => { const m = model(s); return a + (once ? 1 : m.named(f)) / (m.names * (m.N + 3)); }, 0) / all.length : anywhere;
     // `name`: how often the word is a name where the counts met it, every language alike: a name said twice may be said in two languages. A word met nowhere is as likely a name as words are
     const n0 = all.reduce((a, s) => a + model(s).names, 0) / all.length, seen = all.reduce((a, s) => { const m = model(s); return [a[0] + m.named(f) / (m.N + 3), a[1] + m.form(f) / (m.N + 3)]; }, [0, 0]), nameShare = seen[1] ? seen[0] / seen[1] : n0;
     return { ...w, name: +nameShare.toFixed(4), met: !!met, lp: languages.map((s, j) => { const { names: n, foreign: x } = model(s); return +(Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere) + (marks[at]?.[j] ?? 0)).toFixed(3); }) }; }) };
