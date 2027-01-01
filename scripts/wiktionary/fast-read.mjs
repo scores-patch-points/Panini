@@ -11,12 +11,13 @@
 //
 // Output entries mirror the slim record shape of project.mjs, with `n` (language NAME). The language CODE comes from a
 // name→code table built from wiktextract's own output (`--codes`), because the names are on the page and the codes are not.
+import { placeSaid, fromPlace } from "./place.mjs";
 /** raised when a page is read otherwise than before, so a dictionary made by an older reader is known and made again (said by instance/page-reader.mjs, gone by in the library). 2 (2026-12-30): an explanation keeps its brackets, {{tcl}} is read.
  *  3 (2026-12-31): what a dictionary says beside the meaning is read too, and who says it: where the word came from (`e`), who used it, when, and in what words (`s[].q`), examples (`s[].x`), its sound (`i`), other spellings (`a`), what came of it in
  *  other languages (`d`), its fields (`o`), notes on its use (`u`); a translation says which meaning it is of and its gender, and the ones on pages of their own ("water/translations") and in {{tt}} are kept.
  *  4 (2026-12-31, after two hand checks and a count of what never reached the output): every related word, not the first eighty; which form of a word it is (`s[].as`: ["plural"], ["1", "s", "pres"]); the line at the head of the entry, with its gender and class, as it stands (`h`);
  *  its tables of endings as they stand (`f`), their class with them; each kind of speech's sound from {{zh-pron}}; what sounds alike; the case a verb takes ("+acc" among `tags`) */
-export const READER = 4;
+export const READER = 4; // places, species and the rest (2026-12-31) make it 5, once a dictionary read so is published: raised before that, every machine would read all of Wiktionary again
 const POS = new Set(["Noun", "Proper noun", "Verb", "Adjective", "Adverb", "Pronoun", "Preposition", "Postposition", "Conjunction", "Interjection",
   "Determiner", "Article", "Particle", "Numeral", "Number", "Prefix", "Suffix", "Infix", "Circumfix", "Interfix", "Affix", "Phrase", "Proverb", "Idiom",
   "Prepositional phrase", "Contraction", "Abbreviation", "Initialism", "Acronym", "Symbol", "Letter", "Character", "Han character", "Hanzi", "Kanji", "Hanja",
@@ -26,10 +27,13 @@ const POS_NAME = { "Proper noun": "name", Adjective: "adj", Adverb: "adv", Prepo
   Pronoun: "pron", Determiner: "det", Numeral: "num", Number: "num", Abbreviation: "abbrev", Initialism: "abbrev", Acronym: "abbrev", Letter: "character", Character: "character",
   "Han character": "character", Hanzi: "character", Kanji: "character", Hanja: "character", Definitions: "character", "Prepositional phrase": "prep_phrase", "Combining form": "combining_form",
   "Verb form": "verb", Participle: "verb", "Diacritical mark": "diacritical", "Punctuation mark": "punct" };
-const LABEL = /^(?:lb|lbl|label|a|accent|q|qual|qualifier|i|qf|qualifier-form|sense|s)$/i;
+const LABEL = /^(?:lb|lbl|label|tlb|a|accent|q|qual|qualifier|i|qf|qualifier-form|sense|s)$/i;
 const SKIP_LABEL = new Set(["and", "or", "_", ",", ";", "with"]);
 // a form-of template is named "<kind> of" ("plural of", "alternative form of", "past participle of") or one of a few short names
 const isOfTemplate = (name) => /(?:^|[ -])of$/.test(name) || /^(?:infl of|alt form|alt sp|altform|alt-form|form of|alter)$/.test(name);
+
+// form-of templates by other names: what each says of the word it names, and where that word stands in it
+const OF_TOO = { "short for": ["short for", 2], altspell: ["alternative spelling", 2], "alt spell": ["alternative spelling", 2], "euph form": ["euphemistic form", 2], femeq: ["female equivalent", 2], "tl-bay": ["Baybayin spelling", 1], "ceb-bad": ["Badlit spelling", 1], "ms-jawi": ["Jawi spelling", 1], "pt-pre-reform": ["pre-reform spelling", 1], "nn-former": ["alternative form", 1], "pi-sc": ["script form", 2] };
 
 const unxml = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 
@@ -60,14 +64,26 @@ export function readGloss(raw) {
       // the page shows {{gloss|…}} in brackets: without them "to drink (to drink liquids)" ran together as "to drink to drink liquids" (a fifth or more of the verbs of many languages, 2026-12-30)
       if (/^(?:gloss|gl)$/.test(name)) { const x = a.slice(1).filter((v) => !/^\w+=/.test(v)).at(-1) ?? ""; return x ? `(${x})` : ""; }
       // {{tcl|de|dog|id=…}}: the meaning is the English word named; the explanation it fetches from that word's own page is not here, and that is counted
-      if (/^(?:tcl|transclude)$/.test(name)) { st.gaps++; return a.slice(2).find((v) => v && !/^\w+=/.test(v)) ?? ""; }
+      if (/^(?:tcl|transclude|transclude sense)$/.test(name)) { st.gaps++; return a.slice(2).find((v) => v && !/^\w+=/.test(v)) ?? ""; }
       if (/^(?:n-g|non-gloss|ng|nongloss|def-date|vern|w|pedia|pedlink|l|link|m|mention|ll|m-self|l-self|1|small)$/.test(name)) { const x = a.slice(1).filter((v) => !/^[\w-]+=/.test(v)); return /^(?:l|link|m|mention|ll|m-self|l-self)$/.test(name) ? x[2] || x[1] || x[0] || "" : x.at(-1) ?? ""; } // {{l|en|dog||an animal|tr=…}} shows the word, not its meaning or its letters
+      // species and other names of living things stood in the middle of a sentence and were left out of it: "of the genus {{taxfmt|Carex|genus}}" (reader 4)
+      if (name === "lang") return a[2] ?? "";
+      if (/^(?:taxfmt|taxlink)$/.test(name)) return a[1] ?? "";
+      if (name === "taxon") return `A taxonomic ${a[1] ?? ""} within the ${a[2] ?? ""} ${a[3] ?? ""}${a[4] && !/^\w+=/.test(a[4]) ? ` – ${a[4]}` : ""}`;
+      if (name === ",") return ","; if (/^(?:ngd|glossary)$/.test(name)) return a.slice(1).filter((v) => v && !/^\w+=/.test(v)).at(-1) ?? ""; if (name === "qlit") return a[1] ? `(literally, “${a[1]}”)` : "";
+      if (name === "+aux") { const x = a.slice(2).filter((v) => v && !/^\w+=/.test(v)); if (x.length) tags.push(`auxiliary ${x.join(" or ")}`); return ""; }
+      if (/^demonym-(?:noun|adj)$/.test(name)) try { return fromPlace(name === "demonym-noun", a.slice(1)); } catch { st.gaps++; st.unread.push(name); return ""; }
+      if (/^name (?:translit|respelling)$/.test(name)) { const o = Object.fromEntries(a.filter((v) => /^\w+=/.test(v)).map((v) => [v.slice(0, v.indexOf("=")), v.slice(v.indexOf("=") + 1)])), x = a.slice(3).filter((v) => v && !/^\w+=/.test(v)).map((v) => v.replace(/<[^<>]*>/g, "")); return `a ${name === "name translit" ? "transliteration" : "respelling"} of the ${o.type ?? "name"} ${x.join(", ")}${o.eq ? `, equivalent to ${o.eq}` : ""}`; }
+      if (name === "&lit") { const x = a.slice(2).filter((v) => v && !/^\w+=/.test(v)); return `Used other than figuratively or idiomatically${x.length ? `: see ${x.join(", ")}` : ""}`; }
+      if (name === "iso 639" && a[2] && !/^\w+=/.test(a.at(-1))) return `ISO 639-${a[1].replace(/&/g, " & ISO 639-")} language code for ${a.at(-1)}`;
+      if (Object.hasOwn(OF_TOO, name)) { const [as, at] = OF_TOO[name], w = (a[at] ?? "").replace(/^\w+=.*$/, "").replace(/#.*$|\s*\/\/.*$|<[^<>]*>/g, "").trim(); if (w) { if (!st.of) { st.of = w; st.as = as; } } else { st.gaps++; st.unread.push(name); } return ""; }
       if (name === "+obj") { const x = a.slice(2).filter((v) => v && !/^\w+=/.test(v)).map((v) => v.replace(/<[^>]*>/g, "")); if (x.length) tags.push(`+${x.join(" ")}`); return ""; }
       // {{surname|en}}, {{given name|en|male}}, {{place|en|city|s/Ohio}}: the whole meaning is in the template, and these say it as the page does; `s/Ohio` names what sort of place Ohio is
       if (name === "surname" || name === "given name") return `a ${[...a.slice(2).filter((v) => v && !/^\w+=/.test(v)), name].join(" ")}`;
-      if (name === "place") { const p = a.slice(2).filter((v) => v && !/^\w+=/.test(v)).map((v) => v.replace(/^[\w:]+\//, "")); return p.join(", "); }
+      if (/^(?:b?ce|ad|bc)$/.test(name)) return /^b/.test(name) ? "BCE" : "CE"; /* its page shows these two for all four */ if (/^(?:b\.c\.e\.|c\.e\.)$/.test(name)) return name.toUpperCase();
+      if (name === "place") try { return placeSaid(a.slice(1)); } catch { st.gaps++; st.unread.push(name); return ""; } /* one entry that cannot be read never takes its page with it */ // in the words its page shows (place.mjs)
       if (name === "ia-form of") { st.gaps++; st.unread.push(name); return ""; } /* a stem and an ending: which word that is, the page's own program works out */
-      if (isOfTemplate(name)) { if (!st.of) st.of = [a[2], a[1]].map((x) => (x ?? "").replace(/^\w+=.*$/, "")).find(Boolean) ?? ""; if (!st.of) { st.gaps++; st.unread.push(name); } else st.as ??= formOf(name, a); return ""; }
+      if (isOfTemplate(name)) { if (!st.of) st.of = [name === "it-compound of" ? a.find((x) => /^inf=/.test(x))?.slice(4) : null, a[2], a[1]].map((x) => (x ?? "").replace(/^\w+=.*$/, "")).find(Boolean) ?? ""; if (!st.of) { st.gaps++; st.unread.push(name); } else st.as ??= formOf(name, a); return ""; }
       if (/^(?:senseid|ref|rfv|rfc|attention|rfquote-sense|uxi|ux|usex|quote|syn|ant|hyper|hypo|cln|c|topics|catlangname|cat|categories|catlangcode|top\d?|c2|c3|ws|wikipedia|wp|enum|desc|unk|sup|sub|ib)$/.test(name)) return "";
       if (/-(?:verb|noun|adj|adjective) form$/.test(name)) { st.gaps++; st.unread.push(name); return ""; } // which form, of which word, is worked out by the page's own program from the word's spelling: named, not guessed
       st.gaps++; if (st.unread.length < 4 && name) st.unread.push(name); return "";

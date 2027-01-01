@@ -8,7 +8,8 @@
   "FOLD_SUPPORT_AUX": "{here}/tables/support-aux.json",
   "FOLD_MOOD_MARKING": "{here}/tables/mood-marking.json",
   "FOLD_HELPER_MOOD": "{here}/tables/helper-mood.json",
-  "WORD_PIECES": "{config:wiktionary.home}/pieces"
+  "WORD_PIECES": "{config:wiktionary.home}/pieces",
+  "DICTIONARY_LABELS": "{here}/scripts/wiktionary/terrains.mjs"
  },
  "data": [
   {

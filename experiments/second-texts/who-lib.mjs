@@ -4,12 +4,10 @@
 // Saved habits only; nothing is learned here and nothing is written to any shared log.
 // PANINI_HOME must name a checkout no later than 0133c60: the who-is-who files loaded here moved to penelope (organs/who/) on 2026-12-26.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
-const H0 = os.homedir(), W = path.join(H0, "Downloads/workspace"), N = path.join(H0, "nexus");
-const PANINI = process.env.PANINI_HOME ?? path.join(W, "Panini");
-const env = { PENELOPE_HOME: path.join(W, "penelope"), KHORA_HOME: path.join(W, "khora"), JANUS_HOME: path.join(H0, "janus-main"),
-  PANINI_HABITS_DIR: path.join(W, "panini-habits"), KHORA_PRIORS_DIR: path.join(N, "priors-data/janus"), FOLD_FEATCTX_DIR: path.join(PANINI, "tables"),
-  APERTIUM_ENG_DIX: path.join(W, "apertium/apertium-eng/apertium-eng.eng.dix"), PHAROS_LIB: pathToFileURL(path.join(N, "pharos/lib/pharos.mjs")).href };
-for (const [k, v] of Object.entries(env)) process.env[k] ??= v;
+// Every checkout and folder is handed in by whoever runs it; nothing is looked for.
+const NEEDS = ["PANINI_HOME", "PENELOPE_HOME", "KHORA_HOME", "JANUS_HOME", "PANINI_HABITS_DIR", "KHORA_PRIORS_DIR", "FOLD_FEATCTX_DIR", "APERTIUM_ENG_DIX", "PHAROS_LIB"], missing = NEEDS.filter((k) => !process.env[k]);
+if (missing.length) throw new Error(`set ${missing.join(", ")} (FOLD_FEATCTX_DIR is the tables/ of PANINI_HOME)`);
+const H0 = os.homedir(), PANINI = process.env.PANINI_HOME;
 const load = (p) => import(pathToFileURL(path.join(PANINI, p)).href);
 const P = await load("reader/adapters/text/ud-parser.js");
 const { organs } = await load("scripts/who-common.mjs");
