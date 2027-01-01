@@ -458,3 +458,6 @@ files changed since the last record: reader/reading.js, reader/adapters/text/gra
 
 ## 2027-01-01: A name that opens a sentence is read as a name by how it stands and what the dictionary allows (word-sorts.js namedFirst); in a sentence that opens with its doing a tie is taken out of a name and a past doing's name after it did it (mendRows, through grammar-ud.js). 250 dev sentences each of spa por nld swe deu fra eng drawn by seed 20270101 (1,750; 24,377 words in sentences cut alike), old against new, before the last bound on mendRows (which only takes cases away): 7 sentences changed; word class right 23,455 (was 23,452), head right 20,847 (was 20,841); four opening names mended (Campos, Alencar, Koerts, Boogerd), one Swedish thing made a name (Kibbutzgrundarna), a headline in capitals made a name. Order talks (160, seen): 98 and 40 right against 82 and 39, wrong 1 against 2.
 files changed since the last record: reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-ud.js
+
+## 2027-01-01: Only the writing half of eot-rich.js changed (the order learned from trees and the order words are put in). Rows put into EOT by main's file and by this one: the same in 16,245 of 16,245 open development sentences, 58 languages.
+files changed since the last record: reader/kernel/eot-rich.js

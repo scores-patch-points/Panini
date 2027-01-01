@@ -266,6 +266,19 @@ function headSays(head, kids, self) {
   const has = new Set(kids.filter((k) => k !== self).map((k) => String(k.deprel).split(":")[0]).filter((r) => CLAUSE_WORDS.has(r))); for (const r of has) out.push(`has=${r}`); if (!has.size) out.push("has=none");
   return out;
 }
+/** WHERE THE FINITE WORD OF A MAIN CLAUSE STANDS. Each dependent's side is measured by itself, and nothing in that says how many stand before the finite word together. In some languages that is fixed: whatever is
+ *  put first, the finite word comes next. Asked of the clauses that can tell: a main clause with a subject, where something other than the subject stands before the finite word. finiteSecond(sents) -> { second, n }:
+ *  how often just one thing stands before it there; kept only where that is so most of the time and beyond chance, else null. Joining words, marks and punctuation are no place in the clause. */
+const SECOND = "#finite-second", NO_PLACE = new Set(["punct", "cc", "mark", "discourse", "vocative", "parataxis", "reparandum"]), featured = (r, kv) => String(r.feats ?? "").split("|").includes(kv);
+// an auxiliary beside the finite word (Estonian "ei" of "ei ela") is part of it, not a place before it
+const beside = (t, F) => t !== F && relOf(t) === "aux";
+const finiteOf = (head, deps) => (featured(head, "VerbForm=Fin") ? head : deps.find((d) => (relOf(d) === "aux" || relOf(d) === "cop") && featured(d, "VerbForm=Fin")) ?? null);
+function finiteSecond(sents) {
+  let n = 0, second = 0, all = 0, none = 0;
+  for (const s of sents) { const root = s.tokens.find((t) => t.head === 0), deps = root ? s.tokens.filter((t) => t.head === root.id && !NO_PLACE.has(relOf(t))) : [], F = root && finiteOf(root, deps); if (!F || featured(F, "Mood=Imp")) continue;
+    const before = [root, ...deps].filter((t) => t !== F && !beside(t, F) && t.id < F.id), subject = deps.find((t) => relOf(t) === "nsubj"); if (subject && !/[?？؟]/u.test(s.tokens.at(-1).form)) { all++; if (before.every((t) => t.upos === "PART")) none++; /* a particle alone (Welsh "yr", "nid") fills no place */ } if (!subject || !before.some((t) => t !== subject)) continue; n++; if (before.length === 1) second++; }
+  let p = 0, c = 1; if (n < 400) for (let i = 0; i <= n; i++) { if (i >= second) p += c * 0.5 ** n; c = c * (n - i) / (i + 1); } return n && none * 2 < all /* a language that mostly begins with the finite word (Welsh, Gaelic) has no place before it to fill */ && second * 2 > n && (n >= 400 || p < 0.01) ? { second, n } : null;
+}
 export function measureOrder(sents) {
   // Distances are kept PER SIDE: a relation that falls on both sides of its
   // head has a typical distance on each, and averaging them together blurs
@@ -296,7 +309,13 @@ export function measureOrder(sents) {
   const isWord = (k) => k.slice(0, k.indexOf("@") < 0 ? k.length : k.indexOf("@")).split("|").length > 2;
   for (const [k, e] of stat) { if (!k.includes("@") || isWord(k)) continue; const c = stat.get(parentOf(k)); if (c && departs(e, c)) params[k] = out(e); } // a class under a head feature, against the class
   for (const [k, e] of stat) { if (!k.includes("@") || !isWord(k)) continue; const at = k.indexOf("@"), word = k.slice(0, at), cls = word.slice(0, word.lastIndexOf("|")), clsAt = `${cls}${k.slice(at)}`;
-    const c = params[clsAt] ? stat.get(clsAt) : params[word] ? stat.get(word) : stat.get(cls); if (c && departs(e, c)) params[k] = out(e); } // a word under a head feature, against what would otherwise answer for it
+    const c = params[word] ? stat.get(word) : params[clsAt] ? stat.get(clsAt) : stat.get(cls); if (c && departs(e, c)) params[k] = out(e); } // a word under a head feature, against what would otherwise answer for it: linearize asks the word's own entry before its class's, so that is the one it has to depart from (until 2027-01-01 the class's was compared first, and French "pas" lost its place before a predicate that has a copula)
+  // AN EXCEPTION IS WEIGHED BESIDE THE CASES THAT GO WITH THE RULE. linearize takes the most decided entry among all that the head says; where only the exceptions were kept, one of them always won ("pas" beside a main clause's head, 0.47,
+  // against "pas" beside a copula, 0.99, which had been dropped as nothing new). So a word with a kept exception keeps its other decided entries too: those one-sided beyond chance, by the same test.
+  // Denying words put where the person put them, French development sentences: 19 of 29 before, 29 of 29 so. Kept for classes as well it did harm (Finnish 103 to 100 of 105, English 70 to 67 of 70), so it is for words only
+  { const bases = new Set(Object.keys(params).filter((k) => k.includes("@") && isWord(k)).map((k) => k.slice(0, k.indexOf("@"))));
+    for (const [k, e] of stat) { if (params[k] || !k.includes("@") || !bases.has(k.slice(0, k.indexOf("@")))) continue; const most = Math.max(e.before, e.n - e.before); if (most * 2 > e.n && (e.n >= 400 || tail(e.n, most, 0.5) * tested < 1)) params[k] = out(e); } }
+  const second = finiteSecond(sents); if (second) params[SECOND] = second;
   return params;
 }
 
@@ -305,7 +324,7 @@ export function measureOrder(sents) {
  *  dependents precede it, right dependents follow, each ordered by its
  *  relation's mean distance, or, when a pair table is handed in (measurePairs), by which of
  *  two came first. Returns the opaque keys in produced order. */
-export function linearize(rows, params, { pairs = null } = {}) {
+export function linearize(rows, params, { pairs = null, asks = false } = {}) { // asks: what is written asks something; then the finite word is left where the sides put it
   const kids = new Map();
   let root = null;
   for (const r of rows) {
@@ -331,7 +350,16 @@ export function linearize(rows, params, { pairs = null } = {}) {
     if (pairs) return [...byPairs(pairs, "L", left, (r) => p(r).meanLeft).flatMap((d) => place(d.key)), key, ...byPairs(pairs, "R", right, (r) => p(r).meanRight).flatMap((d) => place(d.key))];
     return [...left.flatMap((d) => place(d.key)), key, ...right.flatMap((d) => place(d.key))];
   };
-  const order = root ? place(root) : [];
+  // the finite word second, where this language has that (finiteSecond): with nothing before it the subject goes there, or else what stands next; with more than one, the subject stays (or else the first) and the rest follow it
+  const main = () => {
+    const head = byKey.get(root), all = kids.get(root) ?? [], F = params?.[SECOND] && !asks ? finiteOf(head, all) : null; if (!F || featured(F, "Mood=Imp")) return place(root);
+    const flat = place(root), top = new Set([root, ...all.map((d) => d.key)]), up = (k) => { let r = byKey.get(k); while (r && !top.has(r.key)) r = byKey.get(r.head); return r?.key ?? k; };
+    const units = []; for (const k of flat) { const u = up(k); if (units.at(-1)?.u === u) units.at(-1).keys.push(k); else units.push({ u, keys: [k] }); }
+    const counts = (x) => x.u === root || (!NO_PLACE.has(relOf(byKey.get(x.u))) && !beside(byKey.get(x.u), F)), at = units.findIndex((x) => x.u === F.key), before = units.slice(0, at).filter(counts), isSubject = (x) => x.u !== root && relOf(byKey.get(x.u)) === "nsubj"; if (at < 0 || before.length === 1) return flat;
+    if (!before.length) { const go = units.slice(at + 1).find(isSubject) ?? units.slice(at + 1).find((x) => counts(x) && x.u !== root); if (!go) return flat; units.splice(units.indexOf(go), 1); { let to = at; while (to > 0 && units[to - 1].u !== root && beside(byKey.get(units[to - 1].u), F)) to--; units.splice(to, 0, go); } return units.flatMap((x) => x.keys); }
+    const stays = before.find(isSubject) ?? before[0], moved = before.filter((x) => x !== stays), rest = units.filter((x) => !moved.includes(x)); rest.splice(rest.findIndex((x) => x.u === F.key) + 1, 0, ...moved); return rest.flatMap((x) => x.keys);
+  };
+  const order = root ? main() : [];
   for (const r of rows) if (!seen.has(r.key)) order.push(...place(r.key)); // any unreached word, never dropped
   return order;
 }

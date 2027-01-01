@@ -32,6 +32,11 @@ test("where every person and number is written the same, a cell the table never 
 test("what the row itself says is never overwritten by the subject", () => {
   assert.ok(say(row(1, "ti", "PRON", "Number=Sing|Person=2", 2, "nsubj"), "Number=Sing|Person=3|Tense=Pres").includes("mirat"));
 });
+test("a word given back as it was told keeps its form: no mark is lent to it by the subject, and no pattern is asked", () => {
+  const forms = new Map([["ADJ|varo|Case=Dat|Number=Sing", "varon"], ["PROPN|Reko|Case=Dat|Number=Sing", "Reko"], ["AUX|esa|Number=Sing", "esat"]]), R = [row(1, "Reko", "PROPN", "Case=Dat|Number=Sing", 3, "nsubj"), row(2, "esat", "AUX", "Number=Sing", 3, "cop"), row(3, "varo", "ADJ", "Degree=Pos", 0, "root")]; R[1].lemma = "esa";
+  assert.ok(words(realizeRecord(record(R, "xx"), { forms, met: true })).includes("varo"));
+  R[2].form = "vara"; assert.ok(words(realizeRecord(record(R, "xx"), { forms, met: true })).includes("vara"), "the form is the teller's, not the lemma"); assert.ok(!words(realizeRecord(record(R, "xx"), { forms })).includes("vara"), "FALSIFIER: where it is not asked for as told, the teller's form is not used");
+});
 test("with no subject and nothing given, the open features are named, not silently filled", () => {
   const gaps = []; realizeToken({ upos: "VERB", lemma: "mira", feats: "Tense=Pres" }, made, { gaps });
   const g = gaps.find((x) => x.gap === "features_left_open"); assert.ok(g, "the gap is recorded"); assert.deepEqual(g.open, ["Number", "Person"]); assert.ok(g.forms.length > 1);
@@ -55,8 +60,8 @@ const FRAMES = [["have", (s, f, F) => [row(1, s, "PRON", f, 3, "nsubj"), row(2, 
 test("ratchet: 70 built sentences agree with their subject (I, you, he, she, it, we, they; have, be, do; present, past)", { skip }, () => {
   const G = JSON.parse(zlib.gunzipSync(fs.readFileSync(at))), forms = new Map(Object.entries(G.forms)), wrong = []; let n = 0;
   for (const tense of ["Pres", "Past"]) for (const [s, f] of Object.entries(SUBJECTS)) for (const [lemma, frame] of FRAMES) { n++;
-    const text = realizeRecord(record(frame(s, f, `Mood=Ind|Tense=${tense}|VerbForm=Fin`), "eng"), { forms, params: G.order, pairs: G.pairs ?? null, context: G.context ?? null }), want = WANT[lemma](s, tense);
-    if (!words(text).includes(want) || words(text).some((w) => w !== want && Object.values(WANT).some((fn) => Object.keys(SUBJECTS).some((x) => ["Pres", "Past"].some((t) => fn(x, t) === w))))) wrong.push(`${s} + ${lemma} (${tense}): wanted "${want}", wrote "${text}"`); }
+    const text = realizeRecord(record(frame(s, f, `Mood=Ind|Tense=${tense}|VerbForm=Fin`), "eng"), { forms, params: G.order, pairs: G.pairs ?? null, context: G.context ?? null }), want = WANT[lemma](s, tense), said = words(text.replace(/n't\b/g, " not")); // "don't" is "do" and "not" written as one: read as the two it is
+    if (!said.includes(want) || said.some((w) => w !== want && Object.values(WANT).some((fn) => Object.keys(SUBJECTS).some((x) => ["Pres", "Past"].some((t) => fn(x, t) === w))))) wrong.push(`${s} + ${lemma} (${tense}): wanted "${want}", wrote "${text}"`); }
   assert.equal(n, 70); assert.deepEqual(wrong, []);
 });
 test("ratchet: the sentence the fault was found in", { skip }, () => {

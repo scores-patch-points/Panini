@@ -2,8 +2,8 @@
 // constructions measured in annotated sentences. The material is a made-up language's table (so nothing here leans on English) and a handful of made-up annotated sentences.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { learnMorph, formByAnalogy, realizeToken, learnForms, learnContext, learnConstructions, agreeFrom } from "../kernel/eot-realize.js";
-import { measureOrder, linearize } from "../kernel/eot-rich.js";
+import { learnMorph, formByAnalogy, realizeToken, learnForms, learnContext, learnConstructions, agreeFrom, realizeRecord } from "../kernel/eot-realize.js";
+import { measureOrder, linearize, toEot, parseConllu } from "../kernel/eot-rich.js";
 
 const tok = (id, form, lemma, upos, feats, head, deprel) => ({ id, form, lemma, upos, feats, head, deprel });
 test("a form never attested is written by the exchange of endings the table's own lemmas attest", () => {
@@ -70,3 +70,12 @@ test("the word for a place open in the one speaking is found from who denies wha
   assert.equal(learnConstructions([...common, ...Array.from({ length: 15 }, (_, i) => says(verbs[i % 5], true, "ke", Q))]).open, null, "a question denied under every doing alike names none of them");
   assert.equal(learnConstructions(common).open, null, "no question denied: no word");
 });
+test("a form the language writes on to the next word is written so, from the sentences' own spacing; one written apart is not", () => {
+  const T = (a, misc) => ({ tokens: [{ id: 1, form: a, lemma: a, upos: "PART", feats: "_", head: 2, deprel: "advmod", misc }, { id: 2, form: "mira", lemma: "mira", upos: "VERB", feats: "_", head: 0, deprel: "root", misc: "_" }] }), S = [...Array.from({ length: 30 }, () => T("n'", "SpaceAfter=No")), ...Array.from({ length: 30 }, () => T("ka", "_")), ...Array.from({ length: 3 }, () => T("so", "SpaceAfter=No")), ...["ta", "lo", "ri", "mu", "pe", "vi", "du", "ne"].map((w) => T(w, "_"))];
+  const c = learnContext(S, new Map()); assert.deepEqual(c.onto, ["n'"], "three times is not enough to tell");
+  const say = (w) => realizeRecord(toEot(parseConllu(`# text = ${w} mira.\n1\t${w}\t${w}\tPART\t_\t_\t2\tadvmod\t_\t_\n2\tmira\tmira\tVERB\t_\t_\t0\troot\t_\t_\n\n`)[0], { language: "xx" }), { forms: new Map([["PART|n'|", "n'"], ["PART|ka|", "ka"], ["VERB|mira|", "mira"]]), params: { advmod: { before: 1, meanLeft: -1, meanRight: 1, n: 9 } }, context: c });
+  assert.equal(say("n'"), "N'mira."); assert.equal(say("ka"), "Ka mira."); });
+test("what stands under a denying auxiliary is learned where denial changes its form, and only there", () => {
+  const P = "Number=Sing|Person=3|Tense=Pres", s = (denied, under) => ({ tokens: [...(denied ? [{ id: 1, form: "ei", lemma: "ei", upos: "AUX", feats: "Polarity=Neg", head: 2, deprel: "aux" }] : []), { id: denied ? 2 : 1, form: "mira", lemma: "mira", upos: "VERB", feats: under, head: 0, deprel: "root" }] }), all = (...xs) => xs.flatMap(([x, n]) => Array.from({ length: n }, () => x));
+  assert.deepEqual(learnConstructions(all([s(true, "Connegative=Yes|Tense=Pres"), 20], [s(false, P), 60])).deny.bears, { verb: { "|Pres": "Connegative=Yes|Tense=Pres" }, cop: {} });
+  assert.equal(learnConstructions(all([s(true, P), 20], [s(false, P), 60])).deny.bears, undefined, "FALSIFIER: denied and undenied alike"); assert.equal(learnConstructions(all([s(true, "_"), 20], [s(false, "_"), 60])).deny.bears, undefined, "a language that marks nothing on its verbs"); });

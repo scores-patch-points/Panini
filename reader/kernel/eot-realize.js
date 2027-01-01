@@ -90,7 +90,11 @@ export function learnContext(sents, forms) {
   // written by the measured exchange of endings there (learnMorph over this table), not left in the form it has somewhere else.
   const nextForms = {}; for (const [k, [best]] of usual) { const cut = k.lastIndexOf(">"); if (k[cut + 1] !== "^" && matters.has(k.slice(cut + 1))) nextForms[k] = best; }
   for (const [k, byForm] of joined) { let best = null, n = 0, all = 0; for (const [f, c] of byForm) { all += c; if (c > n) { best = f; n = c; } } if (n > 1 && all > (apart.get(k) ?? 0)) joins[k] = best; }
-  return { next, nextForms, joins, ...formsBefore(sents, forms, tail) };
+  // WRITTEN ON TO THE WORD THAT FOLLOWS ("n'" in "n'est"): a form that mostly stands so, beyond chance, from the sentences' own spacing (SpaceAfter). Punctuation and words written as one (above) do not tell
+  const on = new Map(); for (const s of sents) { const inOne = new Set((s.multi ?? []).flatMap((m) => { const [a, b] = String(m.range).split("-").map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); }));
+    for (let i = 0; i + 1 < s.tokens.length; i++) { const t = s.tokens[i]; if ([t, s.tokens[i + 1]].some((x) => x.upos === "PUNCT" || x.upos === "SYM" || x.upos === "NUM") || inOne.has(t.id)) continue; const w = String(t.form).toLowerCase(), e = on.get(w) ?? [0, 0]; e[1]++; if (String(t.misc ?? "").split("|").includes("SpaceAfter=No")) e[0]++; on.set(w, e); } }
+  const onto = [...on].filter(([, [k, n]]) => k * 2 > n && (n >= 400 || tail(n, k, 0.5) * on.size < 1)).map(([w]) => w).sort();
+  return { next, nextForms, joins, ...(onto.length && onto.length * 2 < on.size ? { onto } : {}), ...formsBefore(sents, forms, tail) }; // where most forms stand so, the language puts no space between words at all (spaced: false says that)
 }
 /** One more thing a form may turn on, measured like `next` and kept beside it (a grammar built before it simply lacks the name):
  *    before  WHAT STANDS BEFORE IT: "key<^last letter of the word before" and "key<$" (nothing before it: the sentence's first word, kept in small letters) -> the form
@@ -338,29 +342,29 @@ const ATTACHED = new Set(["'s", "'", "s", "n't", "'d", "'ve", "'ll", "'re", "'m"
  *  (learnContext) gives the forms that depend on the next word and the neighbours written as one. */
 export function realizeRecord(record, { forms = null, params = null, pairs = null, context = null, punct = true, spaced = true, gaps = null, part = false, met = false } = {}) { // part: a piece of a clause (what stands in one place of it), not a sentence: no capital is put on it and nothing closes it
   const rows = annotationFromMeaning(record);
-  const order = params ? linearize(rows, params, { pairs }) : rows.map((r) => r.key);
+  const order = params ? linearize(rows, params, { pairs, asks: /[?？؟]["')\]»”]*$/u.test(String(record?.surface?.text ?? "").trim()) }) : rows.map((r) => r.key); // regex-ok: the closing mark of a question
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const line = order.map((key) => byKey.get(key)).filter(Boolean), tokens = new Array(line.length), keys = new Array(line.length);
   const subjects = forms ? subjectsOf(rows) : null;
   // `met`: the clause is given back as it was told, so a word of it whose lemma and features are what they were has the form the teller gave; it is not guessed again ("oyieron", "in she dress"). Asked for only
   // where the rows are the reader's own of what was said: a clause put together or turned about keeps old forms beside new features. A sentence's first word is taken small unless it is a name.
-  const told = new Map(); if (met) for (const [i, l] of (record?.surface?.lines ?? []).entries()) { const c = l.split("\t"), k = `${c[3]}|${c[2]}|${normFeats(c[5])}`, first = record.surface.opens !== false && i === 0 && c[3] !== "PROPN" && forms?.get(k) !== c[1]; if (!told.has(k)) told.set(k, first ? c[1][0].toLowerCase() + c[1].slice(1) : c[1]); }
+  const told = new Map(); if (met) for (const [i, l] of (record?.surface?.lines ?? []).entries()) { const c = l.split("\t"); if (c[9] === "Made=Yes") continue; /* put in or changed by whoever built the clause: not the teller's word */ const k = `${c[3]}|${c[2]}|${normFeats(c[5])}`, first = record.surface.opens !== false && i === 0 && c[3] !== "PROPN" && forms?.get(k) !== c[1]; if (!told.has(k)) told.set(k, first ? c[1][0].toLowerCase() + c[1].slice(1) : c[1]); }
   const closed = punct && record?.surface?.text ? /[.!?…。！？।۔]["')\]]*$/u.exec(record.surface.text.trim()) : null, closing = closed ? closed[0][0] : null; // regex-ok: the closing punctuation mark of the source text, a character class and not a reading
   for (let i = line.length - 1; i >= 0; i--) { // from the end, so the word that follows is already written when a form depends on it
     const row = agreedWithSubject(line[i].feats === "_" ? { ...line[i], feats: "" } : line[i], subjects?.get(line[i].key), forms), nx = line[i + 1], key = `${row.upos}|${row.lemma}|${row.feats ?? ""}`;
-    let byNext;
+    let byNext; const asTold = told.get(`${line[i].upos}|${line[i].lemma}|${normFeats(line[i].feats)}`); // by the marks it was told with, before any are lent by its subject (a name read as a dative made "warm" into "warmen"). A form met before the word that follows (a, an) comes first, then the one the teller wrote, and only then one guessed from a pattern
     if (context?.next) { const follows = nx ? nx.lemma : closing ?? END, k = `${key}>${follows}`;
       byNext = context.next[k] ?? context.nextForms?.[k] ?? (nx ? context.next[`${key}>^${String(tokens[i + 1]).toLowerCase()[0]}`] : undefined);
-      if (byNext === undefined && context.nextForms && forms) { const m = nextMorph(context, forms), bundle = `${row.feats ?? ""}>${follows}`; if (m.wins.has(`${row.upos}|${bundle}`)) byNext = formByAnalogy(m.morph, row.upos, row.lemma, bundle, { exact: true, evidence: morphFor(forms) }) ?? undefined; } }
-    tokens[i] = byNext ?? told.get(`${row.upos}|${row.lemma}|${normFeats(row.feats)}`) ?? realizeToken(row, forms, { gaps }); keys[i] = key;
+      if (byNext === undefined && asTold === undefined && context.nextForms && forms) { const m = nextMorph(context, forms), bundle = `${row.feats ?? ""}>${follows}`; if (m.wins.has(`${row.upos}|${bundle}`)) byNext = formByAnalogy(m.morph, row.upos, row.lemma, bundle, { exact: true, evidence: morphFor(forms) }) ?? undefined; } }
+    tokens[i] = byNext ?? asTold ?? realizeToken(row, forms, { gaps }); keys[i] = key;
   }
   if (context?.before) for (let i = 0; i < tokens.length; i++) { const last = i ? [...String(tokens[i - 1]).toLowerCase()].at(-1) : null, f = context.before[i ? `${keys[i]}<^${last}` : `${keys[i]}<$`]; if (f !== undefined) tokens[i] = f; } // from the start, so the word before is already written
   const out = [];
   for (let i = 0; i < tokens.length; i++) { const j = context?.joins?.[`${String(tokens[i]).toLowerCase()} ${String(tokens[i + 1] ?? "").toLowerCase()}`]; if (j !== undefined && i + 1 < tokens.length) { out.push(j); i++; } else out.push(tokens[i]); }
-  let text = "";
-  for (const w of out) {
+  let text = "", open = false; const onto = new Set(context?.onto ?? []);
+  for (const w of out) { const held = open; open = onto.has(w.toLowerCase());
     if (ATTACHED.has(w.toLowerCase())) { text = text.replace(/\s+$/, "") + w; continue; }
-    if (text && spaced) text += " ";
+    if (text && spaced && !held) text += " ";
     text += w;
   }
   text = text.trim();
@@ -417,19 +421,30 @@ export function learnConstructions(sents) {
     const cf = featMap(c.feats), tf = featMap(t.feats); for (const f of A) if (!cf.has(f) && tf.has(f)) bumpIn(count, `${link}|${t.upos}|?${f}|${c.upos}`, tf.get(f)); } // and, for a controller that does not carry a name, the value the target usually has beside its class // the controller's class too: a name that carries no number of its own still has a usual agreement
   const table = {}; for (const [k, byVal] of count) { let best = null, n = 0, all = 0; for (const [v, c] of byVal) { all += c; if (c > n) { best = v; n = c; } } if (n > 1 && n * 2 > all) table[k] = best; }
   // denial and bare predicates
-  const negSets = new Map(), auxUnder = new Map(), verbUnder = new Map(), det = new Map(); let denied = 0, deniedWithAux = 0;
+  const moodTense = (t) => { const f = featMap(t.feats); return `${f.get("Mood") ?? ""}|${f.get("Tense") ?? ""}`; }, under = (t) => { const f = featMap(t.feats); if (!f.has("Mood") && f.has("Number")) f.set("Number", "*"); return featStr(f); }; // a form with no mood (a participle) takes its number from the clause: "*"
+  const negSets = new Map(), auxUnder = new Map(), verbUnder = new Map(), bears = { verb: new Map(), cop: new Map() }, plain = { verb: new Map(), cop: new Map() }, caseOf = new Map(), det = new Map(); let denied = 0, deniedWithAux = 0;
   for (const s of sents) { const kids = new Map(); for (const t of s.tokens) { if (!kids.has(t.head)) kids.set(t.head, []); kids.get(t.head).push(t); }
     for (const h of s.tokens) { const ks = kids.get(h.id) ?? [], neg = ks.filter((k) => featMap(k.feats).get("Polarity") === "Neg" && k.upos !== "DET" && k.upos !== "PRON"), aux = ks.filter((k) => relBase(k.deprel) === "aux"), cop = ks.some((k) => relBase(k.deprel) === "cop");
+      // where the denying word is itself the auxiliary (Finnish "ei"), it carries the person, and what it denies stands in a form of its own: which, by the tense that form shows
+      if (neg.length === 1 && neg[0].upos === "AUX" && relBase(neg[0].deprel) === "aux") { const c = ks.find((k) => relBase(k.deprel) === "cop"), t = c ?? (h.upos === "VERB" && aux.length === 1 ? h : null); if (t) bumpIn(c ? bears.cop : bears.verb, moodTense(t), under(t)); }
+      if (!neg.length) { const c = ks.find((k) => relBase(k.deprel) === "cop"), t = c ?? (h.upos === "VERB" ? h : null); if (t) bumpIn(c ? plain.cop : plain.verb, moodTense(t), under(t)); }
       if (h.upos === "VERB" && neg.length && !cop) { denied++; const key = neg.map((k) => `${k.lemma}|${k.upos}|${normFeats(k.feats)}|${k.deprel}`).sort().join("\u0001"); negSets.set(key, (negSets.get(key) ?? 0) + 1);
         const fin = aux.find((a) => featMap(a.feats).get("VerbForm") === "Fin"); if (fin && featMap(h.feats).get("VerbForm") !== "Fin" && aux.length === 1) { deniedWithAux++; auxUnder.set(fin.lemma, (auxUnder.get(fin.lemma) ?? 0) + 1); bumpIn(verbUnder, fin.lemma, normFeats(h.feats)); } }
+      if (cop && ks.some((k) => relBase(k.deprel) === SUBJECT_REL)) { const f = featMap(h.feats), num = f.get("Number"), c = f.get("Case"); if (num && c) bumpIn(caseOf, `${h.upos}|${num}`, c); }
       if (h.upos === "NOUN" && cop) { const num = featMap(h.feats).get("Number") ?? "", d = ks.find((k) => relBase(k.deprel) === "det"), e = det.get(num) ?? { n: 0, with: 0, which: new Map() }; e.n++; if (d) { e.with++; const dk = `${d.lemma}|${d.upos}|${normFeats(d.feats)}`; e.which.set(dk, (e.which.get(dk) ?? 0) + 1); } det.set(num, e); } } }
   const top = (m) => { let best = null, n = 0; for (const [k, c] of m) if (c > n) { best = k; n = c; } return best; };
   // the auxiliary that carries a denied verb's finiteness is the one that does so far more under denial than its share of auxiliaries elsewhere explains: asked of the plainest case,
   // a denied verb with exactly one auxiliary; kept only if most denied verbs stand that way
   let support = null; if (denied && deniedWithAux * 2 > denied) { const lemma = top(auxUnder); support = { lemma, verbFeats: top(verbUnder.get(lemma)) }; }
-  const negKey = top(negSets), deny = negKey ? { words: negKey.split("\u0001").map((x) => { const [lemma, upos, feats, deprel] = x.split("|"); return { lemma, upos, feats: x.split("|").slice(2, -1).join("|"), deprel: x.split("|").at(-1) }; }), support } : null;
+  const negKey = top(negSets), deny = negKey ? { words: negKey.split("\u0001").map((x) => { const [lemma, upos, feats, deprel] = x.split("|"); return { lemma, upos, feats: x.split("|").slice(2, -1).join("|"), deprel: x.split("|").at(-1) }; }), support, } : null;
+  // kept only where the denying word the language uses is an auxiliary, and what stands under it is not the form the same mood and tense have undenied: where denial changes nothing, nothing is put in its place. By mood and
+  // tense; the form that shows neither (Finnish "ei tehnyt") stands for a tense with none of its own. DECLARED: met three times at least
+  if (deny?.words.some((w) => w.upos === "AUX")) { const B = {}; for (const k of ["verb", "cop"]) { const E = [...bears[k]].map(([t, e]) => [t, top(e), e.get(top(e))]).filter(([, , c]) => c >= 3), other = E.filter(([t, f]) => top(plain[k].get(t) ?? new Map()) !== f);
+    B[k] = Object.fromEntries(other.some(([t]) => t !== "|") ? E.filter((e) => e[0] === "|" || other.includes(e)).map(([t, f]) => [t, f]) : []); } if (Object.keys(B.verb).length || Object.keys(B.cop).length) deny.bears = B; }
   const bare = {}; for (const [num, e] of det) { const w = top(e.which); bare[num] = { rate: e.with / e.n, n: e.n, det: w ? { lemma: w.split("|")[0], upos: w.split("|")[1], feats: w.split("|").slice(2).join("|") } : null }; }
-  return { agree: { names, table }, deny, bare, open: openToSpeaker(sents), ...placeAndSelfDenial(sents) };
+  // the case a predicate usually stands in may turn on its number (Finnish: one is "uskollinen", several are "uskollisia"). Kept for a class whose usual case is not the same for each number, and only where it is the case most of the time
+  const caseBy = {}; for (const u of new Set([...caseOf.keys()].map((k) => k.split("|")[0]))) { const E = [...caseOf].filter(([k]) => k.startsWith(`${u}|`)).map(([k, m]) => { const c = top(m), n = [...m.values()].reduce((a, b) => a + b, 0); return [k, c, m.get(c), n]; }).filter(([, , k, n]) => k * 2 > n && binTail(n, k, 0.5) * caseOf.size < 1); if (new Set(E.map((e) => e[1])).size > 1) for (const [k, c] of E) caseBy[k] = c; }
+  return { agree: { names, table }, deny, bare, ...(Object.keys(caseBy).length ? { caseBy } : {}), open: openToSpeaker(sents), ...placeAndSelfDenial(sents) };
 }
 /** openToSpeaker(sents) -> { verb, n, of, all, forms, speaker } | null: THE WORD FOR "A PLACE IS OPEN IN ME" (owner, 2026-12-29: no reply typed in; she is given the nameless thing meant and finds how it is said).
  *  Nothing names the word. The thing meant is a configuration: a doing the one speaking DENIES OF THEMSELVES whose object is itself a question (it holds an asking word). The doing whose standing there is the most
