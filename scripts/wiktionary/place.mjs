@@ -41,7 +41,7 @@ const ofLang = (s) => /^(?:[^\[\]]*?):(?!\s)([\s\S]*)$/.exec(s)?.[1] ?? s; // re
 /** "c/USA" → [{ kind: "country", name: "United States" }]; words without a kind stand as they are: [{ words: "in the southern" }] */
 function larger(raw) {
   const [, hid, quiet, rest] = /^(!?)(\**)([\s\S]*)$/.exec(raw), [head, ...more] = cut(rest, "/"); if (!more.length) return [{ words: rest, hid: !!hid, quiet: !!quiet }];
-  const [short, ...mods] = head.split(":"), kind = alias(short), names = cut(more.join("/"), ",", false), aff = mods.find((m) => /^(?:pref|suf|noaff)$/i.test(m)), at = /^pref$/i.test(aff ?? "") ? 0 : aff === "noaff" ? -1 : names.length - 1;
+  const [short, ...mods] = head.split(":"), kind = alias(short) || " " /* "/Cyprus": in something, and of what kind is not said */, names = cut(more.join("/"), ",", false), aff = mods.find((m) => /^(?:pref|suf|noaff)$/i.test(m)), at = /^pref$/i.test(aff ?? "") ? 0 : aff === "noaff" ? -1 : names.length - 1;
   return names.map((n, i) => { let name = ofLang(n); const bare = flat(name); if (!/\[\[[^\]]*\]\]./.test(name)) for (const k of kindsOf(kind)) if (has(T.name[k], bare)) { name = T.name[k][bare]; break; }
     return { kind, name, aff: i === at ? aff : null, plural: i === at && names.length > 1, bare: i !== at, the: i === 0 && mods.includes("the"), hid: !!hid, quiet: !!quiet }; });
 }
@@ -79,7 +79,7 @@ function inOrder(d, art) {
 function marked(text) { const L = [], K = []; let out = ""; text.split(/<<([\s\S]*?)>>/).forEach((x, i) => { if (i % 2 === 0) { out += x; return; } if (x.includes("/")) { const H = larger(x); H.forEach((h, j) => { if (j && !h.hid) out += j === H.length - 1 ? " and " : ", "; if (j) h.needs = true; L.push(h); out += named(h, false); }); } else { const m = /^([^:]+):(.+)$/.exec(x); K.push(m ? m[1] : x); out += said(m ? m[2] : x); } }); return { out, in: L, kinds: K }; }
 
 const MODS = /(?<!<)<(?:[a-z]+:)(?:[^<>]|<[^<>]*>)*>/gi; // regex-ok: "Paris<id:city>", what is said beside a name in Wiktionary's notation
-const terms = (raw) => { const by = /<conj:([^<>]*)>/.exec(raw)?.[1]; return { L: cut(raw, ",", false).map((x) => { const alt = /<alt:([^<>]*)>/.exec(x)?.[1], t = /<t:([^<>]*)>/.exec(x)?.[1], eq = /<eq:([^<>]*)>/.exec(x)?.[1]; return { name: alt ?? ofLang(x.replace(MODS, "")), t, eq }; }), by }; };
+const terms = (raw) => { const by = /<conj:([^<>]*)>/.exec(raw)?.[1]; return { L: cut(raw, ",", false).map((x) => { const alt = /<alt:([^<>]*)>/.exec(x)?.[1], t = /<t:([^<>]*)>/.exec(x)?.[1], eq = /<eq:([^<>]*)>/.exec(x)?.[1]; const q = /<q:([^<>]*)>/.exec(x)?.[1], qq = /<qq:([^<>]*)>/.exec(x)?.[1]; return { name: (q ? `(${q}) ` : "") + (alt ?? ofLang(x.replace(MODS, ""))), t, eq, qq: qq ? ` (${qq})` : "" }; }), by }; };
 // what may follow, in the order it is shown: [what the template calls it, the words, "or" between two, a sentence of its own in English]
 const MORE = [["modern", "modern", "or"], ["now", "now,", "or"], ["full", "in full,", "or"], ["short", "short form", "or"], ["abbr", "abbreviation", "or"], ["former", "formerly,", "and"], ["official", "official name", "and", 1], ["capital", "capital", "and", 1], ["largest city", "largest city", "and", 1], ["caplc", "capital and largest city", "and", 2],
   ["seat", "seat", "and", 1], ["shire town", "shire town", "and", 1], ["headquarters", "headquarters", "and", 2], ["center", "administrative center", "and", 2], ["centre", "administrative centre", "and", 2]];
@@ -98,14 +98,14 @@ export function placeSaid(parts) {
     if (d.new) d.more.push(...withAnd(larger(bit))); else d.in.push(...withAnd(larger(bit))); }
   let out = "";
   form.forEach((f, i) => { const [, how, what] = /^@([a-z -]+):([\s\S]*)$/.exec(f), { L, by } = terms(what), K = D.flatMap((x) => x.kinds ?? []); let w = SAME[how] ?? how; if (big && !i && !form.pre) w = upper(w);
-    out += `${i ? ", " : form.pre ?? ""}${w} ${join(L.map(({ name, t: g, eq }) => `${!/\[\[/.test(name) && K.some((k) => takesThe(name, k, name, false)) ? "the " : ""}${name}${g ? ` (“${g}”)` : ""}${eq ? ` (= ${eq})` : ""}`), by)}`; });
+    out += `${i ? ", " : form.pre ?? ""}${w} ${join(L.map(({ name, t: g, eq, qq }) => `${!/\[\[/.test(name) && K.some((k) => takesThe(name, k, name, false)) ? "the " : ""}${name}${qq}${g ? ` (“${g}”)` : ""}${eq ? ` (= ${eq})` : ""}`), by)}`; });
   if (form.length && form.pre == null && (o.def ? o.def !== "-" : D.length)) out += ": ";
   if (o.def === "-") return out; const started = form.length > 0;
   if (o.def) out += o.def.includes("<<") ? marked(o.def).out : o.def;
   else D.forEach((x, i) => { let s; if (x.new) { s = (i === 0 && o.a ? `${o.a} ` : "") + x.out; const L = [...x.in, ...x.more]; x.more.forEach((_, j) => { s += inPlace(L, x.in.length + j, "", j === 0); }); }
     else { const art = i === 0 ? o.a : D[i - 1].art && x.in.some((h) => h.kind) ? undefined : null; s = inOrder(x, art); if (big && !i && !started) s = upper(s); } out += s + (x.join && i < D.length - 1 ? x.join : ""); });
   if (o.addl) out += /^[;:]/.test(o.addl) ? o.addl : o.addl.startsWith("_") ? ` ${o.addl.slice(1)}` : `, ${o.addl}`;
-  for (const [k, w, by, own] of MORE) { const T2 = all(k).map(terms); if (!T2.length) continue; const L = T2.flatMap((x) => x.L).map(({ name, t: g }) => name + (g ? ` (“${g}”)` : "")); const seat = k === "seat" ? { county: "county seat", counties: "county seat", parish: "parish seat", parishes: "parish seat", borough: "borough seat", boroughs: "borough seat" }[D[0]?.kinds?.[0]] : null;
+  for (const [k, w, by, own] of MORE) { const T2 = all(k).map(terms); if (!T2.length) continue; const L = T2.flatMap((x) => x.L).map(({ name, t: g, qq }) => name + qq + (g ? ` (“${g}”)` : "")); const seat = k === "seat" ? { county: "county seat", counties: "county seat", parish: "parish seat", parishes: "parish seat", borough: "borough seat", boroughs: "borough seat" }[D[0]?.kinds?.[0]] : null;
     let word = seat ?? w; if (own === 1 && L.length > 1) word = many(word); if (own) word += ":"; out += `${alone && own ? `. ${upper(word)}` : `; ${word}`} ${join(L, T2.find((x) => x.by)?.by ?? by)}`; }
   return t.length ? `${t.join(", ")}${out ? ` (${out})` : ""}` : out;
 }

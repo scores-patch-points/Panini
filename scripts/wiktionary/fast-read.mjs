@@ -17,7 +17,7 @@ import { placeSaid, fromPlace } from "./place.mjs";
  *  other languages (`d`), its fields (`o`), notes on its use (`u`); a translation says which meaning it is of and its gender, and the ones on pages of their own ("water/translations") and in {{tt}} are kept.
  *  4 (2026-12-31, after two hand checks and a count of what never reached the output): every related word, not the first eighty; which form of a word it is (`s[].as`: ["plural"], ["1", "s", "pres"]); the line at the head of the entry, with its gender and class, as it stands (`h`);
  *  its tables of endings as they stand (`f`), their class with them; each kind of speech's sound from {{zh-pron}}; what sounds alike; the case a verb takes ("+acc" among `tags`) */
-export const READER = 5;
+export const READER = 4; // places, species and the rest (2026-12-31) make it 5, once a dictionary read so is published: raised before that, every machine would read all of Wiktionary again
 const POS = new Set(["Noun", "Proper noun", "Verb", "Adjective", "Adverb", "Pronoun", "Preposition", "Postposition", "Conjunction", "Interjection",
   "Determiner", "Article", "Particle", "Numeral", "Number", "Prefix", "Suffix", "Infix", "Circumfix", "Interfix", "Affix", "Phrase", "Proverb", "Idiom",
   "Prepositional phrase", "Contraction", "Abbreviation", "Initialism", "Acronym", "Symbol", "Letter", "Character", "Han character", "Hanzi", "Kanji", "Hanja",
@@ -72,7 +72,7 @@ export function readGloss(raw) {
       if (name === "taxon") return `A taxonomic ${a[1] ?? ""} within the ${a[2] ?? ""} ${a[3] ?? ""}${a[4] && !/^\w+=/.test(a[4]) ? ` – ${a[4]}` : ""}`;
       if (name === ",") return ","; if (/^(?:ngd|glossary)$/.test(name)) return a.slice(1).filter((v) => v && !/^\w+=/.test(v)).at(-1) ?? ""; if (name === "qlit") return a[1] ? `(literally, “${a[1]}”)` : "";
       if (name === "+aux") { const x = a.slice(2).filter((v) => v && !/^\w+=/.test(v)); if (x.length) tags.push(`auxiliary ${x.join(" or ")}`); return ""; }
-      if (/^demonym-(?:noun|adj)$/.test(name)) return fromPlace(name === "demonym-noun", a.slice(1));
+      if (/^demonym-(?:noun|adj)$/.test(name)) try { return fromPlace(name === "demonym-noun", a.slice(1)); } catch { st.gaps++; st.unread.push(name); return ""; }
       if (/^name (?:translit|respelling)$/.test(name)) { const o = Object.fromEntries(a.filter((v) => /^\w+=/.test(v)).map((v) => [v.slice(0, v.indexOf("=")), v.slice(v.indexOf("=") + 1)])), x = a.slice(3).filter((v) => v && !/^\w+=/.test(v)).map((v) => v.replace(/<[^<>]*>/g, "")); return `a ${name === "name translit" ? "transliteration" : "respelling"} of the ${o.type ?? "name"} ${x.join(", ")}${o.eq ? `, equivalent to ${o.eq}` : ""}`; }
       if (name === "&lit") { const x = a.slice(2).filter((v) => v && !/^\w+=/.test(v)); return `Used other than figuratively or idiomatically${x.length ? `: see ${x.join(", ")}` : ""}`; }
       if (name === "iso 639" && a[2] && !/^\w+=/.test(a.at(-1))) return `ISO 639-${a[1].replace(/&/g, " & ISO 639-")} language code for ${a.at(-1)}`;
@@ -81,7 +81,7 @@ export function readGloss(raw) {
       // {{surname|en}}, {{given name|en|male}}, {{place|en|city|s/Ohio}}: the whole meaning is in the template, and these say it as the page does; `s/Ohio` names what sort of place Ohio is
       if (name === "surname" || name === "given name") return `a ${[...a.slice(2).filter((v) => v && !/^\w+=/.test(v)), name].join(" ")}`;
       if (/^(?:b?ce|ad|bc)$/.test(name)) return /^b/.test(name) ? "BCE" : "CE"; /* its page shows these two for all four */ if (/^(?:b\.c\.e\.|c\.e\.)$/.test(name)) return name.toUpperCase();
-      if (name === "place") return placeSaid(a.slice(1)); // in the words its page shows (place.mjs)
+      if (name === "place") try { return placeSaid(a.slice(1)); } catch { st.gaps++; st.unread.push(name); return ""; } /* one entry that cannot be read never takes its page with it */ // in the words its page shows (place.mjs)
       if (name === "ia-form of") { st.gaps++; st.unread.push(name); return ""; } /* a stem and an ending: which word that is, the page's own program works out */
       if (isOfTemplate(name)) { if (!st.of) st.of = [name === "it-compound of" ? a.find((x) => /^inf=/.test(x))?.slice(4) : null, a[2], a[1]].map((x) => (x ?? "").replace(/^\w+=.*$/, "")).find(Boolean) ?? ""; if (!st.of) { st.gaps++; st.unread.push(name); } else st.as ??= formOf(name, a); return ""; }
       if (/^(?:senseid|ref|rfv|rfc|attention|rfquote-sense|uxi|ux|usex|quote|syn|ant|hyper|hypo|cln|c|topics|catlangname|cat|categories|catlangcode|top\d?|c2|c3|ws|wikipedia|wp|enum|desc|unk|sup|sub|ib)$/.test(name)) return "";

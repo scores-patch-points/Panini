@@ -160,6 +160,7 @@ test("a place says what it is and where, in the words of its page", () => { cons
   assert.equal(said("{{place|zh|t=Kokyar|t2=Kekeya|township|county/Yutian|prefecture/Hotan|autonomous region/Xinjiang|country/China}}"), "Kokyar, Kekeya (a township in Yutian, Hotan prefecture, Xinjiang autonomous region, China)");
   assert.equal(said("{{place|en|One of 64 <<counties>> in <<s/Colorado>>, <<c/USA>>|seat=Hot Sulphur Springs}}"), "One of 64 counties in Colorado, United States. County seat: Hot Sulphur Springs");
   assert.equal(said("{{place|pt|@abbr of:Piauí|state|c/Brazil}}"), "abbreviation of Piauí: a state of Brazil");
+  assert.equal(said("{{place|en|city|/Algeria}}"), "A city in Algeria"); // the kind left out: 37 pages and four whole days were lost by it (2026-12-31)
   assert.equal(said("{{place|zh|t={{w|Happy Valley, Hong Kong|Happy Valley}}|residential area|sar/Hong Kong}}"), "Happy Valley (a residential area of Hong Kong)");
   assert.equal(said("{{place|en|An <<ancient>> Greek <<city>> on the Mediterranean coast in <<autonomous community/Catalonia>>, founded 575 {{BCE}}}}"), "An ancient Greek city on the Mediterranean coast in Catalonia, founded 575 BCE"); });
 test("a living thing's name stays in the sentence, and one from a place says from where", () => {
