@@ -1,7 +1,7 @@
 // A question word is labelled by the SLOT it asks for, not as "an adverb": where -> adhikaraṇa, when -> kāla, why -> hetu, how (means) -> karaṇa, how (manner) stays kriyāviśeṣaṇa.
 // The slot comes from the language's table (Panini scripts/build-whslots.mjs: each wh-word's dictionary gloss, "in what PLACE", "at what TIME", ...), never from a word list in the reader.
 import test from "node:test"; import assert from "node:assert/strict";
-import { karakaRows } from "./karaka-total.mjs";
+import { karakaRows } from "./karaka-total.mjs"; import { priorJson } from "../../the-fold/prior-source.mjs";
 const whSlots = { "where|ADV": { slot: "adhikaraṇa", sort: "place" }, "when|ADV": { slot: "kāla", sort: "time" }, "why|ADV": { slot: "hetu", sort: "reason" }, "how|ADV": { slot: "kriyāviśeṣaṇa", sort: "manner" } };
 const q = (wh) => [{ id: 1, form: wh, lemma: wh, upos: "ADV", feats: "PronType=Int", head: 4, deprel: "advmod" }, { id: 2, form: "did", lemma: "do", upos: "AUX", feats: "_", head: 4, deprel: "aux" }, { id: 3, form: "Nadia", lemma: "Nadia", upos: "PROPN", feats: "_", head: 4, deprel: "nsubj" }, { id: 4, form: "water", lemma: "water", upos: "VERB", feats: "_", head: 0, deprel: "root" }];
 const label = (wh, t = whSlots) => karakaRows(q(wh), { stem: "eng", whSlots: t })[0];
@@ -21,7 +21,9 @@ test("beside an indirect object the direct object is never a second recipient", 
   assert.equal(karakaRows(rows, { stem: "eng", whSlots: null, roles })[0].panini, "karman");
 });
 
-test("a place left is a source though said as a plain object; a thing left behind, a place liked and a place cleaned stay the done-to", () => {
+// The rule stands on the verbs' classes, which this repository does not ship: the library holds them (derived-priors/reader-held-back). Without them nothing about the rule can be measured, and the test says so.
+const noClasses = priorJson("verbnet-classes-en.json")?.classes ? false : "verbnet-classes-en.json is not held here: set FOLD_LIBRARY to the library";
+test("a place left is a source though said as a plain object; a thing left behind, a place liked and a place cleaned stay the done-to", { skip: noClasses }, () => {
   const obj = (verb, noun, extra = []) => karakaRows([{ id: 1, form: "Max", lemma: "Max", upos: "PROPN", head: 2, deprel: "nsubj" }, { id: 2, form: verb, lemma: verb, upos: "VERB", head: 0, deprel: "root" }, { id: 3, form: noun, lemma: noun, upos: "NOUN", head: 2, deprel: "obj" }, ...extra], { stem: "eng" }).find((r) => r.id === 3).karaka;
   assert.equal(obj("leave", "kitchen"), "apādāna"); assert.equal(obj("abandon", "house"), "apādāna"); assert.equal(obj("quit", "office"), "apādāna"); assert.equal(obj("desert", "town"), "apādāna");
   assert.equal(obj("leave", "cake"), "karman"); assert.equal(obj("leave", "key"), "karman"); assert.equal(obj("like", "kitchen"), "karman"); assert.equal(obj("clean", "kitchen"), "karman"); assert.equal(obj("walk", "garden"), "karman");
