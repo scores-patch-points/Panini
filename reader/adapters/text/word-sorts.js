@@ -126,21 +126,23 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
     out.ownLemma = new Set(forms.flatMap((w, i) => (!as.has(i) && ownLemma(w, out[i]) ? [i] : [])));   // main's own-lemma reading (feature-place.js) beside the base form above; a word read as another word is not its own lemma
     // what the dictionary lets each word be (the likeliest tree class of each of its sorts, the table's own count): a later rereading (ud-parser.js subjectByRole) tries no other
     const likely = new Map(Object.entries(T.sorts).map(([k, c]) => [k, Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a))])), sortsOf = sortsFrom(lexicon);
-    out.heldName = (phrase, tie) => `${low(tie)}|PROPN` in model.lexicon.form || casings(phrase).some((c) => (lexicon.get(c) ?? []).some((e) => (e.pos ?? []).includes("name")));   // the trees met the tie inside names ("van", "op" in "Bergen op Zoom"), or the dictionary holds the two as a name
+    const nameHeld = (x) => casings(x).some((c) => (lexicon.get(c) ?? []).some((e) => (e.pos ?? []).includes("name"))); out.heldName = (phrase, after) => nameHeld(phrase) || !nameHeld(after);   // the dictionary holds the two as a name, or does not hold what follows the tie as a name in its own right ("Zoom", "Balkom")
     out.may = (i) => { const k = (sortsOf(low(forms[i])) ?? []).map((x) => likely.get(x)).filter(Boolean); return k.length ? new Set(k) : null; };
     return out;
   };
 }
 // TWO READINGS OF A SENTENCE THAT OPENS WITH ITS DOING, MENDED ON THE ROWS (2027-01-01). Trees hold few questions, so "Sliep Emil voor Paul?" was read with "Emil voor Paul" one name, and "Väntade Lucas före Helena?"
 // with Lucas the one waited for; neither could then be reasoned from.
-//   A TIE IS NO PART OF A NAME unless the trees met it inside names ("van", "op": on Dutch dev sentences the first draft undid "Bergen op Zoom" and two "van" names) or the dictionary holds it so ("de Gaulle": asked as written, with the name after it). A tying word hung on a name as a part of it, with the name after it hung there too:
+//   A TIE IS NO PART OF A NAME there, unless the dictionary holds the two as a name ("de Gaulle": asked as written) or does not hold what follows as a name in its own right ("op Zoom", "van Balkom"). Only on the one named
+//   straight under a doing that opens the sentence: on Dutch dev sentences a first draft without these bounds undid "Bergen op Zoom" and two "van" names, and the trees' own counts do not tell ("op" is met in a name once in 1,661). A tying word hung on a name as a part of it, with the name after it hung there too:
 //   the tie is that name's, and the name hangs by it on the doing where the doing stands before them both (else on the first name).
 //   A DOING IN THE PAST IS NO ORDER: the sentence's first word, a finite doing in the past with nobody said to do it, and a name straight after it read as what it was done to: that name did it.
 // DECLARED, not counted on trees: both rules; where the tied name hangs. TYPED GAPS: a doing not in the past ("Slaapt Emil?") is left as read, for an order looks the same; a sentence read by several grammars is not mended.
-/** mendRows(rows, heldName) -> the rows, mended where either holds (new rows; untouched rows are the same objects). heldName(phrase, tie) -> whether the tie is met inside names, or the dictionary holds the phrase as a name; without it only the second is looked at. */
+/** mendRows(rows, heldName) -> the rows, mended where either holds (new rows; untouched rows are the same objects). heldName(phrase, after) -> whether the tie stays in the name; without it only the second is looked at. */
 export function mendRows(rows, heldName = null) {
   const rel = (r) => String(r.deprel ?? "").split(":")[0], at = new Map(rows.map((r, i) => [r.id, i])), out = [...rows], get = (id) => out[at.get(id)], set = (id, x) => { out[at.get(id)] = { ...get(id), ...x }; }; let changed = false;
-  if (heldName) for (const r0 of rows) { const r = get(r0.id), h = get(r.head), y = get(r.id + 1); if (r.upos !== "ADP" || rel(r) !== "flat" || h?.upos !== "PROPN" || y?.upos !== "PROPN" || y.head !== h.id || rel(y) !== "flat" || heldName(`${r.form} ${y.form}`, r.form)) continue;
+  const opens = rows.find((r) => r.upos !== "PUNCT" && r.upos === "VERB" && r.id === rows.find((x) => x.upos !== "PUNCT")?.id) ?? null;   // the doing, where it is the sentence's first word
+  if (heldName) for (const r0 of rows) { const r = get(r0.id), h = get(r.head), y = get(r.id + 1); if (r.upos !== "ADP" || rel(r) !== "flat" || h?.upos !== "PROPN" || y?.upos !== "PROPN" || y.head !== h.id || rel(y) !== "flat" || get(h.head)?.id !== opens?.id || heldName(`${r.form} ${y.form}`, y.form)) continue;
     const v = get(h.head), before = v?.upos === "VERB" && v.id < h.id; set(r.id, { head: y.id, deprel: "case" }); set(y.id, before ? { head: v.id, deprel: "obl" } : { head: h.id, deprel: "nmod" }); changed = true; }
   const first = out.find((r) => r.upos !== "PUNCT"), f = `|${first?.feats ?? ""}|`;
   if (first?.head === 0 && first.upos === "VERB" && f.includes("|Tense=Past|") && f.includes("|VerbForm=Fin|") && !out.some((r) => r.head === first.id && ["nsubj", "csubj", "expl"].includes(rel(r)))) { const y = get(first.id + 1);
