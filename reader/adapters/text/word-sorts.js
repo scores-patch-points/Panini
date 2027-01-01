@@ -41,9 +41,6 @@ export function witnessesOf(model, sentences, { T, sortsOf, first = null, tagOf 
 // The row keeps the word as written; it takes the other word's lemma and says so (`formOf`, `readAs`). An old or dialect form is never an error and never rewritten. A contraction is not tried (it is two
 // words: the tokenizer's to cut, and a typed gap until it does).
 const treeSorts = new WeakMap();
-const treeLemmas = new WeakMap();
-/** the lemmas the trees gave, by sort */
-const lemmasIn = (model) => { let m = treeLemmas.get(model.lexicon); if (!m) { m = new Map(); for (const k in model.lexicon.form) { const g = k.slice(k.lastIndexOf("|") + 1), l = low(String(model.lexicon.form[k]).split("\t")[0]); if (l) (m.get(g) ?? m.set(g, new Set()).get(g)).add(l); } treeLemmas.set(model.lexicon, m); } return m; };
 /** every form the trees met -> the sorts they read it in */
 const sortsInTrees = (model) => { let m = treeSorts.get(model.lexicon); if (!m) { m = new Map(); for (const k in model.lexicon.form) { const at = k.lastIndexOf("|"), w = k.slice(0, at); (m.get(w) ?? m.set(w, new Set()).get(w)).add(k.slice(at + 1)); } treeSorts.set(model.lexicon, m); } return m; };
 /** formsOfOthers(model, lexicon, T, CL) -> (word) -> [{ of, may, all, sorts }]: each word the dictionary enters it as a form of.
@@ -98,9 +95,9 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
   const marksOf = (w, g) => `|${lemmaAndFeats(model.lexicon, w, g).feats ?? ""}|`, numberOf = (w, g) => { const f = marksOf(w, g); return f.includes("|Number=Plur|") ? "Plur" : f.includes("|Number=Sing|") ? "Sing" : null; }, finite = (w, g) => verbal(g) && marksOf(w, g).includes("|VerbForm=Fin|");
   // A SAYING LEFT WITH NO DOING, THAT OPENS WITH A WORD THE TREES MET AS ONE ("Zong Rosa na Stefan?" with "Zong" read as a name, "Väntade Greta efter Tobias?" with "Väntade" a describing word; 2027-01-01). Trees hold few questions that
   // open with their doing, so the tagger takes the first word for something else and nothing is said of anyone. Where no word of the saying is read as a doing or a helper, its first word is a doing if the trees met that very shape as
-  // one, and something that can do it stands straight after. At least three words, one of them after the doer no name: "Rose Mary Smith?" is a name. DECLARED, not counted on trees.
+  // one and the dictionary holds it as one, and something that can do it stands straight after. At least three words, one of them after the doer no name: "Rose Mary Smith?" is a name. DECLARED, not counted on trees.
   const DOER = ["PROPN", "PRON", "NOUN", "DET"], doingFirst = (forms, tags, as) => { const i = forms.findIndex(isWord); if (i < 0 || as.has(i) || tags.some(verbal) || forms.filter(isWord).length < 3 || !DOER.includes(tags[i + 1]) || !tags.some((t, j) => j > i + 1 && isWord(forms[j]) && t !== "PROPN")) return tags;
-    const mine = met.get(low(forms[i])); return mine?.has("VERB") ? tags.map((t, j) => (j === i ? "VERB" : t)) : tags; };
+    const mine = met.get(low(forms[i])); return mine?.has("VERB") && may(forms[i]).has("VERB") ? tags.map((t, j) => (j === i ? "VERB" : t)) : tags; };   // the dictionary holds it as a doing too: on dev sentences "Viel Ärger und viel Stress ..." was made a doing by one stray count of the trees
   let arts = null; const articles = () => (arts ??= Object.values(model.lexicon.form).some((v) => `|${String(v).split("\t")[1] ?? ""}|`.includes("|PronType=Art|")));
   const namedFirst = (forms, tags, as) => { const i = forms.findIndex(isWord), g = tags[i]; if (i < 0 || as.has(i) || !["NOUN", "ADJ", "VERB", "X"].includes(g) || !finite(forms[i + 1], tags[i + 1]) || (tags[i + 1] === "AUX" && !verbal(tags[i + 2]))) return tags;
     const k = may(forms[i]); if (!k.size && !met.has(low(forms[i])) && articles() && !["|Definite=Def|", "|Number=Plur|"].some((x) => marksOf(forms[i], g).includes(x))) return tags.map((t, j) => (j === i ? "PROPN" : t));   // met nowhere, and nothing on it that says which
@@ -110,9 +107,8 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
     let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [], lemmaOnly = new Map();
     // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such).
     forms.forEach((w, i) => { if (!isWord(w)) return; const all = others(w); if (!all.length) return; const mine = met.get(low(w)), o = own(i === 0 ? low(w) : w); if (!o) return; const O = [...o, ...(mine ?? [])], g = first.tags[i], sums = first.sums[i];
-      // The word has an entry of its own in this sort, and is also a form of ONE word the trees know as a lemma of that sort (in whatever shape they met it), while they know the word itself neither as a shape nor as a lemma ("sang": of "sing", and by an entry of its own a slang doing, to gather ginseng):
-      // the trees' word is the likelier, and the lemma is its; the sentence is parsed as it was (2027-01-01: "Hector sang" could not be asked about in Swedish, whose "sjunga" means sing).
-      if (O.includes(g) && !mine) { const L = lemmasIn(model).get(g), of = all.filter((x) => x.may.includes(g) && L?.has(x.of)); if (of.length === 1 && !L.has(low(w))) { lemmaOnly.set(i, of[0].of); return; } }
+      // TRIED AND LEFT OUT (2027-01-01): where the word has an entry of its own in this sort and is also a form of one word the trees know as a lemma ("sang": of "sing", and a slang doing of its own), taking the trees' word as the
+      // lemma. On 2,000 dev sentences of eight languages it changed eight lemmas and six were wrong ("garrafão" to "garrafa", "Rate" to "Rat", "faszinierend" to "faszinieren"). So "sang" keeps its own lemma: a typed gap.
       if (O.includes(g)) { if (noPredicate && !verbal(g)) { const v = all.map((x) => ({ of: x.of, sorts: x.all.filter(verbal) })).filter((x) => x.sorts.length); if (v.length) trials.push([i, v]); } return; }
       // The sort given is one the dictionary knows the word in as another's form. If the reader's own rule already reaches that word ("conducts" of "conduct"), nothing is done. If the rule took an ending off
       // and reached another lemma ("asses", "provoking"), the word is parsed as written, for its ending says its number or time, and only the lemma is corrected. If the rule saw no ending at all ("hath",
