@@ -1341,8 +1341,8 @@
   "status": "in-repo",
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "bfd3b7fc3f7b59e8bb6f146dbe562f33ca4b4746a029cc442d1d3a2e33f3d918",
-  "bytes": 233754
+  "sha256": "00b981a800a7afb3a70be4a450d26071bd20f92c1b0b828ac7c4c2cc27bd5084",
+  "bytes": 237709
  },
  {
   "table": "roles-cat",
