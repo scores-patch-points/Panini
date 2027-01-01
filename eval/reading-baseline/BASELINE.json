@@ -93,7 +93,7 @@
   "reader/the-fold/codec-trail.mjs": "8dbf4375eca1bcfaf837236e89396c441e9de52ac8ef33b30068d83612fc741f",
   "reader/the-fold/language-loop.mjs": "64fc429f0ed0bef5db094092bf672f221983a4f2ace2f048f8df53a92a7bae98",
   "reader/the-fold/codec-regions.mjs": "514bdb7e77fc13f4c41f4389da67bb0069658e6064c31adc1c1aa6d090a3c3f5",
-  "reader/adapters/text/ud-parser.js": "2a29af5a14f76a442965200ae4c3fc60f3fa4bc6f0750edeffe8bd291aa306b6",
+  "reader/adapters/text/ud-parser.js": "edce2171bd304a3f241267edb462e3ee07911c284f7ef6fb06f6d2b1474cbf66",
   "reader/adapters/text/grammar-ud.js": "9f1707ed71622f529c124fd7e6d8def2e97a906ccdc4cb11315467630ae9ca74",
   "reader/adapters/text/asking-words.js": "aa74f1db3b007e05a02851978227aea1077035b46e3d70c99a88502213313b6b",
   "tables/asking-words.json": "75844d96cec074a02699a14d139d6db417534b5ad5de14c24eb01c6dc49aaad7",

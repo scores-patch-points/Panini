@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// build-follows.mjs: what follows a tying word, a thing or a doing, for each word before it (`follows`, read by tagFeats in reader/adapters/text/ud-parser.js), counted from PLAIN text with no marks.
+//   node scripts/build-follows.mjs <out.json> <treebank folder> <text folder> [text folder ...]
+// The tying words are those the fitting trees met as ADP and as PART, each at least one time in ten ("to"). The word after one tells which it is only where the trees leave no doubt: at least 98 of 100 of its places
+// (five or more) are DET, PRON or NUM (a thing follows) or VERB or AUX (a doing). Every other place is left out. A word before it is kept from three such places on, in five steps of its log odds against those of all words.
+// The steps are typed in: 0.5 and 1.5, and a smoothing of 4 places. A file is counted where the trees' commonest words make up enough of it, so a text in another language is left out.
+import fs from "node:fs"; import path from "node:path"; import { fittingTrees } from "./fitting-trees.mjs";
+const [out, bank, ...dirs] = process.argv.slice(2); if (!dirs.length) { console.error("usage: build-follows.mjs <out.json> <treebank folder> <text folder> ..."); process.exit(2); }
+const FT = fittingTrees(bank), low = (w) => w.toLowerCase(), cnt = new Map(); for (const l of FT.count.split("\n")) { if (!/^\d+\t/.test(l)) continue; const c = l.split("\t"), k = low(c[1]), m = cnt.get(k) ?? cnt.set(k, { n: 0 }).get(k); m[c[3]] = (m[c[3]] ?? 0) + 1; m.n++; }   // regex-ok: CoNLL-U
+const share = (w, ...u) => { const m = cnt.get(w); return m && m.n >= 5 ? u.reduce((a, x) => a + (m[x] ?? 0), 0) / m.n : 0; }, kind = new Map([...cnt.keys()].map((w) => [w, share(w, "DET", "PRON", "NUM") >= 0.98 ? 0 : share(w, "VERB", "AUX") >= 0.98 ? 1 : -1]));
+const tying = new Set([...cnt].filter(([w, m]) => m.n >= 50 && share(w, "ADP") >= 0.1 && share(w, "PART") >= 0.1).map(([w]) => w)), letter = (w) => /\p{L}/u.test(w);   // regex-ok: has a letter
+const common = new Set([...cnt].filter(([w]) => letter(w)).sort((a, b) => b[1].n - a[1].n).slice(0, 30).map(([w]) => w));
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.(txt|md)$/.test(e.name) ? [path.join(d, e.name)] : [])), C = new Map(); let files = 0, chars = 0;
+for (const f of dirs.flatMap(walk)) { const t = fs.readFileSync(f, "utf8"); if (t.length < 20000) continue; const some = low(t.slice(20000, 120000)).match(/\p{L}+/gu) ?? []; if (some.filter((w) => common.has(w)).length < some.length * 0.25) continue; files++; chars += t.length;   // regex-ok: words
+  for (const word of tying) for (const m of t.matchAll(new RegExp(`(\\p{L}+(?:['’]\\p{L}+)?)\\s+${word}\\s+(\\p{L}+(?:['’]\\p{L}+)?)`, "giu"))) { const k = kind.get(low(m[2])) ?? -1; if (k < 0) continue; const T = C.get(word) ?? C.set(word, new Map()).get(word), c = T.get(low(m[1])) ?? T.set(low(m[1]), [0, 0]).get(low(m[1])); c[k]++; } }   // regex-ok: a word, the tying word, a word
+const follows = {}; for (const [word, all] of C) { const kept = [...all].filter(([, c]) => c[0] + c[1] >= 3).sort((a, b) => (a[0] < b[0] ? -1 : 1)), T = kept.reduce((a, [, c]) => a + c[0], 0), D = kept.reduce((a, [, c]) => a + c[1], 0), b = T / (T + D), odds = (p) => Math.log(p / (1 - p));
+  follows[word] = Object.fromEntries(kept.map(([w, c]) => { const v = odds((c[0] + 4 * b) / (c[0] + c[1] + 4)) - odds(b); return [w, v > 1.5 ? "T" : v > 0.5 ? "t" : v < -1.5 ? "D" : v < -0.5 ? "d" : "0"]; })); }
+fs.writeFileSync(out, JSON.stringify(follows)); console.log(files, "files", chars, "characters", JSON.stringify(Object.fromEntries(Object.entries(follows).map(([w, t]) => [w, Object.keys(t).length]))));

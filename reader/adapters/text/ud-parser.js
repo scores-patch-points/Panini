@@ -472,7 +472,17 @@ function finish(st0) {
 // A word's lexicon entry (UniMorph: the parts of speech its form is attested with, e.g. "N|V" for "boils") is a FEATURE of that word and of
 // its neighbours, never a constraint: the treebank teaches how far to trust it, and a form the lexicon lacks just has no such feature.
 const shapeOf = (w) => w.replace(/[A-Z]+/g, "X").replace(/[a-z]+/g, "x").replace(/[0-9]+/g, "d").replace(/\p{L}+/gu, "l").slice(0, 8);
-function tagFeats(i, F, L, prev, prev2, lex, cl = null, sink = null) {
+// WHAT FOLLOWS A TYING WORD (2027-01-01). "subjected to torture" was read as "forced to work": whether a thing or a doing follows "to" is told by the word before it, and the trees hold few such words.
+// A codec may carry `follows` (lexicon.follows, scripts/build-follows.mjs): for a tying word the trees met both ways, each word before it in five steps, counted from plain text with no marks:
+// "T" a thing follows nearly always, "t" mostly, "0" neither, "d", "D" a doing. The tagger is TRAINED with the step, at the tying word and at the word after it; it is evidence beside the rest and forbids nothing.
+// After a joining word ("subjected to torture or to ...") the step is the one of the same tying word before it. A word never counted gives "-". A codec with no `follows` is read exactly as before.
+function followStep(i, L, prev, prev2, fl) {
+  const k = fl[L[i]] ? i : i > 0 && fl[L[i - 1]] ? i - 1 : -1; if (k < 1) return null;
+  let g = k - 1; if ((k === i ? prev : prev2) === "CCONJ") { const j = L.lastIndexOf(L[k], k - 1); if (j > 0) g = j - 1; }
+  return [k === i ? "gv" : "gv1", fl[L[k]][L[g]] ?? "-"];
+}
+const followsOf = (tagger) => (tagger.fx ? tagger.fx.follows : tagger.follows) ?? null;
+function tagFeats(i, F, L, prev, prev2, lex, cl = null, sink = null, fl = null) {
   const f = [], add = sink ?? ((k, ...v) => f.push(k + "\u0001" + v.join("\u0002")));
   const w = F[i], lw = L[i], at = (k) => (k < 0 ? "<s>" : k >= F.length ? "</s>" : L[k]);
   const lx = (k) => (lex && k >= 0 && k < F.length ? lex.get(L[k]) ?? "-" : "?");
@@ -482,16 +492,17 @@ function tagFeats(i, F, L, prev, prev2, lex, cl = null, sink = null) {
   add("w-1", at(i - 1)); add("w-2", at(i - 2)); add("w+1", at(i + 1)); add("w+2", at(i + 2)); add("w-1w", at(i - 1), lw); add("ww+1", lw, at(i + 1));
   add("s3-1", at(i - 1).slice(-3)); add("s3+1", at(i + 1).slice(-3)); add("t1w+1", prev, at(i + 1));
   if (cl) { const c = (k, g) => (k < 0 || k >= F.length ? "∅" : cl.get(L[k])?.[g] ?? "-"); add("c1", c(i, 0)); add("c2", c(i, 1)); add("c1-1", c(i - 1, 0)); add("c1+1", c(i + 1, 0)); add("t1c2", prev, c(i, 1)); add("c2s3", c(i, 1), lw.slice(-3)); }
+  const fs = fl && followStep(i, L, prev, prev2, fl); if (fs) { add(fs[0], fs[1]); if (fs[0] === "gv1") add("gv1s", fs[1], lw.slice(-3)); }
   add("lx", lx(i)); add("lx-1", lx(i - 1)); add("lx+1", lx(i + 1)); add("lxw", lx(i), lw.slice(-3)); add("t1lx", prev, lx(i));
   return f;
 }
 // Every class's sum at one word, by the loaded model's feature index where it has one: the same weights (Float32 in both), added in the same order, as
 // tagger.scores over the dense rows — which would have to be built from the whole model file first (about 300 MB, for one English saying).
 function tagScorer(tagger, forms, L, lex, cl) {
-  const ix = tagger.fx ?? null; if (!ix) return (i, prev, prev2) => tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl));
+  const ix = tagger.fx ?? null, fl = followsOf(tagger); if (!ix) return (i, prev, prev2) => tagger.scores(tagFeats(i, forms, L, prev, prev2, lex, cl, null, fl));
   const hits = [], sink = indexSink(ix, hits);
   return (i, prev, prev2) => {
-    hits.length = 0; tagFeats(i, forms, L, prev, prev2, lex, cl, sink);
+    hits.length = 0; tagFeats(i, forms, L, prev, prev2, lex, cl, sink, fl);
     const s = new Float64Array(ix.n); for (const e of hits) for (let k = ix.nzStart[e], z = ix.nzStart[e + 1]; k < z; k++) s[ix.nzIdx[k]] += ix.nzVal[k];
     return s;
   };
@@ -514,27 +525,27 @@ export function tagWith(tagger, forms, lex = null, cl = null) {
   const L = forms.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
   let prev = "<s>", prev2 = "<s2>"; const out = [];
   // a loaded tagger reads its feature index (featureIndex above): the same entries, sums and argmax as tagger.best
-  const ix = tagger.fx ?? null, hits = [], sink = ix ? indexSink(ix, hits) : null;
+  const ix = tagger.fx ?? null, fl = followsOf(tagger), hits = [], sink = ix ? indexSink(ix, hits) : null;
   for (let i = 0; i < forms.length; i++) {
     let b;
-    if (ix) { hits.length = 0; tagFeats(i, forms, L, prev, prev2, lex, cl, sink); b = bestOf(ix, hits, null); }
-    else b = tagger.best(tagFeats(i, forms, L, prev, prev2, lex, cl));
+    if (ix) { hits.length = 0; tagFeats(i, forms, L, prev, prev2, lex, cl, sink, fl); b = bestOf(ix, hits, null); }
+    else b = tagger.best(tagFeats(i, forms, L, prev, prev2, lex, cl, null, fl));
     const t = tagger.classes[b]; out.push(t); prev2 = prev; prev = t;
   }
   return out;
 }
-export function trainTagger(sents, { iterations = 10, seed = "tag", lex = null, cl = null, log = () => {} } = {}) {
+export function trainTagger(sents, { iterations = 10, seed = "tag", lex = null, cl = null, follows = null, log = () => {} } = {}) {
   const rand = seeded(seed), classes = [...new Set(sents.flatMap((s) => s.tokens.map((t) => t.upos)))].sort(), tg = new Perceptron(classes);
   for (let it = 0; it < iterations; it++) {
     let ok = 0, n = 0;
     for (const s of shuffle(sents, rand)) {
       const F = s.tokens.map((t) => t.form), L = F.map((w) => (/^\d/.test(w) ? w.replace(/\d/g, "#") : w.toLowerCase()));
       let prev = "<s>", prev2 = "<s2>";
-      for (let i = 0; i < F.length; i++) { const f = tagFeats(i, F, L, prev, prev2, lex, cl), g = tg.best(f), t = tg.index.get(s.tokens[i].upos); tg.update(t, g, f); n++; if (g === t) ok++; prev2 = prev; prev = tg.classes[g]; }
+      for (let i = 0; i < F.length; i++) { const f = tagFeats(i, F, L, prev, prev2, lex, cl, null, follows), g = tg.best(f), t = tg.index.get(s.tokens[i].upos); tg.update(t, g, f); n++; if (g === t) ok++; prev2 = prev; prev = tg.classes[g]; }
     }
     log(`tagger iteration ${it + 1}/${iterations}: ${(100 * ok / n).toFixed(2)}% on training`);
   }
-  tg.average();
+  tg.average(); tg.follows = follows;
   return tg;
 }
 /** a UniMorph file (lemma TAB form TAB features) → Map lower-cased form → its attested parts of speech, "N|V" */
@@ -638,8 +649,8 @@ export function loadModel(json, { lex = null, clusters = null, morphology = null
       set: (_, prop, val) => { if (prop === "fx") { fx = val; return true; } realize()[prop] = val; return true; },
     });
   }
-  const tagger = Perceptron.fromJSON(json.tagger);
-  if (process.env.KHORA_PARSER_STRINGS !== "1") tagger.fx = featureIndex(tagger);
+  const tagger = Perceptron.fromJSON(json.tagger); tagger.follows = json.lexicon?.follows ?? null;
+  if (process.env.KHORA_PARSER_STRINGS !== "1") { tagger.fx = featureIndex(tagger); tagger.fx.follows = tagger.follows; }
   return { tagger, parser, M: moveSet(json.labels), lexicon: json.lexicon, meta: json.meta, lex, clusters, beam, morphology: morphologyOf(morphology) };
 }
 // A SECOND GIVER OF LEMMAS, for a form the treebank never saw in its class: a morphology prior (MorphologyPrior@1: form → lemmas) names the
@@ -812,7 +823,7 @@ export function openModelSync(file) {
     });
   };
   const parser = strings ? Perceptron.fromJSON(json.parser) : indexed("parser", P.ix), tagger = strings ? Perceptron.fromJSON(json.tagger) : indexed("tagger", T.ix);
-  const { meta, lexicon } = json, M = moveSet(json.labels);
+  const { meta, lexicon } = json, M = moveSet(json.labels); if (strings) tagger.follows = lexicon?.follows ?? null; else T.ix.follows = lexicon?.follows ?? null;
   const opened = { meta, load: ({ lex = null, clusters = null, morphology = null, beam = meta?.beam ?? 1 } = {}) => ({ tagger, parser, M, lexicon, meta, lex, clusters, beam, morphology: morphologyOf(morphology) }) };
   OPENED.set(key, opened); return opened;
 }
@@ -1094,7 +1105,7 @@ export function analyseMixed(models, forms, shares) {
   const lead = shares.map((w) => w.indexOf(Math.max(...w))), tags = [], blend = (out, w, s, at) => { const q = w / unit(s); let low = 0; for (const x of s) if (x < low) low = x; for (let c = 0; c < out.length; c++) out[c] += q * (at[c] < 0 ? low : s[at[c]]); };
   for (let i = 0; i < n; i++) {
     const out = new Float64Array(TAGS.length);
-    models.forEach((m, l) => { if (!(shares[i][l] > 0)) return; hits.length = 0; tagFeats(i, forms, L, tags[i - 1] ?? "<s>", tags[i - 2] ?? (i === 1 ? "<s>" : "<s2>"), m.lex, m.clusters, indexSink(m.tagger.fx, hits)); blend(out, shares[i][l], sumsOf(m.tagger.fx, hits), tagAt[l]); });
+    models.forEach((m, l) => { if (!(shares[i][l] > 0)) return; hits.length = 0; tagFeats(i, forms, L, tags[i - 1] ?? "<s>", tags[i - 2] ?? (i === 1 ? "<s>" : "<s2>"), m.lex, m.clusters, indexSink(m.tagger.fx, hits), followsOf(m.tagger)); blend(out, shares[i][l], sumsOf(m.tagger.fx, hits), tagAt[l]); });
     let b = 0; for (let c = 1; c < out.length; c++) if (out[c] > out[b]) b = c; tags.push(TAGS[b]);
   }
   const own = forms.map((f, k) => lemmaAndFeats(models[lead[k]].lexicon, f, tags[k])), W = ["ROOT", ...forms.map(norm)], T = ["ROOT", ...tags], F = ["_", ...own.map((x) => x.feats)], Lm = ["ROOT", ...own.map((x) => norm(x.lemma))];

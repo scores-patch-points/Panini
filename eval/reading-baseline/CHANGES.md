@@ -512,3 +512,6 @@ files changed since the last record: reader/reading.js, reader/adapters/text/neg
 
 ## 2027-01-02: a form of a name is that name, not the noun it shares small letters with (dev sentences of six languages: names read as names 2322 to 2347 of 2622, all words 21118 to 21143 of 22236, Czech unchanged)
 files changed since the last record: reader/adapters/text/word-sorts.js
+
+## 2027-01-02: What follows a tying word, 2027-01-01. The tagger may be trained with, and a codec may carry, what follows 'to' after each word before it, counted from plain text (scripts/build-follows.mjs). With the codecs now held nothing changes: 2,001 English dev sentences, 17,166 sorts and 14,948 links right of 18,056, before and after. With an English tagger trained so (not in this repository; trees CC BY-NC-SA in part, as the one now held): 17,157 and 14,967; written sentences 30 of 45 things and 45 of 45 doings, against 22 and 43.
+files changed since the last record: reader/adapters/text/ud-parser.js
