@@ -47,6 +47,16 @@ test("a word the trees never met takes its lemma from the dictionary, followed t
   assert.equal(read(["folterten"])[0], "VERB"); assert.equal(read(["folterten"]).forms, undefined);
 });
 
+// A NAME KEEPS ITS OWN FORM ("Mina closed the door." filed Mina under "myna", 2027-01-01): another word's form only where the dictionary enters it so as a name.
+test("a word read as a name is another word's form only as a name: a noun's spelling, or a name with its own entry, leaves it as it is (made-up words)", async () => {
+  const C = ["NOUN", "VERB", "PROPN"], TT = { prior: { NOUN: .4, VERB: .3, PROPN: .3 }, sorts: { verb: { VERB: .97 }, noun: { NOUN: .8, PROPN: .18 }, name: { PROPN: .97, NOUN: .02 } }, weights: [1, 0, 0, 0, 0, 0, 0] };
+  const of = (x, pos) => ({ kind: "form-of", pos: [pos], senses: [{ of: x }] }), own = (...pos) => ({ kind: "lemma", pos, senses: [{}] });
+  const book = { Velna: [own("name")], velna: [own("noun"), of("vylna", "noun")], vylna: [own("noun")], torsa: [of("tarsa", "noun")], tarsa: [own("noun")], Pralo: [of("Prala", "name")], Prala: [own("name")] };
+  const m = { tagger: { classes: C, n: 3, scores: () => [0, 0, 10] }, lex: null, clusters: null, lexicon: { form: { "dog|NOUN": "" } } }, lexicon = { get: (w) => book[w] ?? null, want: async () => {} };
+  const read = await sortsReader(m, [["Velna"], ["Torsa"], ["Pralo"]], { stem: "zzz", lexicon, T: TT }), lemma = (w) => read([w]).lemmaOf?.get(0) ?? null;
+  assert.equal(lemma("Velna"), null); assert.equal(lemma("Torsa"), null); assert.equal(String(lemma("Pralo")).toLowerCase(), "prala");
+});
+
 test("a sentence that opens with its doing: a tie is taken out of the name after it only where what follows is a name in its own right, and a past doing's name straight after it did it (mendRows; made-up words)", async () => {
   const { mendRows } = await import("../adapters/text/word-sorts.js"), R = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel }), past = "Tense=Past|VerbForm=Fin";
   const asked = [R(1, "Woto", "VERB", 0, "root", past), R(2, "Emil", "PROPN", 1, "nsubj"), R(3, "pru", "ADP", 2, "flat"), R(4, "Paul", "PROPN", 2, "flat"), R(5, "?", "PUNCT", 1, "punct")], pick = (rows) => rows.map((r) => `${r.form}:${r.head}:${r.deprel}`).join(" ");

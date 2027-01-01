@@ -106,6 +106,10 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
     const k = may(forms[i]); if (!k.size && !met.has(low(forms[i])) && articles() && !["|Definite=Def|", "|Number=Plur|"].some((x) => marksOf(forms[i], g).includes(x))) return tags.map((t, j) => (j === i ? "PROPN" : t));   // met nowhere, and nothing on it that says which
     if (!k.has("PROPN")) return tags; const n = g === "NOUN" ? numberOf(forms[i], g) : null, v = n ? numberOf(forms[i + 1], tags[i + 1]) : null;
     return !k.has(g) || g === "ADJ" || (verbal(g) && tags[i + 1] === "VERB") || (n && v && n !== v) ? tags.map((t, j) => (j === i ? "PROPN" : t)) : tags; };   // two doings do not stand side by side with nothing between ("Rosa sjöng ...": "rosa", to praise)
+  // A WORD READ AS A NAME ("Mina closed the door.", 2027-01-01) is another word's form only where the dictionary enters it so AS A NAME ("Smiths" of "Smith", Czech "Prahy" of "Praha"). "mina" the noun is a spelling of
+  // "myna", and the one called Mina was filed under the bird. A name with an entry of its own keeps its own form. TYPED GAP: the dictionary does not say which forms are spellings and which are endings, so "Dmitri" is still given "Dmitry".
+  const isName = (e) => (e.pos ?? []).some((p) => kinds.get(p) === "PROPN"), nameForms = (w) => { const E = [...new Set(casings(w))].flatMap((c) => lexicon.get(c) ?? []).filter(isName); return E.some((e) => e.kind === "lemma") ? [] : [...new Set(E.filter((e) => e.kind === "form-of").flatMap((e) => (e.senses ?? []).map((x) => low(x.of ?? ""))))]; };
+  const lemmaFits = (w, g, of) => g !== "PROPN" || nameForms(w).includes(of) || nameForms(w).some((x) => baseOf(x, g) === of);
   return (forms) => {
     let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [], lemmaOnly = new Map();
     // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such).
@@ -118,10 +122,10 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
       // "wuz", "dat"), the word is read as the other word, where the trees know that word.
       const here = all.filter((x) => x.may.includes(g) && met.has(x.of));   // only a word the trees know vouches for the sort given ("hath" a noun, of an unmet "hauth", does not)
       if (here.length) { const mineLemma = low(lemmaAndFeats(model.lexicon, w, g).lemma ?? ""); if (here.some((x) => x.of === mineLemma)) return; const known = here.filter((x) => x.all.length).map((x) => ({ ...x, sorts: x.all }));
-        if (mineLemma === low(w) && known.length) { as.set(i, known[0]); if (known.length > 1) ties.push([i, known]); } else if (here.length === 1) lemmaOnly.set(i, here[0].of); return; }
+        if (mineLemma === low(w) && known.length) { as.set(i, known[0]); if (known.length > 1) ties.push([i, known]); } else if (here.length === 1 && lemmaFits(w, g, here[0].of)) lemmaOnly.set(i, here[0].of); return; }
       // None of the words it may be a form of was ever met in the trees, so none can vouch for a sort; but the sort is given already, and the lemma the rule makes for a word it never met is a guess ("folterten" of
       // "folteren", where the dictionary says "foltern"). Where the dictionary holds it as a form of one word only of that sort, that word is the lemma; the sentence is parsed as it was.
-      if (!mine && !all.some((x) => met.has(x.of))) { const of = baseOf(w, g); if (of) lemmaOnly.set(i, of); return; }
+      if (!mine && !all.some((x) => met.has(x.of))) { const of = baseOf(w, g); if (of && lemmaFits(w, g, of)) lemmaOnly.set(i, of); return; }
       // The sort given is one the dictionary does not know the word in at all ("hath" a noun): the sums at the word choose among what it does know, its own sorts beside the others'. On a tie the word is itself.
       const top = best(sums, O); let cands = all.filter((x) => x.sorts.length && best(sums, x.sorts) > top); if (!cands.length) return; const m = Math.max(...cands.map((x) => best(sums, x.sorts))); cands = cands.filter((x) => best(sums, x.sorts) === m);
       as.set(i, cands[0]); if (cands.length > 1) ties.push([i, cands]); });
