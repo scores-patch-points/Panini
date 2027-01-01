@@ -476,3 +476,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs
 
 ## 2027-01-01: asking-words.js: an asking word that is the subject or object asks for who or what stands there (What was installed?), not for its adverb's slot (how much). Human role marks, English dev, reader's own rows: 2,143 -> 2,159 of 2,918; Spanish 4,392 of 6,671 and Catalan 3,597 of 5,292 unchanged. Lost: the how-much sense of "What does it matter?"
 files changed since the last record: reader/adapters/text/asking-words.js
+
+## 2027-01-01: questions and times in any language: counted floors for more languages (English alone is asked unless a reader names others), time and place nouns from the dictionary, a marker's own definition where a language has no role table, and asking words that join nothing; English roles unchanged 2,159 of 2,918, Spanish 4,392 to 4,550 of 6,671 (experiments/times-any-language)
+files changed since the last record: reader/adapters/text/karaka-total.mjs, reader/reading.js, reader/the-fold/passage-language.js, tables/language-vouch.json, reader/adapters/text/asking-words.js, tables/asking-words.json

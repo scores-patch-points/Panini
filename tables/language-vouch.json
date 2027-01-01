@@ -56,6 +56,1329 @@
      "de"
     ]
    }
+  },
+  "spa": {
+   "floor": 0.75,
+   "minWords": 20,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 0.8,
+     "floor": 0.75,
+     "wrong": 0.0105
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.8,
+     "othersNinetyNinth": 0.7,
+     "floor": 0.75,
+     "wrong": 0.0068
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.833,
+     "othersNinetyNinth": 0.667,
+     "floor": 0.75,
+     "wrong": 0.0027
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.88,
+     "othersNinetyNinth": 0.66,
+     "floor": 0.77,
+     "wrong": 0.0008
+    }
+   },
+   "from": {
+    "own": [
+     "es_ancora-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "deu": {
+   "floor": 0.575,
+   "minWords": 20,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.5,
+     "othersNinetyNinth": 0.6,
+     "floor": 0.55,
+     "wrong": 0.0133
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.65,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.575,
+     "wrong": 0.0037
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.633,
+     "othersNinetyNinth": 0.467,
+     "floor": 0.55,
+     "wrong": 0.0016
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 0.44,
+     "floor": 0.57,
+     "wrong": 0.0003
+    }
+   },
+   "from": {
+    "own": [
+     "de_gsd-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "fra": {
+   "floor": 0.6,
+   "minWords": 20,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.6,
+     "othersNinetyNinth": 0.6,
+     "floor": 0.6,
+     "wrong": 0.023
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.65,
+     "othersNinetyNinth": 0.55,
+     "floor": 0.6,
+     "wrong": 0.0027
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 0.533,
+     "floor": 0.617,
+     "wrong": 0.001
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.74,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.62,
+     "wrong": 0.0002
+    }
+   },
+   "from": {
+    "own": [
+     "fr_gsd-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "por": {
+   "floor": 0.75,
+   "minWords": 30,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 0.7,
+     "floor": 0.7,
+     "wrong": 0.0222
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 0.7,
+     "floor": 0.7,
+     "wrong": 0.0114
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.8,
+     "othersNinetyNinth": 0.7,
+     "floor": 0.75,
+     "wrong": 0.0029
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.8,
+     "othersNinetyNinth": 0.66,
+     "floor": 0.73,
+     "wrong": 0.0013
+    }
+   },
+   "from": {
+    "own": [
+     "pt_bosque-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "nld": {
+   "floor": 0.75,
+   "minWords": 30,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.6,
+     "othersNinetyNinth": 0.8,
+     "floor": 0.7,
+     "wrong": 0.0338
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.65,
+     "othersNinetyNinth": 0.8,
+     "floor": 0.725,
+     "wrong": 0.0186
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.767,
+     "othersNinetyNinth": 0.733,
+     "floor": 0.75,
+     "wrong": 0.0095
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.74,
+     "othersNinetyNinth": 0.74,
+     "floor": 0.74,
+     "wrong": 0.0125
+    }
+   },
+   "from": {
+    "own": [
+     "nl_alpino-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "ron": {
+   "floor": 0.48,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.4,
+     "othersNinetyNinth": 0.6,
+     "floor": 0.5,
+     "wrong": 0.0516
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.45,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.475,
+     "wrong": 0.0173
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.467,
+     "othersNinetyNinth": 0.467,
+     "floor": 0.467,
+     "wrong": 0.0143
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.52,
+     "othersNinetyNinth": 0.44,
+     "floor": 0.48,
+     "wrong": 0.0029
+    }
+   },
+   "from": {
+    "own": [
+     "ro_rrt-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "swe": {
+   "floor": 0.65,
+   "minWords": 10,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 0.6,
+     "floor": 0.65,
+     "wrong": 0.0084
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.7,
+     "othersNinetyNinth": 0.6,
+     "floor": 0.65,
+     "wrong": 0.004
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.767,
+     "othersNinetyNinth": 0.567,
+     "floor": 0.667,
+     "wrong": 0.0006
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.8,
+     "othersNinetyNinth": 0.54,
+     "floor": 0.67,
+     "wrong": 0.0003
+    }
+   },
+   "from": {
+    "own": [
+     "sv_talbanken-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "dan": {
+   "floor": 0.525,
+   "minWords": 20,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.4,
+     "othersNinetyNinth": 0.6,
+     "floor": 0.5,
+     "wrong": 0.057
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.55,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.525,
+     "wrong": 0.0094
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.567,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.533,
+     "wrong": 0.0038
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.64,
+     "othersNinetyNinth": 0.46,
+     "floor": 0.55,
+     "wrong": 0.0006
+    }
+   },
+   "from": {
+    "own": [
+     "da_ddt-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "fin": {
+   "floor": 0.367,
+   "minWords": 30,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.3,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.35,
+     "wrong": 0.0403
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.35,
+     "othersNinetyNinth": 0.35,
+     "floor": 0.35,
+     "wrong": 0.0262
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.4,
+     "othersNinetyNinth": 0.333,
+     "floor": 0.367,
+     "wrong": 0.0025
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.46,
+     "othersNinetyNinth": 0.3,
+     "floor": 0.38,
+     "wrong": 0.0008
+    }
+   },
+   "from": {
+    "own": [
+     "fi_tdt-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "tur": {
+   "floor": 0.42,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.2,
+     "othersNinetyNinth": 0.6,
+     "floor": 0.4,
+     "wrong": 0.1319
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.3,
+     "othersNinetyNinth": 0.45,
+     "floor": 0.375,
+     "wrong": 0.0673
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.333,
+     "othersNinetyNinth": 0.433,
+     "floor": 0.383,
+     "wrong": 0.0476
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.42,
+     "othersNinetyNinth": 0.42,
+     "floor": 0.42,
+     "wrong": 0.0108
+    }
+   },
+   "from": {
+    "own": [
+     "tr_boun-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   },
+   "gap": "no passage size separates the two sides to one in a hundred"
+  },
+  "ces": {
+   "floor": 0.37,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.2,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.35,
+     "wrong": 0.0671
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.35,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.375,
+     "wrong": 0.0181
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.367,
+     "othersNinetyNinth": 0.367,
+     "floor": 0.367,
+     "wrong": 0.019
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.4,
+     "othersNinetyNinth": 0.34,
+     "floor": 0.37,
+     "wrong": 0.0044
+    }
+   },
+   "from": {
+    "own": [
+     "cs_cac-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "ind": {
+   "floor": 0.45,
+   "minWords": 30,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.3,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.4,
+     "wrong": 0.0686
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.35,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.375,
+     "wrong": 0.0244
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.5,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.45,
+     "wrong": 0.0011
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.54,
+     "othersNinetyNinth": 0.36,
+     "floor": 0.45,
+     "wrong": 0.0008
+    }
+   },
+   "from": {
+    "own": [
+     "id_gsd-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "isl": {
+   "floor": 0.425,
+   "minWords": 20,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.4,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.4,
+     "wrong": 0.0248
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.5,
+     "othersNinetyNinth": 0.35,
+     "floor": 0.425,
+     "wrong": 0.0014
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.5,
+     "othersNinetyNinth": 0.333,
+     "floor": 0.417,
+     "wrong": 0.0008
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.56,
+     "othersNinetyNinth": 0.3,
+     "floor": 0.43,
+     "wrong": 0
+    }
+   },
+   "from": {
+    "own": [
+     "is_modern-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "cym": {
+   "floor": 0.525,
+   "minWords": 20,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.5,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.5,
+     "wrong": 0.0325
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.6,
+     "othersNinetyNinth": 0.45,
+     "floor": 0.525,
+     "wrong": 0.0029
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.667,
+     "othersNinetyNinth": 0.433,
+     "floor": 0.55,
+     "wrong": 0.0006
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.72,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.56,
+     "wrong": 0.0002
+    }
+   },
+   "from": {
+    "own": [
+     "cy_ccg-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "gle": {
+   "floor": 0.64,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.5,
+     "othersNinetyNinth": 0.7,
+     "floor": 0.6,
+     "wrong": 0.0273
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.55,
+     "othersNinetyNinth": 0.7,
+     "floor": 0.625,
+     "wrong": 0.0163
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.633,
+     "othersNinetyNinth": 0.633,
+     "floor": 0.633,
+     "wrong": 0.0143
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.66,
+     "othersNinetyNinth": 0.62,
+     "floor": 0.64,
+     "wrong": 0.0087
+    }
+   },
+   "from": {
+    "own": [
+     "ga_idt-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "gla": {
+   "floor": 0.525,
+   "minWords": 20,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.5,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.5,
+     "wrong": 0.0275
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.55,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.525,
+     "wrong": 0.0086
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.633,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.567,
+     "wrong": 0.0037
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.68,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.59,
+     "wrong": 0.0005
+    }
+   },
+   "from": {
+    "own": [
+     "gd_arcosg-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "eus": {
+   "floor": 0.23,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.1,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.25,
+     "wrong": 0.0757
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.1,
+     "othersNinetyNinth": 0.3,
+     "floor": 0.2,
+     "wrong": 0.1397
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.2,
+     "othersNinetyNinth": 0.267,
+     "floor": 0.233,
+     "wrong": 0.0484
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.22,
+     "othersNinetyNinth": 0.24,
+     "floor": 0.23,
+     "wrong": 0.0219
+    }
+   },
+   "from": {
+    "own": [
+     "eu_bdt-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   },
+   "gap": "no passage size separates the two sides to one in a hundred"
+  },
+  "afr": {
+   "floor": 0.49,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.3,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.4,
+     "wrong": 0.053
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.4,
+     "othersNinetyNinth": 0.5,
+     "floor": 0.45,
+     "wrong": 0.0216
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.467,
+     "othersNinetyNinth": 0.467,
+     "floor": 0.467,
+     "wrong": 0.0132
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.52,
+     "othersNinetyNinth": 0.46,
+     "floor": 0.49,
+     "wrong": 0.0044
+    }
+   },
+   "from": {
+    "own": [
+     "af_afribooms-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   }
+  },
+  "heb": {
+   "floor": 0.05,
+   "minWords": 10,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.1,
+     "othersNinetyNinth": 0,
+     "floor": 0.05,
+     "wrong": 0.0038
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.15,
+     "othersNinetyNinth": 0,
+     "floor": 0.075,
+     "wrong": 0.0003
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.233,
+     "othersNinetyNinth": 0.033,
+     "floor": 0.133,
+     "wrong": 0
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.26,
+     "othersNinetyNinth": 0.02,
+     "floor": 0.14,
+     "wrong": 0
+    }
+   },
+   "from": {
+    "own": [
+     "he_htb-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "zh_gsdsimp-ud-train.conllu",
+     "es_ancora-ud-train.conllu"
+    ]
+   }
+  },
+  "cmn": {
+   "floor": 0.14,
+   "minWords": 50,
+   "seed": 7,
+   "counted": {
+    "10": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0,
+     "othersNinetyNinth": 0.4,
+     "floor": 0.2,
+     "wrong": 0.206
+    },
+    "20": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0,
+     "othersNinetyNinth": 0.3,
+     "floor": 0.15,
+     "wrong": 0.237
+    },
+    "30": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.033,
+     "othersNinetyNinth": 0.267,
+     "floor": 0.15,
+     "wrong": 0.1683
+    },
+    "50": {
+     "own": 300,
+     "others": 6000,
+     "ownFirstPercentile": 0.02,
+     "othersNinetyNinth": 0.26,
+     "floor": 0.14,
+     "wrong": 0.2049
+    }
+   },
+   "from": {
+    "own": [
+     "zh_gsdsimp-ud-train.conllu"
+    ],
+    "others": [
+     "en_childes-ud-train.conllu",
+     "nl_alpino-ud-train.conllu",
+     "fr_gsd-ud-train.conllu",
+     "cy_ccg-ud-train.conllu",
+     "fi_tdt-ud-train.conllu",
+     "gd_arcosg-ud-train.conllu",
+     "af_afribooms-ud-train.conllu",
+     "id_gsd-ud-train.conllu",
+     "cs_cac-ud-train.conllu",
+     "tr_boun-ud-train.conllu",
+     "ga_idt-ud-train.conllu",
+     "da_ddt-ud-train.conllu",
+     "ro_rrt-ud-train.conllu",
+     "sv_talbanken-ud-train.conllu",
+     "is_modern-ud-train.conllu",
+     "pt_bosque-ud-train.conllu",
+     "eu_bdt-ud-train.conllu",
+     "de_gsd-ud-train.conllu",
+     "es_ancora-ud-train.conllu",
+     "he_htb-ud-train.conllu"
+    ]
+   },
+   "gap": "no passage size separates the two sides to one in a hundred"
   }
  }
 }

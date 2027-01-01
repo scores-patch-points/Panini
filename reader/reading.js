@@ -10,7 +10,7 @@
 //   readDocument(text, { language, lexicon, address, category, quality, forWhom }) → Promise<WeftEntry@4>
 //   readForDoor(text, { name, language, category, maxCharacters, lexicon }) → Promise<EORead@1> (POST /v1/read's body)
 //   lexiconFor(language) → the hyperlexicon for a language, through its door (cached)
-//   openSentences(sentences, { paragraphEnds, session }) → Promise<{ context, gaps, read(i) }>: a book's sentences for a caller that keeps rows by sentence, each read in its own bounded passage
+//   openSentences(sentences, { paragraphEnds, session, languages: those it may be in besides English }) → Promise<{ context, gaps, read(i) }>: a book's sentences for a caller that keeps rows by sentence, each read in its own bounded passage
 //   readSentences(sentences, { paragraphEnds, session }) → Promise<{ verdicts, rowsOf(i), gaps, context }>: the same reading for a text short enough to hold
 //   sentenceContext() · readingSession() · readySentences(): what a sentence's rows may depend on, by name; one errand's own dictionary organs; the codecs loaded ahead   (see A BOOK'S SENTENCES below)
 //
@@ -376,17 +376,17 @@ async function weighSorts(text, codecs, sorts, lexFor) {
  *    readSentences(sentences, { paragraphEnds?, session? }) -> { verdicts, rowsOf(i) -> rows | null, gaps, context }
  *  the same reading for a text short enough to hold (a test, a tool, a page): the dictionary is asked for every sentence at once, then a sentence's language and rows are worked out when they are asked for,
  *  without waiting, and kept. A book goes through openSentences. */
-export async function sentenceContext() { const { vouchTable, minWordsOf } = await import("./the-fold/passage-language.js"), n = minWordsOf(vouchTable()); return { name: `passage-around@2: ${n} words, ${n} sentences a side at most; quotation from its paragraph's start, ${n} sentences back at most`, minWords: n, reach: n }; }
+export async function sentenceContext(languages) { const { vouchTable, minWordsOf } = await import("./the-fold/passage-language.js"), n = minWordsOf(vouchTable(languages)); return { name: `passage-around@2: ${n} words, ${n} sentences a side at most; quotation from its paragraph's start, ${n} sentences back at most`, minWords: n, reach: n }; }
 const SESSION_MOST = 200000;   // typed gap: the forms a session's dictionary organs may hold before they are renewed is hand-set; it bounds memory and changes no reading (a renewed organ asks again)
 /** one errand's own dictionary organs: asked afresh, never the answers of an earlier read */
 export function readingSession() { const own = new Map(), asked = new Set(); return { asked, lexiconFor: (stem) => { if (!own.has(stem)) { const code = giverCode(stem); own.set(stem, code ? makeHyperlexicon({ ask: doorAsk, lang: code, door: DOOR() }) : null); } return own.get(stem); }, renew: () => { own.clear(); asked.clear(); } }; }
 /** what openSentences will need, loaded ahead: the codec of every language the vouch table can vouch, and the tables. Asks nothing of the dictionary. */
-export async function readySentences() { const { vouchTable } = await import("./the-fold/passage-language.js"); await import("./adapters/text/word-sorts.js"); for (const stem of Object.keys(vouchTable().languages)) await rowsOfWithPaniniRoles(stem); }
+export async function readySentences(languages) { const { vouchTable } = await import("./the-fold/passage-language.js"); await import("./adapters/text/word-sorts.js"); for (const stem of Object.keys(vouchTable(languages).languages)) await rowsOfWithPaniniRoles(stem); }
 /** the door's workings, shared by its two forms. read(i) asks the dictionary for what sentence i needs, then reads it. askAll() asks for every sentence at once; after it verdictNow(i) and rowsNow(i) give any
  *  sentence's language and rows without asking again. What is decided and read is the same either way: only when the dictionary is asked differs. */
-async function sentencesDoor(sentences, { paragraphEnds = null, session = readingSession() } = {}) {
+async function sentencesDoor(sentences, { paragraphEnds = null, session = readingSession(), languages } = {}) {
   const S = sentences.map((s) => String(s ?? "")), { languageOfPassage, passageAround, formsToAsk, vouchTable } = await import("./the-fold/passage-language.js"), { sortsNow, askForSorts, tagAlone } = await import("./adapters/text/word-sorts.js");
-  const T = vouchTable(), stems = Object.keys(T.languages), context = await sentenceContext(), gaps = [], codecs = new Map(), tagged = new Map(), most = 4 * context.reach + 8;
+  const T = vouchTable(languages), stems = Object.keys(T.languages), context = await sentenceContext(languages), gaps = T.noFloor.map((l) => ({ gap: "no_floor", language: l, detail: "no counted floor in tables/language-vouch.json: a passage cannot be vouched as this language" })), codecs = new Map(), tagged = new Map(), most = 4 * context.reach + 8;
   const refused = (m) => Object.assign(new Error(m), { dictionary: true }), refuse = (stem, why) => { throw refused(`read refused: the dictionary did not answer for ${stem} (${why}). Nothing is read without it.`); };   // .dictionary: a caller tells this from a codec refusing one sentence
   // every ask of the dictionary is checked: an ask the door did not answer stops the read
   const asking = async (stem, lex, fn) => { const from = lex.log.length, r = await fn(), bad = lex.log.slice(from).find((x) => x.gap); if (bad) refuse(stem, `hyperlexicon_unanswered: ${bad.gap}`); return r; };

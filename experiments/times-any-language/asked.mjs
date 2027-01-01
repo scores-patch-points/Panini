@@ -1,0 +1,9 @@
+// asked.mjs: how the reader reads the questions of a treebank, held against its trees. Run in each of two checkouts of this repository, the second time with what the first wrote:
+//   node asked.mjs <stem> <conllu> <rows.json>      then, in the other checkout,      node asked.mjs <stem> <conllu> <rows2.json> <rows.json>
+import fs from "node:fs"; import { rowsOfFor } from "../../reader/reading.js";
+const [stem, file, out, before] = process.argv.slice(2), C = await rowsOfFor(stem), was = before ? JSON.parse(fs.readFileSync(before, "utf8")) : null, now = [];
+let changed = 0, words = 0, a = 0, b = 0; const kept = [], base = (d) => String(d).split(":")[0], int = (f) => String(f ?? "").includes("Int");
+for (const s of fs.readFileSync(file, "utf8").split("\n\n")) { const t = s.split("\n").find((l) => l.startsWith("# text = "))?.slice(9); if (!t || !["?", "？", "؟"].some((q) => t.includes(q))) continue; const y = C.rowsOf(t).map((r) => [r.form, r.upos, r.head, base(r.deprel), int(r.feats)]), x = was?.[now.length]; now.push(y); if (!x) continue;
+  const G = s.split("\n").map((l) => l.split("\t")).filter((c) => c.length > 9 && Number.isInteger(Number(c[0]))).map((c) => [c[1], c[3], +c[6], base(c[7]), int(c[5])]); if (x.length !== y.length || x.length !== G.length) continue; let any = false;
+  x.forEach((r, i) => { if (r[0] !== G[i][0] || JSON.stringify(r) === JSON.stringify(y[i])) return; any = true; words++; const right = (z) => [1, 3, 4].every((k) => z[k] === G[i][k]); a += right(r); b += right(y[i]); if (!right(y[i]) && kept.length < 8) kept.push(`${r.join(" ")} -> ${y[i].join(" ")} | trees ${G[i].join(" ")} | ${t.slice(0, 70)}`); }); changed += any; }
+fs.writeFileSync(out, JSON.stringify(now)); console.log(stem, `${now.length} asked`, was ? `${changed} changed; words ${words}: right ${a} -> ${b}` : ""); for (const k of kept) console.log("  not as the trees:", k); process.exit(0);

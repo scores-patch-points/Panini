@@ -1,0 +1,76 @@
+[
+ {
+  "files": [
+   "Rosa fell in May. Tom was paid.",
+   "The boiler was installed. Nina painted the fence on 12 June 2025.",
+   "Omar sings."
+  ],
+  "questions": [
+   "When did Rosa fall?",
+   "Who was paid?",
+   "What was installed?",
+   "When was the fence painted?",
+   "Who sings?",
+   "Who was arrested?",
+   "What did Nina paint?"
+  ],
+  "language": "eng"
+ },
+ {
+  "language": "spa",
+  "files": [
+   "Marta vendió el coche en agosto. Luis reparó la ventana.",
+   "Rosa llegó el 4 de mayo de 2026. El tejado fue reparado en marzo."
+  ],
+  "questions": [
+   "¿Cuándo vendió Marta el coche?",
+   "¿Quién reparó la ventana?",
+   "¿Qué reparó Luis?",
+   "¿Cuándo llegó Rosa?",
+   "¿Cuándo fue reparado el tejado?",
+   "¿Quién vendió la casa?"
+  ]
+ },
+ {
+  "language": "deu",
+  "files": [
+   "Marta verkaufte das Auto im August. Lukas reparierte das Fenster.",
+   "Rosa kam am 4. Mai 2026 an. Das Dach wurde im März repariert."
+  ],
+  "questions": [
+   "Wann verkaufte Marta das Auto?",
+   "Wer reparierte das Fenster?",
+   "Was reparierte Lukas?",
+   "Wann wurde das Dach repariert?",
+   "Wer verkaufte das Haus?"
+  ]
+ },
+ {
+  "language": "fra",
+  "files": [
+   "Marie a vendu la voiture en août. Paul a réparé la fenêtre.",
+   "Le toit fut réparé en mars. Le plombier a été payé lundi."
+  ],
+  "questions": [
+   "Quand Marie a-t-elle vendu la voiture ?",
+   "Qui a réparé la fenêtre ?",
+   "Quand le toit fut-il réparé ?",
+   "Qui a été payé ?",
+   "Qui a vendu la maison ?"
+  ]
+ },
+ {
+  "language": "por",
+  "files": [
+   "A Joana vendeu o carro em agosto. O Pedro consertou a janela.",
+   "O telhado foi consertado em março."
+  ],
+  "questions": [
+   "Quando a Joana vendeu o carro?",
+   "Quem consertou a janela?",
+   "O que o Pedro consertou?",
+   "Quando foi consertado o telhado?",
+   "Quem vendeu a casa?"
+  ]
+ }
+]

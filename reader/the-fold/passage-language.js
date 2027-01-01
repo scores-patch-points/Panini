@@ -17,8 +17,11 @@
 import { readFileSync } from "node:fs";
 import { detectLanguage } from "./language-grammar.js";
 
-let table = null;
-export const vouchTable = () => (table ??= JSON.parse(readFileSync(new URL("../../tables/language-vouch.json", import.meta.url), "utf8")));
+let table = null; const READ_IN = ["eng"];
+/** the counted floors a read may vouch by. WHICH LANGUAGES ARE ASKED ABOUT IS THE CALLER'S TO SAY: each costs its dictionary and its codec for every passage, so a library read for English asks English alone; whoever asks in Spanish of somebody's own
+ *  notes names Spanish beside it, and the passage still has to earn it: of the languages named, the one whose dictionary holds most of it, above that language's own floor. Until 2027-01-01 only English had a floor: a Spanish note was left unread and
+ *  "Lukas reparierte das Fenster." was read as English. A language named with no counted floor cannot be vouched and is said (`noFloor`). */
+export const vouchTable = (languages = READ_IN) => { table ??= JSON.parse(readFileSync(new URL("../../tables/language-vouch.json", import.meta.url), "utf8")); const L = [...new Set([...READ_IN, ...languages])]; const told = (l) => table.languages[l] && !table.languages[l].gap; /* a floor its own count calls unfit (Turkish, Basque: more than one passage in a hundred wrong) vouches nothing */ return { ...table, languages: Object.fromEntries(L.filter(told).map((l) => [l, table.languages[l]])), noFloor: L.filter((l) => !told(l)) }; };
 const wordsOf = (s) => String(s ?? "").match(/[\p{L}][\p{L}\p{M}'’]*/gu) ?? [];   // regex-ok: letters, of any script; not a reading of language
 const casings = (w) => { const l = w.toLowerCase(); return [...new Set([w, l, l.slice(0, 1).toUpperCase() + l.slice(1)])]; };
 
@@ -57,8 +60,8 @@ export function languageOfPassage(sentences, { lex, T = vouchTable(), detect = d
   const stems = Object.keys(T.languages), minWords = minWordsOf(T), text = sentences.join("\n"), words = wordsOf(text), d = detect(text); let best = null;
   for (const s of stems) { if (!lex[s]) continue; const held = heldShare(words, lex[s]); if (held >= T.languages[s].floor && (!best || held > best.held)) best = { language: s, held }; }
   // ONE RULE FOR EVERY LANGUAGE (owner, 2026-12-24: nothing makes a creole or a pidgin work differently). A passage is read only where a dictionary vouches it at its counted floor. Under every floor it is
-  // unread, whatever it is; `near` only records that the detector named a language that has a floor (the dictionary's share is given), and changes nothing. LIMIT: only English has a counted floor today, so a
-  // passage of any other language, Nigerian Pidgin and German alike, is vouched English if the English dictionary holds enough of it, and is otherwise named by the detector or unknown.
+  // unread, whatever it is; `near` only records that the detector named a language that has a floor (the dictionary's share is given), and changes nothing. LIMIT: only the languages the caller named are
+  // asked about (vouchTable), so a passage of any other, Nigerian Pidgin and German alike, is vouched English if the English dictionary holds enough of it, and is otherwise named by the detector or unknown.
   const near = !best && d.language && stems.includes(d.language) && lex[d.language] ? d.language : null;
   return best ? { language: best.language, outcome: "read", held: +best.held.toFixed(3) }
     : near ? { language: null, outcome: "unknown", held: +heldShare(words, lex[near]).toFixed(3), near, gap: words.length < minWords ? "passage_too_short_to_tell" : "no_dictionary_vouches" }

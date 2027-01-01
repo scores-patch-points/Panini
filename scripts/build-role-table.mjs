@@ -12,7 +12,8 @@
 //      the grammar marks without the verb; the relation with its marker; the relation.
 //   4. Nothing is cut, smoothed or thresholded here: the labeller backs off between keys (Witten-Bell) as it reads.
 //   --rows reader: the keys are made from the reader's own parse of the same sentences (the marks carried over by each word's place in the text), so the table is keyed as the reader will ask.
-// Not built (said in the table): the kind of a noun (time, place), which needs a permitted lexicon for the language; and the pooling of two wordings of one participant (twin).
+//   5. The kind of a noun (time, place) is the dictionary's (tables/noun-kinds.json.gz, scripts/build-noun-kinds.mjs) and travels in the table; where that is not built every noun is 'other', and the table says so.
+// Not built (said in the table): the pooling of two wordings of one participant (twin).
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 import { fittingTrees, permitted } from "./fitting-trees.mjs";
 import { readConllu, goldOf, kidsOf, align, readerFor, MAPS } from "../eval/roles/lib.mjs";
@@ -37,12 +38,13 @@ for (const s of S) {
 if (!kind) { console.error(`${F.name}: no role marks in the fitting part: no table (the language reads by the declared rules)`); process.exit(1); }
 // action nouns: the nouns that head a marked row
 const actions = new Set(); for (const { rows, roleOf } of marked) { const byId = new Map(rows.map((r) => [r.id, r])); for (const id of roleOf.keys()) { const h = byId.get(byId.get(id)?.head); if (nominal(h)) actions.add(String(h.lemma ?? "").toLowerCase()); } }
+const all = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "tables", "noun-kinds.json.gz")))), K = opt.kinds === "none" || !all.languages[stem] ? null : { ...all, kinds: all.languages[stem] };
 const table = {}; let counted = 0, withRole = 0;
 for (const { rows, roleOf } of marked) {
   const byId = new Map(rows.map((r) => [r.id, r])), kids = kidsOf(rows);
   for (const r of rows) {
     const head = byId.get(r.head); if (!roleAsked(r, head, actions)) continue;
-    const role = roleOf.get(r.id) ?? "defer", mark = roleKeys(r, head, kids(r.id), { kinds: {}, passive: passiveSign(head, kids(head.id)), noCase: "-" });
+    const role = roleOf.get(r.id) ?? "defer", mark = roleKeys(r, head, kids(r.id), { kinds: K?.kinds ?? {}, passive: passiveSign(head, kids(head.id)), noCase: "-" });
     counted++; if (role !== "defer") withRole++;
     for (const k of [...(mark.own ? [mark.own] : []), ...mark.keys]) { const c = (table[k] ??= {}); c[role] = (c[role] ?? 0) + 1; }
   }
@@ -58,7 +60,7 @@ const out = {
   sources: F.dirs.map((d) => ({ treebank: path.basename(d), part: F.parts.count, commit: commitOf(d), licence: F.licence })),
   countedFrom: sha(F.count), maps: sha(fs.readFileSync(path.join(ROOT, "eval/roles/maps.json"))), mapOf: kind === "argtem" ? MAPS.argtem : MAPS.propbank, recipe: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
   rows: mode === "reader" ? "keys from the reader's own parse of the fitting sentences, marks carried over by place" : "keys from the trees' own rows",
-  kinds: "none: no permitted lexicon of time and place nouns is held for this language, so every noun's kind is 'other'", twin: null,
+  ...(K ? { kindsFrom: `${K.giver}; licence ${K.licence}` } : {}), kinds: K?.kinds ?? "none: no lexicon of time and place nouns is built for this language, so every noun's kind is 'other'", twin: null,
   counts: { sentences, rowsCounted: counted, withARole: withRole, keys: Object.keys(sorted).length, actionNouns: actions.size, ...(mode === "reader" ? { marksCarried: carried, marksLost: lost } : {}) },
   predNouns: [...actions].sort(), table: sorted,
 };

@@ -226,6 +226,12 @@ const placeNounsFor = (stem) => {
   return _placeNouns.get(s);
 };
 export const roleTableOf = (T, kinds = null) => (T?.table ? { table: T.table, kinds: kinds ?? T.kinds ?? {}, actions: new Set(T.predNouns ?? []), giver: T.giver ?? null, noCase: T.schema === "RoleTable@1" ? "-" : "null", twin: T.schema === "RoleTable@1" ? T.twin ?? null : ["|iobj|-", "|obl|to"] } : null);
+/** which nouns of a language name a time or a place (scripts/build-noun-kinds.mjs: what the dictionary first explains them by), from this reader's tables; else the file in the priors; null where neither holds one */
+const _nounKinds = new Map();
+const nounKindsFor = (stem) => {
+  if (!_nounKinds.has(stem)) { let K = null; if (IS_NODE) { try { for (const d of featctxDirs()) { const f = nodePath.join(d, "noun-kinds.json.gz"); if (nodeFs.existsSync(f)) { K = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))).languages?.[stem] ?? null; break; } /* one file for every language; only this one is kept */ } } catch { K = null; } } _nounKinds.set(stem, K ?? priorJson(`noun-kinds-${stem}.json`)?.kinds ?? null); }
+  return _nounKinds.get(stem);
+};
 const roleTableFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
   if (!_roleTables.has(s)) {
@@ -303,14 +309,14 @@ const low = (r) => String(r?.lemma ?? r?.form ?? "").toLowerCase();
 // WordNet first-sense prior (nounClassOfLemma carries WordNet's own plural morphology). NUM = a four-digit year (a form, not language).
 let _timeNouns = null;
 const timeNouns = () => { if (_timeNouns === null) _timeNouns = (priorJson("noun-class-en.json") ?? {}).classes ?? {}; return _timeNouns; };
-// ENGLISH asks its own first-sense class. ANOTHER LANGUAGE asks the nouns filed for it (noun-kinds-<stem>.json, scripts/build-noun-kinds.py); with none filed
+// ENGLISH asks its own first-sense class. ANOTHER LANGUAGE asks the nouns filed for it (tables/noun-kinds.json.gz, scripts/build-noun-kinds.mjs; else the priors' noun-kinds-<stem>.json); with none filed
 // it is asked as English was, which finds only the words the two happen to share.
 export const isTimeNoun = (r, stem = "eng") => {
   const u = r?.upos;
   if (u === "NUM") { const f = String(r.form ?? "").trim(); const n = Number(f); return f.length === 4 && Number.isInteger(n) && String(n) === f && n >= 1000 && n <= 2099; }
   if (u !== "NOUN" && u !== "PROPN") return false;
-  const s = String(stem ?? "").toLowerCase(), own = s === "eng" || s === "en" ? null : priorJson(`noun-kinds-${s}.json`)?.kinds;
-  if (own) return String(own[low(r)] ?? "").includes("time");
+  const s = String(stem ?? "").toLowerCase(), own = s === "eng" || s === "en" ? null : nounKindsFor(s);
+  if (own) return String(entryOf(own, low(r)) ?? "").includes("time");
   return nounClassOfLemma(low(r), timeNouns()) === "time";
 };
 
@@ -441,8 +447,11 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     if (b === "nmod" && ["NOUN", "PROPN"].includes(r.upos) && !isTimeNoun(r, stem) && byId.get(r.head)?.head === 0 && !rows.some((x) => x.upos === "VERB" || x.upos === "AUX")) { const w = markersOf(r).filter((m) => m.kind === "case").map((m) => m.head), t = w.map((x) => entryOf(table?.case, x)).find(Boolean), g = !t || (Array.isArray(t) && t[0] === "kāla") ? restingSlots(stem, w) : null; if (g?.[0] === "adhikaraṇa") return { panini: g[0], via: `gloss:${w.join("+")}`, contested: g.slice(1) }; }
     if (b === "obl" || b === "nmod" || b === "advcl" || b === "orphan") {
       const ms = markersOf(r);
+      // A LANGUAGE WITH NO TABLE OF ITS OWN, or a marker its table does not list: a phrase on a verb takes the slot its marker's own definition names (tables/markers-by-gloss.json), and a thing the dictionary explains by a time takes time where that marker
+      // names a place or a time: German "im August", "aus Berlin". Until 2027-01-01 that definition was asked only of "the money is under the bridge", and 150 languages gave no role to any phrase with a marker.
+      const defined = () => { const w = b === "obl" ? ms.filter((m) => m.kind === "case" && !m.joined).map((m) => m.head) : [], g = w.length ? glossSlots(stem, w) : null; if (!g) return null; const at = g.includes("adhikaraṇa") || g.includes("kāla"); return at && isTimeNoun(r, stem) ? { panini: "kāla", via: `marker-gloss:${w.join("+")}:time-noun`, contested: g.filter((x) => x !== "kāla") } : { panini: g[0], via: `marker-gloss:${w.join("+")}`, contested: g.length > 1 ? g.slice(1) : null }; };
       if (ms.length) {
-        if (!table) return { panini: b === "nmod" ? "sambandha" : UD_RELATIONS[b], via: `no_marker_table:${stem}` };
+        if (!table) return defined() ??  { panini: b === "nmod" ? "sambandha" : UD_RELATIONS[b], via: `no_marker_table:${stem}` };
         // two marker rows that are one marker ("out" + "of" attached separately) are tried as one phrase first
         if (ms.length > 1) ms.unshift({ kind: ms[0].kind, phrase: ms.map((m) => m.phrase).join(" "), head: ms[0].head, joined: true });
         for (const m of ms) {
@@ -469,9 +478,10 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
           }
           if (cands) return { panini: cands[0], via: `marker:${hit[1]}`, contested: cands.length > 1 ? cands.slice(1) : null };
         }
-        return { panini: b === "nmod" ? "sambandha" : UD_RELATIONS[b], via: `marker_unlisted:${ms.filter((m) => !m.joined).map((m) => m.phrase).join("+")}` };
+        return defined() ?? { panini: b === "nmod" ? "sambandha" : UD_RELATIONS[b], via: `marker_unlisted:${ms.filter((m) => !m.joined).map((m) => m.phrase).join("+")}` };
       }
       const c = attr(r.feats, "Case");
+      if (c && b === "obl" && r.upos !== "NUM" && isTimeNoun(r, stem)) return { panini: "kāla", via: `case:${c}:time-noun`, contested: CASE_ROLES[c] ?? null }; // "nächsten Montag", "ранним утром": a time beside a verb with no marker says when, whatever its case
       if (c && CASE_ROLES[c] && b !== "advcl") {
         const cands = CASE_ROLES[c];
         return { panini: cands[0], via: `case:${c}`, contested: cands.length > 1 ? cands.slice(1) : null };
@@ -552,7 +562,9 @@ const WH = new Map();
 const nodeFs = IS_NODE ? (await import("node:fs")).default : null, nodePath = IS_NODE ? (await import("node:path")).default : null, nodeZlib = IS_NODE ? (await import("node:zlib")).default : null;
 let _gloss; const glossMarkers = () => { if (_gloss === undefined) { try { _gloss = JSON.parse(nodeFs.readFileSync(new URL("../../../tables/markers-by-gloss.json", import.meta.url), "utf8")).languages; } catch { _gloss = null; } } return _gloss; };
 /** the slots a case word names of a thing at rest, by its own dictionary definition (scripts/build-markers-by-gloss.mjs): a place before a goal, else as the definition orders them; null: not held */
-function restingSlots(stem, words) { const s = words.map((w) => (glossMarkers()?.[stem] && Object.hasOwn(glossMarkers()[stem], w) ? glossMarkers()[stem][w] : null)).find(Boolean); return !s ? null : ["sampradāna", "karman"].includes(s[0]) && s.includes("adhikaraṇa") ? ["adhikaraṇa", ...s.filter((x) => x !== "adhikaraṇa")] : s; }
+/** the slots a marker's own definition names, in the dictionary's order; null where it gives none */
+function glossSlots(stem, words) { return words.map((w) => (glossMarkers()?.[stem] && Object.hasOwn(glossMarkers()[stem], w) ? glossMarkers()[stem][w] : null)).find(Boolean) ?? null; }
+function restingSlots(stem, words) { const s = glossSlots(stem, words); return !s ? null : ["sampradāna", "karman"].includes(s[0]) && s.includes("adhikaraṇa") ? ["adhikaraṇa", ...s.filter((x) => x !== "adhikaraṇa")] : s; }
 function whSlotsFor(stem) {
   if (!IS_NODE) return null; if (WH.has(stem)) return WH.get(stem);
   let t = null; try { for (const d of featctxDirs()) { const f = nodePath.join(d, `ud-whslots-${stem}.json.gz`); if (nodeFs.existsSync(f)) { t = JSON.parse(nodeZlib.gunzipSync(nodeFs.readFileSync(f))).words; break; } } } catch { t = null; }

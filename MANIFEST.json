@@ -962,8 +962,8 @@
   "status": "in-repo",
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "e35bcaf24c9b02ef41a5fdcc1d0ef7f119a8376015103e3bef6e9c773ea12a55",
-  "bytes": 391566
+  "sha256": "8e120bbecddf3c41d3d95efa0860a8607103155376f2b8770bac44bc65932352",
+  "bytes": 409142
  },
  {
   "table": "closed-forms-en",
@@ -1043,8 +1043,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "a09a68d944081accae7f0689a7e87a65a1330e3afad095b6a662d8e3acb55853",
-  "bytes": 1326
+  "sha256": "d6b5c5a0ed5c0589c6b89f14a9180285870e751717bd892b192cadad398eab2f",
+  "bytes": 31175
  },
  {
   "table": "lean-by-definition",
@@ -1109,6 +1109,15 @@
   "licenceFrom": "the table's own header",
   "sha256": "e15475aececc0f41d8881ab34dbd30f6f3c0c9036c6aebed74a00bd987c22c53",
   "bytes": 57509
+ },
+ {
+  "table": "noun-kinds",
+  "file": "noun-kinds.json.gz",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "be6c2a2d0f281a8217a3cd49efa84e0751116a3bac37e947753541121f1caaa8",
+  "bytes": 490611
  },
  {
   "table": "noun-places-eng",
@@ -1350,8 +1359,8 @@
   "status": "in-repo",
   "licence": "CC BY 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "e1a9c4677f37532450a660921990799553fcf2c671e8dded8d9eb31017c4e166",
-  "bytes": 257338
+  "sha256": "681ee667a75abe8e7039706a6e2c1be799da5ac6b4b9f751f726f56bcc9a9dca",
+  "bytes": 291089
  },
  {
   "table": "roles-spa",
@@ -1359,8 +1368,8 @@
   "status": "in-repo",
   "licence": "CC BY 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "1e0624c1fec59e0205e31d826c58c232721576243c71802f94bb102752f69de3",
-  "bytes": 364028
+  "sha256": "2de49492beca60410e9881eea63a1836489c153611630d95f8217c35cd2d0494",
+  "bytes": 408419
  },
  {
   "table": "saying-verbs-eng",
