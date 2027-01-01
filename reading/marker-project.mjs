@@ -1,13 +1,14 @@
 // marker-project.mjs — A LANGUAGE'S MARKER ROLES, LEARNED FROM THE SAME SENTENCES IN ENGLISH (UD PUD). For every adposition the language attaches by `case` to
 // an oblique, each oblique kāraka is tried for it alone on half the sentence pairs; the one that agrees most with the English reading is kept only if it
-// clears the marker bar (better than no entry; above the 95th percentile of misaligned pairs), and the table is tested on the other half. No dictionary and
+// clears the marker bar (better than no entry; misaligned pairs agree as much no oftener than 1 time in 20), and the table is tested on the other half. No dictionary and
 // no word list. English is giver and grader on different sentences: agreement is not correctness. A marker the reader already holds stays as it is.
 //   env: UD_TREEBANKS, PRIORS;  node marker-project.mjs <stem> <target PUD .conllu> <out.json> [another vibhakti.json to compare] ; SAMPLE=n prints n roles
 import fs from "node:fs"; import path from "node:path";
+import { chanceOf } from "./chance.mjs";
 const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`set ${k}`); return v; };
 const { karakaRows, KARAKAS } = await import("../reader/adapters/text/karaka-total.mjs"), { setPriorSource, priorJson } = await import("../reader/the-fold/prior-source.mjs");
 const [stem, file, out, otherFile] = process.argv.slice(2), priors = need("PRIORS"), TABLE = `vibhakti-${stem}.json`;
-const ALPHA = 0.05, NULLS = 200, SEEDS = 10;   // typed in: the repository's rule for every null; the draws
+const ALPHA = 0.05;   // typed in: the repository's rule for every null. The draws set themselves (chance.mjs)
 // what the reader holds of this language from any of its other homes is looked up first, as it stands, so that only the judged table differs
 const standing = new Map([`marker-table-${stem}.json`, `noun-kinds-${stem}.json`].map((n) => [n, priorJson(n) ?? null]));
 const disk = (name) => { if (standing.get(name)) return standing.get(name); try { return JSON.parse(fs.readFileSync(path.join(priors, name), "utf8")); } catch { return null; } };
@@ -32,9 +33,8 @@ for (const [m, set] of markers) {
   const mine = [...set], none = score(bagsFor(table({}), mine), mine).hit;
   let best = null; for (const r of ROLES) { const b = bagsFor(table({ [m]: [r] }), mine), h = score(b, mine).hit; if (!best || h > best.h) best = { r, h, b }; }
   if (best.h <= none) continue;
-  const rand = rng(1), nulls = [];
-  for (let k = 0; k < NULLS; k++) nulls.push(score(best.b, mine, mine.map(() => choose[Math.floor(rand() * choose.length)])).hit);
-  nulls.sort((a, b) => a - b); if (best.h > nulls[Math.min(NULLS - 1, Math.floor((1 - ALPHA) * NULLS))]) learned[m] = [best.r];
+  const rand = rng(1);
+  if (chanceOf(mine.length, () => score(best.b, mine, mine.map(() => choose[Math.floor(rand() * choose.length)])).hit, best.h, ALPHA).under) learned[m] = [best.r];
 }
 const onTest = (t) => score(bagsFor(t, test), test);
 const other = otherFile ? JSON.parse(fs.readFileSync(otherFile, "utf8")) : null;
