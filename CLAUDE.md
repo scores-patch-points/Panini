@@ -47,10 +47,10 @@ Level `L2-satellite`. Default branch `main`.
 - What has been tried and what is established: https://github.com/scores-patch-points/archive/blob/main/INDEX.md (private; or `gh api repos/scores-patch-points/archive/contents/INDEX.md -H "Accept: application/vnd.github.raw"`). Read it before you design an experiment; put finished or abandoned experiment work there.
 
 ## Reading (for future agents)
-- **Elinor** is the instance the hub makes: `scores-patch-points/elinor` (private). To get, start or talk with her, follow its README. No repo holds her, no part runs alone as her, and the parts are not put together by hand.
+- **Elinor** is an instance: the repos that hold an `instance.json`, met on one log. pharos makes, starts, talks with and updates one (`instance/README.md` there). No repo holds her, no part runs alone as her, and the parts are not put together by hand.
 - One reading path: Panini, `readDocument` in `reader/reading.js`; `readFull` (`reader/reading-full.js`) composes claims, notes and acts on it. Read Panini's `HOW-WE-READ.md` and `CANON.md` before touching reading.
 - Read whole documents. Never `lexicon: false` (`readFull` defaults to it, so pass `lexicon: "hyperlexicon"`), never a degraded read, never your own tokenizer, parser or word-list reader.
 - Check the result's gaps, `aliasReport` and the capacities used (`capacitiesOf`). A gap is a failure to fix, not to hide; a clean gap list is not proof.
-- The hyperlexicon is asked over loopback through janus's door. The hub's `node start.mjs` starts it (`door` in `instance.config.json`, http://127.0.0.1:11460) and hands it to the reader as `HL_DOOR`. Do not start it by hand: that is a second dictionary. With none answering, a read names `hyperlexicon_unanswered`: start the instance, do not switch the hyperlexicon off.
+- The hyperlexicon is asked over loopback through janus's door. The instance's start (`node parts/pharos/instance/start.mjs`) starts it (`door` in janus's `instance.json`, http://127.0.0.1:11460) and hands it to the reader as `HL_DOOR`. Do not start it by hand: that is a second dictionary. With none answering, a read names `hyperlexicon_unanswered`: start the instance, do not switch the hyperlexicon off.
 - Natural-language mechanics go in Panini. General, experience-based work that runs in EOT (or gets us there) goes in khora, janus or penelope and writes to that instance's shared pharos log.
-- A full read's environment is made by the hub's start and kept in the instance's `run/env.json`; its one log is `run/hub`. Do not set it by hand.
+- A full read's environment is made by the instance's start from each part's `env` and kept in its `run/env.json`. Do not set it by hand.
