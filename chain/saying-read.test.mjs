@@ -54,6 +54,11 @@ test("a talk's last language stands for a saying too short to tell", async () =>
   assert.equal(talkLanguage([e("b", "deu")], "a"), null);
 });
 
+test("the dictionary overrules the words' weights only for a language they do not cover", async () => {
+  const { settledLanguage } = await import("./saying-read.mjs"), covered = new Set(["eng", "deu"]), f = (listed, likely) => settledLanguage({ listed, likely, covered });
+  assert.equal(f("eng", "deu"), "deu"); assert.equal(f("tat", "deu"), "tat"); assert.equal(f("eng", null), "eng"); assert.equal(f(null, "deu"), "deu"); assert.equal(f(null, null), null);
+});
+
 test("what was read gets its positions as an entry that rests on the reading and copies none of it", needs, async () => {
   const { positionsOntoLog } = await import("./saying-read.mjs"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "panini-positions-")), h = P.open("khora", { dir, writer: "panini" });
   for (const k of ["panini.saying_read", "panini.positions"]) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: KINDS[k] } });
