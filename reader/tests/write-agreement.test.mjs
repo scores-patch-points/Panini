@@ -32,6 +32,11 @@ test("where every person and number is written the same, a cell the table never 
 test("what the row itself says is never overwritten by the subject", () => {
   assert.ok(say(row(1, "ti", "PRON", "Number=Sing|Person=2", 2, "nsubj"), "Number=Sing|Person=3|Tense=Pres").includes("mirat"));
 });
+test("a word given back as it was told keeps its form: no mark is lent to it by the subject, and no pattern is asked", () => {
+  const forms = new Map([["ADJ|varo|Case=Dat|Number=Sing", "varon"], ["PROPN|Reko|Case=Dat|Number=Sing", "Reko"], ["AUX|esa|Number=Sing", "esat"]]), R = [row(1, "Reko", "PROPN", "Case=Dat|Number=Sing", 3, "nsubj"), row(2, "esat", "AUX", "Number=Sing", 3, "cop"), row(3, "varo", "ADJ", "Degree=Pos", 0, "root")]; R[1].lemma = "esa";
+  assert.ok(words(realizeRecord(record(R, "xx"), { forms, met: true })).includes("varo"));
+  R[2].form = "vara"; assert.ok(words(realizeRecord(record(R, "xx"), { forms, met: true })).includes("vara"), "the form is the teller's, not the lemma"); assert.ok(!words(realizeRecord(record(R, "xx"), { forms })).includes("vara"), "FALSIFIER: where it is not asked for as told, the teller's form is not used");
+});
 test("with no subject and nothing given, the open features are named, not silently filled", () => {
   const gaps = []; realizeToken({ upos: "VERB", lemma: "mira", feats: "Tense=Pres" }, made, { gaps });
   const g = gaps.find((x) => x.gap === "features_left_open"); assert.ok(g, "the gap is recorded"); assert.deepEqual(g.open, ["Number", "Person"]); assert.ok(g.forms.length > 1);
