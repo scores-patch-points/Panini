@@ -12,6 +12,7 @@
 // Declared, not measured: the exploration probability 0.9 after the first iteration and the 4 jackknife folds (Goldberg & Nivre's values).
 import { entryOf } from "../../kernel/entry-of.js";
 import { applyPlace, misread, placeKey } from "./feature-place.js";
+import { wordTableOf } from "../../kernel/word-table.mjs";
 import { Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
 
 export const UD_PARSER_SCHEMA = "UDParser@1";
@@ -1205,8 +1206,12 @@ export async function readJsonMaybeGz(file) {
   const buf = readFileSync(file);
   return JSON.parse((file.endsWith(".gz") ? gunzipSync(buf) : buf).toString("utf8"));
 }
-/** a UniMorphPOS@1 file → the Map the tagger reads */
-export async function loadLexiconFile(file) { const j = await readJsonMaybeGz(file); return new Map(Object.entries(j.forms)); }
+/** a UniMorphPOS@1 file → the word table the tagger reads: one copy in a process, whichever door asks (kernel/word-table.mjs) */
+export function lexiconFileSync(file) {
+  const st = nodeFs.statSync(file);
+  return wordTableOf(`${nodePath.resolve(file)}\u0000${st.size}\u0000${st.mtimeMs}`, () => { const buf = nodeFs.readFileSync(file); return Object.entries(JSON.parse((file.endsWith(".gz") ? nodeZlib.gunzipSync(buf) : buf).toString("utf8")).forms); });
+}
+export async function loadLexiconFile(file) { return lexiconFileSync(file); }
 /** a UDParser@1 file (optionally with its lexicon) → a model analyse() takes */
 /** a WordClusters@1 file → Map word → [coarse, fine] */
 export async function loadClustersFile(file) { const j = await readJsonMaybeGz(file); return new Map(Object.entries(j.words)); }

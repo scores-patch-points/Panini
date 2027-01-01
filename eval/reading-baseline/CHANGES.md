@@ -461,3 +461,6 @@ files changed since the last record: reader/adapters/text/word-sorts.js, reader/
 
 ## 2027-01-01: Only the writing half of eot-rich.js changed (the order learned from trees and the order words are put in). Rows put into EOT by main's file and by this one: the same in 16,245 of 16,245 open development sentences, 58 languages.
 files changed since the last record: reader/kernel/eot-rich.js
+
+## 2027-01-01: One copy of each table and one parse: the word-form list and the language word counts are held as word tables (kernel/word-table.mjs), and the clause tree is made from the read's own rows instead of an older second parser. 49 texts in 7 languages read the same before and after but for the clause tree (0 of 101 polarities changed); clause tree on EWT dev, 2001 sentences: 2209 of 3040 clauses right with parent and relation, was 1937; denied clauses 202 of 234, was 192.
+files changed since the last record: reader/the-fold/pharos-reading.mjs, reader/the-fold/read-core.mjs, reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js

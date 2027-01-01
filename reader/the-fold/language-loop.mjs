@@ -19,6 +19,7 @@ import { availableStems } from "./langid.mjs";
 import { trailWeight } from "../kernel/stigmergy.js";
 import { tokensWithOffsets } from "./codec-regions.mjs";
 import { bound, cap, touch, countsFamily } from "../kernel/cache-bound.mjs";
+import { WordTable } from "../kernel/word-table.mjs";
 
 export const LOOP_SCHEMA = "LanguageLoop@1", ASSUMED_SHARE = 0.5, UNICODE = 0x110000;
 export const wordsOf = (text) => tokensWithOffsets(String(text ?? "").normalize("NFC")).map((t) => t.form.toLowerCase()); // the one word cut codec-regions already scores
@@ -34,7 +35,8 @@ function countsFor(code) {
   let once = 0; for (const c of w.values()) if (c === 1) once++;
   return { code, N, once, C, w, uni, bi, ctx, types };
 }
-function modelFrom({ code, N, once, C, w, uni, bi, ctx, types }) {
+function modelFrom({ code, N, once, C, w: counted, uni, bi, ctx, types }) {
+  const w = new WordTable(counted);   // some forty languages' words at once: held close together (kernel/word-table.mjs)
   const u = (once || 1) / N;
   const letter = (ch) => (uni.has(ch) ? uni.get(ch) / (C + uni.size) : uni.size / (C + uni.size) / UNICODE);
   const pair = (p, ch) => { const n = ctx.get(p) ?? 0, t = types.get(p) ?? 0; return n ? ((bi.get(p + ch) ?? 0) + t * letter(ch)) / (n + t) : letter(ch); };

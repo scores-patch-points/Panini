@@ -19,9 +19,10 @@
 // the reader said), never a default. The model's own scope is its limit: the English model's carrier classes are
 // CCONJ/INTJ/PART ("not", "n't", "no"), so "never", "nobody" and "none" are not covered, and `scope` says so.
 
-import { priorJson, forgetPrior, readJsonAt } from "./prior-source.mjs";
+import { priorJson, readJsonAt } from "./prior-source.mjs";
 import { predict } from "../adapters/text/morph-cues.js";
-import { loadModel, sentences as splitEn, tokenize as tokenizeEn, analyse } from "../adapters/text/english-parser.js";
+import { sentences as splitEn } from "../adapters/text/english-parser.js";
+import { codecLoaded } from "./eot-codecs.mjs";
 import { clausesOf } from "../adapters/text/nested-clauses.js";
 
 // the corpus's language codes → the file stems the priors are filed under (morph-cues-en, morph-cues-la …)
@@ -121,37 +122,28 @@ export function readGates({ edges = [], cast = [], text = "" } = {}) {
 
 // ───────────────────────────── NESTED CLAUSES (Chomsky's parser, the clause tree kept) ─────────────────────────────
 // relations-gfp.js flattens clauseSpans' tree into windows; the edge a reader emits has no memory that one clause is the
-// content of another. This reads each sentence through the learned English dependency parser (UD_English-EWT) and keeps the
+// content of another. This takes each sentence's rows (Universal Dependencies) and keeps the
 // TREE: every clause with its parent, the relation that attaches it (complement, adverbial, relative, coordinate…), its marker
 // ("that", "because", "who"), its own words, its subject/predicate/object, and its own polarity. Character offsets are into
-// the text given, so a caller can address them in the file. Held-out on EWT test the nested triples score F1 0.54 against
-// 160 hits for a random-parent null (nested-clauses.test.js) — real, and not good enough to call solved.
-let parserModel = null; let parserGap = null;
-function parser() {
-  if (parserModel) return parserModel;
-  const prior = priorJson("parser-eng-ewt.json");
-  if (!prior) { parserGap = "no English dependency parser: parser-eng-ewt.json is not in the priors home"; return null; }
-  try { parserModel = loadModel(prior); forgetPrior("parser-eng-ewt.json"); }
-  catch (e) { parserGap = `no English dependency parser: ${String(e?.message ?? e).slice(0, 80)}`; }
-  return parserModel;
-}
-const MAX_SENTENCE_TOKENS = 120;      // the parser is a transition system over a whole sentence; a run-on beyond this is cut, not parsed
+// the text given, so a caller can address them in the file.
+// ONE PARSE (2027-01-01): this layer had an English parser of its own, the oldest here, and read every sentence a second time with it: 95 MB in each reader, and the weaker reading. It takes the rows the read itself is made from
+// (`rowsOf`). On the 2,001 sentences of EWT's dev trees, clauses found with their parent and how they hang on it: 2,209 of 3,040, where the old parser found 1,937; denied clauses, 202 of 234 against 192.
+const MAX_SENTENCE_TOKENS = 120;      // a run-on beyond this is left out and counted
 
 /** text → { clauses, sentences, gap }. English only; another language is a typed gap, never an English parse of it.
  *  `sentences` — the reader's own cuts ({ text, offset }, from spans.js::splitSentences with the read's abbreviations). Given,
  *  the clause tree is parsed inside exactly the sentences the relations were read from, so the two never disagree about where a
  *  sentence ends ("Messrs." is one word in both); omitted, the parser's own segmentation is used, as before. */
-export function nestedClauses(text, language = "en", { sentences = null } = {}) {
-  if (!["en", "eng"].includes(String(language).toLowerCase())) return { clauses: [], sentences: 0, gap: `no dependency parser for ${language}` };
-  const model = parser(); if (!model) return { clauses: [], sentences: 0, gap: parserGap };
+export function nestedClauses(text, language = "en", { sentences = null, rowsOf = codecLoaded("eng") } = {}) {
+  if (!["en", "eng"].includes(String(language).toLowerCase())) return { clauses: [], sentences: 0, gap: `no clause tree is made for ${language}` };
+  if (typeof rowsOf !== "function") return { clauses: [], sentences: 0, gap: "no rows to make a clause tree from: no English codec was handed in and none is loaded in this process" };
   const out = []; let nSent = 0, skipped = 0;
   const cuts = Array.isArray(sentences) ? sentences.map((x) => ({ text: x.text, start: x.offset ?? x.start ?? 0 })) : splitEn(String(text ?? ""));
   for (const sent of cuts) {
-    const toks = tokenizeEn(sent.text); if (toks.length < 2) continue;
-    if (toks.length > MAX_SENTENCE_TOKENS) { skipped += 1; continue; }
+    const read = (rowsOf(sent.text) ?? []).filter((r) => Number.isInteger(r.start) && Number.isInteger(r.end)); if (read.length < 2) continue;
+    if (read.length > MAX_SENTENCE_TOKENS) { skipped += 1; continue; }
     nSent += 1;
-    const rows = analyse(model, toks.map((t) => t.form)).map((r, i) => ({ ...r, start: sent.start + toks[i].start, end: sent.start + toks[i].end }));
-    for (const c of clausesOf(rows)) out.push({ ...c, sentence: nSent - 1, id: `s${nSent - 1}.${c.id}`, parent: c.parent ? `s${nSent - 1}.${c.parent}` : null, complement: c.complement.map((x) => `s${nSent - 1}.${x}`) });
+    for (const c of clausesOf(read.map((r) => ({ ...r, start: sent.start + r.start, end: sent.start + r.end })))) out.push({ ...c, sentence: nSent - 1, id: `s${nSent - 1}.${c.id}`, parent: c.parent ? `s${nSent - 1}.${c.parent}` : null, complement: c.complement.map((x) => `s${nSent - 1}.${x}`) });
   }
   return { clauses: out, sentences: nSent, skippedLong: skipped, gap: null };
 }

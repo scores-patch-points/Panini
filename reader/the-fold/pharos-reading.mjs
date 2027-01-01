@@ -13,7 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { loadModel, openModelSync, analyse, tagWithPredicate, readJsonMaybeGz, loadLexiconFile, openModelFile } from "../adapters/text/ud-parser.js";
+import { loadModel, openModelSync, analyse, tagWithPredicate, readJsonMaybeGz, loadLexiconFile, lexiconFileSync, openModelFile } from "../adapters/text/ud-parser.js";
 import { sentences, tokenize } from "../adapters/text/ud-tokenizer.js";
 import { priorsHome } from "./prior-source.mjs";
 
@@ -75,7 +75,7 @@ export function grammarForSync(code = "eng", { clitics = false, lexicon = false 
   const pf = files.find((f) => f.startsWith(`ud-parser-${code}-`) && f.endsWith(".json.gz")), tf = files.find((f) => f === `ud-tokenizer-${code}.json.gz`);
   let g; if (!pf) g = { code, gap: "no_parser_prior", why: `no ud-parser-${code}-*.json.gz in ${dir ?? "the prior home"}` };
   else { const raw = openModelSync(path.join(dir, pf)), named = lexicon && raw.meta?.lexicon ? path.join(dir, path.basename(raw.meta.lexicon)) : null, haveLex = named && fs.existsSync(named);
-    g = { code, parser: raw.load(haveLex ? { lex: new Map(Object.entries(gz(path.basename(named)).forms)) } : {}), tokenizer: tf ? gz(tf) : null, prior: pf, ...(haveLex ? { lexicon: path.basename(named) } : named ? { lexiconGap: { gap: "lexicon_absent", named: raw.meta.lexicon } } : {}) };
+    g = { code, parser: raw.load(haveLex ? { lex: lexiconFileSync(named) } : {}), tokenizer: tf ? gz(tf) : null, prior: pf, ...(haveLex ? { lexicon: path.basename(named) } : named ? { lexiconGap: { gap: "lexicon_absent", named: raw.meta.lexicon } } : {}) };
     if (clitics && !g.tokenizer) { const t = tokenizerFromContractions(dir, code); if (t) { g.tokenizer = t; g.tokenizerSource = t.source; } } }
   SYNC.set(key, g); return g;
 }

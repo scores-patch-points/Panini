@@ -665,7 +665,7 @@ export function readWith(text, { address = null, category = null, language = nul
     const applied = applyPolarity(edges, lang);
     edges = applied.edges;
     qualityReport = { polarity: applied.report };
-    const nested = nestedClauses(norm, lang, { sentences: cuts });
+    const nested = nestedClauses(norm, lang, { sentences: cuts, rowsOf: parseOnce });
     if (!nested.gap) {
       const sc = scopePolarity(edges, nested.clauses, lang);
       edges = sc.edges; clauses = nested.clauses;
