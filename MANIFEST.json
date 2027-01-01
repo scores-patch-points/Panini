@@ -1129,6 +1129,15 @@
   "bytes": 14258
  },
  {
+  "table": "number-parts",
+  "file": "number-parts.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "1116bd50f1f49965c00283924829256aa907c639e18b57626b991986b243f55a",
+  "bytes": 1140
+ },
+ {
   "table": "owed",
   "file": "owed.json.gz",
   "status": "in-repo",

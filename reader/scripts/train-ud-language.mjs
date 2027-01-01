@@ -28,7 +28,7 @@ import { parseConllu, toEot, annotationFromMeaning, measureOrder, measurePairs, 
 import { learnForms, learnContext, learnConstructions, normFeats } from "../kernel/eot-realize.js";
 import { train, loadModel, analyse, unimorphLexicon } from "../adapters/text/ud-parser.js";
 import { Perceptron } from "../adapters/text/english-parser.js";
-import { numberDotOf } from "../adapters/text/spans.js";
+import { numberDotOf } from "../adapters/text/spans.js"; import { numberPartsOf } from "../adapters/text/ud-tokenize.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)); const ROOT = path.resolve(HERE, "..", "..");
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
@@ -87,7 +87,7 @@ for (const s of trainAll) {
 }
 const top = (m, min = 2) => [...m].filter(([, c]) => c >= min).sort((a, b) => b[1] - a[1]).map(([k]) => k);
 const mwt = {}; for (const [k, e] of mwtCount) { const [best, c] = [...e].sort((a, b) => b[1] - a[1])[0]; if (c >= 2) mwt[k] = best.split("\u0001"); }
-tokenizer = { schema: "UDTokenizer@1", mwt, abbrev: top(abbrev), words: top(elide), punctRuns: top(punctRuns), hyphenClitics: top(clitic), splitHyphens: hyphenToken > hyphenInside, numberDot: numberDotOf(trainAll), segmenter: null, source: { treebank: DIR, file: trainedFile, sha256: json.meta.sha256 } };
+tokenizer = { schema: "UDTokenizer@1", mwt, abbrev: top(abbrev), words: top(elide), punctRuns: top(punctRuns), hyphenClitics: top(clitic), splitHyphens: hyphenToken > hyphenInside, numberDot: numberDotOf(trainAll), numberParts: numberPartsOf(trainAll), segmenter: null, source: { treebank: DIR, file: trainedFile, sha256: json.meta.sha256 } };
 
 // ---- a character segmenter where the raw text has no spaces (B = a token boundary before this character)
 const texted = trainAll.filter((s) => s.text);

@@ -1,0 +1,45 @@
+{
+ "schema": "NumberParts@1",
+ "what": "for each language, counted from its fitting trees: how often a number whose thousands are parted by a space (\"10 000\") stands as one word (`whole`) and how often as two or more (`apart`)",
+ "builder": "scripts/build-number-parts.mjs",
+ "source": "Universal Dependencies treebanks, fitting files only (counts only), the treebank and its licence named for each language",
+ "licence": "CC BY-SA 4.0",
+ "languages": {
+  "deu": {
+   "whole": 0,
+   "apart": 14,
+   "from": "UD_German-GSD: train",
+   "licence": "CC BY-SA 4.0"
+  },
+  "fin": {
+   "whole": 115,
+   "apart": 0,
+   "from": "UD_Finnish-TDT: train",
+   "licence": "CC BY-SA 4.0"
+  },
+  "fra": {
+   "whole": 154,
+   "apart": 0,
+   "from": "UD_French-GSD: train",
+   "licence": "CC BY-SA 4.0"
+  },
+  "lav": {
+   "whole": 75,
+   "apart": 0,
+   "from": "UD_Latvian-LVTB: train",
+   "licence": "CC BY-SA 4.0"
+  },
+  "nob": {
+   "whole": 0,
+   "apart": 32,
+   "from": "UD_Norwegian-Bokmaal: train",
+   "licence": "CC BY-SA 4.0"
+  },
+  "ron": {
+   "whole": 0,
+   "apart": 39,
+   "from": "UD_Romanian-RRT: train",
+   "licence": "CC BY-SA 4.0"
+  }
+ }
+}

@@ -66,7 +66,7 @@ export function trainTokenizer(sents, { iterations = 5, seed = "ud-tokenize", lo
   const hyphenClitics = [...words].filter((w) => /^-\p{L}/u.test(w));
   let inText = 0, asWords = 0;
   for (const s of sents) { inText += (s.text?.match(/\p{L}-\p{L}/gu) ?? []).length; asWords += s.tokens.filter((t) => /\p{L}-\p{L}/u.test(t.form)).length; }
-  return { schema: UD_TOKENIZER_SCHEMA, mwt, abbrev: [...abbrev], words: [...words].filter((w) => /['’]$/.test(w)), punctRuns, hyphenClitics, splitHyphens: inText > 0 && asWords < inText / 2, suffixClitics: suffixClitics(sents), segmenter };
+  return { schema: UD_TOKENIZER_SCHEMA, mwt, abbrev: [...abbrev], words: [...words].filter((w) => /['’]$/.test(w)), punctRuns, hyphenClitics, splitHyphens: inText > 0 && asWords < inText / 2, suffixClitics: suffixClitics(sents), numberParts: numberPartsOf(sents), segmenter };
 }
 
 // SUFFIX CLITICS, LEARNED. A multiword token list names only the contractions the treebank happened to hold ("Today's"), so the same ending on a
@@ -106,11 +106,11 @@ function suffixClitics(sents) {
 }
 
 /** loadTokenizer(json) → a tokenizer tokenizeWith() takes */
-export function loadTokenizer(json, { pieces } = {}) {
+export function loadTokenizer(json, { pieces, numberParts = null } = {}) {
   // the pieces table that goes with this prior: handed in (null = none), else the one in the table homes that records this prior's own fitting file
   const table = pieces === undefined ? piecesTableFor(json) : pieces;
   const loaded = table ? loadPieces(table) : null;
-  return { pieces: loaded, piecesLicence: table ? { licence: table.licence ?? null, noncommercial: table.noncommercial === true } : null, mwt: new Map(Object.entries(json.mwt ?? {})), abbrev: new Set((json.abbrev ?? []).filter((w) => !loaded?.slips.has(w))), elided: new Set((json.words ?? []).map((w) => w.replace(/’/g, "'"))), punctRuns: [...(json.punctRuns ?? [])].sort((a, b) => b.length - a.length),
+  return { numbersWhole: numbersStayWhole(json.numberParts ?? numberParts), pieces: loaded, piecesLicence: table ? { licence: table.licence ?? null, noncommercial: table.noncommercial === true } : null, mwt: new Map(Object.entries(json.mwt ?? {})), abbrev: new Set((json.abbrev ?? []).filter((w) => !loaded?.slips.has(w))), elided: new Set((json.words ?? []).map((w) => w.replace(/’/g, "'"))), punctRuns: [...(json.punctRuns ?? [])].sort((a, b) => b.length - a.length),
     clitics: [...(json.hyphenClitics ?? [])].sort((a, b) => b.length - a.length), splitHyphens: !!json.splitHyphens, suffixes: [...(json.suffixClitics ?? [])].sort((a, b) => b.length - a.length), seg: json.segmenter ? Perceptron.fromJSON(json.segmenter) : null };
 }
 
@@ -146,6 +146,26 @@ function piecesTableFor(json) {
   return piecesHeld.get(key) ?? null;
 }
 
+// A NUMBER WHOLE ACROSS ITS SPACE (2027-01-01). The cut below parts at every space, so "2 428 km" was read as the number 2 and a noun 428. Whether thousands parted by a space are ONE word is the
+// language's own habit, and the trees say it: French, Finnish and Latvian trees write "10 000" as one word every time, German and Norwegian ones never, and in Hebrew "101 104" is a score.
+// numberPartsOf(sentences) counts it; the counts stand in the cutter's prior (`numberParts`) or in tables/number-parts.json (scripts/build-number-parts.mjs). With neither, or too few, the cut stands.
+const GAP = "[ \\u00a0\\u2009\\u202f]", WHOLE = new RegExp(`^\\d{1,3}(?:${GAP}\\d{3})+(?:[.,]\\d+)?$`), HEAD = /^\d{1,3}$/, PART = /^\d{3}$/, LAST = /^\d{3}[.,]\d+$/, ONE_GAP = new RegExp(`^${GAP}$`);
+export function numberPartsOf(sents) {
+  let whole = 0, apart = 0;
+  for (const s of sents) s.tokens.forEach((t, k) => { const next = s.tokens[k + 1]?.form ?? "", before = s.tokens[k - 1]?.form ?? ""; if (WHOLE.test(t.form)) whole++; else if (HEAD.test(t.form) && !/\d$/.test(before) && (PART.test(next) || LAST.test(next))) apart++; });
+  return { whole, apart };
+}
+/** five or more, and nine in ten of them one word: five that all agree are the fewest that could not as well be a coin's */
+export const numbersStayWhole = (c) => !!c && c.whole >= 5 && c.whole >= 9 * c.apart;
+function joinNumbers(raw, cut) {
+  const out = [];
+  for (let i = 0; i < cut.length; i++) {
+    let j = i; const t = cut[i];
+    if (HEAD.test(t.form) && !/[\d.,]/.test(raw[t.start - 1] ?? "")) while (j + 1 < cut.length && ONE_GAP.test(raw.slice(cut[j].end, cut[j + 1].start)) && (PART.test(cut[j + 1].form) || LAST.test(cut[j + 1].form))) { j++; if (LAST.test(cut[j].form)) break; }
+    out.push(j > i ? { form: raw.slice(t.start, cut[j].end), start: t.start, end: cut[j].end } : t); i = j;
+  }
+  return out;
+}
 /** tokenizeWith(tok, text) → [{ form, start, end }] the treebank's syntactic words */
 // A LONG DASH IS NEVER INSIDE A WORD: "it?--why", "I--well", "Woodhouse—indeed" are two words and a dash, in any language. A single hyphen is the
 // treebank's own policy (below) and is not touched. (Found 2026-12-22: "it?--why" was read as one word and became a second doer of "hear".)
@@ -156,7 +176,8 @@ const cutDashes = (chunk) => {
   if (from < chunk.length) out.push([chunk.slice(from), from]);
   return out;
 };
-export function tokenizeWith(tok, text) {
+export function tokenizeWith(tok, text) { const cut = cutWith(tok, text); return tok.numbersWhole ? joinNumbers(String(text ?? ""), cut) : cut; }
+function cutWith(tok, text) {
   if (!tok.pieces) return presentCut(tok, text);
   const raw = String(text ?? ""), margins = tok.seg && tok.pieces.scale ? new Map() : null, base = presentCut(tok, raw, margins);
   return cutWhole(raw, base, tok.pieces, { margins, open: (form, start, end) => { const parts = tok.mwt.get(lc(form)) ?? tok.pieces.opens.get(lc(form)); return parts ? opened(parts, form).map((x) => ({ form: x, start, end })) : null; } });
