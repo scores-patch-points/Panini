@@ -122,6 +122,9 @@ function formsBefore(sents, forms, tail) {
 }
 export const END = "$"; // what follows the last word of a sentence
 
+/** The entries of a table of forms, always in one order (by key). Ties between patterns and the choice of entries held out both follow the order entries are met in, so without this
+ *  the same table written down in another order gave other sentences (150 of 3,978 development sentences, 2027-01-01). What a table says must not hang on how it was written down. */
+function inOrder(forms) { return [...(forms instanceof Map ? forms : Object.entries(forms ?? {}))].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); }
 /** learnMorph(forms) -> the PRODUCTIVE half of a form table, measured from the table itself and from nothing else: for each word class and feature set, how a dictionary
  *  form's ending is exchanged for the written form's ending, counted over every attested lemma, and kept with the lemma's own last letters as its condition. No rule is typed in
  *  and none belongs to a language; a language whose forms do not change at the end of the word simply yields few rules and the gap stays a gap.
@@ -132,7 +135,7 @@ const lcpLen = (a, b) => { let i = 0; const n = Math.min(a.length, b.length); wh
 export function learnMorph(forms, shared = null, startFirstGiven = null) {
   if (shared === null) shared = measuredWay(forms);
   const by = new Map(), bundles = new Map(), members = new Map(), sig = new Map(), startCount = new Map(), endCount = new Map();
-  for (const [key, form] of forms instanceof Map ? forms : Object.entries(forms ?? {})) {
+  for (const [key, form] of inOrder(forms)) {
     const i = key.indexOf("|"), j = key.indexOf("|", i + 1); if (i < 0 || j < 0) continue;
     const upos = key.slice(0, i), lemma = key.slice(i + 1, j).toLowerCase(), feats = key.slice(j + 1), f = String(form).toLowerCase(); if (!lemma || !f) continue;
     // WHICH END CHANGES is read off the pair itself: the exchange is taken at the end the two share less of (a Welsh or Gaelic mutation changes the start; most languages the end).
@@ -147,7 +150,7 @@ export function learnMorph(forms, shared = null, startFirstGiven = null) {
   // WHERE THE START IS TO BE TRUSTED: a class and feature set whose attested pairs more often change at the start is only a candidate. Every tenth entry is held out, the rest
   // learned, and the held-out forms are written both ways; the start answers only where it writes more of them right than the end does. Nothing is typed in.
   const candidates = new Set([...startCount].filter(([k, n]) => n > (endCount.get(k) ?? 0)).map(([k]) => k)); let startFirst = startFirstGiven ?? new Set();
-  if (!startFirstGiven && candidates.size) { const all = [...(forms instanceof Map ? forms : Object.entries(forms ?? {}))];
+  if (!startFirstGiven && candidates.size) { const all = inOrder(forms);
     if (all.length >= 200) { const held = learnMorph(new Map(all.filter((_, i) => i % 10 !== 0)), shared, candidates), endOnly = { ...held, startFirst: new Set() }, score = new Map();
       for (let i = 0; i < all.length; i += 10) { const [key, form] = all[i], a = key.indexOf("|"), b = key.indexOf("|", a + 1), upos = key.slice(0, a), lemma = key.slice(a + 1, b), feats = key.slice(b + 1), bk = `${upos}|${feats}`; if (!candidates.has(bk)) continue;
         const e = score.get(bk) ?? [0, 0], want = String(form).toLowerCase(); if (String(formByAnalogy(held, upos, lemma, feats) ?? "").toLowerCase() === want) e[0]++; if (String(formByAnalogy(endOnly, upos, lemma, feats) ?? "").toLowerCase() === want) e[1]++; score.set(bk, e); }
@@ -157,7 +160,7 @@ export function learnMorph(forms, shared = null, startFirstGiven = null) {
 /** Which of two ways of choosing among endings this table's own words bear out: every tenth entry (by its place in the table) is held out, the rest are learned, and the held-out
  *  forms are written both ways. The way that writes more of them right is this language's; nothing is typed in. A table too small to hold anything out keeps the shared-pattern way. */
 function measuredWay(forms) {
-  const all = [...(forms instanceof Map ? forms : Object.entries(forms ?? {}))]; if (all.length < 200) return true;
+  const all = inOrder(forms); if (all.length < 200) return true;
   const train = new Map(all.filter((_, i) => i % 10 !== 0)), seen = new Set([...train.keys()].map((k) => k.slice(0, k.indexOf("|", k.indexOf("|") + 1)))), right = [0, 0];
   const A = learnMorph(train, true, new Set()), B = { ...A, shared: false };
   for (let i = 0; i < all.length; i += 10) { const [key, form] = all[i], a = key.indexOf("|"), b = key.indexOf("|", a + 1), upos = key.slice(0, a), lemma = key.slice(a + 1, b), feats = key.slice(b + 1);
@@ -198,7 +201,7 @@ function endAnalogy(morph, upos, lemma, feats, { exact = false, evidence = null 
  *  from another name the same form with one feature more or less). Asked before any pattern: a word's own attested form outranks an analogy. */
 const ownOf = new WeakMap();
 function ownList(forms, upos, lemma) {
-  let idx = ownOf.get(forms); if (!idx) { idx = new Map(); for (const [key, form] of forms) { const i = key.indexOf("|"), j = key.indexOf("|", i + 1), k = key.slice(0, j).toLowerCase(); if (!idx.has(k)) idx.set(k, []); idx.get(k).push([key.slice(j + 1), form]); } ownOf.set(forms, idx); }
+  let idx = ownOf.get(forms); if (!idx) { idx = new Map(); for (const [key, form] of inOrder(forms)) { const i = key.indexOf("|"), j = key.indexOf("|", i + 1), k = key.slice(0, j).toLowerCase(); if (!idx.has(k)) idx.set(k, []); idx.get(k).push([key.slice(j + 1), form]); } ownOf.set(forms, idx); }
   return idx.get(`${upos}|${lemma}`.toLowerCase()) ?? null;
 }
 function ownNearest(forms, upos, lemma, feats) {
@@ -328,7 +331,7 @@ const nextMorphOf = new WeakMap();
 /** the patterns of forms before a following word, measured once per grammar from its nextForms table (shared-pattern way: one lemma's own form is not a pattern) */
 function nextMorph(context, forms) {
   let m = nextMorphOf.get(context); if (m) return m;
-  const all = [...Object.entries(context.nextForms ?? {})], parts = (k) => { const i = k.indexOf("|"), j = k.indexOf("|", i + 1), c = k.lastIndexOf(">"); return [k.slice(0, i), k.slice(i + 1, j), k.slice(j + 1, c), k.slice(c + 1)]; };
+  const all = inOrder(context.nextForms), parts = (k) => { const i = k.indexOf("|"), j = k.indexOf("|", i + 1), c = k.lastIndexOf(">"); return [k.slice(0, i), k.slice(i + 1, j), k.slice(j + 1, c), k.slice(c + 1)]; };
   // WHERE THE PATTERN IS TO BE TRUSTED OVER THE TABLE: every fifth entry is held out, the rest learned; for each (class, features, following word) the held-out forms are written
   // both ways, from the table's one form for the word and from the pattern before that following word. Only where the pattern writes more of them right does it answer.
   const held = learnMorph(new Map(all.filter((_, i) => i % 5 !== 0)), true), score = new Map();
