@@ -219,6 +219,8 @@ const sourceAsObject = (head, places) => {
   const c = entryOf(priorJson(places.verbClasses)?.classes ?? {}, low(head)) ?? [];
   return c.some((x) => x === "51.2" || x === "10.11") && !c.some((x) => x.startsWith("23.") || x.startsWith("51.3"));
 };
+/** the class table sourceAsObject needs, by name, where it was not handed in (it comes from the library, FOLD_LIBRARY, with no default); null where it is here or none is named */
+const classesMissing = (places) => (places?.verbClasses && !priorJson(places.verbClasses)?.classes ? places.verbClasses : null);
 const _placeNouns = new Map();
 const placeNounsFor = (stem) => {
   const s = String(stem ?? "").toLowerCase();
@@ -335,6 +337,7 @@ const ASKS = Object.freeze({
  *   karaka          one of the nine KARAKAS, or null (a non-kāraka relation, or a generic participant)
  *   karakaVia       the evidence that decided it ("conj", "voice", "deprel-subtype", "marker:<m>", "case:<C>", "relation:<d>", ...)
  *   karakaContested the other candidates when the evidence was ambiguous (omitted when it was not)
+ *   karakaGap       what the label was not able to ask, by name (omitted where nothing was missing): verb_class_not_asked:<table>, an object that names a place, the verb's class table not handed in
  *   karakaVoice     on a subject the passive table weighed: { karman: share, kartṛ: share } (omitted where the table was not asked or gave passive no share)
  *   karakaRivals    where the learned table weighed the role: every role it left standing with its share, largest first (omitted when only one was left)
  *   asks            on a question adverb whose sort was measured: the coordinate it holds open (omitted otherwise)
@@ -552,6 +555,10 @@ export function karakaRows(rows, { stem = "eng", whSlots = undefined, roles: rol
     else delete out.karakaContested;
     if (x.rivals) out.karakaRivals = x.rivals; else delete out.karakaRivals;
     if (x.voice) out.karakaVoice = x.voice; else delete out.karakaVoice;
+    // a plain object that names a place, under a verb: step 1a'' would have asked the verb's class, and the class table is not here. Before 2027-01-01 the step stood aside without a word and "left the kitchen" was done-to
+    // with nothing to show for it (found by another session). The label stays; the row says what was not asked.
+    const P = r.deprel === "obj" && ["NOUN", "PROPN"].includes(r.upos) && byId.get(r.head)?.upos === "VERB" ? placeNounsFor(stem) : null, missing = P?.words.has(low(r)) ? classesMissing(P) : null;
+    if (missing) out.karakaGap = `verb_class_not_asked:${missing}`; else delete out.karakaGap;
     return out;
   });
 }
