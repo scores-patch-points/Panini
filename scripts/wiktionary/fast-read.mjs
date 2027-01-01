@@ -17,7 +17,7 @@ import { placeSaid, fromPlace } from "./place.mjs";
  *  other languages (`d`), its fields (`o`), notes on its use (`u`); a translation says which meaning it is of and its gender, and the ones on pages of their own ("water/translations") and in {{tt}} are kept.
  *  4 (2026-12-31, after two hand checks and a count of what never reached the output): every related word, not the first eighty; which form of a word it is (`s[].as`: ["plural"], ["1", "s", "pres"]); the line at the head of the entry, with its gender and class, as it stands (`h`);
  *  its tables of endings as they stand (`f`), their class with them; each kind of speech's sound from {{zh-pron}}; what sounds alike; the case a verb takes ("+acc" among `tags`) */
-export const READER = 4; // places, species and the rest (2026-12-31) make it 5, once a dictionary read so is published: raised before that, every machine would read all of Wiktionary again
+export const READER = 5; // 5: places, species and the rest (2026-12-31); a dictionary read so is published, so machines take that copy. Raise it only once such a copy is out: before that, every machine would read all of Wiktionary again
 const POS = new Set(["Noun", "Proper noun", "Verb", "Adjective", "Adverb", "Pronoun", "Preposition", "Postposition", "Conjunction", "Interjection",
   "Determiner", "Article", "Particle", "Numeral", "Number", "Prefix", "Suffix", "Infix", "Circumfix", "Interfix", "Affix", "Phrase", "Proverb", "Idiom",
   "Prepositional phrase", "Contraction", "Abbreviation", "Initialism", "Acronym", "Symbol", "Letter", "Character", "Han character", "Hanzi", "Kanji", "Hanja",
