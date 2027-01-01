@@ -1,12 +1,13 @@
 // marker-bar.mjs — A STRICTER BAR FOR A MARKER TABLE, judged marker by marker against the same sentences in English The bar: an entry is kept only if, on one half
-// of the pairs, it agrees more than with the marker removed, no other single role agrees more, and it beats the 95th percentile of misaligned pairs.
+// of the pairs, it agrees more than with the marker removed, no other single role agrees more, and misaligned pairs agree as much no oftener than 1 time in 20.
 //   env: UD_TREEBANKS (the treebank folder), PRIORS (the priors folder the English reading uses)
 //   node marker-bar.mjs <stem> <target PUD .conllu> <vibhakti.json> <out.json>
 import fs from "node:fs"; import path from "node:path";
+import { chanceOf } from "./chance.mjs";
 const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`set ${k}`); return v; };
 const { karakaRows, KARAKAS } = await import("../reader/adapters/text/karaka-total.mjs"), { setPriorSource, priorJson } = await import("../reader/the-fold/prior-source.mjs");
 const [stem, file, tableFile, out] = process.argv.slice(2), priors = need("PRIORS"), TABLE = `vibhakti-${stem}.json`;
-const ALPHA = 0.05, NULLS = 200, SEEDS = 10;   // typed in: the repository's rule for every null; the draws; the planted-error seeds
+const ALPHA = 0.05, SEEDS = 10;   // typed in: the repository's rule for every null; the planted-error seeds. The draws set themselves (chance.mjs)
 // what the reader holds of this language from any of its other homes is looked up first, as it stands, so that only the judged table differs
 const standing = new Map([`marker-table-${stem}.json`, `noun-kinds-${stem}.json`].map((n) => [n, priorJson(n) ?? null]));
 const disk = (name) => { if (standing.get(name)) return standing.get(name); try { return JSON.parse(fs.readFileSync(path.join(priors, name), "utf8")); } catch { return null; } };
@@ -33,9 +34,8 @@ function judge(table) {
     const own = bagsFor(table, mine), h = score(own, mine).hit;
     if (h <= hits(null)) continue;
     if (ROLES.some((r) => !(list.length === 1 && list[0] === r) && hits([r]) > h)) continue;
-    const rand = rng(1), nulls = [];
-    for (let k = 0; k < NULLS; k++) { const other = mine.map(() => choose[Math.floor(rand() * choose.length)]); nulls.push(score(own, mine, other).hit); }
-    nulls.sort((a, b) => a - b); if (h > nulls[Math.min(NULLS - 1, Math.floor((1 - ALPHA) * NULLS))]) kept.push(m);
+    const rand = rng(1);
+    if (chanceOf(mine.length, () => score(own, mine, mine.map(() => choose[Math.floor(rand() * choose.length)])).hit, h, ALPHA).under) kept.push(m);
   }
   return { kept, seen };
 }
