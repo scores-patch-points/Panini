@@ -67,6 +67,8 @@ const wordsIn = (sentences) => [...new Set(sentences.flat().filter(isWord).map(l
 export async function askForSorts(model, sentences, { stem, lexicon, T = entryFor(stem) }) {
   if (!T || !lexicon) return; const words = wordsIn(sentences); await wantAll(lexicon, words);
   const others = formsOfOthers(model, lexicon, T, model.tagger.classes); await wantAll(lexicon, [...new Set(words.flatMap((w) => others(w).map((x) => x.of)))]);
+  // a tying word with the word after it, as written: whether the two are held together as a name (mendRows)
+  const tied = [...new Set(sentences.flatMap((f) => f.flatMap((w, i) => (isWord(w) && `${low(w)}|ADP` in model.lexicon.form && f[i + 1] && isWord(f[i + 1]) ? [`${w} ${f[i + 1]}`] : []))))]; if (tied.length) await wantAll(lexicon, tied);
 }
 /** sortsReader(model, sentences, { stem, lexicon }) -> Promise<(forms) -> tags>, or { gap } where no table or no dictionary speaks for the language. The dictionary is asked (askForSorts), then the words are weighed (sortsNow). */
 export async function sortsReader(model, sentences, { stem, lexicon, T = entryFor(stem), tagOf = null }) { await askForSorts(model, sentences, { stem, lexicon, T }); return sortsNow(model, sentences, { stem, lexicon, T, tagOf }); }
@@ -85,6 +87,17 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
   // Trees hold few orders, so the tagger takes such a word for a noun. Counted in the trees' own marks of five languages, such a word before a pronoun was a doing 80 times and not 17.
   const kinds = new Map(Object.entries(T.sorts).map(([k, c]) => [k, Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a))])), sortsIn = sortsFrom(lexicon), may = (w) => new Set((sortsIn(low(w)) ?? []).map((k) => kinds.get(k)).filter(Boolean)), THING = ["NOUN", "PROPN", "INTJ"];
   const opens = (forms, tags, as) => { const i = forms.findIndex(isWord); if (i < 0 || as.has(i) || !THING.includes(tags[i]) || tags[i + 1] !== "PRON") return tags; const k = may(forms[i]); return k.has("VERB") && THING.some((x) => k.has(x)) ? tags.map((t, j) => (j === i ? "VERB" : t)) : tags; };
+  // A SENTENCE THAT OPENS WITH THE ONE WHO DID IT, NAMED ("Clara trabajó ...", "Oscar dançou ...", "Lucas bailó ...", 2027-01-01). A name that is also a common word ("clara", clear; "lucas", of "luca"; "oscar", by its ending a
+  // doing) was read as that word, and nobody was then said to have done anything. How it stands decides, with what the dictionary allows; no capital is looked at. The first word, with the sentence's finite doing straight
+  // after it (or a helper and its verb), that the dictionary holds as a name in some casing, is the name where the sort it was given cannot stand there: a sort the dictionary does not know the word in; a describing word,
+  // which alone does nothing; a thing whose number is not its verb's. And a word met nowhere, by the trees or the dictionary ("Irma esperou ..." in Portuguese), in a language whose trees write articles: a thing would have one. TYPED GAPS: a name that is also a thing of the verb's own number ("Rose sang") is left as it was read; only the first word is looked at; a describing
+  // word put before its verb for weight ("Cansada llegó ...") that is also a name would be taken for the name. Not counted on trees.
+  const marksOf = (w, g) => `|${lemmaAndFeats(model.lexicon, w, g).feats ?? ""}|`, numberOf = (w, g) => { const f = marksOf(w, g); return f.includes("|Number=Plur|") ? "Plur" : f.includes("|Number=Sing|") ? "Sing" : null; }, finite = (w, g) => verbal(g) && marksOf(w, g).includes("|VerbForm=Fin|");
+  let arts = null; const articles = () => (arts ??= Object.values(model.lexicon.form).some((v) => `|${String(v).split("\t")[1] ?? ""}|`.includes("|PronType=Art|")));
+  const namedFirst = (forms, tags, as) => { const i = forms.findIndex(isWord), g = tags[i]; if (i < 0 || as.has(i) || g === "PROPN" || g === "PRON" || !finite(forms[i + 1], tags[i + 1]) || (tags[i + 1] === "AUX" && !verbal(tags[i + 2]))) return tags;
+    const k = may(forms[i]); if (!k.size && !met.has(low(forms[i])) && articles() && ["NOUN", "ADJ", "VERB", "X"].includes(g)) return tags.map((t, j) => (j === i ? "PROPN" : t));   // met nowhere, and nothing on it that says which
+    if (!k.has("PROPN")) return tags; const n = g === "NOUN" ? numberOf(forms[i], g) : null, v = n ? numberOf(forms[i + 1], tags[i + 1]) : null;
+    return !k.has(g) || g === "ADJ" || (n && v && n !== v) ? tags.map((t, j) => (j === i ? "PROPN" : t)) : tags; };
   return (forms) => {
     let now = forms, first = weighedTags(model, now, W(now), T.weights); const as = new Map(), noPredicate = !!first.predicate || !first.tags.some(verbal), ties = [], trials = [], lemmaOnly = new Map();
     // A word is asked when the sort it was given here is one neither the trees nor its own entry in the dictionary read it in (a word met nowhere is one such).
@@ -108,14 +121,31 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
       for (const [i, cands] of ties) { let bestAt = sureness(first, scale), keep = cands[0]; for (const x of cands.slice(1)) { as.set(i, x); const r = read(), v = sureness(r, scale); if (v > bestAt) { bestAt = v; keep = x; } } as.set(i, keep); first = read(); }
       // no predicate, and a word given a sort it is known in may be a verb's form ("Thou art my friend."): it is read so, and kept only if the whole sentence is the surer for it ("The art of war." is not)
       for (const [i, cands] of trials) { let bestAt = sureness(first, scale), keep = null; for (const x of cands) { as.set(i, x); const r = read(), v = sureness(r, scale); if (v > bestAt && r.tags.some(verbal)) { bestAt = v; keep = x; } } if (keep) as.set(i, keep); else as.delete(i); first = as.size ? read() : weighedTags(model, (now = forms), W(forms), T.weights); } }
-    const tags = opens(forms, first.tags, as), at = unmetAt(now, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; if (as.size) { out.readAs = new Map([...as].map(([i, x]) => [i, x.of])); out.forms = now; } if (lemmaOnly.size) out.lemmaOf = lemmaOnly;
+    const tags = namedFirst(forms, opens(forms, first.tags, as), as), at = unmetAt(now, tags, unmet), out = tags.map((t, i) => (at.has(i) ? "PRON" : t)); out.unmet = at; if (as.size) { out.readAs = new Map([...as].map(([i, x]) => [i, x.of])); out.forms = now; } if (lemmaOnly.size) out.lemmaOf = lemmaOnly;
     out.base = new Set(forms.flatMap((w, i) => (tags[i] === "VERB" && !as.has(i) && !(`${low(w)}|VERB` in model.lexicon.form) && base(w) ? [i] : [])));
     out.ownLemma = new Set(forms.flatMap((w, i) => (!as.has(i) && ownLemma(w, out[i]) ? [i] : [])));   // main's own-lemma reading (feature-place.js) beside the base form above; a word read as another word is not its own lemma
     // what the dictionary lets each word be (the likeliest tree class of each of its sorts, the table's own count): a later rereading (ud-parser.js subjectByRole) tries no other
     const likely = new Map(Object.entries(T.sorts).map(([k, c]) => [k, Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a))])), sortsOf = sortsFrom(lexicon);
+    out.heldName = (phrase) => casings(phrase).some((c) => (lexicon.get(c) ?? []).some((e) => (e.pos ?? []).includes("name")));
     out.may = (i) => { const k = (sortsOf(low(forms[i])) ?? []).map((x) => likely.get(x)).filter(Boolean); return k.length ? new Set(k) : null; };
     return out;
   };
+}
+// TWO READINGS OF A SENTENCE THAT OPENS WITH ITS DOING, MENDED ON THE ROWS (2027-01-01). Trees hold few questions, so "Sliep Emil voor Paul?" was read with "Emil voor Paul" one name, and "Väntade Lucas före Helena?"
+// with Lucas the one waited for; neither could then be reasoned from.
+//   A TIE IS NO PART OF A NAME unless the dictionary holds it so ("de Gaulle", "van Gogh": asked as written, with the name after it). A tying word hung on a name as a part of it, with the name after it hung there too:
+//   the tie is that name's, and the name hangs by it on the doing where the doing stands before them both (else on the first name).
+//   A DOING IN THE PAST IS NO ORDER: the sentence's first word, a finite doing in the past with nobody said to do it, and a name straight after it read as what it was done to: that name did it.
+// DECLARED, not counted on trees: both rules; where the tied name hangs. TYPED GAPS: a doing not in the past ("Slaapt Emil?") is left as read, for an order looks the same; a sentence read by several grammars is not mended.
+/** mendRows(rows, heldName) -> the rows, mended where either holds (new rows; untouched rows are the same objects). heldName(phrase) -> whether the dictionary holds it as a name; without it only the second is looked at. */
+export function mendRows(rows, heldName = null) {
+  const rel = (r) => String(r.deprel ?? "").split(":")[0], at = new Map(rows.map((r, i) => [r.id, i])), out = [...rows], get = (id) => out[at.get(id)], set = (id, x) => { out[at.get(id)] = { ...get(id), ...x }; }; let changed = false;
+  if (heldName) for (const r0 of rows) { const r = get(r0.id), h = get(r.head), y = get(r.id + 1); if (r.upos !== "ADP" || rel(r) !== "flat" || h?.upos !== "PROPN" || y?.upos !== "PROPN" || y.head !== h.id || rel(y) !== "flat" || heldName(`${r.form} ${y.form}`)) continue;
+    const v = get(h.head), before = v?.upos === "VERB" && v.id < h.id; set(r.id, { head: y.id, deprel: "case" }); set(y.id, before ? { head: v.id, deprel: "obl" } : { head: h.id, deprel: "nmod" }); changed = true; }
+  const first = out.find((r) => r.upos !== "PUNCT"), f = `|${first?.feats ?? ""}|`;
+  if (first?.head === 0 && first.upos === "VERB" && f.includes("|Tense=Past|") && f.includes("|VerbForm=Fin|") && !out.some((r) => r.head === first.id && ["nsubj", "csubj", "expl"].includes(rel(r)))) { const y = get(first.id + 1);
+    if (y?.upos === "PROPN" && y.head === first.id && ["obj", "iobj"].includes(rel(y))) { set(y.id, { deprel: "nsubj" }); changed = true; } }
+  return changed ? out : rows;
 }
 /** A PRONOUN THE TREES NEVER MET ("ze", "xe", "hir"): the dictionary gives the word an entry of its own as a pronoun. "I" and "you" are in every grammar's trees, so an unmet one is for someone else. */
 export const unmetPronouns = (model, lexicon) => { const met = wordsSeen(model); return (w) => isWord(w) && !met.has(low(w)) && casings(w).some((c) => (lexicon.get(c) ?? []).some((e) => e.kind === "lemma" && (e.pos ?? []).includes("pron"))); };
@@ -137,4 +167,4 @@ export function weighedTags(model, forms, W, weights, more = null) {
 export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };
 
 // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.
-export const CELLS = Object.freeze({ sortTable: "INS·Ground", entryFor: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", tagAlone: "SIG·Ground", sortsReader: "EVA·Ground", sortsNow: "EVA·Ground", askForSorts: "SIG·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", formsOfOthers: "SIG·Ground", baseVerb: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
+export const CELLS = Object.freeze({ sortTable: "INS·Ground", entryFor: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", tagAlone: "SIG·Ground", sortsReader: "EVA·Ground", sortsNow: "EVA·Ground", askForSorts: "SIG·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", formsOfOthers: "SIG·Ground", baseVerb: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", mendRows: "DEF·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });

@@ -27,6 +27,10 @@ export function timeOrder(m, ways_, written = null) {
     const than = n.upos === "PROPN" ? n : n.upos === "ADV" ? kids.find((x) => x.upos === "PROPN") : null;
     if (than) { const said = [...(n.upos === "ADV" ? [n] : []), ...ties, ...kids.filter((x) => x.upos === "ADV"), ...marks(than.key)], v = [...new Set(said.flatMap(ways).filter((x) => BETWEEN.has(x)))]; if (!v.length) continue;
       out.push({ doing: a.from, at: a.to, way: v.length === 1 ? v[0] : null, than: than.key, words: [n, ...kids].filter((x) => x !== than && v.length === 1 && ways(x).includes(v[0])).map((x) => x.key) }); }
+    else if (n.upos === "ADV" && !kids.some((x) => NOMINAL.has(x.upos)) && ways(n).some((x) => BETWEEN.has(x))) {
+      // "depois de Oscar", where the reading hung the other one on the doing and not on the word of order: the one name tied to the same doing by a word that says no order itself is the one it is against
+      const v = [...new Set(ways(n).filter((x) => BETWEEN.has(x)))], beside = arcs.filter((x) => x.from === a.from && x.to !== a.to && ["obl", "nmod"].includes(base(x.rel))).map((x) => node.get(x.to)).filter((x) => x?.upos === "PROPN" && marks(x.key).some((t) => TIES.has(base(t.rel))) && !marks(x.key).flatMap(ways).some((w) => BETWEEN.has(w)));
+      if (v.length === 1 && beside.length === 1) out.push({ doing: a.from, at: a.to, way: v[0], than: beside[0].key, words: [a.to] }); }
     else if (["ADV", "ADJ"].includes(n.upos) && !kids.some((x) => NOMINAL.has(x.upos))) { const v = [...new Set(ways(n).filter((x) => ENDS.has(x)))]; if (v.length === 1) out.push({ doing: a.from, at: a.to, way: v[0], than: null, words: [a.to] }); } }
   return out;
 }
