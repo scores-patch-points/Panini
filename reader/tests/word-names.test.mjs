@@ -16,3 +16,11 @@ test("a word the dictionary lists as a name may be said in any language: it move
   assert.ok(Math.abs(at("eng") - at("spa")) < 3, "a rare noun of one language is worth little more than a name of all"); assert.equal(likeliest(w, { expected: [{ language: "eng", weight: 1 }], used: [[{ language: "eng", weight: 1 }]] }).language, "spa");
   assert.deepEqual([...listedAs([{ c: "en", p: "name" }, { c: "es", p: "noun" }], stems)], ["spa"]); assert.equal(listedAs([], stems).names, false);
 });
+test("what the words settle: a saying of names alone stays in the language expected; before anything is heard a talk opens in another language only when the device's own is all but ruled out", { skip: real ? false : "the word counts are not on this machine" }, async () => {
+  const { settled, CHANGE } = await import("../organs/word-weights.mjs"), { listedAs } = await import("../../chain/saying-read.mjs"), stems = new Map([["en", ["eng"]], ["sv", ["swe"]], ["nl", ["nld"]], ["fr", ["fra"]]]);
+  const E = { astrid: [{ c: "sv", p: "name" }, { c: "en", p: "name" }], lindgren: [{ c: "sv", p: "name" }] }, listed = (f) => listedAs(E[f] ?? [], stems), device = { expected: [{ language: "eng", weight: CHANGE }], used: [[{ language: "eng", weight: 1 }]], fresh: true };
+  assert.equal(settled(weighWords("Astrid Lindgren", { listed }), device), "eng", "names alone: the language expected, said outright");
+  assert.equal(settled(weighWords("Waar is de hond van mijn moeder?"), device), "nld"); assert.equal(settled(weighWords("Where is my mother's dog?"), device), "eng");
+  assert.equal(settled(weighWords("Waar is de hond van mijn moeder?"), { expected: [{ language: "fra", weight: 1 }], used: [[{ language: "fra", weight: 1 }]] }), "nld", "a talk under way changes too, where the words outweigh it");
+});
+

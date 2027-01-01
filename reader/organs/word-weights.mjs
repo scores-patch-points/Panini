@@ -77,16 +77,18 @@ const marksAt = (text) => [...new Intl.Segmenter("und", { granularity: "grapheme
 export function weighWords(text, { stems = availableStems(), listed = null } = {}) {
   const languages = stems.filter((s) => model(s)), words = wordsAt(text);
   const letters = new Set(); for (const s of languages) for (const k of model(s).alphabet) letters.add(k);
-  const own = (s, f, known) => { const m = model(s), c = m.form(f) || (known?.has(s) ? 1 : 0); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
+  // A word the dictionary lists as a name, and that no language's counts met as anything else, is not also worth "a word met once" in the one language that lists it as some rare word besides ("Hector": to bully, in English): `floor`.
+  // Measured with the change below it in saying-read.mjs (2027-01-01): everyday sentences unchanged (744 of 788), questions after a talk 153 of 160 against 152.
+  const own = (s, f, known, floor = true) => { const m = model(s), c = m.form(f) || (floor && known?.has(s) ? 1 : 0); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
   // a borrowed word is worth the mean over every language that can be asked, not only those asked here
   const all = availableStems().filter((s) => model(s));
   const marks = words.map(() => null); for (const x of marksAt(text)) { const i = words.findIndex((w) => w.at[1] > x.at), k = i < 0 ? words.length - 1 : i; if (k < 0 || (words[k].at[0] < x.at && x.at < words[k].at[1])) continue; // a mark inside a word is the word's own
     const met = new Set(all.filter((s) => model(s).form(x.form))); if (!met.size) continue; const other = Math.log((met.size + 1) / (all.length + 2)); marks[k] ??= languages.map(() => 0); languages.forEach((s, j) => { if (!met.has(s)) marks[k][j] += other; }); }
-  return { languages, words: words.map((w, at) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, counted = all.some((s) => model(s).form(f)), once = known?.names && !counted, met = known?.size || counted || once;
+  return { languages, words: words.map((w, at) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, worded = all.some((x) => model(x).form(f) > model(x).named(f)), p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known, !known?.names || worded)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, counted = all.some((s) => model(s).form(f)), once = known?.names && !counted, met = known?.size || counted || once;
     const asName = met ? all.reduce((a, s) => { const m = model(s); return a + (once ? 1 : m.named(f)) / (m.names * (m.N + 3)); }, 0) / all.length : anywhere;
     // `name`: how often the word is a name where the counts met it, every language alike: a name said twice may be said in two languages. A word met nowhere is as likely a name as words are
     const n0 = all.reduce((a, s) => a + model(s).names, 0) / all.length, seen = all.reduce((a, s) => { const m = model(s); return [a[0] + m.named(f) / (m.N + 3), a[1] + m.form(f) / (m.N + 3)]; }, [0, 0]), nameShare = seen[1] ? seen[0] / seen[1] : n0;
-    return { ...w, name: +nameShare.toFixed(4), met: !!met, lp: languages.map((s, j) => { const { names: n, foreign: x } = model(s); return +(Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere) + (marks[at]?.[j] ?? 0)).toFixed(3); }) }; }) };
+    return { ...w, name: +nameShare.toFixed(4), met: !!met, ...(known?.names ? { named: true } : {}), says: worded || (!!known?.size && !known.names) /* a word of some language by its counts, or listed as a word and as no name: only such a word tells which language it is */, lp: languages.map((s, j) => { const { names: n, foreign: x } = model(s); return +(Math.log((1 - n - x) * p.get(s) + n * asName + x * anywhere) + (marks[at]?.[j] ?? 0)).toFixed(3); }) }; }) };
 }
 
 // THE LANGUAGE OF A WHOLE SAYING, given what this talk was heard in (khôra's `ends`: every language with its weight, not the likeliest alone) or, before anything is heard, the device's
@@ -98,7 +100,21 @@ export function likeliest({ languages, words }, { expected = [], used = [], chan
   if (!words.length || !languages.length) return null;
   const K = languages.length, by = new Map(expected.map((x) => [x.language, x.weight])), rest = Math.max(0, 1 - languages.reduce((a, l) => a + (by.get(l) ?? 0), 0)) / K, n = new Map(); let all = 1; for (const u of used) for (const x of u) if (languages.includes(x.language)) { n.set(x.language, (n.get(x.language) ?? 0) + x.weight); all += x.weight; }
   const lp = languages.map((l, i) => { const p = (by.get(l) ?? 0) + rest; return Math.log(p * (1 - change) + change * ((n.get(l) ?? 0) + 1 / K) / all) + words.reduce((a, w) => a + w.lp[i], 0); }), best = Math.max(...lp), at = lp.indexOf(best);
-  return { language: languages[at], weight: 1 / lp.reduce((a, x) => a + Math.exp(x - best), 0) };
+  const sum = lp.reduce((a, x) => a + Math.exp(x - best), 0);
+  return { language: languages[at], weight: 1 / sum, of: (l) => { const i = languages.indexOf(l); return i < 0 ? 0 : Math.exp(lp[i] - best) / sum; } };
+}
+/** settled(weighed, { expected, used, change }) → the language a saying is taken for by its words, or null where they do not settle it (chain/saying-read.mjs likelyLanguage asks). It is the likeliest where that outweighs all the
+ *  others together; one word does not carry a talk into another language unless it is all but certain. TRIED AND LEFT OUT (2027-01-01): where sister languages share the weight so that none has half ("Hector correu antes de Alba.":
+ *  Portuguese 0.47, Galician beside it) the saying falls back on the language expected, though the words rule that one out; taking the likeliest there chose the wrong sister as often as the right one (everyday dev sentences 743 of 788
+ *  against 744, the order talks' openings 153 of 160 against 154), so nothing is settled there still. */
+export function settled(weighed, { expected = [], used = [], change, fresh = false } = {}) {
+  // A NAME SAYS NOTHING OF THE LANGUAGE IT IS SAID IN: a saying in which no word is a word of some language ("Ada Lovelace", "Astrid Lindgren") is left in the language expected; said so here, or the dictionary's vote takes it to the one
+  // language that lists the name. And before anything is heard (`fresh`), where the device's language is only weakly expected, a talk opens in another language only if the device's own is all but ruled out, and not on one word
+  // alone short of certainty ("An arm?" went to Irish with English still at 0.07).
+  const was = expected[0]?.language, says = weighed.words.filter((x) => x.says); if (!says.length) return was ?? null;
+  const x = likeliest(weighed, { expected, used, ...(change ? { change } : {}) }), few = weighed.words.length < 2 || (fresh && says.length < 2); if (!x) return null;
+  if (fresh && was && x.language !== was && x.of(was) > 1 - PART_SURE) return null;
+  return x.weight > 0.5 && (!few || x.language === was) || x.weight >= PART_SURE ? x.language : null;
 }
 
 // ANY STRETCH IS IN ONE LANGUAGE (owner, 2026-12-30). A sentence is in the language its saying is in, unless it is, as a whole, in ONE other: its words together must outweigh what a change costs, and leave PART_SURE of the weight on
