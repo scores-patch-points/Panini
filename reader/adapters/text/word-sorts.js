@@ -90,12 +90,12 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
   // A SENTENCE THAT OPENS WITH THE ONE WHO DID IT, NAMED ("Clara trabajó ...", "Oscar dançou ...", "Lucas bailó ...", 2027-01-01). A name that is also a common word ("clara", clear; "lucas", of "luca"; "oscar", by its ending a
   // doing) was read as that word, and nobody was then said to have done anything. How it stands decides, with what the dictionary allows; no capital is looked at. The first word, with the sentence's finite doing straight
   // after it (or a helper and its verb), that the dictionary holds as a name in some casing, is the name where the sort it was given cannot stand there: a sort the dictionary does not know the word in; a describing word,
-  // which alone does nothing; a thing whose number is not its verb's. And a word met nowhere, by the trees or the dictionary ("Irma esperou ..." in Portuguese), in a language whose trees write articles: a thing would have one. TYPED GAPS: a name that is also a thing of the verb's own number ("Rose sang") is left as it was read; only the first word is looked at; a describing
+  // which alone does nothing; a thing whose number is not its verb's. And a word met nowhere, by the trees or the dictionary ("Irma esperou ..." in Portuguese), in a language whose trees write articles: a thing would have one, unless its own ending says which or how many ("Kibbutzbarnen"). Only a word read as a thing, a doing, a describing word or nothing known is reopened: a word that holds the sentence together ("Pero ...") never. On 250 dev sentences each of seven languages (2027-01-01) the first draft made three Swedish things and "Pero" names; mended so. TYPED GAPS: a headline in capitals ("NUEVA DERROTA ..."); a name that is also a thing of the verb's own number ("Rose sang") is left as it was read; only the first word is looked at; a describing
   // word put before its verb for weight ("Cansada llegó ...") that is also a name would be taken for the name. Not counted on trees.
   const marksOf = (w, g) => `|${lemmaAndFeats(model.lexicon, w, g).feats ?? ""}|`, numberOf = (w, g) => { const f = marksOf(w, g); return f.includes("|Number=Plur|") ? "Plur" : f.includes("|Number=Sing|") ? "Sing" : null; }, finite = (w, g) => verbal(g) && marksOf(w, g).includes("|VerbForm=Fin|");
   let arts = null; const articles = () => (arts ??= Object.values(model.lexicon.form).some((v) => `|${String(v).split("\t")[1] ?? ""}|`.includes("|PronType=Art|")));
-  const namedFirst = (forms, tags, as) => { const i = forms.findIndex(isWord), g = tags[i]; if (i < 0 || as.has(i) || g === "PROPN" || g === "PRON" || !finite(forms[i + 1], tags[i + 1]) || (tags[i + 1] === "AUX" && !verbal(tags[i + 2]))) return tags;
-    const k = may(forms[i]); if (!k.size && !met.has(low(forms[i])) && articles() && ["NOUN", "ADJ", "VERB", "X"].includes(g)) return tags.map((t, j) => (j === i ? "PROPN" : t));   // met nowhere, and nothing on it that says which
+  const namedFirst = (forms, tags, as) => { const i = forms.findIndex(isWord), g = tags[i]; if (i < 0 || as.has(i) || !["NOUN", "ADJ", "VERB", "X"].includes(g) || !finite(forms[i + 1], tags[i + 1]) || (tags[i + 1] === "AUX" && !verbal(tags[i + 2]))) return tags;
+    const k = may(forms[i]); if (!k.size && !met.has(low(forms[i])) && articles() && !["|Definite=Def|", "|Number=Plur|"].some((x) => marksOf(forms[i], g).includes(x))) return tags.map((t, j) => (j === i ? "PROPN" : t));   // met nowhere, and nothing on it that says which
     if (!k.has("PROPN")) return tags; const n = g === "NOUN" ? numberOf(forms[i], g) : null, v = n ? numberOf(forms[i + 1], tags[i + 1]) : null;
     return !k.has(g) || g === "ADJ" || (n && v && n !== v) ? tags.map((t, j) => (j === i ? "PROPN" : t)) : tags; };
   return (forms) => {
@@ -126,21 +126,21 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
     out.ownLemma = new Set(forms.flatMap((w, i) => (!as.has(i) && ownLemma(w, out[i]) ? [i] : [])));   // main's own-lemma reading (feature-place.js) beside the base form above; a word read as another word is not its own lemma
     // what the dictionary lets each word be (the likeliest tree class of each of its sorts, the table's own count): a later rereading (ud-parser.js subjectByRole) tries no other
     const likely = new Map(Object.entries(T.sorts).map(([k, c]) => [k, Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a))])), sortsOf = sortsFrom(lexicon);
-    out.heldName = (phrase) => casings(phrase).some((c) => (lexicon.get(c) ?? []).some((e) => (e.pos ?? []).includes("name")));
+    out.heldName = (phrase, tie) => `${low(tie)}|PROPN` in model.lexicon.form || casings(phrase).some((c) => (lexicon.get(c) ?? []).some((e) => (e.pos ?? []).includes("name")));   // the trees met the tie inside names ("van", "op" in "Bergen op Zoom"), or the dictionary holds the two as a name
     out.may = (i) => { const k = (sortsOf(low(forms[i])) ?? []).map((x) => likely.get(x)).filter(Boolean); return k.length ? new Set(k) : null; };
     return out;
   };
 }
 // TWO READINGS OF A SENTENCE THAT OPENS WITH ITS DOING, MENDED ON THE ROWS (2027-01-01). Trees hold few questions, so "Sliep Emil voor Paul?" was read with "Emil voor Paul" one name, and "Väntade Lucas före Helena?"
 // with Lucas the one waited for; neither could then be reasoned from.
-//   A TIE IS NO PART OF A NAME unless the dictionary holds it so ("de Gaulle", "van Gogh": asked as written, with the name after it). A tying word hung on a name as a part of it, with the name after it hung there too:
+//   A TIE IS NO PART OF A NAME unless the trees met it inside names ("van", "op": on Dutch dev sentences the first draft undid "Bergen op Zoom" and two "van" names) or the dictionary holds it so ("de Gaulle": asked as written, with the name after it). A tying word hung on a name as a part of it, with the name after it hung there too:
 //   the tie is that name's, and the name hangs by it on the doing where the doing stands before them both (else on the first name).
 //   A DOING IN THE PAST IS NO ORDER: the sentence's first word, a finite doing in the past with nobody said to do it, and a name straight after it read as what it was done to: that name did it.
 // DECLARED, not counted on trees: both rules; where the tied name hangs. TYPED GAPS: a doing not in the past ("Slaapt Emil?") is left as read, for an order looks the same; a sentence read by several grammars is not mended.
-/** mendRows(rows, heldName) -> the rows, mended where either holds (new rows; untouched rows are the same objects). heldName(phrase) -> whether the dictionary holds it as a name; without it only the second is looked at. */
+/** mendRows(rows, heldName) -> the rows, mended where either holds (new rows; untouched rows are the same objects). heldName(phrase, tie) -> whether the tie is met inside names, or the dictionary holds the phrase as a name; without it only the second is looked at. */
 export function mendRows(rows, heldName = null) {
   const rel = (r) => String(r.deprel ?? "").split(":")[0], at = new Map(rows.map((r, i) => [r.id, i])), out = [...rows], get = (id) => out[at.get(id)], set = (id, x) => { out[at.get(id)] = { ...get(id), ...x }; }; let changed = false;
-  if (heldName) for (const r0 of rows) { const r = get(r0.id), h = get(r.head), y = get(r.id + 1); if (r.upos !== "ADP" || rel(r) !== "flat" || h?.upos !== "PROPN" || y?.upos !== "PROPN" || y.head !== h.id || rel(y) !== "flat" || heldName(`${r.form} ${y.form}`)) continue;
+  if (heldName) for (const r0 of rows) { const r = get(r0.id), h = get(r.head), y = get(r.id + 1); if (r.upos !== "ADP" || rel(r) !== "flat" || h?.upos !== "PROPN" || y?.upos !== "PROPN" || y.head !== h.id || rel(y) !== "flat" || heldName(`${r.form} ${y.form}`, r.form)) continue;
     const v = get(h.head), before = v?.upos === "VERB" && v.id < h.id; set(r.id, { head: y.id, deprel: "case" }); set(y.id, before ? { head: v.id, deprel: "obl" } : { head: h.id, deprel: "nmod" }); changed = true; }
   const first = out.find((r) => r.upos !== "PUNCT"), f = `|${first?.feats ?? ""}|`;
   if (first?.head === 0 && first.upos === "VERB" && f.includes("|Tense=Past|") && f.includes("|VerbForm=Fin|") && !out.some((r) => r.head === first.id && ["nsubj", "csubj", "expl"].includes(rel(r)))) { const y = get(first.id + 1);
