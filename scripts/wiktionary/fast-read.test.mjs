@@ -168,3 +168,9 @@ test("a living thing's name stays in the sentence, and one from a place says fro
   assert.equal(readGloss("{{taxon|genus|family|Ciconiidae|[[stork]]s}}").text, "A taxonomic genus within the family Ciconiidae – storks");
   assert.equal(readGloss("{{demonym-noun|es|the <<city:pref/Kinshasa>>, <<capital>> of the <<c/Democratic Republic of the Congo>>|t=Kinois|t2=Kinshasan|g=m}}").text, "Kinois, Kinshasan (native or inhabitant of the city of Kinshasa, capital of the Democratic Republic of the Congo) (usually male)");
   assert.deepEqual([readGloss("{{ms-jawi|kilat}}"), readGloss("{{short for|zh|土星|t=[[Saturn]]}}")].map((x) => [x.of, x.as]), [["kilat", "Jawi spelling"], ["土星", "short for"]]); });
+
+test("a note written inside a template is no tag: what follows it is read", () => {
+  const E = readPage("la", "==French==\n===Etymology===\n{{ety|fr|from|la|illa<ref:{{cite-book|fr|last=Dauzat}}>|tree=1}}\n===Article===\n{{fr-art}}\n# [[the]]\n==Spanish==\n===Article===\n{{es-art}}\n# [[the]]\n==Swedish==\n===Adverb===\n{{sv-adv}}\n# [[well]]<ref name=\"x\">A note.</ref>\n==Xhosa==\n===Noun===\n{{xh-noun}}\n# [[sun]]<ref name=\"x\" />\n"); assert.deepEqual(E.map((e) => e.n), ["French", "Spanish", "Swedish", "Xhosa"]); assert.deepEqual(E.slice(2).map((e) => e.s[0].g[0]), ["well", "sun"], "a real note is still left out"); });
+test("a part of a long page is the word's, and a form with no meaning of its own says what it is a form of", () => {
+  const E = readPage("a/languages A to L", "==French==\n===Verb===\n{{head|fr|verb form}}\n# {{inflection of|fr|avoir||3|s|pres|ind}}\n"); assert.equal(E[0].w, "a"); assert.equal(readPage("a/b", "==English==\n===Noun===\n# [[x]]\n")[0].w, "a/b");
+  assert.deepEqual(readPage("al", "==Polish==\n===Noun===\n{{pl-head|noun form|ala|g=f}}\n")[0].s, [{ of: "ala" }]); });

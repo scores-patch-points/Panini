@@ -238,12 +238,16 @@ const TOPIC = /^(?:c|topics?|top|catlangcode)$/, KINDS = /^(?:cln|catlangname)$/
 
 /** the translations that stand on a page of their own, given back to the word they are of: same language, same part of speech, the entry that sends there first */
 export function giveBack(entries, subs) { let given = 0; for (const x of subs) { const of = entries.filter((e) => e.w === x.w && e.n === x.n && e.p === x.p), to = of.find((e) => !e.t) ?? of[0]; if (!to) continue; const T = { t: to.t ?? [], ts: to.ts ?? [] }, m = (x.ts ?? []).map((l) => { const i = T.ts.indexOf(l); return i < 0 ? T.ts.push(l) - 1 : i; }); for (const [c, w, k, ...g] of x.t) T.t.push(trim([c, w, typeof k === "number" ? m[k] : "", ...g])); to.t = T.t; to.ts = T.ts; given += x.t.length; } return given; }
-const SUB = /\/translations$/;
+const SUB = /\/translations$/, PART = /\/languages \p{Lu} to \p{Lu}$/u; // the longest pages stand in parts: "a", and "a/languages A to L" (regex-ok: how Wiktionary names a part of a page)
+/** the word a page is a part of, or null */
+export const partOf = (title) => (PART.test(title) ? title.replace(PART, "") : null);
+/** a form whose page gives no meaning, only what it is a form of, at its head: {{pl-head|noun form|ala}} */
+const headForm = (text) => [...templates(text)].filter((x) => /-head$/.test(x.name) && / form$/.test(x.a[0] ?? "") && bare(x.a[1] ?? "")).slice(0, 1).map((x) => ({ of: bare(x.a[1]) })); // regex-ok: the names of its templates
 
 /** wikitext of one page → entries [{w, n, p, s:[{g|of, tags?, gaps?, q?, x?}], t?, ts?, e?, i?, a?, d?, o?, u?}]. A page "word/translations" gives { w: word, sub: true, t, ts } for giveBack */
 export function readPage(title, wikitext, codes = {}) {
-  wikitext = wikitext.replace(/<!--[\s\S]*?-->/g, "").replace(/<ref\b[^>]*\/>|<ref\b[^>]*>[\s\S]*?<\/ref>/gi, ""); // footnotes and the editors' own remarks are not what the page says
-  const entries = [], sub = SUB.test(title); if (sub) title = title.replace(SUB, "");
+  wikitext = wikitext.replace(/<!--[\s\S]*?-->/g, "").replace(/<ref(?=[\s\/>])[^>]*\/>|<ref(?=[\s\/>])[^>]*>[\s\S]*?<\/ref>/gi, ""); // "<ref:" inside a template is no tag: taken for one, it swallowed the page as far as the next note ("la" lost 48 of its languages, Spanish and Italian with them; 2027-01-01). Footnotes and the editors' own remarks are not what the page says
+  const entries = [], sub = SUB.test(title); if (sub) title = title.replace(SUB, ""); title = partOf(title) ?? title;
   const langs = wikitext.split(/^==(?!=)\s*([^=\n]+?)\s*==\s*$/m);
   for (let i = 1; i < langs.length; i += 2) {
     const name = langs[i], body = langs[i + 1] || "";
@@ -282,7 +286,7 @@ export function readPage(title, wikitext, codes = {}) {
           if (Object.keys(inlineRel).length) mergeRel(sense, inlineRel);
           cur.s.push(sense);
         }
-        if (!cur.s.length) cur.s.push(...seen(text)); entries.push(cur);
+        if (!cur.s.length) cur.s.push(...seen(text)); if (!cur.s.length) cur.s.push(...headForm(text)); entries.push(cur);
       } else if (/^(?:Synonyms|Antonyms|Hypernyms|Hyponyms|Holonyms|Meronyms|Derived terms|Compounds|Coordinate terms|Related terms|See also)$/i.test(head) && cur) {
         const kind = REL_KEY[head.toLowerCase()], rel = (cur.rel ??= {});
         for (const line of text.split("\n")) { if (!/^\s*[*:]/.test(line) && !/\{\{\s*(?:col|der|rel|cot|top)\d?/i.test(line)) continue; const { words, q } = bulletWords(line); for (const w of words) Array.isArray(w) ? addRel(rel, kind, w[0], w[1]) : addRel(rel, kind, w, q); }
