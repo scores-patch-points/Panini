@@ -31,7 +31,7 @@ export function whichReader(env = process.env, root = ROOT) {
 }
 /** sayWhich({ P, dir, name, is }) → { id, stamp, added }: the entry, written once for a reader */
 export function sayWhich({ P, dir, name, is }) {
-  const h = P.open(name, { dir, writer: "panini" }); if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
+  const h = P.open(name, { dir, writer: "panini", only: (k) => k === KIND }); if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
   const addr = `reader:${is.stamp}`, all = P.entries(h), gone = P.takenBack(all), had = all.findLast((e) => e.kind === KIND && e.by === "panini" && e.addr === addr && !gone.has(e.id) && P.canonical(e.body) === P.canonical(is));
   return { id: (had ?? P.weave(h, { cell: CELL, kind: KIND, addr, body: is })).id, stamp: is.stamp, added: had ? 0 : 1 };
 }
@@ -42,7 +42,7 @@ export function nameBefore(env = process.env, root = ROOT) {
 }
 /** sayBefore({ P, dir, name, reader, was }) → the id of the entry that says it, written once */
 export function sayBefore({ P, dir, name, reader, was }) {
-  const h = P.open(name, { dir, writer: "panini" }), body = { reader, name: was }; if (!P.hasKind(h, BEFORE)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${BEFORE}`, body: { name: BEFORE, cell: CELL } });
+  const h = P.open(name, { dir, writer: "panini", only: (k) => k === BEFORE }), body = { reader, name: was }; if (!P.hasKind(h, BEFORE)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${BEFORE}`, body: { name: BEFORE, cell: CELL } });
   const all = P.entries(h), gone = P.takenBack(all), had = all.findLast((e) => e.kind === BEFORE && e.by === "panini" && !gone.has(e.id) && P.canonical(e.body) === P.canonical(body)); return (had ?? P.weave(h, { cell: CELL, kind: BEFORE, addr: `reader_before:${reader}`, of: [reader], body })).id;
 }
 if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path

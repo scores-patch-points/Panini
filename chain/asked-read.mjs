@@ -120,7 +120,7 @@ const WAYS = {
 };
 /** openStep({ P, dir, is, share }) → { reader, answerAll() → how many were answered }. `is`: this reader as whichReader() says it. `share`: [i, n], which of n steps on this log this one is. `running`: an earlier reader may have answered here */
 export function openStep({ P, dir, is, share = [0, 1], running = false }) { const mine = (id) => share[1] < 2 || parseInt(createHash("sha256").update(String(id)).digest("hex").slice(0, 8), 16) % share[1] === share[0];
-  const h = P.open(LOG, { dir, writer: "panini", members: false }), put = (x) => (running ? P.weaveUnchained(h, x) : P.weave(h, x)), other = !running && P.entries(h).find((e) => e.kind === READER && e.by === "panini" && e.body.stamp !== is.stamp);
+  const h = P.open(LOG, { dir, writer: "panini", members: false, only: (k) => k === ANSWER || k.endsWith(ASKS) || k === READER /* of the log, what is asked and answered here, and no more */ }), put = (x) => (running ? P.weaveUnchained(h, x) : P.weave(h, x)), other = !running && P.entries(h).find((e) => e.kind === READER && e.by === "panini" && e.body.stamp !== is.stamp);
   if (other) throw new Error("another reader has answered on this log: its answers would pass for this one's. Name a new log folder");
   if (!P.hasKind(h, ANSWER)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${ANSWER}`, body: { name: ANSWER, cell: CELL } });
   const reader = sayWhich({ P, dir, name: LOG, is }), done = new Set(); let held = -1;
