@@ -28,6 +28,8 @@ export const READING_FILES = [
   "reader/adapters/text/word-links.js", // whom a pointing word may point at, every candidate with its belief (w.wordLinks)
   "reader/adapters/text/word-sorts.js", // what sort each word is, the dictionary and the rest of the text weighed beside the tagger
   "tables/word-sorts.json", // what it weighs with
+  "reader/adapters/text/spans.js", "reader/adapters/text/ud-tokenize.js", // where a text is cut into sentences, and a sentence into words
+  "tables/number-parts.json", // whether "10 000" is one word, as each language's trees write it (ud-tokenize.js numbersStayWhole)
   "tables/predicate-witness.json", // what the trees count about predicates: a statement left with no verb is read once more (ud-parser.js tagSaid)
   "tables/short-sayings.json", // what the trees count about agreement, joined verbs and a copula's subject (ud-parser.js subjectAgreement, joinedForm, copulaAlone)
   "tables/nc/fused-mood.json", // how often a finite verb with a pronoun written onto its end is a command (ud-parser.js fusedMood)

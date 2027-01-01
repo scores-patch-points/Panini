@@ -480,6 +480,8 @@ const isNameInitial = (s, i, rangeStart, rangeEnd) => {
 // sentences, no following word twice; UD_Czech-CAC: none). Otherwise, with no measure nothing changes. Structural guards stay: a number inside a word, a date, a decimal or a longer run ("7.5.", "3.14", "303-832-8160.", "1961–1972.") is not asked about, a line break after the dot
 // is a boundary, and a closing quote after the dot leaves it a stop. TYPED GAP: a word the treebank never met after a number's dot is a stop, as before.
 const DIGIT_CHAR = /\p{Nd}/u, LOWERCASE = /\p{Ll}/u;
+/** how a word opens: "upper", "lower", or null for a script with no cases */
+export const openingCase = (w) => { const c = String(w ?? "")[0] ?? ""; return UPPERCASE.test(c) ? "upper" : LOWERCASE.test(c) ? "lower" : null; };
 const NUMBER_OPENERS = new Set(["(", "（", "[", "„", "“", "\"", "'", "«", "‚", "‘", "*", "†"]);
 /** how many digits stand right before position i as a number of their own; 0 where there are none or they are part of a word, a date or a decimal */
 const numberBefore = (s, i, rangeStart) => { let j = i; while (j > rangeStart && DIGIT_CHAR.test(s[j - 1])) j -= 1; if (j === i) return 0; if (j > rangeStart && !/\s/.test(s[j - 1]) && !NUMBER_OPENERS.has(s[j - 1])) return 0; return i - j; };   // it stands by itself: after a space, or an opening bracket or quote. The end of "303-832-8160." or "1961–1972." is the end of a longer thing, and is asked nothing (found on treebank text, 2027-01-01: one true end lost)
@@ -499,13 +501,13 @@ const numberKeepsDot = (s, i, rangeStart, rangeEnd, numberDot) => {
 /** numberDotOf(sentences) -> the measure: sentences in parseConllu's shape ({ tokens: [{ form }] }). A number written with its dot as one word, or a number and a
  *  dot after it, goes on unless it is the sentence's last word; the word after it is counted, and so is every word that opens a sentence. */
 export const numberDotOf = (sentences, { least = 2 } = {}) => {
-  const opens = { upper: 0, lower: 0 }, on = new Map(), first = new Map(); let inside = 0, atEnd = 0;
+  const opens = { upper: 0, lower: 0 }, on = new Map(), first = new Map(); let inside = 0, atEnd = 0; const dot = ".";
   const digits = (f) => { let n = 0; for (const c of f) { if (!DIGIT_CHAR.test(c)) return 0; n += 1; } return n; }, word = (f) => { let e = 0; const t = String(f ?? ""); while (e < t.length && (LETTER_CHAR.test(t[e]) || /\p{M}/u.test(t[e]))) e += 1; return t.slice(0, e); };
   for (const sent of sentences ?? []) { const T = sent.tokens ?? []; const f0 = String(T[0]?.form ?? "");
-    if (UPPERCASE.test(f0[0] ?? "")) opens.upper += 1; else if (LOWERCASE.test(f0[0] ?? "")) opens.lower += 1;
+    const c0 = openingCase(f0); if (c0) opens[c0] += 1;
     const w0 = word(f0); if (w0) first.set(w0, (first.get(w0) ?? 0) + 1);
     for (let k = 0; k < T.length; k++) { const f = String(T[k].form ?? ""); let n = 0, last = k;
-      if (f.length > 1 && f.endsWith(".")) n = digits(f.slice(0, -1)); else if (T[k + 1]?.form === ".") { n = digits(f); last = k + 1; }
+      if (f.length > 1 && f.endsWith(dot)) n = digits(f.slice(0, -1)); else if (T[k + 1]?.form === dot) { n = digits(f); last = k + 1; }
       if (!n) continue; if (last === T.length - 1) { atEnd += 1; continue; } inside += 1; const w = word(T[last + 1].form); if (w) on.set(w, (on.get(w) ?? 0) + 1); } }
   const after = {}; for (const [w, n] of [...on].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) { const o = first.get(w) ?? 0; if (n >= least && n > o) after[w] = [n, o]; }
   return { opens, after, seen: { inside, atEnd } };
@@ -518,9 +520,8 @@ const splitSentencesInRange = (s, rangeStart, rangeEnd, out, abbreviations, extr
     let end = i + 1;
     while (end < rangeEnd && CLOSING_QUOTES.has(s[end])) end += 1;
     if (end < rangeEnd && !/\s/.test(s[end]) && !UNSPACED_TERMINATORS.has(s[i])) continue; // a decimal point, not a stop (an unspaced script's own full stop is a stop)
-    if (s[i] === "." && abbreviations.has(tokenEndingAt(s, i))) continue; // a title, not a stop
-    if (s[i] === "." && end === i + 1 && isNameInitial(s, i, rangeStart, rangeEnd)) continue; // an initial, not a stop
-    if (s[i] === "." && end === i + 1 && numberKeepsDot(s, i, rangeStart, rangeEnd, numberDot)) continue; // a number that keeps its dot: inside a bracket, or by the language's measured habit
+    // a title, not a stop; or, one dot alone, an initial, or a number that keeps its dot (inside a bracket, or by the language's measured habit)
+    if (s[i] === "." && (abbreviations.has(tokenEndingAt(s, i)) || (end === i + 1 && (isNameInitial(s, i, rangeStart, rangeEnd) || numberKeepsDot(s, i, rangeStart, rangeEnd, numberDot))))) continue;
     pushSentence(s, start, end, out);
     start = end;
   }
