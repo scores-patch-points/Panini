@@ -11,7 +11,7 @@
 // The tagger and lemma lexicon are english-parser.js's own (its tagger features carry no language-specific rule).
 // Declared, not measured: the exploration probability 0.9 after the first iteration and the 4 jackknife folds (Goldberg & Nivre's values).
 import { entryOf } from "../../kernel/entry-of.js";
-import { applyPlace, misread, placeKey } from "./feature-place.js";
+import { applyPlace, misread, placeKey, weigh } from "./feature-place.js";
 import { wordTableOf } from "../../kernel/word-table.mjs";
 import { Perceptron, seeded, tagSentence, lemmaAndFeats, priorLemma, train as trainTaggerAndLexicon, tokenize } from "./english-parser.js";
 
@@ -898,7 +898,8 @@ function baseForm(T, rows, base, fp = null) {
   if (!T?.baseAt) return rows;
   const kids = new Map(), all = new Map(); for (const r of rows) { (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r.deprel.split(":")[0]); (all.get(r.head) ?? all.set(r.head, []).get(r.head)).push(r.deprel); }
   const own = (r) => { const w = String(r.form).toLowerCase(); return !!fp?.form && String(r.lemma ?? "").toLowerCase() === w && fp.form[`${w}|VERB|${placeKey(r.deprel, all.get(r.id) ?? [])}`] == null; };
-  return rows.map((r, i) => { if (r.upos !== "VERB" || !(base?.has(i) || own(r))) return r; const at = T.baseAt[baseKey(r.deprel, kids.get(r.id) ?? [])] ?? T.baseAt["*"], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r; const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0]; return top === r.feats ? r : { ...r, feats: top, base: true }; });
+  return rows.map((r, i) => { if (r.upos !== "VERB" || r.helped || !(base?.has(i) || own(r))) return r;   // one whose helper settled it (helpedReading) is settled
+    const at = T.baseAt[baseKey(r.deprel, kids.get(r.id) ?? [])] ?? T.baseAt["*"], n = at ? Object.values(at).reduce((x, y) => x + y, 0) : 0; if (n < 5) return r; const top = Object.entries(at).reduce((a, b) => (b[1] > a[1] ? b : a))[0]; return top === r.feats ? r : { ...r, feats: top, base: true }; });
 }
 export const baseKey = (rel, kidRels) => `${String(rel).split(":")[0]}~${[...new Set(kidRels.filter((k) => ["aux", "cop", "nsubj", "csubj", "expl", "mark"].includes(k)))].sort().join(",")}`;
 // A POINTING WORD IS READ BY ITS PLACE (2026-12-24). The parser's lexicon keeps ONE reading of a form in a sort, the commonest: every pronoun "that" was the relative one, so "How could that be tested?" had no
@@ -965,6 +966,39 @@ export function helperMoods(H, rows) {
   const helped = (r, d = 0) => { if (own.has(r.id)) return own.get(r.id); if (d > 4 || baseRel(r.deprel) !== "conj" || featIs(r, "VerbForm=Fin") || rows.some((k) => k.head === r.id && ["aux", "cop"].includes(baseRel(k.deprel)) && featIs(k, "VerbForm=Fin"))) return null; const up = rows[r.head - 1], form = (x) => String(x.feats ?? "").split("|").find((f) => f.startsWith("VerbForm=")) ?? ""; if (!up || up.upos !== r.upos || form(up) !== form(r)) return null;   // only a word of the same sort and form as the one helped ("rise and fall", "comfortable nor happy"): a participle or a noun joined to it is not under the helper
     const m = helped(up, d + 1); return m ? { helper: m.helper, hedge: m.hedge, shared: up.id } : null; };
   return rows.map((r) => { if (r.upos === "PUNCT" || r.upos === "AUX" && baseRel(r.deprel) === "aux") return r; const m = helped(r); return m ? { ...r, helperMood: m } : r; });
+}
+// A HELPER THAT TAKES MORE THAN ONE FORM, AND ONE THE PARSE CALLED A COPULA (2027-01-01). "When was the fence painted?": the trees hold eight such askings, so "was" was tied as a copula, "painted" stood in a
+// place with no helper and was read a plain past, and the fence did the painting. Two counts settle it, and neither looks at the order of the words: the forms the trees give a verb beside this helper
+// (tables/predicate-witness.json, helper.takes: "was" a present or a passive participle, never a past tense), and how likely each is for this word (feature-place.js weigh). Where the reading the verb has is
+// one this helper never takes, it takes the likeliest of those it does; a word that can be none of them is left alone. A copula on a verb is a helper only where the verb has one subject and no marker: with
+// two subjects or a marker the verb is a clause that something is said to be ("the trouble is that it rained"). Whether the trees write the passive on the helper of such a form is counted in the same place
+// table. No word is named. TYPED GAP: a language with no place table, or whose trees are not in the count, is read as before.
+const LOOSE = new Set(["advmod", "nsubj", "obj", "iobj", "obl", "det"]);
+const helperPass = (fp) => (fp.passHelps ??= (() => { const o = {}; for (const [k, c] of Object.entries(fp.place ?? {})) { if (!k.startsWith("VERB|")) continue; const K = k.slice(k.indexOf("~") + 1).split(","), at = K.includes("aux:pass") ? 0 : K.includes("aux") ? 1 : -1; if (at < 0) continue; for (const [v, n] of Object.entries(c)) (o[v] ??= [0, 0])[at] += n; } return o; })());
+export function helpedReading(T, fp, rows) {
+  if (!T?.helper || !fp?.end) return rows; const kids = new Map(); for (const r of rows) (kids.get(r.head) ?? kids.set(r.head, []).get(r.head)).push(r);
+  const out = rows.slice();
+  for (const r of rows) { if (r.upos !== "VERB") continue;
+    const K = kids.get(r.id) ?? [], H = K.filter((k) => k.upos === "AUX" && ["aux", "cop"].includes(baseRel(k.deprel)));
+    // A FINITE HELPER HUNG ON A PART OF THE VERB'S OWN ("When is the rent collected?", "is" hung on "when"): a part with no subject of its own is no predicate and has nothing to be helped or said to be. In the trees a
+    // verb with a subject and no helper never has one so (English, Swedish, Danish, Romanian and Czech trees: see experiments/asked-passive/RESULT.md), so the helper is the verb's. A clause hung on the verb is not a part of it
+    const loose = !H.length && K.some(isSubj) ? K.filter((d) => LOOSE.has(baseRel(d.deprel)) && !(kids.get(d.id) ?? []).some(isSubj)).flatMap((d) => (kids.get(d.id) ?? []).filter((k) => k.upos === "AUX" && k.id < r.id && ["aux", "cop"].includes(baseRel(k.deprel)) && featIs(k, "VerbForm=Fin"))) : []; if (loose.length === 1) H.push(loose[0]); if (!H.length) continue;
+    const near = H.reduce((a, b) => (Math.abs(b.id - r.id) < Math.abs(a.id - r.id) ? b : a)), cop = baseRel(near.deprel) === "cop"; if (cop && (K.filter(isSubj).length > 1 || K.some((k) => baseRel(k.deprel) === "mark"))) continue;
+    const takes = entryOf(T.helper, String(near.form).toLowerCase())?.takes, n = takes ? Object.values(takes).reduce((x, y) => x + y, 0) : 0; if (n < 20) continue;
+    const have = featMap(r.feats), now = pwPick(r.feats, HELPED), fits = takes[now] > 0; if (fits && !cop) continue;
+    // the word's own readings (no place: the place would say which helper this is, and that is what is asked), each by how much oftener this helper takes it than verbs at large do
+    const w = weigh(fp, r.form, "VERB", ""), all = fp.end["|VERB"]; if (!w || !all) continue;
+    // only what the trees have met the word as, or the longest ending it shares: the weighing leaves every other reading a crumb ("happens" is no participle after "is")
+    const chars = [...String(r.form).toLowerCase()]; let met = {}; for (let k = 1; k <= chars.length; k++) { const c = fp.end[`${chars.slice(-k).join("")}|VERB`]; if (!c) break; met = c; } met = { ...met, ...fp.wordN?.[`${chars.join("")}|VERB`] };
+    // a form the helper takes more seldom than verbs at large take it is no sign of a helper ("Is it still supple?", "supple" sorted a verb: "is" has a base form 2 times in 417)
+    const N = Object.values(all).reduce((x, y) => x + y, 0), drawn = (v) => (takes[pwPick(featStr(Object.fromEntries(v.split("|").map((y, i) => [fp.verbal[i], y]).filter(([, y]) => y))), HELPED)] ?? 0) / n > (all[v] ?? N) / N;
+    let best = null; for (const [v, x] of Object.entries(w)) { const F = Object.fromEntries(v.split("|").map((y, i) => [fp.verbal[i], y]).filter(([, y]) => y)), c = takes[pwPick(featStr(F), HELPED)] ?? 0, s = all[v] && met[v] && drawn(v) ? (x * c) / all[v] : 0; if (s > 0 && (!best || s > best.s)) best = { s, v, F }; }
+    if (!best || (fits && !drawn(fp.verbal.map((k) => have[k] ?? "").join("|")))) continue;
+    if (!fits) { for (const k of fp.verbal) delete have[k]; if (best.F.VerbForm !== "Fin") { delete have.Number; delete have.Person; } Object.assign(have, best.F); }
+    const as = fits ? fp.verbal.map((k) => have[k] ?? "").join("|") : best.v, [p, a] = helperPass(fp)[as] ?? [0, 0], rel = p >= 9 * a && p ? "aux:pass" : a && !p && !near.deprel.endsWith(":pass") ? "aux" : near.deprel;   // passive nine times in ten, as at the steps beside this one; plain only where the trees never show that form with a passive helper (a Romanian participle has both, and no voice written on it: the parse's own word stands)
+    out[r.id - 1] = { ...out[r.id - 1], feats: featStr(have), helped: near.id }; if (near.deprel !== rel || near.head !== r.id) out[near.id - 1] = { ...out[near.id - 1], head: r.id, deprel: rel };
+  }
+  return out;
 }
 // A HELPED VERB TAKES THE FORM ITS HELPER GIVES (2026-12-24). The features a verb gets from its ending and its place do not know WHICH helper it has: "sing" after "do" was a participle by its ending,
 // "measure" after "did" a command. Where the trees give the verb nearest a helper one form at least nine times in ten (of twenty or more; tables/predicate-witness.json, helper.takes: "does" an infinitive,
@@ -1196,7 +1230,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
-  if (!wrong.length || corrected) return inwordDenial(model.inwordDenial, model.lexicon, understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, loneDoer(model.lone, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, applyPlace(model.featPlace, first, ownLemma), base, model.featPlace)))))))));
+  if (!wrong.length || corrected) return inwordDenial(model.inwordDenial, model.lexicon, understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, loneDoer(model.lone, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, helpedReading(model.noHelped ? null : model.predicate, model.featPlace, applyPlace(model.featPlace, first, ownLemma)), base, model.featPlace)))))))));
   return analyse(model, forms, tags.map((t, k) => (wrong.includes(k) ? "VERB" : t)), true, base, ownLemma);
 }
 

@@ -464,3 +464,9 @@ files changed since the last record: reader/kernel/eot-rich.js
 
 ## 2027-01-01: One copy of each table and one parse: the word-form list and the language word counts are held as word tables (kernel/word-table.mjs), and the clause tree is made from the read's own rows instead of an older second parser. 49 texts in 7 languages read the same before and after but for the clause tree (0 of 101 polarities changed); clause tree on EWT dev, 2001 sentences: 2209 of 3040 clauses right with parent and relation, was 1937; denied clauses 202 of 234, was 192.
 files changed since the last record: reader/the-fold/pharos-reading.mjs, reader/the-fold/read-core.mjs, reader/the-fold/language-loop.mjs, reader/adapters/text/ud-parser.js
+
+## 2027-01-01: helpedReading (ud-parser.js): a verb takes a form its helper takes, and a copula on it is a helper. Asked passives 6 of 18 -> 17 of 18 on experiments/asked-passive/fresh.json; rows changed on four English tree sets: verbs right 1 -> 54 of 67, helpers 5 -> 32 of 50 (experiments/asked-passive/RESULT.md)
+files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2027-01-01: helpedReading, last form (see the entry above)
+files changed since the last record: reader/adapters/text/ud-parser.js
