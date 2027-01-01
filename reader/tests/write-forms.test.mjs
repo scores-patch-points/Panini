@@ -79,3 +79,11 @@ test("what stands under a denying auxiliary is learned where denial changes its 
   const P = "Number=Sing|Person=3|Tense=Pres", s = (denied, under) => ({ tokens: [...(denied ? [{ id: 1, form: "ei", lemma: "ei", upos: "AUX", feats: "Polarity=Neg", head: 2, deprel: "aux" }] : []), { id: denied ? 2 : 1, form: "mira", lemma: "mira", upos: "VERB", feats: under, head: 0, deprel: "root" }] }), all = (...xs) => xs.flatMap(([x, n]) => Array.from({ length: n }, () => x));
   assert.deepEqual(learnConstructions(all([s(true, "Connegative=Yes|Tense=Pres"), 20], [s(false, P), 60])).deny.bears, { verb: { "|Pres": "Connegative=Yes|Tense=Pres" }, cop: {} });
   assert.equal(learnConstructions(all([s(true, P), 20], [s(false, P), 60])).deny.bears, undefined, "FALSIFIER: denied and undenied alike"); assert.equal(learnConstructions(all([s(true, "_"), 20], [s(false, "_"), 60])).deny.bears, undefined, "a language that marks nothing on its verbs"); });
+
+test("the same table of forms written down in another order gives the same forms", () => {
+  // two endings equally often attested after the same letters (a tie), and enough entries that every tenth is held out: both used to follow the order of the table
+  const C = "bdfgklmprst", V = "aeiou", E = []; for (let i = 0; i < 200; i++) { const l = `${C[i % 11]}${V[i % 5]}${C[Math.floor(i / 11) % 11]}${V[Math.floor(i / 2) % 5]}n`; E.push([`NOUN|${i}${l}|Number=Plur`, `${i}${l}${i % 2 ? "i" : "e"}`], [`NOUN|${i}${l}|Case=Gen|Number=Sing`, `${i}${l}${i % 2 ? "s" : "r"}`]); }
+  const say = (entries) => { const F = new Map(entries); return ["hn", "zhan", "zhen", "zhin", "zhon", "zhun"].flatMap((l) => ["Number=Plur", "Case=Gen|Number=Sing", "Case=Gen"].map((f) => realizeToken({ upos: "NOUN", lemma: l, feats: f }, F))); };
+  const first = say(E), turned = say([...E].reverse()), dealt = say([...E].map((e, i) => [(i * 7919) % E.length, e]).sort((a, b) => a[0] - b[0]).map((x) => x[1]));
+  assert.deepEqual(turned, first); assert.deepEqual(dealt, first);
+});
