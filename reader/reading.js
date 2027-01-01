@@ -154,10 +154,17 @@ async function stanzaReader({ memory: at = null } = {}) {
  *  reader: "ours" | "stanza" | "layered" (FOLD_READER where none is given); priors: the folder of the codec to read with; memory: the log its parses are remembered in.
  *  denials: what settled which words deny, and where. Where a denial lands is settled for English only; in any other language which words deny has a second witness (the dictionary's definitions,
  *  negators.mjs definedDenials) and the rest is as its parser left it, and `denials` says so. */
-/** an asking pronoun is marked with what it asks after, where the language's pack says (grammar-packs.js `asks`): a person (Animacy=Hum) or not (Animacy=Nhum) */
-function asksAfter(rows, stem) {
-  const asks = ASKS_PACKS[iso1Of(stem) ?? stem]?.asks; if (!asks) return rows;
-  return rows.map((r) => { const f = String(r.feats ?? "").split("|"), w = String(r.form ?? "").toLowerCase(); return r.upos === "PRON" && f.includes("PronType=Int") && Object.hasOwn(asks, w) && !f.some((x) => x.startsWith("Animacy=")) ? { ...r, feats: [...f, `Animacy=${asks[w]}`].sort().join("|") } : r; });
+/** WHICH WORDS ASK, AND AFTER WHAT. A word its treebank calls asking or relative (PronType=Int,Rel: German "was", "wer") asks where it opens the sentence and stands by its head, and is then marked as asking and nothing else: every part that
+ *  looks for an asking word looks for PronType=Int. Elsewhere it is left as it was. An asking pronoun is marked with what it asks after, a person (Animacy=Hum) or not (Animacy=Nhum): as the language's pack says (grammar-packs.js `asks`),
+ *  else as the dictionary defines it (negators.mjs definedAsks, `defined`). */
+function asksAfter(rows, stem, defined = null) {
+  const own = ASKS_PACKS[iso1Of(stem) ?? stem]?.asks, asks = own ? (r) => { const w = String(r.form ?? "").toLowerCase(); return Object.hasOwn(own, w) ? own[w] : null; } : defined, roots = new Set(rows.filter((r) => !r.head).map((r) => r.id));
+  const opens = (r) => rows.slice(0, rows.indexOf(r)).every((x) => ["PUNCT", "CCONJ", "INTJ", "SYM"].includes(x.upos) || (x.head === r.id && x.upos === "ADP"));   // "Und was ist das?", "Zu wem ...": what may stand before it
+  return rows.map((r) => {
+    let f = String(r.feats ?? "").split("|"); const k = (f.find((x) => x.startsWith("PronType=")) ?? "").slice(9).split(","); if (!k.includes("Int")) return r;
+    if (k.length > 1) { if (!k.every((x) => x === "Int" || x === "Rel") || (!roots.has(r.id) && !roots.has(r.head)) || !opens(r)) return r; f = f.map((x) => (x.startsWith("PronType=") ? "PronType=Int" : x)); }
+    const a = r.upos === "PRON" && !f.some((x) => x.startsWith("Animacy=")) ? asks?.(r) : null; return a || k.length > 1 ? { ...r, feats: (a ? [...f, `Animacy=${a}`].sort() : f).join("|") } : r;
+  });
 }
 export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "ours", priors = null, memory = null } = {}) {
   const held = JSON.stringify([stem, stem === "eng" ? reader : "ours", priors, memory]), plain = !priors && !memory && reader === (process.env.FOLD_READER || "ours");
@@ -211,7 +218,8 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
         p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon?.giver ?? { gap: lexiconGap() ?? "no dictionary on this machine" } };
       } else {
         // which words deny, by a second witness: their definitions, where the treebank never marked them (negators.mjs definedDenials). Where the denial lands is still as the parser left it
-        const { definedDenials } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), lexicon = await readyLexicon(giverCode(stem) ?? code), en = lexicon ? await loadGrammar("en", priors ? { priors } : {}) : null;
+        const { definedDenials, definedAsks } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), lexicon = await readyLexicon(giverCode(stem) ?? code), en = lexicon ? await loadGrammar("en", priors ? { priors } : {}) : null;
+        if (lexicon) p.asked = definedAsks({ lexicon, asks: ASKS_PACKS.en.asks });
         if (lexicon && en?.negatorMark) {
           const defined = definedDenials({ lexicon, english: (w, u) => en.negatorMark(w, u) });
           settle = (rows) => rows.map((r) => { const f = String(r.feats ?? "_"); if (/Polarity=Neg|PronType=Neg/.test(f) || String(r.deprel).split(":")[0] === "discourse") return r; const m = defined(r); return m ? { ...r, feats: [...f.split("|").filter((x) => x && x !== "_" && !(m.startsWith("PronType=") && x.startsWith("PronType="))), m].sort().join("|") } : r; }); // regex-ok: the marks a row carries
@@ -265,7 +273,7 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
     p.rowsOf = (t, o) => {
       const rows = origRowsOf(t, o);
       if (!Array.isArray(rows)) return rows;
-      return asksAfter(karakaRows(settle ? settle(rows) : rows, { stem }), stem).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
+      return asksAfter(karakaRows(settle ? settle(rows) : rows, { stem }), stem, p.asked).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });
     };
   }
   if (!p.gap) { parsers.set(held, p); if (plain) registerCodec(stem, p.rowsOf); }   // every read of this language in this process, through any door, can now become EOT
