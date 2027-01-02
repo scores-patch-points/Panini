@@ -83,7 +83,7 @@
   "reader/organs/asserted.js": "978ce9606d30e16cb5d86b2cf6e6ce5c478114d06691ed5ee38c9099ab2c6a3f",
   "reader/adapters/text/heard-nominals.js": "1c1457bcce7d1f08b1d7f73bcccd2fc4ab5797b6db152def1ea12cf7d0db8750",
   "reader/adapters/text/wikidata-name-giver.js": "cb6db35dd0acbb8a1388b0eb5ee99f8eb3cb567a5b30678cef584d28f51b1fbe",
-  "reader/adapters/text/negators.mjs": "a2412da93a7aee58f02265aab9a376a5a14d6aca03343b542b0cd72e4eaf3969",
+  "reader/adapters/text/negators.mjs": "b8117d1ef9c97e106525cb29d3b8571d052fa742728ac17566f7d56e7ad48ba8",
   "reader/adapters/text/verb-forms.mjs": "747d2aec1d4b6c1d7c4fb598e41d7c4f2d60275ff5769f94151aa48f79f62f88",
   "reader/adapters/text/wiktionary-pack.js": "6f7fd43a6214c595ff5af9b012646f9eb26a3eefc086d7a1f2553faea2618880",
   "scripts/rows-from.mjs": "3b64895529e306c1b1c15ec3eae552bec79970dede69f1dbf39a74a51047b67b",
