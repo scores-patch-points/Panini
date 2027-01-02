@@ -551,3 +551,6 @@ files changed since the last record: reader/organs/second-reading.js
 
 ## 2027-01-02: The guard knows the field asked of short-sayings.json: a list of words, each of the trees, none twice; the table's own account names it. No reading changes.
 files changed since the last record: tables/short-sayings.json
+
+## 2027-01-02: writing only: a form merely met before what follows no longer takes the place of the teller's word. Dev sentences handed back as told, 14 languages: every word kept in 6,462 of 6,951, before 6,427; better in six, worse in none
+files changed since the last record: (none)

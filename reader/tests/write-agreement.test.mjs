@@ -69,3 +69,11 @@ test("ratchet: the sentence the fault was found in", { skip }, () => {
   const R = [row(1, "you", "PRON", "Case=Nom|Person=2|PronType=Prs", 3, "nsubj"), row(2, "have", "AUX", "Mood=Ind|Tense=Pres|VerbForm=Fin", 3, "aux"), row(3, "say", "VERB", "Tense=Past|VerbForm=Part", 0, "root"), row(4, "2", "NUM", "NumType=Card", 5, "nummod"), row(5, "thing", "NOUN", "Number=Plur", 3, "obj")];
   assert.equal(realizeRecord(record(R, "eng"), { forms, params: G.order, pairs: G.pairs ?? null, context: G.context ?? null }), "You have said 2 things.");
 });
+test("a form merely met before what follows does not take the place of the teller's word; one measured to turn on it does", () => {
+  const rows = [{ id: 1, form: "Bo", lemma: "Bo", upos: "PROPN", xpos: "_", feats: "_", head: 2, deprel: "nsubj" }, { id: 2, form: "grun", lemma: "grun", upos: "ADJ", xpos: "_", feats: "Degree=Pos", head: 0, deprel: "root" }], forms = new Map([["ADJ|grun|Degree=Pos", "grune"]]), key = "ADJ|grun|Degree=Pos>.";
+  const write = (context, met) => { const r = record(rows, "xx"); r.surface.text = "Bo grun."; return realizeRecord(r, { forms, context, met }); };
+  assert.ok(write({ next: {}, nextForms: { [key]: "grunen" } }, true).includes("grun."), "met there is no reason"); assert.ok(write({ next: {}, nextForms: { [key]: "grunen" } }, false).includes("grunen."), "where nobody told it, it still serves");
+  assert.ok(write({ next: { [key]: "grunen" }, nextForms: {} }, true).includes("grunen."), "measured beyond chance: it goes by what follows");
+  const two = [rows[0], { ...rows[1] }, { ...rows[1], id: 3, form: "gru'", head: 2, deprel: "conj" }], r = record(two, "xx"); r.surface.text = "Bo grun gru'."; // the teller wrote it both ways: which stands here is for the neighbour to say, among those two
+  assert.ok(realizeRecord(r, { forms, context: { next: {}, nextForms: { [key]: "gru'" } }, met: true }).includes("gru'."));
+});
