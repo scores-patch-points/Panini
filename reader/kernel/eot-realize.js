@@ -25,6 +25,7 @@
 // that the original is recoverable. Every function is pure; nothing here
 // parses text and nothing calls a model.
 import { annotationFromMeaning, linearize } from "./eot-rich.js";
+import { fill } from "./slot-pieces.js";
 
 /** Normalize a UD feature string to the sorted "Name=Value|..." the meaning
  *  layer's feats also serialize to, so learn and realize key identically. */
@@ -306,7 +307,7 @@ function closedForm(lemma, feats) {
 
 /** Realize ONE row into its surface token: the form the table attests; else the form this language's own measured patterns give the lemma (formByAnalogy); and only with NO table
  *  handed in, the English closed set and regular tail kept for callers that write English from nothing. `gaps`, when handed in, is told of every form that had to be made or missed. */
-export function realizeToken(row, forms, { gaps = null } = {}) {
+export function realizeToken(row, forms, { gaps = null, filler = null } = {}) { // `filler` (slot-pieces.js openWays): a word the table does not hold is written piece by piece where this language's own kept words bore that out
   const lemma = String(row.lemma ?? "");
   const feats = row.feats ?? "";
   const measured = forms ? forms.get(`${row.upos}|${lemma}|${feats}`) : undefined;
@@ -316,6 +317,7 @@ export function realizeToken(row, forms, { gaps = null } = {}) {
     const own = ownNearest(forms, row.upos, lemma, feats); if (own !== null) { gaps?.push({ gap: "form_of_nearest_features", lemma, upos: row.upos, form: own }); return own; }
     const full = ownCompletion(forms, row.upos, lemma, feats); if (full?.form !== undefined) { gaps?.push({ gap: "form_of_nearest_features", lemma, upos: row.upos, form: full.form }); return full.form; }
     if (full) gaps?.push({ gap: "features_left_open", lemma, upos: row.upos, open: full.open, forms: full.forms }); // what follows is a guess among those forms, and is said to be one
+    const slot = filler && !filler.gap && !filler.only ? fill(filler, row.upos, lemma, feats) : null; if (slot?.by.length && slot.pieces) { const as = lemma[0] !== lemma[0]?.toLowerCase() ? slot.form[0].toUpperCase() + slot.form.slice(1) : slot.form; gaps?.push({ gap: "form_by_pieces", lemma, upos: row.upos, form: as, sure: +slot.sure.toFixed(2), pieces: slot.pieces }); return as; }
     const made = formByAnalogy(morphFor(forms), row.upos, lemma, feats);
     if (made !== null) { gaps?.push({ gap: "form_by_analogy", lemma, upos: row.upos, form: made }); return made; }
     gaps?.push({ gap: "form_unattested", lemma, upos: row.upos }); return lemma;
@@ -343,11 +345,11 @@ const ATTACHED = new Set(["'s", "'", "s", "n't", "'d", "'ve", "'ll", "'re", "'m"
 
 /** realizeRecord(record, { forms, params, pairs, context, punct, spaced, gaps }) -> string. `spaced: false` writes a language that puts no space between its words; `context`
  *  (learnContext) gives the forms that depend on the next word and the neighbours written as one. */
-export function realizeRecord(record, { forms = null, params = null, pairs = null, context = null, punct = true, spaced = true, gaps = null, part = false, met = false } = {}) { // part: a piece of a clause (what stands in one place of it), not a sentence: no capital is put on it and nothing closes it
+export function realizeRecord(record, { forms = null, params = null, pairs = null, context = null, punct = true, spaced = true, gaps = null, part = false, met = false, filler = null, sources = null } = {}) { // sources: an array handed in is told, word by word, what each was written from (form-sources.js sourcesOf says where that stands). part: a piece of a clause (what stands in one place of it), not a sentence: no capital is put on it and nothing closes it
   const rows = annotationFromMeaning(record);
   const order = params ? linearize(rows, params, { pairs, asks: /[?？؟]["')\]»”]*$/u.test(String(record?.surface?.text ?? "").trim()) }) : rows.map((r) => r.key); // regex-ok: the closing mark of a question
   const byKey = new Map(rows.map((r) => [r.key, r]));
-  const line = order.map((key) => byKey.get(key)).filter(Boolean), tokens = new Array(line.length), keys = new Array(line.length);
+  const line = order.map((key) => byKey.get(key)).filter(Boolean), tokens = new Array(line.length), keys = new Array(line.length), from = sources ? new Array(line.length) : null;
   const subjects = forms ? subjectsOf(rows) : null;
   // `met`: the clause is given back as it was told, so a word of it whose lemma and features are what they were has the form the teller gave; it is not guessed again ("oyieron", "in she dress"). Asked for only
   // where the rows are the reader's own of what was said: a clause put together or turned about keeps old forms beside new features. A sentence's first word is taken small unless it is a name.
@@ -359,9 +361,9 @@ export function realizeRecord(record, { forms = null, params = null, pairs = nul
     if (context?.next) { const follows = nx ? nx.lemma : closing ?? END, k = `${key}>${follows}`;
       byNext = context.next[k] ?? context.nextForms?.[k] ?? (nx ? context.next[`${key}>^${String(tokens[i + 1]).toLowerCase()[0]}`] : undefined);
       if (byNext === undefined && asTold === undefined && context.nextForms && forms) { const m = nextMorph(context, forms), bundle = `${row.feats ?? ""}>${follows}`; if (m.wins.has(`${row.upos}|${bundle}`)) byNext = formByAnalogy(m.morph, row.upos, row.lemma, bundle, { exact: true, evidence: morphFor(forms) }) ?? undefined; } }
-    tokens[i] = byNext ?? asTold ?? realizeToken(row, forms, { gaps }); keys[i] = key;
+    const made = []; tokens[i] = byNext ?? asTold ?? realizeToken(row, forms, { gaps: made, filler }); gaps?.push(...made); keys[i] = key; if (from) from[i] = { form: tokens[i], upos: row.upos, lemma: row.lemma, feats: row.feats ?? "", by: byNext !== undefined ? "what follows" : asTold !== undefined ? "told" : made.find((g) => g.pieces) ? "pieces" : made.some((g) => g.gap === "form_by_analogy") ? "swap" : made.some((g) => g.gap === "form_unattested") ? "as it stands" : forms ? "table" : "rule", ...(made.find((g) => g.pieces) ? { pieces: made.find((g) => g.pieces).pieces } : {}) };
   }
-  if (context?.before) for (let i = 0; i < tokens.length; i++) { const last = i ? [...String(tokens[i - 1]).toLowerCase()].at(-1) : null, f = context.before[i ? `${keys[i]}<^${last}` : `${keys[i]}<$`]; if (f !== undefined) tokens[i] = f; } // from the start, so the word before is already written
+  if (context?.before) for (let i = 0; i < tokens.length; i++) { const last = i ? [...String(tokens[i - 1]).toLowerCase()].at(-1) : null, f = context.before[i ? `${keys[i]}<^${last}` : `${keys[i]}<$`]; if (f !== undefined) { tokens[i] = f; if (from) { from[i].form = f; from[i].by = "what stands before"; } } } if (from) sources.push(...from); // from the start, so the word before is already written
   const out = [];
   for (let i = 0; i < tokens.length; i++) { const j = context?.joins?.[`${String(tokens[i]).toLowerCase()} ${String(tokens[i + 1] ?? "").toLowerCase()}`]; if (j !== undefined && i + 1 < tokens.length) { out.push(j); i++; } else out.push(tokens[i]); }
   let text = "", open = false; const onto = new Set(context?.onto ?? []);

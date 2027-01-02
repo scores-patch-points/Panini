@@ -35,16 +35,16 @@ function surroundings(w, V) {
 /** the exchange that makes b of a: at the end, or at the start where they share more of the end */
 function exchange(a, b) { const e = lcp(a, b), ra = rev(a), rb = rev(b), s = lcp(ra, rb); return s > e ? { at: "^", off: ra.slice(s), on: rb.slice(s) } : { at: "$", off: a.slice(e), on: b.slice(e) }; }
 
-export function learnSteps(forms) {
+export function learnSteps(forms, { light = false } = {}) { // light: only the words, for looking up what bears a piece out
   const words = new Map(), sets = new Map(), all = [];
   for (const [key, f0] of forms instanceof Map ? forms : Object.entries(forms ?? {})) { const i = key.indexOf("|"), j = key.indexOf("|", i + 1); if (i < 0 || j < 0) continue; const upos = key.slice(0, i), lemma = key.slice(i + 1, j).toLowerCase(), feats = key.slice(j + 1), f = String(f0).toLowerCase(); if (!lemma || !f) continue;
     const k = `${upos}|${lemma}`; if (!words.has(k)) words.set(k, new Map()); const w = words.get(k); if (!w.has(feats)) { w.set(feats, f); all.push(f); } const c = sets.get(upos) ?? sets.set(upos, new Map()).get(upos); c.set(feats, (c.get(feats) ?? 0) + 1); }
-  const V = vowelsOf(all.sort()), feat = new Map(), featsOf = (f) => feat.get(f) ?? feat.set(f, new Map(named(f))).get(f);
+  const V = light ? new Set() : vowelsOf(all.sort()), feat = new Map(), featsOf = (f) => feat.get(f) ?? feat.set(f, new Map(named(f))).get(f);
   const table = new Map(), into = new Map(); // step -> surrounding -> { all, by: exchange -> count }
   const note = (step, a, b) => { const x = exchange(a, b), from = x.at === "^" ? rev(a) : a, rule = `${x.at}\u0000${x.off}\u0000${x.on}`; let t = table.get(step); if (!t) table.set(step, t = new Map());
     for (const [end, w] of [["$", a], ["^", rev(a)]]) for (const c of surroundings(w, V)) { const k = end + c; let e = t.get(k); if (!e) t.set(k, e = { all: 0, by: new Map() }); e.all++; if (x.at === end || (!x.off && !x.on)) e.by.set(rule, (e.by.get(rule) ?? 0) + 1); } void from; };
   const apart = new Map(), diff = (A, B) => { const k = `${A}\u0001${B}`; let d = apart.get(k); if (d === undefined) apart.set(k, d = oneApart(featsOf(A), featsOf(B))); return d; };
-  for (const [k, w] of [...words].sort((a, b) => (a[0] < b[0] ? -1 : 1))) { const i = k.indexOf("|"), upos = k.slice(0, i), lemma = k.slice(i + 1), F = [...w].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, 60);
+  if (!light) for (const [k, w] of [...words].sort((a, b) => (a[0] < b[0] ? -1 : 1))) { const i = k.indexOf("|"), upos = k.slice(0, i), lemma = k.slice(i + 1), F = [...w].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, 60);
     for (const [B, f] of F) { note(`${upos}|=>${B}`, lemma, f);
       for (const [A, g] of F) { if (A === B) continue; const d = diff(A, B); if (!d) continue; note(`${upos}|${A}=>${B}`, g, f); note(`${upos}|${d}`, g, f); const m = into.get(`${upos}|${B}`) ?? into.set(`${upos}|${B}`, new Map()).get(`${upos}|${B}`); m.set(A, (m.get(A) ?? 0) + 1); } } }
   return { table, into, sets, V, featsOf, words };
@@ -102,3 +102,27 @@ export function fill(F, upos, lemma, feats, own = null) {
   if (F.only) { const form = F.also[F.only].form(F.other[F.only], upos, lemma, feats); return form == null ? null : { form: String(form).toLowerCase(), sure: null, pieces: null, by: [F.only] }; }
   return choose(said(F, F.also, upos, lemma, feats, own), F.count, upos);
 }
+
+/** borneOutBy(F, upos, r, most) -> for each piece of a filled slot, the words of the language's own table that make that same exchange: [{ owes, on, off, words: [{ key, from, to }], count }]. What a piece rests on can so be
+ *  looked up word by word (form-sources.js gives the sentence each stands in). Nothing is stored for this: it is found again from the table, by the same exchange the piece was learned as. Words that share
+ *  more of their ending with the one written come first. */
+export function borneOutBy(F, upos, r, most = 3) {
+  let w = ""; return (r?.pieces ?? []).map((p) => { if (p.at === "stem" || p.at === "met") { w = p.on; return { owes: p.owes, on: p.on, off: "", words: [], count: 0, [p.at]: true }; }
+    const S = F.S, x = p.owes.includes("=>") ? p.owes.slice(p.owes.indexOf("=>") + 2) : p.owes, from = p.owes.includes("=>") ? p.owes.slice(0, p.owes.indexOf("=>")) : null, got = [], start = p.at === "^", now = w, end = (q) => lcp(start ? now : rev(now), start ? q : rev(q));
+    const put = (lemma, A, g, B, f) => { const e = exchange(g, f); if (e.at === p.at || (!e.off && !e.on && !p.off && !p.on)) if ((start ? rev(e.off) : e.off) === p.off && (start ? rev(e.on) : e.on) === p.on) got.push({ key: `${upos}|${lemma}|${B}`, from: g, to: f, near: end(g) }); };
+    const whole = S.sets.get(upos)?.has(x), direct = whole && from === null; for (const [k, m] of S.words) { if (k.slice(0, k.indexOf("|")) !== upos) continue; const lemma = k.slice(k.indexOf("|") + 1);
+      if (direct) { if (m.has(x)) put(lemma, null, lemma, x, m.get(x)); } else if (from !== null) { if (m.has(from) && m.has(x)) put(lemma, from, m.get(from), x, m.get(x)); } else for (const [A, g] of m) for (const [B, f] of m) if (A !== B && oneApart(S.featsOf(A), S.featsOf(B)) === p.owes) put(lemma, A, g, B, f); }
+    w = start ? p.on + w.slice(p.off.length) : w.slice(0, w.length - p.off.length) + p.on; got.sort((a, b) => b.near - a.near || (a.key < b.key ? -1 : 1)); return { owes: p.owes, on: p.on, off: p.off, count: got.length, words: got.slice(0, most).map(({ key, from: g, to }) => ({ key, from: g, to })) }; });
+}
+
+/** What weighing found, small enough to lie beside a grammar: packWays(F) -> plain data; openWays(forms, data, { also }) -> what fill() needs, learned steps and all, without the weighing (the slow part). The steps are
+ *  made on first use, and a language whose kept words did not bear pieces out needs none. `of` is the table's own mark: weights made on another table are refused, never used in silence. */
+export const markOf = (forms) => { let a = 2166136261, n = 0; for (const [k, v] of [...(forms instanceof Map ? forms : Object.entries(forms ?? {}))].sort((x, y) => (x[0] < y[0] ? -1 : 1))) { for (const c of `${k}=${v};`) a = Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0; n++; } return `${n}:${a.toString(16)}`; };
+export const packWays = (F, forms) => ({ schema: "slot-ways/1", of: markOf(forms), only: F.only, gained: F.gained, lost: F.lost, tried: F.tried, ...(F.only ? {} : { count: Object.fromEntries([...F.count].sort((a, b) => (a[0] < b[0] ? -1 : 1))) }) });
+export function openWays(forms, data, { also = {} } = {}) {
+  if (data?.schema !== "slot-ways/1") return { gap: "no_slot_ways" }; if (data.of !== markOf(forms)) return { gap: "slot_ways_of_another_table", of: data.of };
+  const o = forms instanceof Map ? Object.fromEntries(forms) : forms; let S = null, other = null;
+  return { only: data.only, also, count: new Map(Object.entries(data.count ?? {})), get S() { return (S ??= learnSteps(o, { light: !!data.only })); }, get other() { return (other ??= Object.fromEntries(Object.entries(also).map(([n, w]) => [n, w.learn(o)]))); } };
+}
+/** the one exchange between a dictionary form and a written one, as a filled slot: for a word made by another way, so that what bears it out can be looked up like any other */
+export const asOnePiece = (lemma, form, feats) => { const a = String(lemma).toLowerCase(), b = String(form).toLowerCase(), x = exchange(a, b), st = x.at === "^"; return { form: b, pieces: [{ owes: "", off: "", on: a, at: "stem" }, { owes: feats, at: x.at, off: st ? rev(x.off) : x.off, on: st ? rev(x.on) : x.on }] }; };
