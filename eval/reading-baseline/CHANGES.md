@@ -497,3 +497,6 @@ files changed since the last record: reader/adapters/text/speech-frames.js
 
 ## 2027-01-02: a reading's link data is written where the setting names the log: it had been lost since 0aaa983 (no score moved; the same rows)
 files changed since the last record: reader/the-fold/pharos-gate.mjs
+
+## 2027-01-02: asking-words: a word of place, time or reason read as a joining word that hangs as an adverb asks (Dutch wanneer: 3 of 3 questions, 1 before; 21 other sentences in 14 languages as before); asking-words.json rebuilt on the pack of 2027-01-01, a word whose meanings are evenly split takes the slot of its first: 190 words gain a slot, none loses one
+files changed since the last record: reader/adapters/text/asking-words.js, tables/asking-words.json

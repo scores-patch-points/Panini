@@ -43,3 +43,8 @@ test("an asking word in a part of the doing asks for who or what stands there, n
   for (const d of ["nsubj", "nsubj:pass", "obj"]) assert.equal(of("what", "PRON", d), null, d);
   assert.equal(of("what", "ADV", "advmod").sort, "degree"); assert.equal(of("wo", "PRON", "nsubj").sort, "place");
 });
+test("an asking word of time read as a joining word that hangs as an adverb asks all the same, where something is asked (Dutch \"Wanneer verkocht Marta de auto?\")", () => {
+  const T = { "wanneer|ADV": { slot: "kāla", sort: "time", gloss: "when" } }, say = (end, deprel = "advmod", head = 2) => [["Wanneer", "SCONJ", head, deprel], ["verkocht", "VERB", 0, "root"], ["Marta", "PROPN", 2, "nsubj"], [end, "PUNCT", 2, "punct"]].map(([form, upos, h, d], i) => ({ id: i + 1, form, lemma: form, upos, feats: "_", head: h, deprel: d }));
+  for (const d of ["advmod", "mark"]) { const w = askingWords(say("?", d), { table: T })[0]; assert.deepEqual([w.upos, w.deprel, w.askSlot?.sort], ["ADV", "advmod", "time"], d); }
+  assert.equal(askingWords(say("."), { table: T })[0].askSlot, undefined, "nothing is asked"); assert.equal(askingWords(say("?", "advmod", 3), { table: T })[0].askSlot, undefined, "it hangs on something else than the main doing");
+});

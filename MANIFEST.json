@@ -962,8 +962,8 @@
   "status": "in-repo",
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "8e120bbecddf3c41d3d95efa0860a8607103155376f2b8770bac44bc65932352",
-  "bytes": 409142
+  "sha256": "75844d96cec074a02699a14d139d6db417534b5ad5de14c24eb01c6dc49aaad7",
+  "bytes": 412049
  },
  {
   "table": "closed-forms-en",
@@ -1350,8 +1350,8 @@
   "status": "in-repo",
   "licence": "CC BY-SA 4.0",
   "licenceFrom": "the table's own header",
-  "sha256": "00b981a800a7afb3a70be4a450d26071bd20f92c1b0b828ac7c4c2cc27bd5084",
-  "bytes": 237709
+  "sha256": "fa350da06e3327920964e1e81024b822f03ac355967223708cd6cc35d1eef933",
+  "bytes": 242967
  },
  {
   "table": "roles-cat",

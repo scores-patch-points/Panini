@@ -50,3 +50,11 @@ Changed by the mend: Dutch 48 words in 2,508 questions, nearly all "Wanneer", wh
 - A word explained in a longer wording ("the eve of a feast") is no time. Greek's question mark is not known as one.
 - Turkish and Basque were counted and not kept: 1.1% and 2.2% of passages fell on the wrong side, over the recipe's one in a hundred.
 - A language with no treebank here has no floor and its notes stay unread; the reader says so (`no_floor`).
+
+### Found 2027-01-01, in the whole chat
+
+- Mended: Dutch "wanneer" read as a joining word that hangs as an adverb (asking-words.js); Dutch "waar" and 189 other words whose meanings split evenly had no slot (build-asking-words.mjs).
+- Parse: "Lucas repareerde het dak in maart" hangs the month on the roof, as the French one above; "in Gent" too. "When" and "where" then find nothing.
+- Later than the parse, stage not yet found: "Waar slaapt Emma?" (notes: "Emma slaapt in de tuin.") is parsed rightly, with its slot, and gets "Waarom?". Any "waar" question with no answer found gets that reply, and not "Ik weet het niet".
+- Later than the parse, stage not yet found: Russian notes are answered 0 of 2 ("Анна поехала в Москву." / "Куда поехала Анна?") though that pair is parsed rightly. Whether Russian has a floor was not looked at.
+- Language: "Куда поехал Иван?" in a talk in Russian is answered in another language ("Не знам").
