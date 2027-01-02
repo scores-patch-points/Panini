@@ -971,8 +971,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "81b051b6d98f3f220acdda83c0de685df0ea275675a7b0c37361bd45c2314623",
-  "bytes": 13787
+  "sha256": "f4cb6e4348f643351eb773ebe76aa19f0ea4fb3c040a9d2a5a15b28b467a7e23",
+  "bytes": 13821
  },
  {
   "table": "cue-record",
