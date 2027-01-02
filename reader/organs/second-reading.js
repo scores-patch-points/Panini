@@ -5,7 +5,8 @@
 // handed in by whoever runs this (rule 15), and without it only nearness is used; nothing here knows what a sentence means, only what a word might have been.
 //
 // A NAME IS NO FORM OF ANOTHER WORD (2027-01-02: "Otto painted the fence." was taken for "attar painted the fence", the dictionary listing "otto" as another spelling of attar, and "Who painted the fence?" was answered
-// "attar"). A word the first reading classed a name (`name(i)`, handed in: the reader's own class, not its behaviour, so "dey" standing where a name stands is still offered "they") is offered nothing at all.
+// "attar"). A word the first reading classed a name (`name(i)`, handed in: the reader's own class, not its behaviour, so "dey" standing where a name stands is still offered "they") is offered nothing for being near it.
+// BUT THE CLASS IS A GUESS TOO ("Who wrote teh Odyssey?": teh, a name): where every word is weighed by its place (`every`), one classed a name may still be a word the dictionary lists it under, and only that. Otto stands as itself there (0.93), attar nowhere. Or the word that opens such a sentence, where that is all but certain (`opens`, organs/word-fit.mjs: "Were is Rome?", where .997).
 // A NAME IS NOT A SLIP OF THE HAND (2026-12-29: "Fido ist ein Hund" was heard as "Fide", "Micio" as "micro", and what followed was reasoned of those). A word that stands where a name stands, by its behaviour in the first
 // reading (`named(i)`, handed in), is expected to be new, so being near a word she knows says nothing. TYPED GAP: a misspelt name ("Frnace") is then left as typed.
 // EVERY WORD IT MAY BE IS WEIGHED, AND KEPT (owner, 2026-12-24: "my mind iterates on it until I have a guess of what it is ... but I remember each of what I thought it was"). weigh(form, i) hands back the words an unmet one may
@@ -27,11 +28,11 @@ export async function secondReading(tokens, { known, formOf = null, near = null,
   const changes = [], forms = [], kept = []; // kept: words weighed and left as typed
   for (const form of tokens) {
     const low = String(form).toLowerCase(); let to = null, why = null, tried = null;
-    if (/^['’]?\p{L}[\p{L}'’-]*$/u.test(low) && (every || !known(low)) && !name?.(forms.length)) { // regex-ok: is this token a word at all, not what it says
-      tried = weigh ? await weigh(form, forms.length) : null; const best = tried?.[0]; let w = low;
-      if (best?.form && best.belief >= (best.own ? SURE_OWN : SURE) && !(every && !best.listed && !known(low) && named?.(forms.length))) { to = best.form; why = every && !best.listed ? `“${low}”, standing where it does, is most likely “${best.form}”` : best.listed ? `the dictionary lists “${low}” as a form of “${best.form}”` : `“${low}” taken apart is most likely “${best.form}”`; }
+    if (/^['’]?\p{L}[\p{L}'’-]*$/u.test(low) && (every || !known(low)) && (every || !name?.(forms.length))) { // regex-ok: is this token a word at all, not what it says
+      tried = weigh ? await weigh(form, forms.length) : null; const best = tried?.[0], called = !!name?.(forms.length), opens = !!best?.opens && best.belief >= SURE_OWN; let w = low; if (called && !opens && !tried?.some((x) => x.listed && x.belief >= WORTH)) tried = null;
+      if (best?.form && !(called && !best.listed && !opens) && best.belief >= (best.own ? SURE_OWN : SURE) && !(every && !best.listed && !opens && !known(low) && named?.(forms.length))) { to = best.form; why = every && !best.listed ? `“${low}”, standing where it does, is most likely “${best.form}”` : best.listed ? `the dictionary lists “${low}” as a form of “${best.form}”` : `“${low}” taken apart is most likely “${best.form}”`; }
       if (!weigh && formOf) for (let i = 0; i < hops && w; i += 1) { const of_ = await formOf(w); if (!of_) break; to = of_; why = `the dictionary says “${w}” is a form of “${of_}”`; w = of_ === w ? null : of_; }
-      if (!to && near && !named?.(forms.length) && (!weigh || (tried && !tried.some((x) => x.listed)))) { // with a weigher, only a word it weighed and no dictionary lists: one it hands back nothing for is left alone
+      if (!to && near && !called && !named?.(forms.length) && (!weigh || (tried && !tried.some((x) => x.listed)))) { // with a weigher, only a word it weighed and no dictionary lists: one it hands back nothing for is left alone
         const close = [...near].filter((c) => c !== low && isNearMissSpelling(low, c));
         if (close.length === 1) { to = close[0]; why = `one edit from “${close[0]}”, a word the reader knows`; } } // two or more: a tie, refused
     }

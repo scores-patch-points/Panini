@@ -533,3 +533,15 @@ files changed since the last record: reader/adapters/text/ud-parser.js
 
 ## 2027-01-02: Every word of a saying is weighed by where it stands (organs/word-fit.mjs) and the second reading keeps the reader's settings; first readings unchanged. experiments/meant/README.md
 files changed since the last record: reader/reading.js, reader/the-fold/passage-language.js, reader/organs/second-reading.js
+
+## 2027-01-02: What was meant goes on: a word is weighed by which letter was typed, by how a sentence opens under its last mark, and by a definition that is one word; the rows are of what a saying was taken for
+files changed since the last record: reader/reading.js, reader/organs/second-reading.js
+
+## 2027-01-02: What was meant goes on to what looks things up: a word that takes no ending is handed on as the word it is listed under; the rows are of the question inside 'tell me ...'
+files changed since the last record: reader/reading.js
+
+## 2027-01-02: A question put to the one spoken to is told by its helper standing before 'you', not by its mark
+files changed since the last record: (none)
+
+## 2027-01-02: A base form the dictionary does not list a word under is weighed as a guess ('te', the)
+files changed since the last record: (none)

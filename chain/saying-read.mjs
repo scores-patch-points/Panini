@@ -36,6 +36,7 @@
 // Run again on the same log a stage adds nothing.
 // env: PHAROS_LIB (the log library's module) or PHAROS_REPO (its checkout); no default; and what the front door itself is handed (see reader/reading.js).
 // The codec's name is this reader's version as the instance recorded it at its start (`instance.record`), so the entry says which reader the instance holds to.
+import { questionWithin } from "../reader/organs/asked-within.mjs";
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import { createHash } from "node:crypto"; import { gunzipSync, gzipSync } from "node:zlib"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { doingTold } from "../reader/organs/doing-told.mjs"; import { standsFor } from "../reader/organs/stands-for.mjs"; import { leftOpen, sayingBy } from "../reader/organs/left-open.mjs"; import { saidOf } from "../reader/organs/said-of.mjs"; import fs from "node:fs"; import { readDocument, giverCode, rowsOfFor, rowsOfWithPaniniRoles } from "../reader/reading.js"; import { isNonCommercial, treebankLicence, nonCommercial } from "../reader/the-fold/mode.mjs"; import { priorJson } from "../reader/the-fold/prior-source.mjs"; import { toEot } from "../reader/kernel/eot-rich.js"; import { readingPositions } from "../reader/adapters/text/clause-positions.js"; import { lettersOf, wordsOf } from "../reader/organs/letters.mjs"; import { withTimeOrder } from "../reader/organs/time-order.js"; import { kindClosure } from "../reader/organs/dictionary-kinds.mjs"; import { wordFor } from "../reader/organs/reply-words.mjs"; import { realizeRecord, turnPersons, agreeFrom } from "../reader/kernel/eot-realize.js"; import { priorsHome } from "../reader/the-fold/prior-source.mjs"; import { Dictionary } from "../scripts/wiktionary/lookup.mjs";
 export const KINDS = Object.freeze({ "panini.letters": "SIG·Ground", "panini.table": "SIG·Ground", "panini.language": "SIG·Ground", "panini.sentence_read": "INS·Figure", "panini.saying_read": "INS·Figure", "panini.positions": "SIG·Ground", "panini.whom": "SIG·Ground", "panini.record": "INS·Figure", "panini.words": "INS·Figure", "panini.agreed": "INS·Figure", "panini.word_for": "INS·Figure", "panini.senses": "INS·Figure", "panini.rows": "INS·Figure", "panini.word_weights": "SIG·Ground", "reading": "INS·Figure" });
@@ -324,12 +325,17 @@ export function answerAsks({ P, dir, saying = null, kindsRead = new Map(), sorts
 }
 
 // THE ROWS OF WHAT WAS SAID, for a door that asks what a saying is (2026-12-27): the same rows rowsOfFor gives, made here so that no other process has to hold a reader of its own.
+// WHAT IT WAS TAKEN FOR IS WHAT IS READ (2027-01-02): where Penelope took a sentence up by its second reading ("Who paintd the Mona Lisa": painted; penelope.before, `taken`), the rows are of that, for what is looked up is looked up by them; `text` says
+// which words they are of, and `typed` what was said. Until then the guess stood on the log and everything after it searched for "paintd".
+/** meantBy(text, befores) -> the saying with each sentence taken up put where it was said, or the saying itself */
+export const meantBy = (text, befores) => { let at = 0, out = ""; for (const b of [...befores].sort((x, y) => x.n - y.n)) { const i = text.indexOf(b.text, at); if (i < 0) continue; const t = b.taken?.length === 1 ? b.taken[0]?.text : null; out += text.slice(at, i) + (t ?? b.text); at = i + b.text.length; } return out + text.slice(at); };
 let rowsReader = null;
 export async function rowsSaying({ P, dir, saying }) {
   const h = open(P, dir), all = P.entries(h), s = all.find((e) => e.id === saying && e.kind === "instance.saying"); if (!s) throw new Error("no such saying on the log (instance.saying)");
   if (all.some((e) => e.kind === "panini.rows" && e.body.saying === saying)) return 0;
   rowsReader ??= await rowsOfFor("eng", { reader: "ours" }); if (!rowsReader?.rowsOf) throw new Error("no English reader");
-  P.weave(h, { cell: KINDS["panini.rows"], kind: "panini.rows", addr: `rows:${saying}`, of: [saying], body: { saying, text: s.body.text, rows: P.putBlob(h, Buffer.from(JSON.stringify(rowsReader.rowsOf(s.body.text)))), ...taint({ noncommercial: rowsReader.grammar?.model?.noncommercial }) } }); return 1;
+  const befores = all.filter((e) => e.kind === "penelope.before" && e.body.saying === saying), taken = meantBy(s.body.text, befores.map((e) => e.body)), asked = questionWithin(taken, rowsReader.rowsOf(taken)) /* "tell me who painted it" asks who painted it */, text = asked ?? taken, typed = text === s.body.text ? null : s.body.text;
+  P.weave(h, { cell: KINDS["panini.rows"], kind: "panini.rows", addr: `rows:${saying}`, of: [saying, ...(typed === null ? [] : befores.filter((e) => e.body.taken?.some(Boolean)).map((e) => e.id))], body: { saying, text, ...(typed === null ? {} : { typed }), rows: P.putBlob(h, Buffer.from(JSON.stringify(rowsReader.rowsOf(text)))), ...taint({ noncommercial: rowsReader.grammar?.model?.noncommercial }) } }); return 1;
 }
 
 // A CHANGE OF LANGUAGE (owner, 2026-12-27). `heard`: how likely each word of the saying is in each language, for khôra to notice where it changes. `rivals`: each passage she was startled by is then read

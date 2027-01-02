@@ -57,30 +57,42 @@ export function openFit(bytes) {
   const p1 = (w, own) => { const i = id.get(w); return i !== undefined && U[i] ? U[i] / N : fresh * Math.max(2 ** spelt(w), own ? 1e-4 : 0); };
   const p2 = (a, w, own) => { const i = id.get(a), j = id.get(w); if (i === undefined) return p1(w, own); const k = j === undefined ? -1 : find(B, o2[i], o2[i + 1], j), f = F2[i] + 1; return ((k < 0 ? 0 : N2[k]) + f * p1(w, own)) / (Math.max(U[i], S2[i]) + f); };
   const p3 = (z, a, w, own) => { const h = id.get(z), i = id.get(a), r = h === undefined || i === undefined ? -1 : find(B, o2[h], o2[h + 1], i); if (r < 0) return p2(a, w, own); const j = id.get(w), k = j === undefined ? -1 : find(C, o3[r], o3[r + 1], j), f = F3[r] + 1; return ((k < 0 ? 0 : N3[k]) + f * p2(a, w, own)) / (Math.max(N2[r], S3[r]) + f); };
+  // WHICH LETTER (2027-01-02): a letter dropped or two changed about are told by the word; one put in, or put for another, could have been any, so it costs what naming a letter costs, counted from the table's own words. Left out, "paintd" was "paid" with two letters added (.93) before "painted" with one dropped (.06).
+  const letters = new Map(); let L1 = 0; for (const list of byLength.values()) for (const w of list) for (const ch of w) { letters.set(ch, (letters.get(ch) ?? 0) + 1); L1 += 1; } let which = 0; for (const c of letters.values()) which += (c / L1) * lg(c / L1);
+  const slipOf = (k) => kind(k) + (k.startsWith("add") || k.startsWith("other") ? which : 0);
+  // WHAT OPENS A SENTENCE THAT ENDS WITH THIS MARK (2027-01-02), against what opens any sentence, counted from the trees (scripts/word-fit-defined.mjs --trees): "when" opens a question far oftener than a statement, a name or a verb does not. One sentence of each is added beforehand.
+  const first = head.opens ? new Map(Object.entries(head.opens.marks).map(([e, x]) => [e, { n: x.n, words: new Map(x.words) }])) : new Map(), firstAll = new Map(head.opens?.all ?? []), opened = (x, mark) => { const m = first.get(mark); if (!m) return 0; const q = ((firstAll.get(x) ?? 0) + 1) / (head.opens.n + 1); return lg(((m.words.get(x) ?? 0) + q) / (m.n + 1) / q); };
   const known = new Map();
   const near = (w, of) => { const key = `${w}\t${of.join("\t")}`; if (known.has(key)) return known.get(key); const out = new Map(), set = new Set(w), long = /(.)\1\1/u.test(w); // regex-ok: a letter held down, in any script
-    for (let n = Math.max(1, long ? 1 : w.length - 2); n <= w.length + 2; n += 1) for (const x of byLength.get(n) ?? []) { if (x === w) continue; let miss = 0; for (const ch of new Set(x)) if (!set.has(ch) && ++miss > 2) break; if (miss > 2) continue; const k = slips(x, w, w.length < 4 ? 1 : 2); if (k) out.set(x, k.reduce((a, s) => a + kind(s), 0) - lg(Math.max(3, x.length)) * k.length - (k.length > 1 ? 2 : 0)); }
+    for (let n = Math.max(1, long ? 1 : w.length - 2); n <= w.length + 2; n += 1) for (const x of byLength.get(n) ?? []) { if (x === w) continue; let miss = 0; for (const ch of new Set(x)) if (!set.has(ch) && ++miss > 2) break; if (miss > 2) continue; const k = slips(x, w, w.length < 4 ? 1 : 2); if (k) out.set(x, k.reduce((a, s) => a + slipOf(s), 0) - lg(Math.max(3, x.length)) * k.length - (k.length > 1 ? 2 : 0)); }
     // listed as a form of it: declared, one slip in eight for the nearest of the words it is listed under, and as much again for each slip another is farther off ("dey": they, before there and their)
     const off = of.map((x) => { for (let n = 1; n <= 7; n += 1) if (slips(x, w, n)) return n; return 8; }), close = Math.min(...off); of.forEach((x, i) => out.set(x, Math.max(out.get(x) ?? -Infinity, -3 * (1 + off[i] - close))));
     for (const [x, c] of pairs.get(w) ?? []) { const i = id.get(x); out.set(x, Math.max(out.get(x) ?? -Infinity, lg(c / (((i === undefined ? 0 : U[i]) / head.treeWeight) + 1) / eps))); }
     if (known.size > 20000) known.clear(); known.set(key, out); return out; };
-  function meant(tokens, i, { held = () => null, lemma = null } = {}) {
+  function meant(tokens, i, { held = () => null, lemma = null, whole = false /* the reader's class for it takes no ending */ } = {}) {
     const c = tokens.map(plain), w = c[i], own = (x) => !!held(x)?.own, h = held(w), z = c[i - 2] ?? stop, a = c[i - 1] ?? stop, d = c[i + 1] ?? stop, e = c[i + 2] ?? stop, od = own(d), oe = own(e), L = plain(lemma ?? "");
     // THE BOOKS SAY WHAT WAS WRITTEN, THE TREES WHAT WAS MEANT. "Dey" stands a thousand times in the told lives of freed people, each time for "they": those places are no evidence that it is a word of its own (a ruler of Algiers). So where
     // the dictionary lists a word as a form of a commoner one and the trees never met it as itself, "as typed" is worth what a word nobody has met is worth there.
     const unsaid = !!h?.of?.some((x) => often(x) > often(w)) && standing(h, lemma) !== "inflected" && head.near[id.get(w) ?? -1] !== "2", alone = (ox) => { const f = lg(fresh * Math.max(2 ** spelt(w), ox ? 1e-4 : 0)); return f + lg(p1(d, od)) + lg(p2(d, e, oe)); };
     // a word that is two where this language's trees cut it ("haven't": have, n't) is weighed as the two
     const fitAs = (x) => { const [stem, end] = halves(x) ?? []; return end && often(stem) ? lg(p3(z, a, stem, false)) + lg(p3(a, stem, end, false)) + lg(p3(stem, end, d, od)) + lg(p3(end, d, e, oe)) : null; }, plainly = head.standing.own ?? 0;
-    const fit = (x, ox) => lg(p3(z, a, x, ox)) + lg(p3(a, x, d, od)) + lg(p3(x, d, e, oe)), r = [[null, lg(1 - eps) + (unsaid ? alone(h.own) : fit(w, !!h?.own))]], says = head.standing[standing(h, lemma)] ?? 0;
-    for (const [x, k] of near(w, h?.of ?? [])) if (x !== L && x !== w) r.push([x, (h?.of?.length && !h.of.includes(x) ? plainly : says) + lg(eps) + k + (fitAs(x) ?? fit(x, false))]); // what it is listed as a form of speaks for that word, not for another near it
+    // AN ENDING LEAVES ITS BASE WHOLE ("shuttles": shuttle); a slip does not. The reader's base form for a word nobody lists is often already what was meant ("waht": what), and then it is offered like any other; so is one the dictionary does not bear out ("te", the: listed as a word, and not under it)
+    const undone = L !== w && (h?.of?.includes(L) || head.near[id.get(w) ?? -1] === "2" || w.startsWith(L) || w.endsWith(L)) ? L : null, ended = (x) => !!h?.of?.includes(x) && w.startsWith(x); // listed as a form of its own beginning ("Euros", which the reader took for a name): an ending again
+    const fit = (x, ox) => lg(p3(z, a, x, ox)) + lg(p3(a, x, d, od)) + lg(p3(x, d, e, oe)), mark = i === 0 && tokens.length > 2 ? tokens.at(-1) : null, r = [[null, (mark ? opened(w, mark) : 0) + lg(1 - eps) + (unsaid ? alone(h.own) : fit(w, !!h?.own))]], says = head.standing[standing(h, lemma)] ?? 0;
+    for (const [x, k] of near(w, h?.of ?? [])) if (x !== undone && x !== w && !ended(x)) r.push([x, (h?.of?.length && !h.of.includes(x) ? plainly : says) + lg(eps) + k + (fitAs(x) ?? fit(x, false))]); // what it is listed as a form of speaks for that word, not for another near it
     // TWO WORDS RUN TOGETHER WITHOUT THEIR MARK ("havent", "shes"): weighed as the two they are, or the nearest single word is taken and a denial is lost ("have")
 for (const end of head.ends ?? []) { const bare = end.replaceAll("'", ""), stem = w.slice(0, -bare.length); if (!bare || !stem || !w.endsWith(bare) || w.includes("'") || !often(stem) || h?.of?.includes(stem + end)) continue; r.push([stem + end, (h?.of?.length ? plainly : says) + lg(eps) + kind("mark out") - lg(Math.max(3, w.length)) + fitAs(stem + end)]); }
     // L, its base form by the reader's own analysis, is not offered: undoing an ending would lose what it says. Where it is a respelling the reader knows already ("u", you), it is read as that word as it stands, and that much speaks for leaving it
-    if (L !== w && h?.of?.includes(L)) { const b = (head.standing[standing(h)] ?? 0) + lg(eps) + near(w, h.of).get(L) + fit(L, false), x = Math.max(b, r[0][1]); r[0][1] = x + lg(2 ** (b - x) + 2 ** (r[0][1] - x)); }
+    // BUT WHOEVER READS IT NEXT DOES NOT KNOW THAT ("wat is a tower?" was looked up as a Buddhist temple): a word of a class that takes no ending loses nothing by being handed on as the word it is listed under, where the trees never met it as itself
+    if (whole && L !== w && h?.of?.includes(L) && !(head.near[id.get(w) ?? -1] === "2")) r.push([L, (head.standing.respelt ?? 0) + lg(eps) + near(w, h.of).get(L) + fit(L, false)]);
+    else if (L !== w && h?.of?.includes(L)) { const b = (head.standing[standing(h)] ?? 0) + lg(eps) + near(w, h.of).get(L) + fit(L, false), x = Math.max(b, r[0][1]); r[0][1] = x + lg(2 ** (b - x) + 2 ** (r[0][1] - x)); }
+    if (mark) for (const x of r) if (x[0] !== null) x[1] += opened(x[0], mark);
     r.sort((x, y) => y[1] - x[1]); const R = r.slice(0, TOP + 1); if (!R.some((x) => x[0] === null)) R.push(r.find((x) => x[0] === null)); const best = R[0][1], sum = R.reduce((s, x) => s + 2 ** (x[1] - best), 0);
-    return R.map(([form, b]) => ({ form, belief: +(2 ** (b - best) / sum).toFixed(4) }));
+    return R.map(([form, b]) => ({ form, belief: +(2 ** (b - best) / sum).toFixed(4), ...(form && mark && opened(form, mark) >= 1 ? { opens: true } : {}) })); // opens: a word that opens a sentence under this mark at least twice as often as any other
   }
   /** met(word): the trees met it, meant as itself: a word the reader knows, whatever else a dictionary lists it under ("'s", was) */
   const met = (w) => head.near[id.get(plain(w)) ?? -1] === "2";
-  return { head, meant, met };
+  /** defined(word): the words a dictionary gives as its whole definition, the same word in other letters ("prolly": probably), gathered by scripts/word-fit-defined.mjs */
+  const defined = (w) => (Object.hasOwn(head.defined ?? {}, plain(w)) ? head.defined[plain(w)] : []);
+  return { head, meant, met, defined, often };
 }
