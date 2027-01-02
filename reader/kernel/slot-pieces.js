@@ -75,11 +75,16 @@ const KEPT = 10, TRIED = 1500; // one word in ten kept back; at most this many o
 export function learnFiller(forms, { also = {} } = {}) {
   const all = [...(forms instanceof Map ? forms : Object.entries(forms ?? {}))].filter(([, f]) => typeof f === "string").sort((a, b) => (a[0] < b[0] ? -1 : 1)), word = (k) => k.slice(0, k.indexOf("|", k.indexOf("|") + 1)).toLowerCase(), kept = (k) => hash(word(k)) % KEPT === 0;
   const learned = (list) => { const o = Object.fromEntries(list); return { S: learnSteps(o), other: Object.fromEntries(Object.entries(also).map(([n, w]) => [n, w.learn(o)])) }; };
-  const part = learned(all.filter(([k]) => !kept(k))), count = new Map(), add = (k, ok) => { const e = count.get(k) ?? count.set(k, [0, 0]).get(k); e[0] += ok; e[1]++; };
+  const part = learned(all.filter(([k]) => !kept(k))), count = new Map();
   const parts = ([k, f]) => { const i = k.indexOf("|"), j = k.indexOf("|", i + 1); return [k.slice(0, i), k.slice(i + 1, j), k.slice(j + 1), f.toLowerCase()]; };
   const tried = all.filter(([k]) => kept(k)).map(parts).filter(([, l, , f]) => l.toLowerCase() !== f).sort((a, b) => hash(a.join("|")) - hash(b.join("|"))).slice(0, TRIED);
-  for (const [u, l, B, f] of tried) { const V = said(part, also, u, l, B, new Map()); for (const c of sides(V)) { const ok = c.form === f ? 1 : 0; for (const k of c.keys(u)) add(k, ok); } }
-  return { ...learned(all), also, count, tried: tried.length };
+  // IS IT WORTH IT HERE: the kept words are halved, each half written by what the other half bore out, and set against the first of the `also` ways (what the writer did before). Only where more of them
+  // come right than chance would move (one standard error of the words that changed) does this answer; elsewhere that other way does, and nothing is lost by having tried
+  const base = Object.keys(also)[0] ?? null, put = tried.map(([u, l, B, f]) => ({ u, f, V: said(part, also, u, l, B, new Map()) })), half = [new Map(), new Map()], note = (m, { u, f, V }) => { for (const c of sides(V)) for (const k of c.keys(u)) { const e = m.get(k) ?? m.set(k, [0, 0]).get(k); e[0] += c.form === f ? 1 : 0; e[1]++; } };
+  put.forEach((x, i) => { note(count, x); note(half[i % 2], x); }); let gained = 0, lost = 0;
+  if (base) put.forEach((x, i) => { const a = choose(x.V, half[1 - (i % 2)], x.u)?.form === x.f, b = x.V.find(([n]) => n === base)?.[1].form === x.f; if (a && !b) gained++; if (b && !a) lost++; });
+  const only = base && gained - lost <= Math.sqrt(gained + lost) ? base : null;
+  return { ...learned(all), also, count, only, gained, lost, tried: tried.length };
 }
 function said({ S, other }, also, upos, lemma, feats, own) {
   const out = []; for (const [n, way] of Object.entries(WAYS_TRIED)) { const r = fillSlot(S, upos, lemma, feats, own, way); if (r) out.push([n, r]); }
@@ -91,7 +96,9 @@ function sides(V) {
   const by = new Map(); for (const [n, v] of V) { const e = by.get(v.form) ?? by.set(v.form, { form: v.form, who: [], sure: 0, pieces: null }).get(v.form); e.who.push(n); if (v.pieces && (v.sure ?? 0) >= e.sure) { e.sure = v.sure; e.pieces = v.pieces; } }
   const all = [...by.values()], way = (e) => e.who.join("+"); return all.map((e) => { const a = way(e), b = `${a}/${all.filter((x) => x !== e).map(way).sort().join("/")}`, c = `${b}|${band(e.sure)}`; return { ...e, keys: (u) => [a, b, c, `${b}|${u}`] }; });
 }
+function choose(V, count, upos) { return sides(V).map((e) => { let p = 0.5; for (const k of e.keys(upos)) { const [hit, all] = count.get(k) ?? [0, 0]; p = (hit + 4 * p) / (all + 4); } return { form: e.form, sure: p, pieces: e.pieces, by: e.who }; }).sort((a, b) => b.sure - a.sure || (a.form < b.form ? -1 : 1))[0] ?? null; }
 /** fill(F, upos, lemma, feats, own) -> { form, sure, pieces, by } | null */
 export function fill(F, upos, lemma, feats, own = null) {
-  const r = sides(said(F, F.also, upos, lemma, feats, own)).map((e) => { let p = 0.5; for (const k of e.keys(upos)) { const [hit, all] = F.count.get(k) ?? [0, 0]; p = (hit + 4 * p) / (all + 4); } return { form: e.form, sure: p, pieces: e.pieces, by: e.who }; }).sort((a, b) => b.sure - a.sure || (a.form < b.form ? -1 : 1))[0]; return r ?? null;
+  if (F.only) { const form = F.also[F.only].form(F.other[F.only], upos, lemma, feats); return form == null ? null : { form: String(form).toLowerCase(), sure: null, pieces: null, by: [F.only] }; }
+  return choose(said(F, F.also, upos, lemma, feats, own), F.count, upos);
 }
