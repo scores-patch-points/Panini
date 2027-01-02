@@ -107,6 +107,17 @@ export function definedDenials({ lexicon, english }) {
   return (r) => { if (!SMALL[r.upos]) return null; const k = `${r.form}\t${r.lemma}\t${r.upos}`; if (!had.has(k)) { const m = ask(String(r.form).toLowerCase(), r.upos) ?? ask(String(r.lemma).toLowerCase(), r.upos); had.set(k, m && (["PRON", "DET"].includes(r.upos) ? "PronType=Neg" : "Polarity=Neg")); } return had.get(k); };
 }
 
+/** denialOf(sents, { learn, lexicon, english }) -> { deny, denyBy, denySelf, open, marked } | null: HOW A LANGUAGE DENIES A CLAUSE, where its trees never mark the word it does it with. The reader knew "niet" for a denial by its definition
+ *  and the grammar did not, so "no" could not be said in 22 of 81 languages (found 2027-01-02). learn: eot-realize.js learnConstructions; lexicon, english: as for definedDenials. The rows handed in are not changed.
+ *  Only a word defined as English's denying PARTICLE is taken ("not"): "never" denies and says when besides, and Turkish came out with "asla", Latvian with "nekad". Only where it hangs on what the sentence itself says: Welsh "na" denies in
+ *  the clauses under it. A word with no dictionary form is not taken.
+ *  TYPED GAPS: a denial the verb carries; a language whose trees hang the word elsewhere; of two words that deny, the dictionary may hold only one as "not" (French "pas"). */
+export function denialOf(sents, { learn, lexicon, english }) {
+  const not = definedDenials({ lexicon, english: (w, p) => (p === "PART" ? english(w, p) : null) }); let marked = 0;
+  const S = sents.map((s) => { const root = s.tokens.find((t) => t.head === 0)?.id; return { ...s, tokens: s.tokens.map((t) => { const f = String(t.feats ?? "_"); if (t.head !== root || !t.lemma || t.lemma === "_" || f.includes("Polarity=Neg") || String(t.deprel).split(":")[0] === "discourse" || not(t) !== "Polarity=Neg") return t; marked++; return { ...t, feats: [...f.split("|").filter((x) => x && x !== "_"), "Polarity=Neg"].sort().join("|") }; }) }; });
+  if (!marked) return null; const C = learn(S); return C.deny ? { deny: C.deny, denyBy: C.denyBy, denySelf: C.denySelf, open: C.open, marked } : null;
+}
+
 // ── "HARDLY" AND "NOT ONLY", IN ANY LANGUAGE (reading/defined-adverbs). "Kaum" is defined as "barely, hardly", and that "hardly" denies is English's to say (closedWords almost). It lands as in English: on what the clause says, and not where
 // another clause hangs on that after it ("had hardly sat down when"). A denying word joined with an adverb, or before one that hangs on a noun, narrows ("non seulement", "niet alleen Piet"), unless the dictionary has the two as one that denies ("nicht einmal": "not even").
 //   TYPED GAPS: a word whose first meaning is another ("mal": "badly"); "nicht nur" where the parser hangs "nur" on the verb; a clause of cause after "hardly".

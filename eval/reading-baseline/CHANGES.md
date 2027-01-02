@@ -554,3 +554,6 @@ files changed since the last record: tables/short-sayings.json
 
 ## 2027-01-02: one dictionary name for several held languages (sh: Serbian, Croatian) is turned into the held one (no score moved; the same rows)
 files changed since the last record: (none)
+
+## 2027-01-02: no reading changes: negators.mjs gains denialOf, used only when a grammar is learnt. Where the trees mark no denial the word is taken from its definition: 7 of 22 grammars gain one; on marked languages it gave the trees' own word in 12 of 17
+files changed since the last record: reader/adapters/text/negators.mjs
