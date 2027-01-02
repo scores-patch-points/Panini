@@ -1277,6 +1277,15 @@ export function colonRead(short, rows) {
   const c = short?.colon, all = Object.values(c ?? {}).reduce((a, b) => a + b, 0); if (all < 20) return rows; const most = Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a));
   return rows.map((r) => (afterColon(rows, r) && (c[String(r.deprel).split(":")[0]] ?? 0) * 10 < all ? { ...r, deprel: most, acrossColon: r.deprel } : r));
 }
+// A POSSESSOR BEARS ITS MARK (2027-01-02). "Är Bruno trogen ?" (is Bruno faithful) was read as "is it Bruno's faithful one": "Bruno" hung on "trogen" as its possessor, with no possessive ending, and nobody was said to be
+// anything. The trees count how often a possessing noun or name bears the genitive (tables/short-sayings.json, possMark: [without it, with it]; Swedish 717 of 731, Finnish 7,931 of 8,201). Where that is nine in ten (of
+// twenty), a root with a copula and no subject, with just one such unmarked possessor before it, has that word for its subject. A language that marks possessors some other way has no such count, and nothing is changed.
+export const bearsGenitive = (r) => String(r.feats ?? "").split("|").includes("Case=Gen"), possessing = (r) => r.deprel === "nmod:poss" && ["NOUN", "PROPN"].includes(r.upos);
+export function unmarkedPossessor(short, rows) {
+  const c = short?.possMark; if (!c || c[0] + c[1] < 20 || c[1] * 10 < (c[0] + c[1]) * 9) return rows; const root = rows.find((r) => r.head === 0); if (!root) return rows;
+  const under = rows.filter((r) => r.head === root.id), is = (r, names) => names.includes(baseRel(r.deprel)); if (!under.some((r) => is(r, ["cop"])) || under.some((r) => is(r, ["nsubj", "csubj", "expl"]))) return rows;
+  const bare = under.filter((r) => r.id < root.id && possessing(r) && !bearsGenitive(r)); return bare.length === 1 ? rows.map((r) => (r === bare[0] ? { ...r, deprel: "nsubj", readAs: r.deprel } : r)) : rows;
+}
 export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
   let tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
   // a sentence the tagger left with no predicate is read once more with what the trees count about predicates leaning on it (tagSaid above); tags handed in were weighed by their giver already
@@ -1288,7 +1297,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   let st = parse(T);
   const role = askedSubject(model, forms, T, st, parse, givenTags?.may) ?? subjectByRole(model, forms, T, st, parse, givenTags?.may);
   if (role) { tags = role.tags ?? tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back
-  const first = colonRead(model.short, forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; }));
+  const first = unmarkedPossessor(model.short, colonRead(model.short, forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; })));
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
   if (!wrong.length || corrected) return inwordDenial(model.inwordDenial, model.lexicon, understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, loneDoer(model.lone, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, helpedReading(model.noHelped ? null : model.predicate, model.featPlace, applyPlace(model.featPlace, first, ownLemma)), base, model.featPlace)))))))));
