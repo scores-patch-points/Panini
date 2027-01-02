@@ -530,3 +530,6 @@ files changed since the last record: tables/short-sayings.json, reader/adapters/
 
 ## 2027-01-02: Lookups by a word in the asked table ask for its own key only
 files changed since the last record: reader/adapters/text/ud-parser.js
+
+## 2027-01-02: Every word of a saying is weighed by where it stands (organs/word-fit.mjs) and the second reading keeps the reader's settings; first readings unchanged. experiments/meant/README.md
+files changed since the last record: reader/reading.js, reader/the-fold/passage-language.js, reader/organs/second-reading.js

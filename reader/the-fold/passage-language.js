@@ -23,7 +23,8 @@ let table = null; const READ_IN = ["eng"];
  *  "Lukas reparierte das Fenster." was read as English. A language named with no counted floor cannot be vouched and is said (`noFloor`). */
 export const vouchTable = (languages = READ_IN) => { table ??= JSON.parse(readFileSync(new URL("../../tables/language-vouch.json", import.meta.url), "utf8")); const L = [...new Set([...READ_IN, ...languages])]; const told = (l) => table.languages[l] && !table.languages[l].gap; /* a floor its own count calls unfit (Turkish, Basque: more than one passage in a hundred wrong) vouches nothing */ return { ...table, languages: Object.fromEntries(L.filter(told).map((l) => [l, table.languages[l]])), noFloor: L.filter((l) => !told(l)) }; };
 const wordsOf = (s) => String(s ?? "").match(/[\p{L}][\p{L}\p{M}'’]*/gu) ?? [];   // regex-ok: letters, of any script; not a reading of language
-const casings = (w) => { const l = w.toLowerCase(); return [...new Set([w, l, l.slice(0, 1).toUpperCase() + l.slice(1)])]; };
+/** the writings a dictionary may hold a word under: as given, in small letters, and with a capital */
+export const casings = (w) => { const l = w.toLowerCase(); return [...new Set([w, l, l.slice(0, 1).toUpperCase() + l.slice(1)])]; };
 
 /** the share of these words the dictionary holds an entry for (the lexicon organ must already have been asked: want) */
 export function heldShare(words, lexicon) { if (!words.length) return 0; let n = 0; for (const w of words) if (casings(w).some((c) => (lexicon.get(c) ?? []).length)) n++; return n / words.length; }
