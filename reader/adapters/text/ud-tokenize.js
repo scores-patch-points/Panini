@@ -9,6 +9,7 @@
 // Output keeps byte spans into the text: { form, start, end }; the parts of a contraction share the contraction's span.
 // WHOLE PIECES (2026-12-25): where a pieces table is held for the cutter's prior (tables/ud-pieces-<code>.json.gz, scripts/build-cut-pieces.mjs), the cut above is only the first
 // proposal: cutWhole (ud-tokenizer.js) then picks the best cut of the text into whole pieces, by the pieces the fitting trees counted. With no table the cut above stands, unchanged.
+import { partsHere } from "./cut-where.js";
 import { Perceptron, seeded } from "./english-parser.js";
 import { affixPeel } from "./ear.js";
 import { cutWhole, loadPieces, UD_PIECES_SCHEMA } from "./ud-tokenizer.js";
@@ -180,7 +181,7 @@ export function tokenizeWith(tok, text) { const cut = cutWith(tok, text); return
 function cutWith(tok, text) {
   if (!tok.pieces) return presentCut(tok, text);
   const raw = String(text ?? ""), margins = tok.seg && tok.pieces.scale ? new Map() : null, base = presentCut(tok, raw, margins);
-  return cutWhole(raw, base, tok.pieces, { margins, open: (form, start, end) => { const parts = tok.mwt.get(lc(form)) ?? tok.pieces.opens.get(lc(form)); return parts ? opened(parts, form).map((x) => ({ form: x, start, end })) : null; } });
+  return cutWhole(raw, base, tok.pieces, { margins, open: (form, start, end) => { const here = tok.where ? partsHere(tok.where, form, raw, start, end) : undefined, parts = here === undefined ? tok.mwt.get(lc(form)) ?? tok.pieces.opens.get(lc(form)) : here; return parts ? opened(parts, form).map((x) => ({ form: x, start, end })) : null; } });
 }
 /** the present character table's margin for a word boundary at each place it judges: Map(offset -> margin). For the builder of the pieces table (how large its margins run). */
 export function charMargins(tok, text) { const margins = new Map(); if (tok.seg) presentCut(tok, String(text ?? ""), margins); return margins; }
@@ -221,7 +222,7 @@ function presentCut(tok, text, margins = null) {
         }
         continue;
       }
-      const parts = tok.mwt.get(lc(p));
+      const here = tok.where ? partsHere(tok.where, p, raw, at, at + p.length) : undefined, parts = here === undefined ? tok.mwt.get(lc(p)) : here; // a word the trees write both ways: by what stands beside it
       if (parts) { opened(parts, p).forEach((x) => push(x, at, at + p.length)); at += p.length; }
       else { push(p, at, at + p.length); at += p.length; }
     }
