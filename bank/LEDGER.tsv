@@ -4,6 +4,7 @@ tables/asking-words.json	Panini	build-asking-words.mjs	Panini scripts/build-aski
 tables/closed-forms-en.json	Panini	build-closed-forms.mjs	Panini scripts/build-closed-forms.mjs	Wiktionary (CC BY-SA 4.0)	not stated	not stated	none named	no	not tried
 tables/cue-record.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
 tables/denial-direction.json	Panini	not stated	not stated	chain/clause-respects-pairs, model-written pairs	not stated	not stated	nomic-embed-text	no	not tried
+tables/first-word.json	Panini	build-first-word.mjs	Panini scripts/build-first-word.mjs	Universal Dependencies treebanks, fitting files only (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/given-owed.json	Panini	build-given-owed.mjs	Panini scripts/build-given-owed.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/helper-mood.json	Panini	helper-mood.mjs	Panini reading/helper-mood.mjs	Universal Dependencies treebanks (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/inword-denial.json	Panini	build-inword-denial.mjs	Panini scripts/build-inword-denial.mjs	Universal Dependencies treebanks, fitting files only (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried

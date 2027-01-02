@@ -554,3 +554,6 @@ files changed since the last record: tables/short-sayings.json
 
 ## 2027-01-02: one dictionary name for several held languages (sh: Serbian, Croatian) is turned into the held one (no score moved; the same rows)
 files changed since the last record: (none)
+
+## 2027-01-02: A first word the trees never met, read as how the thing was done with nobody doing it, is the one who did it where the language's trees say so (tables/first-word.json)
+files changed since the last record: reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-ud.js

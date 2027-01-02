@@ -993,6 +993,15 @@
   "bytes": 7552
  },
  {
+  "table": "first-word",
+  "file": "first-word.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "19dc47156e94227dfd518db4cdfcf0c6eb5c84ce01ea50b7c34cd9546795c961",
+  "bytes": 7314
+ },
+ {
   "table": "given-owed",
   "file": "given-owed.json",
   "status": "in-repo",

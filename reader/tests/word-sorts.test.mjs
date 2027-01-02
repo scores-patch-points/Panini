@@ -95,3 +95,16 @@ test("a sentence that opens with its doing: a tie is taken out of the name after
   const has = [R(1, "Woto", "VERB", 0, "root", past), R(2, "Lucas", "PROPN", 1, "obj"), R(3, "Ana", "PROPN", 1, "nsubj")]; assert.equal(mendRows(has), has, "somebody is said to do it already");
 });
 
+
+test("a stranger that opens a sentence, read as how it was done with nobody doing it, did it, where the language's trees say so; what a doing never done to anything is followed by did it (nobodyDid; made-up words)", async () => {
+  const { nobodyDid, firstWord } = await import("../adapters/text/word-sorts.js"), R = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form.toLowerCase(), upos, feats, head, deprel }), fin = "Tense=Past|VerbForm=Fin", pick = (rows) => rows.map((r) => `${r.form}:${r.upos}:${r.deprel}`).join(" ");
+  const say = (first, verb = "woto", feats = fin) => [R(1, first, "ADJ", 2, "advmod"), R(2, verb, "VERB", 0, "root", feats), R(3, "net", "NOUN", 2, "obj"), R(4, ".", "PUNCT", 2, "punct")], marks = (w, g) => (g === "PROPN" ? { lemma: w, feats: "Number=Sing", basis: "x" } : { feats: "Tense=Past|VerbForm=Part" });
+  const on = { count: [0, 13], alone: ["mar"], may: () => new Set(["ADJ"]), met: () => false, marks }, told = say("Ilka");
+  const mended = nobodyDid(told, on); assert.equal(pick(mended), "Ilka:PROPN:nsubj woto:VERB:root net:NOUN:obj .:PUNCT:punct"); assert.equal(mended[0].lemma, "Ilka"); assert.equal(mended[0].feats, "Number=Sing"); assert.equal(pick(nobodyDid(say("ilka"), on)), pick(mended).replace("Ilka", "ilka"), "no capital is looked at");
+  for (const [why, o] of [["the trees met the word", { met: () => true }], ["the dictionary has it standing alone", { may: () => new Set(["ADV"]) }], ["a language that leaves the doer out", { count: [4, 15] }], ["too few to say", { count: [0, 3] }], ["no count", { count: null }], ["nobody to ask", { may: null, met: null }]]) assert.equal(nobodyDid(told, { ...on, ...o }), told, why);
+  const has = [...told.slice(0, 3), R(4, "Ana", "PROPN", 2, "nsubj")]; assert.equal(nobodyDid(has, on), has, "somebody is said to do it already"); assert.equal(firstWord(has).doer, true);
+  const turned = nobodyDid(say("Blib", "mar"), on); assert.equal(pick(turned), "Blib:ADJ:advmod mar:VERB:root net:NOUN:nsubj .:PUNCT:punct", "a doing never done to anything: what follows it did it");
+  const part = "Tense=Past|VerbForm=Part|Voice=Pass", short = (v) => [R(1, "Ilka", "ADJ", 2, "advmod"), R(2, v, "VERB", 0, "root", part)]; assert.equal(pick(nobodyDid(short("mar"), on)), "Ilka:PROPN:nsubj mar:VERB:root"); assert.match(nobodyDid(short("mar"), on)[1].feats, /VerbForm=Fin/);
+  const left = short("woto"); assert.equal(nobodyDid(left, on), left, "it may be what was done to somebody");
+});
+test("the count of first words holds only trees whose licence allows release, and says what it was counted from", () => { const t = JSON.parse(readFileSync(new URL("../../tables/first-word.json", import.meta.url), "utf8")); for (const [l, x] of Object.entries(t.languages)) { assert.match(x.licence, /^CC BY(-SA)? \d/, l); assert.match(x.from, /sentences\)$/, l); assert.equal(x.unmet.length, 2, l); } });

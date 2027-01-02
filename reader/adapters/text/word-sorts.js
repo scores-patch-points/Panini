@@ -151,6 +151,7 @@ export function sortsNow(model, sentences, { stem, lexicon, T = entryFor(stem), 
     // what the dictionary lets each word be (the likeliest tree class of each of its sorts, the table's own count): a later rereading (ud-parser.js subjectByRole) tries no other
     const likely = new Map(Object.entries(T.sorts).map(([k, c]) => [k, Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a))])), sortsOf = sortsFrom(lexicon);
     const nameHeld = (x) => casings(x).some((c) => (lexicon.get(c) ?? []).some((e) => (e.pos ?? []).includes("name"))); out.heldName = (phrase, after) => nameHeld(phrase) || !nameHeld(after);   // the dictionary holds the two as a name, or does not hold what follows the tie as a name in its own right ("Zoom", "Balkom")
+    out.met = (i) => met.has(low(forms[i]));
     out.may = (i) => { const k = (sortsOf(low(forms[i])) ?? []).map((x) => likely.get(x)).filter(Boolean); return k.length ? new Set(k) : null; };
     return out;
   };
@@ -173,6 +174,27 @@ export function mendRows(rows, heldName = null) {
     if (y?.upos === "PROPN" && y.head === first.id && ["obj", "iobj"].includes(rel(y))) { set(y.id, { deprel: "nsubj" }); changed = true; } }
   return changed ? out : rows;
 }
+/** firstWord(rows) -> null, or { word, doing, as, doer }: the sentence opens with one word, hung on the doing straight after it (finite, or after its helper, or a past form standing alone at the root: "Ilka marched."). as: "described" (ADJ, ADV), or "named" (a name that does it); doer: whether anybody is said to do it */
+export function firstWord(rows) {
+  const rel = (r) => String(r.deprel ?? "").split(":")[0], R = rows.filter((r) => r.upos !== "PUNCT"), [word, next, third] = R, past = next?.upos === "VERB" && next.head === 0 && ["|VerbForm=Part|", "|Tense=Past|"].every((x) => `|${next.feats ?? ""}|`.includes(x));
+  if (!next || !(past || `|${next.feats ?? ""}|`.includes("|VerbForm=Fin|"))) return null;
+  const doing = next.upos === "VERB" ? next : next.upos === "AUX" && third?.upos === "VERB" && next.head === third.id ? third : null; if (!doing || word.head !== doing.id || R.some((r) => r.head === word.id)) return null;
+  const as = ["ADJ", "ADV"].includes(word.upos) ? "described" : word.upos === "PROPN" && rel(word) === "nsubj" ? "named" : null; return as ? { word, doing, as, doer: R.some((r) => r.head === doing.id && ["nsubj", "csubj", "expl"].includes(rel(r))) } : null;
+}
+// SOMEBODY DID IT ("Ilka mended the net. Who mended the net?", 2027-01-02, answered "I don't know"). The dictionary has "ilka" as a describing word alone (each, in Scots), so the one called Ilka was read as how the net was mended
+// and nobody was said to have mended it. The first word of a sentence, which the trees never met, read as a describing word on the finite doing straight after it, with nobody said to do it: where this language's trees say such a
+// stranger is nearly always a name that does it (tables/first-word.json: English 13 to 0, German 185 to 2, Spanish only 15 to 4, so Spanish is left), it is that name. A word the dictionary holds as standing alone (ADV) stays.
+// No capital is looked at. DECLARED: nine in ten, one sentence added against. TYPED GAPS: a describing word put first for weight, never met, whose doer the parser missed ("Unscathed emerged the driver." is still taken for a name: "emerge" is met too seldom); a language with no count; only the first word; a name read as a thing ("Ansa") does it already and keeps its sort.
+// And where the doing is one the trees met five times or more and never with anything it was done to ("Unscathed emerged the driver."), what was read as done to is the one who did it, and the first word stays what it is.
+/** nobodyDid(rows, { count, alone, may, met, marks }) -> the rows, mended where that holds. count: [described, named] of this language, or null; alone: the doings never done to anything; may, met: of a word by its place, what the dictionary lets it be and whether the trees hold it; marks(form, sort) -> its lemma and features */
+export function nobodyDid(rows, { count = null, alone = null, may = null, met = null, marks = null } = {}) {
+  const at = firstWord(rows); if (at?.as !== "described" || at.doer) return rows; const done = rows.filter((r) => r.head === at.doing.id && String(r.deprel).split(":")[0] === "obj"), i = rows.indexOf(at.word);
+  if (done.length && alone?.includes(at.doing.lemma)) return done.length === 1 && done[0].id > at.doing.id ? rows.map((r) => (r === done[0] ? { ...r, deprel: "nsubj" } : r)) : rows;
+  const [d, n] = count ?? [0, 0]; if (!may || !met || n / (n + d + 1) < 0.9 || met(i) || may(i)?.has("ADV")) return rows;
+  // A past form alone at the root was read as what had been done to somebody. It is a finite doing where its own form says so ("arrived"), or where the doing is never done to anything ("Ilka marched."); else it is left ("Ilka vanished.": a typed gap, met too seldom).
+  const fin = (f) => `|${f ?? ""}|`.includes("|VerbForm=Fin|"), bare = at.doing.head === 0 && !fin(at.doing.feats) && !rows.some((r) => r.head === at.doing.id && r.upos === "AUX"), form = bare ? marks?.(at.doing.form, "VERB")?.feats : null, own = !bare ? null : fin(form) ? form : alone?.includes(at.doing.lemma) ? "Mood=Ind|Tense=Past|VerbForm=Fin" : ""; if (own === "") return rows;
+  return rows.map((r, j) => (j === i ? { ...r, ...(({ lemma, feats }) => ({ lemma, feats }))(marks?.(r.form, "PROPN") ?? r), upos: "PROPN", deprel: "nsubj" } : r === at.doing && own ? { ...r, feats: own } : r));
+}
 /** A PRONOUN THE TREES NEVER MET ("ze", "xe", "hir"): the dictionary gives the word an entry of its own as a pronoun. "I" and "you" are in every grammar's trees, so an unmet one is for someone else. */
 export const unmetPronouns = (model, lexicon) => { const met = wordsSeen(model); return (w) => isWord(w) && !met.has(low(w)) && casings(w).some((c) => (lexicon.get(c) ?? []).some((e) => e.kind === "lemma" && (e.pos ?? []).includes("pron"))); };
 /** where one stands in a sentence. Not after a determiner, an adjective or a number ("a tone"), which a pronoun does not take; and a word already heard as a determiner ("наш", our) is left as it was. */
@@ -193,4 +215,4 @@ export function weighedTags(model, forms, W, weights, more = null) {
 export const sortsFrom = (lexicon) => (w) => { const s = new Set(); for (const c of casings(w)) for (const e of lexicon.get(c) ?? []) for (const p of e.pos ?? []) s.add(p); return s.size ? [...s] : null; };
 
 // WHERE EACH STANDS IN THE CUBE (operator·grain, kernel/cube.js). Declared, never derived.
-export const CELLS = Object.freeze({ sortTable: "INS·Ground", entryFor: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", tagAlone: "SIG·Ground", sortsReader: "EVA·Ground", sortsNow: "EVA·Ground", askForSorts: "SIG·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", formsOfOthers: "SIG·Ground", baseVerb: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", mendRows: "DEF·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
+export const CELLS = Object.freeze({ sortTable: "INS·Ground", entryFor: "INS·Ground", casings: "SEG·Ground", wordsSeen: "SIG·Ground", witnessesOf: "SIG·Ground", tagAlone: "SIG·Ground", sortsReader: "EVA·Ground", sortsNow: "EVA·Ground", askForSorts: "SIG·Ground", weighedTags: "EVA·Ground", ownLemmas: "SIG·Ground", formsOfOthers: "SIG·Ground", baseVerb: "SIG·Ground", sortsFrom: "SIG·Ground", unmetPronouns: "SIG·Ground", mendRows: "DEF·Ground", firstWord: "SIG·Ground", nobodyDid: "DEF·Ground", unmetAt: "SIG·Ground", asSomeoneElse: "DEF·Ground" });
