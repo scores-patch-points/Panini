@@ -545,3 +545,6 @@ files changed since the last record: (none)
 
 ## 2027-01-02: A base form the dictionary does not list a word under is weighed as a guess ('te', the)
 files changed since the last record: (none)
+
+## 2027-01-02: A word never met keeps everything it was weighed as, however little believed (sho): no reading changes, only what is kept beside it
+files changed since the last record: reader/organs/second-reading.js

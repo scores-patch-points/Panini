@@ -15,7 +15,8 @@
 import { isNearMissSpelling } from "../adapters/text/surfaces.js";
 export const SURE = 0.9;
 // EVERY WORD IS ASKED (2027-01-02), where the reader holds a table of how words stand together (organs/word-fit.mjs; `every`): a slip is as often a word of its own ("form" for from) as not. A word never met that stands where a name
-// stands, and that no dictionary lists, is still left as typed. WORTH, declared: a guess believed less than one in twenty is not kept, or every word of every sentence would carry a list.
+// stands, and that no dictionary lists, is still left as typed. WORTH, declared: a guess believed less than one in twenty is not kept, or every word of every sentence would carry a list. That holds of words she knows: of one never met ("sho"), everything it was
+// weighed as is kept, however little believed (2027-01-02: it was left as typed and nothing said so).
 export const WORTH = 0.05;
 // A WORD OF ITS OWN IS CHANGED ONLY WHERE THE DOUBT IS ALL BUT GONE (2027-01-02). On edited and spoken text (GUM) "billion" was taken for million and "then" for the: there a word the dictionary holds as itself was changed rightly 9 times for some 200 wrongly.
 // Short of SURE_OWN the guess is kept beside it (`kept`) and the word is read as typed. Chosen on the two practice sets (experiments/meant/README.md): 28 right for about 8 wrong on casual writing.
@@ -36,7 +37,7 @@ export async function secondReading(tokens, { known, formOf = null, near = null,
         const close = [...near].filter((c) => c !== low && isNearMissSpelling(low, c));
         if (close.length === 1) { to = close[0]; why = `one edit from “${close[0]}”, a word the reader knows`; } } // two or more: a tie, refused
     }
-    if (to && !String(to).includes("[[")) { changes.push({ from: form, to, at: forms.length, why, ...(tried ? { tried } : {}) }); forms.push(to); } else { if (tried?.some((x) => x.form && (!every || x.belief >= WORTH))) kept.push({ from: form, at: forms.length, tried }); forms.push(form); } // regex-ok: dictionary markup, not language
+    if (to && !String(to).includes("[[")) { changes.push({ from: form, to, at: forms.length, why, ...(tried ? { tried } : {}) }); forms.push(to); } else { if (tried?.some((x) => x.form && (!every || !known(low) || x.belief >= WORTH))) kept.push({ from: form, at: forms.length, tried }); forms.push(form); } // regex-ok: dictionary markup, not language
   }
   return changes.length || kept.length ? { forms, changes, ...(kept.length ? { kept } : {}), forWhom, guess: true } : null;
 }
