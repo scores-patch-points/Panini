@@ -57,3 +57,14 @@ test("all: true offers a relative or `if` clause, keeps the number, and does not
   const r = clauseRespects(clause, record, { all: true });
   assert.equal(r.force, null); assert.equal(r.frame, "open"); assert.equal(r.many["kartṛ"], "many");
 });
+test("an adverb denies by its definition where it hangs on what the clause says; narrowing, comparing and \"had hardly ... when\" do not (reading/defined-adverbs)", () => {
+  const G = { hardly: ["adv", "Barely, only just, almost not."], else: ["adv", "Otherwise, if not."], almost: ["adv", "Very close to, but not quite."], "no longer": ["adv", "no more."], "not even": ["adv", "a more emphatic negation"], than: ["conj", "Used in comparisons, to introduce the basis of comparison."], "no doubt": ["adv", "without a doubt; surely."] };
+  const w = closedWords({ codec, lexicon: { get: (x) => (G[x] ? [{ w: x, pos: G[x][0], senses: [{ gloss: G[x][1] }] }] : []) } }), m = (rows) => denyingRows(rowsOf(rows), { codec, words: w, helped: true }).filter(denies).map((r) => r.form), he = `He he PRON _ 3 nsubj`;
+  assert.deepEqual(m([he, `hardly hardly ADV _ 3 advmod`, `eats eat VERB ${IND} 0 root`]), ["hardly"]); assert.deepEqual(m([he, `else else ADV _ 3 advmod`, `eats eat VERB ${IND} 0 root`]), []);
+  assert.deepEqual(m([`He he PRON _ 4 nsubj`, `no no DET PronType=Neg 3 advmod`, `longer longer ADV _ 4 advmod`, `eats eat VERB ${IND} 0 root`]), ["longer"]);
+  assert.deepEqual(m([`It it PRON _ 7 nsubj`, `is be AUX _ 7 cop`, `no no DET PronType=Neg 4 advmod`, `longer longer ADV _ 7 advmod`, `than than ADP _ 7 case`, `a a DET _ 7 det`, `metre metre NOUN _ 0 root`]), []);
+  assert.deepEqual(m([he, `hardly hardly ADV _ 3 advmod`, `slept sleep VERB ${IND} 0 root`, `when when ADV _ 6 advmod`, `it it PRON _ 6 nsubj`, `rained rain VERB ${IND} 3 advcl`]), []);
+  assert.deepEqual(m([`a a DET _ 4 det`, `hardly hardly ADV _ 3 advmod`, `used use VERB VerbForm=Part 4 amod`, `car car NOUN _ 5 nsubj`, `stands stand VERB ${IND} 0 root`]), []);
+  const with_ = (x) => [`Not not PART Polarity=Neg 4 advmod`, `${x} ${x} ADV _ 4 advmod`, `Ada Ada PROPN _ 4 nsubj`, `sang sing VERB ${IND} 0 root`]; assert.deepEqual(m(with_("only")), []); assert.deepEqual(m(with_("even")), ["Not"]);
+  assert.deepEqual(m([`No no DET PronType=Neg 2 det`, `doubt doubt NOUN _ 0 root`, `he he PRON _ 4 nsubj`, `signed sign VERB ${IND} 2 acl:relcl`]), []); assert.deepEqual(m([`No no DET PronType=Neg 2 det`, `doubt doubt NOUN _ 3 nsubj`, `remained remain VERB ${IND} 0 root`]), ["No"]);
+});

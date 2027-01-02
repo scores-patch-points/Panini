@@ -28,10 +28,16 @@ export function closedWords({ codec = null, lexicon = null } = {}) {
   const words = (g) => String(g ?? "").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
   const pairs = (rows) => rows.flatMap((r, i) => { const n = rows[i + 1]; return n?.id === r.id + 1 && ((r.upos === "ADV" && n.upos === "ADV") || (r.upos === "DET" && n.upos === "PRON")) ? [`${r.form} ${n.form}`.toLowerCase()] : []; });
   const opens = (w) => !!w && ["PART", "DET"].some((p) => codec?.negatorMark?.(w, p));   // the definition's own first word, judged by the codec
+  // a piece of a definition that is adverbs and then a denying word: "almost not" (hardly), "probably not" (scarcely), "almost never" (hardly ever). "If not" (else) is no such piece
+  const adverb = (w) => (lexicon?.get?.(w) ?? []).some((x) => x.pos === "adv"), ends = (g) => String(g ?? "").toLowerCase().split(/[,;:.()]/u).map(words).some((c) => c.length > 1 && (opens(c.at(-1)) || codec?.negatorMark?.(c.at(-1), "ADV")) && c.slice(0, -1).every(adverb)); // regex-ok: the marks a dictionary parts its meanings with
   return {
     want: (rows) => lexicon?.want?.([...new Set([...pairs(rows), ...rows.filter((r) => CLOSED.has(r.upos) || (r.upos === "NOUN" && !has(r, "Number=Plur"))).map((r) => String(r.lemma).toLowerCase())])]),
     // two adverbs that are one word of their own ("no longer": the dictionary has it, and says it denies)
-    together: (a, b) => opens(words(gloss(`${a.form} ${b.form}`, "ADV"))[0]),
+    together: (a, b) => { const g = gloss(`${a.form} ${b.form}`, "ADV"); return opens(words(g)[0]) || ends(g); },
+    // "than": its first meaning as a joining word is to introduce a comparison
+    compares: (r) => ["conj", "prep"].some((pos) => words((lexicon?.get?.(String(r.form).toLowerCase()) ?? []).find((x) => x.pos === pos)?.senses?.find((x) => x.gloss)?.gloss).some((w) => w === "comparison" || w === "comparisons")),
+    joined: (a, b) => !!gloss(`${a.form} ${b.form}`, "ADV"),
+    almost: (r) => r.upos === "ADV" && !(lexicon?.closed && !lexicon.get(String(r.lemma).toLowerCase())) && ends(gloss(r.lemma, "ADV")),
     // a noun is asked only about its use as a pronoun, and only where nothing determines it ("None of the players", never "a none")
     // a word with no pronoun or determiner entry has no such definition: not looked up
     denies: (r, rows) => !(lexicon?.closed && !lexicon.closed.has(String(r.lemma).toLowerCase())) && (["PRON", "DET"].includes(r.upos) || (r.upos === "NOUN" && !rows.some((k) => k.head === r.id && dep(k) === "det"))) && opens(words(gloss(r.lemma, r.upos))[0]),
@@ -52,6 +58,22 @@ export function whole(rows, r) {
 export function denyingRows(rows, { codec = null, words = null, helped = false } = {}) {
   const out = rows.map((r) => { const d = denying(r, codec); return denies(d) || dep(r) === "discourse" || !words?.denies(r, rows) ? d : add(d, "PronType=Neg"); });
   const at = new Map(out.map((r, i) => [r.id, i])), of = (id) => out[at.get(id)], kids = (r) => out.filter((k) => k.head === r.id), set = (r, v) => { out[at.get(r.id)] = v; };
+  // AN ADVERB THAT DENIES BY ITS DEFINITION (reading/defined-adverbs): "no longer", where neither word alone is marked; "hardly". It denies its clause where it hangs on what the clause says, or on one taking part ("hardly anyone came").
+  // "No more than a pound": the two have more beneath them, and are not that word. "She had hardly sat down when the phone rang": the sitting was done. Typed gaps: "scarcely did he know" beside another clause; a language other than English.
+  for (const r of out.filter((x) => x.upos === "ADV" && !denies(x) && dep(x) === "advmod")) {
+    const first = out[at.get(r.id) - 1], pair = first?.head === r.id && ["ADV", "DET", "PART"].includes(first.upos) && kids(r).length === 1 && !(out[at.get(r.id) + 1] && words?.compares?.(out[at.get(r.id) + 1])) && words?.together({ ...first, upos: "ADV" }, r); if (!pair && (kids(r).length || !words?.almost?.(r))) continue;
+    const h = of(r.head), said = h && (kids(h).some((k) => ["nsubj", "cop", "csubj"].includes(dep(k))) || dep(h) === "root"), part = h && ["PRON", "DET"].includes(h.upos) && h.id === r.id + 1; if (!said && !part) continue;
+    if (!pair && said && out.some((k) => k.id > h.id && dep(k) === "advcl" && out.find((x) => x.id > r.id && x.head === k.id)?.upos === "ADV")) continue;
+    set(r, add(r, "Polarity=Neg")); if (pair && denies(first)) set(first, drop(first));
+  }
+  // "Not only children play", "not just Peter signed it": before the subject, with no helper, "not" narrows with the adverb after it. "Not even Tom" is a word of its own, and denies; in "not very many" the adverb goes with "many"
+  if (helped && words?.joined) for (const r of out.filter((x) => denies(x) && x.upos === "PART" && dep(x) === "advmod")) { const b = out[at.get(r.id) + 1], h = of(r.head); if (!h || b?.upos !== "ADV" || (b.head !== r.head && r.head !== b.id) || words.joined(r, b)) continue;
+    let v = h; for (let k = 0; k < 4 && v && !kids(v).some((x) => dep(x) === "nsubj"); k++) v = of(v.head); const s = v && kids(v).find((x) => dep(x) === "nsubj"); if (s && r.id < s.id && !kids(v).some((x) => ["aux", "cop"].includes(dep(x)) && x.id < s.id)) set(r, drop(r)); }
+  // "No doubt he signed": the two are an adverb of their own, and what it means does not deny. "No doubt remained" has it for its subject, "there is no doubt" says it
+  if (words?.joined) for (const r of out.filter((x) => denies(x) && dep(x) === "det")) { const h = of(r.head); if (!h || h.upos !== "NOUN" || h.id !== r.id + 1 || out.some((x) => x.id < r.id && x.upos !== "PUNCT") || !words.joined(r, h) || words.together(r, h)) continue;
+    if (dep(h) === "root" ? kids(h).some((x) => ["cop", "aux", "expl", "nsubj"].includes(dep(x))) || !kids(h).some((x) => x.upos === "VERB" || kids(x).some((y) => dep(y) === "nsubj")) : dep(h) === "nsubj" && !kids(of(h.head)).some((x) => x.id !== h.id && dep(x) === "nsubj")) continue; set(r, drop(r)); }
+  // "No sooner had she left", "no faster than the bus": "no" on an adverb that makes no denying word with it says how much, not that it was not
+  for (const r of out.filter((x) => denies(x) && x.upos === "DET")) { const h = of(r.head); if (h?.upos === "ADV" && h.id === r.id + 1 && !denies(h)) set(r, drop(r)); }
   for (const r of [...out].filter(denies)) {
     const h = of(r.head); if (!h) continue;
     if (helped && r.upos === "PART" && dep(r) === "advmod" && r.id < h.id && h.upos === "VERB" && has(h, "VerbForm=Fin") && !kids(h).some((k) => ["aux", "cop"].includes(dep(k)) || (dep(k) === "nsubj" && k.id > r.id && k.id < h.id))) { set(r, drop(r)); continue; }
