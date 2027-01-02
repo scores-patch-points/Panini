@@ -60,6 +60,11 @@ test("the rows are of what a saying was taken for, each sentence put where it wa
   assert.equal(meantBy("Hi  there. wut is a tower", [b(1, "wut is a tower", { text: "what is a tower" }), b(0, "Hi there.")]), "Hi  there. what is a tower");
   assert.equal(meantBy("Is it so?", [b(0, "Is it so?")]), "Is it so?"); assert.equal(meantBy("Is it so?", []), "Is it so?");
 });
+test("one name the dictionary has for several languages is turned into one that is held: the talk's own, the only one, or the likeliest by its words", async () => {
+  const { filedAs } = await import("./saying-read.mjs"), weigh = (L) => L.at(-1);
+  assert.equal(await filedAs(["hrv", "srp"], { weigh }), "srp"); assert.equal(await filedAs(["hrv", "srp"], { thread: "hrv", weigh }), "hrv"); assert.equal(await filedAs(["hrv", "srp"], { thread: "eng", weigh }), "srp");
+  assert.equal(await filedAs(["srp"], { weigh: () => assert.fail("nothing to weigh") }), "srp"); assert.equal(await filedAs([], { weigh }), null); assert.equal(await filedAs(undefined, { weigh }), null);
+});
 test("the dictionary overrules the words' weights only for a language they do not cover", async () => {
   const { settledLanguage } = await import("./saying-read.mjs"), covered = new Set(["eng", "deu"]), f = (listed, likely) => settledLanguage({ listed, likely, covered });
   assert.equal(f("eng", "deu"), "deu"); assert.equal(f("tat", "deu"), "tat"); assert.equal(f("eng", null), "eng"); assert.equal(f(null, "deu"), "deu"); assert.equal(f(null, null), null);

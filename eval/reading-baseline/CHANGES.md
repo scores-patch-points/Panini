@@ -551,3 +551,6 @@ files changed since the last record: reader/organs/second-reading.js
 
 ## 2027-01-02: The guard knows the field asked of short-sayings.json: a list of words, each of the trees, none twice; the table's own account names it. No reading changes.
 files changed since the last record: tables/short-sayings.json
+
+## 2027-01-02: one dictionary name for several held languages (sh: Serbian, Croatian) is turned into the held one (no score moved; the same rows)
+files changed since the last record: (none)
