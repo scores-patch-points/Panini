@@ -79,7 +79,7 @@ export const talkLanguage = (all, source) => all.findLast((e) => e.kind === "pan
 // language stands in for it. The saying is in the language likeliest for all its words given that, where it outweighs all the others together; else the older witnesses speak. A script that settles
 // the language is not weighed. (10 languages held out, sayings of 2 to 5 words: 95.9% right where talks change language, 74.7% before; 97.0% where they do not, 81.6% before.)
 async function likelyLanguage({ all, s, told, thread, local }) {
-  const { identifyLanguage } = await import("../reader/the-fold/langid.mjs"), { script } = identifyLanguage(s.body.text); if (told.language && script !== "Latin" && script !== "Other") return null;
+  const { identifyLanguage } = await import("../reader/the-fold/langid.mjs"), { script, margin } = identifyLanguage(s.body.text); if (told.language && margin === Infinity && script !== "Han") return null; // only a script that one language writes settles it: Cyrillic, Devanagari and Chinese characters are written in many (2027-01-02)
   const so = all.filter((e) => e.kind === "khora.language_heard" && e.body.source === s.body.source && !e.body.no_words).map((e) => e.body), heard = so.at(-1), used = [...(local ? [[{ language: local, weight: 1 }]] : []), ...so.map((b) => b.ends ?? [{ language: b.ends_in, weight: 1 }])], was = heard?.ends_in ?? thread ?? local; if (!was) return null;
   // BEFORE ANYTHING IS HEARD the device's language is only one that may be used, not a talk under way (2027-01-01): it is expected as much as a talk is expected to change (word-weights.mjs CHANGE, no new number), and no more.
   // Until then it stood as firm as a talk already in that language, so "Tobias rende na Hector." opened a talk as English and "Wie was Ada Lovelace?" was heard as English. What then settles it is word-weights.mjs `settled`.
@@ -101,11 +101,11 @@ async function languageOfParts({ all, s, language }) {
  *  weights say German). Measured 2026-12-31, first words of articles of the Declaration of Human Rights, 3 to 6 at a time, an English device, a new talk: languages with weights 119 of 129 right before, 121 now; without, 20 of
  *  174 both ways; English 45 of 45 both ways; taken for English though it was not, 68 before and 57 now. The weights always first would lose 18 of the 20. covered: the languages the weights hold */
 export const settledLanguage = ({ listed, likely, covered }) => (listed && !covered.has(listed) ? listed : likely ?? listed ?? null);
-async function languageOfSaying({ P, h, all, s }) {
+export async function languageOfSaying({ P, h, all, s }) {
   const was = all.findLast((e) => e.kind === "panini.language" && e.body.saying === s.id); if (was) return was.body.language;
   const thread = talkLanguage(all, s.body.source), { placeLanguage } = await import("../reader/reading.js"), told = await placeLanguage(s.body.text, { thread }), { stemOf } = await import("../reader/the-fold/language-grammar.js"), tag = s.body.locale?.tag ? new Intl.Locale(s.body.locale.tag).language : null, local = tag ? stemOf(tag) : null, likely = await likelyLanguage({ all, s, told, thread, local }),
     /* a language no grammar is held for is still a language: where the reader's own witness tells nothing, the dictionary is asked which one lists these words, and a device's own language is named by the standard's name for it */
-    listed = (told.language && told.evidence !== "detector-wide" /* a neighbour's grammar that fits is a weak sign: Hindi was called Bhojpuri */) || !process.env.WIKTIONARY_PACK ? null : await stemListed(s.body.text, thread ? giverCode(thread) : tag) /* a talk already in a language stays there on a tie */, ruled = settledLanguage({ listed, likely, covered: new Set((await import("../reader/the-fold/langid.mjs")).availableStems()) }), language = ruled ?? told.language ?? thread ?? local ?? (tag ? await standing(tag) : null);
+    listed = (told.language && told.evidence !== "detector-wide" /* a neighbour's grammar that fits is a weak sign: Hindi was called Bhojpuri */) || !process.env.WIKTIONARY_PACK ? null : await stemListed(s.body.text, thread ? giverCode(thread) : tag) /* a talk already in a language stays there on a tie */, ruled = settledLanguage({ listed, likely, covered: new Set((await import("../reader/organs/word-weights.mjs")).heardStems()) }), language = ruled ?? told.language ?? thread ?? local ?? (tag ? await standing(tag) : null);
   P.weave(h, { cell: KINDS["panini.language"], kind: "panini.language", addr: `language:${s.id}`, of: [s.id], body: { saying: s.id, source: s.body.source, language, evidence: ruled && ruled === likely ? "talk" : ruled ? "dictionary" : told.language ? told.evidence : thread ? "thread" : local ? s.body.locale.from : told.evidence, ...(told.candidate ? { candidate: told.candidate } : {}) } });
   return language;
 }
@@ -282,7 +282,7 @@ export const listedAs = (entries, stems) => { const words = entries.filter((e) =
  *  language 94.2% with it and 92.9 without where talks change, 93.8 and 89.5 where they do not; before 2026-12-29, 62.9 and 67.2) */
 async function listedIn() {
   if (!process.env.WIKTIONARY_PACK) return null; const D = openPack();
-  if (!stemsOf) { const { availableStems } = await import("../reader/the-fold/langid.mjs"); stemsOf = new Map(); for (const x of availableStems()) { const c = giverCode(x); stemsOf.set(c, [...(stemsOf.get(c) ?? []), x]); } }
+  if (!stemsOf) { const { heardStems } = await import("../reader/organs/word-weights.mjs"); stemsOf = new Map(); for (const x of heardStems()) { const c = giverCode(x); stemsOf.set(c, [...(stemsOf.get(c) ?? []), x]); } }
   return (f, form) => listedAs([...new Set([f, form])].flatMap((w) => D.resolve(w, { learn: false }).entries ?? []), stemsOf);
 }
 function sensesOf(word, language) {
