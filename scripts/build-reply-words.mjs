@@ -12,6 +12,7 @@
 // then the move named earliest in the gloss, the fewest other senses, the longest gloss (the entry most worked on), the alphabet. For the language the dictionary explains in, the word it explains the others by.
 // No word of any language is typed here but the English the dictionary explains in.
 //   WIKT_PACK=<slim .pack> node scripts/build-reply-words.mjs
+//   then reply-words-translated.mjs, for the languages this finds no word for "unknown" in
 import fs from "node:fs"; import { Dictionary } from "./wiktionary/lookup.mjs";
 const pack = process.env.WIKT_PACK ?? process.env.WIKTIONARY_PACK, D = new Dictionary({ pack, learned: "/dev/null", changed: "/dev/null", delta: "/dev/null", cacheChunks: 1 });
 const stems = new Map(); for (const r of JSON.parse(fs.readFileSync(new URL("../tables/language-codes.json", import.meta.url), "utf8")).rows) if (r.scheme === "wiktionary-en" && r.code) stems.set(r.code, [...(stems.get(r.code) ?? []), r.language]);
