@@ -49,3 +49,15 @@ test("a word the first reading classed a name is offered no other word, though t
   const r = await secondReading(tokens, { known, formOf, forWhom: "a test", name: () => false }); assert.deepEqual([r.forms[0], r.changes[0].from], ["attar", "Otto"]);
 });
 
+
+test("where every word is weighed by its place, one classed a name may still be a word the dictionary lists it under, and nothing else it is near", async () => {
+  const go = (best) => secondReading(["teh"], { known: () => false, every: true, named: () => true, name: () => true, forWhom: "a test", weigh: () => [best, { form: null, belief: 1 - best.belief }] });
+  assert.deepEqual((await go({ form: "the", belief: .99, listed: true })).forms, ["the"]);      // "Who wrote teh Odyssey?"
+  assert.equal(await go({ form: "micro", belief: .99 }), null);                                 // "Micio"
+  assert.deepEqual((await go({ form: "where", belief: .997, opens: true })).forms, ["where"]); assert.equal(await go({ form: "did", belief: .6, opens: true }), null);
+  assert.equal((await go({ form: "when", belief: .14, listed: true })).changes.length, 0);      // "Wen is my friend."
+});
+test("of a word never met everything it was weighed as is kept, however little believed; of a word she knows only what is worth it", async () => {
+  const go = (met) => secondReading(["sho"], { known: () => met, every: true, forWhom: "a test", weigh: () => [{ form: null, belief: .986 }, { form: "so", belief: .014, listed: true }] });
+  assert.deepEqual((await go(false)).kept.map((k) => [k.from, k.tried[1].form]), [["sho", "so"]]); assert.equal(await go(true), null);
+});

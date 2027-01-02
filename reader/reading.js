@@ -82,6 +82,11 @@ async function piecesFor(stem) {
   if (!pieces.has(stem)) { const fs = await import("node:fs"), path = await import("node:path"), dir = process.env.WORD_PIECES || process.env.KHORA_PRIORS_DIR, at = dir ? path.join(dir, `pieces-${stem}.json`) : null; pieces.set(stem, at && fs.existsSync(at) ? openPieces(JSON.parse(fs.readFileSync(at, "utf8")), vocabOf(stem)) : null); }
   return pieces.get(stem);
 }
+const fits = new Map(); // how words stand together in a language (organs/word-fit.mjs), or null where no table of it is held
+async function fitFor(stem) {
+  if (!fits.has(stem)) { const fs = await import("node:fs"), { openFit } = await import("./organs/word-fit.mjs"), at = new URL(`./priors-shipped/word-fit-${stem}.bin.gz`, import.meta.url); fits.set(stem, fs.existsSync(at) ? openFit(fs.readFileSync(at)) : null); }
+  return fits.get(stem);
+}
 const isDefault = (lexicon) => lexicon === "hyperlexicon" || lexicon === "local";
 
 // A READ THAT LEFT THE HYPERLEXICON OUT NEVER LOOKS CLEAN (2026-12-22): read without it (lexicon: false, none handed, none filed), or asked and not
@@ -506,19 +511,22 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
       const mark = (i) => at[i] && /^['’]$/.test(at[i].form), opens = (i) => { for (let k = i - 1; k >= 0 && at[k].key === at[i].key; k -= 1) if (/^['’‘]\p{L}/u.test(text.slice(at[k].at)) && !/\p{L}/u.test(text[at[k].at - 1] ?? " ")) return true; return false; }, closes = (i) => { for (let k = i + 1; at[k]?.key === at[i].key; k += 1) if (mark(k) && /\p{L}|\p{P}/u.test(text[at[k].at - 1] ?? " ")) return true; return false; }; // regex-ok: where the marks stand
       at.forEach((x, i) => { const n = at[i + 1]; if (n && n.key === x.key && mark(i + 1) && !opens(i) && x.at >= 0 && n.at === x.at + x.form.length && /\p{L}$/u.test(x.form) && !vocab.has(x.form.toLowerCase())) x.whole = x.form + "'"; }); // regex-ok: is it the mark, and a letter before it // regex-ok: a CoNLL-U id, not language
       const near = new Set([...vocab, ...at.map((x) => x.form.toLowerCase())]);
-      const held = (x) => vocab.has(x) || Array.isArray(lex?.get(x)), P = await piecesFor(stem);
-      if (lex) await lex.want([...new Set(at.filter((x) => !held(x.form.toLowerCase())).flatMap((x) => [x.form, x.form.toLowerCase(), ...(x.whole ? [x.whole.toLowerCase()] : [])]))]);
+      const { heldBy, writings } = await import("./organs/word-fit-held.mjs"), held = (x) => vocab.has(x) || Array.isArray(lex?.get(x)), P = await piecesFor(stem), FIT = lex ? await fitFor(stem) : null;
+      if (lex) await lex.want([...new Set(at.filter((x) => FIT || !held(x.form.toLowerCase())).flatMap((x) => [...(FIT ? writings(x.form) : []), x.form, x.form.toLowerCase(), ...(x.whole ? [x.whole.toLowerCase()] : [])]))]);
       // An unmet word the dictionary calls a form of others is one of those; if it is also a word of its own ("dey", a ruler of Algiers), that is weighed against them, neither favoured beforehand (declared: even). A plain inflection the reader undid
       // by itself ("chinquapins") is left alone: undoing it in the text would lose what it says. A word the dictionary does not list is taken apart. One it lists as nothing but itself is known.
       const listed = (l, lemma) => (lex?.aliasOf(l) ?? []).map((x) => String(x).toLowerCase()).filter((x) => x !== l && x !== String(lemma ?? "").toLowerCase() && !/[\s\[:]/.test(x)); // regex-ok: is it one token
+      // where a table says how words stand together, every word is weighed by its place in its sentence, known or not
+      const heldAs = heldBy(lex, at.map((x) => x.form), FIT?.defined), words = new Map(); at.forEach((x, i) => (words.get(x.key) ?? words.set(x.key, []).get(x.key)).push(i));
+      const stood = FIT ? (form, i) => { if (/^['’]/.test(form) && closes(i)) return null; const row = words.get(at[i].key).filter((j) => !at[j - 1]?.whole), as = heldAs(form.toLowerCase().replaceAll("’", "'")), l = as?.of ?? [], met = FIT.met(form), own = met || !!as?.own; return FIT.meant(row.map((j) => at[j].whole ?? at[j].form), row.indexOf(i), { held: heldAs, lemma: at[i].lemma, whole: ["PRON", "DET", "ADV", "ADP", "PART", "CCONJ", "SCONJ", "INTJ"].includes(at[i].upos) }).filter((x) => x.belief > 0).map((x) => (x.form ? { ...x, ...(l.includes(x.form) ? { listed: true } : {}), ...(own && (met || !l.includes(x.form)) ? { own: true } : {}) } : x)); } : null; // regex-ok: where a mark stands
       const weigh = P ? (form, i) => { const l = form.toLowerCase(), of = listed(l, at[i].lemma), rows = lex?.get(l); if (Array.isArray(rows) && !of.length) return null; if (/^['’]/.test(form) && closes(i)) return null; const all = P.weigh(l, of.length ? { among: of, share: .5 } : {}); if (!of.length) return all;
         const mine = rows.some((x) => x.kind !== "form-of"), some = all.filter((x) => mine || x.form), sum = some.reduce((a, x) => a + x.belief, 0); if (mine && !some.some((x) => x.form)) return null; /* a word of its own, and of the others none was ever met ("crane", also a form of "cran") */ return sum ? some.map((x) => ({ ...x, belief: +(x.belief / sum).toFixed(4), ...(x.form ? { listed: true } : {}) })) : of.map((f) => ({ form: f, belief: 1 / of.length, listed: true })); } : null;
       const known = (x) => vocab.has(x) || (Array.isArray(lex?.get(x)) && !(P && listed(x, null).length));
-      if (!P && at.some((x) => !held(x.form.toLowerCase()))) (w.gaps ??= []).push({ gap: "no_word_pieces", stem, detail: "a word never met is not taken apart: learn the table with reader/scripts/learn-pieces.mjs" });
+      if (!P && !FIT && at.some((x) => !held(x.form.toLowerCase()))) (w.gaps ??= []).push({ gap: "no_word_pieces", stem, detail: "a word never met is not taken apart: learn the table with reader/scripts/learn-pieces.mjs" });
       // WHERE A NAME STANDS, by behaviour and not by its capital: the reader classed it a name, or it is one thing, done by or done to, with nothing on it that says which (no article, no owner, no number), in a text whose language is seen here to write articles
-      const articles = at.some((x) => /PronType=Art/.test(x.feats)), core = new Set(["nsubj", "obj", "iobj", "nsubj:pass"]); // regex-ok: a feature of the reader's, not language
-      const named = (i) => { const x = at[i]; return x.upos === "PROPN" || (articles && core.has(x.rel) && ["NOUN", "ADJ", "X"].includes(x.upos) && !/Number=Plur/.test(x.feats) && !at.some((y) => y.key === x.key && y.head === x.id && ["det", "nmod:poss", "nummod", "amod"].includes(y.rel))); }; // regex-ok: a feature of the reader's
-      const second = await secondReading(at.map((x) => x.whole ?? x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom, weigh, named, name: (i) => at[i]?.upos === "PROPN" });
+      const articles = at.some((x) => /PronType=Art/.test(x.feats)), main = new Set(["nsubj", "obj", "iobj", "nsubj:pass"]); // regex-ok: a feature of the reader's, not language
+      const named = (i) => { const x = at[i]; return x.upos === "PROPN" || (articles && main.has(x.rel) && ["NOUN", "ADJ", "X"].includes(x.upos) && !/Number=Plur/.test(x.feats) && !at.some((y) => y.key === x.key && y.head === x.id && ["det", "nmod:poss", "nummod", "amod"].includes(y.rel))); }; // regex-ok: a feature of the reader's
+      const second = await secondReading(at.map((x) => x.whole ?? x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near: FIT ? null : near, forWhom, weigh: stood ?? weigh, every: !!FIT, named, name: (i) => at[i]?.upos === "PROPN" });
       for (const k of second?.kept ?? []) (recs.find((x) => x.key === at[k.at].key).rec.unsettled ??= []).push({ ...k, forWhom }); // weighed and left as typed: kept for whoever settles what was meant
       if (second?.changes.length) {
         // the text with only the nominated forms changed, each found in order; a token not found where it should be is left as typed

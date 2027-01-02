@@ -12,8 +12,14 @@
 //   weighWords(text, { stems, listed }) -> { languages: [stem], words: [{ at: [from, to], form, met, lp: [ln P(word | language)] }] }   met: some language's counts or its dictionary hold the form
 import { priorJson, priorStamp, IS_NODE } from "../the-fold/prior-source.mjs";
 import { availableStems } from "../the-fold/langid.mjs";
+import { heldCodecs } from "../adapters/text/grammar-ud.js";
 import { cap, touch, bound } from "../kernel/cache-bound.mjs";
 const nodeFs = IS_NODE ? (await import("node:fs")).default : null, nodePath = IS_NODE ? (await import("node:path")).default : null, nodeOs = IS_NODE ? (await import("node:os")).default : null, nodeCrypto = IS_NODE ? (await import("node:crypto")).default : null;
+
+// EVERY LANGUAGE THAT CAN BE READ IS HEARD (2027-01-02). Only the 56 the identifier was once measured on were weighed, so Naija and Haitian, whose readers are held, were heard as English and read as English gone wrong: of 60 Naija sentences none
+// was placed. A language is heard if it was pinned, or if its words are counted and a reader for it is held; nothing is said of any one language. A prior with no reader still adds nothing, which is what the pin is for.
+let heard = null, heardAt = null;
+export function heardStems() { const pinned = availableStems(), at = pinned.join(); if (heardAt === at) return heard; const held = new Set(heldCodecs()); heard = [...new Set([...pinned, ...availableStems({ pin: null }).filter((s) => held.has(s))])].sort(); heardAt = at; return heard; }
 
 const fold = (w) => w.normalize("NFC").toLowerCase();
 const models = new Map();
@@ -74,14 +80,17 @@ export const wordsAt = (text) => [...new Intl.Segmenter("und", { granularity: "w
 /** WHAT THE MARKS SAY (2026-12-29): "¿" stands in 4 languages' trees out of 56. How often a mark is met follows what was collected (questions, news), so only this counts: a language that was met using the
  *  mark could write it; one that was not may still, as often as languages do. Each mark's worth goes to the word after it, or the last. */
 const marksAt = (text) => [...new Intl.Segmenter("und", { granularity: "grapheme" }).segment(String(text ?? ""))].filter((s) => /^\p{P}$/u.test(s.segment)).map((s) => ({ at: s.index, form: s.segment })); // regex-ok: punctuation of any script
-export function weighWords(text, { stems = availableStems(), listed = null } = {}) {
+export function weighWords(text, { stems = heardStems(), listed = null } = {}) {
   const languages = stems.filter((s) => model(s)), words = wordsAt(text);
   const letters = new Set(); for (const s of languages) for (const k of model(s).alphabet) letters.add(k);
   // A word the dictionary lists as a name, and that no language's counts met as anything else, is not also worth "a word met once" in the one language that lists it as some rare word besides ("Hector": to bully, in English): `floor`.
   // Measured with the change below it in saying-read.mjs (2027-01-01): everyday sentences unchanged (744 of 788), questions after a talk 153 of 160 against 152.
-  const own = (s, f, known, floor = true) => { const m = model(s), c = m.form(f) || (floor && known?.has(s) ? 1 : 0); return c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); };
   // a borrowed word is worth the mean over every language that can be asked, not only those asked here
-  const all = availableStems().filter((s) => model(s));
+  const all = heardStems().filter((s) => model(s));
+  // BEING LISTED IS WORTH THE SAME IN EVERY LANGUAGE (2027-01-02): a word met once among the words of a collection of the middle size. It was worth one in the language's own collection, so a word that a small collection never met
+  // (Wu, 8,000 words) weighed more than one a large collection had met ten times (Mandarin, 116,000), and the smaller the collection the more a language was heard.
+  const sizes = all.map((s) => model(s).N + model(s).T).sort((a, b) => a - b), once1 = 1 / (sizes[sizes.length >> 1] ?? 1);
+  const own = (s, f, known, floor = true) => { const m = model(s), c = m.form(f), p = c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); return floor && known?.has(s) ? Math.max(p, once1) : p; };
   const marks = words.map(() => null); for (const x of marksAt(text)) { const i = words.findIndex((w) => w.at[1] > x.at), k = i < 0 ? words.length - 1 : i; if (k < 0 || (words[k].at[0] < x.at && x.at < words[k].at[1])) continue; // a mark inside a word is the word's own
     const met = new Set(all.filter((s) => model(s).form(x.form))); if (!met.size) continue; const other = Math.log((met.size + 1) / (all.length + 2)); marks[k] ??= languages.map(() => 0); languages.forEach((s, j) => { if (!met.has(s)) marks[k][j] += other; }); }
   return { languages, words: words.map((w, at) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, worded = all.some((x) => model(x).form(f) > model(x).named(f)), p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known, !known?.names || worded)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, counted = all.some((s) => model(s).form(f)), once = known?.names && !counted, met = known?.size || counted || once;
@@ -101,7 +110,8 @@ export function likeliest({ languages, words }, { expected = [], used = [], chan
   const K = languages.length, by = new Map(expected.map((x) => [x.language, x.weight])), rest = Math.max(0, 1 - languages.reduce((a, l) => a + (by.get(l) ?? 0), 0)) / K, n = new Map(); let all = 1; for (const u of used) for (const x of u) if (languages.includes(x.language)) { n.set(x.language, (n.get(x.language) ?? 0) + x.weight); all += x.weight; }
   const lp = languages.map((l, i) => { const p = (by.get(l) ?? 0) + rest; return Math.log(p * (1 - change) + change * ((n.get(l) ?? 0) + 1 / K) / all) + words.reduce((a, w) => a + w.lp[i], 0); }), best = Math.max(...lp), at = lp.indexOf(best);
   const sum = lp.reduce((a, x) => a + Math.exp(x - best), 0);
-  return { language: languages[at], weight: 1 / sum, of: (l) => { const i = languages.indexOf(l); return i < 0 ? 0 : Math.exp(lp[i] - best) / sum; } };
+  const kin = (l) => l.slice(0, 3) === languages[at].slice(0, 3), same = lp.reduce((a, x, i) => a + (kin(languages[i]) ? Math.exp(x - best) : 0), 0); // one language in two writings (cmn, cmn-hans) is not two that share the weight
+  return { language: languages[at], weight: same / sum, of: (l) => { const i = languages.indexOf(l); return i < 0 ? 0 : Math.exp(lp[i] - best) / sum; } };
 }
 /** settled(weighed, { expected, used, change }) → the language a saying is taken for by its words, or null where they do not settle it (chain/saying-read.mjs likelyLanguage asks). It is the likeliest where that outweighs all the
  *  others together; one word does not carry a talk into another language unless it is all but certain. TRIED AND LEFT OUT (2027-01-01): where sister languages share the weight so that none has half ("Hector correu antes de Alba.":
@@ -112,7 +122,7 @@ export function settled(weighed, { expected = [], used = [], change, fresh = fal
   // language that lists the name. And before anything is heard (`fresh`), where the device's language is only weakly expected, a talk opens in another language only if the device's own is all but ruled out, and not on one word
   // alone short of certainty ("An arm?" went to Irish with English still at 0.07).
   const was = expected[0]?.language, says = weighed.words.filter((x) => x.says); if (!says.length) return was ?? null;
-  const x = likeliest(weighed, { expected, used, ...(change ? { change } : {}) }), few = weighed.words.length < 2 || (fresh && says.length < 2); if (!x) return null;
+  const x = likeliest(weighed, { expected, used, ...(change ? { change } : {}) }), kinds = (ws) => new Set(ws.map((w) => fold(w.form))).size, few = kinds(weighed.words) < 2 || (fresh && kinds(says) < 2) /* a word said twice is one word still ("Oh oh.") */; if (!x) return null;
   if (fresh && was && x.language !== was && x.of(was) > 1 - PART_SURE) return null;
   return x.weight > 0.5 && (!few || x.language === was) || x.weight >= PART_SURE ? x.language : null;
 }

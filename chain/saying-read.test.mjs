@@ -54,6 +54,12 @@ test("a talk's last language stands for a saying too short to tell", async () =>
   assert.equal(talkLanguage([e("b", "deu")], "a"), null);
 });
 
+test("the rows are of what a saying was taken for, each sentence put where it was said; one not taken up, and the rest, stay as typed", async () => {
+  const { meantBy } = await import("./saying-read.mjs"), b = (n, text, ...taken) => ({ n, text, taken: taken.length ? taken : [null] });
+  assert.equal(meantBy("Who paintd the Mona Lisa?", [b(0, "Who paintd the Mona Lisa?", { text: "Who painted the Mona Lisa?" })]), "Who painted the Mona Lisa?");
+  assert.equal(meantBy("Hi  there. wut is a tower", [b(1, "wut is a tower", { text: "what is a tower" }), b(0, "Hi there.")]), "Hi  there. what is a tower");
+  assert.equal(meantBy("Is it so?", [b(0, "Is it so?")]), "Is it so?"); assert.equal(meantBy("Is it so?", []), "Is it so?");
+});
 test("the dictionary overrules the words' weights only for a language they do not cover", async () => {
   const { settledLanguage } = await import("./saying-read.mjs"), covered = new Set(["eng", "deu"]), f = (listed, likely) => settledLanguage({ listed, likely, covered });
   assert.equal(f("eng", "deu"), "deu"); assert.equal(f("tat", "deu"), "tat"); assert.equal(f("eng", null), "eng"); assert.equal(f(null, "deu"), "deu"); assert.equal(f(null, null), null);
