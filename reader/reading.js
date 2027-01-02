@@ -518,7 +518,7 @@ export async function readDocument(text, { language = null, lexicon = "hyperlexi
       // WHERE A NAME STANDS, by behaviour and not by its capital: the reader classed it a name, or it is one thing, done by or done to, with nothing on it that says which (no article, no owner, no number), in a text whose language is seen here to write articles
       const articles = at.some((x) => /PronType=Art/.test(x.feats)), core = new Set(["nsubj", "obj", "iobj", "nsubj:pass"]); // regex-ok: a feature of the reader's, not language
       const named = (i) => { const x = at[i]; return x.upos === "PROPN" || (articles && core.has(x.rel) && ["NOUN", "ADJ", "X"].includes(x.upos) && !/Number=Plur/.test(x.feats) && !at.some((y) => y.key === x.key && y.head === x.id && ["det", "nmod:poss", "nummod", "amod"].includes(y.rel))); }; // regex-ok: a feature of the reader's
-      const second = await secondReading(at.map((x) => x.whole ?? x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom, weigh, named });
+      const second = await secondReading(at.map((x) => x.whole ?? x.form), { known, formOf: lex ? async (x) => (lex.aliasOf(x) ?? [])[0] ?? null : null, near, forWhom, weigh, named, name: (i) => at[i]?.upos === "PROPN" });
       for (const k of second?.kept ?? []) (recs.find((x) => x.key === at[k.at].key).rec.unsettled ??= []).push({ ...k, forWhom }); // weighed and left as typed: kept for whoever settles what was meant
       if (second?.changes.length) {
         // the text with only the nominated forms changed, each found in order; a token not found where it should be is left as typed

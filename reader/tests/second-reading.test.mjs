@@ -42,3 +42,10 @@ test("a word that stands as a name is no slip of the hand for the word it is nea
   const near = new Set(["fide", "micro"]), known = () => false;
   for (const w of ["Fido", "Micio"]) { assert.equal(await secondReading([w], { known, near, forWhom: "the owner", named: () => true }), null); assert.equal((await secondReading([w], { known, near, forWhom: "the owner", named: () => false })).changes.length, 1); }
 });
+
+test("a word the first reading classed a name is offered no other word, though the dictionary lists it as a form of one; the same word not classed a name still is", async () => {
+  const { secondReading } = await import("../organs/second-reading.js"), known = (w) => ["painted", "the", "fence"].includes(w), formOf = async (w) => (w === "otto" ? "attar" : null), tokens = ["Otto", "painted", "the", "fence"];
+  assert.equal(await secondReading(tokens, { known, formOf, forWhom: "a test", name: (i) => i === 0 }), null);
+  const r = await secondReading(tokens, { known, formOf, forWhom: "a test", name: () => false }); assert.deepEqual([r.forms[0], r.changes[0].from], ["attar", "Otto"]);
+});
+

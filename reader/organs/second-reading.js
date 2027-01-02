@@ -4,6 +4,8 @@
 // A TIE IS REFUSED, NEVER GUESSED: two candidates one edit away nominate nothing. TYPED GAPS: a word the list knows but the parser handles badly ("sez") is not offered; the dictionary is
 // handed in by whoever runs this (rule 15), and without it only nearness is used; nothing here knows what a sentence means, only what a word might have been.
 //
+// A NAME IS NO FORM OF ANOTHER WORD (2027-01-02: "Otto painted the fence." was taken for "attar painted the fence", the dictionary listing "otto" as another spelling of attar, and "Who painted the fence?" was answered
+// "attar"). A word the first reading classed a name (`name(i)`, handed in: the reader's own class, not its behaviour, so "dey" standing where a name stands is still offered "they") is offered nothing at all.
 // A NAME IS NOT A SLIP OF THE HAND (2026-12-29: "Fido ist ein Hund" was heard as "Fide", "Micio" as "micro", and what followed was reasoned of those). A word that stands where a name stands, by its behaviour in the first
 // reading (`named(i)`, handed in), is expected to be new, so being near a word she knows says nothing. TYPED GAP: a misspelt name ("Frnace") is then left as typed.
 // EVERY WORD IT MAY BE IS WEIGHED, AND KEPT (owner, 2026-12-24: "my mind iterates on it until I have a guess of what it is ... but I remember each of what I thought it was"). weigh(form, i) hands back the words an unmet one may
@@ -12,14 +14,14 @@
 import { isNearMissSpelling } from "../adapters/text/surfaces.js";
 export const SURE = 0.9;
 /** tokens (surface forms) -> { forms, changes, forWhom, guess } or null. known(word) -> bool: the reader's own list. formOf(word) -> the word it is a form of, or null: the dictionary,
- *  handed in. near: the known words a typo may be one edit from, or null. named(i): does the i-th token stand as a name. forWhom: whose reading this is (required: nothing is assumed). */
-export async function secondReading(tokens, { known, formOf = null, near = null, forWhom, hops = 2, weigh = null, named = null } = {}) {
+ *  handed in. near: the known words a typo may be one edit from, or null. named(i): does the i-th token stand as a name. name(i): did the first reading class it a name. forWhom: whose reading this is (required: nothing is assumed). */
+export async function secondReading(tokens, { known, formOf = null, near = null, forWhom, hops = 2, weigh = null, named = null, name = null } = {}) {
   if (typeof forWhom !== "string" || !forWhom.trim()) throw new Error("second-reading: refused: no for-whom (whose reading is this? none is assumed)");
   if (!known) return null;
   const changes = [], forms = [], kept = []; // kept: words weighed and left as typed
   for (const form of tokens) {
     const low = String(form).toLowerCase(); let to = null, why = null, tried = null;
-    if (/^['’]?\p{L}[\p{L}'’-]*$/u.test(low) && !known(low)) { // regex-ok: is this token a word at all, not what it says
+    if (/^['’]?\p{L}[\p{L}'’-]*$/u.test(low) && !known(low) && !name?.(forms.length)) { // regex-ok: is this token a word at all, not what it says
       tried = weigh ? await weigh(form, forms.length) : null; const best = tried?.[0]; let w = low;
       if (best?.form && best.belief >= SURE) { to = best.form; why = best.listed ? `the dictionary lists “${low}” as a form of “${best.form}”` : `“${low}” taken apart is most likely “${best.form}”`; }
       if (!weigh && formOf) for (let i = 0; i < hops && w; i += 1) { const of_ = await formOf(w); if (!of_) break; to = of_; why = `the dictionary says “${w}” is a form of “${of_}”`; w = of_ === w ? null : of_; }
