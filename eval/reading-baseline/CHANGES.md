@@ -509,3 +509,6 @@ files changed since the last record: reader/adapters/text/negators.mjs
 
 ## 2027-01-02: hardly and not only in every language, from its dictionary and what English says of the word there (reading/defined-adverbs: eight languages 15 to 26 of 32 found, 8 to 1 of 32 false)
 files changed since the last record: reader/reading.js, reader/adapters/text/negators.mjs
+
+## 2027-01-02: a form of a name is that name, not the noun it shares small letters with (dev sentences of six languages: names read as names 2322 to 2347 of 2622, all words 21118 to 21143 of 22236, Czech unchanged)
+files changed since the last record: reader/adapters/text/word-sorts.js

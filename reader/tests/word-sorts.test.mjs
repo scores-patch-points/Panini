@@ -57,6 +57,15 @@ test("a word read as a name is another word's form only as a name: a noun's spel
   assert.equal(lemma("Velna"), null); assert.equal(lemma("Torsa"), null); assert.equal(String(lemma("Pralo")).toLowerCase(), "prala");
 });
 
+// A FORM OF A NAME IS THAT NAME ("Mona tańczyła przed Markiem", 2027-01-01: "markiem" is also a form of a plant's name, and Marek became a brand)
+test("a word read as a name that the dictionary enters as the form of a name is that name, though its small spelling is a noun's form; written small it is still asked about (made-up words)", async () => {
+  const C = ["NOUN", "VERB", "PROPN"], TT = { prior: { NOUN: .4, VERB: .3, PROPN: .3 }, sorts: { verb: { VERB: .97 }, noun: { NOUN: .8, PROPN: .18 }, name: { PROPN: .97, NOUN: .02 } }, weights: [1, 0, 0, 0, 0, 0, 0] };
+  const of = (x, pos) => ({ kind: "form-of", pos: [pos], senses: [{ of: x }] }), own = (...pos) => ({ kind: "lemma", pos, senses: [{}] });
+  const book = { Velkem: [of("Velek", "name")], velkem: [of("velek", "noun")], Velek: [own("name")], velek: [own("noun"), of("velka", "noun")], velka: [own("noun")], Eurof: [of("Euro fond", "name")] };
+  const m = { tagger: { classes: C, n: 3, scores: (f, i) => (/^velek$/.test(f[i]) ? [10, 0, 0] : [0, 0, 10]) }, lex: null, clusters: null, lexicon: { form: { "velek|NOUN": "", "velka|NOUN": "", "dog|NOUN": "" } } }, lexicon = { get: (w) => book[w] ?? null, want: async () => {} };
+  const read = await sortsReader(m, [["Dog", "Velkem"], ["Dog", "Eurof"]], { stem: "zzz", lexicon, T: TT }), r = read(["Dog", "Velkem"]); assert.equal(r[1], "PROPN"); assert.equal(r.readAs?.get(1), undefined); assert.equal(r.lemmaOf?.get(1), "velek"); assert.equal(read(["Dog", "Eurof"]).lemmaOf?.get(1), undefined);
+});
+
 test("a sentence that opens with its doing: a tie is taken out of the name after it only where what follows is a name in its own right, and a past doing's name straight after it did it (mendRows; made-up words)", async () => {
   const { mendRows } = await import("../adapters/text/word-sorts.js"), R = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel }), past = "Tense=Past|VerbForm=Fin";
   const asked = [R(1, "Woto", "VERB", 0, "root", past), R(2, "Emil", "PROPN", 1, "nsubj"), R(3, "pru", "ADP", 2, "flat"), R(4, "Paul", "PROPN", 2, "flat"), R(5, "?", "PUNCT", 1, "punct")], pick = (rows) => rows.map((r) => `${r.form}:${r.head}:${r.deprel}`).join(" ");
