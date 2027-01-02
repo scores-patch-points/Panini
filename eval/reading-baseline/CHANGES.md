@@ -551,3 +551,6 @@ files changed since the last record: reader/organs/second-reading.js
 
 ## 2027-01-02: The guard knows the field asked of short-sayings.json: a list of words, each of the trees, none twice; the table's own account names it. No reading changes.
 files changed since the last record: tables/short-sayings.json
+
+## 2027-01-02: A word the dictionary defines as all or every carries PronType=Tot where its trees never write it (French, Danish, Finnish, Turkish, Romanian and more). Plain sentences marked right: 12 to 23 of 24 in nine languages, controls unchanged. Mark taken off and put back on dev trees of 17 languages: right 836 of 980.
+files changed since the last record: reader/adapters/text/grammar-ud.js, reader/adapters/text/every-words.js, tables/every-words.json

@@ -993,6 +993,15 @@
   "bytes": 7552
  },
  {
+  "table": "every-words",
+  "file": "every-words.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "cd6965296842e391353d5a7d6de1a205596414ffb139ce78649ea7fe8d02ad15",
+  "bytes": 40867
+ },
+ {
   "table": "given-owed",
   "file": "given-owed.json",
   "status": "in-repo",

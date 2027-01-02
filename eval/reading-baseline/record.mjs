@@ -97,6 +97,8 @@ export const READING_FILES = [
   "reader/the-fold/codec-regions.mjs",
   "reader/adapters/text/ud-parser.js", // the parser, one grammar or several
   "reader/adapters/text/grammar-ud.js",
+  "reader/adapters/text/every-words.js", // a word the dictionary defines as all or every, where its trees never mark it so
+  "tables/every-words.json", // and those words
   "reader/adapters/text/asking-words.js", // an asking word the trees left unmarked, by the dictionary's own definition of it
   "tables/asking-words.json",
   "tables/markers-by-gloss.json", // the slot a case word names by its own definition

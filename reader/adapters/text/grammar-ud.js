@@ -8,6 +8,7 @@
 // does not is a PACK FIELD (grammar-packs.js), declared data with its giver; nothing here names a language to decide how to read it.
 //   makeGrammar(lang, { model, tokenizer, glossary }) → { rowsOf(text), rowsOfK(text, k), claimsOf(text, rows) }
 import { askingWords } from "./asking-words.js";
+import { everyWords, writesEvery } from "./every-words.js";
 import { entryOf } from "../../kernel/entry-of.js";
 import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -27,6 +28,7 @@ let _parts; const numberPartsTable = () => { if (_parts === undefined) try { _pa
 let _longEnd; const longEndTable = () => { if (_longEnd === undefined) { try { _longEnd = JSON.parse(readFileSync(new URL("../../../tables/long-endings.json", import.meta.url), "utf8")); if (nonCommercial()) try { const nc = JSON.parse(readFileSync(new URL("../../../tables/nc/long-endings.json", import.meta.url), "utf8")); _longEnd = { ..._longEnd, languages: { ...nc.languages, ..._longEnd.languages } }; } catch { /* no non-commercial table here: tables/nc/ is kept apart, may be absent, and is not read in commercial mode (the-fold/mode.mjs) */ } } catch { _longEnd = null; } } return _longEnd; };
 let _inword; const inwordTable = () => { if (_inword === undefined) { try { _inword = JSON.parse(readFileSync(new URL("../../../tables/inword-denial.json", import.meta.url), "utf8")); if (nonCommercial()) try { const nc = JSON.parse(readFileSync(new URL("../../../tables/nc/inword-denial.json", import.meta.url), "utf8")); _inword = { ..._inword, languages: { ...nc.languages, ..._inword.languages } }; } catch { /* no non-commercial table here: tables/nc/ is kept apart, may be absent, and is not read in commercial mode (the-fold/mode.mjs) */ } } catch { _inword = null; } } return _inword; };
 let _asking; const askingTable = () => { if (_asking === undefined) { try { _asking = JSON.parse(readFileSync(new URL("../../../tables/asking-words.json", import.meta.url), "utf8")); } catch { _asking = null; } } return _asking; };   // every word the dictionary defines by an asking word (asking-words.js)
+let _every; const everyTable = () => { if (_every === undefined) { try { _every = JSON.parse(readFileSync(new URL("../../../tables/every-words.json", import.meta.url), "utf8")); } catch { _every = null; } } return _every; };   // every word the dictionary defines as all or every (every-words.js)
 let _lone; const loneTable = () => { if (_lone === undefined) { try { _lone = JSON.parse(readFileSync(new URL("../../../tables/lone-argument.json", import.meta.url), "utf8")); } catch { _lone = null; } } return _lone; };
 let _fused; const fusedTable = () => { if (_fused === undefined) { const at = (n) => { try { return JSON.parse(readFileSync(new URL(`../../../tables/${n}`, import.meta.url), "utf8")).languages; } catch { return {}; } }; _fused = { ...(nonCommercial() ? at("nc/fused-mood.json") : {}), ...at("fused-mood.json") }; } return _fused; };   // a pronoun written onto a finite verb's end (ud-parser.js fusedMood); tables/nc/ is kept apart and read in non-commercial mode only
 let _predicate; const predicateTable = () => { if (_predicate === undefined) { try { _predicate = JSON.parse(readFileSync(new URL("../../../tables/predicate-witness.json", import.meta.url), "utf8")); } catch { _predicate = null; } } return _predicate; };
@@ -100,7 +102,7 @@ export function makeGrammar(lang, { model, tokenizer, glossary = null }) {
   const hasCase = (rows, r, words) => kidsOf(rows, r.id).some((c) => /^(case|mark|cc|fixed)$/.test(c.deprel) && (words.has(low(c)) || words.has(lem(c))));
 
   const known = (form, upos) => `${String(form ?? "").toLowerCase()}|${upos}` in (model.lexicon?.form ?? {});
-  const placed = (read, tk) => fusedMood(model.fused, askingWords(read, { table: model.asking, known }).map((r, k) => ({ ...r, lemma: r.upos === "NUM" ? low(r) : r.lemma, start: tk[k].start, end: tk[k].end })));
+  const placed = (read, tk) => fusedMood(model.fused, everyWords(askingWords(read, { table: model.asking, known }), { table: model.every, writes: writesEvery(model.lexicon, model.every) }).map((r, k) => ({ ...r, lemma: r.upos === "NUM" ? low(r) : r.lemma, start: tk[k].start, end: tk[k].end })));
   // a sentence heard in several languages (the-fold/composed-codec.mjs): mix = { codes, grammars, words: [{ form, shares }] }, this language's among them. Each stretch is cut into words by the language it is
   // heard in, and all of them parse it together (ud-parser.js analyseMixed)
   function rowsOfMixed(text, { grammars, words }) {
@@ -456,6 +458,7 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   if ((model.inwordDenial?.pieces || model.inwordDenial?.starts) && isNonCommercial(model.inwordDenial.licence)) model.noncommercial.push({ what: "tables/nc/inword-denial.json", licence: model.inwordDenial.licence });
   for (const [T, name, used] of [[model.longEndings, "long-endings.json", !!model.longEndings?.endings], [model.inwordDenial, "inword-denial.json", !!(model.inwordDenial?.pieces || model.inwordDenial?.starts)]]) if (used) model.terms.push({ what: `tables/${isNonCommercial(T.licence) ? "nc/" : ""}${name}: ${code}`, licence: T.licence ?? "unread", readFrom: "the table's own entry for this language", credit: { by: T.from ?? null, publisher: "Universal Dependencies" } });
   model.asking = askingTable()?.languages?.[code] ?? null;
+  model.every = everyTable()?.languages?.[code] ?? null;
   model.lone = loneTable()?.languages?.[code] ?? null;   // whether a verb's only noun is its subject, as the trees count it (ud-parser.js loneDoer; scripts/build-lone-argument.mjs)
   model.fused = fusedTable()[code] ?? null;
   if (model.fused) { const nc = isNonCommercial(model.fused.licence); if (nc) model.noncommercial.push({ what: "tables/nc/fused-mood.json", licence: model.fused.licence }); model.terms.push({ what: `tables/${nc ? "nc/" : ""}fused-mood.json: ${code}`, licence: model.fused.licence ?? "unread", readFrom: "the table's own entry for this language", credit: { by: model.fused.from ?? null, publisher: "Universal Dependencies" } }); }
