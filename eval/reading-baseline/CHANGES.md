@@ -551,3 +551,6 @@ files changed since the last record: reader/organs/second-reading.js
 
 ## 2027-01-02: The guard knows the field asked of short-sayings.json: a list of words, each of the trees, none twice; the table's own account names it. No reading changes.
 files changed since the last record: tables/short-sayings.json
+
+## 2027-01-02: A form the trees never met but name as a dictionary form is that form ("svart"). Dev trees of 25 languages, the 563 words where the two ways differ: the word itself right 364 times, the ending's rule 50.
+files changed since the last record: (none)

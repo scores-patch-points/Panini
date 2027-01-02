@@ -403,6 +403,13 @@ function applyRule(form, rule) {
   const base = form.toLowerCase();
   return base.slice(0, base.length - cut) + add;
 }
+// A FORM THE TREES NEVER MET, BUT WHICH THEY NAME AS A DICTIONARY FORM, IS THAT FORM (2027-01-02). Swedish "svart" (black) was read as a form of "svar" (answer), its "-t" taken for the neuter ending, though "svarta" had
+// been met under "svart". On the dev trees of 25 languages, where the two ways differ for a word not met (563 words): the word itself right 364 times, the ending's rule 50. The marks are still the ending's.
+const named = new WeakMap();
+export function namesLemma(lexicon, lemma, upos) {
+  let set = named.get(lexicon.form); if (!set) { set = new Set(); for (const k in lexicon.form) set.add(`${lexicon.form[k].split("\t")[0].toLowerCase()}|${k.slice(k.lastIndexOf("|") + 1)}`); named.set(lexicon.form, set); }
+  return set.has(`${lemma}|${upos}`);
+}
 export function lemmaAndFeats(lexicon, form, upos) {
   const lf = form.toLowerCase();
   const hit = lexicon.form[`${lf}|${upos}`];
@@ -411,7 +418,7 @@ export function lemmaAndFeats(lexicon, form, upos) {
     const r = lexicon.suffix[`${lf.slice(-k)}|${k}|${upos}`];
     // an ending's rule may only rewrite that ending: "best" → "good" is the whole word, not what "-est" does ("closest" was "clogood"); and a
     // lemma left shorter than three letters is no lemma ("red" → "r")
-    if (r) { const [rule, feats] = r.split("\t"), cut = Number(rule.split(":")[0]); if (cut > k || lf.length - cut + (rule.split(":").slice(1).join(":")).length < 3) continue; const lemma = applyRule(form, rule); return { lemma: upos === "PROPN" ? form : lemma, feats, basis: `ending -${lf.slice(-k)}` }; }
+    if (r) { const [rule, feats] = r.split("\t"), cut = Number(rule.split(":")[0]); if (cut > k || lf.length - cut + (rule.split(":").slice(1).join(":")).length < 3) continue; const lemma = upos !== "PROPN" && namesLemma(lexicon, lf, upos) ? lf : applyRule(form, rule); return { lemma: upos === "PROPN" ? form : lemma, feats, basis: `ending -${lf.slice(-k)}` }; }
   }
   return { lemma: upos === "PROPN" ? form : lf, feats: lexicon.upos[upos] ?? "_", basis: "word class" };
 }
