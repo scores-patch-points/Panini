@@ -3,6 +3,7 @@ tables/asking-order.json	Panini	build-asking-order.mjs	Panini scripts/build-aski
 tables/asking-words.json	Panini	build-asking-words.mjs	Panini scripts/build-asking-words.mjs	English Wiktionary definitions (slim pack 2026-12-31)	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/closed-forms-en.json	Panini	build-closed-forms.mjs	Panini scripts/build-closed-forms.mjs	Wiktionary (CC BY-SA 4.0)	not stated	not stated	none named	no	not tried
 tables/cue-record.json	Panini	not stated	not stated	not stated	not stated	not stated	none named	no	not tried
+tables/cut-where.json	Panini	build-cut-where.mjs	Panini scripts/build-cut-where.mjs	Universal Dependencies treebanks, train files (counts only), each named with its commit and sha256 under `from`	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/denial-direction.json	Panini	not stated	not stated	chain/clause-respects-pairs, model-written pairs	not stated	not stated	nomic-embed-text	no	not tried
 tables/given-owed.json	Panini	build-given-owed.mjs	Panini scripts/build-given-owed.mjs	not stated	CC BY-SA 4.0	not stated	none named	no	not tried
 tables/helper-mood.json	Panini	helper-mood.mjs	Panini reading/helper-mood.mjs	Universal Dependencies treebanks (counts only), the treebanks named per language	CC BY-SA 4.0	not stated	none named	no	not tried

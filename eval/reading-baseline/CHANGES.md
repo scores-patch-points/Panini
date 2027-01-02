@@ -551,3 +551,6 @@ files changed since the last record: reader/organs/second-reading.js
 
 ## 2027-01-02: The guard knows the field asked of short-sayings.json: a list of words, each of the trees, none twice; the table's own account names it. No reading changes.
 files changed since the last record: tables/short-sayings.json
+
+## 2027-01-02: A word the trees write both whole and cut ("des", "its") is cut by what stands beside it. Dev parts, such words cut right, ten languages: 2,144 to 2,407 of 2,533; plain sentences 35 of 41. Full suite: no reading test fails that did not fail on main.
+files changed since the last record: reader/adapters/text/ud-tokenize.js, reader/adapters/text/grammar-ud.js, reader/adapters/text/cut-where.js, tables/cut-where.json

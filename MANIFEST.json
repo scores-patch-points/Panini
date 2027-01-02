@@ -984,6 +984,15 @@
   "bytes": 1861
  },
  {
+  "table": "cut-where",
+  "file": "cut-where.json",
+  "status": "in-repo",
+  "licence": "CC BY-SA 4.0",
+  "licenceFrom": "the table's own header",
+  "sha256": "7e9add46c80dc1bae292b3bd3e1bd34a037710f98f2ef7b0b39427dccd95e279",
+  "bytes": 1793640
+ },
+ {
   "table": "denial-direction",
   "file": "denial-direction.json",
   "status": "in-repo",
@@ -1669,6 +1678,16 @@
   "licenceFrom": "not stated in the table",
   "sha256": "ead5233a18e48b7e88460a5439b899163cbbd9e402717e95d587eb2733abc7fd",
   "bytes": 160309
+ },
+ {
+  "table": "nc/cut-where",
+  "file": "nc/cut-where.json",
+  "status": "in-repo",
+  "licence": "CC BY-NC-SA 3.0 / CC BY-NC-SA 4.0, as each language's entry says",
+  "licenceFrom": "the table's own header",
+  "noncommercial": true,
+  "sha256": "079d691dd9a68e02aa1b620c6d7e96f728b69a9434060b6e158158055252a3c5",
+  "bytes": 624586
  },
  {
   "table": "nc/fused-mood",
