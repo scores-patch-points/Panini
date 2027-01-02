@@ -8,7 +8,8 @@ import os from "node:os";
 import path from "node:path";
 import { loadGrammar, codecStatus } from "./grammar-ud.js";
 
-const PRIORS = new URL("../../priors", import.meta.url).pathname;
+// the codecs are handed in (UD_CODECS) where they are not kept beside the reader
+const PRIORS = [process.env.UD_CODECS, new URL("../../priors", import.meta.url).pathname].find((d) => d && fs.existsSync(path.join(d, "ud-parser-deu-gsd.json.gz"))) ?? "";
 const deu = fs.existsSync(PRIORS) ? fs.readdirSync(PRIORS).filter((f) => f === "ud-parser-deu-gsd.json.gz" || f === "ud-tokenizer-deu.json.gz") : [];
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 

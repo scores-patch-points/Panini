@@ -54,32 +54,36 @@ test("speech verbs come from the act prior's communication classes (VerbNet 37.x
 });
 
 // ── on a thread, over real KJV Genesis (no quotation marks anywhere), hand-labelled from the verses: `reported` is true inside what was said, false for narration, null where the text cannot say ──
-// TYPED GAP: the five tests marked T run on a chat's thread, and the chat is another repo's (the-fold chat/thread.mjs, chat/ingest.mjs), which nothing here may load. They have never run in Panini. They stay for their
-// hand-labelled verses until they have a place beside the chat, or the same verses are asked of readDocument.
-const mk = null, ingestDocument = null, askFramed = null, T = { skip: "typed gap: these run on the chat's thread, which is another repo's" };
+// Asked of Panini's own door (reading.js readSentences), which marks each word a verb of saying reports. Until 2027-01-01 these stood here for a chat's thread, which is another repo's, and had never run.
+// The door reads nothing without its dictionary: where it will not read, they are skipped, and say why.
+const { readSentences } = await import("../reading.js"), { sayingVerbs } = await import("../organs/givers.js");
+const SAID = sayingVerbs(), shut = await readSentences(["Anna slept."], { paragraphEnds: [0] }).then((R) => R.rowsOf(0) ? null : "the door read nothing", (e) => String(e?.message ?? e).slice(0, 160)), T = { skip: !SAID ? "no learned verbs of saying here" : shut ?? false };
+/** the verbs of each paragraph as the door reads them: { para, form, reported: true | false | null, head: who holds them, framed: inside quotation marks } */
+async function read(paras) { const R = await readSentences(paras, { paragraphEnds: paras.map((_, i) => i) }); return paras.flatMap((_, para) => { const rows = R.rowsOf(para); assert.ok(rows, `unread: ${paras[para]}`); const F = speechFrames(rows, (l) => SAID.has(l)); return rows.filter((r) => ["VERB", "AUX"].includes(r.upos)).map((r) => ({ para, form: r.form, reported: r.reported ? (r.reported === "unknown" ? null : true) : false, head: r.reported ? heldAt(F, r.start)?.holder?.head ?? null : null, holder: r.reported ? heldAt(F, r.start)?.holder?.text ?? null : null, framed: !!r.quoted })); }); }
 const KJV = ["And God said, Let there be light: and there was light.", "And the LORD God said unto the woman, What is this that thou hast done?", "And the woman said, The serpent beguiled me, and I did eat.", "Now the serpent was more subtil than any beast of the field which the LORD God had made.", "Mr. Bennet replied that he had not.", "“Hello,” said Pierre, and he left.", "And he said unto the woman, Yea, hath God said, Ye shall not eat of every tree of the garden?"];
 // [paragraph, verb form, reported, holder]
 const GOLD = [[0, "said", false, null], [0, "was", null, "God"], [1, "said", false, null], [1, "done", true, "LORD"], [2, "said", false, null], [2, "beguiled", true, "woman"], [2, "eat", null, "woman"], [3, "made", false, null], [4, "replied", false, null], [4, "had", true, "Bennet"], [5, "left", false, null], [6, "eat", true, "God"]];
 test("GOLD: unmarked speech in KJV Genesis: each verb is held, narration or unknown exactly as hand-labelled", T, async () => {
-  const th = await mk(); const r = await ingestDocument(th, KJV.join("\n\n")); const wrong = [], miss = [];
-  for (const [pi, form, want, holder] of GOLD) { const hit = r.frames.find((x) => x.para === pi && x.form === form); if (!hit) { miss.push(`${pi}:${form}`); continue; } if (hit.reported !== want || (holder && hit.reportedHead !== holder)) wrong.push(`${pi}:${form} reported=${hit.reported} head=${hit.reportedHead} want=${want}/${holder}`); }
+  const frames = await read(KJV), wrong = [], miss = [];
+  for (const [pi, form, want, holder] of GOLD) { const hit = frames.find((x) => x.para === pi && x.form === form); if (!hit) { miss.push(`${pi}:${form}`); continue; } if (hit.reported !== want || (holder && hit.head !== holder)) wrong.push(`${pi}:${form} reported=${hit.reported} head=${hit.head} want=${want}/${holder}`); }
   console.log(`# kjv gold: ${GOLD.length - miss.length} of ${GOLD.length} verbs found; wrong ${wrong.length}; not found ${miss.join(",") || "-"}`);
   assert.deepEqual(wrong, [], wrong.join(" | ")); assert.ok(miss.length <= 3, `missing ${miss}`);
 });
 test("TRAP: narration with no speech verb is never reported; a marked quotation's tag does not turn the narration after it into speech", T, async () => {
-  const th = await mk(); const r = await ingestDocument(th, KJV.join("\n\n"));
-  for (const f of r.frames.filter((x) => x.para === 3 || x.para === 5)) assert.notEqual(f.reported, true, `${f.para}:${f.form}`);
+  for (const f of (await read(KJV)).filter((x) => x.para === 3 || x.para === 5)) assert.notEqual(f.reported, true, `${f.para}:${f.form}`);
 });
 test("the pre-existing mark layer is unchanged: `framed` still means inside quotation marks, and KJV has none", T, async () => {
-  const th = await mk(); const r = await ingestDocument(th, KJV.slice(0, 5).join("\n\n")); assert.ok(r.frames.length > 0); assert.ok(r.frames.every((f) => f.framed === false));
+  const frames = await read(KJV.slice(0, 5)); assert.ok(frames.length > 0); assert.ok(frames.every((f) => f.framed === false));
 });
-test("an answer that lies inside what was said, in an edition with no quotation marks, says whose words it is; one from narration is unchanged", T, async () => {
-  const th = await mk(); await ingestDocument(th, KJV.join("\n\n"));
-  const a = await askFramed(th, "Who beguiled me?"); assert.match(a.text, /^According to the woman: /); assert.match(a.text, /serpent/i); assert.equal(a.framed, true); assert.equal(a.holder, "the woman");
-  const n = await askFramed(th, "Who replied that he had not?"); assert.doesNotMatch(n.text, /^According to/); assert.equal(n.framed, false);
+test("whose words they are is there to be told: what was said is held by who said it, and narration by nobody", T, async () => {
+  const frames = await read(KJV), at = (para, form) => frames.find((f) => f.para === para && f.form === form); assert.equal(at(2, "beguiled").holder, "the woman"); assert.equal(at(4, "replied").holder, null); assert.equal(at(4, "replied").reported, false);
 });
-test("a missing act prior is a typed gap on the result and nothing is reported (never a default verb list)", T, async () => {
-  const th = await mk(); const r = await ingestDocument(th, KJV[0], { actPrior: null }); assert.ok(r.quoteGaps.some((g) => g.gap === "no_act_prior")); assert.ok(r.frames.every((f) => f.reported === null || f.reported === false));
+// 2027-01-01: found by the verses above when they were first read. Sentences that neither was found on
+test("a clause joined on after what was said may be anybody's: unknown, whatever the parser calls it; a list inside what was said is not one", T, async () => { const is = async (t, form) => (await read([t])).find((f) => f.form === form).reported;
+  for (const [t, form, want] of [["The king said, Open the gate; and the gate was opened.", "opened", null], ["She said, Go home, and they went.", "went", null], ["Then Peter said, We have left all, and followed thee.", "followed", null], ["The king said, Open the gate; and the gate was opened.", "Open", true], ["The cook said, Bring salt, flour, and butter.", "Bring", true]]) assert.equal(await is(t, form), want, `${t} ${form}`); });
+test("whoever says it is named when the saying hangs on another doing", T, async () => { for (const [t, form, who] of [["Hath the king said, Close the door?", "Close", "the king"], ["Anna heard Peter say, Close the door.", "Close", "Peter"], ["Anna tried to say, Close the door.", "Close", "Anna"]]) assert.equal((await read([t])).find((f) => f.form === form)?.holder, who, t); });
+test("a missing act prior is a typed gap and nothing is reported (never a default verb list)", T, async () => {
+  const none = speechVerbFromActPrior(null), R = await readSentences([KJV[0]], { paragraphEnds: [0] }); assert.equal(none.gap.gap, "no_act_prior"); assert.deepEqual(speechFrames(R.rowsOf(0), none.isSpeech), []);
 });
 
 test("a conjunction the parser hangs under the subject is not part of the speaker ('And God' is God)", () => {

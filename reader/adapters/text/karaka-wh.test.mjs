@@ -8,7 +8,7 @@ const label = (wh, t = whSlots) => karakaRows(q(wh), { stem: "eng", whSlots: t }
 test("where, when and why are three different slots", () => { assert.equal(label("where").panini, "adhikaraṇa"); assert.equal(label("when").panini, "kāla"); assert.equal(label("why").panini, "hetu"); });
 test("how, asking the manner, is not a kāraka: it stays an adverbial of the action, with its sort named", () => { const r = label("how"); assert.equal(r.panini, "kriyāviśeṣaṇa"); assert.equal(r.karakaSort, "manner"); });
 test("the label says where it came from", () => assert.match(label("where").karakaVia, /^wh-gloss/));
-test("with no table the old label stands (a typed gap, not a guess)", () => assert.equal(label("where", null).panini, "kriyāviśeṣaṇa"));
+test("with no table the old label stands (a typed gap, not a guess)", () => assert.equal(karakaRows(q("where"), { stem: "zzz", whSlots: null })[0].panini, "kriyāviśeṣaṇa")); // a language with no table anywhere: with "eng" it found the real one wherever FOLD_FEATCTX_DIR was set
 test("an ordinary adverb (no question mark on it) is untouched", () => { const rows = q("where"); rows[0].feats = "_"; assert.equal(karakaRows(rows, { stem: "eng", whSlots })[0].panini, "kriyāviśeṣaṇa"); });
 test("a question word that is the predicate asks for its slot too ('Where is the ball?')", () => {
   const rows = [{ id: 1, form: "Where", lemma: "where", upos: "ADV", feats: "PronType=Int", head: 0, deprel: "root" }, { id: 2, form: "is", lemma: "be", upos: "AUX", feats: "_", head: 1, deprel: "cop" }, { id: 3, form: "ball", lemma: "ball", upos: "NOUN", feats: "_", head: 1, deprel: "nsubj" }];

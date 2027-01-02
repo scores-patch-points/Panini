@@ -1216,6 +1216,18 @@ export function loneDoer(T, rows) {
   if (!T?.places) return rows; const x = loneArgument(rows); if (!x || x.rel !== "obj" || featIs(rows[x.at - 1], "Case=Acc")) return rows;
   const [s, o] = T.places[x.key] ?? [0, 0]; if (s / (s + o + 1) < 0.99) return rows; return rows.map((r) => (r.id === x.at ? { ...r, deprel: "nsubj", loneDoer: true } : r));
 }
+// WHAT STANDS AFTER "LABEL:" (2027-01-01). "Item: ladder; Price: 40." had the 40 a part of a name "Price 40". The trees count by which relation a naming word hangs on the naming word before it across a colon
+// (short.colon; English: what it is said to be, or a thing set beside it, and never a part of its name). A relation met there under one in ten (of twenty) is taken as the one met most. Which word it hangs on is left
+// alone: the trees are not of one mind about that. typed gap: "City: Lima; Population: 9000." still hangs the 9000 on Lima
+const NAMES_A_THING = new Set(["NOUN", "PROPN", "NUM"]);
+export function afterColon(rows, r) {
+  const h = rows[r.head - 1]; if (!h || h.id >= r.id || !NAMES_A_THING.has(h.upos) || !NAMES_A_THING.has(r.upos) || rows[h.id]?.form !== ":" || r.id < h.id + 2) return false;
+  for (let k = h.id + 2; k < r.id; k++) { let x = rows[k - 1]; for (let n = 0; x && x.id !== r.id && n < rows.length; n++) x = rows[x.head - 1]; if (x?.id !== r.id) return false; } return true;   // all between the colon and the word is the word's own
+}
+export function colonRead(short, rows) {
+  const c = short?.colon, all = Object.values(c ?? {}).reduce((a, b) => a + b, 0); if (all < 20) return rows; const most = Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a));
+  return rows.map((r) => (afterColon(rows, r) && (c[String(r.deprel).split(":")[0]] ?? 0) * 10 < all ? { ...r, deprel: most, acrossColon: r.deprel } : r));
+}
 export function analyse(model, forms, givenTags = null, corrected = false, base = null, ownLemma = givenTags?.ownLemma ?? null) {   // base: the verbs the dictionary holds as their own entry; ownLemma: which words it holds as their own lemma and no inflected form (word-sorts.js hands it on the tags)
   let tags = givenTags ?? tagWith(model.tagger, forms, model.lex, model.clusters);
   // a sentence the tagger left with no predicate is read once more with what the trees count about predicates leaning on it (tagSaid above); tags handed in were weighed by their giver already
@@ -1227,7 +1239,7 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   let st = parse(T);
   const role = subjectByRole(model, forms, T, st, parse, givenTags?.may);
   if (role) { tags = tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back
-  const first = forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; });
+  const first = colonRead(model.short, forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; }));
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
   if (!wrong.length || corrected) return inwordDenial(model.inwordDenial, model.lexicon, understoodSubjects(model.understood, helperMoods(model.helperMood, subjectAgreement(model.short, loneDoer(model.lone, placedReading(model.predicate, joinedForm(model.short, helperForm(model.predicate, baseForm(model.predicate, helpedReading(model.noHelped ? null : model.predicate, model.featPlace, applyPlace(model.featPlace, first, ownLemma)), base, model.featPlace)))))))));

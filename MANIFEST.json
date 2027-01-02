@@ -971,8 +971,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "50ec3f34dc4f900e6f6657a5a6f190e90b88da2f5ac1b96fb44c648a58be3ebd",
-  "bytes": 13669
+  "sha256": "81b051b6d98f3f220acdda83c0de685df0ea275675a7b0c37361bd45c2314623",
+  "bytes": 13787
  },
  {
   "table": "cue-record",
@@ -1387,8 +1387,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "859c791e85aa8fdbddbbb9a61b265470b989d632b533d9684c3f21551a4ad60d",
-  "bytes": 37345
+  "sha256": "6f5e3721a02f77c34ce7b4517cde9a413b26c4db585361e6f094e33e2f9ef59f",
+  "bytes": 37568
  },
  {
   "table": "support-aux",

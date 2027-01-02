@@ -21,6 +21,11 @@ function subtree(rows, id, seen = new Set()) { const out = []; for (const c of k
 const NOT_NAME = new Set(["cc", "punct", "mark"]);
 const textOf = (rs) => [...rs].filter((r) => !NOT_NAME.has(r.deprel) && r.upos !== "PUNCT").sort((a, b) => a.start - b.start).map((r) => r.form).join(" ");
 
+/** who does the saying: the verb's own subject; or, where the verb is the open clause of another ("hath God said", "heard God say", "tried to say"), what that one is done to, standing between the two, and else that one's subject */
+function speakerOf(rows, v) { const own = kids(rows, v.id).find((c) => c.deprel === "nsubj"); if (own || v.deprel !== "xcomp") return own; const h = rows.find((r) => r.id === v.head); if (!h) return undefined; return kids(rows, h.id).find((c) => (c.deprel === "obj" || c.deprel === "iobj") && c.start > h.start && c.start < v.start) ?? kids(rows, h.id).find((c) => c.deprel === "nsubj"); }
+/** does this joining word open a clause: what it joins is a doing, or has a subject or a copula of its own */
+function opensClause(rows, c) { const h = rows.find((r) => r.id === c.head); return !!h && h.start > c.start && (h.upos === "VERB" || kids(rows, h.id).some((k) => ["cop", "nsubj", "nsubj:pass", "expl"].includes(k.deprel))); }
+
 /**
  * speechFrames(rows, isSpeech, { quotes }) -> [{ verb: { id, form, start }, tag: [a, b], holder: { text, pronoun } | null, mode: "direct"|"indirect", complement: [a, b], known: [a, b], unknown: [[a, b], ...], partial }]
  *   rows      one sentence's UD rows; offsets in the sentence's own coordinates
@@ -41,10 +46,12 @@ export function speechFrames(rows, isSpeech, { quotes = [] } = {}) {
     const cs = sep.end, rest = rows.filter((r) => r.start >= cs && !inTag.has(r.id));
     if (!rest.some((r) => r.upos !== "PUNCT")) continue;
     if (mode === "direct" && rest.filter((r) => r.upos !== "PUNCT").sort((a, b) => a.start - b.start)[0]?.deprel === "cc") continue;   // ", and watered the ground": a coordinated continuation of the same sentence, not what was said
-    const subj = kids(rows, v.id).find((c) => c.deprel === "nsubj"), holder = subj ? { text: textOf([subj, ...subtree(rows, subj.id)]), head: subj.form, pronoun: subj.upos === "PRON" } : null;
+    const subj = speakerOf(rows, v), holder = subj ? { text: textOf([subj, ...subtree(rows, subj.id)]), head: subj.form, pronoun: subj.upos === "PRON" } : null;
     // a clause coordinated into the complement may be narration or more speech: UNKNOWN
     const unknown = []; const restIds = new Set(rest.map((r) => r.id));
     for (const c of rest) if (c.deprel === "conj" && restIds.has(c.head) && rows.some((x) => x.deprel === "cc" && x.head === c.id)) { const sub = [c, ...subtree(rows, c.id)]; unknown.push([Math.min(...sub.map((r) => r.start)), Math.max(...sub.map((r) => r.end))]); }
+    // the same by position, whatever the parser called it ("Let there be light: and there was light" had the last clause hung as a describing word): after a mark, a joining word that opens a clause. From there to the end nothing is known
+    const order = [...rest].sort((a, b) => a.start - b.start), at = order.findIndex((c, i) => i > 0 && c.upos === "CCONJ" && order[i - 1].upos === "PUNCT" && opensClause(rows, c)); if (at > 0 && !unknown.some(([a]) => a <= order[at].start)) unknown.push([order[at].start, end]);
     unknown.sort((a, b) => a[0] - b[0]);
     frames.push({ verb: { id: v.id, form: v.form, start: v.start }, tag, holder, mode, complement: [cs, end], known: [cs, unknown.length ? unknown[0][0] : end], unknown, partial: unknown.length > 0 });
   }

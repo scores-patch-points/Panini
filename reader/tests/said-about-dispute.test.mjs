@@ -2,7 +2,7 @@
 import test from "node:test"; import assert from "node:assert"; import path from "node:path"; import fs from "node:fs";
 import { loadModelFile, tokenize, analyse } from "../adapters/text/ud-parser.js";
 import { readings, deniesDoing, putsBefore } from "../adapters/text/said-about.js";
-const f = process.env.UD_CODECS ? path.join(process.env.UD_CODECS, "eng-gum/ud-parser-eng-english-gum.json.gz") : null;
+const dir = process.env.UD_CODECS, here = dir && fs.existsSync(dir) ? fs.readdirSync(dir).find((x) => x.startsWith("ud-parser-eng-") && x.endsWith(".json.gz")) : null, f = here ? path.join(dir, here) : null;   // the English parser in use, whichever trees it was fitted on (until 2027-01-01 only one fitted on GUM was looked for, so with the parser we ship this never ran)
 const have = !!f && fs.existsSync(f), model = have ? await loadModelFile(f) : null;
 const rows = (t) => analyse(model, tokenize(t).map((x) => (typeof x === "string" ? x : x.form ?? x.text)));
 const skip = have ? false : "set UD_CODECS";

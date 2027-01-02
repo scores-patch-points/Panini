@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as U from "./ud-parser.js";
-const PRIOR = fileURLToPath(new URL("../../priors/ud-parser-eng-ewt.json.gz", import.meta.url)), LEX = fileURLToPath(new URL("../../priors/unimorph-eng-pos.json.gz", import.meta.url));
+// the prior is handed in (UD_CODECS) where it is not kept beside the reader
+const held = (f) => [process.env.UD_CODECS && `${process.env.UD_CODECS}/${f}`, fileURLToPath(new URL(`../../priors/${f}`, import.meta.url))].find((p) => p && fs.existsSync(p)) ?? f, PRIOR = held("ud-parser-eng-ewt.json.gz"), LEX = held("unimorph-eng-pos.json.gz");
 const row = (id, form, upos, head, deprel) => ({ id, form, lemma: form.toLowerCase(), upos, head, deprel, feats: "_" });
 const S = (...toks) => ({ tokens: toks.map((t, i) => row(i + 1, ...t)) });
 const toy = [S(["dogs", "NOUN", 2, "nsubj"], ["bark", "VERB", 0, "root"]), S(["cats", "NOUN", 2, "nsubj"], ["see", "VERB", 0, "root"], ["birds", "NOUN", 2, "obj"]), S(["birds", "NOUN", 2, "nsubj"], ["sing", "VERB", 0, "root"])];

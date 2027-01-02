@@ -485,3 +485,12 @@ files changed since the last record: reader/adapters/text/word-sorts.js
 
 ## 2027-01-01: A word read as standing alone (ADV) that the trees also met as a tie (ADP), with a name straight after it, is the tie ('Lena a cuisiné avant Vera.': Vera was read as what was cooked, and a wrong answer came of it). 250 dev sentences each of spa por nld swe deu fra eng dan by seed 20270106 (2,000; 28,190 words in sentences cut alike), main 482502f against this: one sentence changed (German 'wie' before a name, a joining word by the trees, ADV before and ADP now, wrong both ways); class right 27,135 both ways, heads 23,957 against 23,956.
 files changed since the last record: reader/adapters/text/word-sorts.js
+
+## 2027-01-01: What a naming word is to the one before it across a colon is counted from the trees (short-sayings colon, English only: 132 of 141 appos, 0 flat). EWT dev (not counted from): of 81 sentences with a colon 1 row changed, wrong before and after. 'Item: ladder; Price: 40.': the 40 is no longer part of a name. Gap: which word the value hangs on.
+files changed since the last record: tables/short-sayings.json, reader/adapters/text/ud-parser.js
+
+## 2027-01-01: closed-forms-en made again from the dictionary of 2026-12-31 (1289 forms, 7 more, none gone; serves the two packs before it too): the same reading, and a new word is no longer looked up again.
+files changed since the last record: (none)
+
+## 2027-01-01: who says it when the saying hangs on another doing; a clause joined on after a mark may be anybody's
+files changed since the last record: reader/adapters/text/speech-frames.js
