@@ -76,6 +76,13 @@ test("a word the trees and the dictionary both know only as a name is one, whate
   const r = read(["Dog", "Lumun"]); assert.equal(r[1], "PROPN"); assert.equal(r.lemmaOf?.get(1), "lumu"); assert.notEqual(read(["Dog", "Talon"]).lemmaOf?.get(1), "talo");
 });
 
+// A SMALL WORD IS ONE OF A FEW ("Is helium a gas?", 2027-01-01, helium read as a pronoun)
+test("a word read as one of the small words, that neither the trees nor the dictionary know as one, is the likeliest of what they do know it as; one nobody knows, one they know as a small word, and a form of one are left (made-up words)", async () => {
+  const C = ["NOUN", "ADJ", "PRON"], TT = { prior: { NOUN: .4, ADJ: .3, PRON: .3 }, sorts: { noun: { NOUN: .97 }, adj: { ADJ: .97 }, pron: { PRON: .97 } }, weights: [1, 0, 0, 0, 0, 0, 0] }, own = (...pos) => ({ kind: "lemma", pos, senses: [{}] });
+  const book = { helo: [own("noun")], silvo: [own("noun"), own("adj")], anyo: [own("pron"), own("noun")], anyos: [{ kind: "form-of", pos: ["pron"], senses: [{ of: "anyo" }] }, own("noun")] }, m = { tagger: { classes: C, n: 3, scores: () => [1, 2, 10] }, lex: null, clusters: null, lexicon: { form: { "dog|NOUN": "", "metu|PRON": "" }, suffix: {}, upos: {} } };
+  const W = ["Helo", "Silvo", "Anyo", "Anyos", "Zork", "Metu"], read = await sortsReader(m, W.map((w) => [w]), { stem: "zzz", lexicon: { get: (w) => book[w] ?? null, want: async () => {} }, T: TT }); assert.deepEqual(W.map((w) => read([w])[0]), ["NOUN", "ADJ", "PRON", "PRON", "PRON", "PRON"]);
+});
+
 test("a sentence that opens with its doing: a tie is taken out of the name after it only where what follows is a name in its own right, and a past doing's name straight after it did it (mendRows; made-up words)", async () => {
   const { mendRows } = await import("../adapters/text/word-sorts.js"), R = (id, form, upos, head, deprel, feats = "_") => ({ id, form, lemma: form, upos, feats, head, deprel }), past = "Tense=Past|VerbForm=Fin";
   const asked = [R(1, "Woto", "VERB", 0, "root", past), R(2, "Emil", "PROPN", 1, "nsubj"), R(3, "pru", "ADP", 2, "flat"), R(4, "Paul", "PROPN", 2, "flat"), R(5, "?", "PUNCT", 1, "punct")], pick = (rows) => rows.map((r) => `${r.form}:${r.head}:${r.deprel}`).join(" ");

@@ -521,3 +521,6 @@ files changed since the last record: reader/adapters/text/word-sorts.js
 
 ## 2027-01-02: A word the first reading classed a name is offered no other word by the second reading ('Otto painted the fence.' was taken for 'attar painted the fence', the dictionary listing 'otto' as a spelling of attar, and the question was answered 'attar'). 250 dev sentences each of spa por nld swe deu fra eng dan by seed 20270107 (2,000), main b1a9b2d: the second reading changed 122 words in 116 sentences, four of them classed names, which this takes away: 'Keene' to 'keen' (wrong), 'Methodists' and 'Motorsports' to their singular (names by the trees), 'Calzones' to 'calzone' (a thing by the trees: lost). The first reading itself is untouched.
 files changed since the last record: reader/reading.js, reader/organs/second-reading.js
+
+## 2027-01-02: A word read as one of the small words, that trees and dictionary know only as something else, is that (helium, read as a pronoun)
+files changed since the last record: reader/adapters/text/word-sorts.js

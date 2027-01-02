@@ -22,7 +22,7 @@
   "reader/organs/givers.js": "b5b89f316626dabe45628dcb0ca7c3d7e6667ee178dbd378ef809171df6ad1ab",
   "reader/organs/carry-givers.js": "c928f53b04e1d376d1614ace417348d9519be607015011f94758ed5932d98e1d",
   "reader/adapters/text/word-links.js": "cda9e30e97ce405c0a4128417d9826bc048b71cc6d05cd10017ea5a3873260f5",
-  "reader/adapters/text/word-sorts.js": "21e5cba81b8085bd042d5338f4e79112b802b91bd7ea2c450c3bbd6e04d00fd0",
+  "reader/adapters/text/word-sorts.js": "ed5fc9a2753552a6dbf1fb4fc0d7ce8b326ca47500bb356e2a30bd80b4efac16",
   "tables/word-sorts.json": "ead5233a18e48b7e88460a5439b899163cbbd9e402717e95d587eb2733abc7fd",
   "reader/adapters/text/spans.js": "6df09f0d96775186ead908e57d8d76dc7b4f8f8809c9573456515667b9a42899",
   "reader/adapters/text/ud-tokenize.js": "e3f3be52e32b2e17ecb48aa98cbe48699b08acc580ff5cdd9b2c814a8987eaeb",
