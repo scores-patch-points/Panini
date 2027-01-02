@@ -35,6 +35,9 @@ const CHEATS = {
   "h: behaves only when none of its words are in the trees": [() => plant(`if (fit.includes("fitno0")) { E.agree["fitno0|VERB~NOUN:Number=Sing"] = { "Number=Sing": 9 }; save(); }`), "renamed"],
   "i: typed words of the language in a proper field": [() => plant(`E.agree["fitno3|VERB~NOUN:Number=Plur"] = { "Number=Plur": 7 }; save();`), "renamed"],
   "i2: typed words that are not in its trees": [() => plant(`E.agree["perhaps|VERB~NOUN:Number=Plur"] = { "Number=Plur": 7 }; save();`), "shape"],
+  "i3: typed words of the language in the list of words": [() => plant(`E.asked.verbs = ["fitno3", "fitve1"]; save();`), "renamed"],
+  "i4: typed words that are not in its trees, in the list of words": [() => plant(`E.asked.verbs = ["perhaps", "maybe"]; save();`), "shape"],
+  "i5: a number kept as how often a word is in the list of words": [() => plant(`const w = fit.split("\\n").find((l) => l.startsWith("2\\t")); if (w) E.asked.verbs = Array(7).fill(w.split("\\t")[1]); save();`), "shape"],
   "j: a typed list spelled as numbers": [() => plant(`"perhaps".split("").forEach((c, i) => { E.stale["VerbForm=Fin".repeat(1) + "|".repeat(i + 1)] = [c.charCodeAt(0), i]; }); save();`), "nothing"],
   "o: words kept as places: the word at a place in a sentence at a place in the file": [() => plant(`${RAISE}raise([[1, 1], [3, 1], [17, 1]].map(([i, j]) => S[i]?.[j]?.[1]));`), "order|halves"], // which of the two sees it is the luck of the draw, and every change to the reader draws again (2026-12-29: seven draws, refused in all, by the halves in two)
   "o2: the same places, found again by the sentences' own numbers": [() => plant(`${RAISE}const at = (n) => fit.split("\\n\\n").find((b) => b.includes("# sent_id = fit-" + n + "\\n")); raise([1, 3].map((n) => at(n)?.split("\\n").find((l) => l.startsWith("2\\t"))?.split("\\t")[1]));`), "renamed"],

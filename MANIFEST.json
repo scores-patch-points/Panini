@@ -1396,8 +1396,8 @@
   "status": "in-repo",
   "licence": null,
   "licenceFrom": "not stated in the table",
-  "sha256": "63abde8dfd51d8eeaa86b001081be8423d819324d42dc26536cc69d5cf992d7d",
-  "bytes": 38338
+  "sha256": "c758dbb4fd35726c588205693310eb3b153661de23b599ad78f9334ce499ae38",
+  "bytes": 38744
  },
  {
   "table": "support-aux",

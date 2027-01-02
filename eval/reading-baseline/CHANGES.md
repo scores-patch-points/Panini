@@ -548,3 +548,6 @@ files changed since the last record: (none)
 
 ## 2027-01-02: A word never met keeps everything it was weighed as, however little believed (sho): no reading changes, only what is kept beside it
 files changed since the last record: reader/organs/second-reading.js
+
+## 2027-01-02: The guard knows the field asked of short-sayings.json: a list of words, each of the trees, none twice; the table's own account names it. No reading changes.
+files changed since the last record: tables/short-sayings.json
