@@ -1130,6 +1130,44 @@ const hasSubject = (st, r) => { for (let k = 1; k < st.n; k++) if (st.head[k] ==
 const rootOf = (st) => { for (let k = 1; k < st.n; k++) if (st.head[k] === 0) return k; return 0; };
 const helps = (st, a, r) => st.head[a] === r && ["cop", "aux"].includes(asRole(st.label[a]));
 const thirdS = (model, form, tag) => { if (tag !== "VERB") return false; const f = `|${lemmaAndFeats(model.lexicon, form, "VERB").feats}|`; return ["Number=Sing", "Person=3", "Tense=Pres", "VerbForm=Fin"].every((x) => f.includes(`|${x}|`)); };
+// A QUESTION THAT OPENS WITH AN ASKING WORD NAMES ITS SUBJECT AFTER THE HELPER (2027-01-02). "What does harbor mean ?" was read with "harbor" for its verb, "Why does candle matter ?" with "matter" for a noun and
+// "candle" a part of it. The trees count it by the helper (tables/short-sayings.json, `asked`; EWT train, "do": 43 of 43 have the subject between helper and verb; a word met under twenty
+// times there, or under nine in ten so, is not asked: "be" mostly joins, "What is a genie ?"). Where the count is nine in ten (of twenty) and the reading has no such subject, each word after the helper is tried as the verb, in a form a helper takes, with the words between as they are or
+// one of them read as another class (never a verb); of the readings with the helper on that verb and a subject between, the one that gives up least of the tagger's own score stands. Where none does and one
+// word alone hangs there on the verb, that word is the subject the count says is there ("What does blue mean ?": a word spoken of may be of any class). No word is named here.
+function askedSubject(model, forms, T, st, parse, may = null) {
+  const A = model.short?.asked; if (!A) return null; let a = 1; while (a < st.n && T[a] === "PUNCT") a++; if (a + 2 >= st.n) return null;
+  const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : null); if (!own(A.by, norm(forms[a - 1]))) return null; const lets = (i, cls) => { const m = may?.(i - 1) ?? null; return !m || m.has(cls); };
+  // "What does a garden do ?": "does" read as the doing itself. Straight after the asking word, with a bare verb after it that nothing marks or joins, such a word is a helper (`bare`; EWT train, "do": 37 of 37). The
+  // tagger is asked again with that word settled as a helper, and only if it then finds such a verb is the sentence read so.
+  // A word the trees hardly ever meet as anything but a verb ("do": `verbs`) is that verb there, whatever the tagger made of it after a noun ("a garden do").
+  const CLS = model.tagger.classes, bareVerb = (t, from) => { const k = t.findIndex((c, i) => i > from && c === "VERB"); if (k > 0) return k; for (let i = t.length - 1; i > from + 1; i--) if (A.verbs?.includes(norm(forms[i - 1])) && lets(i, "VERB")) { t[i] = "VERB"; return i; } return -1; };
+  let turned = false; if (T[a + 1] === "VERB" && lets(a + 1, "AUX")) { const b = own(A.bare, norm(lemmaAndFeats(model.lexicon, forms[a], "VERB").lemma));
+    if (b && b[0] + b[1] >= 20 && b[0] * 10 <= b[0] + b[1]) { const far = 1e6, t2 = ["ROOT", ...tagWithMargins(model.tagger, forms, model.lex, model.clusters, null, (i) => (i === a ? CLS.map((c) => (c === "AUX" ? far : 0)) : null)).tags], T2 = T.map((t, i) => (i === a + 1 ? "AUX" : i > a + 1 && lets(i, t2[i]) ? t2[i] : t));
+      const k = bareVerb(T2, a + 1); if (k > a + 2 && norm(forms[k - 1]) === norm(lemmaAndFeats(model.lexicon, forms[k - 1], "VERB").lemma) && !["PART", "SCONJ", "CCONJ"].includes(T2[k - 1])) { T = T2; st = parse(T); turned = true; } } }
+  const h = T.findIndex((t, i) => i > a && t === "AUX"); if (h < 0) return null;
+  const c = own(A.helper, norm(lemmaAndFeats(model.lexicon, forms[h - 1], "AUX").lemma)); if (!c || c[0] + c[1] < 20 || c[1] * 10 < (c[0] + c[1]) * 9) return null;
+  const SUBJ = ["nsubj", "csubj", "expl"], between = (s, k) => { for (let i = h + 1; i < k; i++) if (s.head[i] === k && SUBJ.includes(asRole(s.label[i]))) return i; return 0; };
+  if (!turned && !T.slice(h + 1).includes("VERB")) { const T2 = [...T], k = bareVerb(T2, h); if (k > 0) { T = T2; st = parse(T); turned = true; } }
+  for (let i = a + 1; i < h; i++) if (SUBJ.includes(asRole(st.label[i]))) return null;   // "When he did not come, ...": the subject stands before the helper, and the count is not of these
+  const v0 = st.head[h]; if (v0 > h && T[v0] === "VERB" && asRole(st.label[h]) === "aux" && between(st, v0)) return turned ? { tags: T.slice(1), st } : null;
+  // the asking word may be the subject itself ("Who did use them ?"): a verb straight after the helper that has it so, with no other verb after, is left as it is
+  if (v0 > h && T[v0] === "VERB" && hasSubject(st, v0) && T.slice(h + 1, v0).every((t) => t === "PART") && !T.slice(v0 + 1).includes("VERB")) return null;
+  const OPEN = ["VERB", "NOUN", "PROPN", "ADJ", "ADV", "X", "INTJ", "NUM"];   // only a word of an open class is read as another: "in", "n't" and "them" are what they are
+  const open = (i) => T[i] !== "PUNCT" && (OPEN.includes(T[i]) || lemmaAndFeats(model.lexicon, forms[i - 1], T[i]).basis !== "form");   // a closed class the trees never met this form in is only a guess ("anchor" as a joining word)
+  const { scores } = tagWithMargins(model.tagger, forms, model.lex, model.clusters), CL = model.tagger.classes, loss = (i, cls) => Math.max(0, scores[i - 1][CL.indexOf(T[i])] - scores[i - 1][CL.indexOf(cls)]);
+  let best = null, lone = null;
+  for (let k = h + 2; k < st.n; k++) {
+    if (!open(k) || (T[k] !== "VERB" && !lets(k, "VERB")) || thirdS(model, forms[k - 1], "VERB")) continue; const base = T.map((t, i) => (i === k ? "VERB" : t)), paid = T[k] === "VERB" ? 0 : loss(k, "VERB"), ways = [[base, paid]];
+    for (let i = h + 1; i < k; i++) if (open(i)) for (const cls of CL) if (cls !== T[i] && OPEN.includes(cls) && cls !== "VERB" && lets(i, cls)) ways.push([base.map((t, j) => (j === i ? cls : t)), paid + loss(i, cls)]);
+    for (const [tried, cost] of ways.sort((x, y) => x[1] - y[1])) { if (best && cost >= best.cost) break;
+      for (const force of [0, k]) { const again = parse(tried, force); if (rootOf(again) !== k || again.head[h] !== k || asRole(again.label[h]) !== "aux") continue; const s = between(again, k);
+        if (s && tried[s] !== "VERB") { best = { cost, tags: tried, st: again }; break; }
+        if (!s && (!lone || cost < lone.cost)) { const on = Array.from({ length: k - h - 1 }, (_, i) => h + 1 + i).filter((i) => again.head[i] === k && tried[i] !== "PUNCT"); if (on.length === 1 && !["PART", "ADP", "CCONJ", "SCONJ", "VERB"].includes(tried[on[0]])) lone = { cost, tags: tried, st: again, at: on[0] }; } } }
+  }
+  if (!best && lone) { lone.st.label[lone.at] = "nsubj"; best = lone; }
+  return best && { tags: best.tags.slice(1), st: best.st };
+}
 function subjectByRole(model, forms, T, st, parse, may = null) {
   let a = 1; while (a < st.n && T[a] === "PUNCT") a++;
   const root = rootOf(st); if (!root || a >= st.n) return null;
@@ -1248,8 +1286,8 @@ export function analyse(model, forms, givenTags = null, corrected = false, base 
   const parse = (Ts, rootAt = 0) => parseWith(model.parser, model.M, W, Ts, ["_", ...Ts.slice(1).map((t, k) => lemmaAndFeats(model.lexicon, forms[k], t).feats)], model.beam, C,
     ["ROOT", ...Ts.slice(1).map((t, k) => norm(lemmaAndFeats(model.lexicon, forms[k], t).lemma))], rootAt, rootAt ? null : model.predicate?.hangs ?? null, rootAt ? null : model.short?.copSubject || model.short?.nameDet ? { ...model.short.copSubject, side: model.short.copSide ?? null, open: model.short.openSide ?? null, nameDet: model.short.nameDet ?? null } : null, rootAt ? model.predicate?.hangs ?? true : false);
   let st = parse(T);
-  const role = subjectByRole(model, forms, T, st, parse, givenTags?.may);
-  if (role) { tags = tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back
+  const role = askedSubject(model, forms, T, st, parse, givenTags?.may) ?? subjectByRole(model, forms, T, st, parse, givenTags?.may);
+  if (role) { tags = role.tags ?? tags.map((t, k) => (k === role.at ? role.tag : t)); st = role.st; corrected = true; } // the reading the role chose stands: its tag is not corrected back
   const first = colonRead(model.short, forms.map((form, k) => { const { lemma, feats } = rowLemma(model, form, tags[k]); return { id: k + 1, form, lemma, upos: tags[k], feats, head: st.head[k + 1], deprel: st.label[k + 1] ?? "dep" }; }));
   const wrong = misread(model.featPlace, first);
   // the place the parse put a word in says its tag was wrong (feature-place.js): read the sentence once more with that tag corrected, the second reading standing
