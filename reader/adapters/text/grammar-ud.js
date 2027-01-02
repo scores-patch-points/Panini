@@ -7,6 +7,7 @@
 // English is read here like every other language (2026-11-30: grammar-en.js retired). A reading convention some language needs and another
 // does not is a PACK FIELD (grammar-packs.js), declared data with its giver; nothing here names a language to decide how to read it.
 //   makeGrammar(lang, { model, tokenizer, glossary }) → { rowsOf(text), rowsOfK(text, k), claimsOf(text, rows) }
+import { cutWhereTable } from "./cut-where.js";
 import { askingWords } from "./asking-words.js";
 import { entryOf } from "../../kernel/entry-of.js";
 import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -469,6 +470,8 @@ export async function loadGrammar(lang, { priors, shipped, cache = codecCache(),
   if (bound?.suffixes?.length && (nonCommercial() || !isNonCommercial(boundLicence))) { cutter.bound = { suffixes: [...bound.suffixes].sort((x, y) => y.affix.length - x.affix.length), posPrior: await readJsonMaybeGz(ps) }; const what = `bound endings for ${code} (contractions-${code}.json)`;
     if (isNonCommercial(boundLicence)) model.noncommercial.push({ what, licence: boundLicence }); model.terms.push({ what, licence: boundLicence, readFrom: bound.licenceNotice ? "the prior's own header" : "as the codec's trees" }); }
   if (cutter.piecesLicence) model.terms.push({ what: `cutting pieces for ${code} (tables/${cutter.piecesLicence.noncommercial ? "nc/" : ""})`, licence: cutter.piecesLicence.licence ?? "unread", readFrom: "the table's own header" });
+  const where = cutWhereTable(code, { noncommercial: nonCommercial() }); // words the trees write both whole and cut ("des"), by what stands beside them
+  if (where) { cutter.where = where; const nc = isNonCommercial(where.licence), what = `tables/${nc ? "nc/" : ""}cut-where.json: ${code}`; if (nc) model.noncommercial.push({ what, licence: where.licence }); model.terms.push({ what, licence: where.licence ?? "unread", readFrom: "the table's own entry for this language", credit: { by: where.from?.treebank ?? null, publisher: "Universal Dependencies" } }); }
   const g = makeGrammar(pack, { model, tokenizer: cutter, glossary });
   if (!PACKS[pack]) g.packGap = `no closed-class pack is filed for ${lang}: its rows are read, its claims carry no negators, months, units or naming verbs`;
   g.parser = { file: m, treebank: model.meta?.treebank ?? null, tokenizer: t };
