@@ -317,7 +317,7 @@ export function realizeToken(row, forms, { gaps = null, filler = null } = {}) { 
     const own = ownNearest(forms, row.upos, lemma, feats); if (own !== null) { gaps?.push({ gap: "form_of_nearest_features", lemma, upos: row.upos, form: own }); return own; }
     const full = ownCompletion(forms, row.upos, lemma, feats); if (full?.form !== undefined) { gaps?.push({ gap: "form_of_nearest_features", lemma, upos: row.upos, form: full.form }); return full.form; }
     if (full) gaps?.push({ gap: "features_left_open", lemma, upos: row.upos, open: full.open, forms: full.forms }); // what follows is a guess among those forms, and is said to be one
-    const slot = filler && !filler.gap && !filler.only ? fill(filler, row.upos, lemma, feats) : null; if (slot?.by.length && slot.pieces) { const as = lemma[0] !== lemma[0]?.toLowerCase() ? slot.form[0].toUpperCase() + slot.form.slice(1) : slot.form; gaps?.push({ gap: "form_by_pieces", lemma, upos: row.upos, form: as, sure: +slot.sure.toFixed(2), pieces: slot.pieces }); return as; }
+    const slot = filler && !filler.gap && !filler.only ? fill(filler, row.upos, lemma, feats) : null; if (slot?.by.length && slot.pieces) { const own = lemma[0], as = own && slot.form.startsWith(own.toLowerCase()) ? own + slot.form.slice(own.toLowerCase().length) : slot.form; /* its first letter as the dictionary form writes it */ gaps?.push({ gap: "form_by_pieces", lemma, upos: row.upos, form: as, sure: +slot.sure.toFixed(2), pieces: slot.pieces }); return as; }
     const made = formByAnalogy(morphFor(forms), row.upos, lemma, feats);
     if (made !== null) { gaps?.push({ gap: "form_by_analogy", lemma, upos: row.upos, form: made }); return made; }
     gaps?.push({ gap: "form_unattested", lemma, upos: row.upos }); return lemma;

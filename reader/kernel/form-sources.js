@@ -9,7 +9,7 @@ export function* wordsOf(text) {
   let id = null, n = 0, open = false; for (const line of text.split("\n")) {
     if (!line.trim()) { if (open) { id = null; open = false; } continue; }
     if (line[0] === "#") { if (!open) { open = true; n++; } const i = line.indexOf("="); if (i > 0 && line.slice(1, i).trim() === "sent_id") id = line.slice(i + 1).trim(); continue; }
-    if (!open) { open = true; n++; } const c = line.split("\t"); if (c.length < 8 || c[0].includes("-") || c[0].includes(".")) continue; yield { sentence: id ?? `#${n}`, word: +c[0], form: c[1], lemma: c[2], upos: c[3], feats: c[5] }; }
+    if (!open) { open = true; n++; } const c = line.split("\t"); if (c.length < 8 || !Number.isInteger(+c[0])) continue; /* "3-4" and "5.1" are no words of their own */ yield { sentence: id ?? `#${n}`, word: +c[0], form: c[1], lemma: c[2], upos: c[3], feats: c[5] }; }
 }
 export function traceForms(forms, files) {
   const F = forms instanceof Map ? forms : new Map(Object.entries(forms ?? {})), at = new Map(), low = new Map();
