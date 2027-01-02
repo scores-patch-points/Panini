@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { clauseRespects, rowsOfRecord } from "../adapters/text/clause-respects.js";
-import { closedWords, denies, denyingRows } from "../adapters/text/negators.mjs";
+import { closedWords, denies, denyingRows, landsElsewhere } from "../adapters/text/negators.mjs";
 const rec = (rows) => ({ language: "eng", surface: { lines: rows.map((r, i) => { const [form, lemma, upos, feats, head, rel] = r.split(" "); return [i + 1, form, lemma, upos, "_", feats, head, rel, "_", "_"].join("\t"); }), keyOfId: Object.fromEntries(rows.map((_, i) => [i + 1, `n${i + 1}`])) } });
 const read = (rows, pred, roles = {}) => clauseRespects({ meaning: { arcs: [{ from: null, to: `n${pred}` }, ...Object.entries(roles).map(([p, id]) => ({ from: `n${pred}`, to: `n${id}`, panini: p }))] } }, rec(rows));
 const IND = "Mood=Ind|VerbForm=Fin", R = { "kartṛ": 1, karman: 3 };
@@ -67,4 +67,12 @@ test("an adverb denies by its definition where it hangs on what the clause says;
   assert.deepEqual(m([`a a DET _ 4 det`, `hardly hardly ADV _ 3 advmod`, `used use VERB VerbForm=Part 4 amod`, `car car NOUN _ 5 nsubj`, `stands stand VERB ${IND} 0 root`]), []);
   const with_ = (x) => [`Not not PART Polarity=Neg 4 advmod`, `${x} ${x} ADV _ 4 advmod`, `Ada Ada PROPN _ 4 nsubj`, `sang sing VERB ${IND} 0 root`]; assert.deepEqual(m(with_("only")), []); assert.deepEqual(m(with_("even")), ["Not"]);
   assert.deepEqual(m([`No no DET PronType=Neg 2 det`, `doubt doubt NOUN _ 0 root`, `he he PRON _ 4 nsubj`, `signed sign VERB ${IND} 2 acl:relcl`]), []); assert.deepEqual(m([`No no DET PronType=Neg 2 det`, `doubt doubt NOUN _ 3 nsubj`, `remained remain VERB ${IND} 0 root`]), ["No"]);
+});
+test("in another language, what English says of the word its dictionary gives: \"kaum\" denies, \"niet alleen Piet\" narrows, \"nicht einmal Peter\" denies", () => {
+  const E = { almost: "Very close to, but not quite.", hardly: "Barely, only just, almost not.", "not even": "a more emphatic negation" }, dict = (G) => ({ get: (x) => (G[x] ? [{ w: x, pos: "adv", senses: [{ gloss: G[x] }] }] : []) });
+  const lands = landsElsewhere({ lexicon: dict({ kaum: "barely, hardly", "nicht einmal": "not even", selten: "seldom; rarely" }), words: closedWords({ codec, lexicon: dict(E) }) }), m = (rows) => lands(rowsOf(rows)).filter(denies).map((r) => r.form);
+  const he = (x) => [`Er er PRON _ 2 nsubj`, `schläft schlafen VERB ${IND} 0 root`, `${x} ${x} ADV _ 2 advmod`]; assert.deepEqual(m(he("kaum")), ["kaum"]); assert.deepEqual(m(he("selten")), []);
+  assert.deepEqual(m([...he("kaum"), `regnet regnen VERB ${IND} 2 advcl`]), []); assert.deepEqual(m([`kaum kaum ADV _ 2 advmod`, `sichtbares sichtbar ADJ _ 3 amod`, `Zeichen Zeichen NOUN _ 4 nsubj`, `steht stehen VERB ${IND} 0 root`]), []);
+  const first = (a, b) => [`${a} ${a} ADV Polarity=Neg 4 advmod`, `${b} ${b} ADV _ 3 advmod`, `Piet Piet PROPN _ 4 nsubj`, `kwam komen VERB ${IND} 0 root`]; assert.deepEqual(m(first("niet", "alleen")), []); assert.deepEqual(m(first("nicht", "einmal")), ["nicht"]);
+  assert.deepEqual(m([`Piet Piet PROPN _ 2 nsubj`, `kwam komen VERB ${IND} 0 root`, `niet niet ADV Polarity=Neg 2 advmod`, `alleen alleen ADV _ 2 advmod`]), ["niet"]);
 });

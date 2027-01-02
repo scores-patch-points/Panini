@@ -218,11 +218,11 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
         p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon?.giver ?? { gap: lexiconGap() ?? "no dictionary on this machine" } };
       } else {
         // which words deny, by a second witness: their definitions, where the treebank never marked them (negators.mjs definedDenials). Where the denial lands is still as the parser left it
-        const { definedDenials, definedAsks } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), lexicon = await readyLexicon(giverCode(stem) ?? code), en = lexicon ? await loadGrammar("en", priors ? { priors } : {}) : null;
+        const { definedDenials, definedAsks, landsElsewhere, closedWords } = await import("./adapters/text/negators.mjs"), { readyLexicon, lexiconGap } = await import("./adapters/text/wiktionary-pack.js"), lexicon = await readyLexicon(giverCode(stem) ?? code), en = lexicon ? await loadGrammar("en", priors ? { priors } : {}) : null;
         if (lexicon) p.asked = definedAsks({ lexicon, asks: ASKS_PACKS.en.asks });
         if (lexicon && en?.negatorMark) {
-          const defined = definedDenials({ lexicon, english: (w, u) => en.negatorMark(w, u) });
-          settle = (rows) => rows.map((r) => { const f = String(r.feats ?? "_"); if (/Polarity=Neg|PronType=Neg/.test(f) || String(r.deprel).split(":")[0] === "discourse") return r; const m = defined(r); return m ? { ...r, feats: [...f.split("|").filter((x) => x && x !== "_" && !(m.startsWith("PronType=") && x.startsWith("PronType="))), m].sort().join("|") } : r; }); // regex-ok: the marks a row carries
+          const defined = definedDenials({ lexicon, english: (w, u) => en.negatorMark(w, u) }), english = await readyLexicon("en"), lands = english ? landsElsewhere({ lexicon, words: closedWords({ codec: en, lexicon: english }) }) : (rows) => rows;
+          settle = (rows) => lands(rows.map((r) => { const f = String(r.feats ?? "_"); if (/Polarity=Neg|PronType=Neg/.test(f) || String(r.deprel).split(":")[0] === "discourse") return r; const m = defined(r); return m ? { ...r, feats: [...f.split("|").filter((x) => x && x !== "_" && !(m.startsWith("PronType=") && x.startsWith("PronType="))), m].sort().join("|") } : r; })); // regex-ok: the marks a row carries
           p.denials = { codec: String(g.parser?.file ?? code).split("/").at(-1), dictionary: lexicon.giver, gap: "which words deny has two witnesses; where a denial lands is as the parser left it" };
         } else p.denials.dictionary = { gap: lexiconGap() ?? "no English codec to judge the definitions by" };
       

@@ -506,3 +506,6 @@ files changed since the last record: reader/adapters/text/karaka-total.mjs, read
 
 ## 2027-01-02: no longer, hardly, scarcely deny by their definition; not only, no doubt, no sooner do not (reading/defined-adverbs: fresh set 20 of 20 and 0 of 20)
 files changed since the last record: reader/adapters/text/negators.mjs
+
+## 2027-01-02: hardly and not only in every language, from its dictionary and what English says of the word there (reading/defined-adverbs: eight languages 15 to 26 of 32 found, 8 to 1 of 32 false)
+files changed since the last record: reader/reading.js, reader/adapters/text/negators.mjs

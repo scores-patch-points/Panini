@@ -16,3 +16,9 @@ Round 2 on `set-2.json`: 20 of 20 denied found (0 before); of the 20 others 3 ca
 Rule added: "not" before the subject, with no helper, and straight before an adverb the dictionary does not join with it, narrows and does not deny ("not only", "not just"; "not even" is joined). "No" with a noun, opening the clause and not its subject, where the dictionary has the two as an adverb whose meaning does not deny, is that adverb ("no doubt": "surely").
 Named gap: "no wonder", whose entry has no meaning in it.
 Set: `set-3.json`, 20 and 20, with cases that must go on being denied ("not even Clara", "no doubt remained", "did not always"). Same four marks.
+
+## Other languages (registered 2027-01-01, before the code)
+Rule: (a) an adverb whose first meaning holds, as a piece of its own, an English adverb that denies by this folder's English rule ("kaum": "barely, hardly") denies its clause, under the same landing as in English; where a clause hangs on the verb after it, it is left alone. (b) A denying word joined as one fixed expression with an adverb, or standing before an adverb that hangs on a noun, narrows and does not deny ("non seulement", "niet alleen Piet"), unless the dictionary has the two as a word of their own that denies ("nicht einmal").
+Set: `set-langs.json`, eight languages, 32 denied and 32 not.
+Marks: L1 more of the 32 denied found than before, none lost. L2 fewer of the 32 others called denied than before, none new. L3 whole suite. Fails: not landed.
+Known before: Portuguese "mal" means "badly" first; German "nicht nur" hangs on the verb.

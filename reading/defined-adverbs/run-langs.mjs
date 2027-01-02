@@ -1,0 +1,4 @@
+// run-langs.mjs: set-langs.json, read by each language's own parser. See PREREG.md
+import fs from "node:fs"; import { rowsOfFor } from "../../reader/reading.js"; import { clausesOf } from "../../reader/adapters/text/nested-clauses.js";
+const T = { denied: 0, said: 0 }, N = { denied: 0, said: 0 }; for (const [l, S] of Object.entries(JSON.parse(fs.readFileSync(new URL(`./${process.argv[2] ?? "set-langs.json"}`, import.meta.url), "utf8")).langs)) { const p = await rowsOfFor(l); for (const k of ["denied", "said"]) for (const s of S[k]) { N[k]++; const d = clausesOf(p.rowsOf(s)).find((x) => x.relation === "root")?.polarity === "-"; if (d) T[k]++; if (d !== (k === "denied")) console.log("  wrong", l, k + ":", s); } }
+console.log(`denied: ${T.denied} of ${N.denied}; said, called denied: ${T.said} of ${N.said}`); process.exit(0);

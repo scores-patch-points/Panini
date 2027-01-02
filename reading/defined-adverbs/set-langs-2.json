@@ -1,0 +1,7 @@
+{"schema":"DefinedAdverbs@1","author":"the writer of the rule, after it was fixed, in languages not looked at while writing it; not a native speaker","langs":{
+"swe":{"denied":["Pojken sover knappast.","Flickan läser knappt böcker.","Inte ens Peter kom."],"said":["Inte bara Peter kom.","Bara Peter kom.","Pojken sover nästan alltid."]},
+"dan":{"denied":["Drengen sover næppe.","Pigen læser næppe bøger.","Ikke engang Peter kom."],"said":["Ikke kun Peter kom.","Kun Peter kom.","Drengen sover næsten altid."]},
+"ces":{"denied":["Chlapec sotva spí.","Žena sotva čte knihy.","Ani Petr nepřišel."],"said":["Nejen Petr přišel.","Jen Petr přišel.","Chlapec skoro vždy spí."]},
+"ron":{"denied":["Băiatul abia doarme.","Femeia abia citește cărți.","Nici Petru nu vine."],"said":["Nu numai Petru vine.","Numai Petru vine.","Băiatul doarme aproape mereu."]},
+"ukr":{"denied":["Хлопець ледве спить.","Жінка ледве читає листи.","Навіть Петро не прийшов."],"said":["Не тільки Петро прийшов.","Тільки Петро прийшов.","Хлопець майже завжди спить."]},
+"cat":{"denied":["El noi amb prou feines dorm.","La dona gairebé no llegeix llibres.","Ni tan sols en Pere ve."],"said":["No només en Pere ve.","Només en Pere ve.","El noi dorm gairebé sempre."]}}}

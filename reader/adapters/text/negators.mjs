@@ -36,6 +36,7 @@ export function closedWords({ codec = null, lexicon = null } = {}) {
     together: (a, b) => { const g = gloss(`${a.form} ${b.form}`, "ADV"); return opens(words(g)[0]) || ends(g); },
     // "than": its first meaning as a joining word is to introduce a comparison
     compares: (r) => ["conj", "prep"].some((pos) => words((lexicon?.get?.(String(r.form).toLowerCase()) ?? []).find((x) => x.pos === pos)?.senses?.find((x) => x.gloss)?.gloss).some((w) => w === "comparison" || w === "comparisons")),
+    negates: (w) => opens(w),
     joined: (a, b) => !!gloss(`${a.form} ${b.form}`, "ADV"),
     almost: (r) => r.upos === "ADV" && !(lexicon?.closed && !lexicon.get(String(r.lemma).toLowerCase())) && ends(gloss(r.lemma, "ADV")),
     // a noun is asked only about its use as a pronoun, and only where nothing determines it ("None of the players", never "a none")
@@ -104,6 +105,22 @@ export function definedDenials({ lexicon, english }) {
   // a small word entered only as a form of another ("nessun" of "nessuno", "keine" of "kein") is defined where that one is; one with a meaning of its own beside it is not taken so
   const ask = (word, upos, hops = 2) => { const E = (lexicon.get(word) ?? []).filter((x) => SMALL[upos].includes(x.pos)), g = E[0]?.senses?.find((s) => s.gloss)?.gloss, of = E.some((x) => x.senses?.some((s) => s.gloss)) ? null : E[0]?.senses?.find((s) => s.of)?.of; if (!g) return of && hops ? ask(String(of).toLowerCase(), upos, hops - 1) : null; const first = String(g).toLowerCase().split(/[,;:(]/u)[0].trim(); return says(first) ?? (first === "no one" ? says("nobody") : null); };
   return (r) => { if (!SMALL[r.upos]) return null; const k = `${r.form}\t${r.lemma}\t${r.upos}`; if (!had.has(k)) { const m = ask(String(r.form).toLowerCase(), r.upos) ?? ask(String(r.lemma).toLowerCase(), r.upos); had.set(k, m && (["PRON", "DET"].includes(r.upos) ? "PronType=Neg" : "Polarity=Neg")); } return had.get(k); };
+}
+
+// ── "HARDLY" AND "NOT ONLY", IN ANY LANGUAGE (reading/defined-adverbs). "Kaum" is defined as "barely, hardly", and that "hardly" denies is English's to say (closedWords almost). It lands as in English: on what the clause says, and not where
+// another clause hangs on that after it ("had hardly sat down when"). A denying word joined with an adverb, or before one that hangs on a noun, narrows ("non seulement", "niet alleen Piet"), unless the dictionary has the two as one that denies ("nicht einmal": "not even").
+//   TYPED GAPS: a word whose first meaning is another ("mal": "badly"); "nicht nur" where the parser hangs "nur" on the verb; a clause of cause after "hardly".
+/** landsElsewhere({ lexicon, words }) -> (rows) => rows. lexicon: this language's; words: English's closedWords */
+export function landsElsewhere({ lexicon, words }) {
+  const row = (w, upos) => ({ form: w, lemma: w, upos }), pieces = (w) => { const g = (lexicon.get(w) ?? []).filter((x) => ["adv", "particle", "phrase", "conj"].includes(x.pos)).flatMap((x) => x.senses ?? []).find((x) => x.gloss)?.gloss; return String(g ?? "").toLowerCase().split(/[,;:()]/u).map((x) => x.trim()).filter(Boolean); }; // regex-ok: the marks a dictionary parts its English words with
+  const almost = (w) => pieces(w).some((x) => words.almost(row(x, "ADV"))), twoDeny = (w) => pieces(w).some((x) => { const t = x.split(" "); return t.length === 2 && words.negates(t[0]) && (words.joined(row(t[0]), row(t[1])) || words.together(row(t[0]), row(t[1]))); });
+  return (rows) => { const out = [...rows], at = new Map(out.map((r, i) => [r.id, i])), of = (id) => out[at.get(id)], kids = (r) => out.filter((k) => k.head === r.id), set = (r, v) => { out[at.get(r.id)] = v; }, subject = (v) => kids(v).find((x) => dep(x) === "nsubj");
+    const joinedWith = (r) => { const n = out[at.get(r.id) + 1]; return n?.head === r.id && dep(n) === "fixed" ? n : null; }, said = (h) => dep(h) === "root" || kids(h).some((k) => ["nsubj", "cop", "csubj"].includes(dep(k)));
+    for (const r of rows) { const h = of(r.head), n = joinedWith(r), w = (n ? `${r.form} ${n.form}` : r.form).toLowerCase(); if (!h || denies(r) || !(n ? ["advmod", "dep", "obl", "cc"].includes(dep(r)) : r.upos === "ADV" && dep(r) === "advmod")) continue;
+      if (n && twoDeny(w)) { set(r, add(r, "Polarity=Neg")); continue; } if (said(h) && almost(w) && !out.some((k) => dep(k) === "advcl" && k.id > h.id)) set(r, add(r, "Polarity=Neg")); }
+    for (const r of rows) { if (!denies(of(r.id)) || !["PART", "ADV"].includes(r.upos)) continue; const n = out[at.get(r.id) + 1]; if (!n || twoDeny(`${r.form} ${n.form}`.toLowerCase())) continue; let v = of(r.head); for (let k = 0; k < 4 && v && !subject(v); k++) v = of(v.head); const s = v && subject(v); if (!s || r.id > s.id) continue;
+      const on = of(n.head); if (joinedWith(r) || (["ADV", "PART"].includes(n.upos) && [n.id, n.head, v.id].includes(r.head) && on && (dep(n) === "cc" || (NOMINAL.has(on.upos) && on.id > n.id)))) set(r, drop(of(r.id))); }
+    return out; };
 }
 
 // ── WHAT AN ASKING WORD ASKS AFTER, FOR ANY LANGUAGE: ITS DEFINITION TOO. English says it in its pack (`asks`: who a person, what not); in every other language the word went unmarked, so "¿Qué es un lago?" and "Was ist ein See?" were not
