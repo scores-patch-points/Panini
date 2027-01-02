@@ -85,6 +85,7 @@ export const READING_FILES = [
   "reader/adapters/text/heard-nominals.js", // same
   "reader/adapters/text/wikidata-name-giver.js", // same
   "reader/adapters/text/negators.mjs", // which words deny, and where a denial lands: settled in the front door for every parser
+  "reader/adapters/text/relation-and-class.js", "tables/subject-forms.json", // where a word's relation and its class contradict each other
   "reader/adapters/text/verb-forms.mjs", // a past form filed under another verb
   "reader/adapters/text/wiktionary-pack.js", // the dictionary the denials are asked of
   "scripts/rows-from.mjs", // Stanza, as the front door calls it

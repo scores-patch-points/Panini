@@ -554,3 +554,6 @@ files changed since the last record: tables/short-sayings.json
 
 ## 2027-01-02: one dictionary name for several held languages (sh: Serbian, Croatian) is turned into the held one (no score moved; the same rows)
 files changed since the last record: (none)
+
+## 2027-01-02: where a word's relation and its class contradict each other, the one with the evidence stands. Dev sentences of 38 languages read from their text: Icelandic helper 'er' right 0 of 7, now 6; German, Latvian and Romanian one each from wrong to right; none from right to wrong. A number word the dictionary defines as 'no' denies (Afrikaans geen)
+files changed since the last record: reader/adapters/text/negators.mjs, reader/adapters/text/relation-and-class.js, tables/subject-forms.json, reader/adapters/text/grammar-ud.js

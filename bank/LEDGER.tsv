@@ -185,3 +185,4 @@ hub pack story-books-2026-12-23.tar.zst	hub	not stated	not stated	not stated	not
 tekne modules/story/hang.json	tekne	not stated	not stated	not stated	not stated	not stated	bge-m3	no	not tried
 janus native/data/reasoning-taxonomy.json	janus	not stated	not stated	not stated	not stated	not stated	a Claude session	no	not tried
 phasepost_embeddings_3d.json	phasepost_embeddings_3d.json	not stated	not stated	not stated	not stated	not stated	an embedding model, not named by the reader (the study speaks of 3072 numbers a word)	no	not tried
+tables/subject-forms.json	Panini	build-subject-forms.mjs	Panini scripts/build-subject-forms.mjs	not stated	not stated	not stated	none named	no	not tried

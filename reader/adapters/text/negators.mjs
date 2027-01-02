@@ -98,13 +98,13 @@ export function denyingRows(rows, { codec = null, words = null, helped = false }
 // in the Declaration, 17 languages). The dictionary says what such a word is in English ("no one, nobody"), and whether THAT word denies is the English codec's to say. No word of any language is typed here.
 //   Only small words are asked (a pronoun, determiner, adverb or particle), only by their first meaning, and only by the word it opens with: "no matter who" and "not only" are longer than their first word, and are not denials.
 //   TYPED GAPS: a word the dictionary does not hold; a denial built into a longer word; which of two readings a word has where its first meaning is not the one meant.
-const SMALL = { PRON: ["pron", "det"], DET: ["det", "pron", "adj"], ADV: ["adv", "particle"], PART: ["particle", "adv"], AUX: ["particle", "adv", "verb"], INTJ: ["particle", "adv"] };
+const SMALL = { PRON: ["pron", "det"], DET: ["det", "pron", "adj"], ADV: ["adv", "particle"], PART: ["particle", "adv"], AUX: ["particle", "adv", "verb"], NUM: ["num", "det", "pron"], INTJ: ["particle", "adv"] };
 /** definedDenials({ lexicon, english }) -> (row) => "Polarity=Neg" | "PronType=Neg" | null. lexicon: this language's (wiktionary-pack.js readyLexicon); english: the English codec's negatorMark */
 export function definedDenials({ lexicon, english }) {
   const had = new Map(), says = (w) => ["PRON", "DET", "PART", "ADV"].map((p) => english(w, p)).find(Boolean) ?? null;
   // a small word entered only as a form of another ("nessun" of "nessuno", "keine" of "kein") is defined where that one is; one with a meaning of its own beside it is not taken so
   const ask = (word, upos, hops = 2) => { const E = (lexicon.get(word) ?? []).filter((x) => SMALL[upos].includes(x.pos)), g = E[0]?.senses?.find((s) => s.gloss)?.gloss, of = E.some((x) => x.senses?.some((s) => s.gloss)) ? null : E[0]?.senses?.find((s) => s.of)?.of; if (!g) return of && hops ? ask(String(of).toLowerCase(), upos, hops - 1) : null; const first = String(g).toLowerCase().split(/[,;:(]/u)[0].trim(); return says(first) ?? (first === "no one" ? says("nobody") : null); };
-  return (r) => { if (!SMALL[r.upos]) return null; const k = `${r.form}\t${r.lemma}\t${r.upos}`; if (!had.has(k)) { const m = ask(String(r.form).toLowerCase(), r.upos) ?? ask(String(r.lemma).toLowerCase(), r.upos); had.set(k, m && (["PRON", "DET"].includes(r.upos) ? "PronType=Neg" : "Polarity=Neg")); } return had.get(k); };
+  return (r) => { if (!SMALL[r.upos]) return null; const k = `${r.form}\t${r.lemma}\t${r.upos}`; if (!had.has(k)) { const m = ask(String(r.form).toLowerCase(), r.upos) ?? ask(String(r.lemma).toLowerCase(), r.upos); had.set(k, m && (["PRON", "DET", "NUM"].includes(r.upos) ? "PronType=Neg" : "Polarity=Neg")); } return had.get(k); };
 }
 
 // ── "HARDLY" AND "NOT ONLY", IN ANY LANGUAGE (reading/defined-adverbs). "Kaum" is defined as "barely, hardly", and that "hardly" denies is English's to say (closedWords almost). It lands as in English: on what the clause says, and not where
