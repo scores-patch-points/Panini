@@ -551,3 +551,6 @@ files changed since the last record: reader/organs/second-reading.js
 
 ## 2027-01-02: The guard knows the field asked of short-sayings.json: a list of words, each of the trees, none twice; the table's own account names it. No reading changes.
 files changed since the last record: tables/short-sayings.json
+
+## 2027-01-02: A possessor bears its mark (possMark, Swedish 717 of 731, Finnish 7,931 of 8,201): an unmarked one before a predicate with a copula and no subject is its subject. Plain sentences, subject found: Swedish 2 to 12 of 15, Finnish 1 to 4 of 4. Dev trees: one sentence of 1,684 changed, for the better.
+files changed since the last record: tables/short-sayings.json, reader/adapters/text/ud-parser.js, reader/adapters/text/grammar-ud.js
