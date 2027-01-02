@@ -494,3 +494,6 @@ files changed since the last record: (none)
 
 ## 2027-01-01: who says it when the saying hangs on another doing; a clause joined on after a mark may be anybody's
 files changed since the last record: reader/adapters/text/speech-frames.js
+
+## 2027-01-02: a reading's link data is written where the setting names the log: it had been lost since 0aaa983 (no score moved; the same rows)
+files changed since the last record: reader/the-fold/pharos-gate.mjs

@@ -63,7 +63,7 @@ function linkDataStands(pharosDir, addr) {
 export function linkDataToLog(pharosDir, body) {
   const h = P.open("khora", { dir: pharosDir, writer: "panini" }); if (!P.hasKind(h, "panini.link_data")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:panini.link_data", body: { name: "panini.link_data", cell: "SIG·Ground" } });
   const x = { cell: "SIG·Ground", kind: "panini.link_data", addr: `link_data:${body.doc}:${N.crypto.createHash("sha256").update(P.canonical(body)).digest("hex").slice(0, 16)}`, body: JSON.parse(JSON.stringify(body)) };
-  if (linkDataStands(pharosDir, x.addr)) return;
+  if (linkDataStands(h.dir, x.addr)) return; // the folder the log was opened in: where the setting names it, none is handed in
   if (typeof P.weaveMany === "function") P.weaveMany(h, [x]); else P.weave(h, x); // the bulk path, as the read's own entries go
 }
 const linkWeaveFailed = (what, e) => ({ gap: "link_data_not_written", detail: `${what}: ${String(e?.message ?? e).slice(0, 160)}` });
