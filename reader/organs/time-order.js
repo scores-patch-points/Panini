@@ -31,7 +31,7 @@ export function timeOrder(m, ways_, written = null) {
       // "depois de Oscar", where the reading hung the other one on the doing and not on the word of order: the one name tied to the same doing by a word that says no order itself is the one it is against
       const v = [...new Set(ways(n).filter((x) => BETWEEN.has(x)))], beside = arcs.filter((x) => x.from === a.from && x.to !== a.to && ["obl", "nmod"].includes(base(x.rel))).map((x) => node.get(x.to)).filter((x) => x?.upos === "PROPN" && marks(x.key).some((t) => TIES.has(base(t.rel))) && !marks(x.key).flatMap(ways).some((w) => BETWEEN.has(w)));
       if (v.length === 1 && beside.length === 1) out.push({ doing: a.from, at: a.to, way: v[0], than: beside[0].key, words: [a.to] }); }
-    else if (["ADV", "ADJ"].includes(n.upos) && !kids.some((x) => NOMINAL.has(x.upos))) { const v = [...new Set(ways(n).filter((x) => ENDS.has(x)))]; if (v.length === 1) out.push({ doing: a.from, at: a.to, way: v[0], than: null, words: [a.to] }); } }
+    else if (["ADV", "ADJ"].includes(n.upos) && !kids.some((x) => NOMINAL.has(x.upos))) { const v = [...new Set(ways(n).filter((x) => ENDS.has(x)))]; if (v.length === 1) out.push({ doing: a.from, at: a.to, way: v[0], than: null, words: [a.to, ...arcs.filter((x) => x.from === a.from && x.to !== a.to && base(x.rel) === "fixed" && node.get(x.to)?.upos === "DET").map((x) => x.to)] }); } }   // a determiner hung on the doing as a fixed part is the word of order's own ("Wie zwom het eerst?": "het eerst", first), and says nothing else
   return out;
 }
 

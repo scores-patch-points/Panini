@@ -47,3 +47,9 @@ test("the word of order an adverb, and the other one hung on the doing beside it
   assert.deepEqual(marks("por", beside("ontem")), [], "an adverb that says no order");
 });
 
+test("a determiner hung on the doing as a fixed part belongs to the word of order beside it (\"het eerst\"), and is named among the words that say only the order", () => {
+  const m = clause({ nodes: [W("e", "eerst", "ADJ"), W("h", "het", "DET")], arcs: [A("v", "h", "fixed"), A("v", "e", "xcomp")] });
+  assert.deepEqual(marks("nld", m), [{ doing: "v", at: "e", way: "first", than: null, words: ["e", "h"] }]);
+  assert.deepEqual(marks("nld", clause({ nodes: [W("e", "eerst", "ADJ"), W("h", "snel", "ADV")], arcs: [A("v", "h", "advmod"), A("v", "e", "xcomp")] }))[0].words, ["e"], "another word beside it is not the order's");
+});
+
