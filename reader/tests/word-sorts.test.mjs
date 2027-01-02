@@ -62,8 +62,18 @@ test("a word read as a name that the dictionary enters as the form of a name is 
   const C = ["NOUN", "VERB", "PROPN"], TT = { prior: { NOUN: .4, VERB: .3, PROPN: .3 }, sorts: { verb: { VERB: .97 }, noun: { NOUN: .8, PROPN: .18 }, name: { PROPN: .97, NOUN: .02 } }, weights: [1, 0, 0, 0, 0, 0, 0] };
   const of = (x, pos) => ({ kind: "form-of", pos: [pos], senses: [{ of: x }] }), own = (...pos) => ({ kind: "lemma", pos, senses: [{}] });
   const book = { Velkem: [of("Velek", "name")], velkem: [of("velek", "noun")], Velek: [own("name")], velek: [own("noun"), of("velka", "noun")], velka: [own("noun")], Eurof: [of("Euro fond", "name")] };
-  const m = { tagger: { classes: C, n: 3, scores: (f, i) => (/^velek$/.test(f[i]) ? [10, 0, 0] : [0, 0, 10]) }, lex: null, clusters: null, lexicon: { form: { "velek|NOUN": "", "velka|NOUN": "", "dog|NOUN": "" } } }, lexicon = { get: (w) => book[w] ?? null, want: async () => {} };
+  const m = { tagger: { classes: C, n: 3, scores: () => [0, 0, 10] }, lex: null, clusters: null, lexicon: { form: { "velek|NOUN": "", "velka|NOUN": "", "dog|NOUN": "" } } }, lexicon = { get: (w) => book[w] ?? null, want: async () => {} };
   const read = await sortsReader(m, [["Dog", "Velkem"], ["Dog", "Eurof"]], { stem: "zzz", lexicon, T: TT }), r = read(["Dog", "Velkem"]); assert.equal(r[1], "PROPN"); assert.equal(r.readAs?.get(1), undefined); assert.equal(r.lemmaOf?.get(1), "velek"); assert.equal(read(["Dog", "Eurof"]).lemmaOf?.get(1), undefined);
+});
+
+// KNOWN ONLY AS A NAME ("Eva zpívala ...", read as a noun), AND A FORM LISTED UNDER THE NOUN OF A WORD THAT IS A NAME TOO ("Lumin" of "lumi"), 2027-01-01
+test("a word the trees and the dictionary both know only as a name is one, whatever the tagger says; one they also know as a thing is left; a noun's form read as a name keeps to it where its word is a name too (made-up words)", async () => {
+  const C = ["NOUN", "VERB", "PROPN"], TT = { prior: { NOUN: .4, VERB: .3, PROPN: .3 }, sorts: { verb: { VERB: .97 }, noun: { NOUN: .97 }, name: { PROPN: .97 } }, weights: [1, 0, 0, 0, 0, 0, 0] };
+  const of = (x, pos) => ({ kind: "form-of", pos: [pos], senses: [{ of: x }] }), own = (...pos) => ({ kind: "lemma", pos, senses: [{}] });
+  const book = { Evka: [own("name")], Matka: [own("name")], matka: [own("noun")], lumun: [of("lumu", "noun")], lumu: [own("noun")], Lumu: [own("name")], talon: [of("talo", "noun")], talo: [own("noun")] };
+  const m = (sum) => ({ tagger: { classes: C, n: 3, scores: () => sum }, lex: null, clusters: null, lexicon: { form: { "evka|PROPN": "", "matka|PROPN": "", "lumu|NOUN": "", "talo|NOUN": "", "dog|NOUN": "" }, suffix: {}, upos: {} } }), lexicon = { get: (w) => book[w] ?? null, want: async () => {} };
+  const S = [["Evka"], ["Matka"], ["Dog", "Lumun"], ["Dog", "Talon"]], o = { stem: "zzz", lexicon, T: TT }, thing = await sortsReader(m([10, 0, 0]), S, o), read = await sortsReader(m([0, 0, 10]), S, o); assert.equal(thing(["Evka"])[0], "PROPN"); assert.equal(thing(["Matka"])[0], "NOUN");
+  const r = read(["Dog", "Lumun"]); assert.equal(r[1], "PROPN"); assert.equal(r.lemmaOf?.get(1), "lumu"); assert.notEqual(read(["Dog", "Talon"]).lemmaOf?.get(1), "talo");
 });
 
 test("a sentence that opens with its doing: a tie is taken out of the name after it only where what follows is a name in its own right, and a past doing's name straight after it did it (mendRows; made-up words)", async () => {
