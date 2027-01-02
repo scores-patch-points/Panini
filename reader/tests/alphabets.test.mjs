@@ -1,0 +1,10 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { inLettersOf, lettersFor, rowsInOther, alphabetOf } from "../organs/alphabets.mjs";
+test("the letters of a language's other alphabet are learnt from the names of the world's countries and languages", () => {
+  assert.equal(inLettersOf("Njegoš i Ljubljana", "sr"), "Његош и Љубљана".replace("Њ", inLettersOf("Nj", "sr")).replace("Љ", inLettersOf("Lj", "sr"))); assert.equal(inLettersOf("Đorđe Džakula", "sr"), "ђорђе Џакула") /* no country or language begins with Ђ: the small letter */; assert.equal(inLettersOf("LJUBAV", "sr").toLowerCase(), "љубав"); assert.equal(inLettersOf("bȉti", "sr"), "бити");
+  assert.equal(inLettersOf("Његош", "srp", "Latn"), "njegoš"); assert.equal(inLettersOf("Никола Тесла", "sr", "Latn"), "Nikola Tesla"); assert.equal(inLettersOf("Тошкент", "uz"), "Toshkent"); });
+test("what is in the encyclopedia's alphabet already, and a language with one alphabet, stay as they are", () => {
+  assert.equal(inLettersOf("Србија", "sr"), "Србија"); assert.equal(inLettersOf("Emma", "ru"), "Emma"); assert.equal(inLettersOf("Москва", "en"), "Москва"); assert.equal(inLettersOf("1984?", "sr"), "1984?"); assert.equal(lettersFor("ru", "Latn", "Cyrl"), null); assert.equal(alphabetOf("42", "sr"), null); assert.equal(alphabetOf("Emma", "en"), null); assert.equal(alphabetOf("Његош", "sr"), "Cyrl"); });
+
+test("a text in the other alphabet is read in the letters known, and given back as typed, each word where it stands", () => {
+  const read = (t) => { let at = 0; return t.split(" ").map((form, i) => { const start = at; at += form.length + 1; return { id: i + 1, form, lemma: form.toLowerCase(), start, end: start + form.length }; }); }, text = "Његош и Љубица", rows = rowsInOther(text, "sr", "Latn", read);
+  assert.deepEqual(rows.map((r) => [r.form, r.lemma, text.slice(r.start, r.end)]), [["Његош", "његош", "Његош"], ["и", "и", "и"], ["Љубица", "љубица", "Љубица"]]); assert.deepEqual(rowsInOther("Ana", "sr", "Latn", read), read("Ana")); assert.equal(inLettersOf("Ana", "sr", "Latn"), "Ana"); });

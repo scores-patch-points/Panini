@@ -274,8 +274,10 @@ export async function rowsOfFor(stem, { reader = process.env.FOLD_READER || "our
   // the words a sentence is cut into here, cleaned and recased as it is read: what word-sorts.js weighs over the whole text (our own parser only)
   if (p.rowsOf && !p.gap && p.by?.startsWith("grammar-ud:")) { const { cleanText } = await import("./organs/read-atoms.js"), g = p.grammar, R = g.recaser ? (await import(`./adapters/text/${g.recaser.split("#")[0]}`))[g.recaser.split("#")[1]] : null; p.formsOf = (t) => { const c = cleanText(t).text; return g.cut(R ? R(c, { known: null }).text : c).map((x) => x.form); }; }
   if (p.rowsOf && !p.gap) {
-    const origRowsOf = p.rowsOf;
-    p.rowsOf = (t, o) => {
+    const origRowsOf = p.rowsOf, { rowsInOther } = await import("./organs/alphabets.mjs"), { countedIn } = await import("./organs/word-weights.mjs"), known = countedIn(stem), tag = iso1Of(stem) ?? stem;
+    // a text in the language's other alphabet is read in the letters this grammar was learnt from, and given back as it was typed (2027-01-02: Serbian in Cyrillic)
+    p.rowsOf = (text, o) => (known ? rowsInOther(text, tag, known, (t) => read(t, o)) : read(text, o));
+    const read = (t, o) => {
       const rows = origRowsOf(t, o);
       if (!Array.isArray(rows)) return rows;
       return asksAfter(karakaRows(settle ? settle(rows) : rows, { stem }), stem, p.asked).map((row) => { const ex = sniffByExemplar(row.form); const near = nearestCellByString(row.form); const phasepost = ex ? ex.cell : (near && near.similarity > 0.8 ? near.cell : null); return { ...row, phasepost }; });

@@ -557,3 +557,6 @@ files changed since the last record: (none)
 
 ## 2027-01-02: A first word the trees never met, read as how the thing was done with nobody doing it, is the one who did it where the language's trees say so (tables/first-word.json)
 files changed since the last record: reader/adapters/text/word-sorts.js, reader/adapters/text/grammar-ud.js
+
+## 2027-01-02: a text in the other alphabet of its language is weighed and read in the letters the grammar knows; a word the dictionary does not list is told by the treebank (no score moved unless listed here)
+files changed since the last record: reader/reading.js

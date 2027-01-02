@@ -10,6 +10,7 @@
 // A NAME MAY BE SAID IN ANY LANGUAGE (2027-01-01): the dictionary lists "Lovelace" under English alone, as a surname and a rare noun, and that outweighed "¿Quién es": the question was heard as English. A word it lists as a
 // name anywhere (`listed(form).names`) and the counts never met is worth, in every language, a name met once; an entry as a name makes it no word of the language it stands under.
 //   weighWords(text, { stems, listed }) -> { languages: [stem], words: [{ at: [from, to], form, met, lp: [ln P(word | language)] }] }   met: some language's counts or its dictionary hold the form
+import { alphabetOf, inLettersOf } from "./alphabets.mjs";
 import { priorJson, priorStamp, IS_NODE } from "../the-fold/prior-source.mjs";
 import { availableStems } from "../the-fold/langid.mjs";
 import { heldCodecs } from "../adapters/text/grammar-ud.js";
@@ -74,6 +75,11 @@ function spelled(m, w, alphabet) {
   return lp;
 }
 
+/** A LANGUAGE WITH TWO ALPHABETS, COUNTED IN ONE (2027-01-02: "Који је главни град Србије?" was weighed by Serbian counts that hold no Cyrillic letter, and was heard as Macedonian): a word in the other alphabet is weighed in the letters that were counted (alphabets.mjs) */
+const counts = new Map(), scriptOfCounts = (s, m) => { if (!counts.has(s)) { let code = null, own = null; try { code = new Intl.Locale(s).language; own = alphabetOf(m.alphabet.join(""), code); } catch { /* no code the standard knows */ } counts.set(s, { code, own }); } return counts.get(s); }, lettersOf = (s, m, w) => { const { code, own } = scriptOfCounts(s, m); return own ? fold(inLettersOf(w, code, own)) : w; };
+/** the alphabet a language's own counts are in; null where nothing is counted for it, or where it has one alphabet only */
+export const countedIn = (stem) => { const m = model(stem); return m ? scriptOfCounts(stem, m).own : null; };
+
 /** the words of a text by the Unicode segmentation every script shares (no language is told to it) */
 export const wordsAt = (text) => [...new Intl.Segmenter("und", { granularity: "word" }).segment(String(text ?? ""))].filter((s) => s.isWordLike && /\p{L}/u.test(s.segment)).map((s) => ({ at: [s.index, s.index + s.segment.length], form: s.segment })); // regex-ok: a letter of any script
 
@@ -90,7 +96,7 @@ export function weighWords(text, { stems = heardStems(), listed = null } = {}) {
   // BEING LISTED IS WORTH THE SAME IN EVERY LANGUAGE (2027-01-02): a word met once among the words of a collection of the middle size. It was worth one in the language's own collection, so a word that a small collection never met
   // (Wu, 8,000 words) weighed more than one a large collection had met ten times (Mandarin, 116,000), and the smaller the collection the more a language was heard.
   const sizes = all.map((s) => model(s).N + model(s).T).sort((a, b) => a - b), once1 = 1 / (sizes[sizes.length >> 1] ?? 1);
-  const own = (s, f, known, floor = true) => { const m = model(s), c = m.form(f), p = c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); return floor && known?.has(s) ? Math.max(p, once1) : p; };
+  const own = (s, w, known, floor = true) => { const m = model(s), f = lettersOf(s, m, w), c = m.form(f), p = c ? c / (m.N + m.T) : (m.T / (m.N + m.T)) * Math.exp(spelled(m, f, letters.size)); return floor && known?.has(s) ? Math.max(p, once1) : p; };
   const marks = words.map(() => null); for (const x of marksAt(text)) { const i = words.findIndex((w) => w.at[1] > x.at), k = i < 0 ? words.length - 1 : i; if (k < 0 || (words[k].at[0] < x.at && x.at < words[k].at[1])) continue; // a mark inside a word is the word's own
     const met = new Set(all.filter((s) => model(s).form(x.form))); if (!met.size) continue; const other = Math.log((met.size + 1) / (all.length + 2)); marks[k] ??= languages.map(() => 0); languages.forEach((s, j) => { if (!met.has(s)) marks[k][j] += other; }); }
   return { languages, words: words.map((w, at) => { const f = fold(w.form), known = listed?.(f, w.form) ?? null, worded = all.some((x) => model(x).form(f) > model(x).named(f)), p = new Map([...new Set([...all, ...languages])].map((s) => [s, own(s, f, known, !known?.names || worded)])), anywhere = all.reduce((a, s) => a + p.get(s), 0) / all.length, counted = all.some((s) => model(s).form(f)), once = known?.names && !counted, met = known?.size || counted || once;
